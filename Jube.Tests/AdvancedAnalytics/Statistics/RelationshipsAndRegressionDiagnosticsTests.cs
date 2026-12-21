@@ -21,6 +21,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.Model
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionDiagnosticsTests
     {
         private static readonly double[] anscombeThreeY =
@@ -399,7 +400,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             result.Mean.Should().BeApproximately(0, 1e-12);
             result.Skewness.Should().BeApproximately(0, 1e-12);
             result.ExcessKurtosis.Should().BeApproximately(6.8 / 4 - 3, 1e-9);
-            var jb = 5d / 6 * (1.3 * 1.3 / 4);
+            const double jb = 5d / 6 * (1.3 * 1.3 / 4);
             result.JarqueBeraStatistic.Should().BeApproximately(jb, 1e-9);
             result.JarqueBeraPValue.Should().BeApproximately(Math.Exp(-jb / 2), 1e-9);
             result.MinimumResidual.Should().BeApproximately(-2, 1e-12);
@@ -529,7 +530,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var x = RelationshipsFixtures.AnscombeOneX;
             var y = RelationshipsFixtures.AnscombeOneY;
-            var r = 0.8164205;
+            const double r = 0.8164205;
 
             var pair = tools.VarianceInflationFactors([.. x.Select((v, i) => new[] { v, y[i] })],
                 ["a", "b"]);

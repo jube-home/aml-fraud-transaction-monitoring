@@ -53,7 +53,7 @@ namespace Jube.Analytics.Anomaly
                     (order[i], order[j]) = (order[j], order[i]);
                 }
 
-                subspaces[m] = order.Take(size).OrderBy(v => v).ToArray();
+                subspaces[m] = [.. order.Take(size).OrderBy(v => v)];
             }
 
             detectors = new IAnomalyDetector[Members];

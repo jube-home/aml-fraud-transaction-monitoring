@@ -147,20 +147,14 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please pass the inputs and outputs to the Learn method instead.")]
         public LogisticRegressionAnalysis(double[][] inputs, double[] outputs)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
                 throw new ArgumentException("The number of rows in the input array"
-                                            + " must match the number of given outputs.", "outputs");
+                                            + " must match the number of given outputs.", nameof(outputs));
             }
 
 
@@ -405,10 +399,7 @@ namespace Accord.Statistics.Analysis
             Confidences = new DoubleRange[coefficientCount];
             ratioTests = new ChiSquareTest[coefficientCount];
 
-            if (outputName == null)
-            {
-                outputName = "Output";
-            }
+            outputName ??= "Output";
 
             if (inputNames == null)
             {
@@ -499,7 +490,7 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please use the Learn() method instead.")]
         public void Compute(LogisticRegression regression)
         {
-            this.Regression = regression;
+            Regression = regression;
 #pragma warning disable 612, 618
             computeInformation(Source.ToJagged(), Outputs, Weights);
 #pragma warning restore 612, 618
@@ -594,9 +585,10 @@ namespace Accord.Statistics.Analysis
             double delta;
             var iteration = 0;
 
-            var learning = new IterativeReweightedLeastSquares(Regression);
-
-            learning.Regularization = regularization;
+            var learning = new IterativeReweightedLeastSquares(Regression)
+            {
+                Regularization = regularization
+            };
 
             do // learning iterations until convergence
             {
@@ -717,15 +709,12 @@ namespace Accord.Statistics.Analysis
         public LogisticRegressionAnalysis(double[][] inputs, double[] outputs, double[] weights)
             : this(inputs, outputs)
         {
-            if (weights == null)
-            {
-                throw new ArgumentNullException("weights");
-            }
+            ArgumentNullException.ThrowIfNull(weights);
 
             if (weights.Length != outputs.Length)
             {
                 throw new ArgumentException("The number weights"
-                                            + " must match the number of given input rows.", "outputs");
+                                            + " must match the number of given input rows.", nameof(outputs));
             }
 
             this.weights = weights;
@@ -757,10 +746,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (sourceMatrix == null)
-                {
-                    sourceMatrix = inputData.ToMatrix();
-                }
+                sourceMatrix ??= inputData.ToMatrix();
 
                 return sourceMatrix;
             }
@@ -817,18 +803,7 @@ namespace Accord.Statistics.Analysis
         /// <summary>
         ///     Gets the name for the current coefficient.
         /// </summary>
-        public string Name
-        {
-            get
-            {
-                if (index == 0)
-                {
-                    return "Intercept";
-                }
-
-                return analysis.Inputs[index - 1];
-            }
-        }
+        public string Name => index == 0 ? "Intercept" : analysis.Inputs[index - 1];
 
         /// <summary>
         ///     Gets the Odds ratio for the current coefficient.
@@ -890,7 +865,7 @@ namespace Accord.Statistics.Analysis
         /// </returns>
         public override string ToString()
         {
-            return string.Format("{0}; {1} ({2}, {3})", Name, Value, ConfidenceLower, ConfidenceUpper);
+            return $"{Name}; {Value} ({ConfidenceLower}, {ConfidenceUpper})";
         }
     }
 

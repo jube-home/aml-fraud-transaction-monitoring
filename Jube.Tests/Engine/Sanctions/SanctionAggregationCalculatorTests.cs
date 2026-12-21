@@ -287,8 +287,7 @@ namespace Jube.Test.Engine.Sanctions
         [Fact]
         public void CalculateConfidenceWithManyFarMatchesAndOneExactMatchIsHigh()
         {
-            var distances = new List<int> { 0 };
-            distances.AddRange(Enumerable.Repeat(10, 11));
+            List<int> distances = [0, .. Enumerable.Repeat(10, 11)];
 
             var result = SanctionAggregationCalculator.CalculateConfidence(Returns([.. distances]));
             result.Should().BeApproximately(0.8423, 1e-4);

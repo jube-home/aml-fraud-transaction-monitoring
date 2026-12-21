@@ -80,13 +80,13 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if ((!transpose && value.Length < value[0].Length) ||
                 (transpose && value[0].Length < value.Length))
             {
-                throw new ArgumentException("Matrix has more columns than rows.", "value");
+                throw new ArgumentException("Matrix has more columns than rows.", nameof(value));
             }
 
             // https://www.inf.ethz.ch/personal/gander/papers/qrneu.pdf
@@ -285,7 +285,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.Length != n)
@@ -348,10 +348,7 @@ namespace Accord.Math.Decompositions
         /// <exception cref="T:System.InvalidOperationException">Matrix is rank deficient.</exception>
         public double[] Solve(double[] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != qr.Length)
             {
@@ -403,10 +400,7 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>L * U * X = B</c>.</returns>
         public double[][] SolveForDiagonal(double[] diagonal)
         {
-            if (diagonal == null)
-            {
-                throw new ArgumentNullException("diagonal");
-            }
+            ArgumentNullException.ThrowIfNull(diagonal);
 
             return Solve(Jagged.Diagonal(diagonal));
         }
@@ -414,12 +408,9 @@ namespace Accord.Math.Decompositions
         /// <summary>Least squares solution of <c>A * X = I</c></summary>
         public double[][] Inverse()
         {
-            if (!FullRank)
-            {
-                throw new InvalidOperationException("Matrix is rank deficient.");
-            }
-
-            return Solve(Jagged.Diagonal(n, n, (double)1));
+            return FullRank
+                ? Solve(Jagged.Diagonal(n, n, (double)1))
+                : throw new InvalidOperationException("Matrix is rank deficient.");
         }
 
         /// <summary>
@@ -451,7 +442,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.Columns() != qr.Length)
@@ -521,13 +512,15 @@ namespace Accord.Math.Decompositions
         /// </returns>
         public object Clone()
         {
-            var clone = new JaggedQrDecomposition();
-            clone.qr = qr.Copy();
-            clone.Diagonal = Diagonal.Copy();
-            clone.n = n;
-            clone.p = p;
-            clone.m = m;
-            clone.economy = economy;
+            var clone = new JaggedQrDecomposition
+            {
+                qr = qr.Copy(),
+                Diagonal = Diagonal.Copy(),
+                n = n,
+                p = p,
+                m = m,
+                economy = economy
+            };
             return clone;
         }
 

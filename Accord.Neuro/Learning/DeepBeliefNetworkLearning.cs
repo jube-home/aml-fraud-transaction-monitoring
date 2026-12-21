@@ -96,7 +96,7 @@ namespace Accord.Neuro.Learning
             {
                 if (value < 0 || value >= network.Machines.Count)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 layerIndex = value;
@@ -160,7 +160,7 @@ namespace Accord.Neuro.Learning
         /// <returns>The learning data for the current layer.</returns>
         public double[][] GetLayerInput(double[][] input)
         {
-            return GetLayerInput(new[] { input })[0];
+            return GetLayerInput([input])[0];
         }
 
         /// <summary>
@@ -231,9 +231,9 @@ namespace Accord.Neuro.Learning
 
             // Learn the layer using data
             double error = 0;
-            for (var i = 0; i < batches.Length; i++)
+            foreach (var batch in batches)
             {
-                error += teacher.RunEpoch(batches[i]);
+                error += teacher.RunEpoch(batch);
             }
 
             return error;
@@ -248,14 +248,14 @@ namespace Accord.Neuro.Learning
         public double ComputeError(double[][] inputs)
         {
             double error = 0;
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var input in inputs)
             {
-                var output = network.Compute(inputs[i]);
+                var output = network.Compute(input);
                 var reconstruct = network.Reconstruct(output);
 
-                for (var j = 0; j < inputs[i].Length; j++)
+                for (var j = 0; j < input.Length; j++)
                 {
-                    var e = reconstruct[j] - inputs[i][j];
+                    var e = reconstruct[j] - input[j];
                     error += e * e;
                 }
             }

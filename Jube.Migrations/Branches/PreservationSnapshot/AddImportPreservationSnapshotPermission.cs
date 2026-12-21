@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.PreservationSnapshot
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107480000)]
-    public class AddImportPreservationSnapshotPermission : Migration
+    public class AddImportPreservationSnapshotPermission : AnnouncedMigration
     {
         private const int ImportPreservationSnapshotPermissionId = 63;
 

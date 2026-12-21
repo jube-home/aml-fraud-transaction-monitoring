@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics.Anomaly
 {
+    [Trait("Category", "Unit")]
     public class AnomalyDetectorTests
     {
         public static IEnumerable<object[]> Detectors()
@@ -169,7 +170,7 @@ namespace Jube.Test.Analytics.Anomaly
             using var cts = new CancellationTokenSource();
             cts.Cancel();
             var token = cts.Token;
-            var act = () => AnomalyInput.ScoreAll(detector, data, token);
+            var act = () => AnomalyInput.ScoreAll(detector, data, token: token);
             act.Should().Throw<OperationCanceledException>();
         }
 

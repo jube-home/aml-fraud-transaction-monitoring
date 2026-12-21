@@ -19,7 +19,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -34,10 +36,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             return interval switch
             {
-                "d" => referenceDate.AddDays(intervalValue * -1),
-                "h" => referenceDate.AddHours(intervalValue * -1),
-                "n" => referenceDate.AddMinutes(intervalValue * -1),
-                "s" => referenceDate.AddSeconds(intervalValue * -1),
+                "d" => referenceDate.AddDays((double)intervalValue * -1),
+                "h" => referenceDate.AddHours((double)intervalValue * -1),
+                "n" => referenceDate.AddMinutes((double)intervalValue * -1),
+                "s" => referenceDate.AddSeconds((double)intervalValue * -1),
                 "m" => referenceDate.AddMonths(intervalValue * -1),
                 "y" => referenceDate.AddYears(intervalValue * -1),
                 _ => referenceDate
@@ -46,6 +48,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
         public static async Task<Context> ExecuteTtlCountersAsync(this Context context)
         {
+            if (context.Effects.IsReplay)
+            {
+                CarryArchivedTtlCounters(context);
+
+                return context;
+            }
+
             var stopwatch = Stopwatch.StartNew();
             var items = new ConcurrentDictionary<string, TaskPerformance>();
 
@@ -77,6 +86,44 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             }
 
             return context;
+        }
+
+        private static void CarryArchivedTtlCounters(Context context)
+        {
+            var payload = context.EntityAnalysisModelInstanceEntryPayload;
+            var archived = payload.ArchivedTransaction;
+
+            if (archived == null)
+            {
+                context.TraceLog(
+                    $"is reprocessing without an archived transaction, so there is no TTL Counter to carry over.");
+
+                return;
+            }
+
+            foreach (var (name, value) in archived.TtlCounter)
+            {
+                payload.TtlCounter.TryAdd(name, value);
+            }
+
+            foreach (var ttlCounter in context.Snapshot.ModelTtlCounters)
+            {
+                if (!ttlCounter.ReportTable || !archived.TtlCounter.TryGetValue(ttlCounter.Name, out var value))
+                {
+                    continue;
+                }
+
+                payload.ArchiveKeys.Add(new ArchiveKey
+                {
+                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.TtlCounter,
+                    Key = ttlCounter.Name,
+                    KeyValueLong = (long)value,
+                    EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid
+                });
+            }
+
+            context.TraceLog(
+                $"is reprocessing, so {archived.TtlCounter.Count} archived TTL Counter values are carried over unchanged and the counter stores are not read.");
         }
 
         private static async Task StartAndWaitOnTasksIfTtlCounterEnabledAtModelLevelAsync(Context context,
@@ -120,7 +167,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 var tasks = onlineTtlCounters.Select(async ttlCounter =>
                 {
                     var itemStopwatch = Stopwatch.StartNew();
-                    var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                    var startBytes = AllocationMeter.AllocatedBytes();
 
                     try
                     {
@@ -131,7 +178,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                                 .TtlCounterDataName))
                         {
                             AddToResponse(context, ttlCounter,
-                                await PerformOnlineAggregationFromCacheAsync(context, cacheService, ttlCounter)
+                                await ResolveWithEventsAsync(context, cacheService, ttlCounter, true)
                                     .ConfigureAwait(false));
 
                             context.TraceLog(
@@ -149,7 +196,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                         if (context.LogSampled)
                         {
-                            var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                            var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                             items[ttlCounter.Name] = new TaskPerformance(
                                 (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),
@@ -164,6 +211,26 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             {
                 context.TraceLog($"Does not have any online TTL Counters.");
             }
+        }
+
+        private static async ValueTask<double> ResolveWithEventsAsync(Context context, CacheService cacheService,
+            EntityAnalysisModelTtlCounter ttlCounter, bool online)
+        {
+            var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.TtlCounter, ttlCounter.Id,
+                ttlCounter.Guid, ttlCounter.Name).ConfigureAwait(false);
+
+            var count = before.Value;
+
+            if (!before.Cancel)
+            {
+                count = online
+                    ? await PerformOnlineAggregationFromCacheAsync(context, cacheService, ttlCounter)
+                        .ConfigureAwait(false)
+                    : await GetCachedTtlCounterValueAsync(context, cacheService, ttlCounter).ConfigureAwait(false);
+            }
+
+            return (await context.RaiseAfterAsync(InlineScriptEventKind.TtlCounter, ttlCounter.Id, ttlCounter.Guid,
+                ttlCounter.Name, count).ConfigureAwait(false)).Value;
         }
 
         private static async Task<double> PerformOnlineAggregationFromCacheAsync(Context context,
@@ -202,21 +269,23 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     context.TraceLog(
                         $"TTL Counter {ttlCounter.Id} is missing, so will add this as name {ttlCounter.Name} with value of zero.");
 
-                    if (!ttlCounter.ReportTable || context.EntityAnalysisModelInstanceEntryPayload
-                            .EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+                    if (!ttlCounter.ReportTable)
                     {
                         return;
                     }
 
-                    context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
+                    lock (context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys)
                     {
-                        ProcessingTypeId = 5,
-                        Key = ttlCounter.Name,
-                        KeyValueLong = (int)count,
-                        EntityAnalysisModelInstanceEntryGuid =
-                            context.EntityAnalysisModelInstanceEntryPayload
-                                .EntityAnalysisModelInstanceEntryGuid
-                    });
+                        context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
+                        {
+                            ProcessingTypeId = (byte)ArchiveKeyProcessingType.TtlCounter,
+                            Key = ttlCounter.Name,
+                            KeyValueLong = (long)count,
+                            EntityAnalysisModelInstanceEntryGuid =
+                                context.EntityAnalysisModelInstanceEntryPayload
+                                    .EntityAnalysisModelInstanceEntryGuid
+                        });
+                    }
 
                     context.TraceLog(
                         $"TTL Counter {ttlCounter.Id} is missing, added this as name {ttlCounter.Name} with value of zero to the report payload also.");
@@ -244,7 +313,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         try
                         {
                             AddToResponse(context, ttlCounter,
-                                await GetCachedTtlCounterValueAsync(context, cacheService, ttlCounter)
+                                await ResolveWithEventsAsync(context, cacheService, ttlCounter, false)
                                     .ConfigureAwait(false));
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)

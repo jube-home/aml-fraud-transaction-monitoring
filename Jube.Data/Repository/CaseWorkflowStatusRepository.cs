@@ -1,3 +1,6 @@
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
+
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -20,6 +23,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class CaseWorkflowStatusRepository
@@ -170,7 +174,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.CaseWorkflowStatus.FirstOrDefaultAsync(w =>
                 w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                & w.CaseWorkflowId == caseWorkflowId
+                && w.CaseWorkflowId == caseWorkflowId
                 && w.Name.ToLower() == name.ToLower()
                 && (w.Deleted == 0 || w.Deleted == null), token);
         }
@@ -186,59 +190,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowStatus> UpdateAsync(CaseWorkflowStatus model, CancellationToken token = default)
+        public Task<CaseWorkflowStatus> UpdateAsync(CaseWorkflowStatus model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflowStatus
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new CaseWorkflowStatusVersion
-            {
-                CaseWorkflowStatusId = existing.Id,
-                CaseWorkflowId = existing.CaseWorkflowId,
-                Name = existing.Name,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version,
-                ForeColor = existing.ForeColor,
-                BackColor = existing.BackColor,
-                EnableHttpEndpoint = existing.EnableHttpEndpoint,
-                HttpEndpoint = existing.HttpEndpoint,
-                HttpEndpointTypeId = existing.HttpEndpointTypeId,
-                EnableNotification = existing.EnableNotification,
-                NotificationTypeId = existing.NotificationTypeId,
-                NotificationDestination = existing.NotificationDestination,
-                NotificationSubject = existing.NotificationSubject,
-                NotificationBody = existing.NotificationBody,
-                Priority = existing.Priority,
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -269,6 +223,94 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflowStatus>> GetByGuidsAsync(IReadOnlyCollection<Guid> guids,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowStatus
+                .Where(w => guids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
+        }
+
+        public Task<List<CaseWorkflowStatus>> GetByGuidsIncludingDeletedAsync(IReadOnlyCollection<Guid> guids,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowStatus.Where(w => guids.Contains(w.Guid)).ToListAsync(token);
+        }
+
+        public Task<List<CaseWorkflowStatus>> GetByCaseWorkflowIdsAsync(IReadOnlyCollection<int> caseWorkflowIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowStatus
+                .Where(w => w.CaseWorkflowId != null && caseWorkflowIds.Contains(w.CaseWorkflowId.Value)
+                                                     && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
+        }
+
+        private async Task<CaseWorkflowStatus> UpdateVersionedAsync(CaseWorkflowStatus model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflowStatus
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowStatus>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new CaseWorkflowStatusVersion
+            {
+                CaseWorkflowStatusId = existing.Id,
+                CaseWorkflowId = existing.CaseWorkflowId,
+                Name = existing.Name,
+                Description = existing.Description,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version,
+                Sql = existing.Sql,
+                ForeColor = existing.ForeColor,
+                BackColor = existing.BackColor,
+                EnableHttpEndpoint = existing.EnableHttpEndpoint,
+                HttpEndpoint = existing.HttpEndpoint,
+                HttpEndpointTypeId = existing.HttpEndpointTypeId,
+                EnableNotification = existing.EnableNotification,
+                NotificationTypeId = existing.NotificationTypeId,
+                NotificationDestination = existing.NotificationDestination,
+                NotificationSubject = existing.NotificationSubject,
+                NotificationBody = existing.NotificationBody,
+                Priority = existing.Priority,
+                OutcomeId = existing.OutcomeId,
+                MaxDwellMinutes = existing.MaxDwellMinutes,
+                MaxDwellInterval = existing.MaxDwellInterval,
+                MaxDwellValue = existing.MaxDwellValue
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

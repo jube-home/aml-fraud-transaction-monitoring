@@ -20,6 +20,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class UserInTenantRepository
@@ -78,7 +79,7 @@ namespace Jube.Data.Repository
         public Task<bool> ExistsTenantRegistryAsync(int tenantRegistryId, CancellationToken token = default)
         {
             return dbContext.TenantRegistry.AnyAsync(w =>
-                w.Id == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null), token);
+                w.Id == tenantRegistryId && w.Active == 1 && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public UserInTenant GetCurrentTenantRegistry()
@@ -99,6 +100,13 @@ namespace Jube.Data.Repository
                 .Where(w => w.User == userName)
                 .Select(s => (int?)s.TenantRegistryId)
                 .FirstOrDefaultAsync(token);
+        }
+
+        public static Task<List<string>> ListUserByTenantRegistryIdAsync(DbContext dbContext, int tenantRegistryId,
+            CancellationToken token = default)
+        {
+            return dbContext.UserInTenant.Where(w => w.TenantRegistryId == tenantRegistryId).Select(s => s.User)
+                .ToListAsync(token);
         }
     }
 }

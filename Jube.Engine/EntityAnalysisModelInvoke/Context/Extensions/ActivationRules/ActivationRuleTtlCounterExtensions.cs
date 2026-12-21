@@ -11,13 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Dictionary;
+using Jube.Dto.Options;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Extensions;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
@@ -30,8 +34,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             EntityAnalysisModelActivationRule evaluateActivationRule,
             IReadOnlyDictionary<int, EntityAnalysisModel> availableModels, CacheService cacheService)
         {
-            if (!evaluateActivationRule.EnableTtlCounter || context.EntityAnalysisModelInstanceEntryPayload
-                    .EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+            if (!evaluateActivationRule.EnableTtlCounter || !context.Effects.Allows(ReplayEffect.TtlCounterIncrement))
             {
                 return;
             }
@@ -78,6 +81,27 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     return;
                 }
 
+                var (cancel, incrementValue) = await context.RaiseBeforeAsync(InlineScriptEventKind.TtlCounterIncrement,
+                        evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                        ResolveIncrementValue(foundTtlCounter, context.EntityAnalysisModelInstanceEntryPayload.Payload))
+                    .ConfigureAwait(false);
+
+                if (cancel)
+                {
+                    context.TraceLog(
+                        $"will not increment TTL counter {foundTtlCounter.Name} as an Inline Script has vetoed it.");
+
+                    return;
+                }
+
+                if (foundTtlCounter.EnableSum && (!double.IsFinite(incrementValue) || incrementValue < 0))
+                {
+                    context.TraceLog(
+                        $"will not increment TTL counter {foundTtlCounter.Name} as the sum value {incrementValue} from {foundTtlCounter.TtlCounterDataValue} is negative or not a finite number.");
+
+                    return;
+                }
+
                 if (context.Environment.AppSettings("ActivationRuleIdempotency")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
@@ -85,9 +109,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                             .CheckAndClaimIdempotencyAsync(
                                 context.EntityAnalysisModel.Instance.TenantRegistryId,
                                 context.EntityAnalysisModel.Instance.Guid,
+                                foundTtlCounter.Guid,
                                 context.EntityAnalysisModelInstanceEntryPayload
-                                    .EntityAnalysisModelInstanceEntryGuid,
-                                foundTtlCounter.Guid))
+                                    .EntityAnalysisModelInstanceEntryGuid))
                     {
                         context.TraceLog(
                             $"has built a TTL Counter insert payload of TTLCounterName as {foundTtlCounter.Name}, TTLCounterDataName as {foundTtlCounter.TtlCounterDataName} and TTLCounterDataNameValue as {context.EntityAnalysisModelInstanceEntryPayload.Payload[foundTtlCounter.TtlCounterDataName]} but failed idempotency check.");
@@ -103,9 +127,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
                 context.TraceLog(
                     $"has built a TTL Counter insert payload of TTLCounterName as {foundTtlCounter.Name}, TTLCounterDataName as {foundTtlCounter.TtlCounterDataName} and TTLCounterDataNameValue as {context.EntityAnalysisModelInstanceEntryPayload.Payload[foundTtlCounter.TtlCounterDataName]}. Is about to insert the entry.");
-
-                var incrementValue = ResolveIncrementValue(foundTtlCounter,
-                    context.EntityAnalysisModelInstanceEntryPayload.Payload);
 
                 if (foundTtlCounter.EnableSum)
                 {
@@ -152,7 +173,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                         .CacheTtlCounterRepository
                         .IncrementTtlCounterCacheAsync(
                             context.EntityAnalysisModel.Instance.TenantRegistryId,
-                            context.EntityAnalysisModel.Instance.Guid,
+                            evaluateActivationRule.EntityAnalysisModelGuidTtlCounter,
                             foundTtlCounter.TtlCounterDataName,
                             payloadValue.AsString(),
                             foundTtlCounter.Guid, incrementValue,
@@ -166,6 +187,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
                     context.EntityAnalysisModelInstanceEntryPayload.TtlCounter[
                         foundTtlCounter.Name] = ttlCounterValue;
+
+                    SyncArchiveKey(context, foundTtlCounter.Name, ttlCounterValue);
                 }
                 else
                 {
@@ -182,6 +205,21 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             {
                 context.TraceLog(
                     $"has matched the name in the activation rule to the TTL counters loaded for {context.EntityAnalysisModel.Instance.Name} and has finished processing.");
+            }
+        }
+
+        private static void SyncArchiveKey(Context context, string name, double value)
+        {
+            var archiveKeys = context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys;
+
+            lock (archiveKeys)
+            {
+                foreach (var archiveKey in archiveKeys.Where(archiveKey =>
+                             archiveKey.ProcessingTypeId == (byte)ArchiveKeyProcessingType.TtlCounter
+                             && string.Equals(archiveKey.Key, name, StringComparison.Ordinal)))
+                {
+                    archiveKey.KeyValueLong = (long)value;
+                }
             }
         }
 
@@ -202,12 +240,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     ? pinned
                     : model.Snapshot;
 
-                foreach (var candidate in snapshot.ModelTtlCounters)
+                foreach (var candidate in snapshot.ModelTtlCounters.Where(candidate =>
+                             evaluateActivationRule.EntityAnalysisModelTtlCounterGuid == candidate.Guid))
                 {
-                    if (evaluateActivationRule.EntityAnalysisModelTtlCounterGuid == candidate.Guid)
-                    {
-                        return (model, candidate);
-                    }
+                    return (model, candidate);
                 }
             }
 

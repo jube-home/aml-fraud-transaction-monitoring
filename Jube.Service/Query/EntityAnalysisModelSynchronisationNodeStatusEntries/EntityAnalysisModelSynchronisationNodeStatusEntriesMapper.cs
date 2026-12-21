@@ -31,6 +31,6 @@ namespace Jube.Service.Query.EntityAnalysisModelSynchronisationNodeStatusEntries
         };
 
         public static List<EntityAnalysisModelSynchronisationNodeStatusEntriesDto> ToDto(
-            IEnumerable<DataDto> source) => source.Select(ToDto).ToList();
+            IEnumerable<DataDto> source) => [.. source.Select(ToDto)];
     }
 }

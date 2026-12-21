@@ -11,52 +11,46 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code.Waf
 {
     public sealed class WafRegistryRefreshService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        WafRegistry registry) : BackgroundService
+        WafRegistry registry,
+        IBackgroundJobRegistry backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        public Task StartAsync(CancellationToken token)
         {
-            if (!IsEnabled())
-            {
-                return;
-            }
+            var job = backgroundJobs.Register("WafRegistryRefresh:Refresh");
+            var window = ComputeWindow(
+                dynamicEnvironment.AppSettings("WafRefreshInterval"), Setting("WafRefreshIntervalValue", 30));
 
-            await RefreshAsync(stoppingToken).ConfigureAwait(false);
-
-            using var timer = new PeriodicTimer(ComputeWindow(
-                dynamicEnvironment.AppSettings("WafRefreshInterval"), Setting("WafRefreshIntervalValue", 30)));
-
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            return BackgroundJobLoop.RunAsync(job, TimeSpan.Zero, window, async (run, cancellationToken) =>
             {
                 try
                 {
-                    await RefreshAsync(stoppingToken).ConfigureAwait(false);
+                    run.Items(await RefreshAsync(cancellationToken).ConfigureAwait(false));
                 }
-                catch (OperationCanceledException)
+                catch (Exception ex) when (ex is not OperationCanceledException ||
+                                           !cancellationToken.IsCancellationRequested)
                 {
-                    throw;
-                }
-                catch (Exception ex)
-                {
+                    run.Failed(ex);
                     log.Error($"Waf: A refresh of the signature and exception registry has failed as {ex}.");
                 }
-            }
+            }, log, null, token);
         }
 
-        private async Task RefreshAsync(CancellationToken token)
+        private async Task<int> RefreshAsync(CancellationToken token)
         {
             var maxTimeout = Setting("WafMaxRegexTimeoutMilliseconds", 100);
 
@@ -74,11 +68,8 @@ namespace Jube.App.Code.Waf
                 log.Debug(
                     $"Waf: Registry refreshed with {ruleSet.Signatures.Count} signatures and {ruleSet.Exceptions.Count} exceptions.");
             }
-        }
 
-        private bool IsEnabled()
-        {
-            return "True".Equals(dynamicEnvironment.AppSettings("WafEnabled"), StringComparison.OrdinalIgnoreCase);
+            return ruleSet.Signatures.Count + ruleSet.Exceptions.Count;
         }
 
         private int Setting(string key, int fallback)

@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelList
                     Guid = list.Guid,
                     EntityAnalysisModelGuid = list.EntityAnalysisModelGuid,
                     Name = list.Name,
+                    Description = list.Description,
                     Active = list.Active == 1,
                     Locked = list.Locked == 1,
                     CreatedUser = list.CreatedUser,
@@ -45,16 +46,18 @@ namespace Jube.Service.EntityAnalysisModelList
 
         public static List<EntityAnalysisModelListDto> ToDto(IEnumerable<ListPoco>? source)
         {
-            return (source ?? Enumerable.Empty<ListPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ListPoco ToPoco(EntityAnalysisModelListDto dto)
         {
             return new ListPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelGuid = dto.EntityAnalysisModelGuid,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)
             };

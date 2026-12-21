@@ -17,12 +17,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
     public static class UpdateContextStateWithActivationRulesOutcomeExtensions
     {
-        public static Context UpdateContextStateWithActivationRulesOutcome(this Context context, int activationRuleCount,
+        public static Context UpdateContextStateWithActivationRulesOutcome(this Context context,
+            int activationRuleCount,
             int? prevailingActivationRuleId, CreateCase createCase)
         {
-
-            context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelActivationRuleCount = activationRuleCount;
-            context.EntityAnalysisModelInstanceEntryPayload.PrevailingEntityAnalysisModelActivationRuleId = prevailingActivationRuleId;
+            context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelActivationRuleCount =
+                activationRuleCount;
+            context.EntityAnalysisModelInstanceEntryPayload.PrevailingEntityAnalysisModelActivationRuleId =
+                prevailingActivationRuleId;
             context.EntityAnalysisModelInstanceEntryPayload.CreateCase = createCase;
 
             return context;

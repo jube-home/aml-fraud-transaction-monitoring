@@ -1,11 +1,13 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 namespace Jube.Dictionary.Extensions
 {
     using Int32 = int;
 
     public static partial class Extensions
     {
+        [Description("Returns a TimeSpan representing the number of days.")]
         public static TimeSpan Days(this Int32 @this)
         {
             return TimeSpan.FromDays(@this);

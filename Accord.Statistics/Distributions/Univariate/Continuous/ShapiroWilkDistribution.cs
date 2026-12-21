@@ -120,7 +120,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (samples < 4)
             {
-                throw new ArgumentOutOfRangeException("samples",
+                throw new ArgumentOutOfRangeException(nameof(samples),
                     "The number of samples must be higher than 3.");
             }
 
@@ -232,8 +232,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("W(x; n = {0})",
-                NumberOfSamples.ToString(format, formatProvider));
+            return $"W(x; n = {NumberOfSamples.ToString(format, formatProvider)})";
         }
 
         /// <summary>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ დახურულ საქმეებზე ტრიაჟის ხელახლა გაშვების უფლება.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>სამუშაო პროცესი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ReplaysAlreadyActive" xml:space="preserve">
+    <value>ხელახალი გაშვებები უკვე მოლოდინშია ან მიმდინარეობს; დაიწყეთ სხვა მათი დასრულების შემდეგ.</value>
+  </data>
+    <data name="DispositionIdInvalid" xml:space="preserve">
+    <value>განკარგულება უნდა იყოს 1, 2 ან 3.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>შენიშვნა სავალდებულოა.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>შენიშვნა უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+    <data name="ResultNotFound" xml:space="preserve">
+    <value>შედეგი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ReplayNotFound" xml:space="preserve">
+    <value>ხელახალი გაშვება ვერ მოიძებნა.</value>
+  </data>
+    <data name="ToDateBeforeFromDate" xml:space="preserve">
+    <value>პერიოდის დასასრული მის დასაწყისზე გვიან უნდა იყოს.</value>
+  </data>
+    <data name="WindowMaxDays" xml:space="preserve">
+    <value>პერიოდი უნდა იყოს {0} დღე ან ნაკლები.</value>
+  </data>
+    <data name="MaximumCasesRange" xml:space="preserve">
+    <value>საქმეების მაქსიმალური რაოდენობა უნდა იყოს {0}-დან {1}-მდე.</value>
+  </data>
+    <data name="AsOfMinutesRange" xml:space="preserve">
+    <value>ზღვარი უნდა იყოს {0}-დან {1} წუთამდე.</value>
+  </data>
+    <data name="PromptMaxLength" xml:space="preserve">
+    <value>მოთხოვნის ტექსტი უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+</root>

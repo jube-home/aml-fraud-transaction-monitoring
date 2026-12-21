@@ -121,13 +121,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     nameof(costFalseNegative));
             }
 
-            foreach (var cost in new[] { costFalseNegative, costFalsePositive })
+            if (new[] { costFalseNegative, costFalsePositive }.Any(cost =>
+                    cost.HasValue && (double.IsNaN(cost.Value) || double.IsInfinity(cost.Value) || cost.Value < 0d)))
             {
-                if (cost.HasValue && (double.IsNaN(cost.Value) || double.IsInfinity(cost.Value) || cost.Value < 0d))
-                {
-                    throw new ArgumentException("Costs must be finite numbers that are not negative.",
-                        nameof(costFalseNegative));
-                }
+                throw new ArgumentException("Costs must be finite numbers that are not negative.",
+                    nameof(costFalseNegative));
             }
         }
 
@@ -292,13 +290,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 KappaWeightingUsed = weighting.ToString(),
                 MatthewsCorrelation = mcc,
                 Beta = beta,
-                PerClass = perClass.ToArray(),
+                PerClass = [.. perClass],
                 Macro = macro,
                 Micro = micro,
                 Weighted = weighted,
-                TopConfusions = confusions.OrderByDescending(c => c.Count)
-                    .ThenBy(c => c.ActualClass, StringComparer.Ordinal)
-                    .ThenBy(c => c.PredictedClass, StringComparer.Ordinal).Take(topConfusions).ToArray()
+                TopConfusions =
+                [
+                    .. confusions.OrderByDescending(c => c.Count)
+                        .ThenBy(c => c.ActualClass, StringComparer.Ordinal)
+                        .ThenBy(c => c.PredictedClass, StringComparer.Ordinal).Take(topConfusions)
+                ]
             };
         }
     }

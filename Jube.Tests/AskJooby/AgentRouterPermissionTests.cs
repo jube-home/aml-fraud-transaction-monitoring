@@ -35,11 +35,11 @@ namespace Jube.Test.AskJooby
             var availableAgents = AgentDefinitions.Available(specs => specs.Contains(AskJoobyPermissions.Access));
             availableAgents.Should().ContainKey("researcher");
 
-            var deniedAgents = new Dictionary<string, AgentDefinition>();
             var chatClient = new FakeRoutingChatClient("researcher");
 
             var agentType = await AgentRouter.RouteAsync(
-                "Look up what the documentation says about abstraction rules", chatClient, null, deniedAgents);
+                "Look up what the documentation says about abstraction rules", chatClient, null,
+                new Dictionary<string, AgentDefinition>());
 
             agentType.Should().Be("general");
         }

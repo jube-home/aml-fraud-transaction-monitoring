@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class PrincipalComponentRecallTests
     {
         private static double[][] Correlated(int n, int seed, double correlation, int noiseColumns = 0)
@@ -112,11 +113,6 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                 deviations[j] = scaler.StandardDeviation;
             }
 
-            double[] Standardise(double[] row)
-            {
-                return [.. Enumerable.Range(0, 3).Select(j => Standardisation.ZScore(row[j], means[j], deviations[j]))];
-            }
-
             var design = trainRows.Select(Standardise).ToArray();
             var analysis = new PrincipalComponentAnalysis();
             analysis.Learn(design);
@@ -132,6 +128,13 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                 {
                     Math.Abs(Math.Abs(actual[c]) - Math.Abs(oracle[c])).Should().BeLessThan(1e-6);
                 }
+            }
+
+            return;
+
+            double[] Standardise(double[] row)
+            {
+                return [.. Enumerable.Range(0, 3).Select(j => Standardisation.ZScore(row[j], means[j], deviations[j]))];
             }
         }
 

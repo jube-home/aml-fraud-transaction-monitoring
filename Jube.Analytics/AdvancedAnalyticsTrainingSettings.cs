@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Jube.Analytics
 {
     public sealed class AdvancedAnalyticsTrainingSettings
@@ -26,6 +28,7 @@ namespace Jube.Analytics
         public const string OnlineMaxRowsKey = "AdvancedAnalyticsTrainingOnlineMaxRows";
         private static volatile AdvancedAnalyticsTrainingSettings current = new();
 
+        [AllowNull]
         public static AdvancedAnalyticsTrainingSettings Current
         {
             get => current;
@@ -61,7 +64,7 @@ namespace Jube.Analytics
             };
         }
 
-        private static long Positive(Func<string, string> appSettings, string key, long fallback)
+        private static long Positive(Func<string, string>? appSettings, string key, long fallback)
         {
             var configured = appSettings?.Invoke(key);
 

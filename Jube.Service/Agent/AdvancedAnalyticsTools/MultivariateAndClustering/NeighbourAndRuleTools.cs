@@ -119,7 +119,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     }
                 }
 
-                results[q] = new NeighbourQueryResult(q, found.Take(neighbours).ToArray());
+                results[q] = new NeighbourQueryResult(q, [.. found.Take(neighbours)]);
             }
 
             return results;
@@ -239,13 +239,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
                 var scores = model.Scores(newData[i]);
                 var total = scores.Sum();
-                shares[i] = votes.Select(v => v / found.Length).ToArray();
-                weighted[i] = scores.Select(sc => total > 0 ? sc / total : 0.0).ToArray();
+                shares[i] = [.. votes.Select(v => v / found.Length)];
+                weighted[i] = [.. scores.Select(sc => total > 0 ? sc / total : 0.0)];
                 var best = 0;
 
                 for (var c = 1; c < shares[i].Length; c++)
                 {
                     if (shares[i][c] > shares[i][best]
+                        // ReSharper disable once CompareOfFloatsByEqualityOperator
                         || (shares[i][c] == shares[i][best] && weighted[i][c] > weighted[i][best]))
                     {
                         best = c;
@@ -291,15 +292,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             for (var i = 0; i < data.Length; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                var self = i;
                 var distances = new List<double>(data.Length - 1);
-
-                for (var j = 0; j < data.Length; j++)
-                {
-                    if (i != j)
-                    {
-                        distances.Add(function(data[i], data[j]));
-                    }
-                }
+                distances.AddRange(data.Where((_, j) => self != j).Select(other => function(data[self], other)));
 
                 distances.Sort();
                 kth[i] = distances[neighbours - 1];
@@ -312,7 +307,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var flags = kth.Select(v => v > threshold).ToArray();
 
             return new NeighbourOutlierResult(data.Length, neighbours, kth, mean, threshold, flags,
-                Enumerable.Range(0, flags.Length).Where(i => flags[i]).ToArray());
+                [.. Enumerable.Range(0, flags.Length).Where(i => flags[i])]);
         }
 
         [AdvancedAnalyticsTool("MineAssociationRules")]
@@ -361,9 +356,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                         nameof(transactions));
                 }
 
-                cleaned[i] = transactions[i].Where(item => !string.IsNullOrWhiteSpace(item))
-                    .Distinct(StringComparer.Ordinal)
-                    .ToArray();
+                cleaned[i] =
+                [
+                    .. transactions[i].Where(item => !string.IsNullOrWhiteSpace(item))
+                        .Distinct(StringComparer.Ordinal)
+                ];
 
                 if (cleaned[i].Length > 12)
                 {
@@ -394,19 +391,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var matcher = apriori.Learn(encoded);
             var n = (double)transactions.Length;
 
-            int Count(IEnumerable<int> items)
-            {
-                var key = new SortedSet<int>(items);
-
-                return apriori.Frequent.TryGetValue(key, out var found) ? found : 0;
-            }
-
             var itemsets = apriori.Frequent
                 .OrderByDescending(p => p.Value)
                 .ThenBy(p => p.Key.Count)
                 .ThenBy(p => string.Join("\u0001", p.Key.Select(c => vocabulary[c])), StringComparer.Ordinal)
                 .Take(maxItemsets)
-                .Select(p => new FrequentItemset(p.Key.Select(c => vocabulary[c]).ToArray(), p.Value, p.Value / n))
+                .Select(p => new FrequentItemset([.. p.Key.Select(c => vocabulary[c])], p.Value, p.Value / n))
                 .ToArray();
 
             var rules = matcher.Rules
@@ -420,8 +410,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     var yShare = yCount / n;
 
                     return new AssociationRuleResult(
-                        r.X.Select(c => vocabulary[c]).ToArray(),
-                        r.Y.Select(c => vocabulary[c]).ToArray(),
+                        [.. r.X.Select(c => vocabulary[c])],
+                        [.. r.Y.Select(c => vocabulary[c])],
                         support,
                         confidence,
                         yShare > 0 ? confidence / yShare : double.NaN,
@@ -438,6 +428,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 .ToArray();
 
             return new AssociationMiningResult(transactions.Length, vocabulary.Length, itemsets, rules);
+
+            int Count(IEnumerable<int> items)
+            {
+                var key = new SortedSet<int>(items);
+
+                return apriori.Frequent.GetValueOrDefault(key);
+            }
         }
 
         private static Func<double[], double[], double> NeighbourDistance(NeighbourMetric metric, double order)
@@ -451,7 +448,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             }, order);
         }
 
-        private static IMetric<double[]> TreeMetric(NeighbourMetric metric, double order)
+        private static IMetric<double[]> TreeMetric(NeighbourMetric metric, double minkowskiOrder)
         {
             switch (metric)
             {
@@ -460,13 +457,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 case NeighbourMetric.Chebyshev:
                     return new Chebyshev();
                 case NeighbourMetric.Minkowski:
-                    if (double.IsNaN(order) || order < 1)
+                    if (double.IsNaN(minkowskiOrder) || minkowskiOrder < 1)
                     {
-                        throw new ArgumentException($"minkowskiOrder must be at least 1 but was {order}.",
-                            "minkowskiOrder");
+                        throw new ArgumentException($"minkowskiOrder must be at least 1 but was {minkowskiOrder}.",
+                            nameof(minkowskiOrder));
                     }
 
-                    return new Minkowski(order);
+                    return new Minkowski(minkowskiOrder);
+                case NeighbourMetric.Euclidean:
                 default:
                     return new Euclidean();
             }
@@ -483,25 +481,28 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 {
                     var tree = KDTree.FromData(reference, indices, TreeMetric(metric, order));
 
-                    return (query, k) => tree.Nearest(query, Math.Min(k, reference.Length)).Select(n => n.Node.Value)
-                        .ToList();
+                    return (query, k) =>
+                        [.. tree.Nearest(query, Math.Min(k, reference.Length)).Select(n => n.Node.Value)];
                 }
                 case NeighbourSearchIndex.VpTree:
                 {
                     var tree = VPTree.FromData(reference, indices,
                         new DelegateDistance(function));
 
-                    return (query, k) => tree.Nearest(query, Math.Min(k, reference.Length)).Select(n => n.Node.Value)
-                        .ToList();
+                    return (query, k) =>
+                        [.. tree.Nearest(query, Math.Min(k, reference.Length)).Select(n => n.Node.Value)];
                 }
+                case NeighbourSearchIndex.BruteForce:
                 default:
-                    return (query, k) => Enumerable.Range(0, reference.Length)
-                        .Select(i => (Row: i, Distance: function(query, reference[i])))
-                        .OrderBy(t => t.Distance)
-                        .ThenBy(t => t.Row)
-                        .Take(k)
-                        .Select(t => t.Row)
-                        .ToList();
+                    return (query, k) =>
+                    [
+                        .. Enumerable.Range(0, reference.Length)
+                            .Select(i => (Row: i, Distance: function(query, reference[i])))
+                            .OrderBy(t => t.Distance)
+                            .ThenBy(t => t.Row)
+                            .Take(k)
+                            .Select(t => t.Row)
+                    ];
             }
         }
     }

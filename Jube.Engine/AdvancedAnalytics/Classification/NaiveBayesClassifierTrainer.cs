@@ -149,24 +149,12 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 }
             }
 
-            double[] Fill(double[] row)
-            {
-                var filled = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return filled;
-            }
-
             var trainDesign = trainX.Select(Fill).ToArray();
 
             var rawVariance1 = PerClassVariance(trainDesign, trainY, 1, variableCount);
             var rawVariance0 = PerClassVariance(trainDesign, trainY, 0, variableCount);
             var floored = new bool[variableCount];
-            IFittingOptions[] innerOptions = new IFittingOptions[variableCount];
+            var innerOptions = new IFittingOptions[variableCount];
 
             for (var j = 0; j < variableCount; j++)
             {
@@ -273,7 +261,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                     warnings.Add(new AdvancedAnalyticsWarning(NaiveBayesWarningCodes.CalibratorNotIncreasing,
                         "The calibrator has a non-positive slope: on the validation split the model ranks cases the wrong way round."));
                 }
-                else if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                else if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(NaiveBayesWarningCodes.CalibratorNotIncreasing,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the native posterior was over- or under-confident."));
@@ -365,6 +353,18 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Fill(double[] row)
+            {
+                var filled = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return filled;
+            }
         }
 
         private static double[] PerClassVariance(double[][] design, int[] labels, int targetClass, int variableCount)
@@ -402,11 +402,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
             double? auc = null, ap = null;
 
             if (bothClasses)
@@ -423,6 +418,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 Number(BinaryMetrics.ExpectedCalibrationError(probabilities, labels)), threshold,
                 confusion.TruePositives, confusion.FalsePositives, confusion.TrueNegatives, confusion.FalseNegatives,
                 Number(confusion.Precision), Number(confusion.Recall), Number(confusion.F1), Number(confusion.Mcc));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

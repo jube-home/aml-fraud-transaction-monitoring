@@ -32,7 +32,7 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(values);
 
-            return values.Select(Transform).ToArray();
+            return [.. values.Select(Transform)];
         }
 
         public static MinMaxScaler Fit(double[] values, bool clip = false)

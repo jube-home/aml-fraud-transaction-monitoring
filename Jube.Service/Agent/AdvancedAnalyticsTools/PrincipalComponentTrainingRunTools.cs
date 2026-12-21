@@ -14,6 +14,7 @@
 using System.ComponentModel;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Interfaces;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Models;
+using Jube.Service.Query.JobAwait;
 
 namespace Jube.Service.Agent.AdvancedAnalyticsTools
 {
@@ -27,9 +28,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "Principal component analysis re-expresses a set of correlated variables as a smaller set of uncorrelated components, each a weighted sum of the original variables: the first component is the single direction along which the rows vary the most, the second is the direction of the next most variance that is perpendicular to the first, and so on, until the components collectively account for as much of the original variance as the caller asks for. " +
             "It is unsupervised and has no notion of a correct answer or a label to predict; it is a description of how the rows are shaped, useful for compressing many redundant variables into a few informative ones, for visualising high-dimensional data, or for feeding a smaller number of decorrelated inputs into a downstream model. " +
             "Give the rows inline, one array of numbers per case with NaN for a missing value; every column is a variable that contributes to the fitted directions, there is no label column. " +
-            "To follow the run, call GetPrincipalComponentTrainingRunStatus with the returned run id until it reports Succeeded, Failed or Cancelled, then call GetPrincipalComponentTrainingRunResult. Training never makes the resulting version live.")]
+            "To get the outcome, call GetPrincipalComponentTrainingRunResult with the returned run id: it waits for the run to finish and returns the result in one call, so there is no need to poll GetPrincipalComponentTrainingRunStatus. Training never makes the resulting version live.")]
         public Task<PrincipalComponentTrainingRunSubmissionView> SubmitPrincipalComponentTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -85,7 +86,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [AdvancedAnalyticsRequiresPermission(AdvancedAnalyticsPermissions.Analytics)]
         [Description(
             "Reads where a queued principal component training run has got to: Pending while it waits for a worker, Running while it trains, then Succeeded, Failed or Cancelled, which are final. " +
-            "It also returns the elapsed seconds and, for a failed or cancelled run, the reason. Poll it every few seconds until Finished is true.")]
+            "It also returns the elapsed seconds and, for a failed or cancelled run, the reason. There is no need to poll it: the result tool waits for the run to finish.")]
         public Task<PrincipalComponentTrainingRunStatusView> GetPrincipalComponentTrainingRunStatusAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
@@ -111,12 +112,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [Description(
             "Returns the outcome of a principal component training run and, once it Succeeded, the version it produced and its complete evidence: the eigenvalue of every available component (its share of the total variance, largest first), the cumulative variance the retained components explain together, how many components were actually kept, the mean per-row reconstruction error on the training, validation and held-out test splits (how far a row's standardised values sit from what its retained component scores alone can rebuild; lower means the retained components lose less information) and warnings. " +
             "Read the warnings and the cumulative variance before deciding whether the version deserves promotion; a run that is not finished, or that failed or was cancelled, carries no evidence.")]
-        public Task<PrincipalComponentTrainingRunResultView> GetPrincipalComponentTrainingRunResultAsync(
+        public async Task<PrincipalComponentTrainingRunResultView> GetPrincipalComponentTrainingRunResultAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
+            [Description(
+                "How many seconds to wait for the run to finish before answering; 0 answers at once. Defaults to " +
+                "120 and is at most 150. A run still unfinished after the wait is returned as it stands.")]
+            int waitSeconds = JobAwaiter.DefaultWaitSeconds,
             CancellationToken cancellationToken = default)
         {
-            return runs.GetResultAsync(runId, cancellationToken);
+            await runs.WaitAsync(runId, waitSeconds, cancellationToken).ConfigureAwait(false);
+
+            return await runs.GetResultAsync(runId, cancellationToken).ConfigureAwait(false);
         }
     }
 }

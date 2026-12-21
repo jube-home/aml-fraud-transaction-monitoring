@@ -299,10 +299,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     }
                 }
 
-                if (Model == null)
-                {
-                    Model = Create(SupportVectorLearningHelper.GetNumberOfInputs(kernel, x), kernel);
-                }
+                Model ??= Create(SupportVectorLearningHelper.GetNumberOfInputs(kernel, x), kernel);
 
                 Model.Kernel = kernel;
 
@@ -355,9 +352,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 var success = s.Minimize();
 
                 var sv = 0;
-                for (var i = 0; i < Lagrange.Length; i++)
+                foreach (var lagrange in Lagrange)
                 {
-                    if (Lagrange[i] > 0)
+                    if (lagrange > 0)
                     {
                         sv++;
                     }

@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220430125447)]
-    public class AddExhaustiveSearchInstanceTrialInstanceTopologyTrialFk : Migration
+    public class AddExhaustiveSearchInstanceTrialInstanceTopologyTrialFk : AnnouncedMigration
     {
         public override void Up()
         {

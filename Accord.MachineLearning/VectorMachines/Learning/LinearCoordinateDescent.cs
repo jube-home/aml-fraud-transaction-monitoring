@@ -273,7 +273,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 eps = value;
@@ -309,8 +309,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             solver.Optimize();
             solver.TraceObjective();
 
-            Model.SupportVectors = new[] { w.First(Model.NumberOfInputs) };
-            Model.Weights = new[] { 1.0 };
+            Model.SupportVectors = [w.First(Model.NumberOfInputs)];
+            Model.Weights = [1.0];
             Model.Threshold = w[biasIndex];
         }
     }

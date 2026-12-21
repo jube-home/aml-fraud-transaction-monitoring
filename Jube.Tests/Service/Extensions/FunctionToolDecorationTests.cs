@@ -30,6 +30,7 @@ namespace Jube.Test.Service.Extensions
         private static IEnumerable<(Type Group, FunctionToolGroupAttribute GroupAttribute, MethodInfo Method, string
             Name)> Tools()
         {
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var type in typeof(FunctionToolAttribute).Assembly.GetTypes()
                          .OrderBy(t => t.FullName, StringComparer.Ordinal))
             {

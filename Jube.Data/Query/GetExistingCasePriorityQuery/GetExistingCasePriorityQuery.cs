@@ -18,7 +18,7 @@ namespace Jube.Data.Query.GetExistingCasePriorityQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
 
     public class GetExistingCasePriorityQuery(DbContext dbContext)
     {
@@ -39,7 +39,8 @@ namespace Jube.Data.Query.GetExistingCasePriorityQuery
                 select new GetExistingCasePriorityQueryDto
                 {
                     Priority = s.Priority,
-                    CaseId = c.Id
+                    CaseId = c.Id,
+                    EntityAnalysisModelInstanceEntryGuid = c.EntityAnalysisModelInstanceEntryGuid
                 }).FirstOrDefaultAsync(token);
         }
     }

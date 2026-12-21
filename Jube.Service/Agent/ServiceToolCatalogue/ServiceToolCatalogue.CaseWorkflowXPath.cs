@@ -41,15 +41,25 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "CaseWorkflowXPathListByWorkflowIdActiveDrillOnly", OperationKind.Read, true,
                     false,
-                    "Lists active, Drill-enabled Case Workflow XPath extractions for a parent Case Workflow that " +
-                    "the caller holds a role grant on.",
+                    "Lists active Case Workflow XPath extractions whose source field is flagged Archive Key for a parent " +
+                    "Case Workflow that the caller holds a role grant on.",
                     CaseWorkflowXPathService.ActiveOnlyPermissions),
                 new ServiceToolDescriptor(
                     "CaseWorkflowXPathListByWorkflowGuidActiveDrillOnly", OperationKind.Read, true,
                     false,
-                    "Lists active, Drill-enabled Case Workflow XPath extractions for a parent Case Workflow (by " +
-                    "Guid) that the caller holds a role grant on.",
+                    "Lists active Case Workflow XPath extractions whose source field is flagged Archive Key for a parent " +
+                    "Case Workflow (by Guid) that the caller holds a role grant on.",
                     CaseWorkflowXPathService.ActiveOnlyPermissions),
+                new ServiceToolDescriptor(
+                    "CaseWorkflowXPathFields", OperationKind.Read, true, false,
+                    "Lists the fields of the workflow's model a Case Workflow XPath extraction may read, with " +
+                    "whether each is flagged Archive Key.",
+                    CaseWorkflowXPathService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseWorkflowXPathPreview", OperationKind.Read, true, false,
+                    "Previews what a Case Workflow XPath source would extract from the newest archived " +
+                    "transactions: coverage and sample values per member, or the result of a composition.",
+                    CaseWorkflowXPathService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "CaseWorkflowXPathGet", OperationKind.Read, true, false,
                     "Returns a single Case Workflow XPath extraction by Id.",
@@ -60,7 +70,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     CaseWorkflowXPathService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "CaseWorkflowXPathCreate", OperationKind.Write, false, false,
-                    "Creates a Case Workflow XPath extraction; calling twice creates two.",
+                    "Creates a Case Workflow XPath extraction of a source field or a composition; calling twice creates two.",
                     CaseWorkflowXPathService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "CaseWorkflowXPathValidate", OperationKind.Read, true, false,

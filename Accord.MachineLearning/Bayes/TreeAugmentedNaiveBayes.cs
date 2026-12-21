@@ -37,13 +37,13 @@ namespace Accord.MachineLearning.Bayes
         {
             if (classes < 2)
             {
-                throw new ArgumentOutOfRangeException("classes",
+                throw new ArgumentOutOfRangeException(nameof(classes),
                     "The number of classses should be higher than 1 (currently detected: {0}).".Format(classes));
             }
 
             if (inputs <= 0)
             {
-                throw new ArgumentOutOfRangeException("inputs",
+                throw new ArgumentOutOfRangeException(nameof(inputs),
                     "The number of inputs should be higher than 0 (currently detected: {0}).".Format(inputs));
             }
 
@@ -86,14 +86,11 @@ namespace Accord.MachineLearning.Bayes
             get => priors;
             set
             {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
+                ArgumentNullException.ThrowIfNull(value);
 
                 if (value.Length != NumberOfOutputs)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 priors = value;
@@ -105,21 +102,18 @@ namespace Accord.MachineLearning.Bayes
             get => parents;
             set
             {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
+                ArgumentNullException.ThrowIfNull(value);
 
                 if (value.Length != NumberOfInputs)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 for (var i = 0; i < value.Length; i++)
                 {
                     if (value[i] < -1 || value[i] >= value.Length || value[i] == i)
                     {
-                        throw new ArgumentOutOfRangeException("value",
+                        throw new ArgumentOutOfRangeException(nameof(value),
                             "The parent of input {0} is invalid ({1}).".Format(i, value[i]));
                     }
 
@@ -128,7 +122,8 @@ namespace Accord.MachineLearning.Bayes
                     {
                         if (++steps > value.Length)
                         {
-                            throw new ArgumentException("The parents contain a cycle at input {0}.".Format(i), "value");
+                            throw new ArgumentException("The parents contain a cycle at input {0}.".Format(i),
+                                nameof(value));
                         }
                     }
                 }
@@ -161,7 +156,7 @@ namespace Accord.MachineLearning.Bayes
                     {
                         if (!(value[i][j] > 0) || double.IsInfinity(value[i][j]))
                         {
-                            throw new ArgumentOutOfRangeException("value",
+                            throw new ArgumentOutOfRangeException(nameof(value),
                                 "The variance at class {0}, input {1} should be positive and finite.".Format(i, j));
                         }
                     }
@@ -176,21 +171,18 @@ namespace Accord.MachineLearning.Bayes
             get => mutualInformation;
             set
             {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
+                ArgumentNullException.ThrowIfNull(value);
 
                 if (value.Length != NumberOfInputs)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 for (var i = 0; i < value.Length; i++)
                 {
                     if (value[i] == null || value[i].Length != NumberOfInputs)
                     {
-                        throw new DimensionMismatchException("value");
+                        throw new DimensionMismatchException(nameof(value));
                     }
                 }
 
@@ -200,21 +192,18 @@ namespace Accord.MachineLearning.Bayes
 
         private double[][] check(double[][] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != NumberOfOutputs)
             {
-                throw new DimensionMismatchException("value");
+                throw new DimensionMismatchException(nameof(value));
             }
 
             for (var i = 0; i < value.Length; i++)
             {
                 if (value[i] == null || value[i].Length != NumberOfInputs)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
             }
 
@@ -223,19 +212,16 @@ namespace Accord.MachineLearning.Bayes
 
         public override double LogLikelihood(double[] input, int classIndex)
         {
-            if (input == null)
-            {
-                throw new ArgumentNullException("input");
-            }
+            ArgumentNullException.ThrowIfNull(input);
 
             if (input.Length != NumberOfInputs)
             {
-                throw new DimensionMismatchException("input");
+                throw new DimensionMismatchException(nameof(input));
             }
 
             if (classIndex < 0 || classIndex >= NumberOfOutputs)
             {
-                throw new ArgumentOutOfRangeException("classIndex");
+                throw new ArgumentOutOfRangeException(nameof(classIndex));
             }
 
             var a = intercepts[classIndex];

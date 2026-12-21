@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.OverrideSurface
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107510000)]
-    public class AddActivationRuleForceAndOverrideKey : Migration
+    public class AddActivationRuleForceAndOverrideKey : AnnouncedMigration
     {
         public override void Up()
         {

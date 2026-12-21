@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Observability;
+using Jube.Test.AskJooby.Golden;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using Xunit;
@@ -29,15 +30,10 @@ namespace Jube.Test.AskJooby
     {
         private const string Affinity = "jube-tests-validation-model-coherence";
 
-        [Fact]
+        [FactIfLiveModel]
         public async Task ValidationModelFollowsASimpleDirectInstructionAsync()
         {
-            var client = BuildLiveChatClientOrNull();
-
-            if (client is null)
-            {
-                return;
-            }
+            var client = BuildLiveChatClient();
 
             using var affinity = ModelAffinityScope.Begin(Affinity);
 
@@ -53,15 +49,10 @@ namespace Jube.Test.AskJooby
                 "a model that can't follow a one-word instruction isn't fit to validate anything else");
         }
 
-        [Fact]
+        [FactIfLiveModel]
         public async Task ValidationModelProducesNonDegenerateProseForAnOpenEndedQuestionAsync()
         {
-            var client = BuildLiveChatClientOrNull();
-
-            if (client is null)
-            {
-                return;
-            }
+            var client = BuildLiveChatClient();
 
             using var affinity = ModelAffinityScope.Begin(Affinity);
 
@@ -81,14 +72,9 @@ namespace Jube.Test.AskJooby
                 "a coherent sentence doesn't repeat the same handful of words over and over");
         }
 
-        private static IChatClient? BuildLiveChatClientOrNull()
+        private static IChatClient BuildLiveChatClient()
         {
-            var apiKey = Environment.GetEnvironmentVariable("AskJoobyApiKey");
-
-            if (string.IsNullOrWhiteSpace(apiKey))
-            {
-                return null;
-            }
+            var apiKey = Environment.GetEnvironmentVariable(GoldenLiveClient.KeyVariable)!;
 
             var endpoint = Environment.GetEnvironmentVariable("AskJoobyApiEndpoint")
                            ?? "https://openrouter.ai/api/v1";

@@ -50,9 +50,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             }
 
             context.EntityAnalysisModelInstanceEntryPayload.JObject = null;
+            context.EntityAnalysisModelInstanceEntryPayload.XmlDocument = null;
 
             context.TraceLog(
-                $"Payload JObject has been set to null in context to free up for GC. Payload JObject is no longer available as it may only be used in [ResponsePayload] attribute decoration.");
+                $"Payload JObject and XmlDocument have been set to null in context to free up for GC. Payload JObject and XmlDocument are no longer available as it may only be used in [ResponsePayload] attribute decoration.");
 
             return context;
         }

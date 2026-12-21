@@ -125,7 +125,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be positive.");
             }
 
             initialize(location, scale, Shape);
@@ -142,7 +142,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be positive.");
             }
 
             initialize(location, scale, shape);
@@ -203,10 +203,10 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                var a = (4 - System.Math.PI) / 2.0;
+                const double a = (4 - System.Math.PI) / 2.0;
                 var b = delta * System.Math.Sqrt(2.0 / System.Math.PI);
                 var c = 1 - 2 * delta * delta / System.Math.PI;
-                return a * (b * b * b) / System.Math.Pow(c, 3 / 2);
+                return a * (b * b * b) / System.Math.Pow(c, 1.5);
             }
         }
 
@@ -217,7 +217,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                var a = 2 * (System.Math.PI * 3);
+                const double a = 2 * (System.Math.PI * 3);
                 var b = delta * System.Math.Sqrt(2.0 / System.Math.PI);
                 var c = 1 - 2 * delta * delta / System.Math.PI;
                 return a * (b * b * b * b) / (c * c);

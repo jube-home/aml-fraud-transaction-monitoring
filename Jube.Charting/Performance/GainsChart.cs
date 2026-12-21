@@ -102,12 +102,14 @@ namespace Jube.Charting.Performance
                                 " of positives in the top 20%.");
                 }
 
-                if (s.ShowPerfect && c.Prevalence is { } prevalence and > 0 and < 1)
+                if (!(s.ShowPerfect && c.Prevalence is { } prevalence and > 0 and < 1))
                 {
-                    references.Add(new ReferenceLine(0, 0, prevalence, 1, "Perfect model", ci));
-                    references.Add(new ReferenceLine(prevalence, 1, 1, 1, "Perfect model", ci));
-                    annotations.Add(new Annotation(prevalence, 1, "Perfect model"));
+                    continue;
                 }
+
+                references.Add(new ReferenceLine(0, 0, prevalence, 1, "Perfect model", ci));
+                references.Add(new ReferenceLine(prevalence, 1, 1, 1, "Perfect model", ci));
+                annotations.Add(new Annotation(prevalence, 1, "Perfect model"));
             }
 
             if (s is { Absolute: false, ShowRandom: true })
@@ -138,7 +140,7 @@ namespace Jube.Charting.Performance
                 YDomain = s.Absolute ? (0, maxAbsoluteY <= 0 ? 1 : maxAbsoluteY) : (0, 1),
                 SummaryDetail = string.Join(" ", summary),
                 XFormat = v => NumberFormat.Percent(v, 0),
-                YFormat = s.Absolute ? v => NumberFormat.Value(v) : v => NumberFormat.Percent(v, 0)
+                YFormat = s.Absolute ? NumberFormat.Value : v => NumberFormat.Percent(v, 0)
             }, id));
         }
 
@@ -151,12 +153,14 @@ namespace Jube.Charting.Performance
 
             for (var i = 1; i < xs.Count; i++)
             {
-                if (x <= xs[i])
+                if (!(x <= xs[i]))
                 {
-                    var span = xs[i] - xs[i - 1];
-
-                    return span <= 0 ? ys[i] : ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / span;
+                    continue;
                 }
+
+                var span = xs[i] - xs[i - 1];
+
+                return span <= 0 ? ys[i] : ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / span;
             }
 
             return ys[^1];

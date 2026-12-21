@@ -12,10 +12,13 @@
  */
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
-using System.Diagnostics.Tracing;
+using System.Text.RegularExpressions;
+using System.Linq;
 using System.Threading;
+using Jube.Data.Observability.NpgsqlEventCounterBridge.Models;
 
 namespace Jube.Data.Observability.NpgsqlEventCounterBridge
 {
@@ -24,11 +27,78 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
         private static readonly HashSet<string> incrementingCounterNames =
             new(StringComparer.Ordinal) { "bytes-written-per-second", "bytes-read-per-second", "commands-per-second" };
 
+        private static readonly string[] pooledCounterNames = ["busy-connections", "idle-connections"];
+
         private static readonly Dictionary<string, Counter<double>> counters = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, Histogram<double>> histograms = new(StringComparer.Ordinal);
         private static readonly Lock instrumentLock = new();
         private static readonly Lock startLock = new();
-        private static EventListener listener;
+        private static readonly ConcurrentDictionary<string, double> poolGauges = new(StringComparer.Ordinal);
+
+        private static readonly Regex maximumPoolSize = new(@"Maximum\s+Pool\s+Size\s*=\s*(\d+)",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+
+        private const int DefaultMaximumPoolSize = 100;
+        private static Listener listener;
+
+        public static NpgsqlPoolUsage PoolUsage()
+        {
+            double busy = 0, idle = 0;
+            long maximum = 0;
+            var pools = new HashSet<string>(StringComparer.Ordinal);
+            var seen = false;
+
+            foreach (var gauge in poolGauges)
+            {
+                var isBusy = gauge.Key.StartsWith("busy-connections", StringComparison.Ordinal);
+                var isIdle = gauge.Key.StartsWith("idle-connections", StringComparison.Ordinal);
+
+                if (!isBusy && !isIdle)
+                {
+                    continue;
+                }
+
+                seen = true;
+
+                if (isBusy)
+                {
+                    busy += gauge.Value;
+                }
+                else
+                {
+                    idle += gauge.Value;
+                }
+
+                var pool = gauge.Key[(isBusy ? "busy-connections".Length : "idle-connections".Length)..];
+
+                if (!pools.Add(pool))
+                {
+                    continue;
+                }
+
+                maximum += MaximumFor(pool);
+            }
+
+            return seen
+                ? new NpgsqlPoolUsage((long)Math.Round(busy), (long)Math.Round(idle), maximum, pools.Count)
+                : null;
+        }
+
+        private static long MaximumFor(string pool)
+        {
+            try
+            {
+                var match = maximumPoolSize.Match(pool);
+
+                return match.Success && long.TryParse(match.Groups[1].Value, out var value)
+                    ? value
+                    : DefaultMaximumPoolSize;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return DefaultMaximumPoolSize;
+            }
+        }
 
         public static void Start()
         {
@@ -46,7 +116,13 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
                 return;
             }
 
-            var metricName = "jube.postgres.client." + counterName.Replace('-', '_');
+            if (counterName.StartsWith("busy-connections", StringComparison.Ordinal) ||
+                counterName.StartsWith("idle-connections", StringComparison.Ordinal))
+            {
+                poolGauges[counterName] = value;
+            }
+
+            var metricName = MetricNameFor(counterName);
 
             if (incrementingCounterNames.Contains(counterName))
             {
@@ -58,15 +134,25 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
             }
         }
 
+        public static string MetricNameFor(string counterName)
+        {
+            var pooled = pooledCounterNames.FirstOrDefault(name =>
+                counterName.StartsWith(name, StringComparison.Ordinal));
+
+            return "jube.postgres.client." + (pooled ?? counterName).Replace('-', '_');
+        }
+
         private static Counter<double> GetCounter(string metricName)
         {
             lock (instrumentLock)
             {
-                if (!counters.TryGetValue(metricName, out var counter))
+                if (counters.TryGetValue(metricName, out var counter))
                 {
-                    counter = DataDiagnostics.Meter.CreateCounter<double>(metricName);
-                    counters[metricName] = counter;
+                    return counter;
                 }
+
+                counter = DataDiagnostics.Meter.CreateCounter<double>(metricName);
+                counters[metricName] = counter;
 
                 return counter;
             }

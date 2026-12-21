@@ -169,8 +169,7 @@ namespace Accord.Statistics.Models.Fields.Functions.Specialized
             {
                 var bindex = StateParameters.Offset + lookup[j];
 
-                var discrete = features[bindex] as MultivariateEmissionFeature;
-                if (discrete != null)
+                if (features[bindex] is MultivariateEmissionFeature)
                 {
                     var i = (int)observations[index][j];
                     var b = parameters[bindex + i];
@@ -189,8 +188,7 @@ namespace Accord.Statistics.Models.Fields.Functions.Specialized
                     continue;
                 }
 
-                var occupancy = features[bindex] as OccupancyFeature<double[]>;
-                if (occupancy != null)
+                if (features[bindex] is OccupancyFeature<double[]>)
                 {
                     // State occupancy feature
                     var b = parameters[bindex];

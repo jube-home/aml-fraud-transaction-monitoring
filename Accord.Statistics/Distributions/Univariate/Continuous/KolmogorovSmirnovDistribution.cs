@@ -157,7 +157,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (samples <= 0)
             {
-                throw new ArgumentOutOfRangeException("samples",
+                throw new ArgumentOutOfRangeException(nameof(samples),
                     "The number of samples must be positive.");
             }
 
@@ -393,7 +393,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(x))
             {
-                throw new ArgumentOutOfRangeException("x");
+                throw new ArgumentOutOfRangeException(nameof(x));
             }
 
             var nxx = n * x * x; // nx²
@@ -475,12 +475,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 //    n*n*x*x*x <= 1.96
                 //
 
-                if (n * nxx * x <= 1.96)
-                {
-                    return Durbin(nn, x);
-                }
-
-                return PelzGood(n, x);
+                return n * nxx * x <= 1.96 ? Durbin(nn, x) : PelzGood(n, x);
             }
 
             // This is the third case (iii) as referred in Simard's
@@ -647,7 +642,7 @@ namespace Accord.Statistics.Distributions.Univariate
             double k2b = 0; // Evaluate 2nd part of K2(z)
             for (var k = 1; k <= maxTerms; k++)
             {
-                double kk = k * k;
+                double kk = (double)k * k;
                 k2b += term = PI2 * kk * System.Math.Exp(kk * pz);
                 if (term <= eps * k2b)
                 {
@@ -673,7 +668,7 @@ namespace Accord.Statistics.Distributions.Univariate
             double k3b = 0; // Evaluate 2nd part of K3(z)
             for (var k = 1; k <= maxTerms; k++)
             {
-                double kk = k * k;
+                double kk = (double)k * k;
                 k3b += term = (3 * PI2 * kk * z2 - PI4 * kk * kk) * System.Math.Exp(kk * pz);
                 if (System.Math.Abs(term) <= eps * System.Math.Abs(k3b))
                 {
@@ -738,7 +733,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
             var logBinomial = Special.LogBinomial(n, jstart);
             var LOGJMAX = logBinomial;
-            var EPSILON = 1.0E-12;
+            const double EPSILON = 1.0E-12;
 
 
             // Start computing the series
@@ -787,8 +782,8 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double Pomeranz(int n, double x)
         {
             // The Pomeranz algorithm to compute the KS distribution
-            var EPS = 1.0e-15;
-            var ENO = 350;
+            const double EPS = 1.0e-15;
+            const int ENO = 350;
             var RENO = System.Math.Pow(2, ENO); // for renormalization of V
             int renormalizations;
             var t = n * x;
@@ -895,7 +890,7 @@ namespace Accord.Statistics.Distributions.Univariate
             }
 
             sum = V[r2][n + 1];
-            w = Special.LogFactorial(n) - renormalizations * ENO * Constants.Log2 + System.Math.Log(sum);
+            w = Special.LogFactorial(n) - (double)renormalizations * ENO * Constants.Log2 + System.Math.Log(sum);
             if (w >= 0)
             {
                 return 1;
@@ -1075,22 +1070,22 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 for (var i = 1; i < floors.Length; i += 2)
                 {
-                    floors[i] = i / 2 - 1 - floor;
+                    floors[i] = (i >> 1) - 1 - floor;
                 }
 
                 for (var i = 2; i < floors.Length; i += 2)
                 {
-                    floors[i] = i / 2 - 2 - floor;
+                    floors[i] = (i >> 1) - 2 - floor;
                 }
 
                 for (var i = 1; i < ceilings.Length; i += 2)
                 {
-                    ceilings[i] = i / 2 + 1 + floor;
+                    ceilings[i] = (i >> 1) + 1 + floor;
                 }
 
                 for (var i = 2; i < ceilings.Length; i += 2)
                 {
-                    ceilings[i] = i / 2 + floor;
+                    ceilings[i] = (i >> 1) + floor;
                 }
             }
             else if (z > 0.0)
@@ -1098,34 +1093,34 @@ namespace Accord.Statistics.Distributions.Univariate
                 ceilings[1] = 1 + floor;
                 for (var i = 1; i < floors.Length; i++)
                 {
-                    floors[i] = i / 2 - 1 - floor;
+                    floors[i] = (i >> 1) - 1 - floor;
                 }
 
                 for (var i = 2; i < ceilings.Length; i++)
                 {
-                    ceilings[i] = i / 2 + floor;
+                    ceilings[i] = (i >> 1) + floor;
                 }
             }
             else // if (z == 0)
             {
                 for (var i = 1; i < floors.Length; i += 2)
                 {
-                    floors[i] = i / 2 - floor;
+                    floors[i] = (i >> 1) - floor;
                 }
 
                 for (var i = 2; i < floors.Length; i += 2)
                 {
-                    floors[i] = i / 2 - 1 - floor;
+                    floors[i] = (i >> 1) - 1 - floor;
                 }
 
                 for (var i = 1; i < ceilings.Length; i += 2)
                 {
-                    ceilings[i] = i / 2 + floor;
+                    ceilings[i] = (i >> 1) + floor;
                 }
 
                 for (var i = 2; i < ceilings.Length; i += 2)
                 {
-                    ceilings[i] = i / 2 - 1 + floor;
+                    ceilings[i] = (i >> 1) - 1 + floor;
                 }
             }
 

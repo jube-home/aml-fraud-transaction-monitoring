@@ -35,10 +35,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             if (sequence == null || sequence.Length < minimum)
             {
                 throw new ArgumentException(
-                    $"{name} needs at least {minimum} symbols in order but has {(sequence == null ? 0 : sequence.Length)}.",
+                    $"{name} needs at least {minimum} symbols in order but has {sequence?.Length ?? 0}.",
                     name);
             }
 
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if (sequence.Any(s => s == null))
             {
                 throw new ArgumentException(
@@ -81,8 +82,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var ordered = windows.Values.OrderByDescending(w => w.Count)
                 .ThenBy(w => string.Join("\u001f", w.Gram), StringComparer.Ordinal).Take(topK).ToArray();
 
-            return new NGramResult(ordered.Select(w => w.Gram).ToArray(), ordered.Select(w => w.Count).ToArray(),
-                ordered.Select(w => w.Count / (double)total).ToArray(), windows.Count, total);
+            return new NGramResult([.. ordered.Select(w => w.Gram)], [.. ordered.Select(w => w.Count)],
+                [.. ordered.Select(w => w.Count / (double)total)], windows.Count, total);
         }
 
         private static double BlockEntropy(string[] seq, int k)
@@ -151,8 +152,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var normalised = alphabet > 1 ? h1 / MarkovMath.Log2(alphabet) : double.NaN;
 
             return new SequenceEntropyResult(
-                Enumerable.Range(1, limit).Select(k => BlockEntropy(seq, k)).ToArray(),
-                Enumerable.Range(0, limit).Select(k => ConditionalEntropy(seq, k)).ToArray(),
+                [.. Enumerable.Range(1, limit).Select(k => BlockEntropy(seq, k))],
+                [.. Enumerable.Range(0, limit).Select(k => ConditionalEntropy(seq, k))],
                 normalised,
                 double.IsNaN(normalised) ? double.NaN : 1 - normalised,
                 alphabet,
@@ -183,35 +184,35 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 {
                     k++;
 
-                    if (l + k > n)
+                    if (l + k <= n)
                     {
-                        c++;
+                        continue;
+                    }
+
+                    c++;
+                    break;
+                }
+
+                kMax = Math.Max(kMax, k);
+                i++;
+
+                if (i == l)
+                {
+                    c++;
+                    l += kMax;
+
+                    if (l + 1 > n)
+                    {
                         break;
                     }
+
+                    i = 0;
+                    k = 1;
+                    kMax = 1;
                 }
                 else
                 {
-                    kMax = Math.Max(kMax, k);
-                    i++;
-
-                    if (i == l)
-                    {
-                        c++;
-                        l += kMax;
-
-                        if (l + 1 > n)
-                        {
-                            break;
-                        }
-
-                        i = 0;
-                        k = 1;
-                        kMax = 1;
-                    }
-                    else
-                    {
-                        k = 1;
-                    }
+                    k = 1;
                 }
             }
 
@@ -248,7 +249,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            return new RunLengthResult(symbols.ToArray(), lengths.ToArray(), starts.ToArray(), lengths.Count,
+            return new RunLengthResult([.. symbols], [.. lengths], [.. starts], lengths.Count,
                 lengths.Max(),
                 lengths.Average());
         }
@@ -304,10 +305,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (lengths.Count == 0)
             {
-                return new ThresholdRunsResult(Array.Empty<int>(), Array.Empty<int>(), 0, 0, double.NaN, 0);
+                return new ThresholdRunsResult([], [], 0, 0, double.NaN, 0);
             }
 
-            return new ThresholdRunsResult(starts.ToArray(), lengths.ToArray(), lengths.Count, lengths.Max(),
+            return new ThresholdRunsResult([.. starts], [.. lengths], lengths.Count, lengths.Max(),
                 lengths.Average(), lengths.Sum() / (double)v.Length);
         }
 
@@ -386,7 +387,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     nameof(segments));
             }
 
-            if (alphabetSize < 2 || alphabetSize > 20)
+            if (alphabetSize is < 2 or > 20)
             {
                 throw new ArgumentException($"alphabetSize must be between 2 and 20 but was {alphabetSize}.",
                     nameof(alphabetSize));
@@ -398,7 +399,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (standardise)
             {
-                work = sd > 0 ? v.Select(x => (x - mean) / sd).ToArray() : v.Select(_ => 0.0).ToArray();
+                work = sd > 0 ? [.. v.Select(x => (x - mean) / sd)] : [.. v.Select(_ => 0.0)];
             }
 
             var paa = Paa(work, segments);
@@ -479,7 +480,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             while (pi > 0 && pj > 0)
             {
-                path.Add(new[] { pi - 1, pj - 1 });
+                path.Add([pi - 1, pj - 1]);
                 var diagonal = d[pi - 1, pj - 1];
                 var up = d[pi - 1, pj];
                 var left = d[pi, pj - 1];
@@ -501,7 +502,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             path.Reverse();
 
-            return new DtwResult(d[n, m], d[n, m] / path.Count, path.ToArray(), path.Count);
+            return new DtwResult(d[n, m], d[n, m] / path.Count, [.. path], path.Count);
         }
 
         [AdvancedAnalyticsTool("SymbolSequenceEditDistance")]

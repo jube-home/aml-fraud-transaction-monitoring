@@ -68,7 +68,7 @@ namespace Jube.AskJooby.DataCache
             }
 
             table = new CachedTable(
-                names.Select(name => new CachedColumn(name, InferType(rows, name))).ToList(), rows);
+                [.. names.Select(name => new CachedColumn(name, InferType(rows, name)))], rows);
 
             return true;
         }
@@ -154,14 +154,16 @@ namespace Jube.AskJooby.DataCache
                 }
             }
 
-            if (field.Length > 0 || record.Count > 0)
+            if (field.Length == 0 && record.Count == 0)
             {
-                record.Add(field.ToString());
+                return records;
+            }
 
-                if (record.Count > 1 || record[0].Length > 0)
-                {
-                    records.Add(record);
-                }
+            record.Add(field.ToString());
+
+            if (record.Count > 1 || record[0].Length > 0)
+            {
+                records.Add(record);
             }
 
             return records;

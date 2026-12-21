@@ -45,12 +45,9 @@ namespace Jube.Charting.More
             ChartLimits.Categories(s.Categories.Count);
             ChartLimits.Points(s.Series.Sum(x => (long)x.Values.Count));
 
-            foreach (var series in s.Series)
+            if (s.Series.Any(series => series.Values.Count != s.Categories.Count))
             {
-                if (series.Values.Count != s.Categories.Count)
-                {
-                    throw new ChartSpecificationException("Every series needs one value per category.");
-                }
+                throw new ChartSpecificationException("Every series needs one value per category.");
             }
 
             if (s.SortSeries < 0 || s.SortSeries >= Math.Max(s.Series.Count, 1))
@@ -161,23 +158,14 @@ namespace Jube.Charting.More
                 canvas.XAxis(CategoryLayout.CategoryTicks(cats, band));
             }
 
-            (double X, double Y) P(int row, double v)
-            {
-                var c = band.Center(row);
-                var pv = value.Map(v);
-
-                return s.Horizontal ? (pv, c) : (c, pv);
-            }
-
             for (var row = 0; row < cats.Length; row++)
             {
                 var src = order[row];
-                var rows = new List<TipRow> { new(cats[row], true) };
-
-                for (var k = 0; k < s.Series.Count; k++)
-                {
-                    rows.Add(new TipRow(s.Series[k].Name + ": " + format(s.Series[k].Values[src]), false, k));
-                }
+                List<TipRow> rows =
+                [
+                    new(cats[row], true),
+                    .. s.Series.Select((t, k) => new TipRow(t.Name + ": " + format(t.Values[src]), false, k))
+                ];
 
                 if (s is { Style: DotStyle.Dumbbell, Series.Count: 2 } && double.IsFinite(s.Series[0].Values[src]) &&
                     double.IsFinite(s.Series[1].Values[src]))
@@ -210,33 +198,41 @@ namespace Jube.Charting.More
 
                 if (present.Length > 0)
                 {
-                    if (s.Style == DotStyle.Dot)
+                    switch (s.Style)
                     {
-                        var a = P(row, lo);
-                        var b = P(row, hi);
-
-                        canvas.W.Empty("path", ("class", "rg"),
-                            ("d", new PathBuilder().Move(a.X, a.Y).Line(b.X, b.Y).ToString()));
-                    }
-                    else if (s.Style == DotStyle.Dumbbell)
-                    {
-                        var min = present.Min(k => s.Series[k].Values[src]);
-                        var max = present.Max(k => s.Series[k].Values[src]);
-                        var a = P(row, min);
-                        var b = P(row, max);
-
-                        canvas.W.Empty("path", ("class", "dbc"),
-                            ("d", new PathBuilder().Move(a.X, a.Y).Line(b.X, b.Y).ToString()));
-                    }
-                    else
-                    {
-                        foreach (var k in present)
+                        case DotStyle.Dot:
                         {
-                            var a = P(row, Math.Clamp(s.Baseline, value.DomainMin, value.DomainMax));
-                            var b = P(row, s.Series[k].Values[src]);
+                            var a = P(row, lo);
+                            var b = P(row, hi);
 
-                            canvas.W.Empty("path", ("class", "stem s" + k % ChartLimits.MaxSeries),
+                            canvas.W.Empty("path", ("class", "rg"),
                                 ("d", new PathBuilder().Move(a.X, a.Y).Line(b.X, b.Y).ToString()));
+                            break;
+                        }
+                        case DotStyle.Dumbbell:
+                        {
+                            var min = present.Min(k => s.Series[k].Values[src]);
+                            var max = present.Max(k => s.Series[k].Values[src]);
+                            var a = P(row, min);
+                            var b = P(row, max);
+
+                            canvas.W.Empty("path", ("class", "dbc"),
+                                ("d", new PathBuilder().Move(a.X, a.Y).Line(b.X, b.Y).ToString()));
+                            break;
+                        }
+                        case DotStyle.Lollipop:
+                        default:
+                        {
+                            foreach (var k in present)
+                            {
+                                var a = P(row, Math.Clamp(s.Baseline, value.DomainMin, value.DomainMax));
+                                var b = P(row, s.Series[k].Values[src]);
+
+                                canvas.W.Empty("path", ("class", "stem s" + k % ChartLimits.MaxSeries),
+                                    ("d", new PathBuilder().Move(a.X, a.Y).Line(b.X, b.Y).ToString()));
+                            }
+
+                            break;
                         }
                     }
 
@@ -289,6 +285,14 @@ namespace Jube.Charting.More
             canvas.AxisTitles();
 
             return canvas.End();
+
+            (double X, double Y) P(int row, double v)
+            {
+                var c = band.Center(row);
+                var pv = value.Map(v);
+
+                return s.Horizontal ? (pv, c) : (c, pv);
+            }
         }
     }
 }

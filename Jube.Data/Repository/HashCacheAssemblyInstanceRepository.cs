@@ -23,7 +23,8 @@ namespace Jube.Data.Repository
 
     public class HashCacheAssemblyInstanceRepository(DbContext dbContext)
     {
-        public async Task<HashCacheAssemblyInstance> InsertAsync(HashCacheAssemblyInstance model, CancellationToken token = default)
+        public async Task<HashCacheAssemblyInstance> InsertAsync(HashCacheAssemblyInstance model,
+            CancellationToken token = default)
         {
             model.CreatedDate = DateTime.UtcNow;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);

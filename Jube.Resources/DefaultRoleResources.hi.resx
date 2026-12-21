@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>प्रशासक</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>सभी अनुमतियाँ रखता है, वर्तमान और भविष्य की भी, जिनमें डिफ़ॉल्ट सामग्री उपलब्ध कराना शामिल है। इसे सोच-समझकर दें।</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>प्रक्रिया समीक्षक</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>प्रक्रिया कार्यों और उनके पीछे के केसों की समीक्षा करता है। डिफ़ॉल्ट सामग्री उपलब्ध कराने को छोड़कर सभी अनुमतियाँ रखता है। प्रक्रिया कार्य इसके नाम से इसे भेजे जाते हैं।</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>प्रक्रिया पर्यवेक्षक</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>प्रक्रिया कार्यों और एस्केलेशन का पर्यवेक्षण करता है। प्रक्रिया परिभाषाएँ लिखने, प्रक्रिया हुक प्रशासित करने, प्रक्रिया निगरानी, Ask Jooby प्रशासन और डिफ़ॉल्ट सामग्री उपलब्ध कराने को छोड़कर सभी अनुमतियाँ रखता है। प्रक्रिया कार्य इसके नाम से इसे भेजे जाते हैं।</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>प्रक्रिया विश्लेषक</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>प्रक्रिया की पहली पंक्ति: केस और टैग पर काम करता है, रोके गए भुगतान जारी करता है, केस रिपोर्ट देखता है और प्रक्रिया कार्य पूरे करता है। प्रक्रिया कार्य इसके नाम से इसे भेजे जाते हैं।</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>केस विश्लेषक</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>पहली पंक्ति का जाँचकर्ता: केस पर काम करता है, दमन का अनुरोध करता है, टैग लगाता है और केस रिपोर्ट दर्ज करता है, डैशबोर्ड, प्रतिबंध और ग्राफ़ देखता है, प्रक्रियाएँ शुरू और पूरी करता है और Ask Jooby का उपयोग करता है। अनुमोदन या प्रशासन नहीं कर सकता।</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>केस पर्यवेक्षक</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>केस विश्लेषकों का पर्यवेक्षण करता है: दमन, केस रिपोर्ट और इकाई जोखिम रेटिंग को स्वीकृत करता है, रोके गए भुगतान जारी करता है, चेकलिस्ट द्वार को अधिलेखित करता है, बलपूर्वक अधिलेखन लागू करता है, भुगतान रोक पर निर्णय लेता है और निर्माता-और-जाँचकर्ता के अंतर्गत स्वीकृति देता है।</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>अनुपालन अधिकारी</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>धन-शोधन रिपोर्टिंग अधिकारी: केस पर काम करता है, केस रिपोर्ट दर्ज और स्वीकृत करता है, दमन, जोखिम रेटिंग और मिटाने को स्वीकृत करता है, व्यक्ति के डेटा के निर्यात का अनुरोध करता है, ग्राफ़ इकाइयाँ सुलझाता है और निर्माता-और-जाँचकर्ता के अंतर्गत स्वीकृति देता है।</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>धोखाधड़ी विश्लेषक</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>लेनदेन धोखाधड़ी जाँचकर्ता: केस पर काम करता है, दमन का अनुरोध करता है, सक्रियणों पर नज़र रखता है, ग्राफ़ और IP जानकारी देखता है, रोके गए भुगतान जारी करता है, भुगतान रोक पर निर्णय लेता है और प्रक्रिया कार्य पूरे करता है।</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>प्रतिबंध अधिकारी</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>स्क्रीनिंग विशेषज्ञ: प्रतिबंध प्रविष्टियाँ और स्रोत बनाए रखता है, प्रतिबंध देखता है, उनसे बने केस पर काम करता है, केस रिपोर्ट दर्ज करता है और प्रक्रिया कार्य पूरे करता है।</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>मॉडल डिज़ाइनर</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>पहचान मॉडल डिज़ाइन करता है: मॉडल, अनुरोध और इनलाइन परिभाषाएँ, HTTP अनुकूलन, विस्तृत खोज, उन्नत विश्लेषण, पुनर्संसाधन, सूचियाँ, शब्दकोश, काउंटर और टैग। इंजन को सिंक्रनाइज़ करता है।</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>नियम और रणनीति प्रबंधक</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>पहचान रणनीति का स्वामी: गेटवे, अमूर्तन और सक्रियण नियम, गणनाएँ, सूचियाँ, शब्दकोश, काउंटर और टैग, बैकटेस्ट और पुनर्संसाधन। इंजन को सिंक्रनाइज़ करता है।</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>केवल-पठन लेखा परीक्षक</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>केवल देखता है, कभी बदलता नहीं: डैशबोर्ड, प्रतिबंध, वॉचर, काउंटर, लंबित अनुमोदन, ग्राफ़, मॉडल अखंडता, केस रिपोर्ट और प्रक्रिया निगरानी देखता है। कोई पठन-और-लेखन अनुमति नहीं रखता।</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>डैशबोर्ड दर्शक</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>केवल वे डैशबोर्ड देखता है जो इस भूमिका को दिए गए हैं, और कुछ नहीं।</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म संचालक</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म को चालू रखता है: इंजन को सिंक्रनाइज़ करता है, वॉचर, काउंटर, Svirfd और मॉडल अखंडता देखता है, प्रक्रिया घटनाओं और निगरानी का प्रशासन करता है और संरक्षण के माध्यम से आयात-निर्यात करता है।</value>
+  </data>
+</root>

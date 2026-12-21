@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو پابندیوں کے استثنیٰ کا انتظام کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="ScreenedNameRequired" xml:space="preserve">
+    <value>جانچا گیا نام درکار ہے۔</value>
+  </data>
+    <data name="ScreenedNameMaxLength" xml:space="preserve">
+    <value>جانچا گیا نام {0} حروف یا اس سے کم ہونا چاہیے۔</value>
+  </data>
+    <data name="ScreenedNameNothingToMatch" xml:space="preserve">
+    <value>جانچے گئے نام میں مماثلت کے لیے کچھ نہیں ہے۔</value>
+  </data>
+    <data name="SanctionEntryReferenceRequired" xml:space="preserve">
+    <value>اندراج کا حوالہ درکار ہے۔</value>
+  </data>
+    <data name="SanctionEntryReferenceMaxLength" xml:space="preserve">
+    <value>اندراج کا حوالہ {0} حروف یا اس سے کم ہونا چاہیے۔</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>وجہ درکار ہے۔</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>وجہ {0} حروف یا اس سے کم ہونی چاہیے۔</value>
+  </data>
+    <data name="ExpiryDateNotInFuture" xml:space="preserve">
+    <value>میعاد ختم ہونے کی تاریخ مستقبل میں ہونی چاہیے۔</value>
+  </data>
+    <data name="SanctionEntrySourceIdInvalid" xml:space="preserve">
+    <value>پابندیوں کی فہرست موجود نہیں ہے۔</value>
+  </data>
+    <data name="ExemptionAlreadyExists" xml:space="preserve">
+    <value>اس نام اور اندراج کے لیے استثنیٰ پہلے سے زیر التوا یا منظور شدہ ہے۔</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>نوٹ {0} حروف یا اس سے کم ہونا چاہیے۔</value>
+  </data>
+    <data name="ExemptionNotFound" xml:space="preserve">
+    <value>استثنیٰ نہیں ملا۔</value>
+  </data>
+    <data name="ExemptionAlreadyDecided" xml:space="preserve">
+    <value>استثنیٰ پر پہلے ہی فیصلہ ہو چکا ہے۔</value>
+  </data>
+    <data name="DecideOwnRequestDenied" xml:space="preserve">
+    <value>کوئی بھی اپنی درخواست پر خود فیصلہ نہیں کر سکتا۔</value>
+  </data>
+    <data name="RetractDenied" xml:space="preserve">
+    <value>صرف درخواست گزار یا منظور کنندہ ہی واپس لے سکتا ہے۔</value>
+  </data>
+    <data name="ExemptionNotPendingOrApproved" xml:space="preserve">
+    <value>استثنیٰ اب زیر التوا یا منظور شدہ نہیں رہا۔</value>
+  </data>
+</root>

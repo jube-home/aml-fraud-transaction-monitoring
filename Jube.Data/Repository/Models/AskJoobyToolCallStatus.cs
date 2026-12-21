@@ -16,6 +16,7 @@ namespace Jube.Data.Repository.Models
     public enum AskJoobyToolCallStatus : byte
     {
         Completed = 1,
-        Failed = 2
+        Failed = 2,
+        Running = 3
     }
 }

@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.BackgroundTasks.Context
 {
+    using GraphRecall;
     using Helpers;
     using Models;
 
@@ -20,35 +21,18 @@ namespace Jube.Engine.BackgroundTasks.Context
     {
         public bool Ready { get; set; }
 
-        public JsonSerializationHelper JsonSerializationHelper
-        {
-            get;
-            set;
-        } = new JsonSerializationHelper();
+        public JsonSerializationHelper JsonSerializationHelper { get; set; } = new();
 
-        public Services Services
-        {
-            get;
-        } = new Services();
+        public Services Services { get; } = new();
 
-        public ConcurrentQueues ConcurrentQueues
-        {
-            get;
-        } = new ConcurrentQueues();
+        public ConcurrentQueues ConcurrentQueues { get; } = new();
 
-        public Sanctions Sanctions
-        {
-            get;
-        } = new Sanctions();
+        public Sanctions Sanctions { get; } = new();
 
-        public Tasks Tasks
-        {
-            get;
-        } = new Tasks();
+        public GraphRecallCache GraphRecall { get; } = new();
 
-        public Counters Counters
-        {
-            get;
-        } = new Counters();
+        public Tasks Tasks { get; } = new();
+
+        public Counters Counters { get; } = new();
     }
 }

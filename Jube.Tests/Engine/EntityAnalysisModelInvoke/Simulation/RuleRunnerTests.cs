@@ -27,6 +27,7 @@ using Xunit;
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class RuleRunnerTests
     {
         private static readonly InvocationContextField[] fields =

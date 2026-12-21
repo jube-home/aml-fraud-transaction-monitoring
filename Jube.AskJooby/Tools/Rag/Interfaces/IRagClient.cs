@@ -12,19 +12,31 @@
  */
 
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 
 namespace Jube.AskJooby.Tools.Rag.Interfaces
 {
     public interface IRagClient
     {
-        Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK = 5, double minScore = 0,
+        Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK = RagDefaults.TopK, double minScore = 0,
             int candidates = 0, CancellationToken token = default);
 
         Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK, double minScore, int candidates,
             IRunRecorder? recorder, string? runId, CancellationToken token = default)
         {
             return SearchAsync(query, topK, minScore, candidates, token);
+        }
+
+        Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK, double minScore, int candidates,
+            IRunRecorder? recorder, string? runId, string? routingDomain, CancellationToken token = default)
+        {
+            return SearchAsync(query, topK, minScore, candidates, recorder, runId, token);
+        }
+
+        Task<string?> CorpusNoticeAsync(CancellationToken token = default)
+        {
+            return Task.FromResult<string?>(null);
         }
     }
 }

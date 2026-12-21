@@ -16,6 +16,8 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using Jube.AskJooby.Health.Models;
+
 namespace Jube.AskJooby.Agents.Models
 {
     public enum AgentStreamItemKind
@@ -29,7 +31,9 @@ namespace Jube.AskJooby.Agents.Models
         Handoff,
 
         Clarification,
-        Error
+        Error,
+        Plan,
+        Health
     }
 
     public sealed record AgentStreamItem(
@@ -40,5 +44,7 @@ namespace Jube.AskJooby.Agents.Models
         bool AllowFreeText = true,
         string? Detail = null,
         bool AnswerPreserving = false,
-        AgentToolIcon? Icon = null);
+        AgentToolIcon? Icon = null,
+        TurnHealthReport? Health = null,
+        bool Exclusive = false);
 }

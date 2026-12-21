@@ -16,12 +16,13 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AbstractionCalculationCoderOnly
 {
     [Migration(20260921130000)]
-    public class ConvertArithmeticAbstractionCalculationsToCoder : Migration
+    public class ConvertArithmeticAbstractionCalculationsToCoder : AnnouncedMigration
     {
         private const string CalculationTable = "EntityAnalysisModelAbstractionCalculation";
         private const string VersionTable = "EntityAnalysisModelAbstractionCalculationVersion";
@@ -85,7 +86,7 @@ namespace Jube.Migrations.Branches.AbstractionCalculationCoderOnly
             {
                 select.Transaction = transaction;
 
-                select.CommandText = $"select \"Id\", \"AbstractionCalculationTypeId\", " +
+                select.CommandText = "select \"Id\", \"AbstractionCalculationTypeId\", " +
                                      "\"EntityAnalysisModelAbstractionNameLeft\", " +
                                      "\"EntityAnalysisModelAbstractionNameRight\" " +
                                      $"from \"{table}\" where \"AbstractionCalculationTypeId\" in (1, 2, 3, 4)";

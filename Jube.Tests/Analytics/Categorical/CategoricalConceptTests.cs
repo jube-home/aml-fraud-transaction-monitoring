@@ -85,15 +85,6 @@ namespace Jube.Test.Analytics.Categorical
 
             var width = 3 + (encoder?.Indicators.Count ?? 0);
 
-            double[] Encode(Row row)
-            {
-                var input = new double[width];
-                Array.Copy(row.Numeric, input, 3);
-                encoder?.Encode(row.Country, input.AsSpan(3));
-
-                return input;
-            }
-
             var inputs = train.Select(Encode).ToArray();
             var outputs = train.Select(r => new[] { (double)r.Label }).ToArray();
             Generator.Seed = seed;
@@ -111,6 +102,15 @@ namespace Jube.Test.Analytics.Categorical
             var scores = test.Select(r => network.Compute(Encode(r))[0]).ToArray();
 
             return BinaryMetrics.RocAuc(scores, [.. test.Select(r => r.Label)]);
+
+            double[] Encode(Row row)
+            {
+                var input = new double[width];
+                Array.Copy(row.Numeric, input, 3);
+                encoder?.Encode(row.Country, input.AsSpan(3));
+
+                return input;
+            }
         }
 
         [Fact]

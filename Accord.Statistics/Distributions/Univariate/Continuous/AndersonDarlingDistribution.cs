@@ -86,7 +86,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (samples <= 0)
             {
-                throw new ArgumentOutOfRangeException("samples");
+                throw new ArgumentOutOfRangeException(nameof(samples));
             }
 
             DistributionType = type;

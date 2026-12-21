@@ -163,7 +163,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void IsHighSurrogateLooksAtTheCharacterAtTheGivenIndex()
         {
-            var emoji = "😀";
+            const string emoji = "😀";
 
             emoji.IsHighSurrogate(0).Should().BeTrue();
             emoji.IsHighSurrogate(1).Should().BeFalse();
@@ -220,7 +220,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void IsLowSurrogateLooksAtTheCharacterAtTheGivenIndex()
         {
-            var emoji = "😀";
+            const string emoji = "😀";
 
             emoji.IsLowSurrogate(1).Should().BeTrue();
             emoji.IsLowSurrogate(0).Should().BeFalse();
@@ -341,7 +341,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void IsSurrogateLooksAtTheCharacterAtTheGivenIndex()
         {
-            var emoji = "😀";
+            const string emoji = "😀";
 
             emoji.IsSurrogate(0).Should().BeTrue();
             emoji.IsSurrogate(1).Should().BeTrue();
@@ -351,7 +351,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void IsSurrogatePairLooksAtTheCharacterPairStartingAtTheGivenIndex()
         {
-            var emoji = "😀";
+            const string emoji = "😀";
 
             emoji.IsSurrogatePair(0).Should().BeTrue();
             "abc".IsSurrogatePair(0).Should().BeFalse();

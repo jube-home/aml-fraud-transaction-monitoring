@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using System.Linq;
 using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Reprocessing;
@@ -34,7 +35,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
         [InlineData("d", 0, "2024-03-31T12:30:45")]
         public void TheStartIsTheLastReferenceDateLessTheInterval(string type, int value, string expected)
         {
-            ReprocessingDateRange.StartDate(last, type, value).Should().Be(DateTime.Parse(expected));
+            ReprocessingDateRange.StartDate(last, type, value).Should()
+                .Be(DateTime.Parse(expected, CultureInfo.InvariantCulture));
         }
 
         [Fact]

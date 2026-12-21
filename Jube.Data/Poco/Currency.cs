@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,16 +19,36 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Reference list of currencies with a symbol and an exchange rate to the base currency. Static reference data, not tenant owned.")]
+    [PrimaryKeyConstraint("PK_Currency")]
     public class Currency
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Name { get; set; }
-        [Column] [Nullable] [Key(2)] public string Symbol { get; set; }
-        [Column] [Nullable] [Key(3)] public double? ExchangeRateToBaseCurrency { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Name { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Symbol { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(3)]
+        public double? ExchangeRateToBaseCurrency { get; set; }
     }
 }

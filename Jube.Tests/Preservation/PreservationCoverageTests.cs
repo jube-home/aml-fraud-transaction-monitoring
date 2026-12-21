@@ -33,11 +33,26 @@ namespace Jube.Test.Preservation
     {
         private static readonly Type[] advancedAnalyticsRoundTripped =
         [
-            typeof(AdvancedAnalyticsInstance), typeof(AdvancedAnalyticsTrainedModel),
-            typeof(AdvancedAnalyticsTrainedModelVersion), typeof(AdvancedAnalyticsTrainingRun),
+            typeof(AskJoobyAnalyticsInstance), typeof(AskJoobyAnalyticsTrainedModel),
+            typeof(AskJoobyAnalyticsTrainedModelVersion), typeof(AdvancedAnalyticsTrainingRun),
             typeof(AdvancedAnalyticsTrainingRunStep), typeof(AdvancedAnalyticsTrainingRunTrial),
             typeof(AdvancedAnalyticsTrainingRunIteration), typeof(AdvancedAnalyticsTrainingRunVariable),
             typeof(AdvancedAnalyticsTrainingRunMetric), typeof(AdvancedAnalyticsTrainingRunCurvePoint)
+        ];
+
+        private static readonly Type[] processRoundTripped =
+        [
+            typeof(ProcessDefinition), typeof(ProcessDefinitionVersion), typeof(ProcessOffer),
+            typeof(ProcessBinding), typeof(ProcessHook), typeof(WorkingCalendar), typeof(WorkingCalendarDay),
+            typeof(WorkingCalendarHoliday)
+        ];
+
+        private static readonly Type[] processRuntime =
+        [
+            typeof(ProcessInstance), typeof(ProcessStepLedger), typeof(ProcessOutbox), typeof(ProcessEmission),
+            typeof(ProcessDecisionLog),
+            typeof(ProcessTaskClaim), typeof(ProcessTaskCompletion), typeof(ProcessTaskEmail),
+            typeof(CaseDecisionRequest)
         ];
 
         private static readonly HashSet<Type> tablesWithTheirOwnRoundTripTests =
@@ -57,7 +72,7 @@ namespace Jube.Test.Preservation
 
         private static IEnumerable<Type> CoveredPocos()
         {
-            return typeof(AdvancedAnalyticsInstance).Assembly.GetTypes()
+            return typeof(AskJoobyAnalyticsInstance).Assembly.GetTypes()
                 .Where(w => w.Namespace == "Jube.Data.Poco" && w.GetCustomAttribute<TableAttribute>() != null)
                 .Where(w => PreservationCoverage.CoveredPrefixes.Any(a =>
                     w.Name.StartsWith(a, StringComparison.Ordinal)
@@ -90,15 +105,16 @@ namespace Jube.Test.Preservation
                         ? sequence.GetGenericArguments()[0]
                         : property.PropertyType;
 
-                    if (element.Namespace == "Jube.Data.Poco" && element.GetCustomAttribute<TableAttribute>() != null)
+                    switch (element.Namespace)
                     {
-                        reachable.Add(element);
-                        queue.Enqueue(element);
-                    }
-                    else if (element.Namespace == "Jube.Preservation.Models"
-                             && element.GetCustomAttribute<MessagePackObjectAttribute>() != null)
-                    {
-                        queue.Enqueue(element);
+                        case "Jube.Data.Poco" when element.GetCustomAttribute<TableAttribute>() != null:
+                            reachable.Add(element);
+                            queue.Enqueue(element);
+                            break;
+                        case "Jube.Preservation.Models"
+                            when element.GetCustomAttribute<MessagePackObjectAttribute>() != null:
+                            queue.Enqueue(element);
+                            break;
                     }
                 }
             }
@@ -107,7 +123,7 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public void EveryExhaustiveAndAnalyticsTableIsExportedOrExplicitlyExcludedWithAReason()
+        public void EveryExhaustiveAnalyticsAndProcessTableIsExportedOrExplicitlyExcludedWithAReason()
         {
             var reachable = ReachableFromPayload();
 
@@ -121,11 +137,13 @@ namespace Jube.Test.Preservation
                 "these tables belong to a family the tenant export covers but are neither carried by the export nor " +
                 "listed in PreservationCoverage.Excluded with a reason. To carry a table: (1) give the Poco a " +
                 "[MessagePackObject] and a [Key] on every column, appending keys only; (2) add an " +
-                "IEnumerable<ThePoco> property to its parent Poco (Exhaustive tables) or to AdvancedAnalyticsPayload " +
-                "(AdvancedAnalytics tables) using the next unused [Key]; (3) load it in Preservation.ExportPayloadAsync " +
-                "or AdvancedAnalyticsPreservation.ExportAsync; (4) delete or soft delete the tenant's existing rows " +
-                "and insert it, remapping every foreign key, in Preservation.ImportAsync or " +
-                "AdvancedAnalyticsPreservation.ImportAsync; (5) add it to ExhaustiveTreeSpec.Links (Exhaustive) or to " +
+                "IEnumerable<ThePoco> property to its parent Poco (Exhaustive tables), to AdvancedAnalyticsPayload " +
+                "(AdvancedAnalytics tables) or to ProcessPayload (Process, WorkingCalendar and CaseDecisionRequest " +
+                "tables) using the next unused [Key]; (3) load it in Preservation.ExportPayloadAsync, " +
+                "AdvancedAnalyticsPreservation.ExportAsync or ProcessPreservation.ExportAsync; (4) delete or soft " +
+                "delete the tenant's existing rows and insert it, remapping every foreign key, in " +
+                "Preservation.ImportAsync, AdvancedAnalyticsPreservation.ImportAsync or " +
+                "ProcessPreservation.ImportAsync, re-running the Process guard over any definition; (5) add it to ExhaustiveTreeSpec.Links (Exhaustive) or to " +
                 "AdvancedAnalyticsSeed and the round trip test (AdvancedAnalytics); (6) document it in " +
                 "docs/AdvancedAnalytics/PreservationAnalytics.md. If the table must not travel, add it to " +
                 "PreservationCoverage.Excluded with the reason instead");
@@ -155,9 +173,31 @@ namespace Jube.Test.Preservation
 
             carried.Should().BeEquivalentTo(advancedAnalyticsRoundTripped);
 
-            CoveredPocos().Where(w => w.Name.StartsWith("AdvancedAnalytics", StringComparison.Ordinal))
+            CoveredPocos().Where(w => w.Name.StartsWith("AdvancedAnalytics", StringComparison.Ordinal)
+                                      || w.Name.StartsWith("AskJoobyAnalytics", StringComparison.Ordinal))
                 .Where(w => !PreservationCoverage.Excluded.ContainsKey(w))
                 .Should().BeEquivalentTo(advancedAnalyticsRoundTripped);
+        }
+
+        [Fact]
+        public void TheProcessPayloadCarriesExactlyTheConfigurationTablesAndTheRuntimeTablesAreExcluded()
+        {
+            var carried = typeof(ProcessPayload).GetProperties()
+                .Select(s => s.PropertyType.GetGenericArguments().Single()).ToList();
+
+            carried.Should().BeEquivalentTo(processRoundTripped);
+
+            typeof(Payload).GetProperty(nameof(Payload.Process))!.PropertyType.Should().Be<ProcessPayload>();
+
+            PreservationCoverage.Excluded.Keys.Where(w => processRuntime.Contains(w)).Should()
+                .BeEquivalentTo(processRuntime, "instances, the step ledger, the outbox, emissions, task claims, " +
+                                                "completions, emails and decision requests are runtime data");
+
+            CoveredPocos().Where(w => w.Name.StartsWith("Process", StringComparison.Ordinal)
+                                      || w.Name.StartsWith("WorkingCalendar", StringComparison.Ordinal)
+                                      || w.Name == nameof(CaseDecisionRequest))
+                .Where(w => !PreservationCoverage.Excluded.ContainsKey(w))
+                .Should().BeEquivalentTo(processRoundTripped);
         }
 
         [Fact]
@@ -177,7 +217,10 @@ namespace Jube.Test.Preservation
         {
             return CoveredPocos().Select(s => new object[] { s })
                 .Concat(new[]
-                        { typeof(Payload), typeof(AdvancedAnalyticsPayload), typeof(Wrapper), typeof(EntityPermission) }
+                    {
+                        typeof(Payload), typeof(AdvancedAnalyticsPayload), typeof(ProcessPayload), typeof(Wrapper),
+                        typeof(EntityPermission)
+                    }
                     .Select(s => new object[] { s }));
         }
 
@@ -216,7 +259,7 @@ namespace Jube.Test.Preservation
         [Fact]
         public void EnumColumnsAreWrittenAsTheirIntegerValue()
         {
-            var row = new AdvancedAnalyticsTrainedModel
+            var row = new AskJoobyAnalyticsTrainedModel
             {
                 KindId = AdvancedAnalyticsKind.Regressor,
                 SourceId = AdvancedAnalyticsSource.Upload,
@@ -268,17 +311,17 @@ namespace Jube.Test.Preservation
                     var expected = property.GetValue(row);
                     var actual = property.GetValue(back);
 
-                    if (expected is byte[] expectedBytes)
+                    switch (expected)
                     {
-                        ((byte[])actual!).Should().Equal(expectedBytes);
-                    }
-                    else if (expected is DateTime expectedDate)
-                    {
-                        ((DateTime)actual!).Ticks.Should().Be(expectedDate.Ticks, property.Name);
-                    }
-                    else
-                    {
-                        actual.Should().Be(expected, $"{type.Name}.{property.Name}");
+                        case byte[] expectedBytes:
+                            ((byte[])actual!).Should().Equal(expectedBytes);
+                            break;
+                        case DateTime expectedDate:
+                            ((DateTime)actual!).Ticks.Should().Be(expectedDate.Ticks, property.Name);
+                            break;
+                        default:
+                            actual.Should().Be(expected, $"{type.Name}.{property.Name}");
+                            break;
                     }
                 }
             }
@@ -299,7 +342,7 @@ namespace Jube.Test.Preservation
 
             baseline.Should().HaveCountGreaterThan(400);
 
-            var types = typeof(AdvancedAnalyticsInstance).Assembly.GetTypes()
+            var types = typeof(AskJoobyAnalyticsInstance).Assembly.GetTypes()
                 .Concat(typeof(Payload).Assembly.GetTypes())
                 .Where(w => w.Namespace is "Jube.Data.Poco" or "Jube.Preservation.Models")
                 .ToDictionary(s => s.Name, s => s);

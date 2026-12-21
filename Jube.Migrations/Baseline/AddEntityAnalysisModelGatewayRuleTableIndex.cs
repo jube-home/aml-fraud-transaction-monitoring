@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429124930)]
-    public class AddEntityAnalysisModelGatewayRuleTableIndex : Migration
+    public class AddEntityAnalysisModelGatewayRuleTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -52,9 +53,10 @@ namespace Jube.Migrations.Baseline
                                     "   Return True " + Environment.NewLine +
                                     "End If";
 
-            var json = "{\"not\": false, \"rules\": [{\"id\": \"Payload.CurrencyAmount\", \"type\": \"double\", " +
-                       "\"field\": \"Payload.CurrencyAmount\", \"input\": \"number\", \"value\": 0, \"operator\": " +
-                       "\"greater\"}], \"valid\": true, \"condition\": \"AND\"}";
+            const string json =
+                "{\"not\": false, \"rules\": [{\"id\": \"Payload.CurrencyAmount\", \"type\": \"double\", " +
+                "\"field\": \"Payload.CurrencyAmount\", \"input\": \"number\", \"value\": 0, \"operator\": " +
+                "\"greater\"}], \"valid\": true, \"condition\": \"AND\"}";
 
             Insert.IntoTable("EntityAnalysisModelGatewayRule").Row(new
             {

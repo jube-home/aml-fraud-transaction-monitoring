@@ -169,8 +169,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
             for (var c = 0; c < classifier.Models.Length; c++)
             {
@@ -297,8 +297,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
             for (var c = 0; c < classifier.Models.Length; c++)
             {
@@ -427,8 +427,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
             for (var c = 0; c < classifier.Classes; c++)
             {
@@ -556,8 +556,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
             for (var c = 0; c < classifier.Classes; c++)
             {
@@ -686,8 +686,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
             for (var c = 0; c < classifier.Classes; c++)
             {
@@ -767,8 +767,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             factorFeatures.AddRange(stateFeatures);
             factorParams.AddRange(stateParams);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
 
             Factors = new[] // First features and parameters are always belonging to edges
@@ -846,8 +846,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             factorFeatures.AddRange(stateFeatures);
             factorParams.AddRange(stateParams);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
 
             Factors = new[] // First features and parameters are always belonging to edges
@@ -991,9 +991,11 @@ namespace Accord.Statistics.Models.Fields.Functions
         /// </returns>
         public object Clone()
         {
-            var clone = new MarkovMultivariateFunction();
+            var clone = new MarkovMultivariateFunction
+            {
+                Factors = new FactorPotential<double[]>[Factors.Length]
+            };
 
-            clone.Factors = new FactorPotential<double[]>[Factors.Length];
             for (var i = 0; i < Factors.Length; i++)
             {
                 clone.Factors[i] = Factors[i].Clone(clone);

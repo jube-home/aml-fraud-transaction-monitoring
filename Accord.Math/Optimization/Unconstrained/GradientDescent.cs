@@ -68,7 +68,7 @@ namespace Accord.Math.Optimization
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Learning rate should be higher than 0.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Learning rate should be higher than 0.");
                 }
 
                 eta = value;
@@ -142,10 +142,7 @@ namespace Accord.Math.Optimization
         /// <param name="args">The ProgressChangedEventArgs instance containing the event data.</param>
         protected void OnProgressChanged(ProgressChangedEventArgs args)
         {
-            if (ProgressChanged != null)
-            {
-                ProgressChanged(this, args);
-            }
+            ProgressChanged?.Invoke(this, args);
         }
     }
 }

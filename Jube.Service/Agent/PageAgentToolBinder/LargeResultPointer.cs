@@ -132,6 +132,7 @@ namespace Jube.Service.Agent.PageAgentToolBinder
             {
                 var found = false;
 
+                // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
                 foreach (var property in element.EnumerateObject())
                 {
                     if (!string.Equals(property.Name, "rows", StringComparison.OrdinalIgnoreCase) ||
@@ -233,30 +234,17 @@ namespace Jube.Service.Agent.PageAgentToolBinder
             }
         }
 
-        private static List<CachedColumn> BuildColumns(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
+        private static List<CachedColumn> BuildColumns(List<IReadOnlyDictionary<string, object?>> rows)
         {
             if (rows.Count == 0)
             {
                 return [];
             }
 
-            var keys = new List<string>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            var keys = rows.SelectMany(row => row.Keys).Where(seen.Add).ToList();
 
-            foreach (var row in rows)
-            {
-                foreach (var key in row.Keys)
-                {
-                    if (seen.Add(key))
-                    {
-                        keys.Add(key);
-                    }
-                }
-            }
-
-            return keys
-                .Select(key => new CachedColumn(key, InferType(rows, key)))
-                .ToList();
+            return [.. keys.Select(key => new CachedColumn(key, InferType(rows, key)))];
         }
 
         private static string InferType(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string key)

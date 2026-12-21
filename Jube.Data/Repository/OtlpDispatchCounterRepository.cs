@@ -20,7 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
-using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 
 namespace Jube.Data.Repository
@@ -54,9 +54,9 @@ namespace Jube.Data.Repository
         {
             var query = BuildFilteredQuery(from, to, signalId, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap);
+                .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToListAsync(token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var count = rows.Select(s => (double)s.Count.GetValueOrDefault()).ToArray();
 
@@ -125,7 +125,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<OtlpDispatchCounter> ApplySort(
             IQueryable<OtlpDispatchCounter> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -140,7 +140,8 @@ namespace Jube.Data.Repository
                 "maxMicroseconds" => query.OrderByField(o => o.MaxMicroseconds, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

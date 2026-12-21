@@ -48,7 +48,7 @@ namespace Accord.Statistics.Testing
         /// <param name="source">The name of the variation source.</param>
         public AnovaVariationSource(IAnova anova, string source)
         {
-            this.Anova = anova;
+            Anova = anova;
             Source = source;
         }
 
@@ -105,7 +105,7 @@ namespace Accord.Statistics.Testing
         public AnovaVariationSource(IAnova anova, string source, double sumOfSquares,
             int degreesOfFreedom, double meanSquares, FTest test)
         {
-            this.Anova = anova;
+            Anova = anova;
             Source = source;
             SumOfSquares = sumOfSquares;
             DegreesOfFreedom = degreesOfFreedom;
@@ -153,17 +153,6 @@ namespace Accord.Statistics.Testing
         ///     Gets the F-Statistic associated with the source's significance.
         /// </summary>
         [DisplayName("F-Statistic")]
-        public double? Statistic
-        {
-            get
-            {
-                if (Significance != null)
-                {
-                    return Significance.Statistic;
-                }
-
-                return null;
-            }
-        }
+        public double? Statistic => Significance?.Statistic;
     }
 }

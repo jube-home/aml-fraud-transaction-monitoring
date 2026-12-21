@@ -28,7 +28,7 @@ namespace Accord.Genetic
     /// </remarks>
     public class Population
     {
-        private readonly List<IChromosome> population = new();
+        private readonly List<IChromosome> population = [];
 
         // population parameters
         private double crossoverRate = 0.75;
@@ -71,8 +71,8 @@ namespace Accord.Genetic
             }
 
             this.fitnessFunction = fitnessFunction;
-            this.SelectionMethod = selectionMethod;
-            this.Size = size;
+            SelectionMethod = selectionMethod;
+            Size = size;
 
             // add ancestor to the population
             ancestor.Evaluate(fitnessFunction);

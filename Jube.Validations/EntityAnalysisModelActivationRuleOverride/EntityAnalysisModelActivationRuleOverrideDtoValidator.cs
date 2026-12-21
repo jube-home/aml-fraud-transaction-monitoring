@@ -33,10 +33,20 @@ namespace Jube.Validations.EntityAnalysisModelActivationRuleOverride
         public EntityAnalysisModelActivationRuleOverrideDtoValidator(
             EntityAnalysisModelRepository entityAnalysisModelRepository,
             EntityAnalysisModelActivationRuleRepository entityAnalysisModelActivationRuleRepository,
-            IStringLocalizer localiser)
+            IStringLocalizer localiser, EntityAnalysisModelActivationRuleOverrideRepository? repository = null)
         {
             models = entityAnalysisModelRepository;
             rules = entityAnalysisModelActivationRuleRepository;
+
+            RuleFor(p => p.OverrideKeyValue)
+                .MustAsync(async (dto, value, cancellation) =>
+                    !await repository!.ExistsUnresolvedDeletionAsync(dto.EntityAnalysisModelGuid, dto.OverrideKey!,
+                        value!, dto.EntityAnalysisModelActivationRuleName!, cancellation))
+                .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleOverrideResources.RemovalAwaitingApproval])
+                .WithErrorCode("RemovalAwaitingApproval")
+                .When(p => repository != null && !string.IsNullOrEmpty(p.OverrideKey)
+                                              && !string.IsNullOrEmpty(p.OverrideKeyValue)
+                                              && !string.IsNullOrEmpty(p.EntityAnalysisModelActivationRuleName));
 
             RuleFor(p => p.OverrideKey)
                 .NotEmpty()

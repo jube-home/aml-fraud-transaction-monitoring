@@ -1,3 +1,6 @@
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
+
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -20,6 +23,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class EntityAnalysisModelListValueCsvFileUploadRepository
@@ -72,33 +76,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelListCsvFileUpload>
-            UpdateAsync(EntityAnalysisModelListCsvFileUpload model, CancellationToken token = default)
+        public Task<EntityAnalysisModelListCsvFileUpload> UpdateAsync(EntityAnalysisModelListCsvFileUpload model,
+            CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelListCsvFileUpload
-                .FirstOrDefaultAsync(w => w.Id == model.Id
-                                          && w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.EntityAnalysisModelList.Deleted == 0 ||
-                                              w.EntityAnalysisModelList.Deleted == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-            model.InheritedId = existing.Id;
-
-            await DeleteAsync(existing.Id, token);
-
-            var id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
-
-            model.Id = id;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -116,6 +97,39 @@ namespace Jube.Data.Repository
             {
                 throw new KeyNotFoundException();
             }
+        }
+
+        private async Task<EntityAnalysisModelListCsvFileUpload> UpdateVersionedAsync(
+            EntityAnalysisModelListCsvFileUpload model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelListCsvFileUpload
+                .FirstOrDefaultAsync(w => w.Id == model.Id
+                                          && w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.EntityAnalysisModelList.Deleted == 0 ||
+                                              w.EntityAnalysisModelList.Deleted == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelListCsvFileUpload>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version + 1;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+            model.InheritedId = existing.Id;
+
+            await DeleteAsync(existing.Id, token);
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
+
+            model.Id = id;
+
+            return model;
         }
     }
 }

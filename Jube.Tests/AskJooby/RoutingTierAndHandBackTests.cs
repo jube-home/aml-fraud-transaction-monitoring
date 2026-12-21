@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Security.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,8 +49,9 @@ namespace Jube.Test.AskJooby
 
         private static readonly string[] freeFormSql =
         [
-            "ListQueryableTables", "RunSqlQuery", "ValidateSqlQuery", "ExplainSqlQuery",
-            "InspectTableStatistics", "AnalyseQueryHistory"
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "RunSqlQuery",
+            "ValidateSqlQuery",
+            "ExplainSqlQuery", "InspectTableStatistics", "AnalyseQueryHistory"
         ];
 
         private static IReadOnlyList<string> ToolNames(string agentType, IHandBackSignal? handBack = null,
@@ -206,9 +208,10 @@ namespace Jube.Test.AskJooby
             {
                 [Leaf] =
                 [
-                    new AgentToolDefinition(AIFunctionFactory.Create(ReadStub, "ListWidgets"), []),
+                    new AgentToolDefinition(AIFunctionFactory.Create(ReadStub, "ListWidgets"), [],
+                        ToolResultProvenance.PlatformData),
                     new AgentToolDefinition(AIFunctionFactory.Create(WriteStub, "CreateWidget"), [],
-                        true)
+                        ToolResultProvenance.PlatformData, true)
                 ]
             };
 
@@ -227,7 +230,7 @@ namespace Jube.Test.AskJooby
                 [Leaf] =
                 [
                     new AgentToolDefinition(AIFunctionFactory.Create(WriteStub, "CreateWidget"), [],
-                        true)
+                        ToolResultProvenance.PlatformData, true)
                 ]
             };
 
@@ -317,6 +320,21 @@ namespace Jube.Test.AskJooby
             public IReadOnlyList<string> ListQueryableTables()
             {
                 return [];
+            }
+
+            public string DescribeSchemaTable(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaRelations(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaJoinPath(string from, string to)
+            {
+                return string.Empty;
             }
 
             public Task<IReadOnlyDictionary<string, string>> TableCommentsAsync(IReadOnlyList<string> tables,

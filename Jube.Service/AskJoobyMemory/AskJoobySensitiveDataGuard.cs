@@ -59,16 +59,17 @@ namespace Jube.Service.AskJoobyMemory
                     "Output", PipelineName, rule, result.BlockingResult?.Reason, "Blocked", message);
             }
 
-            if (result.WasModified)
+            if (!result.WasModified)
             {
-                var message = "Not remembered: AgentGuard's PII rule found personal data. Keep personal details " +
-                              "out of memories and remember the general point instead.";
-
-                return new AskJoobyGuardFinding("Output", PipelineName, "pii-redaction", null, "Modified", message,
-                    result.FinalText);
+                return null;
             }
 
-            return null;
+            const string modifiedMessage =
+                "Not remembered: AgentGuard's PII rule found personal data. Keep personal details " +
+                "out of memories and remember the general point instead.";
+
+            return new AskJoobyGuardFinding("Output", PipelineName, "pii-redaction", null, "Modified", modifiedMessage,
+                result.FinalText);
         }
 
         public static async Task<string?> FindAsync(string content)

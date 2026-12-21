@@ -15,7 +15,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Mfa;
-using Jube.Mfa.Interfaces;
 using Jube.Mfa.Rsa;
 using Jube.Mfa.Rsa.Models;
 using Jube.Service.Authentication.Interfaces;
@@ -42,7 +41,7 @@ namespace Jube.App.Code
                     dynamicEnvironment.AppSettings("OutboundHttpRsaAmCertificateThumbprint")
             };
 
-            IMfaProvider mfaProvider = new RsaSecurIdMfaProvider(options, log);
+            using var mfaProvider = new RsaSecurIdMfaProvider(options, log);
 
             var result = await mfaProvider.VerifyAsync(new MfaVerificationRequest
             {

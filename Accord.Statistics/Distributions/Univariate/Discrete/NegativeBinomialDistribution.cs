@@ -109,12 +109,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (failures <= 0)
             {
-                throw new ArgumentOutOfRangeException("failures");
+                throw new ArgumentOutOfRangeException(nameof(failures));
             }
 
-            if (probability < 0 || probability > 1)
+            if (probability is < 0 or > 1)
             {
-                throw new ArgumentOutOfRangeException("probability");
+                throw new ArgumentOutOfRangeException(nameof(probability));
             }
 
             r = failures;

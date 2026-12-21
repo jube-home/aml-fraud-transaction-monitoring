@@ -33,36 +33,35 @@ namespace Jube.Charting.Performance
 
         public string Render()
         {
-            var s = Spec;
-            ChartLimits.Categories(s.Deciles.Count);
+            ChartLimits.Categories(Spec.Deciles.Count);
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
-                XAxisTitle = s.Options.XAxisTitle ?? "Score decile, highest scores first",
-                YAxisTitle = s.Options.YAxisTitle ?? "Lift over the base rate",
-                Legend = s.Options.Legend == LegendPosition.Auto
-                    ? s.ShowCumulative ? LegendPosition.Bottom : LegendPosition.None
-                    : s.Options.Legend
+                XAxisTitle = Spec.Options.XAxisTitle ?? "Score decile, highest scores first",
+                YAxisTitle = Spec.Options.YAxisTitle ?? "Lift over the base rate",
+                Legend = Spec.Options.Legend == LegendPosition.Auto
+                    ? Spec.ShowCumulative ? LegendPosition.Bottom : LegendPosition.None
+                    : Spec.Options.Legend
             };
 
             var series = new List<ValueSeries>
             {
-                new("Lift in decile", [.. s.Deciles.Select(d => Round(d.DecileLift))])
+                new("Lift in decile", [.. Spec.Deciles.Select(d => Round(d.DecileLift))])
             };
 
-            if (s.ShowCumulative)
+            if (Spec.ShowCumulative)
             {
                 series.Add(new ValueSeries("Cumulative lift",
-                    [.. s.Deciles.Select(d => Round(d.CumulativeLift))]));
+                    [.. Spec.Deciles.Select(d => Round(d.CumulativeLift))]));
             }
 
             var spec = new BarChartSpec
             {
                 Options = options,
-                Categories = [.. s.Deciles.Select(d => d.Decile.ToString(CultureInfo.InvariantCulture))],
+                Categories = [.. Spec.Deciles.Select(d => d.Decile.ToString(CultureInfo.InvariantCulture))],
                 Series = series,
-                ShowValues = s is { ShowValues: true, Deciles.Count: <= 10 },
-                ValueFormat = v => NumberFormat.Value(v),
+                ShowValues = Spec is { ShowValues: true, Deciles.Count: <= 10 },
+                ValueFormat = NumberFormat.Value,
                 Lines = [new ValueLine(1, "No lift (base rate)")]
             };
 

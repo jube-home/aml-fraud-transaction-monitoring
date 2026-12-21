@@ -21,6 +21,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                 ["advanced-analytics-model-evaluation"] =
                 [
                     "PutModelComparisonData",
+                    "EvaluateDecisionTree",
+                    "EvaluateRandomForest",
+                    "EvaluateBoostedTrees",
+                    "EvaluateNaiveBayes",
+                    "EvaluateKNearestNeighbours",
+                    "EvaluateSupportVectorMachine",
+                    "EvaluateNeuralNetworkClassifier",
+                    "CrossValidateLogisticRegression",
                     "CompareModels",
                     "GridSearchHyperParameters",
                     "RandomSearchHyperParameters",

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107140000)]
-    public class SanctionMatchingRatiosInEntityAnalysisModelSanction : Migration
+    public class SanctionMatchingRatiosInEntityAnalysisModelSanction : AnnouncedMigration
     {
         public override void Up()
         {
@@ -29,7 +30,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
 
         public override void Down()
         {
-
         }
     }
 }

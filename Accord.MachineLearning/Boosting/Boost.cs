@@ -143,7 +143,7 @@ namespace Accord.MachineLearning.Boosting
         /// </summary>
         public BoostBase()
         {
-            Models = new List<TWeighted>();
+            Models = [];
         }
 
         /// <summary>
@@ -155,7 +155,7 @@ namespace Accord.MachineLearning.Boosting
         {
             if (weights.Count != models.Count)
             {
-                throw new DimensionMismatchException("models", "The number of models and weights must match.");
+                throw new DimensionMismatchException(nameof(models), "The number of models and weights must match.");
             }
 
             for (var i = 0; i < weights.Count; i++)

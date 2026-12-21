@@ -116,17 +116,19 @@ namespace Jube.Analytics.Categorical
                 }
             }
 
-            if (result.Length > maximumLength)
+            if (result.Length <= maximumLength)
             {
-                var length = maximumLength;
-
-                if (char.IsHighSurrogate(result[length - 1]))
-                {
-                    length--;
-                }
-
-                result = result[..length].TrimEnd();
+                return result;
             }
+
+            var length = maximumLength;
+
+            if (char.IsHighSurrogate(result[length - 1]))
+            {
+                length--;
+            }
+
+            result = result[..length].TrimEnd();
 
             return result;
         }
@@ -143,11 +145,13 @@ namespace Jube.Analytics.Categorical
                     continue;
                 }
 
-                if (char.IsSurrogate(value[i]))
+                if (!char.IsSurrogate(value[i]))
                 {
-                    clean = false;
-                    break;
+                    continue;
                 }
+
+                clean = false;
+                break;
             }
 
             if (clean)

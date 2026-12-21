@@ -46,7 +46,7 @@ namespace Accord.Statistics.Kernels
         /// <param name="kernels">Kernels to combine.</param>
         public Additive(params IKernel[] kernels)
         {
-            this.Kernels = kernels;
+            Kernels = kernels;
             Weights = new double[kernels.Length];
 
             for (var i = 0; i < kernels.Length; i++)
@@ -68,11 +68,11 @@ namespace Accord.Statistics.Kernels
             if (kernels.Length != weights.Length)
             {
                 throw new ArgumentException("The number of weights should equals the number of kernels.",
-                    "weights");
+                    nameof(weights));
             }
 
-            this.Kernels = kernels;
-            this.Weights = weights;
+            Kernels = kernels;
+            Weights = weights;
         }
 
         /// <summary>

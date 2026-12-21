@@ -94,9 +94,9 @@ namespace Accord.Math.Comparers
             unchecked
             {
                 var hash = 17;
-                for (var i = 0; i < obj.Length; i++)
+                foreach (var item in obj)
                 {
-                    hash = hash * 23 + (obj[i] == null ? 0 : obj[i].GetHashCode());
+                    hash = hash * 23 + (item == null ? 0 : item.GetHashCode());
                 }
 
                 return hash;

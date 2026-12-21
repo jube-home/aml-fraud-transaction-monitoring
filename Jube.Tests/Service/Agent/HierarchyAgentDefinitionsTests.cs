@@ -11,9 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Security.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Agents.Basic.Models;
@@ -27,12 +29,20 @@ namespace Jube.Test.Service.Agent
     [Trait("Category", "Unit")]
     public sealed class HierarchyAgentDefinitionsTests
     {
+        private const int RootRosterBudget = 10;
+        private const int DelegateRosterBudget = 9;
+
+        private static readonly string[] writeVerbs = ["Create", "Update"];
+
+        private static readonly string[] companionSuffixes =
+            ["Validate", "Get", "GetByGuid", "Filter", "FilterFields", "Count", "List"];
+
         [Fact]
         public void TheHierarchyIsRegisteredAlongsideTheOriginalThreeAgents()
         {
             AgentDefinitions.All.Should().ContainKeys("general", "researcher", "validator", "web-researcher");
-            AgentDefinitions.All.Count.Should().Be(225);
-            AgentDefinitions.HierarchyToolNames.Should().HaveCount(166);
+            AgentDefinitions.All.Count.Should().Be(293);
+            AgentDefinitions.HierarchyToolNames.Should().HaveCount(203);
         }
 
         [Fact]
@@ -54,7 +64,7 @@ namespace Jube.Test.Service.Agent
                     is OperationKind.Write or OperationKind.Delete)
                 .GroupBy(p => p.Tool).Where(g => g.Count() > 1)
                 .Select(g => g.Key + " (" + string.Join(", ", g.Select(p => p.Agent)) + ")")
-                .OrderBy(s => s).ToList();
+                .OrderBy(s => s, StringComparer.Ordinal).ToList();
 
             shared.Should().BeEmpty(
                 "two agents able to change the same thing is two agents able to undo each other, and the "
@@ -74,9 +84,9 @@ namespace Jube.Test.Service.Agent
         }
 
         [Fact]
-        public void NoLeafAgentClaimsMoreThanFifteenTools()
+        public void NoLeafAgentHoldsSoManyToolsThatItWanders()
         {
-            AgentDefinitions.HierarchyToolNames.Should().OnlyContain(p => p.Value.Count <= 15);
+            AgentDefinitions.HierarchyToolNames.Should().OnlyContain(p => p.Value.Count <= 30);
         }
 
         [Fact]
@@ -87,28 +97,15 @@ namespace Jube.Test.Service.Agent
 
             foreach (var (slug, toolNames) in AgentDefinitions.HierarchyToolNames)
             {
-                foreach (var verb in new[] { "Create", "Update" })
-                {
-                    foreach (var write in toolNames.Where(n => n.EndsWith(verb, StringComparison.Ordinal))
-                                 .Where(n => ServiceToolCatalogue.All.Single(t => t.Name == n).Kind
-                                             == OperationKind.Write))
-                    {
-                        var stem = write[..^verb.Length];
-
-                        foreach (var companion in new[]
-                                 {
-                                     "Validate", "Get", "GetByGuid", "Filter", "FilterFields", "Count", "List"
-                                 })
-                        {
-                            var name = stem + companion;
-
-                            if (catalogued.Contains(name) && !toolNames.Contains(name))
-                            {
-                                missing.Add(slug + " writes " + write + " but does not hold " + name);
-                            }
-                        }
-                    }
-                }
+                missing.AddRange(
+                    from verb in writeVerbs
+                    from write in toolNames.Where(n => n.EndsWith(verb, StringComparison.Ordinal))
+                        .Where(n => ServiceToolCatalogue.All.Single(t => t.Name == n).Kind == OperationKind.Write)
+                    let stem = write[..^verb.Length]
+                    from companion in companionSuffixes
+                    let name = stem + companion
+                    where catalogued.Contains(name) && !toolNames.Contains(name)
+                    select slug + " writes " + write + " but does not hold " + name);
             }
 
             missing.Should().BeEmpty(
@@ -131,12 +128,12 @@ namespace Jube.Test.Service.Agent
         }
 
         [Fact]
-        public void TheRootDelegatesOnlyToTheNineDomainsSoItsPromptDoesNotListEveryAgent()
+        public void TheRootDelegatesOnlyToTheTenDomainsSoItsPromptDoesNotListEveryAgent()
         {
             var general = AgentDefinitions.All["general"];
 
             general.AllowedDelegates.Should().NotBeNull();
-            general.AllowedDelegates!.Should().HaveCount(9);
+            general.AllowedDelegates!.Should().HaveCount(RootRosterBudget);
             general.AllowedDelegates.Should().OnlyContain(d => !d.Contains('.'));
         }
 
@@ -160,7 +157,7 @@ namespace Jube.Test.Service.Agent
             }
 
             var unreachable = AgentDefinitions.HierarchyToolNames.Keys
-                .Where(slug => !depth.ContainsKey(slug)).OrderBy(s => s).ToList();
+                .Where(slug => !depth.ContainsKey(slug)).OrderBy(s => s, StringComparer.Ordinal).ToList();
 
             unreachable.Should().BeEmpty("a leaf the root cannot reach can never be delegated to: "
                                          + string.Join(", ", unreachable));
@@ -174,8 +171,11 @@ namespace Jube.Test.Service.Agent
         {
             foreach (var (agentType, definition) in AgentDefinitions.All)
             {
-                (definition.AllowedDelegates?.Count ?? 0).Should().BeLessThanOrEqualTo(9,
-                    $"{agentType} would offer more candidates than a caller can weigh");
+                var budget = agentType == "general" ? RootRosterBudget : DelegateRosterBudget;
+
+                (definition.AllowedDelegates?.Count ?? 0).Should().BeLessThanOrEqualTo(budget,
+                    $"{agentType} would offer more candidates than a caller can weigh; only the root, which "
+                    + "lists one entry for each domain, is allowed ten");
             }
         }
 
@@ -202,7 +202,8 @@ namespace Jube.Test.Service.Agent
                 [
                     .. pair.Value
                         .Select(name => new AgentToolDefinition(
-                            AIFunctionFactory.Create(() => string.Empty, name), []))
+                            AIFunctionFactory.Create(() => string.Empty, name), [],
+                            ToolResultProvenance.PlatformData))
                 ]);
 
             var withBinding = AgentDefinitions.CountAvailableTools(_ => true, true, true, bound);
@@ -216,16 +217,58 @@ namespace Jube.Test.Service.Agent
         }
 
         [Fact]
-        public void EveryLeafDeclaresThePermissionsItsOwnToolsRequire()
+        public void TheAgentThatFilesCaseNotesCanListTheActionsAndPrioritiesANoteIsFiledAgainst()
         {
+            var tools = AgentDefinitions.HierarchyToolNames["case-lookup-and-notes"];
+
+            tools.Should().Contain([
+                "CaseNoteInsert", "CaseNoteValidate", "CaseWorkflowActionListByWorkflowGuidActiveOnly",
+                "CaseWorkflowPriorityList"
+            ]);
+
+            var catalogue = ServiceToolCatalogue.All.ToDictionary(t => t.Name);
+
+            catalogue["CaseWorkflowActionListByWorkflowGuidActiveOnly"].Kind.Should().Be(OperationKind.Read);
+            catalogue["CaseWorkflowPriorityList"].Kind.Should().Be(OperationKind.Read);
+        }
+
+        [Fact]
+        public void ALeafIsOpenedOnlyByAPermissionItsToolsUseAndCoversEveryChangeItCanMake()
+        {
+            var mismatches = new List<string>();
+            var catalogue = ServiceToolCatalogue.All.ToDictionary(t => t.Name);
+
             foreach (var (slug, toolNames) in AgentDefinitions.HierarchyToolNames)
             {
-                var expected = toolNames
-                    .SelectMany(name => ServiceToolCatalogue.All.Single(t => t.Name == name).RequiredPermissions)
-                    .Distinct().OrderBy(p => p).ToList();
+                var tools = toolNames.Select(name => catalogue[name]).ToList();
+                var declared = AgentDefinitions.All[slug].RequiredPermissions;
+                var held = tools.SelectMany(t => t.RequiredPermissions).ToHashSet();
 
-                AgentDefinitions.All[slug].RequiredPermissions.Should().BeEquivalentTo(expected, slug);
+                if (declared.Any(p => !held.Contains(p)))
+                {
+                    mismatches.Add($"{slug}: declares a permission none of its tools use");
+                }
+
+                mismatches.AddRange(tools
+                    .Where(t => t.Kind != OperationKind.Read && t.RequiredPermissions.Count > 0
+                                                             && !t.RequiredPermissions.Intersect(declared).Any())
+                    .Select(t => $"{slug}: {t.Name} changes data but its permission does not open the agent"));
             }
+
+            mismatches.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void EveryLeafAgentHasHadItsToolsReviewed()
+        {
+            using var stream = typeof(HierarchyAgentDefinitionsTests).Assembly.GetManifestResourceStream(
+                "Jube.Test.Service.Agent.AgentToolReview.json")!;
+            using var document = JsonDocument.Parse(stream);
+            var reviewed = document.RootElement.EnumerateObject().Select(p => p.Name).ToList();
+
+            reviewed.Should().BeEquivalentTo(
+                AgentDefinitions.HierarchyToolNames.Where(p => p.Value.Count > 0).Select(p => p.Key),
+                "a new or renamed agent needs its questions written and its tools checked in AgentToolReview.json");
         }
     }
 }

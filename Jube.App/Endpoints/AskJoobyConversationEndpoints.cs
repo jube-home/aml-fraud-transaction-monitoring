@@ -17,9 +17,12 @@ using System.Net;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Data.Query.GetAskJoobyStartupStatsQuery;
 using Jube.Dto.AskJoobyConversation;
+using Jube.Dto.Query.AskJoobyConversationSearch;
 using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobyRagChunk.Interfaces;
 using Jube.Service.Exceptions.AskJoobyConversation;
@@ -46,28 +49,46 @@ namespace Jube.App.Endpoints
                 .WithTags("AskJoobyConversation");
 
             group.MapGet("", ListAsync)
-                .Produces<List<AskJoobyConversationDto>>()
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
+                .Produces<AskJoobyConversationPageDto>()
+                .Produces(StatusCodes.Status400BadRequest)
                 .WithName("AskJoobyConversationGetAll");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyConversationDto>()
                 .WithName("AskJoobyConversationCreate");
 
             group.MapGet("{id:int}/Messages", GetMessagesAsync)
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
                 .Produces<List<AskJoobyConversationEntryDto>>()
                 .WithName("AskJoobyConversationGetMessages");
 
+            group.MapGet("{id:int}/Summary", GetSummaryAsync)
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
+                .Produces<AskJoobyConversationSearchRowDto>()
+                .WithName("AskJoobyConversationGetSummary");
+
             group.MapGet("StartupStats", GetStartupStatsAsync)
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
                 .Produces<GetAskJoobyStartupStatsQueryDto>()
                 .WithName("AskJoobyConversationGetStartupStats");
 
             group.MapGet("{id:int}/Audit", GetAuditAsync)
+                .RequireLandlord()
+                .Produces(StatusCodes.Status200OK, contentType: "application/zip")
                 .WithName("AskJoobyConversationGetAudit");
 
             group.MapGet("{id:int}/Transcript", GetTranscriptAsync)
+                .RequirePermission(AskJoobyChatTranscriptService.RequiredPermissions)
+                .Produces(StatusCodes.Status200OK, contentType: "text/markdown")
                 .WithName("AskJoobyConversationGetTranscript");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces(StatusCodes.Status204NoContent)
                 .WithName("AskJoobyConversationDelete");
         }
 
@@ -76,7 +97,7 @@ namespace Jube.App.Endpoints
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, [FromServices] IChatClient chatClient,
             [FromServices] IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator, CancellationToken token,
-            string search = "", int take = 50, int afterId = 0)
+            string search = "", int take = 50, string cursor = "")
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -93,9 +114,13 @@ namespace Jube.App.Endpoints
                 var service = await AskJoobyConversationService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, chatClient, embeddingGenerator, token: token);
 
-                var result = await service.ListConversationsAsync(search, take == 0 ? 50 : take, afterId, token);
+                var result = await service.ListConversationPageAsync(search, take == 0 ? 50 : take, cursor, token);
 
                 return TypedResults.Ok(result);
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
             }
             catch (NotAuthenticatedException)
             {
@@ -241,10 +266,10 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/{id}/Messages: 204 (not found) user={user}");
+                    log.Warn($"GET {Base}/{id}/Messages: 404 user={user}");
                 }
 
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {
@@ -258,6 +283,76 @@ namespace Jube.App.Endpoints
             catch (Exception e)
             {
                 log.Error($"GET {Base}/{id}/Messages: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> GetSummaryAsync(
+            int id, HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            [FromServices] IChatClient chatClient,
+            [FromServices] IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"GET {Base}/{id}/Summary: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await AskJoobyConversationService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, chatClient, embeddingGenerator, token: token);
+
+                var result = await service.GetSummaryAsync(id, token);
+
+                return TypedResults.Ok(result);
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/{id}/Summary: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/{id}/Summary: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/{id}/Summary: 404 user={user}");
+                }
+
+                return TypedResults.NotFound();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"GET {Base}/{id}/Summary: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/{id}/Summary: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -345,8 +440,9 @@ namespace Jube.App.Endpoints
             try
             {
                 var service = await AskJoobyChatAuditService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, serviceChangeBus, token, analysisChatClient, embeddingGenerator,
-                    ragReranker, dynamicEnvironment);
+                    stringLocalizerFactory, serviceChangeBus, analysisChatClient, embeddingGenerator,
+                    ragReranker, dynamicEnvironment,
+                    httpContext.RequestServices.GetService<AskJooby.Settings.Interfaces.IAskJoobySettings>(), token);
 
                 var (zip, fileName) = await service.GenerateAsync(id, token);
 
@@ -374,10 +470,10 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/{id}/Audit: 204 (not found) user={user}");
+                    log.Warn($"GET {Base}/{id}/Audit: 404 user={user}");
                 }
 
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {
@@ -443,10 +539,10 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/{id}/Transcript: 204 (not found) user={user}");
+                    log.Warn($"GET {Base}/{id}/Transcript: 404 user={user}");
                 }
 
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {

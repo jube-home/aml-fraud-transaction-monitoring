@@ -1,0 +1,150 @@
+# ZAP Automation Framework plan: access control. Every operation the application offers is asked for twice, once
+# with no credentials at all and once as a user who holds no permission and belongs to another tenant, and
+# coverage.py fails the pass for any operation that answers either of them and is not listed, with its reason,
+# in access-allowed.tsv. The operations are then attacked as the restricted user with the rules that try to get
+# round a refusal. The restricted user presents an API key, not a session: a state-changing request of a cookie
+# session is refused for want of an antiforgery token before its permission is looked at, which proves nothing
+# about the permission. The session is attacked by the authentication-session and ui passes.
+#
+# Run by scan.sh, which supplies the ${...} values; policy.yaml is inserted but this pass uses its own short one.
+
+env:
+  contexts:
+    - name: jube
+      urls:
+        - "${ZAP_TARGET}"
+      includePaths:
+        - "${ZAP_TARGET}/.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    continueOnFailure: false
+    progressToStdout: true
+
+jobs:
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "Graal.js"
+      name: count-requests
+      source: /zap/wrk/scripts/count-requests.js
+
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 20
+      enableTags: false
+
+  # Anonymous first: no rule adds a credential yet.
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      targetUrl: "${ZAP_TARGET}"
+      context: jube
+
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: The API key of the user without permissions
+        matchType: req_header
+        matchString: X-API-KEY
+        matchRegex: false
+        replacementString: "${ZAP_RESTRICTED_API_KEY}"
+
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      targetUrl: "${ZAP_TARGET}"
+      context: jube
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: activeScan-config
+    parameters:
+      maxRuleDurationInMins: ${ZAP_RULE_MINUTES}
+      maxScanDurationInMins: ${ZAP_SCAN_MINUTES}
+      maxAlertsPerRule: 20
+      handleAntiCSRFTokens: true
+      injectPluginIdInHeader: true
+      threadPerHost: ${ZAP_THREADS}
+    inputVectors:
+      urlQueryStringAndDataDrivenNodes:
+        enabled: true
+        addParam: true
+        odata: false
+      postData:
+        enabled: true
+        multiPartFormData: true
+        xml: true
+        json:
+          enabled: true
+          scanNullValues: true
+        googleWebToolkit: false
+        directWebRemoting: false
+      urlPath: true
+      httpHeaders:
+        enabled: false
+        allRequests: false
+      cookieData:
+        enabled: false
+        encodeCookieValues: false
+      scripts: true
+
+  # policy.yaml
+
+  - type: activeScan
+    parameters:
+      context: jube
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: "off"
+      rules:
+        - { id: 40038, name: "Bypassing 403", strength: high, threshold: low }
+        - { id: 10058, name: "GET for POST", strength: high, threshold: low }
+        - { id: 90028, name: "Insecure HTTP Method", strength: high, threshold: low }
+        - { id: 40040, name: "CORS Header", strength: high, threshold: low }
+        - { id: 20016, name: "Cross-Domain Misconfiguration", strength: high, threshold: low }
+        - { id: 40013, name: "Session Fixation", strength: high, threshold: low }
+        - { id: 90027, name: "Cookie Slack Detector", strength: high, threshold: low }
+        - { id: 40039, name: "Web Cache Deception", strength: high, threshold: low }
+        - { id: 20012, name: "Anti-CSRF Tokens Check", strength: high, threshold: low }
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "Graal.js"
+      name: write-evidence
+      source: /zap/wrk/scripts/write-evidence.js
+
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: write-evidence
+
+  - type: report
+    parameters:
+      template: traditional-json-plus
+      reportDir: /zap/wrk
+      reportFile: report.json
+
+  - type: report
+    parameters:
+      template: traditional-html-plus
+      reportDir: /zap/wrk
+      reportFile: report.html
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md

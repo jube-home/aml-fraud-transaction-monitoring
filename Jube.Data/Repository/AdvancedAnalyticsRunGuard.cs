@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -30,15 +30,10 @@ namespace Jube.Data.Repository
                 .Where(w => w.Id == runId
                             && w.TenantRegistryId == tenantRegistryId
                             && w.Deleted == 0)
-                .Select(s => (int?)s.AdvancedAnalyticsInstanceId)
+                .Select(s => (int?)s.AskJoobyAnalyticsInstanceId)
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
-            if (instanceId == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            return instanceId.Value;
+            return instanceId ?? throw new KeyNotFoundException();
         }
 
         public static async Task EnsureTrialInRunAsync(DbContext dbContext, int tenantRegistryId, int runId,

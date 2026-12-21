@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.Exhaustive.Calibration;
 using Jube.HttpAdaptationProtocol;
@@ -31,21 +32,14 @@ namespace Jube.Engine.Exhaustive.Utilities
         public Adaptation ToAdaptation(double value, string modelName, int hiddenLayers, int processingElements,
             ExhaustiveCalibration calibration, IReadOnlyList<int> processingTypeIds = null)
         {
-            var items = new List<ContributionItem>(Variables.Count);
-
-            for (var i = 0; i < Variables.Count; i++)
+            var items = Variables.Select((variable, i) => new ContributionItem
             {
-                var variable = Variables[i];
-
-                items.Add(new ContributionItem
-                {
-                    Name = variable.Name,
-                    Weight = variable.LrpRelevance,
-                    Source = processingTypeIds != null && i < processingTypeIds.Count
-                        ? AdaptationInputExtraction.ProtocolSource(processingTypeIds[i])
-                        : null
-                });
-            }
+                Name = variable.Name,
+                Weight = variable.LrpRelevance,
+                Source = processingTypeIds != null && i < processingTypeIds.Count
+                    ? AdaptationInputExtraction.ProtocolSource(processingTypeIds[i])
+                    : null
+            }).ToList();
 
             return new Adaptation
             {

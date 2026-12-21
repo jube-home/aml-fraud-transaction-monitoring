@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -85,11 +86,10 @@ namespace Jube.Test.Exhaustive
 
             var json = encoder.ToJson();
 
-            foreach (var i in keepIndicators.Length == 0
-                         ? [.. Enumerable.Range(0, encoder.Indicators.Count)]
-                         : keepIndicators)
-            {
-                rows.Add(new GetExhaustiveSearchInstancePromotedTrialInstanceVariableQueryDto
+            rows.AddRange((keepIndicators.Length == 0
+                    ? [.. Enumerable.Range(0, encoder.Indicators.Count)]
+                    : keepIndicators)
+                .Select(i => new GetExhaustiveSearchInstancePromotedTrialInstanceVariableQueryDto
                 {
                     Id = 10 + i,
                     Name = encoder.Indicators[i].Name,
@@ -103,8 +103,7 @@ namespace Jube.Test.Exhaustive
                     CategoricalIndicatorIndex = i,
                     CategoricalSourceName = encoder.SourceName,
                     CategoricalVocabularyJson = json
-                });
-            }
+                }));
 
             return rows;
         }
@@ -266,7 +265,7 @@ namespace Jube.Test.Exhaustive
         [InlineData("never seen")]
         [InlineData("")]
         [InlineData("​us")]
-        public void PipelineAndHttpRecallComputeIdenticalInputsForTheSameString(string country)
+        public async Task PipelineAndHttpRecallComputeIdenticalInputsForTheSameStringAsync(string country)
         {
             var model = Sync(Rows(Encoder()), Network(weights));
             var http = Inputs(model, "{\"Abstraction.A\":2,\"Payload.Country\":" + JsonConvert.ToString(country) + "}");
@@ -274,7 +273,7 @@ namespace Jube.Test.Exhaustive
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["A"] = 2;
             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("Country", country);
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var expected = ExhaustiveExtensions.Score(model.TopologyNetwork, model.NetworkVariablesInOrder,
                 JObject.Parse("{\"Abstraction.A\":2,\"Payload.Country\":" + JsonConvert.ToString(country) + "}"));
@@ -286,20 +285,20 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Pipeline_AbsentPayloadValueIsMissing()
+        public async Task Pipeline_AbsentPayloadValueIsMissingAsync()
         {
             var model = Sync(Rows(Encoder()), Network(weights));
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["A"] = 1;
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Categorical"].Should()
                 .BeApproximately(Sigmoid(0.5 + 11), 1e-12);
         }
 
         [Fact]
-        public void Pipeline_NumericPayloadValueBecomesItsInvariantString()
+        public async Task Pipeline_NumericPayloadValueBecomesItsInvariantStringAsync()
         {
             var counter = CategoricalTestData.Count(("5411", 100), ("5812", 60), ("7995", 30), ("42", 25));
             var encoder = CategoricalFieldEncoder.Fit("Payload.Mcc", counter, CategoricalTestData.Options())!;
@@ -308,7 +307,7 @@ namespace Jube.Test.Exhaustive
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["A"] = 0;
             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("Mcc", 7995);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Categorical"].Should()
                 .BeApproximately(Sigmoid(3), 1e-12, "7995 is indicator index 1 of Mcc");
@@ -351,6 +350,7 @@ namespace Jube.Test.Exhaustive
                 JObject.Parse("{\"Payload.Country=US\":{\"a\":1}}")).Should().BeTrue();
 
             Inputs(model, "{\"Abstraction.A\":0,\"Payload.Country=US\":1}").Skip(1).Should()
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 .OnlyContain(v => v == 0 || v == 1);
         }
 

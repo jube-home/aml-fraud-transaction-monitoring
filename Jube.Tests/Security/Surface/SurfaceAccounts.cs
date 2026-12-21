@@ -22,9 +22,11 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Security.PenTest;
 using Jube.Test.Service.Authentication;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Test.Security.Surface;
 
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
 public sealed class SurfaceAccounts(DatabaseFixture fx)
 {
     public const string Password = AuthenticationTestBase.DefaultPassword;
@@ -111,3 +113,4 @@ public sealed class SurfaceAccounts(DatabaseFixture fx)
             [.. headers, ("User-Agent", Marker)]);
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

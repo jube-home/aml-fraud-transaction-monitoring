@@ -180,7 +180,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceListQuery
                      "model diagram, and its parsed evidence (challenger families only). Scoped to the caller's " +
                      "tenant. Read-only.")]
         [ServiceOperation("ExhaustiveSearchInstanceTrialInstanceDetailGet", OperationKind.Read, Idempotent = true)]
-        public async Task<ExhaustiveSearchInstanceTrialInstanceDetailDto?> GetDetailAsync(
+        public async Task<ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto?> GetDetailAsync(
             [Description("Id of the trial instance whose detail is requested.")]
             int trialInstanceId,
             CancellationToken token = default)

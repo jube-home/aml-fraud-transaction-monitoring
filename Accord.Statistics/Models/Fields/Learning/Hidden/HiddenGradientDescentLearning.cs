@@ -252,8 +252,8 @@ namespace Accord.Statistics.Models.Fields.Learning
         /// <returns>The error in the last iteration.</returns>
         public double Run(T[] observations, int output)
         {
-            calculator.Inputs = new[] { observations };
-            calculator.Outputs = new[] { output };
+            calculator.Inputs = [observations];
+            calculator.Outputs = [output];
 
             var gradient = calculator.Gradient();
             var parameters = Model.Function.Weights;
@@ -305,8 +305,8 @@ namespace Accord.Statistics.Models.Fields.Learning
 
         private void iterate(T[][] observations, int[] outputs, int i, ref double error, ref int progress)
         {
-            calculator.Inputs = new[] { observations[i] };
-            calculator.Outputs = new[] { outputs[i] };
+            calculator.Inputs = [observations[i]];
+            calculator.Outputs = [outputs[i]];
 
             // Compute the estimated gradient
             var estimate = calculator.Gradient();
@@ -355,10 +355,7 @@ namespace Accord.Statistics.Models.Fields.Learning
         /// <param name="args">The ProgressChangedEventArgs instance containing the event data.</param>
         protected void OnProgressChanged(ProgressChangedEventArgs args)
         {
-            if (ProgressChanged != null)
-            {
-                ProgressChanged(this, args);
-            }
+            ProgressChanged?.Invoke(this, args);
         }
 
         #region IDisposable Members

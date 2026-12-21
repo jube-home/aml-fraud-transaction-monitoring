@@ -18,7 +18,7 @@ namespace Jube.Data.Query.AdvancedAnalyticsPreservationCurvePointsQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class AdvancedAnalyticsPreservationCurvePointsQuery(DbContext dbContext, int tenantRegistryId)

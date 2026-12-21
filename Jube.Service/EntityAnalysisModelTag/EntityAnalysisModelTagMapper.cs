@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelTag
                     Guid = tag.Guid,
                     EntityAnalysisModelId = tag.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = tag.Name,
+                    Description = tag.Description,
                     Active = tag.Active == 1,
                     Locked = tag.Locked == 1,
                     CreatedUser = tag.CreatedUser,
@@ -45,16 +46,18 @@ namespace Jube.Service.EntityAnalysisModelTag
 
         public static List<EntityAnalysisModelTagDto> ToDto(IEnumerable<TagPoco>? source)
         {
-            return (source ?? Enumerable.Empty<TagPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static TagPoco ToPoco(EntityAnalysisModelTagDto dto)
         {
             return new TagPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)
             };

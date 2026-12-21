@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="decision-review.Name" xml:space="preserve">
+        <value>Examiner et décider</value>
+    </data>
+    <data name="decision-review.Description" xml:space="preserve">
+        <value>Une personne autre que le demandeur examine une demande de décision et l'approuve ou la rejette. Sept jours sans examen la font expirer.</value>
+    </data>
+    <data name="decision-two-reviews.Name" xml:space="preserve">
+        <value>Deux examens puis décision</value>
+    </data>
+    <data name="decision-two-reviews.Description" xml:space="preserve">
+        <value>Deux personnes différentes examinent tour à tour une demande de décision; l'une peut la rejeter, les deux doivent l'approuver avant application.</value>
+    </data>
+    <data name="approval-review.Name" xml:space="preserve">
+        <value>Approuver une modification</value>
+    </data>
+    <data name="approval-review.Description" xml:space="preserve">
+        <value>Une personne autre que l'auteur examine une modification de modèle et l'approuve ou la rejette par le service d'approbation ordinaire.</value>
+    </data>
+    <data name="escalate-on-breach.Name" xml:space="preserve">
+        <value>Escalader en cas de dépassement</value>
+    </data>
+    <data name="escalate-on-breach.Description" xml:space="preserve">
+        <value>Quand un élément de la liste de contrôle d'un dossier dépasse son délai, une tâche pour le rôle Administrator ou Process Reviewer examine le dépassement sous quatre heures ouvrées.</value>
+    </data>
+    <data name="request-information.Name" xml:space="preserve">
+        <value>Demander des informations</value>
+    </data>
+    <data name="request-information.Description" xml:space="preserve">
+        <value>Une tâche demande des informations sur un dossier puis attend la réponse; le message information-received lance son examen et trois jours de silence déclenchent une relance.</value>
+    </data>
+    <data name="triage-new-case.Name" xml:space="preserve">
+        <value>Trier un nouveau dossier</value>
+    </data>
+    <data name="triage-new-case.Description" xml:space="preserve">
+        <value>Cherche la file d'examen d'un nouveau dossier dans la table de décision review_routing, selon la priorité, et crée une tâche d'examen avec un délai plus court pour les dossiers seniors.</value>
+    </data>
+    <data name="platform-health-review.Name" xml:space="preserve">
+        <value>Revue de l'état de la plateforme</value>
+    </data>
+    <data name="platform-health-review.Description" xml:space="preserve">
+        <value>Demande à l'agent Process Observer l'état du moteur de processus pour ce locataire; la réponse doit commencer par VERDICT: OK, DEGRADED ou CRITICAL. Nécessite Ask Jooby activé.</value>
+    </data>
+    <data name="review_routing.Name" xml:space="preserve">
+        <value>Routage de l'examen</value>
+    </data>
+    <data name="review_routing.Description" xml:space="preserve">
+        <value>Table de décision qui désigne la file d'examen d'un dossier selon sa priorité: 4 et plus est senior, le reste standard. À adapter au locataire, puis soumettre et approuver.</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Name" xml:space="preserve">
+        <value>Statuer sur une correspondance de sanctions</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Description" xml:space="preserve">
+        <value>Une personne décide si une correspondance de sanctions possible est réelle; une correspondance confirmée est vérifiée par une seconde personne. À démarrer à la main sur un dossier avec une alerte de filtrage.</value>
+    </data>
+    <data name="source-of-funds-request.Name" xml:space="preserve">
+        <value>Demander l'origine des fonds</value>
+    </data>
+    <data name="source-of-funds-request.Description" xml:space="preserve">
+        <value>Demande au client de prouver l'origine des fonds, attend la réponse ou relance après cinq jours, puis une personne évalue si l'origine est expliquée.</value>
+    </data>
+    <data name="enhanced-due-diligence.Name" xml:space="preserve">
+        <value>Diligence renforcée</value>
+    </data>
+    <data name="enhanced-due-diligence.Description" xml:space="preserve">
+        <value>Recueille des preuves supplémentaires sur un client à haut risque, évalue le risque et décide de maintenir, restreindre ou rompre la relation, avec validation senior avant une rupture.</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Name" xml:space="preserve">
+        <value>Examiner les médias défavorables et les PPE</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Description" xml:space="preserve">
+        <value>Une personne examine les résultats de filtrage pour médias défavorables ou exposition politique, en évalue la gravité et obtient l'approbation senior si nécessaire.</value>
+    </data>
+    <data name="periodic-kyc-refresh.Name" xml:space="preserve">
+        <value>Actualiser périodiquement les données client</value>
+    </data>
+    <data name="periodic-kyc-refresh.Description" xml:space="preserve">
+        <value>Demande des documents actualisés à une date de revue, relance après quatorze jours, puis une personne met le profil à jour et un superviseur choisit une note si le risque a changé.</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Name" xml:space="preserve">
+        <value>Déposer une déclaration d'activité suspecte</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Description" xml:space="preserve">
+        <value>Une personne rédige une déclaration, une seconde l'approuve pour dépôt, la renvoie ou décide de ne pas déposer; le dépôt est consigné sous un jour.</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Name" xml:space="preserve">
+        <value>Confirmer une fraude à la carte avec le client</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Description" xml:space="preserve">
+        <value>Une personne contacte le titulaire d'une carte pour une transaction signalée. Un déni bloque la carte, l'absence de réponse est relancée après deux heures, une confirmation clôt le dossier.</value>
+    </data>
+    <data name="chargeback-handling.Name" xml:space="preserve">
+        <value>Traiter une rétrofacturation</value>
+    </data>
+    <data name="chargeback-handling.Description" xml:space="preserve">
+        <value>Une personne décide d'accepter ou de contester une rétrofacturation, réunit les preuves, attend la réponse du commerçant et décide de l'issue.</value>
+    </data>
+    <data name="dormant-account-reactivation.Name" xml:space="preserve">
+        <value>Réactiver un compte dormant</value>
+    </data>
+    <data name="dormant-account-reactivation.Description" xml:space="preserve">
+        <value>Une personne vérifie l'identité du client après une activité sur un compte dormant et un superviseur approuve ou refuse la réactivation.</value>
+    </data>
+    <data name="model-change-control.Name" xml:space="preserve">
+        <value>Contrôler une modification de modèle</value>
+    </data>
+    <data name="model-change-control.Description" xml:space="preserve">
+        <value>Un examen technique puis une validation du risque par deux personnes différentes avant l'approbation d'une modification de modèle. À associer à un modèle à la place de Approuver une modification.</value>
+    </data>
+    <data name="rule-tuning-approval.Name" xml:space="preserve">
+        <value>Approuver un réglage de règle</value>
+    </data>
+    <data name="rule-tuning-approval.Description" xml:space="preserve">
+        <value>Consigne les preuves de backtest d'une modification de seuil de règle, puis un superviseur approuve, rejette ou approuve un essai, et la modification suit les règles d'approbation ordinaires.</value>
+    </data>
+    <data name="case-qa-sampling.Name" xml:space="preserve">
+        <value>Échantillonner un dossier pour la qualité</value>
+    </data>
+    <data name="case-qa-sampling.Description" xml:space="preserve">
+        <value>Un superviseur note un dossier échantillonné selon la norme et, en cas d'écart, le dossier est corrigé ou l'accompagnement donné est consigné.</value>
+    </data>
+    <data name="alert-backlog-escalation.Name" xml:space="preserve">
+        <value>Escalader une alerte non prise en charge</value>
+    </data>
+    <data name="alert-backlog-escalation.Description" xml:space="preserve">
+        <value>Une alerte doit être prise en charge sous deux minutes dans cette copie de formation. Après trente minutes, un superviseur la réaffecte ou l'escalade.</value>
+    </data>
+    <data name="payment-hold-decision.Name" xml:space="preserve">
+        <value>Décider d'un paiement retenu</value>
+    </data>
+    <data name="payment-hold-decision.Description" xml:space="preserve">
+        <value>Liste les paiements retenus du dossier, puis deux personnes différentes examinent la demande de libération ou de refus; les deux doivent approuver avant application.</value>
+    </data>
+    <data name="intake-form-routing.Name" xml:space="preserve">
+        <value>Formulaire d'accueil puis routage</value>
+    </data>
+    <data name="intake-form-routing.Description" xml:space="preserve">
+        <value>Une personne remplit un formulaire d'accueil sur le dossier; les réponses deviennent des variables et décident d'une revue urgente sous une heure ou courante sous un jour.</value>
+    </data>
+    <data name="case-evidence-snapshot.Name" xml:space="preserve">
+        <value>Prendre un instantané des preuves</value>
+    </data>
+    <data name="case-evidence-snapshot.Description" xml:space="preserve">
+        <value>Lit le résumé du dossier et cherche des dossiers similaires sans intervention humaine, pour que le dossier garde une trace de ce que Jube savait. Se termine en quelques secondes.</value>
+    </data>
+    <data name="case-summary-by-language-model.Name" xml:space="preserve">
+        <value>Résumer un dossier avec le modèle de langage</value>
+    </data>
+    <data name="case-summary-by-language-model.Description" xml:space="preserve">
+        <value>Demande au modèle de langage un court résumé et une urgence pour un nouveau dossier et confie les urgents à un superviseur. À associer à l'événement Case created.</value>
+    </data>
+</root>

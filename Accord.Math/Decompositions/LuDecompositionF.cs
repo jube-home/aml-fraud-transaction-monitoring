@@ -114,7 +114,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (transpose)
@@ -427,14 +427,11 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>L * U * X = B</c>.</returns>
         public float[,] Solve(float[,] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.GetLength(0) != rows)
             {
-                throw new DimensionMismatchException("value",
+                throw new DimensionMismatchException(nameof(value),
                     "The matrix should have the same number of rows as the decomposition.");
             }
 
@@ -488,14 +485,11 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>L * U * X = B</c>.</returns>
         public float[] Solve(float[] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != rows)
             {
-                throw new DimensionMismatchException("value",
+                throw new DimensionMismatchException(nameof(value),
                     "The vector should have the same length as rows in the decomposition.");
             }
 
@@ -567,14 +561,11 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>X * L * U = A</c>.</returns>
         public float[,] SolveTranspose(float[,] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.GetLength(0) != rows)
             {
-                throw new DimensionMismatchException("value",
+                throw new DimensionMismatchException(nameof(value),
                     "The matrix should have the same number of rows as the decomposition.");
             }
 

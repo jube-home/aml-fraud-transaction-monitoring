@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 using Jube.Cache;
 using log4net;
@@ -26,8 +27,10 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch6
     public class MigrateLegacyRedisKeysAfterDatabaseMigration(
         CacheService cacheService,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-        ILog log) : Migration
+        ILog log) : AnnouncedMigration
     {
+        protected override bool WorksDuringUp => true;
+
         public override void Up()
         {
             MigrateLegacyRedisKeys();
@@ -57,8 +60,12 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch6
             Dictionary<int, Guid> entityAnalysisModelIdList,
             Dictionary<int, Guid> entityAnalysisModelTtlCounterIdList)
         {
+            var keys = 0;
+
             foreach (var key in redisServers.SelectMany(redisServer => redisServer.Keys()))
             {
+                Progress($"{++keys} Redis keys examined so far.");
+
                 try
                 {
                     var newKey = MigrateKey(key, entityAnalysisModelIdList, entityAnalysisModelTtlCounterIdList);
@@ -68,16 +75,15 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch6
                         continue;
                     }
 
-                    if (cacheService.ResilientRedisResilientRedisDatabase != null)
-                    {
-                        cacheService.ResilientRedisResilientRedisDatabase.KeyRename(key, newKey);
-                    }
+                    cacheService.ResilientRespResilientRespDatabase?.KeyRename(key, newKey);
                 }
                 catch (Exception ex)
                 {
                     log.Error($"Could not migrate key {key} for exception {ex}.");
                 }
             }
+
+            Write($"{keys} Redis keys examined.");
         }
 
         private List<IServer> GetRedisServers()

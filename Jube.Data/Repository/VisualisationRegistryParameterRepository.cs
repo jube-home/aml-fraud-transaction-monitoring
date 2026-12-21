@@ -11,23 +11,25 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Security;
 using LinqToDB;
-using Microsoft.Extensions.Logging.Abstractions;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
     public class VisualisationRegistryParameterRepository
     {
         private readonly DbContext dbContext;
-        private readonly int? tenantRegistryId;
+        private readonly int tenantRegistryId;
         private readonly string userName;
 
         public VisualisationRegistryParameterRepository(DbContext dbContext, string userName)
@@ -43,11 +45,6 @@ namespace Jube.Data.Repository
         {
             this.dbContext = dbContext;
             this.tenantRegistryId = tenantRegistryId;
-        }
-
-        public VisualisationRegistryParameterRepository(DbContext dbContext)
-        {
-            this.dbContext = dbContext;
         }
 
         public Task<VisualisationRegistryParameter> GetByNameVisualisationRegistryIdAsync(string name,
@@ -76,7 +73,7 @@ namespace Jube.Data.Repository
         {
             return await dbContext.VisualisationRegistryParameter
                 .Where(w =>
-                    (w.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                    w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                     && (w.Deleted == 0 || w.Deleted == null)).ToListAsync(token);
         }
 
@@ -85,7 +82,7 @@ namespace Jube.Data.Repository
         {
             return await dbContext.VisualisationRegistryParameter
                 .Where(w =>
-                    (w.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                    w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                     && w.VisualisationRegistryId == visualisationRegistryId &&
                     (w.Deleted == 0 || w.Deleted == null))
                 .OrderBy(o => o.Id).ToListAsync(token);
@@ -94,34 +91,23 @@ namespace Jube.Data.Repository
         public async Task<IEnumerable<VisualisationRegistryParameter>> GetByVisualisationRegistryIdActiveOnlyAsync(
             int visualisationRegistryId, CancellationToken token = default)
         {
+            var visible = VisualisationVisibility.Visible(dbContext, userName);
+
             return await dbContext.VisualisationRegistryParameter
                 .Where(w =>
-                    (w.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                    w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                     && (w.VisualisationRegistry.Deleted == 0 || w.VisualisationRegistry.Deleted == null)
                     && w.VisualisationRegistryId == visualisationRegistryId
                     && w.Active == 1
                     && (w.Deleted == 0 || w.Deleted == null)
-                    && dbContext.VisualisationRegistryRole
-                        .Where(r => r.VisualisationRegistryGuid == w.VisualisationRegistry.Guid
-                                    && (r.Deleted == 0 || r.Deleted == null))
-                        .Any(r => dbContext.RoleRegistry
-                            .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                            .Any(rr => dbContext.UserRegistry
-                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                    && dbContext.VisualisationRegistryParameterRole
-                        .Where(r => r.VisualisationRegistryParameterGuid == w.Guid
-                                    && (r.Deleted == 0 || r.Deleted == null))
-                        .Any(r => dbContext.RoleRegistry
-                            .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                            .Any(rr => dbContext.UserRegistry
-                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                    && visible.Any(v => v.Id == w.VisualisationRegistryId)
                 ).ToListAsync(token);
         }
 
         public Task<VisualisationRegistryParameter> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.VisualisationRegistryParameter.FirstOrDefaultAsync(w
-                => (w.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                => w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                    && w.Id == id
                    && (w.Deleted == 0 || w.Deleted == null), token);
         }
@@ -129,7 +115,7 @@ namespace Jube.Data.Repository
         public Task<VisualisationRegistryParameter> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.VisualisationRegistryParameter.FirstOrDefaultAsync(w
-                => (w.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                => w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                    && w.Guid == guid
                    && (w.Deleted == 0 || w.Deleted == null), token);
         }
@@ -146,48 +132,17 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<VisualisationRegistryParameter> UpdateAsync(VisualisationRegistryParameter model,
+        public Task<VisualisationRegistryParameter> UpdateAsync(VisualisationRegistryParameter model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.VisualisationRegistryParameter
-                .FirstOrDefaultAsync(w =>
-                    (w.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) &&
-                    w.Id == model.Id
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<VisualisationRegistryParameter, VisualisationRegistryParameterVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<VisualisationRegistryParameterVersion>(existing);
-            audit.VisualisationRegistryParameterId = existing.Id;
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
             var records = await dbContext.VisualisationRegistryParameter
                 .Where(d =>
-                    (d.VisualisationRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                    d.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                     && d.Id == id
                     && (d.Locked == 0 || d.Locked == null)
                     && (d.Deleted == 0 || d.Deleted == null))
@@ -213,6 +168,43 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        private async Task<VisualisationRegistryParameter> UpdateVersionedAsync(VisualisationRegistryParameter model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.VisualisationRegistryParameter
+                .FirstOrDefaultAsync(w =>
+                    w.VisualisationRegistry.TenantRegistryId == tenantRegistryId &&
+                    w.Id == model.Id
+                    && (w.Deleted == 0 || w.Deleted == null)
+                    && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<VisualisationRegistryParameter>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.VisualisationRegistryId = existing.VisualisationRegistryId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = VisualisationRegistryParameterVersionMapper.ToVersion(existing);
+            audit.VisualisationRegistryParameterId = existing.Id;
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

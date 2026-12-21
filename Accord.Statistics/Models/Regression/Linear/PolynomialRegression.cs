@@ -173,10 +173,11 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length > 1)
             {
-                throw new ArgumentException("Polynomial regression supports only one-length input vectors", "inputs");
+                throw new ArgumentException("Polynomial regression supports only one-length input vectors",
+                    nameof(inputs));
             }
 
-            return new[] { Compute(inputs[0]) };
+            return [Compute(inputs[0])];
         }
 #pragma warning restore 612, 618
 
@@ -192,7 +193,7 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
             var fit = new PolynomialLeastSquares

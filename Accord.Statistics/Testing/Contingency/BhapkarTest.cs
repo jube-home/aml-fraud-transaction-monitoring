@@ -100,7 +100,7 @@ namespace Accord.Statistics.Testing
                         double pij = matrix.Matrix[i, j];
                         double pji = matrix.Matrix[j, i];
 
-                        Covariance[i, j] = -(pij + pji) - (rowMarginals[i] - colMarginals[i]) *
+                        Covariance[i, j] = -(pij + pji) - (double)(rowMarginals[i] - colMarginals[i]) *
                             (rowMarginals[j] - colMarginals[j]) / (double)samples;
                     }
                 }

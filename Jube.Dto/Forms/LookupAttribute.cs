@@ -13,6 +13,7 @@
 
 // ReSharper disable RedundantAttributeUsageProperty
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;
@@ -25,5 +26,6 @@ namespace Jube.Dto.Forms
         public string ValueField { get; init; } = "guid";
         public string? ParentField { get; init; }
         public bool AllowEmpty { get; init; }
+        public string? UpperField { get; init; }
     }
 }

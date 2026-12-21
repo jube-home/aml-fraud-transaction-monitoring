@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive.Datasets
 {
+    [Trait("Category", "Unit")]
     public class DatasetMappingRulesTests
     {
         private static List<DatasetColumnDefinition> Profile()

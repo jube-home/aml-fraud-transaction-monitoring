@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429124936)]
-    public class AddEntityAnalysisModelListTableIndex : Migration
+    public class AddEntityAnalysisModelListTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.MakerCheckerRetractResubmit
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107520000)]
-    public class AddEntityApprovalRetractResubmitSchema : Migration
+    public class AddEntityApprovalRetractResubmitSchema : AnnouncedMigration
     {
         public override void Up()
         {

@@ -22,7 +22,9 @@ namespace Jube.Data.Repository
 
     public class CacheTtlCounterEntryRemovalBatchEntryRepository(DbContext dbContext)
     {
-        public Task BulkCopyAsync(ConcurrentBag<CacheTtlCounterEntryRemovalBatchEntry> cacheTtlCounterEntryRemovalBatchEntryList, CancellationToken token = default)
+        public Task BulkCopyAsync(
+            ConcurrentBag<CacheTtlCounterEntryRemovalBatchEntry> cacheTtlCounterEntryRemovalBatchEntryList,
+            CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(cacheTtlCounterEntryRemovalBatchEntryList, token);
         }

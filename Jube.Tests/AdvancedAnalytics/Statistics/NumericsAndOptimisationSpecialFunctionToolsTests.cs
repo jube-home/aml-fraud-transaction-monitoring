@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationSpecialFunctionToolsTests
     {
         private const double EulerMascheroni = 0.5772156649015329;
@@ -267,8 +268,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             values[0].Should().BeApproximately(0.125, 1e-10);
             values[1].Should().BeApproximately(0.0, 1e-12);
             values[2].Should().BeApproximately(Math.Atan(2.0) / (2.0 * Math.PI), 1e-10);
-            var h = 1.5;
-            var phi = 0.9331927987311419;
+            const double h = 1.5;
+            const double phi = 0.9331927987311419;
 
             tools.OwensTFunction([h], [1.0]).Values[0].Should()
                 .BeApproximately(0.5 * phi * (1.0 - phi), 1e-9);

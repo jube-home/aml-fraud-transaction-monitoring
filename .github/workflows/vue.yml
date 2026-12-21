@@ -1,0 +1,38 @@
+name: Jube.App Vue
+
+# Called by the pull request gate and by develop.yml when Jube.App/Vue changes.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
+    defaults:
+      run:
+        working-directory: Jube.App/Vue
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/Jube.App/Rag/Corpus/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Jube.App/Vue/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint:eslint
+      - run: npm run type-check
+      - run: npm run test:unit
+      - run: npm run build-only
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'

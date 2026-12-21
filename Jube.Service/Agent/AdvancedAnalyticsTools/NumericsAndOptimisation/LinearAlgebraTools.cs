@@ -57,7 +57,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsLinearSolveResult
     {
-        public double[] Solution { get; init; } = Array.Empty<double>();
+        public double[] Solution { get; init; } = [];
         public double ResidualNorm { get; init; }
         public double ConditionNumber { get; init; }
     }
@@ -164,13 +164,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var i = 0; i < rows; i++)
             {
+                var aRow = a[i];
+                var bRow = b[i];
                 result[i] = operation switch
                 {
                     NumericsElementwiseOperation.Add => a[i].Add(b[i]),
                     NumericsElementwiseOperation.Subtract => a[i].Subtract(b[i]),
                     NumericsElementwiseOperation.Multiply => a[i].Multiply(b[i]),
                     NumericsElementwiseOperation.Divide => a[i].Divide(b[i]),
-                    _ => a[i].Select((v, j) => Math.Pow(v, b[i][j])).ToArray()
+                    _ => [.. aRow.Select((v, j) => Math.Pow(v, bRow[j]))]
                 };
             }
 
@@ -241,11 +243,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             NumericsGuard.RequireMatrix(matrix, nameof(matrix), out _, out _);
 
-            return NumericsGuard.ToVectorResult(new[]
-            {
+            return NumericsGuard.ToVectorResult(
+            [
                 matrix.PseudoDeterminant(),
                 matrix.LogPseudoDeterminant()
-            });
+            ]);
         }
 
         [AdvancedAnalyticsTool("MatrixTrace")]
@@ -322,7 +324,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             return normalise
                 ? NumericsGuard.ToVectorResult(vector.Normalize())
-                : NumericsGuard.ToVectorResult(new[] { vector.Euclidean(), vector.SquareEuclidean() });
+                : NumericsGuard.ToVectorResult([vector.Euclidean(), vector.SquareEuclidean()]);
         }
 
         [AdvancedAnalyticsTool("SolveLinearSystem")]
@@ -374,12 +376,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 throw new ArgumentException($"B has {bRows} rows but A has {rows}; they must be equal.", nameof(b));
             }
 
-            if (!new JaggedLuDecomposition(a).Nonsingular)
-            {
-                throw new ArgumentException("The matrix is singular so the system has no unique solution.", nameof(a));
-            }
-
-            return NumericsGuard.ToMatrixResult(a.Solve(b));
+            return !new JaggedLuDecomposition(a).Nonsingular
+                ? throw new ArgumentException("The matrix is singular so the system has no unique solution.", nameof(a))
+                : NumericsGuard.ToMatrixResult(a.Solve(b));
         }
 
         [AdvancedAnalyticsTool("SolveLeastSquares")]
@@ -427,10 +426,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var k = rank; k < columns; k++)
             {
-                vectors.Add(svd.RightSingularVectors.Select(r => r[k]).ToArray());
+                var column = k;
+                vectors.Add([.. svd.RightSingularVectors.Select(r => r[column])]);
             }
 
-            return NumericsGuard.ToMatrixResult(vectors.ToArray());
+            return NumericsGuard.ToMatrixResult([.. vectors]);
         }
 
         [AdvancedAnalyticsTool("MatrixReducedRowEchelonForm")]
@@ -545,11 +545,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             {
                 for (var j = 0; j < columns; j++)
                 {
-                    if (i != j && matrix[i][j] != 0)
+                    if (i == j || matrix[i][j] == 0)
                     {
-                        diagonal = false;
-                        break;
+                        continue;
                     }
+
+                    diagonal = false;
+                    break;
                 }
             }
 
@@ -613,6 +615,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     }
 
                     break;
+                case NumericsStructuredMatrix.Vandermonde:
                 default:
                     NumericsGuard.RequireVector(nodes, nameof(nodes), 1, NumericsGuard.MaxMatrixDimension);
                     result = Jagged.Zeros<double>(nodes!.Length, size);
@@ -773,6 +776,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireFinite(toMinimum, nameof(toMinimum));
             NumericsGuard.RequireFinite(toMaximum, nameof(toMaximum));
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (fromMinimum == fromMaximum)
             {
                 throw new ArgumentException(

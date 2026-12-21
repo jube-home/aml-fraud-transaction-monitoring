@@ -12,6 +12,11 @@
  */
 
 using System;
+using System.Runtime.CompilerServices;
+using Jube.Data.Poco;
+using Jube.Engine.BackgroundTasks.TaskStarters.Models;
+using Jube.Engine.EntityAnalysisModelInvoke.Models;
+using Jube.RespMessageQueue;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using FluentAssertions;
@@ -57,6 +62,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
         private static void Map(PocoModel record, EngineModel model)
         {
             EntityAnalysisModelRecordMapper.MapRecordFields(record, model, TestLog.NoOp);
+        }
+
+        private static RespMessageQueue<T> UnconnectedQueue<T>()
+        {
+            return (RespMessageQueue<T>)RuntimeHelpers.GetUninitializedObject(typeof(RespMessageQueue<T>));
         }
 
         private static EngineContext NewContext()
@@ -232,12 +242,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
                 "EnableSanctionCache", (Action<PocoModel, byte?>)((r, v) => r.EnableSanctionCache = v),
                 (Func<EngineModel, bool>)(m => m.Flags.EnableSanctionCache), false
             ];
-            yield return
-            [
-                "EnableActivationArchive", (Action<PocoModel, byte?>)((r, v) => r.EnableActivationArchive = v),
-                (Func<EngineModel, bool>)(m => m.Flags.EnableActivationArchive), false
-            ];
-
             yield return
             [
                 "EnableRdbmsArchive", (Action<PocoModel, byte?>)((r, v) => r.EnableRdbmsArchive = v),
@@ -634,7 +638,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
                 MaxActivationWatcherValue = 11,
                 MaxActivationWatcherThreshold = 13,
                 ActivationWatcherSample = 0.9,
-                EnableActivationArchive = 1,
                 EnableRdbmsArchive = 0
             };
 
@@ -677,7 +680,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
             model.Counters.MaxActivationWatcherValue.Should().Be(11);
             model.Counters.MaxActivationWatcherThreshold.Should().Be(13);
             model.Counters.ActivationWatcherSample.Should().Be(0.9);
-            model.Flags.EnableActivationArchive.Should().BeTrue();
             model.Flags.EnableRdbmsArchive.Should().BeFalse();
         }
 
@@ -716,6 +718,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
         public void CreateEntityAnalysisModelWiresSharedContextCollectionsByReferenceSoLaterUpdatesArePropagated()
         {
             var context = NewContext();
+            context.ConcurrentQueues.PersistToActivationWatcherAsync = UnconnectedQueue<ActivationWatcher>();
+            context.ConcurrentQueues.PendingTagging = UnconnectedQueue<TagMessage>();
+            context.ConcurrentQueues.PendingNotifications = UnconnectedQueue<Notification>();
+            context.ConcurrentQueues.PendingProcesses = UnconnectedQueue<ActivationProcess>();
             var record = NewRecord();
 
             var model = EntityAnalysisModelRecordMapper.CreateEntityAnalysisModel(context, record);
@@ -733,6 +739,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
             model.ConcurrentQueues.PendingTagging.Should().BeSameAs(context.ConcurrentQueues.PendingTagging);
             model.ConcurrentQueues.PendingNotifications.Should()
                 .BeSameAs(context.ConcurrentQueues.PendingNotifications);
+            model.ConcurrentQueues.PendingProcesses.Should().BeSameAs(context.ConcurrentQueues.PendingProcesses);
             model.ConcurrentQueues.Callbacks.Should().BeSameAs(context.ConcurrentQueues.Callbacks);
             model.ConcurrentQueues.PendingEntityInvoke.Should()
                 .BeSameAs(context.ConcurrentQueues.PendingEntityInvoke);
@@ -758,18 +765,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
 
             first.Snapshot.EntityAnalysisModelLists.Should()
                 .NotBeSameAs(second.Snapshot.EntityAnalysisModelLists);
-        }
-
-        [Fact]
-        public void CreateEntityAnalysisModelPopulatesArchiverBuffersPerArchiverPersistThreadsSetting()
-        {
-            var context = NewContext();
-            var record = NewRecord();
-
-            var model = EntityAnalysisModelRecordMapper.CreateEntityAnalysisModel(context, record);
-
-            var expectedThreads = int.Parse(context.Services.DynamicEnvironment.AppSettings("ArchiverPersistThreads"));
-            model.Dependencies.BulkInsertMessageBuffers.Should().HaveCount(expectedThreads);
         }
 
         [Fact]

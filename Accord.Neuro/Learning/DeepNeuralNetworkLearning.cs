@@ -95,7 +95,7 @@ namespace Accord.Neuro.Learning
             {
                 if (value < 0 || value >= network.Machines.Count)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 layerIndex = value;
@@ -114,7 +114,7 @@ namespace Accord.Neuro.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 layerCount = value;
@@ -200,7 +200,7 @@ namespace Accord.Neuro.Learning
         /// <returns>The learning data for the current layer.</returns>
         public double[][] GetLayerInput(double[][] input)
         {
-            return GetLayerInput(new[] { input })[0];
+            return GetLayerInput([input])[0];
         }
 
         /// <summary>

@@ -38,8 +38,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
 
             skipped = scores.Length - keep.Count;
-            cleanScores = keep.Select(i => scores[i]).ToArray();
-            cleanLabels = keep.Select(i => labels[i]).ToArray();
+            cleanScores = [.. keep.Select(i => scores[i])];
+            cleanLabels = [.. keep.Select(i => labels[i])];
         }
 
         public static void BothClasses(int[] labels)
@@ -50,7 +50,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 throw new ArgumentException(
                     "The outcome contains only one class among the usable rows; this measure needs at least one event and one non-event.",
-                    "labels");
+                    nameof(labels));
             }
         }
 

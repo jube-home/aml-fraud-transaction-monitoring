@@ -81,10 +81,7 @@ namespace Accord.MachineLearning
         /// </remarks>
         public int ChooseAction(double[] actionEstimates)
         {
-            if (actionEstimates == null)
-            {
-                throw new ArgumentNullException("actionEstimates");
-            }
+            ArgumentNullException.ThrowIfNull(actionEstimates);
 
             // actions count
             var actionsCount = actionEstimates.Length;

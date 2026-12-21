@@ -295,10 +295,9 @@ namespace Accord.Statistics.Testing
             StandardError = stdError;
             HypothesizedValue = hypothesizedValue;
 
-            var df = degreesOfFreedom;
             var t = (EstimatedValue - hypothesizedValue) / StandardError;
 
-            Compute(t, df, alternate);
+            Compute(t, degreesOfFreedom, alternate);
         }
 
         private void power(double stdDev, int samples)

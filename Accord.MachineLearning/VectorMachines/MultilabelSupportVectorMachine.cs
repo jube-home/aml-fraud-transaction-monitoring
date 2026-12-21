@@ -177,11 +177,9 @@ namespace Accord.MachineLearning.VectorMachines
         [Obsolete("Please use the Decide method instead.")]
         public int Compute(double[] inputs, out double output)
         {
-            double[] responses;
-            Compute(inputs, out responses);
+            Compute(inputs, out double[] responses);
+            output = responses.Max(out var imax);
 
-            int imax;
-            output = responses.Max(out imax);
             return imax;
         }
 

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -39,6 +41,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("OpenTelemetryExclude");
 
             group.MapGet("", GetAsync)
@@ -332,6 +335,21 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.Conflict);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

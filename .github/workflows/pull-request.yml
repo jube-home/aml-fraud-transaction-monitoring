@@ -1,0 +1,586 @@
+# The gate on master: every pull request into master runs the whole of it, and the ruleset on master requires the
+# single "gate" check at the end, so nothing reaches master without passing tests, the pen test battery, ZAP and
+# CodeQL. Day to day work lands on develop, which runs only the fast checks (develop.yml); a pull request from
+# develop into master is where the full weight is paid, once per batch.
+#
+# The work is compiled once (build), then fanned out:
+#   tests   test machines each running several isolated Postgres and RESP stacks side by side, every shard restored
+#           from the migrated snapshot the build made, and planned from the durations the last green run measured
+#   images  the four images ZAP needs, jube.app from the build's own published output, layers cached on Blacksmith
+#   soak    a machine of its own: sustained load on one stack, judged on the platform's own counters
+#   journeys  a machine of its own: the Playwright stack suite walked through a browser against one running stack
+#   zap     one machine per pass, each with a stack of its own, each failing on any unexplained Medium or High alert
+#           and on any shortfall in what it was asked to attack
+#
+# Proof: the gate job writes the evidence of every run (jobs, test counts per suite, ZAP alerts by risk) to the run's
+# summary page, which the README badge links to, and keeps it as the "evidence" artifact for 90 days.
+#
+# The same scripts run locally through ci/local.sh, so the pipeline can be proven before a pull request exists.
+# workflow_dispatch runs the gate on any branch (gh workflow run pull-request.yml --ref develop) as a dress rehearsal.
+#
+# Runner sizes, shard counts and the ZAP gate mode are repository variables with the defaults below, so they can be
+# tuned without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, ZAP_GATE
+# (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE.
+
+name: Pull request gate
+
+on:
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  # The suites. Every test category must be named by a workflow filter or it gates nowhere: CiCategoryCoverageTests
+  # reads these lines and fails on a category none of them names. AskJoobyLive is the one deliberate exception.
+  UNITS_FILTER: "Category=Unit|Category=Service|Category=PermissionParity|Category=AskJooby|Category=AdvancedAnalytics|Category=Convention|Category=Reporting|Category=ProcessContract|Category=ProcessDocs|Category=SeedState"
+  PENTEST_FILTER: "Category=PenTest"
+  # Machines times stacks per machine is the shard count. A 16 vCPU runner gives each of three stacks about five
+  # processors (ci/runner.sh tells each test process its share), which is the shape ci/local.sh proves the suites on.
+  UNITS_MACHINES: "2"
+  UNITS_STACKS: "3"
+  PENTEST_MACHINES: "1"
+  PENTEST_STACKS: "2"
+
+jobs:
+  changes:
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      runtime: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.runtime == 'true' }}
+      vue: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.vue == 'true' }}
+      helm: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.helm == 'true' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          predicate-quantifier: every
+          # Documentation is an input to the build and the tests, not decoration: the schema pages in docs/Schema are
+          # compiled into Jube.App, every Markdown file feeds the RAG corpus, and the documentation tests read docs/
+          # and README.md. So a documentation-only change still builds and runs both suites; it skips only the jobs
+          # that exercise the running system (the soak, the journeys, the images and ZAP, CodeQL), which documentation cannot change.
+          filters: |
+            runtime:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+              - '!*.png'
+            vue:
+              - 'Jube.App/Vue/**'
+            helm:
+              - 'Jube.Helm/**'
+
+  build:
+    needs: changes
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tests: ${{ steps.matrix.outputs.tests }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Jube.App/Vue/package-lock.json
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # The durations of the last green gate balance the shards. Without them every class weighs the same, which
+      # still runs everything, just less evenly.
+      - name: Fetch the test durations of the last green gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .ci
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow pull-request.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n ci-timings -D .ci; then
+            echo "Balancing on the durations measured by run $run_id."
+          else
+            echo "No measured durations yet; the shards are balanced by class count."
+          fi
+
+      - name: Compile, publish, plan the shards and snapshot the migrated database
+        run: |
+          UNITS_SHARDS=$(( UNITS_MACHINES * UNITS_STACKS )) PENTEST_SHARDS=$(( PENTEST_MACHINES * PENTEST_STACKS )) ci/build.sh
+
+      - name: Describe the test machines
+        id: matrix
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          machines = []
+          for suite, prefix in (("units-and-services", "UNITS"), ("pen-test", "PENTEST")):
+              stacks = int(os.environ[f"{prefix}_STACKS"])
+              for machine in range(int(os.environ[f"{prefix}_MACHINES"])):
+                  machines.append({"suite": suite, "machine": machine + 1, "first": machine * stacks + 1, "stacks": stacks})
+          print("tests=" + json.dumps({"include": machines}))
+          PY
+
+      - name: Pack the build for the test machines
+        run: |
+          tar -I 'zstd -T0 -3' -cf ci-build.tar.zst \
+            Jube.Tests/bin/Release/net10.0 Jube.App/bin/Release/net10.0 Jube.LoadTest/bin/Release/net10.0 \
+            Jube.App/wwwroot .ci/shards .ci/snapshot
+          ls -lh ci-build.tar.zst
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-build
+          path: ci-build.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-publish
+          path: .ci/publish
+          retention-days: 1
+
+  tests:
+    needs: build
+    name: tests (${{ matrix.suite }} ${{ matrix.machine }})
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.build.outputs.tests) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-build
+
+      - name: Unpack the build
+        run: |
+          tar -I zstd -xf ci-build.tar.zst && rm ci-build.tar.zst
+          test -f Jube.App/wwwroot/index.html && test -f Jube.App/wwwroot/client-routes.json
+
+      - name: Run ${{ matrix.stacks }} shards from shard ${{ matrix.first }}
+        env:
+          SUITE: ${{ matrix.suite }}
+          FIRST: ${{ matrix.first }}
+          STACKS: ${{ matrix.stacks }}
+        run: ci/runner.sh "$SUITE" "$FIRST" "$STACKS"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: results-${{ matrix.suite }}-${{ matrix.machine }}
+          path: |
+            .ci/results
+            .ci/state/*.log
+          retention-days: 14
+
+  # Its own machine: a measurement shares nothing with the test shards. One stack in the soak profile, a fixed-rate load
+  # through warm-up, steady, peak (three times nominal) and drain, then the platform's own counters, read only, judged
+  # by ci/soak.py against hard limits: errors, timeouts, deadlocks, restarts, queues and sessions that do not drain,
+  # a throughput floor. SOAK_GATE=report (the default until calibration) reports a failure in the evidence and passes;
+  # enforce fails the gate.
+  soak:
+    needs: [ changes, build ]
+    if: needs.changes.outputs.runtime == 'true'
+    # 16 vCPU, the shape of the workstation the nominal rate is calibrated on (ci/soak.sh knee).
+    runs-on: ${{ vars.CI_RUNNER_SOAK || 'blacksmith-16vcpu-ubuntu-2404' }}
+    timeout-minutes: 60
+    env:
+      SOAK_GATE: ${{ vars.SOAK_GATE || 'report' }}
+      SOAK_RATE: ${{ vars.SOAK_RATE || '100' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-build
+
+      - name: Unpack the build
+        run: |
+          tar -I zstd -xf ci-build.tar.zst && rm ci-build.tar.zst
+          test -f Jube.App/wwwroot/index.html && test -f Jube.App/wwwroot/client-routes.json
+
+      - name: Soak
+        run: ci/soak.sh
+
+      - name: Upload the soak results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: soak-results
+          path: .ci/soak
+          retention-days: 90
+
+  # Its own machine: the published application, client included, on one stack in the journeys profile (the engine,
+  # the process engine and the mock endpoints on), and the Playwright stack suite walked against it in a real browser:
+  # what a person does across pages, which no stubbed specification proves. Any failed journey fails the gate.
+  journeys:
+    needs: [ changes, build ]
+    if: needs.changes.outputs.runtime == 'true'
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Jube.App/Vue/package-lock.json
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-build
+
+      - name: Unpack the build
+        run: |
+          tar -I zstd -xf ci-build.tar.zst && rm ci-build.tar.zst
+          test -f Jube.App/wwwroot/index.html && test -f Jube.App/wwwroot/client-routes.json
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-publish
+          path: .ci/publish
+
+      - name: Install the client's packages and the browser
+        working-directory: Jube.App/Vue
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # The inference key is a repository secret: with it the example chats are asked of a real model, without it
+      # (a pull request from a fork) that pass is left out and the evidence says so.
+      - name: Journeys
+        env:
+          CI: 'true'
+          ASKJOOBY_API_KEY: ${{ secrets.ASKJOOBY_API_KEY }}
+          ASKJOOBY_API_ENDPOINT: ${{ vars.ASKJOOBY_API_ENDPOINT }}
+          ASKJOOBY_MODEL: ${{ vars.ASKJOOBY_MODEL }}
+        run: ci/journeys.sh
+
+      - name: Upload the journeys results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: journeys-results
+          path: .ci/journeys
+          retention-days: 14
+
+  images:
+    needs: [ changes, build ]
+    if: needs.changes.outputs.runtime == 'true'
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-publish
+          path: .ci/publish
+
+      - name: Use the Blacksmith layer cache
+        if: startsWith(vars.CI_RUNNER_LARGE || 'blacksmith', 'blacksmith')
+        uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
+        with:
+          cache-key: jube-zap-images
+
+      - name: Use a plain builder
+        if: ${{ !startsWith(vars.CI_RUNNER_LARGE || 'blacksmith', 'blacksmith') }}
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Build the images
+        run: ci/images.sh -o ci-images.tar.zst
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-images
+          path: ci-images.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  # One machine and one application stack per pass, each a ZAP Automation Framework plan (.github/zap/plans) attacking
+  # with the reviewed policy (.github/zap/policy.yaml). The application's API is split into ZAP_APPLICATION_SHARDS
+  # documents of equal weight, and the matrix must name that many application passes: prepare.sh refuses to start
+  # when the two disagree, so a shard cannot exist without a machine to scan it. A pass fails when ZAP did less than
+  # the plan asked (scan.sh: a rule skipped, an operation not attacked, the session lost, ZAP stopped), and when it
+  # found something accepted.json does not explain (gate.py). Nothing here continues on error.
+  zap:
+    needs: images
+    name: zap (${{ matrix.pass }})
+    runs-on: ${{ vars.CI_RUNNER_ZAP || vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pass:
+          - invoke
+          - application-1
+          - application-2
+          - application-3
+          - application-4
+          - administration
+          - authentication-key
+          - authentication-session
+          - ui
+          - access
+    env:
+      DockerComposePostgresPassword: ${{ secrets.DOCKER_COMPOSE_POSTGRES_PASSWORD }}
+      DockerComposeJWTKey: ${{ secrets.DOCKER_COMPOSE_JWT_KEY }}
+      DockerComposeApiHmacKey: ${{ secrets.DOCKER_COMPOSE_API_HMAC_KEY }}
+      DockerComposePasswordHashingKey: ${{ secrets.DOCKER_COMPOSE_PASSWORD_HASHING_KEY }}
+      DockerComposeElementSymmetricEncryptionKey: ${{ secrets.DOCKER_COMPOSE_ELEMENT_SYMMETRIC_ENCRYPTION_KEY }}
+      DockerComposeEnableUploadScan: "False"
+      BaseUrl: http://localhost:5001
+      ZAP_GATE: ${{ vars.ZAP_GATE || 'enforce' }}
+      ZAP_APPLICATION_SHARDS: "4"
+      # Fixed, not twice the processors: eight is the count the passes are proven at on a machine of this size.
+      ZAP_THREADS: "8"
+      # Ceilings, not targets: a rule or a scan that reaches one is recorded as incomplete and fails the pass.
+      ZAP_RULE_MINUTES: "45"
+      ZAP_SCAN_MINUTES: "110"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/Jube.App/Rag/Corpus/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-images
+
+      - name: Load the images
+        run: zstd -dc ci-images.tar.zst | docker load && rm ci-images.tar.zst
+
+      - name: Start the stack, provision the scan identities, seed and split the API
+        run: .github/zap/prepare.sh
+
+      - name: Scan, and fail if ZAP did less than the plan asked
+        run: .github/zap/scan.sh ${{ matrix.pass }}
+
+      # Runs when the scan step failed too, so a pass that fell short still lists the alerts it did raise.
+      - name: Fail on any unexplained Medium or High alert, and on any server error
+        if: ${{ !cancelled() }}
+        run: python3 .github/zap/gate.py .github/zap/accepted.json .ci/zap/report-${{ matrix.pass }}.json
+
+      - name: Write what was tested and what was found to the summary
+        if: always()
+        run: python3 .github/zap/insight.py .ci/zap "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+
+      # The reports (JSON, HTML and Markdown, every alert with its requests and responses), the coverage and ZAP's
+      # log. The work directory beside them holds the rendered plan and the identity, and is not uploaded.
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zap-report-${{ matrix.pass }}
+          path: |
+            .ci/zap/report-*
+            .ci/zap/coverage-*
+            .ci/zap/zap-*.log
+          retention-days: 30
+
+      - name: Show the stack logs
+        if: failure()
+        run: docker compose -f docker-compose.yml -f .github/zap/docker-compose.zap.yml logs --no-color --tail 500
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f .github/zap/docker-compose.zap.yml down -v
+
+  codeql:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    name: codeql (${{ matrix.language }})
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/Jube.App/Rag/Corpus/
+          sparse-checkout-cone-mode: false
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - if: matrix.build-mode == 'manual'
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build for CodeQL to trace
+        if: matrix.build-mode == 'manual'
+        run: dotnet build Jube.sln -c Debug -p:SkipClientBuild=true -p:RagCorpus=false -p:SchemaConstitute=false -p:UseSharedCompilation=false -nodeReuse:false
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: "/language:${{ matrix.language }}"
+          output: codeql-results
+
+      - name: Fail on any unexplained alert of high severity or error level
+        env:
+          CODEQL_FAIL_LEVEL: ${{ vars.CODEQL_FAIL_LEVEL || 'error' }}
+        run: python3 .github/codeql/gate.py .github/codeql/accepted.json codeql-results
+
+  vue:
+    needs: changes
+    if: needs.changes.outputs.vue == 'true'
+    uses: ./.github/workflows/vue.yml
+
+  helm:
+    needs: changes
+    if: needs.changes.outputs.helm == 'true'
+    uses: ./.github/workflows/helm.yml
+
+  # The one check the master ruleset requires, and the proof. It writes the evidence of this run to the job summary,
+  # which the README badge links to (every job's result, test counts per suite including retries, ZAP alerts by risk
+  # per pass) and keeps it as an artifact for 90 days; on green tests it records the measured durations that balance
+  # the next gate's shards. A job skipped because its paths did not change passes; a failure or a cancellation
+  # anywhere, including a build that failed and so skipped everything after it, fails the gate.
+  gate:
+    if: always()
+    needs: [ changes, build, tests, soak, journeys, images, zap, codeql, vue, helm ]
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+            .github/zap
+
+      - name: Collect the test results
+        if: needs.tests.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: results-*
+          path: results
+
+      - name: Collect the ZAP reports
+        if: needs.zap.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: zap-report-*
+          path: zap
+
+      - name: Collect the soak results
+        if: needs.soak.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: soak-results
+          path: soak
+
+      - name: Collect the journeys results
+        if: needs.journeys.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: journeys-results
+          path: journeys
+
+      - name: Write the evidence
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p results zap soak journeys .ci
+          python3 ci/evidence.py results zap soak journeys | tee .ci/evidence.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence
+          path: .ci/evidence.md
+          retention-days: 90
+
+      - name: Record the measured durations for the next gate's shard plan
+        if: needs.tests.result == 'success'
+        run: |
+          python3 ci/shards.py timings .ci/timings.json units-and-services results/results-units-and-services-*/results/units-and-services-*/first-run.trx
+          python3 ci/shards.py timings .ci/timings.json pen-test results/results-pen-test-*/results/pen-test-*/first-run.trx
+
+      - if: needs.tests.result == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-timings
+          path: .ci/timings.json
+          retention-days: 90
+
+      - name: Every required job passed or was not needed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          if echo "$RESULTS" | jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' >/dev/null; then
+            echo "A required job failed or was cancelled; the evidence above says which."
+            exit 1
+          fi

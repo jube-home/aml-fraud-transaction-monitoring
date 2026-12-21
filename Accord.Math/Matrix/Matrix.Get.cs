@@ -63,10 +63,7 @@ namespace Accord.Math
         public static T[,] Get<T>(this T[,] source, T[,] destination,
             int startRow, int endRow, int startColumn, int endColumn)
         {
-            if (destination == null)
-            {
-                throw new ArgumentNullException("destination");
-            }
+            ArgumentNullException.ThrowIfNull(destination);
 
             var rows = source.Rows();
             var cols = source.Columns();
@@ -79,13 +76,13 @@ namespace Accord.Math
 
             if (destination.GetLength(0) < endRow - startRow)
             {
-                throw new DimensionMismatchException("destination",
+                throw new DimensionMismatchException(nameof(destination),
                     "The destination matrix must be big enough to accommodate the results.");
             }
 
             if (destination.GetLength(1) < endColumn - startColumn)
             {
-                throw new DimensionMismatchException("destination",
+                throw new DimensionMismatchException(nameof(destination),
                     "The destination matrix must be big enough to accommodate the results.");
             }
 
@@ -125,10 +122,7 @@ namespace Accord.Math
         /// <param name="columnIndexes">Array of column indices. Pass null to select all indices.</param>
         public static T[,] Get<T>(this T[,] source, T[,] destination, int[] rowIndexes, int[] columnIndexes)
         {
-            if (destination == null)
-            {
-                throw new ArgumentNullException("destination");
-            }
+            ArgumentNullException.ThrowIfNull(destination);
 
             return get(source, destination, rowIndexes, columnIndexes);
         }
@@ -155,10 +149,7 @@ namespace Accord.Math
         /// </remarks>
         public static T[,] Get<T>(this T[,] source, int startRow, int endRow, int[] columnIndexes)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             var rows = source.Rows();
             var cols = source.Columns();
@@ -179,9 +170,9 @@ namespace Accord.Math
             if (columnIndexes != null)
             {
                 newCols = columnIndexes.Length;
-                for (var j = 0; j < columnIndexes.Length; j++)
+                foreach (var columnIndex in columnIndexes)
                 {
-                    if (columnIndexes[j] < 0 || columnIndexes[j] >= cols)
+                    if (columnIndex < 0 || columnIndex >= cols)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -230,10 +221,7 @@ namespace Accord.Math
         /// </remarks>
         public static T[,] Get<T>(this T[,] source, int[] rowIndexes, int startColumn, int endColumn)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             var rows = source.Rows();
             var cols = source.Columns();
@@ -255,9 +243,9 @@ namespace Accord.Math
             if (rowIndexes != null)
             {
                 newRows = rowIndexes.Length;
-                for (var j = 0; j < rowIndexes.Length; j++)
+                foreach (var rowIndex in rowIndexes)
                 {
-                    if (rowIndexes[j] < 0 || rowIndexes[j] >= rows)
+                    if (rowIndex < 0 || rowIndex >= rows)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -414,20 +402,14 @@ namespace Accord.Math
         /// <param name="transpose">True to return a transposed matrix; false otherwise.</param>
         public static T[][] Get<T>(this T[][] source, int[] indexes, bool transpose = false)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
-            if (indexes == null)
-            {
-                throw new ArgumentNullException("indexes");
-            }
+            ArgumentNullException.ThrowIfNull(indexes);
 
             var rows = source.Length;
             if (rows == 0)
             {
-                return new T[0][];
+                return [];
             }
 
             var cols = source[0].Length;
@@ -479,15 +461,12 @@ namespace Accord.Math
         public static T[][] Get<T>(this T[][] source, int[] rowIndexes,
             int startColumn, int endColumn, bool reuseMemory = false)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             var rows = source.Length;
             if (rows == 0)
             {
-                return new T[0][];
+                return [];
             }
 
             var cols = source[0].Length;
@@ -511,9 +490,9 @@ namespace Accord.Math
             if (rowIndexes != null)
             {
                 newRows = rowIndexes.Length;
-                for (var j = 0; j < rowIndexes.Length; j++)
+                foreach (var rowIndex in rowIndexes)
                 {
-                    if (rowIndexes[j] < 0 || rowIndexes[j] >= rows)
+                    if (rowIndex < 0 || rowIndex >= rows)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -574,15 +553,12 @@ namespace Accord.Math
         /// </remarks>
         public static T[][] Get<T>(this T[][] source, int startRow, int endRow, int[] columnIndexes)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             var rows = source.Length;
             if (rows == 0)
             {
-                return new T[0][];
+                return [];
             }
 
             var cols = source[0].Length;
@@ -604,9 +580,9 @@ namespace Accord.Math
             if (columnIndexes != null)
             {
                 newCols = columnIndexes.Length;
-                for (var j = 0; j < columnIndexes.Length; j++)
+                foreach (var columnIndex in columnIndexes)
                 {
-                    if (columnIndexes[j] < 0 || columnIndexes[j] >= cols)
+                    if (columnIndex < 0 || columnIndex >= cols)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -662,19 +638,13 @@ namespace Accord.Math
         /// </param>
         public static T[] Get<T>(this T[] source, int[] indexes, bool inPlace = false)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
-            if (indexes == null)
-            {
-                throw new ArgumentNullException("indexes");
-            }
+            ArgumentNullException.ThrowIfNull(indexes);
 
             if (inPlace && source.Length != indexes.Length)
             {
-                throw new DimensionMismatchException("indexes",
+                throw new DimensionMismatchException(nameof(indexes),
                     "Source and indexes arrays must have the same dimension for in-place operations.");
             }
 
@@ -710,15 +680,9 @@ namespace Accord.Math
         /// <param name="indexes">Array of indices.</param>
         public static T[] Get<T>(this T[] source, IList<int> indexes)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
-            if (indexes == null)
-            {
-                throw new ArgumentNullException("indexes");
-            }
+            ArgumentNullException.ThrowIfNull(indexes);
 
             var destination = new T[indexes.Count];
 
@@ -759,14 +723,11 @@ namespace Accord.Math
         /// </summary>
         public static T Get<T>(this T[] source, int index)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             if (index >= source.Length)
             {
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
 
             index = Matrix.index(index, source.Length);
@@ -781,15 +742,9 @@ namespace Accord.Math
         /// <param name="indexes">Array of indices.</param>
         public static List<T> Get<T>(this List<T> source, int[] indexes)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
-            if (indexes == null)
-            {
-                throw new ArgumentNullException("indexes");
-            }
+            ArgumentNullException.ThrowIfNull(indexes);
 
             var destination = new List<T>();
             for (var i = 0; i < indexes.Length; i++)
@@ -809,10 +764,7 @@ namespace Accord.Math
         private static T[,] get<T>(this T[,] source, T[,] destination,
             int startRow, int endRow, int startColumn, int endColumn)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             var rows = source.Rows();
             var cols = source.Columns();
@@ -831,10 +783,7 @@ namespace Accord.Math
                 throw new ArgumentException("Argument out of range.");
             }
 
-            if (destination == null)
-            {
-                destination = new T[endRow - startRow, endColumn - startColumn];
-            }
+            destination ??= new T[endRow - startRow, endColumn - startColumn];
 
             for (var i = startRow; i < endRow; i++)
             {
@@ -855,10 +804,7 @@ namespace Accord.Math
         /// </remarks>
         private static T[,] get<T>(this T[,] source, T[,] destination, int[] rowIndexes, int[] columnIndexes)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             var rows = source.GetLength(0);
             var cols = source.GetLength(1);
@@ -874,9 +820,9 @@ namespace Accord.Math
             if (rowIndexes != null)
             {
                 newRows = rowIndexes.Length;
-                for (var i = 0; i < rowIndexes.Length; i++)
+                foreach (var rowIndex in rowIndexes)
                 {
-                    if (rowIndexes[i] < 0 || rowIndexes[i] >= rows)
+                    if (rowIndex < 0 || rowIndex >= rows)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -886,9 +832,9 @@ namespace Accord.Math
             if (columnIndexes != null)
             {
                 newCols = columnIndexes.Length;
-                for (var i = 0; i < columnIndexes.Length; i++)
+                foreach (var columnIndex in columnIndexes)
                 {
-                    if (columnIndexes[i] < 0 || columnIndexes[i] >= cols)
+                    if (columnIndex < 0 || columnIndex >= cols)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -900,7 +846,7 @@ namespace Accord.Math
             {
                 if (destination.GetLength(0) < newRows || destination.GetLength(1) < newCols)
                 {
-                    throw new DimensionMismatchException("destination",
+                    throw new DimensionMismatchException(nameof(destination),
                         "The destination matrix must be big enough to accommodate the results.");
                 }
             }
@@ -952,14 +898,11 @@ namespace Accord.Math
         private static T[][] get<T>(this T[][] source, T[][] destination,
             int[] rowIndexes, int[] columnIndexes, bool reuseMemory)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             if (source.Length == 0)
             {
-                return new T[0][];
+                return [];
             }
 
             var rows = source.Length;
@@ -976,9 +919,9 @@ namespace Accord.Math
             if (rowIndexes != null)
             {
                 newRows = rowIndexes.Length;
-                for (var i = 0; i < rowIndexes.Length; i++)
+                foreach (var rowIndex in rowIndexes)
                 {
-                    if (rowIndexes[i] < 0 || rowIndexes[i] >= rows)
+                    if (rowIndex < 0 || rowIndex >= rows)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -988,9 +931,9 @@ namespace Accord.Math
             if (columnIndexes != null)
             {
                 newCols = columnIndexes.Length;
-                for (var i = 0; i < columnIndexes.Length; i++)
+                foreach (var columnIndex in columnIndexes)
                 {
-                    if (columnIndexes[i] < 0 || columnIndexes[i] >= cols)
+                    if (columnIndex < 0 || columnIndex >= cols)
                     {
                         throw new ArgumentException("Argument out of range.");
                     }
@@ -1002,7 +945,7 @@ namespace Accord.Math
             {
                 if (destination.Length < newRows)
                 {
-                    throw new DimensionMismatchException("destination",
+                    throw new DimensionMismatchException(nameof(destination),
                         "The destination matrix must be big enough to accommodate the results.");
                 }
             }

@@ -153,12 +153,11 @@ namespace Jube.Charting.More
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var m = s.X.Count;
-            ChartLimits.Series(s.Series.Count);
-            ChartLimits.Points((long)m * s.Series.Count);
+            var m = Spec.X.Count;
+            ChartLimits.Series(Spec.Series.Count);
+            ChartLimits.Points((long)m * Spec.Series.Count);
 
-            foreach (var series in s.Series)
+            foreach (var series in Spec.Series)
             {
                 if (series.Values.Count != m)
                 {
@@ -171,44 +170,46 @@ namespace Jube.Charting.More
                 }
             }
 
-            if (s.X.Any(x => !double.IsFinite(x)))
+            if (Spec.X.Any(x => !double.IsFinite(x)))
             {
                 throw new ChartSpecificationException("X positions must be finite.");
             }
 
             for (var j = 1; j < m; j++)
             {
-                if (!(s.X[j] > s.X[j - 1]))
+                if (!(Spec.X[j] > Spec.X[j - 1]))
                 {
                     throw new ChartSpecificationException("X positions must be strictly increasing.");
                 }
             }
 
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
 
-            var clean = s.Series
+            var clean = Spec.Series
                 .Select(x => (IReadOnlyList<double>)[.. x.Values.Select(v => double.IsFinite(v) ? v : 0)])
                 .ToArray();
 
-            var order = StackOrder(clean, s.Order);
+            var order = StackOrder(clean, Spec.Order);
             var stacked = order.Select(i => clean[i].ToArray()).ToArray();
             var totals = Enumerable.Range(0, m).Select(j => stacked.Sum(v => v[j])).ToArray();
 
-            if (s.Offset == StreamOffset.Expand)
+            if (Spec.Offset == StreamOffset.Expand)
             {
                 for (var j = 0; j < m; j++)
                 {
-                    if (totals[j] > 0)
+                    if (!(totals[j] > 0))
                     {
-                        foreach (var v in stacked)
-                        {
-                            v[j] /= totals[j];
-                        }
+                        continue;
+                    }
+
+                    foreach (var v in stacked)
+                    {
+                        v[j] /= totals[j];
                     }
                 }
             }
 
-            var baseline = Baseline(stacked, s.Offset);
+            var baseline = Baseline(stacked, Spec.Offset);
             var lower = new double[stacked.Length][];
             var upper = new double[stacked.Length][];
             var running = (double[])baseline.Clone();
@@ -233,20 +234,21 @@ namespace Jube.Charting.More
                 e.Add(running[j]);
             }
 
-            var names = s.Series.Select(x => x.Name).ToArray();
-            var colours = Guard.Colours(s.Series.Select(x => x.Color));
-            var legend = s.Series.Select((x, i) => new LegendEntry(x.Name, i)).ToList();
+            var names = Spec.Series.Select(x => x.Name).ToArray();
+            var colours = Guard.Colours(Spec.Series.Select(x => x.Color));
+            var legend = Spec.Series.Select((x, i) => new LegendEntry(x.Name, i)).ToList();
 
             var summary = Guard.Summary("Stream chart", names, m > 0
-                ? "Across " + m + " positions, " + s.Offset.ToString().ToLowerInvariant() + " baseline."
+                ? "Across " + m + " positions, " + Spec.Offset.ToString().ToLowerInvariant() + " baseline."
                 : "There is no data to plot.");
 
-            var canvas = new ChartCanvas(MoreKit.AutoLegend(s.Options), id, summary, legend, s.Series.Count, colours)
+            var canvas = new ChartCanvas(MoreKit.AutoLegend(Spec.Options), id, summary, legend, Spec.Series.Count,
+                colours)
             {
                 Family = StyleFamily.Stream
             };
 
-            var showAxis = s.Offset is StreamOffset.Zero or StreamOffset.Expand;
+            var showAxis = Spec.Offset is StreamOffset.Zero or StreamOffset.Expand;
             var plot = canvas.Frame(showAxis ? 30 : 40, 20);
             var lo = e.Any ? e.Min : 0;
             var hi = e.Any ? e.Max : 1;
@@ -257,38 +259,38 @@ namespace Jube.Charting.More
             {
                 for (var pass = 0; pass < 2; pass++)
                 {
-                    (ys, var values) = AxisFactory.Numeric(s.Offset == StreamOffset.Expand ? 0 : lo,
-                        s.Offset == StreamOffset.Expand ? 1 : hi,
+                    (ys, var values) = AxisFactory.Numeric(Spec.Offset == StreamOffset.Expand ? 0 : lo,
+                        Spec.Offset == StreamOffset.Expand ? 1 : hi,
                         plot.Bottom, plot.Top, AxisKind.Linear, (int)Math.Clamp(plot.Height / 42, 3, 10),
-                        s.Offset == StreamOffset.Expand ? (0, 1) : null);
+                        Spec.Offset == StreamOffset.Expand ? (0, 1) : null);
 
                     yTicks = AxisFactory.ToTicks(ys, values,
-                        s.Offset == StreamOffset.Expand ? v => NumberFormat.Percent(v, 0) : s.ValueFormat);
+                        Spec.Offset == StreamOffset.Expand ? v => NumberFormat.Percent(v, 0) : Spec.ValueFormat);
 
                     plot = canvas.Frame(TextMetrics.MaxWidth(yTicks.Select(t => t.Label), 11), 20);
                 }
             }
 
-            (ys, var yv) = AxisFactory.Numeric(s.Offset == StreamOffset.Expand ? 0 : lo,
-                s.Offset == StreamOffset.Expand ? 1 : hi,
+            (ys, var yv) = AxisFactory.Numeric(Spec.Offset == StreamOffset.Expand ? 0 : lo,
+                Spec.Offset == StreamOffset.Expand ? 1 : hi,
                 plot.Bottom, plot.Top, AxisKind.Linear, (int)Math.Clamp(plot.Height / 42, 3, 10),
-                s.Offset == StreamOffset.Expand ? (0, 1) : null);
+                Spec.Offset == StreamOffset.Expand ? (0, 1) : null);
 
             if (showAxis)
             {
                 yTicks = AxisFactory.ToTicks(ys, yv,
-                    s.Offset == StreamOffset.Expand ? v => NumberFormat.Percent(v, 0) : s.ValueFormat);
+                    Spec.Offset == StreamOffset.Expand ? v => NumberFormat.Percent(v, 0) : Spec.ValueFormat);
             }
 
-            var xMin = m > 0 ? s.X[0] : 0;
-            var xMax = m > 0 ? s.X[^1] : 1;
-            var (xs, xTicks) = MoreAxes.X(s.XAxis, xMin, xMax, plot, (xMin, xMax), s.XFormat);
+            var xMin = m > 0 ? Spec.X[0] : 0;
+            var xMax = m > 0 ? Spec.X[^1] : 1;
+            var (xs, xTicks) = MoreAxes.X(Spec.XAxis, xMin, xMax, plot, (xMin, xMax), Spec.XFormat);
 
             var slotsPer = Math.Max(1,
-                Math.Min(m, Math.Min(200, ChartLimits.InteractiveMarksPerChart / Math.Max(s.Series.Count, 1))));
+                Math.Min(m, Math.Min(200, ChartLimits.InteractiveMarksPerChart / Math.Max(Spec.Series.Count, 1))));
 
             var slotIndex = MoreKit.Thin([.. Enumerable.Range(0, m)], slotsPer).Distinct().ToArray();
-            canvas.LimitInteractive((long)slotIndex.Length * s.Series.Count);
+            canvas.LimitInteractive((long)slotIndex.Length * Spec.Series.Count);
             canvas.Begin();
 
             if (showAxis)
@@ -298,7 +300,7 @@ namespace Jube.Charting.More
 
             canvas.XAxis(xTicks, true);
             canvas.Baseline(plot.Bottom);
-            var px = s.X.Select(xs.Map).ToArray();
+            var px = Spec.X.Select(xs.Map).ToArray();
 
             for (var rank = 0; rank < order.Length; rank++)
             {
@@ -310,7 +312,7 @@ namespace Jube.Charting.More
 
                 if (m > 0)
                 {
-                    if (s.Smooth)
+                    if (Spec.Smooth)
                     {
                         Spline.Append(path, px, top, false);
                         Spline.Append(path, [.. px.Reverse()], [.. bottom.Reverse()], true);
@@ -359,7 +361,7 @@ namespace Jube.Charting.More
                         var rows = new List<TipRow>
                         {
                             new(names[si], true, si),
-                            new(MoreAxes.XText(s.XAxis, s.X[j], s.XFormat)),
+                            new(MoreAxes.XText(Spec.XAxis, Spec.X[j], Spec.XFormat)),
                             new("Value: " + format(raw)),
                             new("Share: " + NumberFormat.Percent(totals[j] > 0 ? raw / totals[j] : 0) + " of " +
                                 format(totals[j]))

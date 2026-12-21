@@ -68,7 +68,8 @@ public sealed class AuthenticationRsaMfaLockoutTests(DatabaseFixture fx) : Authe
             ["EnableMultifactorAuthentication"] = "True"
         });
 
-        return new AuthService(db, environment, Log, Cookies, new RsaMfaVerifier(environment, Log), Hash, Clock, Audit);
+        return new AuthService(db, environment, Log, Cookies, new RsaMfaVerifier(environment, Log), Localiser,
+            Hash, Clock, Audit);
     }
 
     [Fact]
@@ -77,9 +78,6 @@ public sealed class AuthenticationRsaMfaLockoutTests(DatabaseFixture fx) : Authe
         var user = await AddUserAsync("RsaLock");
         await using var db = Fx.GetDbContext();
         var service = await ServiceAsync(db);
-
-        AuthenticationRequestDto Request(string code) =>
-            new() { UserName = user.Name, Password = user.Password, Mfa = code };
 
         for (var i = 0; i < 5; i++)
         {
@@ -94,6 +92,11 @@ public sealed class AuthenticationRsaMfaLockoutTests(DatabaseFixture fx) : Authe
 
         Cookies.Issued.Should().BeEmpty();
         AllLogText().Should().NotContain("12345678").And.NotContain("00000000");
+
+        return;
+
+        AuthenticationRequestDto Request(string code) =>
+            new() { UserName = user.Name, Password = user.Password, Mfa = code };
     }
 
     [Fact]

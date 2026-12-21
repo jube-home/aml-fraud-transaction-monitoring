@@ -50,7 +50,7 @@ namespace Accord
         {
             if (minimum <= 0)
             {
-                throw new ArgumentOutOfRangeException("minimum");
+                throw new ArgumentOutOfRangeException(nameof(minimum));
             }
         }
     }
@@ -70,7 +70,7 @@ namespace Accord
         {
             if (maximum >= 0)
             {
-                throw new ArgumentOutOfRangeException("maximum");
+                throw new ArgumentOutOfRangeException(nameof(maximum));
             }
         }
     }
@@ -90,7 +90,7 @@ namespace Accord
         {
             if (maximum > 0)
             {
-                throw new ArgumentOutOfRangeException("maximum");
+                throw new ArgumentOutOfRangeException(nameof(maximum));
             }
         }
     }
@@ -110,7 +110,7 @@ namespace Accord
         {
             if (maximum < 0)
             {
-                throw new ArgumentOutOfRangeException("maximum");
+                throw new ArgumentOutOfRangeException(nameof(maximum));
             }
         }
     }

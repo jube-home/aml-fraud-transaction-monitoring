@@ -30,7 +30,8 @@ namespace Jube.ResilientNpgsqlConnection
 
             FailoverPolicy = Policy
                 .Handle<NpgsqlException>(ex =>
-                    ex.IsTransient && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex))
+                    ex.IsTransient && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex)
+                                   && !PostgresErrorClassification.IsConfigurationLimitExceeded(ex))
                 .Or<NpgsqlException>(ex => ex.InnerException is EndOfStreamException)
                 .Or<InvalidOperationException>(ex =>
                     ex.Message.Contains("Connection is not open") ||
@@ -88,33 +89,21 @@ namespace Jube.ResilientNpgsqlConnection
         [AllowNull]
         public override string ConnectionString
         {
-            get { return UnderlyingConnection.ConnectionString; }
-            set { UnderlyingConnection.ConnectionString = value; }
+            get => UnderlyingConnection.ConnectionString;
+            set => UnderlyingConnection.ConnectionString = value;
         }
 
-        public override string Database
-        {
-            get { return UnderlyingConnection.Database; }
-        }
+        public override string Database => UnderlyingConnection.Database;
 
-        public override string DataSource
-        {
-            get { return UnderlyingConnection.DataSource; }
-        }
+        public override string DataSource => UnderlyingConnection.DataSource;
 
-        public override string ServerVersion
-        {
-            get { return UnderlyingConnection.ServerVersion; }
-        }
+        public override string ServerVersion => UnderlyingConnection.ServerVersion;
 
-        public override ConnectionState State
-        {
-            get { return UnderlyingConnection.State; }
-        }
+        public override ConnectionState State => UnderlyingConnection.State;
 
-        public override async Task OpenAsync(CancellationToken cancellationToken)
+        public override Task OpenAsync(CancellationToken cancellationToken)
         {
-            await FailoverPolicy.ExecuteAsync(async () =>
+            return FailoverPolicy.ExecuteAsync(async () =>
             {
                 if (UnderlyingConnection.State == ConnectionState.Broken)
                 {
@@ -125,12 +114,14 @@ namespace Jube.ResilientNpgsqlConnection
                 {
                     await UnderlyingConnection.OpenAsync(cancellationToken).ConfigureAwait(false);
                 }
-            }).ConfigureAwait(false);
+            });
         }
 
         public override void Open()
         {
+#pragma warning disable VSTHRD002
             OpenAsync(CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public override void Close()
@@ -178,6 +169,7 @@ namespace Jube.ResilientNpgsqlConnection
         {
             await UnderlyingConnection.DisposeAsync();
             base.Dispose(false);
+            GC.SuppressFinalize(this);
         }
     }
 }

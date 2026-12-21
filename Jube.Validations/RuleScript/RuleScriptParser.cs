@@ -14,7 +14,6 @@
 using FluentValidation;
 using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Data.Query.Models;
 using Jube.Parser;
 using Jube.Parser.Models;
@@ -73,16 +72,23 @@ namespace Jube.Validations.RuleScript
         public async Task<RuleParseResult> ParseAsync(int entityAnalysisModelId, int ruleParseType, string ruleText,
             bool? showOnlyCacheForPayload, CancellationToken token)
         {
-            if (!environments.TryGetValue((entityAnalysisModelId, ruleParseType), out var environment))
+            if (environments.TryGetValue((entityAnalysisModelId, ruleParseType), out var cached))
             {
-                environment = await new GetRuleParseEnvironmentQuery(dbContext, tenantRegistryId)
-                    .ExecuteAsync(entityAnalysisModelId, ruleParseType, token).ConfigureAwait(false);
-
-                environments[(entityAnalysisModelId, ruleParseType)] = environment;
+                return Execute(cached);
             }
 
-            return RuleParse.Execute(ruleText, ruleParseType, environment, log, RuleParse.DefaultReferences(),
-                showOnlyCacheForPayload: showOnlyCacheForPayload);
+            var environment = await new GetRuleParseEnvironmentQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(entityAnalysisModelId, ruleParseType, token).ConfigureAwait(false);
+
+            environments[(entityAnalysisModelId, ruleParseType)] = environment;
+
+            return Execute(environment);
+
+            RuleParseResult Execute(RuleParseEnvironmentDto parseEnvironment)
+            {
+                return RuleParse.Execute(ruleText, ruleParseType, parseEnvironment, log, RuleParse.DefaultReferences(),
+                    showOnlyCacheForPayload: showOnlyCacheForPayload);
+            }
         }
     }
 }

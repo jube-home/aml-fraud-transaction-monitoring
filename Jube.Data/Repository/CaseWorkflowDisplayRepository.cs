@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +21,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -182,6 +185,37 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
+        public Task<CaseWorkflowDisplay> GetByIdCaseWorkflowGuidActiveOnlyAsync(int id, Guid caseWorkflowGuid,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowDisplay
+                .Where(w =>
+                    w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                    && w.CaseWorkflow.Guid == caseWorkflowGuid
+                    && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
+                        w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
+                    && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
+                    && w.Id == id
+                    && w.Active == 1
+                    && (w.Deleted == 0 || w.Deleted == null)
+                    && dbContext.CaseWorkflowDisplayRole
+                        .Where(r => r.CaseWorkflowDisplayGuid == w.Guid
+                                    && (r.Deleted == 0 || r.Deleted == null))
+                        .Any(r => dbContext.RoleRegistry
+                            .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
+                            .Any(rr => dbContext.UserRegistry
+                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                    && dbContext.CaseWorkflowRole
+                        .Where(r => r.CaseWorkflowGuid == w.CaseWorkflow.Guid
+                                    && (r.Deleted == 0 || r.Deleted == null))
+                        .Any(r => dbContext.RoleRegistry
+                            .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
+                            .Any(rr => dbContext.UserRegistry
+                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                )
+                .FirstOrDefaultAsync(token);
+        }
+
         public async Task<CaseWorkflowDisplay> InsertAsync(CaseWorkflowDisplay model, CancellationToken token = default)
         {
             model.CreatedUser = userName;
@@ -193,54 +227,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowDisplay> UpdateAsync(CaseWorkflowDisplay model, CancellationToken token = default)
+        public Task<CaseWorkflowDisplay> UpdateAsync(CaseWorkflowDisplay model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflowDisplay
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new CaseWorkflowDisplayVersion
-            {
-                CaseWorkflowDisplayId = existing.Id,
-                CaseWorkflowId = existing.CaseWorkflowId,
-                Name = existing.Name,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Deleted = existing.Deleted,
-                DeletedUser = existing.DeletedUser,
-                DeletedDate = existing.DeletedDate,
-                InheritedId = existing.InheritedId,
-                Version = existing.Version,
-                Html = existing.Html,
-                Guid = existing.Guid
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -271,6 +260,68 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        private async Task<CaseWorkflowDisplay> UpdateVersionedAsync(CaseWorkflowDisplay model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflowDisplay
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowDisplay>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+            model.InheritedId = existing.InheritedId;
+            model.TemplateDialectId = string.Equals(model.Html?.ReplaceLineEndings("\n"),
+                existing.Html?.ReplaceLineEndings("\n"), StringComparison.Ordinal)
+                ? existing.TemplateDialectId
+                : null;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new CaseWorkflowDisplayVersion
+            {
+                CaseWorkflowDisplayId = existing.Id,
+                CaseWorkflowId = existing.CaseWorkflowId,
+                Name = existing.Name,
+                Description = existing.Description,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Deleted = existing.Deleted,
+                DeletedUser = existing.DeletedUser,
+                DeletedDate = existing.DeletedDate,
+                InheritedId = existing.InheritedId,
+                Version = existing.Version,
+                Sql = existing.Sql,
+                TemplateDialectId = existing.TemplateDialectId,
+                Html = existing.Html,
+                Guid = existing.Guid
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

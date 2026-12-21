@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics.Anomaly
 {
+    [Trait("Category", "Unit")]
     public class AnomalyAutoSelectorTests
     {
         private static AutoCandidate Candidate(AnomalyAlgorithm algorithm, Func<IAnomalyDetector> factory)
@@ -209,6 +210,7 @@ namespace Jube.Test.Analytics.Anomaly
             public int Dimensions => 0;
             public bool IsFitted => true;
 
+            // ReSharper disable once FunctionNeverReturns
             public void Fit(double[][] data, int seed, CancellationToken token = default)
             {
                 while (true)

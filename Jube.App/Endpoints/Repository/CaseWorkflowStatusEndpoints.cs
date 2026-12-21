@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,41 +44,50 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("CaseWorkflowStatus");
 
             group.MapGet("ByCasesWorkflowIdActiveOnly/{id:int}", GetByCasesWorkflowIdActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowStatusService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowStatusDto>>()
                 .WithName("CaseWorkflowStatusListByWorkflowIdActiveOnly");
 
             group.MapGet("ByCasesWorkflowGuidActiveOnly/{guid:guid}", GetByCasesWorkflowGuidActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowStatusService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowStatusDto>>()
                 .WithName("CaseWorkflowStatusListByWorkflowGuidActiveOnly");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseWorkflowStatusService.RequiredPermissions)
                 .Produces<List<CaseWorkflowStatusDto>>()
                 .WithName("CaseWorkflowStatusList");
 
             group.MapGet("ByCaseWorkflowId/{caseWorkflowId:int}", GetByCaseWorkflowIdAsync)
+                .RequirePermission(CaseWorkflowStatusService.ListByWorkflowPermissions)
                 .Produces<List<CaseWorkflowStatusDto>>()
                 .WithName("CaseWorkflowStatusListByWorkflow");
 
             group.MapGet("ByCaseWorkflowGuid/{guid:guid}", GetByCaseWorkflowGuidAsync)
+                .RequirePermission(CaseWorkflowStatusService.ListByWorkflowPermissions)
                 .Produces<List<CaseWorkflowStatusDto>>()
                 .WithName("CaseWorkflowStatusListByWorkflowGuid");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(CaseWorkflowStatusService.RequiredPermissions)
                 .Produces<CaseWorkflowStatusDto>()
                 .WithName("CaseWorkflowStatusGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(CaseWorkflowStatusService.RequiredPermissions)
                 .Produces<CaseWorkflowStatusDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("CaseWorkflowStatusCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(CaseWorkflowStatusService.RequiredPermissions)
                 .Produces<CaseWorkflowStatusDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowStatusUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(CaseWorkflowStatusService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowStatusDelete");
@@ -544,6 +555,21 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

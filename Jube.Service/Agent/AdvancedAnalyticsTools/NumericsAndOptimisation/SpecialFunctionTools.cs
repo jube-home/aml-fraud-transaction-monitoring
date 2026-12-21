@@ -363,7 +363,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             NumericsGuard.RequireFinite(rho, nameof(rho));
 
-            if (rho <= -1 || rho >= 1)
+            if (rho is <= -1 or >= 1)
             {
                 throw new ArgumentException(
                     "'rho' must be strictly between -1 and 1; a perfect correlation is a one-dimensional case.",
@@ -423,6 +423,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             foreach (var value in n)
             {
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (value < 0 || value > upper || value != Math.Floor(value))
                 {
                     throw new ArgumentException($"Every n must be a whole number between 0 and {upper}; got {value}.",

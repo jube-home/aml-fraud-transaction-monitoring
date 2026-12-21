@@ -21,8 +21,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
     {
         public EntityAnalysisModelOverrideKind? AllActivationRules { get; set; }
 
-        public Dictionary<string, EntityAnalysisModelOverrideKind> ActivationRules { get; } =
-            new Dictionary<string, EntityAnalysisModelOverrideKind>();
+        public Dictionary<string, EntityAnalysisModelOverrideKind> ActivationRules { get; } = new();
 
         public void Promote(string? activationRuleName, EntityAnalysisModelOverrideKind kind)
         {

@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelTtlCounter
                     EntityAnalysisModelId = ttlCounter.EntityAnalysisModelId.GetValueOrDefault(),
                     Guid = ttlCounter.Guid,
                     Name = ttlCounter.Name,
+                    Description = ttlCounter.Description,
                     Active = ttlCounter.Active == 1,
                     Locked = ttlCounter.Locked == 1,
                     TtlCounterDataName = ttlCounter.TtlCounterDataName,
@@ -53,17 +54,19 @@ namespace Jube.Service.EntityAnalysisModelTtlCounter
 
         public static List<EntityAnalysisModelTtlCounterDto> ToDto(IEnumerable<TtlCounterPoco>? source)
         {
-            return (source ?? Enumerable.Empty<TtlCounterPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static TtlCounterPoco ToPoco(EntityAnalysisModelTtlCounterDto dto)
         {
             return new TtlCounterPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Guid = dto.Guid,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 TtlCounterDataName = dto.TtlCounterDataName,

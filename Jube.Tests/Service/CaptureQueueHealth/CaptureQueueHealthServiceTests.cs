@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -278,38 +279,35 @@ namespace Jube.Test.Service.CaptureQueueHealth
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var lowId = await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning, 10);
-            var highId = await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning, 20);
-            var ids = new HashSet<int> { lowId, highId };
+            await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning, 10);
+            await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning, 20);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(queueId: (int)CaptureQueueType.ModelInvokeWarning,
+            var act = () => service.ListAsync(queueId: (int)CaptureQueueType.ModelInvokeWarning,
                 sortField: "queueDepth", sortDirection: "banana");
 
-            result.Rows.Where(r => ids.Contains(r.Id)).Select(r => r.QueueDepth).Should().Equal(20, 10);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
-            var firstId = await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning,
+            await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning,
                 createdDate: DateTime.UtcNow.AddMinutes(-30));
 
-            var secondId = await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning,
+            await CreateRowAsync(dbContext, CaptureQueueType.ModelInvokeWarning,
                 createdDate: DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "notARealColumn");
+            var act = () => service.ListAsync(sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

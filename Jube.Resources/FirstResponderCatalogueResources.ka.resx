@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>სამუშაო რიგში ელოდება ნაკადების პულის ნაკადს</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>კვანძის .NET ნაკადების პულის რიგში მომლოდინე სამუშაო ერთეულების საშუალო რაოდენობა შუალედში. ჯანსაღი კვანძი ამას ნულზე ინარჩუნებს; ერთზე მეტი საშუალო ნიშნავს, რომ მოთხოვნები და ტაიმერები ნაკადს ელოდება, რაც პასუხებს აგვიანებს და ტაიმაუტებს გვიან ამოქმედებს.</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>ნაკადების პულის რიგი მკვეთრად გაიზარდა</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>კვანძის .NET ნაკადების პულის რიგში მომლოდინე სამუშაო ერთეულების უდიდესი რაოდენობა შუალედში. ასეთი ღრმა ნახტომი ნიშნავს, რომ კვანძს სულ მცირე ერთი გაზომვის განმავლობაში ნაკადები აკლდა.</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>დაკავებული ნაკადები ბევრად აღემატება ბირთვებს</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>კვანძზე ერთდროულად დაკავებული ნაკადების პულის მუშა ნაკადების მაქსიმუმი, გაყოფილი მის პროცესორების რაოდენობაზე. ბირთვების რაოდენობაზე ბევრად მეტი ნიშნავს, რომ ნაკადები დაბლოკილია და არ მუშაობს.</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>კონტეინერს CPU შეეზღუდა</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>შუალედში იმ დამგეგმავის პერიოდების რაოდენობა, როცა კვანძის კონტეინერმა მთელი CPU კვოტა გამოიყენა და შემდეგ პერიოდამდე შეჩერდა. ნებისმიერი შეზღუდვა ყოველ მოთხოვნას ერთ პერიოდამდე პაუზას მატებს.</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>ნაგვის შეგროვება კვანძს აჩერებს</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>შუალედის წილი, რომლის განმავლობაშიც კვანძი ნაგვის შეგროვების გამო შეჩერებული იყო.</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>კვანძი თითქმის მთელ CPU-ს იყენებს</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>კვანძის მიერ შუალედში გამოყენებული CPU დრო, როგორც წილი იმისა, რასაც მისი ბირთვები ან კონტეინერის ლიმიტი იძლევა.</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>კონტეინერი მეხსიერების ლიმიტს უახლოვდება</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>კვანძის კონტეინერის მეხსიერების უმაღლესი გამოყენება შუალედში, როგორც მისი ლიმიტის წილი. ლიმიტზე კონტეინერი იძულებით ჩერდება.</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>ნაკადები ბლოკირებისთვის ეჯიბრებიან ერთმანეთს</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>რამდენჯერ წამში მოუწია კვანძზე ნაკადს სხვა ნაკადის მიერ დაკავებული ბლოკირების ლოდინი.</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>.NET გაშვების გარემოს მეტრიკების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები .NET გაშვების გარემოს მეტრიკების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>.NET გაშვების გარემოს შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა .NET გაშვების გარემოს შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>ფონური დავალება ზედიზედ ვერ სრულდება</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>ზედიზედ ჩავარდნილი გაშვებების რაოდენობა, რომელიც ფონურ დავალებას ჰქონდა შუალედში მის ბოლო გაზომვაზე. სამი ან მეტი ის ზღვარია, რომელზეც თავად პლატფორმა დავალებას ჩავარდნილად აღრიცხავს ჟურნალში.</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>ფონური დავალება გაჭედილი ჩანს</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>რამდენ ხანს იმყოფებოდა ფონური დავალება ერთ ციკლში შუალედში მის ბოლო გაზომვაზე. ათი წუთი არის პლატფორმის საკუთარი ნაგულისხმევი მნიშვნელობა დავალების გაჭედილად მიჩნევისთვის.</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>ფონური დავალების გაშვებების უმეტესობა ჩავარდა</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>ფონური დავალების მიერ შუალედში შესრულებული გაშვებებიდან ჩავარდნილების წილი.</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>ფონური დავალებების მრიცხველების გაზომვა შეწყდა</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები ფონური დავალებების მრიცხველების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>ფონური დავალებების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა ფონური დავალებების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>ფონური რიგი ღრმაა</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>ელემენტების რაოდენობა, რომელსაც ფონური რიგი შეიცავდა შუალედში მის ბოლო გაზომვაზე. ათი ათასი არის პლატფორმის საკუთარი ნაგულისხმევი მნიშვნელობა რიგის ღრმად აღრიცხვისთვის ჟურნალში; მასში არსებული სამუშაო ჩვეულებრივზე დიდხანს ელოდება.</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>ფონურმა რიგმა სამუშაო უგულებელყო</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>ელემენტების რაოდენობა, რომელიც ფონურმა რიგმა შუალედში უგულებელყო, რადგან სავსე იყო. უგულებელყოფილი სამუშაო იკარგება.</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>სამუშაო რიგში დიდი ხანია ელოდება</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც რომელიმე ელემენტი ფონურ რიგში ელოდა შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>პროცესების გაშვებები outbox-ში მკვდარია</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>პროცესების outbox-ის ჩანაწერების რაოდენობა, რომლებიც შუალედის ბოლო გაზომვაზე Dead მდგომარეობაში იყო. მკვდარი ჩანაწერი დაკარგული პროცესის გაშვებაა; ის არასოდეს მეორდება.</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>AMQP რიგს აქვს შეტყობინებები და არ აქვს მომხმარებელი</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>შეტყობინებების რაოდენობა, რომელსაც AMQP რიგი შეიცავდა შუალედში მის ბოლო გაზომვაზე, როცა მას მომხმარებელი არ ჰყავდა, ამიტომ მას არაფერი ცლიდა.</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის კავშირების პული თითქმის ამოწურულია</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>მონაცემთა ბაზის კავშირების მაქსიმუმი, რომელსაც კვანძი იყენებდა შუალედის რომელიმე გაზომვაზე, როგორც მისი პულის მიერ დაშვებული მაქსიმუმის წილი. ლიმიტზე მოთხოვნები კავშირს ელოდება.</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>ფონური რიგების მრიცხველების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები ფონური რიგების მრიცხველების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>ფონური რიგების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა ფონური რიგების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>შეტყობინებების რიგი ღრმაა</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>შეტყობინებების რაოდენობა, რომელსაც ტენანტისა და მოდელის რიგი შეიცავდა შუალედში მის ბოლო გაზომვაზე. მასში არსებული სამუშაო ჩვეულებრივზე დიდხანს ელოდება.</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>შეტყობინებები რიგში დაბრუნდა</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>შეტყობინებების რაოდენობა, რომელიც კვანძებმა შუალედში ჩავარდნის შემდეგ რიგის თავში დააბრუნეს. ისინი ხელახლა ცდიან, სანამ არ შესრულდება.</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>შეტყობინებები dead letter-ში გადავიდა</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>რიგის შეტყობინებების რაოდენობა, რომელიც შუალედში dead letter ცხრილში ჩაიწერა. ისინი არ დამუშავდება, სანამ ოპერატორი მათ ხელახლა არ გაუშვებს.</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>შეტყობინებების რიგი არ იცლება</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>შეტყობინებების რაოდენობა, რომელსაც რიგი შეიცავდა შუალედში მის ბოლო გაზომვაზე, როცა მთელი შუალედის განმავლობაში არცერთ კვანძს მისი არცერთი შეტყობინება არ დაუმუშავებია.</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>შეტყობინებების რიგების მრიცხველების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა შეტყობინებების რიგების მრიცხველების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>დატვირთვის ბალანსერს აქვს სერვერი, რომელიც არ მუშაობს</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>1, როცა დატვირთვის ბალანსერმა სერვერი შუალედში მის ბოლო გაზომვაზე აღრიცხა როგორც მომუშავე, ღია ან შეუმოწმებელი, სხვა შემთხვევაში 0. სერვერი, რომელიც არ მუშაობს, ტრაფიკს არ იღებს.</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>დატვირთვის ბალანსერის ჯანმრთელობის შემოწმებები ჩავარდა</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>სერვერის ჯანმრთელობის შემოწმებების რაოდენობა, რომლებიც დატვირთვის ბალანსერმა შუალედში ჩავარდნილად ჩათვალა.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>სერვერი შეცდომებით პასუხობს</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>სერვერის პასუხების წილი შუალედში, რომლებიც 5xx იყო, მისი 2xx და 5xx პასუხების ჯამიდან. ფასდება მხოლოდ იქ, სადაც სულ მცირე ოცი პასუხი იყო.</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>მოთხოვნები რიგში დგას დატვირთვის ბალანსერზე</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>მოთხოვნების მაქსიმუმი, რომელიც დატვირთვის ბალანსერს სერვერისთვის რიგში ჰქონდა შუალედის რომელიმე გაზომვაზე. ნებისმიერი რიგი ნიშნავს, რომ სერვერს თავისუფალი სლოტი არ ჰქონდა.</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>სამიზნე დატვირთვის ბალანსერის გავლით მიუწვდომელი იყო</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>დატვირთვის ბალანსერის გავლით სამიზნისკენ გაგზავნილი ზონდების წილი, რომლებიც შუალედში ჩავარდა.</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>დატვირთვის ბალანსერის გავლით დაკავშირება ნელი იყო</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც ზონდს დასჭირდა დატვირთვის ბალანსერის გავლით სამიზნესთან დასაკავშირებლად შუალედში. ლოკალურ ქსელში დაკავშირებას დაახლოებით ერთი მილიწამი სჭირდება.</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>overlay ქსელი სერვისის შესახებ ურთიერთგამომრიცხავ მონაცემებს იძლევა</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>შუალედის გაზომვების წილი, რომლებშიც overlay ქსელის მიერ სერვისისთვის გადაწყვეტილი მისამართები განსხვავდებოდა მისი გაშვებული ამოცანების მისამართებისგან. ტრაფიკი, რომელიც იგზავნება მისამართზე, რომლის უკანაც ამოცანა არ დგას, ეკიდება.</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>დატვირთვის ბალანსერის სტატუსების გაზომვა შეწყდა</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები დატვირთვის ბალანსერის სტატუსების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>დატვირთვის ბალანსერისა და overlay ქსელის შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა დატვირთვის ბალანსერისა და overlay ქსელის შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>შეჩერებული გადახდები, რომლებსაც ვადა გაუვიდა</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>მოდელის იმ გადახდების რაოდენობა, რომლებიც კვლავ შეჩერებულია, თუმცა შუალედის დასასრულისთვის მათი შემჩერებელი დიაპაზონის შეჩერების პერიოდი გასული იყო. მათ თავისთავად არაფერი ათავისუფლებს ან უარყოფს. სუბიექტი მოდელია.</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>შეჩერებული გადახდების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა შეჩერებული გადახდების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>გამოძახებები აჭარბებს იმპლიციტურ ასინქრონულ ტაიმაუტს</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>კვანძზე მოდელის გამოძახებების წილი შუალედში, რომლებმაც იმპლიციტურ ასინქრონულ ტაიმაუტს გადააჭარბა და სათაო ჩანაწერით მიიღეს პასუხი. ფასდება მხოლოდ იქ, სადაც სულ მცირე ოცი იყო.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>გამოძახებები ჩავარდა მას შემდეგ, რაც გამომძახებელმა პასუხი მიიღო</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>კვანძზე მოდელის გამოძახებების რაოდენობა შუალედში, რომლებსაც გამომძახებლისთვის ტაიმაუტი ამოეწურა და შემდეგ ფონურ რეჟიმში ჩავარდა, ამიტომ ტრანზაქცია არ დამუშავდა.</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>მოდელის გამოძახება ძალიან ნელი იყო</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც მოდელის ერთ გამოძახებას დასჭირდა კვანძზე შუალედში, გაზომილი ძრავის შიგნით.</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>მოდელის გამოძახებები საშუალოდ ნელია</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>საშუალო დრო, რაც მოდელის გამოძახებას დასჭირდა კვანძზე შუალედში, გაზომილი ძრავის შიგნით. ფასდება მხოლოდ იქ, სადაც სულ მცირე ოცი იყო.</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>გამოძახებებმა ნელი ნაბიჯები აღრიცხა</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>რამდენჯერ გადააჭარბა შუალედში კვანძზე მოდელის გამოძახების ნაბიჯმა თავის გაფრთხილების ზღვარს.</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>ასინქრონული გამოძახებები გროვდება</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>კვანძზე მომლოდინე ასინქრონული გამოძახებების რაოდენობა შუალედის ბოლო გაზომვაზე.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>ბევრი ტაიმაუტამოწურული გამოძახება ჯერ კიდევ სრულდებოდა</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>გამოძახებების მაქსიმუმი, რომლებიც კვანძზე ფონურ რეჟიმში სრულდებოდა გამომძახებლისთვის ტაიმაუტის ამოწურვის შემდეგ, შუალედის რომელიმე გაზომვაზე. კვანძი, რომელიც ვერ ასწრებს, მათ აგროვებს.</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>საქმეების შექმნა გროვდება</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>კვანძზე შესაქმნელად მომლოდინე საქმეების რაოდენობა შუალედის ბოლო გაზომვაზე.</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>შეტყობინებები გროვდება</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>კვანძზე გასაგზავნად მომლოდინე შეტყობინებების რაოდენობა შუალედის ბოლო გაზომვაზე.</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>ვებჰუკები გროვდება</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>კვანძზე გასაგზავნად მომლოდინე ვებჰუკების რაოდენობა შუალედის ბოლო გაზომვაზე.</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>თეგირება გროვდება</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>კვანძზე ჩასაწერად მომლოდინე თეგების რაოდენობა შუალედის ბოლო გაზომვაზე.</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>ძრავის მოდელების მრიცხველების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები ძრავის მოდელების მრიცხველების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>ძრავის მოდელების მრიცხველების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა ძრავის მოდელების მრიცხველების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>ძრავის კვანძმა ანგარიშგება შეწყვიტა</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>წამები მას შემდეგ, რაც ძრავის კვანძმა ბოლოს შეატყობინა, რომ ცოცხალია. ორი წუთი არის პლატფორმის საკუთარი ტოლერანტობა კვანძის ცოცხლად მიჩნევისთვის. ფასდება მხოლოდ ახლა დასრულებული შუალედისთვის და მხოლოდ იმ კვანძებისთვის, რომლებიც ბოლო ერთი საათის განმავლობაში გამოეხმაურნენ.</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>მოდელის სინქრონიზაციამ შეცდომები აღრიცხა</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>შეცდომების რაოდენობა, რომლებიც შუალედში აღირიცხა, როცა ძრავის კვანძები მოდელის კონფიგურაციას ტვირთავდნენ ან აკომპილირებდნენ.</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>ძრავის კვანძების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა ძრავის კვანძების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>მოთხოვნები შეცდომით სრულდება</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>კვანძის მიერ შუალედში დამუშავებული მოთხოვნების წილი, რომლებიც შეცდომით დასრულდა. ფასდება მხოლოდ იქ, სადაც სულ მცირე ორმოცდაათი იყო.</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>უკუგამოძახებებს ტაიმაუტი ეწურება</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>კვანძზე უკუგამოძახების მოთხოვნების წილი შუალედში, რომლებიც შედეგს ტაიმაუტის ამოწურვამდე ელოდნენ. ფასდება მხოლოდ იქ, სადაც სულ მცირე ათი იყო.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>ვებსერვერს თავად დასჭირდა პასუხისთვის ერთ წამზე მეტი</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც კვანძის ვებსერვერს დასჭირდა მარშრუტზე მოთხოვნის პასუხისთვის შუალედში, გაზომილი სერვერის მიერ მოთხოვნის მოსვლიდან პასუხის ჩაწერამდე. მას დატვირთვის ბალანსერი არ სჭირდება. სადაც გამომძახებლებს ტაიმაუტი ეწურებათ, ეს კი დაბალი რჩება, დრო იკარგება მანამ, სანამ მოთხოვნა კვანძს მიაღწევს, ან მას შემდეგ, რაც პასუხი მას დატოვებს. მარშრუტები, რომლებიც ნაკადს ღიად ინარჩუნებენ, გამორიცხულია.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>ვებსერვერი საშუალოდ ნელია</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>საშუალო დრო, რაც კვანძის ვებსერვერს დასჭირდა მარშრუტზე მოთხოვნის პასუხისთვის შუალედში, გაზომილი სერვერის მიერ. ფასდება მხოლოდ იქ, სადაც სულ მცირე ოცი მოთხოვნა იყო. მარშრუტები, რომლებიც ნაკადს ღიად ინარჩუნებენ, გამორიცხულია.</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>მარშრუტი სერვერის შეცდომებით პასუხობს</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>კვანძზე მარშრუტისადმი მოთხოვნების წილი შუალედში, რომლებსაც ვებსერვერმა 5xx სტატუსით უპასუხა. ფასდება მხოლოდ იქ, სადაც სულ მცირე ორმოცდაათი იყო.</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>კავშირები რიგში დგას ვებსერვერზე</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>კავშირების მაქსიმუმი, რომლებიც კვანძის ვებსერვერმა მიიღო, მაგრამ მათი მომსახურება ჯერ არ დაუწყია, შუალედის რომელიმე გაზომვაზე. კავშირები აქ რიგში დგება, როცა ნაკადების პულს მათ დასაწყებად თავისუფალი ნაკადი არ აქვს, რასაც გამომძახებლები ხედავენ როგორც ნელ პასუხს, რომელსაც სერვერის საკუთარი დროის გაზომვები არ აჩვენებს.</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>მოთხოვნები რიგში დგას ვებსერვერზე</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>მოთხოვნების მაქსიმუმი, რომლებიც კვანძის ვებსერვერმა ღია კავშირებზე მიიღო, მაგრამ მათი მომსახურება ჯერ არ დაუწყია, შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>ერთდროულად ბევრი მოთხოვნა სრულდებოდა</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>მოთხოვნების მაქსიმუმი, რომლებსაც კვანძის ვებსერვერი ერთსა და იმავე მომენტში ემსახურებოდა, შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>HTTP მრიცხველების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები HTTP მრიცხველების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>HTTP მრიცხველების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა HTTP მრიცხველების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის სესიები ბლოკირებებს ელოდება</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>ბლოკირების მომლოდინე მონაცემთა ბაზის სესიების მაქსიმუმი შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის მოთხოვნა დიდხანს სრულდებოდა</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც მოთხოვნა სრულდებოდა შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზამ ურთიერთბლოკირებები აღმოაჩინა</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>ურთიერთბლოკირებების რაოდენობა, რომლებიც მონაცემთა ბაზამ შუალედში აღმოაჩინა.</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>რეპლიკა პირველადს ჩამორჩება</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>უდიდესი ჩამორჩენა, რაც რეპლიკას პირველადისგან ჰქონდა შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზა დისკიდან კითხულობს</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>ბლოკების წაკითხვების ყველაზე დაბალი წილი, რომელიც მონაცემთა ბაზამ მეხსიერებიდან მოემსახურა შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის ბევრი ტრანზაქცია უკან დაბრუნდა</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>შუალედის ტრანზაქციების წილი, რომლებიც უკან დაბრუნდა (rollback). ფასდება მხოლოდ იქ, სადაც სულ მცირე ასი იყო.</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>რეზერვი ნელა ასრულებს ხელახლა გატარებას</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>უდიდესი ჩამორჩენა, რაც რეზერვს ჰქონდა მიღებულის ხელახლა გატარებაში, შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზამ შეცდომები აღრიცხა</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>სტრიქონების რაოდენობა, რომლებიც მონაცემთა ბაზამ შუალედში ჟურნალში ჩაწერა შეცდომის ან უფრო მძიმე დონით.</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Postgres-ის მეტრიკების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები Postgres-ის მეტრიკების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>Postgres-ის მეტრიკების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა Postgres-ის მეტრიკების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>კვანძი ქეშთან დაკავშირებული არ არის</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>1, როცა კვანძი ქეშთან დაკავშირებული იყო შუალედში მის ბოლო გაზომვაზე, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>ქეშის ბრძანებები გროვდება</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>ქეშის ბრძანებების მაქსიმუმი, რომლებიც კვანძმა გაგზავნა ან რიგში ჩააყენა და პასუხი ჯერ არ მიუღია, შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>ქეშთან კავშირები ჩავარდა</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>რამდენჯერ ჩავარდა შუალედში კვანძიდან ქეშთან კავშირი.</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>ქეშის კლიენტმა შიდა შეცდომები აღრიცხა</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>შიდა შეცდომების რაოდენობა, რომლებიც კვანძის ქეშის კლიენტმა შუალედში აღრიცხა.</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>ქეში მეხსიერების ლიმიტს უახლოვდება</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>მეხსიერების მაქსიმუმი, რომელსაც ქეში იყენებდა შუალედის რომელიმე გაზომვაზე, როგორც მისი ლიმიტის წილი, თუ ლიმიტი აქვს.</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>ქეშმა გასაღებები გამოდევნა</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>გასაღებების რაოდენობა, რომლებიც ქეშმა შუალედში მეხსიერების ნაკლებობის გამო გამოდევნა. გამოდევნილი მდგომარეობა ხელახლა გამოითვლება ან იკარგება.</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>ქეშის კლიენტები დაბლოკილია</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>ქეშის მოლოდინში დაბლოკილი კლიენტების მაქსიმუმი შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>ქეშმა ნელი ბრძანებები აღრიცხა</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>ბრძანებების რაოდენობა, რომლებიც ქეშმა შუალედში ნელად აღრიცხა.</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>ქეშთან კავშირები გაწყდა ან აღდგა</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>ქეშთან კავშირის ჩავარდნებისა და აღდგენების რაოდენობა, რომლებიც კვანძმა შუალედში აღრიცხა.</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>არცერთ ინსტანციას არ აქვს ჩართული RESP მაღალი ხელმისაწვდომობა</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>1, როცა რომელიმე ინსტანციას შუალედის რომელიმე გაზომვაზე ჩართული ჰქონდა RESP ორკესტრატორი საცავისთვის, რომლის მართვაც შეეძლო, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>RESP ორკესტრატორს ლიდერი არ ჰყავს</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>1, როცა ინსტანცია შუალედში მის ბოლო გაზომვაზე ლიდერს ხედავდა, სხვა შემთხვევაში 0. ლიდერის გარეშე საცავს არაფერი აყალიბებს და არაფერი აღადგენს.</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>RESP ორკესტრატორის etcd კვორუმი არ არის მიღწეული</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>1, როცა ინსტანციას შუალედში მის ბოლო გაზომვაზე etcd კვორუმი ჰქონდა, სხვა შემთხვევაში 0. მის გარეშე ავარიული გადართვა ვერ მოხდება.</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>RESP ორკესტრატორის დამკვირვებლების კვორუმი არ არის მიღწეული</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>1, როცა შუალედში ინსტანციის ბოლო გაზომვაზე საკმარისი დამკვირვებელი იყო აქტიური, რომ პირველადი მკვდრად გამოეცხადებინათ, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>ქეშს რეზერვირება არ აქვს</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>1, როცა ინსტანცია შუალედში მის ბოლო გაზომვაზე ვერ ხედავდა ვერც რეპლიკას, რომელსაც ფუნქციის გადაბარება შეეძლო, ან პირველადს, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>ქეშის რეპლიკა ჩამორჩება</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>ბაიტების უდიდესი რაოდენობა, რომლითაც რეპლიკა პირველადს ჩამორჩებოდა ინსტანციის რომელიმე გაზომვაზე შუალედში.</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>ქეშმა ავარიული გადართვა შეასრულა</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>ავარიული გადართვების რაოდენობა, რომლებიც RESP ორკესტრატორმა შუალედში დაიწყო.</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>ქეშის ავარიულმა გადართვამ ჩანაწერები დაკარგა</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>შუალედში დასრულებული ავარიული გადართვების შედეგად დაკარგული ჩანაწერების ბაიტების სავარაუდო რაოდენობა.</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>ქეშის ავარიული გადართვა შეკავებულ იქნა</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>რამდენჯერ შეიკავა თავი RESP ორკესტრატორმა შუალედში ავარიული გადართვისგან.</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>RESP ქეშის მეტრიკების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები RESP ქეშის მეტრიკების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>RESP ქეშის მეტრიკების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა RESP ქეშის მეტრიკების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>etcd-ის წევრი არაჯანსაღია</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>1, როცა etcd-ის წევრმა შუალედში მის ბოლო გაზომვაზე თავი ჯანსაღად აღრიცხა, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>etcd-ის წევრი ლიდერს ვერ ხედავს</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>1, როცა etcd-ის წევრი შუალედში მის ბოლო გაზომვაზე ლიდერს ხედავდა, სხვა შემთხვევაში 0. ლიდერის გარეშე კლასტერი ვერ წყვეტს, მონაცემთა ბაზის რომელი კვანძია პირველადი.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>etcd-ის ლიდერი შეიცვალა</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>რამდენჯერ დაინახა etcd-ის წევრმა შუალედში ლიდერის ცვლილება.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>etcd-მა განგაში გამოაცხადა</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>განგაშების რაოდენობა, რომლებიც etcd-ის წევრს გამოცხადებული ჰქონდა შუალედში მის ბოლო გაზომვაზე.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>etcd-ს ადგილი ამოეწურა და ჩაწერებს უარყოფს</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>1, როცა etcd-ის წევრს შუალედში მის ბოლო გაზომვაზე NOSPACE განგაში ჰქონდა გამოცხადებული, სხვა შემთხვევაში 0. მონაცემთა ბაზის კლასტერი ვერ შეინარჩუნებს ლიდერის ბლოკირებას და ვერ შეასრულებს ავარიულ გადართვას, სანამ განგაში არ მოიხსნება.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>etcd-ის მონაცემთა ბაზა კვოტისკენ იზრდება</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>etcd-ის წევრის მონაცემთა ბაზის უდიდესი ზომა შუალედის რომელიმე გაზომვაზე. კვოტაზე etcd ჩაწერებს უარყოფს. შეამოწმეთ, რომ ავტომატური კომპაქცია მუშაობს და კვოტა გაზრდილია.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>etcd-ის შეთავაზებები ჩავარდა</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>შეთავაზებების რაოდენობა, რომელთა დაფიქსირებაც etcd-ის წევრმა შუალედში ვერ შეძლო.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd ნელა წერს დისკზე</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>უმაღლესი საშუალო დრო, რაც etcd-ის წევრს დასჭირდა თავისი ჟურნალის დისკზე ჩასაწერად შუალედის რომელიმე გაზომვაზე. ნელი დისკი ლიდერის არჩევნებს სავარაუდოს ხდის.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის კვანძი ძალიან ჩამორჩება</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>უდიდესი ჩამორჩენა, რაც მონაცემთა ბაზის კვანძს პირველადისგან ჰქონდა შუალედის რომელიმე გაზომვაზე.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის კვანძი გადატვირთვას ელოდება</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>1, როცა მონაცემთა ბაზის კვანძს შუალედში მის ბოლო გაზომვაზე ჰქონდა კონფიგურაციის ცვლილება, რომელიც გადატვირთვას ელოდა, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის კლასტერს ლიდერის ბლოკირება არ აქვს</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>1, როცა მონაცემთა ბაზის კვანძმა შუალედში მის ბოლო გაზომვაზე კლასტერი ლიდერის ბლოკირების გარეშე დაინახა, სხვა შემთხვევაში 0. სანამ ეს გრძელდება, არცერთი კვანძი არ არის პირველადი.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის კვანძზე ხელახლა გატარება შეჩერებულია</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>1, როცა მონაცემთა ბაზის კვანძზე ხელახლა გატარება შეჩერებული იყო შუალედში მის ბოლო გაზომვაზე, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>მონაცემთა ბაზის კლასტერმა მდგომარეობა შეიცვალა</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>როლის, მდგომარეობის ან დროის ხაზის ცვლილებების რაოდენობა, რომლებიც მონაცემთა ბაზის კლასტერმა შუალედში აღრიცხა, მაგალითად ავარიული გადართვა.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>etcd-ის კლასტერმა მდგომარეობა შეიცვალა</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>ლიდერის, ჯანმრთელობის ან წევრობის ცვლილებების რაოდენობა, რომლებიც etcd-ის კლასტერმა შუალედში აღრიცხა.</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>etcd-ისა და Patroni-ს სტატუსების გაზომვა შეწყდა</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები etcd-ისა და Patroni-ს სტატუსების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>etcd-ისა და Patroni-ს სტატუსების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა etcd-ისა და Patroni-ს სტატუსების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>კონტეინერი გადაიტვირთა</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>რამდენჯერ გადაიტვირთა კონტეინერი შუალედში.</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>კონტეინერი მეხსიერების გამო შეწყდა</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>1, როცა კონტეინერი შუალედში მის ბოლო გაზომვაზე მეხსიერების ამოწურვის გამო იძულებით იყო შეწყვეტილი, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>კონტეინერი მეხსიერების ლიმიტს უახლოვდება</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>მეხსიერების მაქსიმუმი, რომელსაც კონტეინერი იყენებდა შუალედის რომელიმე გაზომვაზე, როგორც მისი ლიმიტის წილი.</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>კონტეინერი პროცესების ლიმიტს უახლოვდება</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>პროცესებისა და ნაკადების მაქსიმუმი, რომელიც კონტეინერს ჰქონდა შუალედის რომელიმე გაზომვაზე, როგორც მისი ლიმიტის წილი.</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>კონტეინერი არაჯანსაღია</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>1, როცა კონტეინერმა შუალედში მის ბოლო გაზომვაზე თავი არაჯანსაღად აღრიცხა, სხვა შემთხვევაში 0.</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>კონტეინერების მეტრიკების გაზომვა შეწყდა</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>წამები კონტეინერების მეტრიკების ბოლო შენახულ გაზომვასა და შუალედის დასასრულს შორის. გაზომვები ყოველ წუთს იწერება, ამიტომ ასეთი ხანგრძლივი წყვეტა ნიშნავს, რომ გამზომი შეჩერდა ან ჩაწერას ვერ ახერხებს, და ყველა შემოწმება, რომელიც მათ კითხულობს, ბრმაა.</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>კონტეინერების მეტრიკების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა კონტეინერების მეტრიკების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>არქივატორმა ნელი ეტაპები აღრიცხა</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>რამდენჯერ გადააჭარბა შუალედში მოდელის ტრანზაქციების დაარქივების ეტაპმა თავის გაფრთხილების ზღვარს.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>არქივატორის ეტაპი ძალიან ნელი იყო</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც არქივატორის ეტაპს დასჭირდა კვანძზე შუალედში. სუბიექტი არის კვანძი და ეტაპის ნომერი.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>საქმეების შექმნამ ნელი ეტაპები აღრიცხა</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>რამდენჯერ გადააჭარბა შუალედში კვანძზე საქმის შექმნის ეტაპმა თავის გაფრთხილების ზღვარს.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>საქმის შექმნის ეტაპი ძალიან ნელი იყო</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>ყველაზე ხანგრძლივი დრო, რაც საქმის შექმნის ეტაპს დასჭირდა კვანძზე შუალედში. სუბიექტი არის კვანძი და ეტაპის ნომერი.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>არქივატორისა და საქმეების შექმნის მრიცხველების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა არქივატორისა და საქმეების შექმნის მრიცხველების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>აპლიკაციამ შეცდომები აღრიცხა</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>სტრიქონების რაოდენობა, რომლებიც კვანძმა შუალედში ჟურნალში ჩაწერა შეცდომის ან უფრო მძიმე დონით.</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>კონტეინერმა შეცდომების ნაკადში ბევრი ჩაწერა</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>სტრიქონების რაოდენობა, რომლებიც კონტეინერმა შუალედში თავის შეცდომების ნაკადში ჩაწერა.</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>ჟურნალების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა ჟურნალების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>ფაირვოლი ბევრ ტრაფიკს უარყოფს</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>მოთხოვნების რაოდენობა, რომლებსაც ვებაპლიკაციის ფაირვოლის (WAF) წესები დაემთხვა კვანძზე შუალედში.</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>ბევრი შესვლა ჩავარდა</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>შუალედში ჩავარდნილი შესვლების რაოდენობა.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>ატვირთვების სკანერმა არ უპასუხა. ატვირთვები უარყოფილია.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>ატვირთვების სკანერის ზონდების რაოდენობა, რომლებიც კვანძზე შუალედში ჩავარდა.</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>ატვირთვები უარყოფილია, რადგან მათი სკანირება ვერ მოხერხდა</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>კვანძზე შუალედში უარყოფილი ატვირთვების რაოდენობა, რადგან სკანერი მიუწვდომელი, ზედმეტად ნელი ან შეცდომის მდგომარეობაში იყო, ან შიგთავსი მისთვის ზედმეტად დიდი იყო.</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>მავნე პროგრამების სკანირებამ ატვირთვები უარყო</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>ატვირთვების რაოდენობა, რომლებიც კვანძმა შუალედში უარყო, რადგან სკანერმა საფრთხე აღმოაჩინა ან შიგთავსი დაბლოკა.</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>უსაფრთხოების მოვლენების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა უსაფრთხოების მოვლენების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>შუალედში დაწყებულ პროცესებს ინციდენტი აქვს</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>შუალედში დაწყებული პროცესის ეგზემპლარების რაოდენობა, რომლებსაც ინციდენტი აქვს, რაც ნიშნავს, რომ ნაბიჯი ჩავარდა და ეგზემპლარი გაჭედილია.</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>პროცესების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა პროცესების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>Ask Jooby-ის გაშვებები ვერ სრულდება</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>შუალედში დაწყებული Ask Jooby-ის გაშვებების წილი, რომლებიც ჩავარდა. ფასდება მხოლოდ იქ, სადაც სულ მცირე ხუთი იყო.</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>Ask Jooby-ის გაშვებებმა კურსიდან გადაუხვია</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>შუალედში დაწყებული Ask Jooby-ის გაშვებების რაოდენობა, რომელთა ჯანმრთელობამ კურსიდან გადახვევის მდგომარეობას მიაღწია.</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>Ask Jooby-ის გაშვებების შემოწმებების წაკითხვა ვერ მოხერხდა</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>1, როცა Ask Jooby-ის გაშვებების შემოწმებები მონაცემების წაკითხვისას ჩავარდა ან დრო ამოეწურა, ამიტომ ამ გაშვებაში არცერთი მათგანი არ შეფასებულა.</value>
+    </data>
+</root>

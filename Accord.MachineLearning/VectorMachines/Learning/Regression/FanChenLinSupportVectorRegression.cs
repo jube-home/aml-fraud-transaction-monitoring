@@ -174,7 +174,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 for (var j = 0; j < length; j++)
                 {
                     var k = indices[j];
-                    row[j] = signs[i] * signs[k] * Kernel.Function(x[index[i]], x[index[k]]);
+                    row[j] = (double)signs[i] * signs[k] * Kernel.Function(x[index[i]], x[index[k]]);
                 }
 
                 return row;
@@ -198,9 +198,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             }
 
             var sv = 0;
-            for (var i = 0; i < Lagrange.Length; i++)
+            foreach (var lagrange in Lagrange)
             {
-                if (Lagrange[i] != 0)
+                if (lagrange != 0)
                 {
                     sv++;
                 }

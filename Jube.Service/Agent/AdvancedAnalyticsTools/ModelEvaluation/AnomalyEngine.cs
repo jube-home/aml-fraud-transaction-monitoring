@@ -21,22 +21,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 {
     internal static class AnomalyEngine
     {
+        private static readonly double[] reportedQuantiles = [0.5, 0.9, 0.95, 0.99, 1d];
+
         public static IAnomalyModel Fit(AnomalyAlgorithm algorithm, double[][] x, int trees, int clusters, double nu,
             int subsample, int seed, CancellationToken token)
         {
-            switch (algorithm)
+            return algorithm switch
             {
-                case AnomalyAlgorithm.IsolationForest:
-                    return IsolationForestModel.Fit(x, trees, seed, subsample, token);
-                case AnomalyAlgorithm.OneClassSupportVector:
-                    return OneClassSvmModel.Fit(x, nu, seed, token);
-                case AnomalyAlgorithm.KMeansDistance:
-                    return KMeansDistanceModel.Fit(x, clusters, seed, token);
-                case AnomalyAlgorithm.GaussianMixtureDensity:
-                    return GaussianMixtureDensityModel.Fit(x, clusters, seed, token);
-                default:
-                    return MahalanobisModel.Fit(x);
-            }
+                AnomalyAlgorithm.IsolationForest => IsolationForestModel.Fit(x, trees, seed, subsample, token),
+                AnomalyAlgorithm.OneClassSupportVector => OneClassSvmModel.Fit(x, nu, seed, token),
+                AnomalyAlgorithm.KMeansDistance => KMeansDistanceModel.Fit(x, clusters, seed, token),
+                AnomalyAlgorithm.GaussianMixtureDensity => GaussianMixtureDensityModel.Fit(x, clusters, seed, token),
+                _ => MahalanobisModel.Fit(x)
+            };
         }
 
         public static AnomalyEvaluationResult Evaluate(AnomalyAlgorithm algorithm, double[][] x, string[] names,
@@ -60,7 +57,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (hasLabels && trainOnNormalOnly)
             {
-                trainRows = trainRows.Where(i => labels![i] == 0).ToArray();
+                trainRows = [.. trainRows.Where(i => labels![i] == 0)];
             }
 
             if (trainRows.Length < 10)
@@ -104,7 +101,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 used = contamination.Value;
                 source = "Supplied";
             }
-            else if (knownRate.HasValue && knownRate.Value > 0)
+            else if (knownRate is > 0)
             {
                 used = Math.Min(0.5, knownRate.Value);
                 source = "KnownAnomalyRateInLabels";
@@ -195,7 +192,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var sortedTest = testScores.OrderBy(v => v).ToArray();
 
-            var quantiles = new[] { 0.5, 0.9, 0.95, 0.99, 1d }
+            var quantiles = reportedQuantiles
                 .Select(q => new AnomalyQuantile(q, ModelMath.Quantile(sortedTest, q))).ToArray();
 
             var top = Enumerable.Range(0, testScores.Length).OrderByDescending(i => testScores[i])
@@ -208,6 +205,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 new("TrainOnNormalRowsOnly", (hasLabels && trainOnNormalOnly).ToString())
             };
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (algorithm == AnomalyAlgorithm.IsolationForest)
             {
                 settings.Add(new EvaluationSetting("TreeCount", trees.ToString(CultureInfo.InvariantCulture)));
@@ -243,7 +241,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 Algorithm = algorithm.ToString(),
                 Seed = seed,
-                Settings = settings.ToArray(),
+                Settings = [.. settings],
                 Rows = x.Length,
                 Features = names.Length,
                 TrainRows = trainRows.Length,
@@ -264,8 +262,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Recall = recall,
                 F1 = f1,
                 TestKnownAnomalies = knownInTest,
-                Facts = facts.ToArray(),
-                Warnings = warnings.ToArray(),
+                Facts = [.. facts],
+                Warnings = [.. warnings],
                 Interpretation = string.Join(" ", parts)
             };
         }

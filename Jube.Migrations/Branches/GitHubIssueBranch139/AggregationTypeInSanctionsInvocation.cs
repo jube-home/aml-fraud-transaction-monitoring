@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260625091800)]
-    public class AggregationTypeInSanctionsInvocation : Migration
+    public class AggregationTypeInSanctionsInvocation : AnnouncedMigration
     {
         public override void Up()
         {

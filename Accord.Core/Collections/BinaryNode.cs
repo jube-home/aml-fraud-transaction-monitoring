@@ -64,6 +64,16 @@ namespace Accord.Collections
             return this == other;
         }
 
+        public override bool Equals(object obj)
+        {
+            return obj is TNode node && Equals(node);
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
         /// <summary>
         ///     Gets whether this node is a leaf (has no children).
         /// </summary>
@@ -75,12 +85,12 @@ namespace Accord.Collections
         /// </summary>
         public TNode[] Children
         {
-            get { return new[] { Left, Right }; }
+            get => [Left, Right];
             set
             {
                 if (value.Length != 2)
                 {
-                    throw new ArgumentException("The array must have length 2.", "value");
+                    throw new ArgumentException("The array must have length 2.", nameof(value));
                 }
 
                 Left = value[0];

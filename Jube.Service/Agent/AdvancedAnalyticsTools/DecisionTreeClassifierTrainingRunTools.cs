@@ -40,11 +40,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "rows can send a split to a different variable or threshold entirely. Training is supervised: give the " +
             "predictor rows and the 0/1 outcome for each row inline, or a cache pointer to a stored table whose " +
             "last column is the label. " +
-            "To follow the run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports " +
-            "Succeeded, Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes " +
+            "To get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for " +
+            "the run to finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes " +
             "the resulting version live.")]
         public Task<TrainingRunSubmissionView> SubmitDecisionTreeClassifierTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -107,7 +108,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         {
             var submission = await service.SubmitTrainingAsync(new AdvancedAnalyticsDecisionTreeClassifierTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instanceId,
+                AskJoobyAnalyticsInstanceId = instanceId,
                 ModelName = modelName,
                 CorrelationKey = correlationKey,
                 VariableNames = variableNames,

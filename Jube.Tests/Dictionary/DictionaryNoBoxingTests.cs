@@ -370,6 +370,7 @@ namespace Jube.Test.Dictionary
 
             var seen = new List<string>();
 
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var kv in dictionary)
             {
                 seen.Add($"{kv.Key}={kv.Value.AsInt()}");

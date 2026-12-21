@@ -128,8 +128,8 @@ namespace Accord.Statistics
 
     public static partial class Measures
     {
-        private static readonly double ONE_THIRD = 1.0 / 3.0;
-        private static readonly double TWO_THIRDS = 2.0 / 3.0;
+        private const double ONE_THIRD = 1.0 / 3.0;
+        private const double TWO_THIRDS = 2.0 / 3.0;
 
         /// <summary>
         ///     Computes the Median of the given values.
@@ -182,7 +182,7 @@ namespace Accord.Statistics
         public static double Quartiles(this double[] values, out DoubleRange range, bool alreadySorted = false,
             QuantileMethod type = QuantileMethod.Default, bool inPlace = false)
         {
-            var result = Quantiles(values, type: type, probabilities: new[] { 0.25, 0.5, 0.75 },
+            var result = Quantiles(values, type: type, probabilities: [0.25, 0.5, 0.75],
                 alreadySorted: alreadySorted, inPlace: inPlace);
             range = new DoubleRange(result[0], result[2]);
             return result[1];
@@ -204,7 +204,7 @@ namespace Accord.Statistics
         public static double Quartiles(this double[] values, out double q1, out double q3, bool alreadySorted = false,
             QuantileMethod type = QuantileMethod.Default, bool inPlace = false)
         {
-            var result = Quantiles(values, type: type, probabilities: new[] { 0.25, 0.5, 0.75 },
+            var result = Quantiles(values, type: type, probabilities: [0.25, 0.5, 0.75],
                 alreadySorted: alreadySorted, inPlace: inPlace);
             q1 = result[0];
             q3 = result[2];
@@ -260,7 +260,7 @@ namespace Accord.Statistics
         public static double Quantile(this double[] values, double probabilities, bool alreadySorted = false,
             QuantileMethod type = QuantileMethod.Default, bool inPlace = false)
         {
-            return Quantiles(values, new[] { probabilities }, alreadySorted, type,
+            return Quantiles(values, [probabilities], alreadySorted, type,
                 inPlace)[0];
         }
 
@@ -281,28 +281,30 @@ namespace Accord.Statistics
         {
             if (values == null)
             {
-                throw new ArgumentNullException("values", "Sequence of observations can't be null.");
+                throw new ArgumentNullException(nameof(values), "Sequence of observations can't be null.");
             }
 
             if (values.Length == 0)
             {
-                throw new ArgumentException("Sequence of observations can't be empty.", "values");
+                throw new ArgumentException("Sequence of observations can't be empty.", nameof(values));
             }
 
             if (probabilities == null)
             {
-                throw new ArgumentNullException("probabilities", "Sequence of quantile probabilities can't be null.");
+                throw new ArgumentNullException(nameof(probabilities),
+                    "Sequence of quantile probabilities can't be null.");
             }
 
             if (probabilities.Length == 0)
             {
-                throw new ArgumentException("Sequence of quantile probabilities can't be empty.", "probabilities");
+                throw new ArgumentException("Sequence of quantile probabilities can't be empty.",
+                    nameof(probabilities));
             }
 
             if (probabilities.Any(pv => pv < 0.0 || pv > 1.0))
             {
                 throw new ArgumentException("There is invalid probability in the sequence of quantile probabilities.",
-                    "probabilities");
+                    nameof(probabilities));
             }
 
             var result = new double[probabilities.Length];
@@ -324,7 +326,8 @@ namespace Accord.Statistics
                 case QuantileMethod.Type8: return Q8(values, probabilities, alreadySorted, result);
                 case QuantileMethod.Type9: return Q9(values, probabilities, alreadySorted, result);
                 default:
-                    throw new ArgumentException("Invalid quantile type, must be between 1 and 9 (inclusive)", "type");
+                    throw new ArgumentException("Invalid quantile type, must be between 1 and 9 (inclusive)",
+                        nameof(type));
             }
         }
 

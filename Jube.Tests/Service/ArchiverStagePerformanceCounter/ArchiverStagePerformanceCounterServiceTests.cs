@@ -11,7 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Repository.Models;
+using Jube.Data.Helpers.Exceptions;
+using Jube.Dto.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -364,7 +365,7 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -373,14 +374,13 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
             await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.RdbmsArchiveWrite, 2000, 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "totalMicroseconds", sortDirection: "banana");
+            var act = () => service.ListAsync(sortField: "totalMicroseconds", sortDirection: "banana");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine.Select(r => r.TotalMicroseconds).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -389,11 +389,9 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
             await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.RdbmsArchiveWrite, 2000, 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "notARealColumn");
+            var act = () => service.ListAsync(sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine[0].StageName.Should().Be("RdbmsArchiveWrite");
-            mine[1].StageName.Should().Be("BuildArchiveJson");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -401,17 +399,18 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
+            var at = DateTime.UtcNow.AddDays(Random.Shared.Next(30, 3000));
 
             for (var i = 0; i < 5; i++)
             {
                 await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.BulkCopyArchiveBuffer,
-                    1000 + i, 1);
+                    1000 + i, 1, at);
             }
-
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
             var result = await service.ListAsync(2, stageId: (int)ArchiverStage.BulkCopyArchiveBuffer,
-                from: DateTime.UtcNow.AddMinutes(-1));
+                from: at.AddMinutes(-1),
+                to: at.AddMinutes(1));
 
             result.Rows.Should().HaveCount(2);
             result.Total.Should().Be(5);
@@ -422,14 +421,16 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
+            var at = DateTime.UtcNow.AddDays(Random.Shared.Next(30, 3000));
 
             foreach (var value in new long[] { 1, 2, 3, 4, 5 })
             {
-                await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.BuildArchiveJson, value, 1);
+                await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.BuildArchiveJson, value, 1, at);
             }
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(from: DateTime.UtcNow.AddMinutes(-1));
+            var result = await service.ListAsync(from: at.AddMinutes(-1),
+                to: at.AddMinutes(1));
 
             var stats = result.Statistics.Columns["totalMicroseconds"];
             stats.Min.Should().Be(1);
@@ -437,7 +438,7 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

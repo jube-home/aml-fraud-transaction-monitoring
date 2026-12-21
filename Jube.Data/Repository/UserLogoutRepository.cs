@@ -21,10 +21,14 @@ using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class UserLogoutRepository(DbContext dbContext, int? scopeToTenantRegistryId = null)
+    public class UserLogoutRepository(
+        DbContext dbContext,
+        int? scopeToTenantRegistryId = null,
+        bool includeUnattributed = false)
     {
         public async Task<UserLogout> InsertAsync(UserLogout model, CancellationToken token = default)
         {
@@ -66,7 +70,8 @@ namespace Jube.Data.Repository
             if (scopeToTenantRegistryId.HasValue)
             {
                 var scopedTenantRegistryId = scopeToTenantRegistryId.Value;
-                query = query.Where(w => w.TenantRegistryId == scopedTenantRegistryId);
+                query = query.Where(w => w.TenantRegistryId == scopedTenantRegistryId
+                                         || (includeUnattributed && w.TenantRegistryId == null));
             }
 
             if (from.HasValue)
@@ -81,7 +86,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.CreatedUser != null && w.CreatedUser.ToLower().Contains(lowerSearch)) ||
@@ -102,7 +107,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<UserLogout> ApplySort(IQueryable<UserLogout> query, string sortField,
             string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -116,7 +121,8 @@ namespace Jube.Data.Repository
                 "cutByUser" => query.OrderByField(o => o.CutByUser, descending),
                 "message" => query.OrderByField(o => o.Message, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

@@ -16,8 +16,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
-using Jube.Dto.Payload;
-using Jube.Dto.PostgresTableStatistics;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.PostgresTableStatistics;
 using Jube.Service.PostgresTableStatistics;
 using Jube.Service.Reactivity;
@@ -123,15 +122,15 @@ namespace Jube.Test.Service.PostgresTableStatistics
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldPreservesQueryOrderAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var unsorted = await service.ListAsync();
-            var withGarbageSort = await service.ListAsync("notARealColumn");
+            await service.ListAsync();
+            var act = () => service.ListAsync("notARealColumn");
 
-            withGarbageSort.Rows.Select(r => r.TableName).Should().Equal(unsorted.Rows.Select(r => r.TableName));
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -167,7 +166,7 @@ namespace Jube.Test.Service.PostgresTableStatistics
             "tableSizeBytes AND 1=1 -- ", "tableSizeBytes AND 1=2 -- ",
             "tableSizeBytes' AND '1'='1' -- ", "tableSizeBytes' AND '1'='2' -- ",
             "tableSizeBytes DESC NULLS FIRST", "tableSizeBytes, pg_sleep(0)",
-            "' OR '1'='1", "'; DROP TABLE \"RedisSlowOperation\";-- ", "1; SELECT pg_sleep(0);-- "
+            "' OR '1'='1", "'; DROP TABLE \"RespSlowOperation\";-- ", "1; SELECT pg_sleep(0);-- "
         ];
 
         public static IEnumerable<object[]> BooleanInjectionPayloads =>
@@ -175,26 +174,16 @@ namespace Jube.Test.Service.PostgresTableStatistics
 
         [Theory]
         [MemberData(nameof(BooleanInjectionPayloads))]
-        public async Task ListIgnoresInjectionInSortFieldAndSortDirectionAsync(string payload)
+        public async Task ListRefusesInjectionInSortFieldAndSortDirectionAsync(string payload)
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var expected = Identities(await service.ListAsync());
-            expected.Should().HaveCountGreaterThan(1);
+            var viaSortField = () => service.ListAsync(payload, "desc");
+            var viaSortDirection = () => service.ListAsync("tableSizeBytes", payload);
 
-            var viaSortField = await service.ListAsync(payload, "desc");
-            var viaSortDirection = await service.ListAsync("tableSizeBytes", payload);
-
-            Identities(viaSortField).Should().BeEquivalentTo(expected);
-            Identities(viaSortDirection).Should().BeEquivalentTo(expected);
-            viaSortField.Total.Should().Be(expected.Count);
-            viaSortDirection.Total.Should().Be(expected.Count);
-        }
-
-        private static HashSet<string> Identities(PayloadResult<PostgresTableStatisticsDto> result)
-        {
-            return [.. result.Rows.Select(r => r.SchemaName + "\u001f" + r.TableName)];
+            await viaSortField.Should().ThrowAsync<SortNotRecognisedException>();
+            await viaSortDirection.Should().ThrowAsync<SortNotRecognisedException>();
         }
     }
 }

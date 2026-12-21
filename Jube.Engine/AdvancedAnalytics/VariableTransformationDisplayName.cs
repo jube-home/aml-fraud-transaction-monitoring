@@ -54,18 +54,13 @@ namespace Jube.Engine.AdvancedAnalytics
 
         public static string DisplayName(string name, VariableTransformationKind kind)
         {
-            switch (kind)
+            return kind switch
             {
-                case VariableTransformationKind.None:
-                case VariableTransformationKind.OneHotIndicator:
-                    return name;
-                case VariableTransformationKind.CyclicalSin:
-                    return name + "Sin";
-                case VariableTransformationKind.CyclicalCos:
-                    return name + "Cos";
-                default:
-                    return abbreviations.TryGetValue(kind, out var abbreviation) ? name + abbreviation : name;
-            }
+                VariableTransformationKind.None or VariableTransformationKind.OneHotIndicator => name,
+                VariableTransformationKind.CyclicalSin => name + "Sin",
+                VariableTransformationKind.CyclicalCos => name + "Cos",
+                _ => abbreviations.TryGetValue(kind, out var abbreviation) ? name + abbreviation : name
+            };
         }
     }
 }

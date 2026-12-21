@@ -221,7 +221,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             ];
         }
 
-        private Task<ExhaustiveTopologyChartService> ServiceAsync(DbContext dbContext, string? user)
+        private static Task<ExhaustiveTopologyChartService> ServiceAsync(DbContext dbContext, string? user)
         {
             return ExhaustiveTopologyChartService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus());

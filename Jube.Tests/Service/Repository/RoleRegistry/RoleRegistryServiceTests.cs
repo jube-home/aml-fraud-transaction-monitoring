@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.RoleRegistry;
 using Jube.Service.Agent.ServiceToolCatalogue;
@@ -29,6 +30,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -91,7 +93,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                     Landlord = 0,
                     Version = 1,
                     CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix,
+                    CreatedUser = DatabaseFixture.Prefix
                 }).ConfigureAwait(false);
 
                 createdTenantIds.Add(tenantId.Value);
@@ -109,7 +111,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                 TenantRegistryId = tenantId.Value,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             }).ConfigureAwait(false);
             createdRoleIds.Add(roleId);
 
@@ -125,7 +127,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                     Deleted = 0,
                     Version = 1,
                     CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix,
+                    CreatedUser = DatabaseFixture.Prefix
                 }).ConfigureAwait(false);
             }
 
@@ -143,7 +145,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             }).ConfigureAwait(false);
 
             createdUserNames.Add(userName);
@@ -151,7 +153,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
             await dbContext.InsertAsync(new Data.Poco.UserInTenant
             {
                 User = userName,
-                TenantRegistryId = tenantId.Value,
+                TenantRegistryId = tenantId.Value
             }).ConfigureAwait(false);
 
             return userName;
@@ -161,7 +163,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
         {
             Name = name ?? $"{DatabaseFixture.Prefix}Role{Guid.NewGuid():N}"[..40],
             Active = true,
-            Locked = false,
+            Locked = false
         };
 
         [Theory]
@@ -302,12 +304,36 @@ namespace Jube.Test.Service.Repository.RoleRegistry
 
             created.Guid = Guid.NewGuid();
             created.CreatedUser = "tampered";
-            created.Version = 999;
             var updated = await service.UpdateAsync(created);
 
             updated.Guid.Should().NotBe(created.Guid);
             updated.CreatedUser.Should().NotBe("tampered");
             updated.Version.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task UpdateWithAStaleVersionIsRefusedAndAZeroVersionSkipsTheCheckAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var privilegedUser = await CreateUserWithRoleRegistryPermissionAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, privilegedUser);
+            var created = await service.InsertAsync(ValidDto());
+            createdRoleIds.Add(created.Id);
+
+            created.Name += "-newer";
+            await service.UpdateAsync(created);
+
+            created.Name += "-stale";
+            var ex = await Assert.ThrowsAsync<VersionConflictException>(() => service.UpdateAsync(created));
+            ex.SuppliedVersion.Should().Be(1);
+            ex.CurrentVersion.Should().Be(2);
+
+            var stored = await dbContext.RoleRegistry.FirstAsync(w => w.Id == created.Id);
+            stored.Name.Should().EndWith("-newer");
+            stored.Version.Should().Be(2);
+
+            created.Version = 0;
+            (await service.UpdateAsync(created)).Version.Should().Be(3);
         }
 
         [Fact]
@@ -352,7 +378,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                 TenantRegistryId = 1,
                 CreatedUser = privilegedUser,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.RoleRegistry.Where(w => w.Id == created.Id)
@@ -530,7 +556,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
         }
 
         [Fact]
-        public async Task InsertDropsUnpersistedDescriptionFieldAsync()
+        public async Task InsertPersistsDescriptionFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var privilegedUser = await CreateUserWithRoleRegistryPermissionAsync(dbContext);
@@ -541,7 +567,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
             var saved = await service.InsertAsync(dto);
             createdRoleIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]
@@ -710,7 +736,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
             var names = new[]
             {
                 "RoleRegistryList", "RoleRegistryGet", "RoleRegistryCreate", "RoleRegistryUpdate",
-                "RoleRegistryDelete",
+                "RoleRegistryDelete"
             };
 
             foreach (var name in names)

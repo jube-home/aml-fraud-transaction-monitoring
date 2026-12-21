@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 
 namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
 {
@@ -31,17 +32,15 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
                 throw new ArgumentException("The variance threshold must be strictly greater than 0 and at most 1.");
             }
 
-            if (MaximumComponents is { } and < 1)
+            if (MaximumComponents is < 1)
             {
                 throw new ArgumentException("The maximum number of components must be at least 1.");
             }
 
-            foreach (var fraction in new[] { ValidationFraction, TestFraction })
+            if (new[] { ValidationFraction, TestFraction }.Any(fraction =>
+                    !double.IsFinite(fraction) || fraction < 0 || fraction >= 1))
             {
-                if (!double.IsFinite(fraction) || fraction < 0 || fraction >= 1)
-                {
-                    throw new ArgumentException("Validation and test fractions must be between 0 and 1 (exclusive).");
-                }
+                throw new ArgumentException("Validation and test fractions must be between 0 and 1 (exclusive).");
             }
 
             if (ValidationFraction + TestFraction > 0.9)

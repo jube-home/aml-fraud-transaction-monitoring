@@ -25,6 +25,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class CoefficientDiagramTests
     {
         [Fact]
@@ -95,8 +96,8 @@ namespace Jube.Test.Charting.Diagrams
         public void FilledAndHollowMarkersFollowSignificance()
         {
             var svg = DiagramSamples.Logistic().Render();
-            Regex.Matches(svg, "class=\"dmd hollow\"").Count.Should().Be(3);
-            Regex.Matches(svg, "class=\"dmd\"").Count.Should().Be(7);
+            Regex.Count(svg, "class=\"dmd hollow\"").Should().Be(3);
+            Regex.Count(svg, "class=\"dmd\"").Should().Be(7);
             svg.Should().Contain("hollow markers are not significant at p &lt; 0.05");
         }
 

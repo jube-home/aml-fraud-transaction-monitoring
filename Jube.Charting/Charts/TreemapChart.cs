@@ -49,17 +49,10 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var format = s.ValueFormat ?? NumberFormat.Value;
-            var top = s.Nodes.Where(n => Total(n) > 0).OrderByDescending(Total).ToList();
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
+            var top = Spec.Nodes.Where(n => Total(n) > 0).OrderByDescending(Total).ToList();
             ChartLimits.Categories(top.Count);
-            long count = 0;
-
-            foreach (var n in top)
-            {
-                count += 1 + (n.Children?.Count ?? 0);
-            }
-
+            var count = top.Sum(n => 1L + (n.Children?.Count ?? 0));
             ChartLimits.Points(count);
             var grand = top.Sum(Total);
             var grouped = top.Any(n => n.Children is { Count: > 0 });
@@ -75,9 +68,9 @@ namespace Jube.Charting.Charts
                           ".";
 
             var canvas = new ChartCanvas(
-                s.Options with
+                Spec.Options with
                 {
-                    Legend = grouped && top.Count is > 1 and <= 8 ? s.Options.Legend : LegendPosition.None
+                    Legend = grouped && top.Count is > 1 and <= 8 ? Spec.Options.Legend : LegendPosition.None
                 },
                 id, summary, legend, top.Count, [], true);
             canvas.LimitInteractive(count);

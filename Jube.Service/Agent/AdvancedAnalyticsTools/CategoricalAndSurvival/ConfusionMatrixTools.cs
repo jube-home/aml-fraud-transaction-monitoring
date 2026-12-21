@@ -241,7 +241,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
             else
             {
-                classes = observed.OrderBy(o => o, StringComparer.Ordinal).ToArray();
+                classes = [.. observed.OrderBy(o => o, StringComparer.Ordinal)];
             }
 
             if (classes.Length > MaximumClasses)

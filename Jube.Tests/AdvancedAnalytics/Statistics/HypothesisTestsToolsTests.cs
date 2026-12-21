@@ -23,6 +23,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class HypothesisTestsToolsTests
     {
         private const double Exact = 1e-9;
@@ -1648,7 +1649,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             for (var n = 1; n < 200; n++)
             {
                 term *= -x * x / n;
-                sum += term / (2 * n + 1);
+                sum += term / ((double)2 * n + 1);
             }
 
             return 2 / Math.Sqrt(Math.PI) * sum;

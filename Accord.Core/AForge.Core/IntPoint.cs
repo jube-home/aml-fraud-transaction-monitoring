@@ -65,7 +65,7 @@ namespace Accord
             var dx = X - anotherPoint.X;
             var dy = Y - anotherPoint.Y;
 
-            return (float)System.Math.Sqrt(dx * dx + dy * dy);
+            return (float)System.Math.Sqrt((double)dx * dx + (double)dy * dy);
         }
 
         /// <summary>
@@ -341,7 +341,7 @@ namespace Accord
         /// <returns>Returns point's distance from (0, 0) point.</returns>
         public float EuclideanNorm()
         {
-            return (float)System.Math.Sqrt(X * X + Y * Y);
+            return (float)System.Math.Sqrt((double)X * X + (double)Y * Y);
         }
 
         /// <summary>
@@ -358,12 +358,7 @@ namespace Accord
         public int CompareTo(IntPoint other)
         {
             var line = Y.CompareTo(other.Y);
-            if (line == 0)
-            {
-                return X.CompareTo(other.X);
-            }
-
-            return line;
+            return line == 0 ? X.CompareTo(other.X) : line;
         }
     }
 }

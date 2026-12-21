@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +21,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -39,6 +42,14 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
+        public Task<bool> ExistsByNameExceptIdAsync(string name, int excludingId, CancellationToken token = default)
+        {
+            var lowerName = name.ToLowerInvariant();
+
+            return dbContext.OpenTelemetryExclude.AnyAsync(w =>
+                w.Id != excludingId && (w.Deleted == 0 || w.Deleted == null) && w.Name.ToLower() == lowerName, token);
+        }
+
         public Task<OpenTelemetryExclude> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.OpenTelemetryExclude.FirstOrDefaultAsync(w =>
@@ -56,42 +67,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<OpenTelemetryExclude> UpdateAsync(OpenTelemetryExclude model,
-            CancellationToken token = default)
+        public Task<OpenTelemetryExclude> UpdateAsync(OpenTelemetryExclude model, CancellationToken token = default)
         {
-            var existing = await dbContext.OpenTelemetryExclude.FirstOrDefaultAsync(w =>
-                w.Id == model.Id && (w.Deleted == 0 || w.Deleted == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            if (existing.Locked == 1)
-            {
-                throw new InvalidOperationException("The row is locked and cannot be updated.");
-            }
-
-            var version = (existing.Version ?? 0) + 1;
-            var updatedDate = DateTime.UtcNow;
-
-            await dbContext.OpenTelemetryExclude
-                .Where(w => w.Id == model.Id)
-                .Set(s => s.Name, model.Name)
-                .Set(s => s.Active, model.Active)
-                .Set(s => s.Locked, model.Locked)
-                .Set(s => s.UpdatedDate, updatedDate)
-                .Set(s => s.UpdatedUser, userName)
-                .Set(s => s.Version, version)
-                .UpdateAsync(token);
-
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedDate = updatedDate;
-            model.UpdatedUser = userName;
-            model.Version = version;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -115,6 +93,48 @@ namespace Jube.Data.Repository
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)
                 .UpdateAsync(token);
+        }
+
+        private async Task<OpenTelemetryExclude> UpdateVersionedAsync(OpenTelemetryExclude model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.OpenTelemetryExclude.FirstOrDefaultAsync(w =>
+                w.Id == model.Id && (w.Deleted == 0 || w.Deleted == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            if (existing.Locked == 1)
+            {
+                throw new InvalidOperationException("The row is locked and cannot be updated.");
+            }
+
+            await OptimisticConcurrency.ClaimAsync<OpenTelemetryExclude>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            var version = (existing.Version ?? 0) + 1;
+            var updatedDate = DateTime.UtcNow;
+
+            await dbContext.OpenTelemetryExclude
+                .Where(w => w.Id == model.Id)
+                .Set(s => s.Name, model.Name)
+                .Set(s => s.Description, model.Description)
+                .Set(s => s.Active, model.Active)
+                .Set(s => s.Locked, model.Locked)
+                .Set(s => s.UpdatedDate, updatedDate)
+                .Set(s => s.UpdatedUser, userName)
+                .Set(s => s.Version, version)
+                .UpdateAsync(token);
+
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedDate = updatedDate;
+            model.UpdatedUser = userName;
+            model.Version = version;
+
+            return model;
         }
     }
 }

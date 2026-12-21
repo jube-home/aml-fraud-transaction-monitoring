@@ -188,10 +188,10 @@ namespace Accord.Math.Optimization
         private void tron(double[] w)
         {
             // Parameters for updating the iterates.
-            double eta0 = 1e-4, eta1 = 0.25, eta2 = 0.75;
+            const double eta0 = 1e-4, eta1 = 0.25, eta2 = 0.75;
 
             // Parameters for updating the trust region size delta.
-            double sigma1 = 0.25, sigma2 = 0.5, sigma3 = 4;
+            const double sigma1 = 0.25, sigma2 = 0.5, sigma3 = 4;
 
             var n = NumberOfVariables;
             double alpha;
@@ -297,9 +297,8 @@ namespace Accord.Math.Optimization
                     delta = System.Math.Max(delta, System.Math.Min(alpha * snorm, sigma3 * delta));
                 }
 
-                Trace.WriteLine(string.Format(
-                    "iter {0} act {1:E03} pre {2:E03} delta {3:E03} f {4:E03} |g| {5:E03} CG {6}",
-                    iter, actred, prered, delta, f, gnorm, cg_iter));
+                Trace.WriteLine(
+                    $"iter {iter} act {actred:E03} pre {prered:E03} delta {delta:E03} f {f:E03} |g| {gnorm:E03} CG {cg_iter}");
 
                 if (actred > eta0 * prered)
                 {

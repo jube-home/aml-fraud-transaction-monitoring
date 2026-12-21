@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,16 +20,36 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Errors raised while an engine was synchronising its configuration, by step.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelSynchronisationError")]
+    [TableIndex("IX_EntityAnalysisModelSynchronisationError_CreatedDate", ["CreatedDate"])]
     public class EntityAnalysisModelSynchronisationError
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? SynchronisationStepId { get; set; }
-        [Column] [Nullable] [Key(2)] public string ErrorMessage { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime? CreatedDate { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? SynchronisationStepId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string ErrorMessage { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(3)]
+        public DateTime? CreatedDate { get; set; }
     }
 }

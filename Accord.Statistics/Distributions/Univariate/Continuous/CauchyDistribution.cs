@@ -176,7 +176,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be greater than zero.");
             }
 
             init(location, scale);
@@ -327,8 +327,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var n = observations.Length;
 
 
-            DoubleRange range;
-            var median = observations.Quartiles(out range);
+            var median = observations.Quartiles(out var range);
 
             if (estimateT)
             {
@@ -365,9 +364,9 @@ namespace Accord.Statistics.Distributions.Univariate
                     }
 
                     double sum = 0;
-                    for (var i = 0; i < observations.Length; i++)
+                    foreach (var observation in observations)
                     {
-                        var y = observations[i] - t;
+                        var y = observation - t;
                         sum += System.Math.Log(s * s + y * y);
                     }
 
@@ -383,9 +382,9 @@ namespace Accord.Statistics.Distributions.Univariate
                     var s = estimateS ? parameters[1] : startS;
 
                     double sum1 = 0, sum2 = 0;
-                    for (var i = 0; i < observations.Length; i++)
+                    foreach (var observation in observations)
                     {
-                        var y = observations[i] - t;
+                        var y = observation - t;
                         sum1 += y / (s * s + y * y);
                         sum2 += s / (s * s + y * y);
                     }
@@ -405,7 +404,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 // value for location, and half interquartile range
                 // for shape.
 
-                double[] values = { t0, s0 };
+                double[] values = [t0, s0];
 
                 // Minimize
                 lbfgs.Minimize(values);
@@ -444,8 +443,8 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void init(double location, double scale)
         {
-            this.Location = location;
-            this.Scale = scale;
+            Location = location;
+            Scale = scale;
 
             constant = 1.0 / (System.Math.PI * scale);
             lnconstant = -System.Math.Log(System.Math.PI * scale);
@@ -542,7 +541,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var cauchyOptions = options as CauchyOptions;
             if (options != null && cauchyOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, cauchyOptions);

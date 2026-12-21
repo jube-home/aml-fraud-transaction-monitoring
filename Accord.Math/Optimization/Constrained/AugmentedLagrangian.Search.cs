@@ -62,22 +62,22 @@ namespace Accord.Math.Optimization
             var feasible = true;
 
             // For each equality constraint
-            for (var i = 0; i < equalityConstraints.Length; i++)
+            foreach (var constraint in equalityConstraints)
             {
-                var actual = equalityConstraints[i].Function(currentSolution);
-                var c = actual - equalityConstraints[i].Value;
+                var actual = constraint.Function(currentSolution);
+                var c = actual - constraint.Value;
 
                 penalty += System.Math.Abs(c);
                 con2 += c * c;
 
-                feasible = feasible && System.Math.Abs(c) <= equalityConstraints[i].Tolerance;
+                feasible = feasible && System.Math.Abs(c) <= constraint.Tolerance;
             }
 
             // For each "lesser than" inequality constraint
-            for (var i = 0; i < lesserThanConstraints.Length; i++)
+            foreach (var constraint in lesserThanConstraints)
             {
-                var actual = lesserThanConstraints[i].Function(currentSolution);
-                var c = actual - lesserThanConstraints[i].Value;
+                var actual = constraint.Function(currentSolution);
+                var c = actual - constraint.Value;
 
                 if (c > 0)
                 {
@@ -85,21 +85,21 @@ namespace Accord.Math.Optimization
                     con2 += c * c;
                 }
 
-                feasible = feasible && c <= lesserThanConstraints[i].Tolerance;
+                feasible = feasible && c <= constraint.Tolerance;
             }
 
             // For each "greater than" inequality constraint
-            for (var i = 0; i < greaterThanConstraints.Length; i++)
+            foreach (var constraint in greaterThanConstraints)
             {
-                var actual = greaterThanConstraints[i].Function(currentSolution);
-                var c = greaterThanConstraints[i].Value - actual;
+                var actual = constraint.Function(currentSolution);
+                var c = constraint.Value - actual;
                 if (c > 0)
                 {
                     penalty += c;
                     con2 += c * c;
                 }
 
-                feasible = feasible && c <= greaterThanConstraints[i].Tolerance;
+                feasible = feasible && c <= constraint.Tolerance;
             }
 
             minValue = currentValue;

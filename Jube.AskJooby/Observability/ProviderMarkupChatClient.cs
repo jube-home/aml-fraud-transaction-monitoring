@@ -24,7 +24,7 @@ namespace Jube.AskJooby.Observability
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            var history = messages as IReadOnlyList<ChatMessage> ?? messages.ToList();
+            var history = messages as IReadOnlyList<ChatMessage> ?? [.. messages];
 
             var response = await inner.GetResponseAsync(history, options, cancellationToken)
                 .ConfigureAwait(false);
@@ -89,12 +89,12 @@ namespace Jube.AskJooby.Observability
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            var history = messages as IReadOnlyList<ChatMessage> ?? messages.ToList();
+            var history = messages as IReadOnlyList<ChatMessage> ?? [.. messages];
             var names = ToolNames(options);
 
             var first = new StreamPass(names);
 
-            await foreach (var update in Pass(history, options, first, cancellationToken)
+            await foreach (var update in PassAsync(history, options, first, cancellationToken)
                                .ConfigureAwait(false))
             {
                 yield return update;
@@ -107,7 +107,7 @@ namespace Jube.AskJooby.Observability
 
             var second = new StreamPass(names);
 
-            await foreach (var update in Pass(
+            await foreach (var update in PassAsync(
                                Reask(history, first.Delivered, names, first.Truncated), options, second,
                                cancellationToken).ConfigureAwait(false))
             {
@@ -131,7 +131,7 @@ namespace Jube.AskJooby.Observability
             inner.Dispose();
         }
 
-        private async IAsyncEnumerable<ChatResponseUpdate> Pass(
+        private async IAsyncEnumerable<ChatResponseUpdate> PassAsync(
             IReadOnlyList<ChatMessage> messages, ChatOptions? options, StreamPass pass,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
@@ -179,7 +179,7 @@ namespace Jube.AskJooby.Observability
             }
         }
 
-        private static IReadOnlyList<ChatMessage> Reask(
+        private static List<ChatMessage> Reask(
             IReadOnlyList<ChatMessage> messages, string said, IReadOnlyList<string> names, bool truncated)
         {
             var reask = new ChatMessage(ChatRole.User,
@@ -228,17 +228,17 @@ namespace Jube.AskJooby.Observability
                        + "Ask me again and I will retry it.";
             }
 
-            var which = intended is null ? "the specialist" : intended;
+            var which = intended ?? "the specialist";
 
             return $"\n\nI could not complete the handover to {which} -- the call did not go through, "
                    + "and nothing has been run on your behalf. Ask me again and I will retry it.";
         }
 
-        private static IReadOnlyList<string> ToolNames(ChatOptions? options)
+        private static List<string> ToolNames(ChatOptions? options)
         {
             return options?.Tools is null
                 ? []
-                : options.Tools.OfType<AIFunction>().Select(tool => tool.Name).ToList();
+                : [.. options.Tools.OfType<AIFunction>().Select(tool => tool.Name)];
         }
 
         private sealed class StreamPass(IReadOnlyList<string> names)

@@ -1,0 +1,1797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EntityAnalysisModelTag.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="EntityAnalysisModelTag.active" xml:space="preserve">
+        <value>Aktiv</value>
+    </data>
+    <data name="EntityAnalysisModelTag.locked" xml:space="preserve">
+        <value>Låst</value>
+    </data>
+    <data name="EntityAnalysisModelTag.id" xml:space="preserve">
+        <value>ID</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser" xml:space="preserve">
+        <value>Skapad av</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate" xml:space="preserve">
+        <value>Skapad den</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser" xml:space="preserve">
+        <value>Uppdaterad av</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate" xml:space="preserve">
+        <value>Uppdaterad den</value>
+    </data>
+    <data name="EntityAnalysisModelTag.version" xml:space="preserve">
+        <value>Version</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser" xml:space="preserve">
+        <value>Borttagen av</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate" xml:space="preserve">
+        <value>Borttagen den</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Identity" xml:space="preserve">
+        <value>Identitet</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Audit" xml:space="preserve">
+        <value>Revision</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.active" xml:space="preserve">
+        <value>Aktiv</value>
+    </data>
+    <data name="option.IntervalUnit.Second" xml:space="preserve">
+        <value>Sekunder</value>
+    </data>
+    <data name="option.IntervalUnit.Minute" xml:space="preserve">
+        <value>Minuter</value>
+    </data>
+    <data name="option.IntervalUnit.Hour" xml:space="preserve">
+        <value>Timmar</value>
+    </data>
+    <data name="option.IntervalUnit.Day" xml:space="preserve">
+        <value>Dagar</value>
+    </data>
+    <data name="option.IntervalUnit.Month" xml:space="preserve">
+        <value>Månader</value>
+    </data>
+    <data name="option.IntervalUnit.Year" xml:space="preserve">
+        <value>År</value>
+    </data>
+    <data name="option.NotificationType.Email" xml:space="preserve">
+        <value>E-post</value>
+    </data>
+    <data name="option.NotificationType.Sms" xml:space="preserve">
+        <value>SMS</value>
+    </data>
+    <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
+        <value>Namn på taggen. Lagras som en token, eftersom motorn använder det som nyckel och regelkod kan hänvisa till det: varje tecken som inte är en bokstav, en siffra eller _ blir _, så Reviewed by compliance lagras som Reviewed_by_compliance. Unikt inom modellen (skiftlägesokänsligt). Slås samman med taggsektionen i arkivets nyttolast för motsvarande EntityAnalysisModelEntityInstanceGuid.</value>
+        <comment>6fcf0519</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
+        <value>När sant kan taggen tillämpas på en arkivnyttolast.</value>
+        <comment>9ecf021f</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.locked.description" xml:space="preserve">
+        <value>När sant är taggregistreringen låst och kan inte redigeras eller tas bort.</value>
+        <comment>c427ac09</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.id.description" xml:space="preserve">
+        <value>Radidentifierare tilldelad av servern. Skrivskyddad.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade taggen. Satt av servern. Skrivskyddad.</value>
+        <comment>b8b7a648</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när taggen skapades. Satt av servern. Skrivskyddad.</value>
+        <comment>2a046216</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade taggen. Satt av servern. Skrivskyddad.</value>
+        <comment>692dc498</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för taggens senaste uppdatering. Satt av servern. Skrivskyddad.</value>
+        <comment>b845bd79</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.version.description" xml:space="preserve">
+        <value>Versionsnummer för optimistisk samtidighetskontroll, satt av servern och ökas vid varje uppdatering. Skrivskyddad.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser.description" xml:space="preserve">
+        <value>Användaren som tog bort taggen (mjuk borttagning). Satt av servern. Skrivskyddad.</value>
+        <comment>2e8d7efb</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för taggens mjuka borttagning, om sådan finns. Satt av servern. Skrivskyddad.</value>
+        <comment>68166826</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
+        <value>t.ex. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
+        <value>Namnet som regler använder för att läsa entiteten som Graph.{Namn}, till exempel AccountId eller Payee. Lagras som en token, eftersom det är en nyckel i svarets och arkivets nyttolast och ett ord i regelkod: varje tecken som inte är en bokstav, en siffra eller _ blir _, så Payee Account lagras som Payee_Account. Unikt inom modellen.</value>
+        <comment>ea08f5ca</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
+        <value>t.ex. Payee</value>
+        <comment>81ff940b</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active" xml:space="preserve">
+        <value>Aktiv</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active.description" xml:space="preserve">
+        <value>När sant läses entiteten från grafen vid varje anrop av modellen.</value>
+        <comment>ba3c6a3d</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.active" xml:space="preserve">
+        <value>Aktiv</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked" xml:space="preserve">
+        <value>Låst</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked.description" xml:space="preserve">
+        <value>När sant är entiteten låst och kan inte redigeras eller tas bort.</value>
+        <comment>17318987</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName" xml:space="preserve">
+        <value>Fält</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
+        <value>Modellens begärandefält, markerat som arkivnyckel, vars värde identifierar entiteten i grafen, till exempel AccountId eller ToAccountId. Listan anger under vilken nod värdet lagras när grafens kanter lagrar det under ett annat namn.</value>
+        <comment>e7f6f811</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
+        <value>Fält</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
+        <value>Parad med</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
+        <value>Den andra änden av kanten vars fakta (antal, belopp, först sedd) och brygga efterfrågas: namnet på en annan entitet i modellen, till exempel en Payer parad med sin Payee. Lämna tomt om ingen.</value>
+        <comment>102a96f7</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
+        <value>Parad med</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
+        <value>Graf</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
+        <value>Grafen vars kanter namnger noden och ger fakta mot den parade entiteten. Lämna tomt för att använda alla aktiva kanter för hyresgästen.</value>
+        <comment>a3a53da6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
+        <value>Svarsnyttolast</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload.description" xml:space="preserve">
+        <value>När sant returneras entitetsobjektet i svarets JSON under Graph. Utesluter Arkivnyckel: entiteten returneras eller lagras, inte båda.</value>
+        <comment>8648201c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable" xml:space="preserve">
+        <value>Arkivnyckel</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable.description" xml:space="preserve">
+        <value>När sant skrivs entitetsobjektet till arkivets JSON för rapportering och träning. Utesluter Response Payload.</value>
+        <comment>87f888f3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate" xml:space="preserve">
+        <value>Skapad den</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate.description" xml:space="preserve">
+        <value>Skapandetidsstämpel som sätts av servern. Skrivskyddad.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser" xml:space="preserve">
+        <value>Skapad av</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade raden, satt av servern. Skrivskyddad.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser" xml:space="preserve">
+        <value>Uppdaterad av</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade raden, satt av servern. Skrivskyddad.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate" xml:space="preserve">
+        <value>Uppdaterad den</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel för senaste uppdatering, satt av servern. Skrivskyddad.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version" xml:space="preserve">
+        <value>Version</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version.description" xml:space="preserve">
+        <value>Versionsnummer satt av servern, ökas vid varje uppdatering. Skrivskyddad.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
+        <value>Identitet</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>Nod</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>Par</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
+        <value>Utdata</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
+        <value>Revision</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>Referenser</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>Ombearbetning</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
+        <value>Nätverk</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelGraphRecall" xml:space="preserve">
+        <value>Grafavläsning</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid" xml:space="preserve">
+        <value>Källfält</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid.description" xml:space="preserve">
+        <value>Modellfältet som extraktionen läser, valt bland begärans XPath, inbyggda funktioner, abstraktionsregler, abstraktionsberäkningar, TTL-räknare, HTTP-anpassningar och arbetsflödesmodellens aktiveringsregler (modellen representerar själv sin indatanyckel). JSON-sökväg, arkivnyckel och datatyp härleds från det, och extraktionen kan borras ned exakt när fältet är markerat som Arkivnyckel.</value>
+        <comment>9af5ba6a</comment>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>Källans medlem</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>Vilket värde i källan som läses: 0 själva värdet; för en aktiveringsregel 1 synlig, 2 tvingad, 3 skugga; för en HTTP-anpassning 4 fel, 5 etikett; för modellen anger 10 och högre ett modellfaktum. Använd ett par av Guid och medlem som returneras av CaseWorkflowXPathFields.</value>
+        <comment>2f2b16db</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
+        <value>Postens namn som regler använder för att läsa IP-underrättelseposten som Svirfd.{Namn}.{Komponent}, till exempel Svirfd.Customer.Privacy.Vpn. Lagras som en token, eftersom det är en nyckel i svarets och arkivets nyttolast och ett ord i regelkod: varje tecken som inte är en bokstav, en siffra eller _ blir _, så Customer Device lagras som Customer_Device. Unikt inom modellen.</value>
+        <comment>68cce695</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
+        <value>t.ex. Customer</value>
+        <comment>d4f90c87</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active" xml:space="preserve">
+        <value>Aktiv</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active.description" xml:space="preserve">
+        <value>När aktiverat slås adressen upp vid varje anrop av modellen.</value>
+        <comment>a03783be</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked" xml:space="preserve">
+        <value>Låst</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked.description" xml:space="preserve">
+        <value>När aktiverat är posten låst och kan inte redigeras eller tas bort.</value>
+        <comment>d3777afa</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName" xml:space="preserve">
+        <value>Fält</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName.description" xml:space="preserve">
+        <value>Modellens begäranfält med datatypen IP vars värde är adressen som slås upp.</value>
+        <comment>bfb592ae</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload" xml:space="preserve">
+        <value>Svarsnyttolast</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload.description" xml:space="preserve">
+        <value>När aktiverat returneras hela IP-underrättelseposten i svarets JSON under Svirfd.</value>
+        <comment>bd6e75d5</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable" xml:space="preserve">
+        <value>Arkiv</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable.description" xml:space="preserve">
+        <value>När aktiverat skrivs posten till arkivets JSON för rapportering, träning och ärendejournalen som jämför den med en ny uppslagning för att visa avvikelse.</value>
+        <comment>08bbf83a</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative" xml:space="preserve">
+        <value>Berättelse</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative.description" xml:space="preserve">
+        <value>När aktiverat bifogas en berättelse i klartext till posten så att den returneras i svaret och arkiveras tillsammans med den. Stäng av för att posten bara ska innehålla data.</value>
+        <comment>98a1314b</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate" xml:space="preserve">
+        <value>Skapad den</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate.description" xml:space="preserve">
+        <value>Skapandetidsstämpel som sätts av servern. Skrivskyddad.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser" xml:space="preserve">
+        <value>Skapad av</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade raden, satt av servern. Skrivskyddad.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser" xml:space="preserve">
+        <value>Uppdaterad av</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade raden, satt av servern. Skrivskyddad.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate" xml:space="preserve">
+        <value>Uppdaterad den</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel för senaste uppdatering, satt av servern. Skrivskyddad.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version" xml:space="preserve">
+        <value>Version</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version.description" xml:space="preserve">
+        <value>Versionsnummer satt av servern, ökas vid varje uppdatering. Skrivskyddad.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.active" xml:space="preserve">
+        <value>Aktiv</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.requestXPathName" xml:space="preserve">
+        <value>Fält</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Identity" xml:space="preserve">
+        <value>Identitet</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Field" xml:space="preserve">
+        <value>Fält</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Output" xml:space="preserve">
+        <value>Utdata</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Audit" xml:space="preserve">
+        <value>Revision</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelSvirfd" xml:space="preserve">
+        <value>Svirfd</value>
+    </data>
+    <data name="option.FieldDataType.Ip" xml:space="preserve">
+        <value>IP</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled" xml:space="preserve">
+        <value>Svirfd-fjärrsökningar</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled.description" xml:space="preserve">
+        <value>När den är avstängd skickas ingen IP-adress för den här hyresgästen till fjärrtjänsten Svirfd. Lokala sökningar och katalogsökningar påverkas inte. Bara en landlord kan ändra detta.</value>
+        <comment>8c1916e8</comment>
+    </data>
+    <data name="TenantRegistry.group.DataProtection" xml:space="preserve">
+        <value>Dataskydd</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl" xml:space="preserve">
+        <value>URL för HTTP-anpassning</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds" xml:space="preserve">
+        <value>Tidsgräns för HTTP-anpassning (ms)</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl" xml:space="preserve">
+        <value>Validera SSL för HTTP-anpassning</value>
+    </data>
+    <data name="TenantRegistry.group.HttpAdaptation" xml:space="preserve">
+        <value>HTTP-anpassning</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.description" xml:space="preserve">
+        <value>Endast landlord. Bas-URL som den här Tenantens ändpunkter för HTTP-anpassning läggs till på. Lämna tomt för att använda HttpAdaptationUrl för hela installationen. Måste vara en https-URL till en publik värd utan autentiseringsuppgifter, frågesträng eller fragment.</value>
+        <comment>ee19d732</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds.description" xml:space="preserve">
+        <value>Endast landlord. Tidsgräns i millisekunder för den här Tenantens anrop för HTTP-anpassning, mellan 100 och 30000. Noll använder HttpAdaptationTimeout för hela installationen.</value>
+        <comment>f8d39b15</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl.description" xml:space="preserve">
+        <value>Endast landlord. När sant valideras TLS-certifikatet för den här Tenantens ändpunkt för HTTP-anpassning. Gäller bara när en HttpAdaptationUrl är angiven för Tenanten.</value>
+        <comment>2cf1b2e6</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.placeholder" xml:space="preserve">
+        <value>https://scoring.example.com</value>
+        <comment>9591a0fb</comment>
+    </data>
+    <data name="TenantRegistry.name.description" xml:space="preserve">
+        <value>Visningsnamn för hyresgästen, visas i hyresgästväljaren och under Administration &gt; Säkerhet &gt; Hyresgäster. Unikt bland alla hyresgäster i installationen (denna tabell har inget eget överordnat omfång att vara unik inom).</value>
+        <comment>9a55131b</comment>
+    </data>
+    <data name="TenantRegistry.name.placeholder" xml:space="preserve">
+        <value>t.ex. Acme Bank</value>
+        <comment>c18a9b46</comment>
+    </data>
+    <data name="TenantRegistry.active.description" xml:space="preserve">
+        <value>När värdet är sant är hyresgästen tillgänglig för användning (t.ex. valbar i hyresgästväljaren).</value>
+        <comment>81029c1e</comment>
+    </data>
+    <data name="TenantRegistry.locked.description" xml:space="preserve">
+        <value>När värdet är sant är hyresgästen låst till skrivskyddad och kan inte redigeras eller raderas.</value>
+        <comment>01ae7e98</comment>
+    </data>
+    <data name="TenantRegistry.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel för skapande, tilldelad av servern. Skrivskyddad.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="TenantRegistry.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade denna hyresgäst, tilldelad av servern. Skrivskyddad.</value>
+        <comment>8352b7ce</comment>
+    </data>
+    <data name="TenantRegistry.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade denna hyresgäst, tilldelad av servern. Skrivskyddad.</value>
+        <comment>6fe961d0</comment>
+    </data>
+    <data name="TenantRegistry.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel för senaste uppdatering, tilldelad av servern. Skrivskyddad.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="TenantRegistry.version.description" xml:space="preserve">
+        <value>Versionsnummer tilldelat av servern, ökas vid varje uppdatering. Skrivskyddat.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistry.name.description" xml:space="preserve">
+        <value>Visningsnamn för rollen, visas för administratörer vid tilldelning av behörigheter eller användare. Unikt inom hyresgästen (skiftlägesokänsligt).</value>
+        <comment>31293430</comment>
+    </data>
+    <data name="RoleRegistry.name.placeholder" xml:space="preserve">
+        <value>t.ex. Bedrägerianalytiker</value>
+        <comment>07225315</comment>
+    </data>
+    <data name="RoleRegistry.active.description" xml:space="preserve">
+        <value>När värdet är sant kan rollen tilldelas en användare eller en modell.</value>
+        <comment>bd788127</comment>
+    </data>
+    <data name="RoleRegistry.locked.description" xml:space="preserve">
+        <value>När värdet är sant är rollen låst till skrivskyddad och kan inte redigeras eller raderas.</value>
+        <comment>5ae0abde</comment>
+    </data>
+    <data name="RoleRegistry.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel för skapande, tilldelad av servern. Skrivskyddad.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="RoleRegistry.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade denna roll, tilldelad av servern. Skrivskyddad.</value>
+        <comment>8ec04d32</comment>
+    </data>
+    <data name="RoleRegistry.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade denna roll, tilldelad av servern. Skrivskyddad.</value>
+        <comment>fb01581b</comment>
+    </data>
+    <data name="RoleRegistry.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel för senaste uppdatering, tilldelad av servern. Skrivskyddad.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="RoleRegistry.version.description" xml:space="preserve">
+        <value>Versionsnummer tilldelat av servern, ökas vid varje uppdatering. Skrivskyddat.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistryPermission.permissionSpecificationId.description" xml:space="preserve">
+        <value>Identifierare för den behörighetsspecifikation som beviljas rollen -- samma heltalsliteral som varje tjänsts egen behörighetskontroll är hårdkodad mot. Måste referera till en befintlig rad i katalogen över behörighetsspecifikationer.</value>
+        <comment>a04fe2e8</comment>
+    </data>
+    <data name="RoleRegistryPermission.active.description" xml:space="preserve">
+        <value>När värdet är sant tillämpas denna behörighetstilldelning. När det är falskt ignoreras den och rollen får inte behörigheten.</value>
+        <comment>f16785e0</comment>
+    </data>
+    <data name="RoleRegistryPermission.locked.description" xml:space="preserve">
+        <value>När värdet är sant är denna tilldelning låst och kan inte redigeras eller raderas.</value>
+        <comment>51b4242c</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade denna rad. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när raden skapades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade denna rad. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när raden senast uppdaterades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="RoleRegistryPermission.version.description" xml:space="preserve">
+        <value>Versionsnummer för optimistisk samtidighetskontroll, tilldelat av servern. Skrivskyddat.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="PermissionSpecification.id.description" xml:space="preserve">
+        <value>Heltalsidentifierare för denna behörighetsspecifikation, tilldelad av servern -- samma heltalsliteral som varje tjänsts egna behörighetskontroller är hårdkodade mot. Skrivskyddad: katalogen fylls via databasmigrering och skapas eller redigeras inte via detta API.</value>
+        <comment>d881018b</comment>
+    </data>
+    <data name="PermissionSpecification.name.description" xml:space="preserve">
+        <value>Visningsnamn för behörighetsspecifikationen, visas i behörighetsrullgardinsmenyn vid beviljande av en rolls behörigheter. Skrivskyddat: katalogen fylls via databasmigrering och skapas eller redigeras inte via detta API.</value>
+        <comment>cda60556</comment>
+    </data>
+    <data name="UserRegistry.name.description" xml:space="preserve">
+        <value>Användarens inloggningsnamn, motsvarar Name-anspråket i den JSON Web Token som utfärdas vid autentisering. Unikt inom hyresgästen.</value>
+        <comment>1114b6a1</comment>
+    </data>
+    <data name="UserRegistry.roleRegistryGuid.description" xml:space="preserve">
+        <value>Identifierare för det rollregister som användaren är tilldelad. Avgör användarens hyresgäst och de behörigheter användaren har.</value>
+        <comment>f99c9842</comment>
+    </data>
+    <data name="UserRegistry.email.description" xml:space="preserve">
+        <value>Användarens e-postadress, används för att identifiera kontoinnehavaren. Används inte för att leverera det tillfälliga lösenordet, som returneras en gång till den som återställer det.</value>
+        <comment>2767b97d</comment>
+    </data>
+    <data name="UserRegistry.email.placeholder" xml:space="preserve">
+        <value>namn@exempel.se</value>
+        <comment>7b17fb0b</comment>
+    </data>
+    <data name="UserRegistry.wirePasswordHash.description" xml:space="preserve">
+        <value>När värdet är sant saltas ett tillfälligt lösenord som utfärdas av lösenordsåterställningen dessutom med användarens Name och SHA-256-hashas före Argon2-hashning (lösenordsformatet "wire" som vissa klientintegrationer förväntar sig). Ändrar inte hur lösenordet visas för den som utför återställningen.</value>
+        <comment>13612f72</comment>
+    </data>
+    <data name="UserRegistry.passwordLocked.description" xml:space="preserve">
+        <value>När värdet är sant är kontot låst efter upprepade misslyckade lösenordsförsök och kan inte autentisera förrän en lösenordsåterställning hävt låsningen. Skrivskyddat här; hävs endast av lösenordsåterställningen.</value>
+        <comment>6c727df1</comment>
+    </data>
+    <data name="UserRegistry.id.description" xml:space="preserve">
+        <value>Radidentifierare tilldelad av servern. Skrivskyddad.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="UserRegistry.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade detta konto. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>7eb019f3</comment>
+    </data>
+    <data name="UserRegistry.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när kontot skapades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>2c31adef</comment>
+    </data>
+    <data name="UserRegistry.version.description" xml:space="preserve">
+        <value>Versionsnummer för optimistisk samtidighetskontroll, tilldelat av servern och ökat vid varje uppdatering. Skrivskyddat.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="UserRegistry.inheritedId.description" xml:space="preserve">
+        <value>Identifierare som förts över från en bevarandeimport av en tidigare installations rad, om detta konto härstammar från en sådan. Fylls och används inte annars. Skrivskyddad.</value>
+        <comment>cacf7d8d</comment>
+    </data>
+    <data name="UserRegistry.active.description" xml:space="preserve">
+        <value>När värdet är sant får användaren autentisera sig. När det är falskt nekas inloggning oavsett om lösenordet är korrekt.</value>
+        <comment>13f02082</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.description" xml:space="preserve">
+        <value>Namnet på den OpenTelemetry-räknare som ökas vid en träff, t.ex. "jube.logcounter.postgres_deadlock". Unikt bland aktiva rader, skiftlägesokänsligt. Endast bokstäver, siffror, '.', '_' och '-', enligt namnkonventionerna för OpenTelemetry-instrument.</value>
+        <comment>49fd6ad9</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.placeholder" xml:space="preserve">
+        <value>jube.logcounter.postgres_deadlock</value>
+        <comment>415927e2</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.description" xml:space="preserve">
+        <value>Ett reguljärt .NET-uttryck som kontrolleras mot varje ostrukturerad loggrad/meddelande som når denna instans (ApplicationLogEntry, PostgresLogEntry, ContainerLogEntry, RespSlowOperation, EtcdClusterEvent, PatroniClusterEvent). Varje träff ökar Name med ett. Måste kompilera -- valideras vid sparande, inte vid matchning. Matchningen körs i linjär tid där mönstret tillåter det; mönster med lookarounds, bakåtreferenser eller atomära grupper faller tillbaka på en backtracking-matchare begränsad till 100 ms per rad, och en regel som överskrider tiden på fem rader i följd stängs av till nästa minutuppdatering.</value>
+        <comment>dfb2a18d</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.placeholder" xml:space="preserve">
+        <value>deadlock detected</value>
+        <comment>5561729c</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.active.description" xml:space="preserve">
+        <value>När värdet är sant kontrolleras denna regel mot inkommande loggrader. När det är falskt ignoreras den (och dess räknare slutar bara öka -- raden raderas inte).</value>
+        <comment>d7167dd5</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.locked.description" xml:space="preserve">
+        <value>När värdet är sant är denna rad låst och kan inte redigeras eller raderas.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade denna rad. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när raden skapades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade denna rad. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när raden senast uppdaterades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.version.description" xml:space="preserve">
+        <value>Versionsnummer för optimistisk samtidighetskontroll, tilldelat av servern. Skrivskyddat.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.description" xml:space="preserve">
+        <value>Det exakta namnet på det OpenTelemetry-instrument/den räknare som ska sluta exporteras, t.ex. "jube.engine.logs.warn.count". Matchas i sin helhet, skiftlägesokänsligt -- inga jokertecken. Endast bokstäver, siffror, '.', '_', '/' och '-'. Unikt bland aktiva rader. Gäller varje instrument, även de som OpenTelemetryLogCounter skapar dynamiskt: ett uteslutet namn skapas där aldrig, så det börjar aldrig öka. För varje annan, redan befintlig namngiven räknare gäller detta bara för ett instrument som ännu inte exporterar aktivt -- ett som redan exporterar fortsätter göra det tills processen startas om.</value>
+        <comment>7e24ca9e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.placeholder" xml:space="preserve">
+        <value>jube.engine.logs.warn.count</value>
+        <comment>2ddc8a48</comment>
+    </data>
+    <data name="OpenTelemetryExclude.active.description" xml:space="preserve">
+        <value>När värdet är sant tillämpas denna uteslutning. När det är falskt ignoreras den (instrumentet exporteras som vanligt, med förbehåll för eventuell annan uteslutning).</value>
+        <comment>7d0dc62e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.locked.description" xml:space="preserve">
+        <value>När värdet är sant är denna rad låst och kan inte redigeras eller raderas.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdUser.description" xml:space="preserve">
+        <value>Användaren som skapade denna rad. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när raden skapades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedUser.description" xml:space="preserve">
+        <value>Användaren som senast uppdaterade denna rad. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när raden senast uppdaterades. Tilldelad av servern. Skrivskyddad.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.version.description" xml:space="preserve">
+        <value>Versionsnummer för optimistisk samtidighetskontroll, tilldelat av servern. Skrivskyddat.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>Aviseringar</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>E-post om processuppgifter</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>Endast landlord. Om personer hos den här hyresgästen får e-post när en processuppgift väntar på dem eller har blivit försenad: 0 Använd installationens inställning (miljövariabeln ProcessTaskEmail), 1 På, 2 Av. En uppgift som en person innehar skickas bara till den personen, och en uppgift som erbjuds en roll skickas till alla i rollen. Ingen utan e-postadress får e-post, och varje person får e-post en gång om varje uppgift och en gång till när den är försenad.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>Språk för e-post om processuppgifter</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>Endast landlord. Språket för de e-postmeddelanden om processuppgifter som skickas till personer hos den här hyresgästen: 0 Använd installationens inställning (miljövariabeln ProcessTaskEmailLanguage), 1 engelska, 2 polska, 3 arabiska, 4 georgiska, 5 indonesiska, 6 svenska, 7 urdu, 8 hindi, 9 franska, 10 spanska. Det är hyresgästens språk, eftersom det språk en person läser skärmen på väljs i webbläsaren och inte sparas för personen.</value>
+        <comment>7196c9ef</comment>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>Använd installationens inställning</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
+        <value>Skicka e-post till personer om deras uppgifter</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>Skicka aldrig e-post om uppgifter</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>Använd installationens inställning</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>Ikon som ritas på frånnoden och i förklaringen för dess nodtyp, vald ur Lucide-uppsättningen. Lämna tomt så väljer grafen en utifrån nyckelnamnet. När två kantdefinitioner ger samma nodtyp olika ikoner vinner den med lägst identifierare.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>Ikon som ritas på tillnoden och i förklaringen för dess nodtyp, vald ur Lucide-uppsättningen. Lämna tomt så väljer grafen en utifrån nyckelnamnet.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>Ikon som visas på själva länken i grafen och i förklaringen, vald ur Lucide-uppsättningen. Lämna tomt för att visa länken som en vanlig linje.</value>
+        <comment>87dc8e7d</comment>
+    </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>Händelse</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>Gör</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>Meddelande att korrelera</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>Variabler som skickas till processen</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>Reagera på händelser som orsakats av ett processteg (kan loopa)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>En instans per ärende</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>Starter per minut</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>Instanser samtidigt</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>Hanteras av en koppling</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>Medan processen körs</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>Identitet</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>Utlösare</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>Gränser</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>Händelse</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>Gör</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>Hanteras av en koppling</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>Startar en process</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>Skickar ett meddelande till en väntande process</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>Ingenting</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>Ärendet kan inte stängas</value>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>När sant startas en BPMN-process som en följd av att denna aktiveringsregel matchar. Processen körs utan ärende och identifieras av matchningens Entity Analysis Model Instance Entry Guid. En regel i skuggläge startar aldrig en process.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>Definitionsnyckeln för den BPMN-process som ska startas. Krävs när EnableProcess är sant, högst 64 tecken, och processen måste ha en godkänd version.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när radens enminutersprov skrevs.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>Stabilt namn på bakgrundsjobbet, till exempel CachePruneTask, GraphJobs:Build eller Purge:OpenTelemetryMetric. En rad skrivs varje minut även om jobbet inte gjorde något.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod som skrev denna rad.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1 medan jobbets loop eller tjänst körs, 0 när den har avslutats eller havererat. Ett 0 för ett jobb som borde köras för alltid är ett dött jobb: se LastError och LastFailedDate för orsaken.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>Hur många loopar eller uppgifter med detta jobbnamn som fortfarande körs vid provtagningen.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>Cykler eller objekt som slutfördes under denna minut, lyckade eller inte.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Körningar under denna minut som misslyckades.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>Körningar under denna minut som inte hade något att göra eller sköt upp sitt arbete.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>Saker som bearbetades under denna minut, till exempel rensade rader, tömda händelser eller vidarebefordrade meddelanden.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total tid i millisekunder som lagts på körningar som slutfördes under denna minut; dela med Runs för genomsnittet.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Den långsammaste enskilda körningen som slutfördes under denna minut, i millisekunder.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>Hur länge den äldsta körningen som fortfarande pågick hade kört vid provtagningen, i millisekunder; 0 när ingen pågår. Ett värde långt över jobbets normala maximum betyder att jobbet har fastnat.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>Hur många körningar i rad som hade misslyckats fram till provtagningen; nollställs vid nästa lyckade körning. Ett jobb på 3 eller fler varnas det för i loggen.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>UTC-tid då den senaste körningen startade, om någon sedan noden startade.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>UTC-tid då den senaste körningen avslutades, om någon sedan noden startade.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>UTC-tid för det senaste felet eller oväntade avslutet, om något sedan noden startade.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>Kategori för det senaste felet följt av en referens, till exempel DatabaseTimeout (ref 1a2b3c4d); aldrig undantagets text. Sök efter referensen i applikationsloggen för att hitta hela felet.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när radens enminutersintervall skrevs.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>Stabilt namn på anroparen som körde satserna, till exempel AskJooby, DashboardCard, CaseForm eller Other. Rader finns bara för intervall då konsumenten körde något.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod som skrev denna rad.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>Satser som kördes under intervallet, oavsett utfall.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Satser som misslyckades av annan orsak än tidsgräns eller avbrott.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>Satser som stoppades av satstidsgränsen (SQLSTATE 57014) eller av klientens kommandotidsgräns.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>Satser som avbröts av anroparen, till exempel på grund av en stängd webbläsarflik eller en nedstängning.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>Satser vars resultat trunkerades eller avvisades av en radgräns.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>Rader som returnerades av satserna under intervallet.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total tid i millisekunder som lagts på att köra satserna; dela med Executions för genomsnittet.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Den långsammaste enskilda satsen under intervallet, i millisekunder.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när radens enminutersprov skrevs.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>Stabilt namn på kön, bufferten, kön av väntande arbete eller mätaren, till exempel CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses eller ConnectionPool:Busy. En rad skrivs varje minut även om kön är tom.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod som skrev raden.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>Objekt som väntade vid provtagningen: rader för ProcessOutbox-köerna, meddelanden för AMQP-köerna. För AMQP-mätarna :Consumers och ConnectionPool är det själva mätarvärdet.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>Det högsta djupet som sågs under minuten där kön håller reda på det till låg kostnad; annars lika med Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>Objekt som lades till under minuten, där kön redan räknar dem; annars 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>Objekt som togs ut under minuten, där kön redan räknar dem; annars 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>Objekt som avvisades eller kastades under minuten eftersom kön var full, där kön redan räknar dem; annars 0. Ett värde över 0 betyder att arbete gick förlorat.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>Ålder på det äldsta väntande objektet vid provtagningen i millisekunder, där den är känd; tom där kön inte kan ange den.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när rensningskörningen började och dess rad skrevs.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Namn på den Entitetsanalysmodell vars nyttolastcache rensades; tomt om modellen inte längre finns.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Det referensdatum som rensningskörningen använde som sitt "nu" när den avgjorde vilka poster som hade löpt ut.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Hur många utgångna poster i sorterade mängder (sorted set) som denna körning tog bort från nyttolastcachen.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den äldsta posten som körningen tog bort.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den nyaste posten som körningen tog bort.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>UTC-tid då körningen avslutades; tom medan den pågår eller om den tog slut utan att slutföras.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Hur länge batchen tog, i millisekunder, från att raden skapades till att batchen slutfördes; tom medan batchen inte är slutförd eller om den aldrig slutfördes.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identifierare för den Entitetsanalysmodell vars nyttolastcache rensades.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när rensningskörningen började och dess rad skrevs.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Namn på den Entitetsanalysmodell vars cache för senaste nyttolast rensades; tomt om modellen inte längre finns.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>Namn på den senaste-räknare som körningen rensade. Detta är det konfigurerade räknarnamnet, aldrig ett värde hämtat från en transaktion.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Det referensdatum som rensningskörningen använde som sitt "nu" när den avgjorde vilka poster som hade löpt ut.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Hur många utgångna poster i sorterade mängder (sorted set) som denna körning tog bort från cachen för senaste nyttolast.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den äldsta posten som körningen tog bort.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den nyaste posten som körningen tog bort.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>UTC-tid då körningen avslutades; tom medan den pågår eller om den tog slut utan att slutföras.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Hur länge batchen tog, i millisekunder, från att raden skapades till att batchen slutfördes; tom medan batchen inte är slutförd eller om den aldrig slutfördes.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identifierare för den Entitetsanalysmodell vars cache för senaste nyttolast rensades.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när borttagningskörningen började och dess rad skrevs.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>Namn på den TTL-räknare vars utgångna poster togs bort; tomt om räknaren inte längre finns.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Namn på den Entitetsanalysmodell som TTL-räknaren tillhör; tomt om den inte längre finns.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Det referensdatum som borttagningskörningen använde som sitt "nu" när den avgjorde vilka poster som hade löpt ut.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>Hur många utgångna poster i hashmängder (hash set) som denna körning tog bort från cachen.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den äldsta posten som körningen tog bort.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den nyaste posten som körningen tog bort.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>UTC-tid då körningen avslutades; tom medan den pågår eller om den tog slut utan att slutföras.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Hur länge batchen tog, i millisekunder, från att raden skapades till att batchen slutfördes; tom medan batchen inte är slutförd eller om den aldrig slutfördes.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>Identifierare för den TTL-räknare vars utgångna poster togs bort.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när räknarna för denna nyckel tömdes.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod vars lokala cache dessa räknare tillhör; tomt om cacheinstansens rad är borta.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>Strukturell cachenyckel som räknarna tillhör, till exempel Payload:&lt;model id&gt;:&lt;identifier&gt;. Aldrig ett transaktionsvärde.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>Förfrågningar för denna nyckel sedan föregående tömning.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>Förfrågningar för denna nyckel som missade den lokala cachen och gick till fjärrcachen sedan föregående tömning.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>Total tid som lagts på att packa upp cachade värden för denna nyckel sedan föregående tömning, i mikrosekunder.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>Prenumerationshändelser för hashmängder som tillämpats på denna nyckels lokala cache sedan föregående tömning.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>Hashborttagningar som tillämpats på denna nyckel sedan föregående tömning.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>Hashborttagningar som inte hittade något i den lokala cachen sedan föregående tömning.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>Hashborttagningar som tagits emot via en prenumeration sedan föregående tömning.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>Hashborttagningar via prenumeration som inte hittade något i den lokala cachen sedan föregående tömning.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>Förfrågningar som missade både den lokala cachen och fjärrcachen sedan föregående tömning.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när dessa siffror för den lokala cachen tömdes.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod vars lokala cache dessa siffror tillhör; tomt om cacheinstansens rad är borta.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>Den lokala cachens storlek vid tömningen, i byte.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>Antal poster i den lokala cachen vid tömningen.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>Byte som lästs från den lokala cachen sedan föregående tömning.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>Läsningar från den lokala cachen sedan föregående tömning.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>Byte som lagts till i den lokala cachen sedan föregående tömning.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>Poster som lagts till i den lokala cachen sedan föregående tömning.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>Byte som tagits bort från den lokala cachen sedan föregående tömning.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>Poster som tagits bort från den lokala cachen sedan föregående tömning.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>Byte som avlägsnats av LRU-principen (least recently used) sedan föregående tömning eftersom cachen var full.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>Poster som avlägsnats av LRU-principen (least recently used) sedan föregående tömning eftersom cachen var full.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>Byte som ersatts genom uppdateringar sedan föregående tömning.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>Poster som ersatts genom uppdateringar sedan föregående tömning.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när denna observation skrevs.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod vars hashcache-assemblies dessa siffror beskriver; tomt om instansens rad är borta.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>Antal kompilerade hashcache-assemblies som noden höll vid denna observation.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>Total storlek på dessa assemblies i byte.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när körningen registrerades.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>Namn på den instrumentpanelsdatakälla som kördes; tomt om datakällan inte längre finns.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>Namn på den instrumentpanel som datakällan tillhör; tomt om den inte längre finns.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>Användare för vars räkning datakällan kördes.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded när inget fel registrerades, Timed out när felet är en tidsgräns för sats eller kommando, annars Failed.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>Antal poster som körningen returnerade, 0 vid ett misslyckande.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>Hur länge körningen tog, i millisekunder, även för en som misslyckades eller översteg tidsgränsen.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>Kategori för en misslyckad körning: Timeout när satstimeout stoppade den, RowLimit när resultatet eller ett värde översteg storleksgränsen, annars Failed; tomt vid lyckad körning. Feltexten returneras aldrig här och parametervärden registreras aldrig.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när satsen avslutades och dess rad skrevs.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>Användare vars Ask Jooby-konversation körde satsen.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded när satsen kördes, Timed out när databasen eller klienten gav upp väntan, annars Failed. Själva feltexten visas inte.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>Antal rader som satsen returnerade, 0 vid ett misslyckande.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>Hur länge satsen tog, i millisekunder, även för en som misslyckades eller översteg tidsgränsen.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>Antal asynkrona modellanrop som väntade i den minnesbaserade anropskön när den här raden provtogs.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>Antal asynkrona återanrop som fortfarande väntade på sitt svar när den här raden provtogs.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>Antal implicita asynkrona anrop vars återhämtning var försenad när den här raden provtogs.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>Användarinloggning</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>Skapad</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>Användare</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>Misslyckades</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>Autentiseringstyp</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>Schema</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>Feltyp</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>Felorsak</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>Felmeddelande</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>Fjärr-IP</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>Lokal IP</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>Användaragent</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>Användare, IP, användaragent, felmeddelande innehåller</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>Användarutloggning</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>Utloggad</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>Användare</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>Hyresgäst</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>Orsak</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>Orsak</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>Utfall</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>Utfall</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>Fjärr-IP</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>Lokal IP</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>Användaragent</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>Session startad</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>Session</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>Avbruten av</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>Meddelande</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>Användare, avbruten av, IP, användaragent, meddelande innehåller</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>Ej tilldelad</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>Tilldelad</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>Inledande räkning</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>Bearbetas</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>Slutförd</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>Misslyckad</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>Modell</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>Från</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>Till</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>Belopp</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>Till är samma slags sak som Från</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>Anslut till en nod med ett annat namn</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>Från är samma som</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>Till är samma som</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>Kopplar</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>Modell</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>Från</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>Till</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Modellen vars transaktioner bildar denna kant. Från, Till och Belopp är fält i modellen. Två modeller matar samma nod när deras kanter namnger samma nod.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>När värdet är sant lagras Till-värdet under samma nod som Från, till exempel ett konto som betalar ett konto, så att kedjor hänger ihop. En anropare som varken skickar detta eller Anslut till en nod med ett annat namn får From Node Key och To Node Key lagrade som skickade.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>När värdet är sant kan Från eller Till lagras under en nod som grafen redan har under ett annat namn, för två modeller som namnger samma sak olika.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>Början på det fönster av arkiverade referensdatum som körningen läste. Null när det inte har registrerats. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>Slutet på det fönster av arkiverade referensdatum som körningen läste. Null när det inte har registrerats. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) vid eller före vilken en Archive-post måste ha skapats för att läsas av körningen. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>Den form av regeln som körningen använde: 1 = Builder, 2 = Coder. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>Den regeltext som körningen testade varje post mot. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>Procentandel (0-100) av posterna i fönstret som drogs innan regeln testades. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster vars omspelning skilde sig och som skrevs om. Tilldelas av servern.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster vars omspelning var lika med den arkiverade posten. Tilldelas av servern.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster som lämnades oförändrade eftersom omspelningen inte matchade någon Gateway Rule. Tilldelas av servern.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster där en abstraktion behöll sitt arkiverade värde eller beräknades över ofullständig historik. Tilldelas av servern.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>Varför en misslyckad körning misslyckades: 1 = Oväntat fel, 2 = Regeln lästes inte in, 3 = Regeln tom eller otolkad, 4 = Regeln kompilerades inte, 5 = Ingen Match-funktion, 6 = Intervallet inte giltigt. Null om körningen inte misslyckades. Tilldelas av servern.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>Mening för FailureCategoryId på anroparens språk. Null om körningen inte misslyckades. Tilldelas av servern.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>Ärendehändelser</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>Gäller</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>Processbeslut</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>Godkännandeprocesser</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>Personer som måste slutföra en uppgift</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>Personer som måste slutföra en uppgift</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>Godkänn och Avvisa fungerar även vid sidan av processen</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>Godkännande</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>BPMN-processen som tar över godkännandet av ändringar i den här modellen. Dess senaste version måste vara godkänd.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>Falskt stänger av godkännandeprocessen utan att ta bort den.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>Hur många olika personer, andra än begäraren, som måste ha slutfört en uppgift innan godkännandesteget agerar, 1 till 10. Diagrammet kan kräva fler, aldrig färre.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>Om de vanliga knapparna Godkänn och Avvisa fortfarande fungerar vid sidan av processen.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>Visningsnamn för frisläppningskroken, som visas för den som frisläpper en väntande betalning.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>t.ex. Frisläppning av direktbetalningar</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>Valfri fritextbeskrivning av vad den här frisläppningskroken är till för, angiven av användaren. Returneras till Ask Jooby-verktyg. Högst 500 tecken.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>När den är aktiv används frisläppningskroken för att frisläppa eller avvisa väntande betalningar i Modellens ärenden. En ändring börjar gälla när den har godkänts.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>När den är låst är frisläppningskroken skrivskyddad och kan varken redigeras eller tas bort.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>Valfritt namn på ett fält i den väntande transaktionens nyttolast som avgör om den här frisläppningskroken hanterar den, till exempel källsystemet. Lämna tomt för en krok som hanterar varje transaktion som ingen mer specifik krok hanterar.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>t.ex. SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>Värdet som nyttolastfältet som anges av SourceField måste vara lika med, utan hänsyn till versaler och gemener, för att den här kroken ska hantera transaktionen. Krävs när SourceField anges.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>t.ex. FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>URL som anropas för att frisläppa betalningen; endast ett svar med exakt 200 räknas som frisläppt. Schema, värd och port måste skrivas ut bokstavligt. Token [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@] och [@Hold.EntryGuid@] tillåts endast i sökvägen och frågan.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>Valfri URL som anropas för att avvisa betalningen, enligt samma regler som ReleaseUrl. När den är tom registreras ett avslag utan att något anropas.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>HTTP-metod som används för anropet: 1 = POST, 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>Valfri mall för meddelandetexten vid POST. URL-token samt [@Decision.Action@], [@Decision.Reason@] och [@Decision.User@] får användas och varje värde undantas för JSON. När den är tom skickas en fast JSON-text.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>Valfritt namn på det begäranshuvud som bär autentiseringsuppgiften, till exempel Authorization eller X-Api-Key. Anges tillsammans med CredentialVariable.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>Valfritt namn på den miljövariabel som innehåller autentiseringsuppgiften. Det måste börja med JUBE_HOOK_T följt av tenantens nummer och ett understreck. Själva autentiseringsuppgiften lagras aldrig i konfigurationen.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>Skapandetidpunkt som tilldelas av servern. Skrivskyddad.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>Användaren, tilldelad av servern, som skapade den här frisläppningskroken. Skrivskyddad.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>Användaren, tilldelad av servern, som senast uppdaterade den här frisläppningskroken. Skrivskyddad.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>Tidpunkt för den senaste uppdateringen, tilldelad av servern. Skrivskyddad.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>Versionsnummer som tilldelas av servern och ökas vid varje uppdatering. Skrivskyddat.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>Tilltro till belägg</value>
+  </data>
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>Avdrag för överlapp</value>
+  </data>
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>Antagna ärenden</value>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>Antagen bekräftelseandel</value>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>När det är på skickas ett meddelande efter att en betalning som kroken hanterar har frisläppts eller avslagits. Tänk efter innan betalaren informeras: om betalningen spärrats vid misstanke om penningtvätt kan det vara olagligt att berätta, så lämna avstängt eller använd neutral text.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>Meddelandets kanal: 1 e-post, 2 SMS. Krävs när EnableNotification är på.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>Vart meddelandet skickas: e-postadresser eller ett telefonnummer. En token som [@Payload.Email@] måste ge exakt en. Krävs när EnableNotification är på.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>Ämne för mejlet efter en frisläppning.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>Meddelandetext efter frisläppning; lämna tomt för att inte skicka något. Token [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] och [@Decision.Action@] kan användas. Skälet och användaren som beslutade är aldrig tillgängliga.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>Ämne för mejlet efter ett avslag.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>Meddelandetext efter avslag; lämna tomt för att inte skicka något. Samma token som i frisläppningstexten kan användas.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Din betalning har skickats</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>Din betalning [@Payload.PaymentId@] har skickats.</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Om din betalning</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>Din betalning [@Payload.PaymentId@] skickades inte. Kontakta oss.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>Enhet för spärrperioden: h timmar, d dagar. Bara för ett intervall som spärrar. Skicka tillsammans med HoldPeriodValue.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>Hur många HoldPeriodInterval-enheter efter spärren som betalningen bör frisläppas eller avslås, högst 365 dagar. Den spärrade betalningen visar förfallotiden och listas först när den passerats; inget frisläpps eller avslås av sig självt. Lämna tomt för ingen förfallotid.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>tomt för ingen förfallotid</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>Roller avgör vilka användare som får skicka transaktioner till modellen och vilkas rapportfrågor ser dess data. De döljer inte modellen i konfigurationen.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>Roller avgör vem som ser och använder detta vid arbete med ett ärende.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>Roller avgör vem som kan öppna detta.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>Övervakningströskel</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>Övervakningströskel</value>
+  </data>
+    <data name="option.GraphEdgeKind.IdentityLink" xml:space="preserve">
+        <value>Identitetslänk</value>
+    </data>
+    <data name="option.GraphEdgeKind.MoneyFlow" xml:space="preserve">
+        <value>Penningflöde</value>
+    </data>
+    <data name="option.GraphEdgeKind.Ownership" xml:space="preserve">
+        <value>Ägande</value>
+    </data>
+    <data name="option.GraphEdgeKind.Resolution" xml:space="preserve">
+        <value>Upplösning</value>
+    </data>
+    <data name="option.GraphEdgeKind.Case" xml:space="preserve">
+        <value>Ärende</value>
+    </data>
+</root>

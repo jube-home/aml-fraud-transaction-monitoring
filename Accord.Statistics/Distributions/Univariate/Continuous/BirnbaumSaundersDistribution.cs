@@ -130,12 +130,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be greater than zero.");
             }
 
             if (shape <= 0)
             {
-                throw new ArgumentOutOfRangeException("shape", "Shape must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(shape), "Shape must be greater than zero.");
             }
 
             init(location, scale, shape);
@@ -221,9 +221,9 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void init(double location, double scale, double shape)
         {
-            this.Location = location;
-            this.Scale = scale;
-            this.Shape = shape;
+            Location = location;
+            Scale = scale;
+            Shape = shape;
         }
 
         /// <summary>

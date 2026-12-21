@@ -161,7 +161,7 @@ namespace Accord.Statistics.Models.Fields.Functions.Specialized
 
 
             // For each dimension of the observation
-            for (var j = 0; j < observation.Length; j++)
+            foreach (var u in observation)
             {
                 // State occupancy feature
                 var b = parameters[bindex];
@@ -175,8 +175,6 @@ namespace Accord.Statistics.Models.Fields.Functions.Specialized
                 {
                     return parameters[bindex] = double.NegativeInfinity;
                 }
-
-                var u = observation[j];
 
                 var m1index = ++bindex;
                 var m2index = ++bindex;

@@ -13,13 +13,16 @@
 
 // ReSharper disable RedundantAttributeUsageProperty
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;
-    
+
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
     public sealed class FormEndpointAttribute(string area) : Attribute
     {
         public string Area { get; } = area;
+
+        public FormOperations Operations { get; init; } = FormOperations.All;
     }
 }

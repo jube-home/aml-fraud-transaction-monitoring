@@ -28,7 +28,7 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("QueryBuilder")
                 .MapGet("Operators", () => Results.Ok(QueryBuilderService.All))
-                .Produces<List<BuilderOperatorDto>>()
+                .Produces<List<QueryBuilderOperatorDto>>()
                 .WithName("QueryBuilderOperators");
         }
     }

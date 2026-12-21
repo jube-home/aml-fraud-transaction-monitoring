@@ -30,7 +30,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             var index = distinct.Select((label, i) => (label, i)).ToDictionary(t => t.label, t => t.i);
 
-            return (labels.Select(v => index[v]).ToArray(), distinct);
+            return ([.. labels.Select(v => index[v])], distinct);
         }
 
         public static double[][] Centroids(double[][] data, int[] mapped, int clusters)
@@ -67,14 +67,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
         public static double Inertia(double[][] data, int[] mapped, double[][] centroids)
         {
-            var total = 0.0;
-
-            for (var i = 0; i < data.Length; i++)
-            {
-                total += SquaredEuclidean(data[i], centroids[mapped[i]]);
-            }
-
-            return total;
+            return Enumerable.Range(0, data.Length)
+                .Aggregate(0.0, (total, i) => total + SquaredEuclidean(data[i], centroids[mapped[i]]));
         }
 
         public static ClusterProfile[] Profiles(double[][] data, int[] mapped, int clusters, double[][] centroids)
@@ -199,26 +193,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 scatter[c] /= sizes[c];
             }
 
-            var total = 0.0;
-
-            foreach (var i in present)
-            {
-                var worst = 0.0;
-
-                foreach (var j in present)
+            var total = present.Aggregate(0.0, (sum, i) => sum + present.Where(j => i != j).Aggregate(0.0,
+                (current, j) =>
                 {
-                    if (i == j)
-                    {
-                        continue;
-                    }
-
                     var separation = Math.Sqrt(SquaredEuclidean(centroids[i], centroids[j]));
                     var ratio = separation == 0 ? double.PositiveInfinity : (scatter[i] + scatter[j]) / separation;
-                    worst = Math.Max(worst, ratio);
-                }
 
-                total += worst;
-            }
+                    return Math.Max(current, ratio);
+                }));
 
             return total / present.Length;
         }
@@ -229,11 +211,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var columns = data[0].Length;
             var overall = new double[columns];
 
-            for (var i = 0; i < data.Length; i++)
+            foreach (var row in data)
             {
                 for (var j = 0; j < columns; j++)
                 {
-                    overall[j] += data[i][j];
+                    overall[j] += row[j];
                 }
             }
 
@@ -276,15 +258,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
         public static double SquaredEuclidean(double[] a, double[] b)
         {
-            var total = 0.0;
-
-            for (var i = 0; i < a.Length; i++)
+            return Enumerable.Range(0, a.Length).Aggregate(0.0, (total, i) =>
             {
                 var d = a[i] - b[i];
-                total += d * d;
-            }
 
-            return total;
+                return total + d * d;
+            });
         }
 
         public static double Mean(double[] values)

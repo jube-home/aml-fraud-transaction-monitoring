@@ -1,0 +1,1553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Executive.BoardComplianceOverview.Name" xml:space="preserve">
+        <value>Ledning: Styrelsens översikt över regelefterlevnad</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.Description" xml:space="preserve">
+        <value>En sida för styrelsen: hur detektering och ärendehantering fungerar, tratten från transaktioner till bekräftade ärenden, månatliga trender och de regler som förändrades mest.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AnalystHourlyCost.Description" xml:space="preserve">
+        <value>Kostnaden för en analytikertimme, som används för att prissätta tiden som läggs på ärenden.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.MinutesPerCase.Description" xml:space="preserve">
+        <value>Det genomsnittliga antalet minuter en analytiker lägger på ett ärende, som används för att uppskatta analytikerinsatsen.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Name" xml:space="preserve">
+        <value>Hälsoremsa</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Description" xml:space="preserve">
+        <value>Nyckeltal för detektering och ärendehantering under perioden, vart och ett med förändring jämfört med föregående period och en röd, gul eller grön bedömning.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Name" xml:space="preserve">
+        <value>Detekteringstratt</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Description" xml:space="preserve">
+        <value>Hur många transaktioner som blev larm, ärenden och bekräftade ärenden under perioden.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
+        <value>Larm, ärenden och andel falska positiva per månad</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
+        <value>Utlösta larm, öppnade ärenden och andelen avslutade ärenden som var falska positiva, per månad.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
+        <value>Ärendebalans per månad</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Description" xml:space="preserve">
+        <value>Ärenden som öppnades och avslutades varje månad och hur många som fortfarande var öppna vid månadens slut.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Name" xml:space="preserve">
+        <value>Utfallsfördelning per månad</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Description" xml:space="preserve">
+        <value>Hur de ärenden som avslutades varje månad avgjordes.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Name" xml:space="preserve">
+        <value>Effektivitetsrapport</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Description" xml:space="preserve">
+        <value>Mått på analytikerinsats och effektivitet, prissatta med den timkostnad och de minuter per ärende som du anger.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Name" xml:space="preserve">
+        <value>Största förändringar per regel</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Description" xml:space="preserve">
+        <value>De regler vars larmvolym förändrades mest jämfört med föregående period.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Name" xml:space="preserve">
+        <value>Ledning: SLA och flaskhalsar</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Description" xml:space="preserve">
+        <value>Var ärenden väntar: ålder per status, svarstider mot mål, missade mål, tid i varje status, köer per handläggare och förfallande tidsfrister.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Name" xml:space="preserve">
+        <value>Bevakningslista</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Description" xml:space="preserve">
+        <value>De servicenivåmått som just nu kräver mest uppmärksamhet, vart och ett med en röd, gul eller grön bedömning.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Name" xml:space="preserve">
+        <value>Öppna ärenden efter ålder och status</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Description" xml:space="preserve">
+        <value>Öppna ärenden grupperade efter hur länge de varit öppna och vilken status de har.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Name" xml:space="preserve">
+        <value>Svarstider mot mål</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Description" xml:space="preserve">
+        <value>Typisk tid för att agera på ett ärende jämförd med målet för varje mått.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Name" xml:space="preserve">
+        <value>Missade mål per månad</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Description" xml:space="preserve">
+        <value>Ärenden som missade ett servicenivåmål varje månad.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Name" xml:space="preserve">
+        <value>Tid i varje status</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Description" xml:space="preserve">
+        <value>Spridningen av den tid ärenden tillbringar i varje status: minimum, kvartiler och maximum.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Name" xml:space="preserve">
+        <value>Kö per handläggare</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Description" xml:space="preserve">
+        <value>Öppna ärenden per handläggare, hur många som överskrider målet och hur länge det äldsta har väntat.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>Avslut per analytiker och vecka</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>Ärenden som varje analytiker avslutade varje vecka.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Name" xml:space="preserve">
+        <value>Automatiska eskaleringar per månad</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Description" xml:space="preserve">
+        <value>Ärenden som arbetsflödet eskalerade automatiskt varje månad.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Name" xml:space="preserve">
+        <value>Checklistspärrar och SLA-brott per månad</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Description" xml:space="preserve">
+        <value>Checklistspärrar som stoppade ärenden och brott mot servicenivå, per månad.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Name" xml:space="preserve">
+        <value>Förfallande tidsfrister</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Description" xml:space="preserve">
+        <value>Öppna ärenden med de närmaste tidsfristerna, med återstående timmar.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Name" xml:space="preserve">
+        <value>Ledning: Detekteringens effektivitet och geografi</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Description" xml:space="preserve">
+        <value>Hur väl detekteringen fungerar: träff- och bekräftelsegrad per regel, larmvolym, bekräftat värde per typologi, svarshöjning och en granskning av varje regel.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Name" xml:space="preserve">
+        <value>Detekteringssammanfattning</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
+        <value>Nyckeltal för detektering under perioden, vart och ett med en röd, gul eller grön bedömning.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
+        <value>Träffgrad mot bekräftelsegrad per regel</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
+        <value>För varje regel, hur ofta den utlöses jämfört med hur ofta dess larm bekräftas.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
+        <value>Larmvolym per regel och månad</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
+        <value>Larm som varje regel utlöste varje månad.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
+        <value>Bekräftat värde per typologi och månad</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
+        <value>Värdet av bekräftade ärenden per typologi och månad.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
+        <value>Svarshöjning för larm</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
+        <value>Spridningen av svarshöjning över larmen, som histogram.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>Skuggregler mot skarpa regler</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
+        <value>I vilken utsträckning skuggreglerna överlappar skarpa regler och vad de skulle tillföra.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
+        <value>Regelgranskning</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
+        <value>Varje regel med dess larm, ärenden och bekräftelser samt en bedömning av om den behöver ses över.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
+        <value>Andel falska positiva per regel över 30, 90 och 365 dagar</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
+        <value>Andelen falska positiva för varje regel över tre tidsfönster, för att visa om den förbättras.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
+        <value>Ledning: Styrning av regler och modeller</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Description" xml:space="preserve">
+        <value>Om regler och modeller är under kontroll: poängstabilitet, maker-checker-integritet, godkännanden och granskningsdatum, regelträffgrad, tillsyn över AI-triage och backtester.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ReviewIntervalDays.Description" xml:space="preserve">
+        <value>Antalet dagar efter vilka en regel eller modell ska ses över.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Name" xml:space="preserve">
+        <value>Poängstabilitet</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Description" xml:space="preserve">
+        <value>Nyckeltal för hur stabila modellernas poäng är, med en röd, gul eller grön bedömning.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Name" xml:space="preserve">
+        <value>Maker-checker-integritet</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Description" xml:space="preserve">
+        <value>Kontroller av att varje styrd ändring godkändes av någon annan än den som gjorde den.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Name" xml:space="preserve">
+        <value>Styrningsmatris</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Description" xml:space="preserve">
+        <value>Varje regel och modell med tillstånd, version, senaste godkännande, granskningsdatum och allt som väntar på godkännande.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Name" xml:space="preserve">
+        <value>Ändringar per månad och typ</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Description" xml:space="preserve">
+        <value>Konfigurationsändringar varje månad efter typ av entitet.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Name" xml:space="preserve">
+        <value>Poängstabilitet per vecka</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Description" xml:space="preserve">
+        <value>Poängens populationsstabilitetsindex varje vecka.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Name" xml:space="preserve">
+        <value>Regelträffgrad per vecka</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Description" xml:space="preserve">
+        <value>Hur ofta varje regel utlöstes jämfört med vad den utvärderade, per vecka.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Name" xml:space="preserve">
+        <value>Tillsyn över AI-triage</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Description" xml:space="preserve">
+        <value>Rekommendationer från AI-triage per månad och hur många analytiker som godtog eller överstyrde.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Name" xml:space="preserve">
+        <value>Maskininlärningsmodeller</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Description" xml:space="preserve">
+        <value>Maskininlärningsmodellerna med status, poäng och antal i förväxlingsmatrisen.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Name" xml:space="preserve">
+        <value>Backtester</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Description" xml:space="preserve">
+        <value>Backtestkörningar av regler med skannade transaktioner, träffar, precision och täckning.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Name" xml:space="preserve">
+        <value>Ledning: Screeningöversikt</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Description" xml:space="preserve">
+        <value>Läget för sanktions- och bevakningslistescreening: de listor som hålls, hur aktuell varje källa är, importresultat, träffar efter matchningsavstånd och de ärenden som screeningen öppnade.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Name" xml:space="preserve">
+        <value>Screeningsammanfattning</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Description" xml:space="preserve">
+        <value>Nyckeltal för sanktionsscreening under perioden, med en röd, gul eller grön bedömning.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>Listposter per källa</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>Hur många poster varje sanktions- eller bevakningslistekälla innehåller.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Name" xml:space="preserve">
+        <value>Källors aktualitet</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Description" xml:space="preserve">
+        <value>När varje källa senast importerades utan fel och hur många importer som nyligen misslyckades.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Name" xml:space="preserve">
+        <value>Importresultat per månad</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Description" xml:space="preserve">
+        <value>Rader som lästes av sanktionslisteimporter varje månad, per resultat.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>Avvisade rader per orsak</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>Varför rader avvisades av listimporterna.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>Träffar per matchningsavstånd</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>Screeningträffar grupperade efter hur nära matchningen var.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Name" xml:space="preserve">
+        <value>Screenade transaktioner och träffar per månad</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Description" xml:space="preserve">
+        <value>Screenade transaktioner och de träffar de gav, per månad.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Name" xml:space="preserve">
+        <value>Utfall av screeningärenden per månad</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Description" xml:space="preserve">
+        <value>Hur de ärenden som screeningen öppnade avgjordes, per månad.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>Screeningkonfiguration</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>Hur varje screening är uppsatt: screenat fält, algoritm och tröskelvärden.</value>
+    </data>
+    <data name="Executive.AuditReadiness.Name" xml:space="preserve">
+        <value>Ledning: Revisionsberedskap</value>
+    </data>
+    <data name="Executive.AuditReadiness.Description" xml:space="preserve">
+        <value>Vad en revisor skulle be om: beredskapskontroller, larm utan ärenden, regler som väntar på godkännande, gällande åsidosättningar, konfigurationsändringslogg, undertryckningar och rättsliga spärrar.</value>
+    </data>
+    <data name="Executive.AuditReadiness.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Executive.AuditReadiness.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Name" xml:space="preserve">
+        <value>Beredskapskontroller</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Description" xml:space="preserve">
+        <value>Kontroller som en revisor skulle utföra, var och en med en röd, gul eller grön bedömning.</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Name" xml:space="preserve">
+        <value>Larm och de ärenden som öppnats från dem</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Description" xml:space="preserve">
+        <value>För varje regel, larm som ledde och inte ledde till ett ärende, med en bedömning.</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Name" xml:space="preserve">
+        <value>Regler som väntar på godkännande</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Description" xml:space="preserve">
+        <value>Regler vars senaste version inte har godkänts, och hur länge.</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Name" xml:space="preserve">
+        <value>Gällande åsidosättningar</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Description" xml:space="preserve">
+        <value>Aktiva åsidosättningar som ändrar en regels effekt för en nyckel, med vem som begärde och vem som godkände.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Name" xml:space="preserve">
+        <value>Konfigurationsändringslogg</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Description" xml:space="preserve">
+        <value>Varje godkännandebeslut om en konfigurationsändring.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Name" xml:space="preserve">
+        <value>Begäran om undertryckning av ärenden</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Description" xml:space="preserve">
+        <value>Begäranden om att undertrycka larm för ett ärende, med tillstånd och vem som beslutade.</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Name" xml:space="preserve">
+        <value>Införda och hävda rättsliga spärrar</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Description" xml:space="preserve">
+        <value>Rättsliga spärrar som lagts på ärenden och de ärenden de hävts från.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Name" xml:space="preserve">
+        <value>Ärenden utvalda för kvalitetsgranskning per månad</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Description" xml:space="preserve">
+        <value>Avslutade ärenden och hur många som valdes ut för granskning, per månad.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Name" xml:space="preserve">
+        <value>Regler: Aktiveringsreglernas prestanda</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Description" xml:space="preserve">
+        <value>Hur varje aktiveringsregel beter sig: aktiveringar och träffgrad över tid, larm per regel, veckodag och timme, entiteter med flest larm, tysta regler och en rankingtabell.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleName.Description" xml:space="preserve">
+        <value>Den aktiveringsregel som ska visas, eller % för alla regler. Ett namn kan innehålla % som jokertecken.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Name" xml:space="preserve">
+        <value>Aktiveringar och träffgrad per dag</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Description" xml:space="preserve">
+        <value>Aktiveringar och andelen utvärderingar som aktiverades, per dag.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Name" xml:space="preserve">
+        <value>Träffgrad per regel</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Description" xml:space="preserve">
+        <value>Utvärderingar, aktiveringar och träffgrad för varje regel.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Name" xml:space="preserve">
+        <value>Träffgrad per regel och vecka</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Description" xml:space="preserve">
+        <value>Varje regels träffgrad varje vecka.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Name" xml:space="preserve">
+        <value>Larm per regel och dag</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Description" xml:space="preserve">
+        <value>Larm som varje regel utlöste varje dag.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Name" xml:space="preserve">
+        <value>Styrande regel mot alla utlösningar</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Description" xml:space="preserve">
+        <value>Hur ofta varje regel var larmets styrande regel jämfört med hur ofta den utlöstes.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Name" xml:space="preserve">
+        <value>Svarshöjning per regel</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Description" xml:space="preserve">
+        <value>Genomsnittlig och högsta svarshöjning för varje regels larm.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>Larm per veckodag och timme</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>En värmekarta över larm per veckodag och timme.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>Entiteter med flest larm</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>De entiteter som utlöste flest larm, med regel och senaste larm.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Name" xml:space="preserve">
+        <value>Regler som inte utlöstes</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Description" xml:space="preserve">
+        <value>Aktiva regler som inte utlöste något larm under perioden.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Name" xml:space="preserve">
+        <value>Regelrankingtabell</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Description" xml:space="preserve">
+        <value>Varje regel rankad efter larm med dess träffgrad, ärenden och precision.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Name" xml:space="preserve">
+        <value>Regler: Utfall och precision</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Description" xml:space="preserve">
+        <value>Vad som hände med de larm varje regel utlöste: precision, avslutsorsaker, tid till avslut, analytikertimmar som gått förlorade på falska positiva, bekräftat värde och kumulativ vinst.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.RuleName.Description" xml:space="preserve">
+        <value>Den aktiveringsregel som ska visas, eller % för alla regler. Ett namn kan innehålla % som jokertecken.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MinutesPerCase.Description" xml:space="preserve">
+        <value>Det genomsnittliga antalet minuter en analytiker lägger på ett ärende, som används för att uppskatta analytikerinsatsen.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Name" xml:space="preserve">
+        <value>Precision per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Description" xml:space="preserve">
+        <value>Andelen av varje regels avslutade ärenden som bekräftades.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Name" xml:space="preserve">
+        <value>Avslutsorsaker per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Description" xml:space="preserve">
+        <value>Varför varje regels ärenden avslutades.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Name" xml:space="preserve">
+        <value>Öppnade och avslutade ärenden per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Description" xml:space="preserve">
+        <value>Ärenden som öppnades och avslutades för varje regel.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Name" xml:space="preserve">
+        <value>Mediantid i dagar till avslut per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Description" xml:space="preserve">
+        <value>Det antal dagar, som median, det tog att avsluta varje regels ärenden.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Name" xml:space="preserve">
+        <value>Analytikertimmar på falska positiva per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Description" xml:space="preserve">
+        <value>Uppskattade analytikertimmar som gått förlorade på falska positiva för varje regel.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Name" xml:space="preserve">
+        <value>Bekräftat värde per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Description" xml:space="preserve">
+        <value>Det värde som bekräftats som misstänkt för varje regel.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Name" xml:space="preserve">
+        <value>Precision per månad för en regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Description" xml:space="preserve">
+        <value>Den valda regelns precision varje månad.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Name" xml:space="preserve">
+        <value>Kumulativ vinst per svarshöjning</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Description" xml:space="preserve">
+        <value>Hur stor del av den bekräftade aktiviteten som fångas om larmen tas i ordning efter svarshöjning.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Name" xml:space="preserve">
+        <value>Utfall per regel</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Description" xml:space="preserve">
+        <value>Utfallen för varje regels avslutade ärenden med första och sista avslut.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Name" xml:space="preserve">
+        <value>Regler: Överlapp och redundans</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Description" xml:space="preserve">
+        <value>Vilka regler som utlöser samma larm: regler som utlöses tillsammans, larm som bara en regel utlöste och regelpar rankade efter överlapp, för att visa vilka regler som är redundanta.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Name" xml:space="preserve">
+        <value>Regler som utlöses tillsammans</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Description" xml:space="preserve">
+        <value>Hur ofta par av regler utlöses på samma larm.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Name" xml:space="preserve">
+        <value>Larm som bara denna regel utlöste</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Description" xml:space="preserve">
+        <value>Larm som bara en regel utlöste, som antal och andel.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
+        <value>Andel av varje regels larm som även fångas av en annan regel</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
+        <value>För varje regel, andelen av dess larm som även en annan regel utlöste.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">
+        <value>Regelpar rankade efter överlapp</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Description" xml:space="preserve">
+        <value>Par av regler rankade efter hur mycket deras larm överlappar, med en bedömning.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Name" xml:space="preserve">
+        <value>Larm efter antal utlösta regler</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Description" xml:space="preserve">
+        <value>Hur många larm som utlöstes av en, två eller flera regler.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Name" xml:space="preserve">
+        <value>Regler: Skuggning och justeringsunderlag</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Description" xml:space="preserve">
+        <value>Underlaget för att justera en regel innan den tas i skarp drift: träffar från skuggregler, deras överlapp med skarpa regler, backtestresultat och utfallet av larm per regel.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.RuleName.Description" xml:space="preserve">
+        <value>Den aktiveringsregel som ska visas, eller % för alla regler. Ett namn kan innehålla % som jokertecken.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Name" xml:space="preserve">
+        <value>Skuggträffar per dag</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Description" xml:space="preserve">
+        <value>Träffar för varje skuggregel per dag.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>Skuggregler mot skarpa regler</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>I vilken utsträckning skuggreglerna överlappar skarpa regler och vad de skulle tillföra.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Name" xml:space="preserve">
+        <value>Skuggträffar på entiteter som senare bekräftats</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Description" xml:space="preserve">
+        <value>Träffar från skuggregler på entiteter som senare fick ett bekräftat ärende.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Name" xml:space="preserve">
+        <value>Backtestregister</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Description" xml:space="preserve">
+        <value>Varje backtestkörning med skannade rader, träffar, precision och täckning.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Name" xml:space="preserve">
+        <value>Backtestprecision och täckning för en regel</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Description" xml:space="preserve">
+        <value>Den valda regelns precision och täckning över dess backtestkörningar.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Name" xml:space="preserve">
+        <value>Över gränsen: larmutfall per regel</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Description" xml:space="preserve">
+        <value>Utfallet av varje regels larm, för att avgöra var gränsen ska sättas.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Name" xml:space="preserve">
+        <value>Regler: Grindar och stickprov</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Description" xml:space="preserve">
+        <value>De grindregler som avgör vilka transaktioner som utvärderas, hur ofta de matchar och de stickprovskörningar som genomförts.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Name" xml:space="preserve">
+        <value>Förteckning över grindregler</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Description" xml:space="preserve">
+        <value>Grindreglerna med stickprovsstorlek, version och aktiveringar.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Name" xml:space="preserve">
+        <value>Grindutvärderingar och träffar per dag</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Description" xml:space="preserve">
+        <value>Grindträffar och träffandel per dag.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Name" xml:space="preserve">
+        <value>Stickprovskörningar</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Description" xml:space="preserve">
+        <value>Stickprovskörningar med period, returnerade rader, svarstid och utfall.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Name" xml:space="preserve">
+        <value>Övervakning: Transaktionsvolymer</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Description" xml:space="preserve">
+        <value>Hur många transaktioner plattformen ser och hur de fördelas per dag, veckodag och timme, med de högsta svarshöjningarna och de taggar som satts.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Name" xml:space="preserve">
+        <value>Transaktioner per dag</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Description" xml:space="preserve">
+        <value>Transaktioner som mottogs varje dag.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>Transaktioner per veckodag och timme</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>En värmekarta över transaktioner per veckodag och timme.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Name" xml:space="preserve">
+        <value>Svarshöjning per dag</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Description" xml:space="preserve">
+        <value>Transaktioner varje dag fördelade på band av svarshöjning.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Name" xml:space="preserve">
+        <value>Högsta svarshöjningar</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Description" xml:space="preserve">
+        <value>Transaktionerna med högst svarshöjning.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Name" xml:space="preserve">
+        <value>Satta taggar per dag</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Description" xml:space="preserve">
+        <value>Taggar som sattes på transaktioner varje dag.</value>
+    </data>
+    <data name="Monitoring.Entities.Name" xml:space="preserve">
+        <value>Övervakning: Entiteter</value>
+    </data>
+    <data name="Monitoring.Entities.Description" xml:space="preserve">
+        <value>Vilka entiteter som drar till sig mest uppmärksamhet: flest larm, flest ärenden och återkommande ärenden, en entitets transaktioner och larmhistorik samt aktiveringsbevakarens flöde och karta.</value>
+    </data>
+    <data name="Monitoring.Entities.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Monitoring.Entities.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Monitoring.Entities.KeyValue.Description" xml:space="preserve">
+        <value>Nyckeln för den entitet som ska slås upp, till exempel ett konto- eller kundnummer.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>Entiteter med flest larm</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>Entiteter med flest larm och antalet olika regler som berörs.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Name" xml:space="preserve">
+        <value>Entiteter med flest ärenden</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Description" xml:space="preserve">
+        <value>Entiteter med flest ärenden och hur många som var öppna eller bekräftade.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Name" xml:space="preserve">
+        <value>Entiteter med återkommande ärenden</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Description" xml:space="preserve">
+        <value>Entiteter som haft mer än ett ärende och dagarna mellan dem.</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Name" xml:space="preserve">
+        <value>Transaktioner för en entitet</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Description" xml:space="preserve">
+        <value>Transaktionerna för den entitet du anger, med de regler som utlöstes.</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Name" xml:space="preserve">
+        <value>Larm för en entitet per månad</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Description" xml:space="preserve">
+        <value>Larm för den entitet du anger, per månad.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Name" xml:space="preserve">
+        <value>Entiteter som först sågs per dag</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Description" xml:space="preserve">
+        <value>Nya entiteter som sågs för första gången varje dag.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Name" xml:space="preserve">
+        <value>Aktiveringsbevakarens flöde</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Description" xml:space="preserve">
+        <value>De senaste aktiveringarna som aktiveringsbevakaren sett.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Name" xml:space="preserve">
+        <value>Aktiveringsbevakarens karta</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Description" xml:space="preserve">
+        <value>Aktiveringar som aktiveringsbevakaren sett, utplacerade på en karta.</value>
+    </data>
+    <data name="Cases.Registers.Name" xml:space="preserve">
+        <value>Ärenden: Register</value>
+    </data>
+    <data name="Cases.Registers.Description" xml:space="preserve">
+        <value>Ärendehanteringens arbetsregister: öppna ärenden per status, körfält och bedömning, öppnade och avslutade ärenden, register över öppna och avslutade ärenden, dagboksanteckningar, betalningsspärrar, rättsliga spärrar och kvalitetsstickprov.</value>
+    </data>
+    <data name="Cases.Registers.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Cases.Registers.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Name" xml:space="preserve">
+        <value>Öppna ärenden per status</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Description" xml:space="preserve">
+        <value>Öppna ärenden per arbetsflödesstatus.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Name" xml:space="preserve">
+        <value>Öppna ärenden per riskfält</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Description" xml:space="preserve">
+        <value>Öppna ärenden per riskfält.</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Name" xml:space="preserve">
+        <value>Bedömning av öppna ärenden</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Description" xml:space="preserve">
+        <value>Öppna ärenden per analytikerns bedömning.</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Name" xml:space="preserve">
+        <value>Öppnade och avslutade ärenden per dag</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Description" xml:space="preserve">
+        <value>Ärenden som öppnades och avslutades varje dag.</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Name" xml:space="preserve">
+        <value>Ärenden per ursprungsregel</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Description" xml:space="preserve">
+        <value>Ärenden efter den regel som öppnade dem.</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Name" xml:space="preserve">
+        <value>Register över öppna ärenden</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Description" xml:space="preserve">
+        <value>Varje öppet ärende med status, ålder, handläggare, riskfält, tidsfrist och rättslig spärr.</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Name" xml:space="preserve">
+        <value>Register över avslutade ärenden</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Description" xml:space="preserve">
+        <value>Avslutade ärenden med regel, vem som avslutade dem, tid som öppna och orsak.</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Name" xml:space="preserve">
+        <value>Förfallna dagboksanteckningar</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Description" xml:space="preserve">
+        <value>Dagboksanteckningar på ärenden som har förfallit.</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Name" xml:space="preserve">
+        <value>Gällande betalningsspärrar</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Description" xml:space="preserve">
+        <value>Betalningar som hålls tillbaka medan ett ärende granskas, med granskningsfrist.</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Name" xml:space="preserve">
+        <value>Register över rättsliga spärrar</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Description" xml:space="preserve">
+        <value>Ärenden under rättslig spärr, vem som införde spärren och varför.</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Name" xml:space="preserve">
+        <value>Register över kvalitetsstickprov</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Description" xml:space="preserve">
+        <value>Avslutade ärenden som valts ut för kvalitetsgranskning.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Name" xml:space="preserve">
+        <value>Ärenden: Analytikeraktivitet</value>
+    </data>
+    <data name="Cases.AnalystActivity.Description" xml:space="preserve">
+        <value>Vad analytikerna gör: aktivitet per typ och dag, förhandsvisningar mot fullständiga öppningar, åtgärder, avslut och anteckningar per analytiker, dagsmål, aktuella lås, tilldelningar och aktivitetsloggen för ett ärende.</value>
+    </data>
+    <data name="Cases.AnalystActivity.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Cases.AnalystActivity.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseId.Description" xml:space="preserve">
+        <value>Identifieraren för det ärende vars aktivitetslogg visas. 0 visar ingen.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Name" xml:space="preserve">
+        <value>Ärendeaktivitet per typ och dag</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Description" xml:space="preserve">
+        <value>Ärendehändelser per typ varje dag.</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Name" xml:space="preserve">
+        <value>Förhandsvisningar mot fullständiga öppningar</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Description" xml:space="preserve">
+        <value>Hur ofta ärenden bara förhandsvisades jämfört med öppnades helt, per dag.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Name" xml:space="preserve">
+        <value>Åtgärder per analytiker</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Description" xml:space="preserve">
+        <value>Åtgärder som varje analytiker vidtog, per typ.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>Ärendeavslut per analytiker och vecka</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>Ärenden som varje analytiker avslutade varje vecka.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Name" xml:space="preserve">
+        <value>Anteckningar per analytiker och slag</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Description" xml:space="preserve">
+        <value>Anteckningar som varje analytiker skrev, per slag.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Name" xml:space="preserve">
+        <value>Anteckningar per åtgärd</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Description" xml:space="preserve">
+        <value>Anteckningar efter den åtgärd de dokumenterade.</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Name" xml:space="preserve">
+        <value>Dagliga avslut mot dagsmålet</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Description" xml:space="preserve">
+        <value>Varje analytikers genomsnittliga avslut per dag mot dagsmålet.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Name" xml:space="preserve">
+        <value>Aktuella lås</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Description" xml:space="preserve">
+        <value>Ärenden som en analytiker har låst just nu och hur länge.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Name" xml:space="preserve">
+        <value>Tilldelningar</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Description" xml:space="preserve">
+        <value>Ärenden som flyttats från en person till en annan.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Name" xml:space="preserve">
+        <value>Aktivitetslogg för ett ärende</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Description" xml:space="preserve">
+        <value>Varje händelse på det ärende vars identifierare du anger.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Name" xml:space="preserve">
+        <value>Ärenden: Flöde och överlämningar</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Description" xml:space="preserve">
+        <value>Hur ärenden rör sig genom arbetsflödet: övergångar mellan statusar, tid i varje status, automatiska eskaleringar, ärendets livslängd, uppskjutanden, återöppningar och arbetsflödesändringar.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Name" xml:space="preserve">
+        <value>Övergångar från status till status</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Description" xml:space="preserve">
+        <value>Hur många ärenden som flyttades från varje status till varje annan status.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Name" xml:space="preserve">
+        <value>Ärenden som passerat varje status</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Description" xml:space="preserve">
+        <value>Hur många ärenden som passerade genom varje status.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Name" xml:space="preserve">
+        <value>Tid i varje status (flöde)</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Description" xml:space="preserve">
+        <value>Spridningen av den tid ärenden tillbringade i varje status.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Name" xml:space="preserve">
+        <value>Automatiska eskaleringar per status</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Description" xml:space="preserve">
+        <value>Automatiska eskaleringar ut från varje status.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Name" xml:space="preserve">
+        <value>Ärendets livslängd</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Description" xml:space="preserve">
+        <value>Ett histogram över hur många dagar ärenden förblir öppna.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Name" xml:space="preserve">
+        <value>Uppskjutna och återöppnade ärenden per månad</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Description" xml:space="preserve">
+        <value>Ärenden som sköts upp och återöppnades varje månad.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Name" xml:space="preserve">
+        <value>Arbetsflödesändringar</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Description" xml:space="preserve">
+        <value>Varje förflyttning av ett ärende mellan statusar och vem som gjorde den.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Name" xml:space="preserve">
+        <value>Ärenden: Undertryckningar och åsidosättningar</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Description" xml:space="preserve">
+        <value>Styrda undantag från detektering: begäranden om undertryckning per tillstånd och månad, tid till beslut, undertryckningar som snart löper ut, deras vidare påverkan och de åsidosättningar som gäller.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Name" xml:space="preserve">
+        <value>Begäranden om undertryckning per tillstånd</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Description" xml:space="preserve">
+        <value>Begäranden om undertryckning efter deras tillstånd.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Name" xml:space="preserve">
+        <value>Begäranden om undertryckning per månad</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Description" xml:space="preserve">
+        <value>Begäranden om undertryckning varje månad, per tillstånd.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Name" xml:space="preserve">
+        <value>Timmar till beslut om undertryckning</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Description" xml:space="preserve">
+        <value>Ett histogram över de timmar det tog att avgöra begäranden om undertryckning.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Name" xml:space="preserve">
+        <value>Undertryckningar som löper ut inom 30 dagar</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Description" xml:space="preserve">
+        <value>Godkända undertryckningar som upphör inom trettio dagar.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Name" xml:space="preserve">
+        <value>Undertryckningarnas vidare påverkan</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Description" xml:space="preserve">
+        <value>Hur många andra transaktioner och nycklar varje undertryckning också omfattar.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Name" xml:space="preserve">
+        <value>Gällande åsidosättningar per regel och effekt</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Description" xml:space="preserve">
+        <value>Gällande åsidosättningar per regel och effekt, med det närmaste utgångsdatumet.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Name" xml:space="preserve">
+        <value>Skapade åsidosättningar per månad</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Description" xml:space="preserve">
+        <value>Åsidosättningar som skapades varje månad.</value>
+    </data>
+    <data name="Screening.SanctionsLists.Name" xml:space="preserve">
+        <value>Screening: Sanktionslistor</value>
+    </data>
+    <data name="Screening.SanctionsLists.Description" xml:space="preserve">
+        <value>Sanktionslistorna i detalj: poster per källa, importkörningar och avvisade rader, stoppord, träffar per matchningsavstånd och månad samt screeningkonfigurationen.</value>
+    </data>
+    <data name="Screening.SanctionsLists.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Screening.SanctionsLists.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>Poster per källa</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>Hur många poster varje källa innehåller.</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Name" xml:space="preserve">
+        <value>Poster som lagts till och tagits bort per import</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Description" xml:space="preserve">
+        <value>Poster som infogades, togs bort och avvisades av varje import.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Name" xml:space="preserve">
+        <value>Importkörningar</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Description" xml:space="preserve">
+        <value>Varje import av sanktionslista med antal, varaktighet och utfall.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>Avvisade rader efter orsak</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>Varför rader i listimporter avvisades.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Name" xml:space="preserve">
+        <value>Avvisade rader</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Description" xml:space="preserve">
+        <value>Enskilda rader som avvisades av importer, med orsak.</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Name" xml:space="preserve">
+        <value>Stoppord</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Description" xml:space="preserve">
+        <value>Ord som ignoreras vid screening av namn, per kategori.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>Träffar efter matchningsavstånd</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>Screeningträffar efter hur nära matchningen var.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Name" xml:space="preserve">
+        <value>Träffar per månad</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Description" xml:space="preserve">
+        <value>Screeningträffar varje månad.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>Screeningens konfiguration</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>Hur varje screening är uppsatt: screenat fält, algoritm och tröskelvärden.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Name" xml:space="preserve">
+        <value>Konfiguration: Förteckning och ändringsgranskning</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Description" xml:space="preserve">
+        <value>Vad som är konfigurerat och vem som ändrat det: konfiguration per modell och typ, ändringar per användare, godkännanderegistret, poster som väntar på godkännande, låst konfiguration, räknare och listor.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Name" xml:space="preserve">
+        <value>Konfiguration per modell och typ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Description" xml:space="preserve">
+        <value>Hur många konfigurationsposter av varje typ varje modell innehåller.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Name" xml:space="preserve">
+        <value>Ändringar per användare och månad</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Description" xml:space="preserve">
+        <value>Konfigurationsändringar som varje användare gjorde varje månad.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Name" xml:space="preserve">
+        <value>Ändringslogg</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Description" xml:space="preserve">
+        <value>Senaste konfigurationsändringar med vem som gjorde dem.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Name" xml:space="preserve">
+        <value>Godkännanderegister</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Description" xml:space="preserve">
+        <value>Godkännandebeslut om konfigurationsändringar med anteckningen.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Name" xml:space="preserve">
+        <value>Väntar på godkännande per typ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Description" xml:space="preserve">
+        <value>Ändringar som väntar på godkännande och hur länge.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Name" xml:space="preserve">
+        <value>Avslagna och återlämnade ändringar</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Description" xml:space="preserve">
+        <value>Ändringar som avslogs eller lämnades tillbaka till den som gjorde dem.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Name" xml:space="preserve">
+        <value>Handläggningstid för regelgodkännande per månad</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Description" xml:space="preserve">
+        <value>Spridningen av den tid det tog att godkänna regler, per månad.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Name" xml:space="preserve">
+        <value>Ändringar godkända av upphovspersonen</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Description" xml:space="preserve">
+        <value>Ändringar där upphovspersonen också godkände, vilket styrningen ska förhindra.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Name" xml:space="preserve">
+        <value>Inaktiv och låst konfiguration</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Description" xml:space="preserve">
+        <value>Konfiguration som är inaktiv eller låst.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Name" xml:space="preserve">
+        <value>Begärandefält och rapportering</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Description" xml:space="preserve">
+        <value>Fälten i begärans nyttolast och om de är tillgängliga för rapporter och sökning.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Name" xml:space="preserve">
+        <value>Förteckning över TTL-räknare</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Description" xml:space="preserve">
+        <value>Varje räknare med livslängd, med dess fönster och tillstånd.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Name" xml:space="preserve">
+        <value>Listor och värden som löper ut</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Description" xml:space="preserve">
+        <value>Listor med värden som löper ut inom de kommande trettio dagarna.</value>
+    </data>
+    <data name="Models.MachineLearning.Name" xml:space="preserve">
+        <value>Modeller: Maskininlärning</value>
+    </data>
+    <data name="Models.MachineLearning.Description" xml:space="preserve">
+        <value>Maskininlärningsmodellerna: Exhaustive-sökmodeller och den befordrade modellens förväxlingsmatris, ROC-kurva och variabelkorrelation, samt träningskörningar och mått för avancerad analys.</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Name" xml:space="preserve">
+        <value>Exhaustive-modeller</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Description" xml:space="preserve">
+        <value>Exhaustive-sökmodeller med status, poäng och dagar sedan träning.</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Name" xml:space="preserve">
+        <value>Befordrad modells förväxlingsmatris</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Description" xml:space="preserve">
+        <value>Förutsagt mot faktiskt för den befordrade modellen.</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Name" xml:space="preserve">
+        <value>Den befordrade modellens ROC-kurva</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Description" xml:space="preserve">
+        <value>ROC-kurvan för den befordrade modellen.</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Name" xml:space="preserve">
+        <value>Variablers korrelation med utfallet</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Description" xml:space="preserve">
+        <value>Hur starkt varje variabel korrelerar med utfallet.</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Name" xml:space="preserve">
+        <value>Poäng för varje försök under sökningen</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Description" xml:space="preserve">
+        <value>Poängen för varje försök under sökningens gång.</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Name" xml:space="preserve">
+        <value>Förutsagt mot faktiskt</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Description" xml:space="preserve">
+        <value>Det förutsagda mot det faktiska värdet för den befordrade modellen.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Name" xml:space="preserve">
+        <value>Träningskörningar för avancerad analys</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Description" xml:space="preserve">
+        <value>Varje träningskörning för avancerad analys med status och förlopp.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Name" xml:space="preserve">
+        <value>Mått för avancerad analys per körning</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Description" xml:space="preserve">
+        <value>Måtten för den valda träningskörningen.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Name" xml:space="preserve">
+        <value>Variabelbetydelse i avancerad analys</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Description" xml:space="preserve">
+        <value>Betydelsen av varje variabel i den valda träningskörningen.</value>
+    </data>
+    <data name="Network.Graph.Name" xml:space="preserve">
+        <value>Nätverk: Graf</value>
+    </data>
+    <data name="Network.Graph.Description" xml:space="preserve">
+        <value>Nätverksanalysen av länkade entiteter: samhällen, upptäckta mönster, de mest sammankopplade noderna enligt PageRank, noder nära bekräftade ärenden, kanter och komponentstorlekar.</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Name" xml:space="preserve">
+        <value>Samhällen efter storlek och bekräftelsegrad</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Description" xml:space="preserve">
+        <value>Samhällen efter storlek mot hur ofta deras ärenden bekräftades.</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Name" xml:space="preserve">
+        <value>Samhällenas rankingtabell</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Description" xml:space="preserve">
+        <value>Samhällen rankade med täthet och bekräftelsegrad.</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Name" xml:space="preserve">
+        <value>Mönster efter typ och tillstånd</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Description" xml:space="preserve">
+        <value>Upptäckta mönster efter typ och tillstånd.</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Name" xml:space="preserve">
+        <value>Upptäckta mönster per vecka</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Description" xml:space="preserve">
+        <value>Mönster som upptäcktes varje vecka.</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Name" xml:space="preserve">
+        <value>Mönsterregister</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Description" xml:space="preserve">
+        <value>Varje upptäckt mönster med dess poäng, medlemmar och ärende.</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Name" xml:space="preserve">
+        <value>Mest sammankopplade noder enligt PageRank</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Description" xml:space="preserve">
+        <value>De mest sammankopplade noderna rankade enligt PageRank med närliggande bekräftade ärenden.</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Name" xml:space="preserve">
+        <value>Noder nära bekräftade ärenden</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Description" xml:space="preserve">
+        <value>Noder efter avstånd till ett bekräftat ärende.</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Name" xml:space="preserve">
+        <value>Kanter efter typ</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Description" xml:space="preserve">
+        <value>Kanter efter typ med deras totala belopp.</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Name" xml:space="preserve">
+        <value>Komponentstorlekar</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Description" xml:space="preserve">
+        <value>Ett histogram över storleken på sammanhängande komponenter.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Name" xml:space="preserve">
+        <value>Plattform: Hälsa och prestanda</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Description" xml:space="preserve">
+        <value>Hur plattformen körs: anrop, svarstid, tid och minne per steg, köbalanser, arkiveringstider och varningar, noder och synkronisering samt omprocessningskörningar.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Name" xml:space="preserve">
+        <value>Anrop per timme</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Description" xml:space="preserve">
+        <value>Anrop och larm varje timme.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Name" xml:space="preserve">
+        <value>Svarstid</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Description" xml:space="preserve">
+        <value>Genomsnittlig och långsammaste svarstid varje dag.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Name" xml:space="preserve">
+        <value>Tidsåtgång per steg</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Description" xml:space="preserve">
+        <value>Tid som lagts i varje processteg per dag.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Name" xml:space="preserve">
+        <value>Allokerat minne per steg</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Description" xml:space="preserve">
+        <value>Minne som allokerats av varje processteg.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Name" xml:space="preserve">
+        <value>Köbalanser</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Description" xml:space="preserve">
+        <value>Köbalanser för arkiv och aktiveringsbevakare varje timme.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Name" xml:space="preserve">
+        <value>Implicita asynkrona tidsgränser</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Description" xml:space="preserve">
+        <value>Anrop som översteg tidsgränsen och gick över till asynkron hantering.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Name" xml:space="preserve">
+        <value>Arkiveringens stegtider</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Description" xml:space="preserve">
+        <value>Tid som lagts i varje arkiveringssteg per dag.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Name" xml:space="preserve">
+        <value>Varningar från arkivering och ärendeskapande</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Description" xml:space="preserve">
+        <value>Varningar från arkiveringen och ärendeskapandet.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Name" xml:space="preserve">
+        <value>Noder och synkronisering</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Description" xml:space="preserve">
+        <value>Varje nod med dess senaste hjärtslag och senaste synkronisering.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Name" xml:space="preserve">
+        <value>Synkroniseringsschema</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Description" xml:space="preserve">
+        <value>Begärda synkroniseringar och när de är schemalagda.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Name" xml:space="preserve">
+        <value>Omprocessningskörningar</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Description" xml:space="preserve">
+        <value>Omprocessningskörningar med de rader som valts ut, matchats och processats.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Name" xml:space="preserve">
+        <value>Exporter, importer, ögonblicksbilder och jämförelser</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Description" xml:space="preserve">
+        <value>Exporter, importer, ögonblicksbilder och jämförelser som körts.</value>
+    </data>
+    <data name="Platform.ReportingUsage.Name" xml:space="preserve">
+        <value>Plattform: Rapportanvändning</value>
+    </data>
+    <data name="Platform.ReportingUsage.Description" xml:space="preserve">
+        <value>Hur instrumentpanelerna själva används: rapporter som körts per dag och användare, datakällor som misslyckas, de långsammaste datakällorna och de som aldrig körts.</value>
+    </data>
+    <data name="Platform.ReportingUsage.From.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden börjar.</value>
+    </data>
+    <data name="Platform.ReportingUsage.To.Description" xml:space="preserve">
+        <value>Hur många dagar före idag perioden slutar. 0 betyder idag.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Name" xml:space="preserve">
+        <value>Körda rapporter per dag</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Description" xml:space="preserve">
+        <value>Rapportkörningar varje dag.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Name" xml:space="preserve">
+        <value>Körda rapporter per användare</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Description" xml:space="preserve">
+        <value>Rapportkörningar per användare.</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Name" xml:space="preserve">
+        <value>Fel per datakälla</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Description" xml:space="preserve">
+        <value>Datakällor som misslyckades och hur ofta.</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Name" xml:space="preserve">
+        <value>Långsammaste datakällor</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Description" xml:space="preserve">
+        <value>Datakällor rankade efter hur lång tid de tar att köra.</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Name" xml:space="preserve">
+        <value>Datakällor som aldrig körts i fönstret</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Description" xml:space="preserve">
+        <value>Datakällor som inte kördes under perioden.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Name" xml:space="preserve">
+        <value>Ärende: Arbetsflödespanel</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Description" xml:space="preserve">
+        <value>Panelen som visas på ett enskilt ärende: ärendet i överblick, dess servicenivåer, var det befinner sig i arbetsflödet, vad som öppnade det, vad som hänt med det, anteckningar, nyckelns historik, andra ärenden och nätverkssignaler.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Name" xml:space="preserve">
+        <value>Ärendet i överblick</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Description" xml:space="preserve">
+        <value>Ärendet med status, arbetsflöde, ålder, riskfält, prioritet, handläggare och tidsfrist.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Name" xml:space="preserve">
+        <value>Arbetsflödets servicenivåer</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Description" xml:space="preserve">
+        <value>Varje servicenivå i arbetsflödet med förfluten tid mot målet.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Name" xml:space="preserve">
+        <value>Var ärendet befinner sig i arbetsflödet</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Description" xml:space="preserve">
+        <value>Arbetsflödets statusar med den aktuella markerad.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Name" xml:space="preserve">
+        <value>Tid i statusen och vad som eskalerar den</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Description" xml:space="preserve">
+        <value>Hur länge ärendet har haft sin status och vad som kommer att eskalera det.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Name" xml:space="preserve">
+        <value>Köplats</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Description" xml:space="preserve">
+        <value>Ärendets plats i kön för dess status.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Name" xml:space="preserve">
+        <value>Regeln som öppnade ärendet</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Description" xml:space="preserve">
+        <value>Regeln som öppnade ärendet och dess godkännande.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Name" xml:space="preserve">
+        <value>Transaktionen som öppnade ärendet</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Description" xml:space="preserve">
+        <value>Transaktionen som öppnade ärendet med dess regler, taggar och träffar.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Name" xml:space="preserve">
+        <value>Vad som hänt med ärendet</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Description" xml:space="preserve">
+        <value>Varje händelse på ärendet.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Name" xml:space="preserve">
+        <value>Anteckningar</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Description" xml:space="preserve">
+        <value>Anteckningarna som skrivits på ärendet.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Name" xml:space="preserve">
+        <value>Historik för denna nyckel</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Description" xml:space="preserve">
+        <value>Transaktioner och larm för ärendets nyckel per månad.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Name" xml:space="preserve">
+        <value>Andra ärenden för denna nyckel</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Description" xml:space="preserve">
+        <value>Andra ärenden för samma nyckel.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Name" xml:space="preserve">
+        <value>Nätverkssignaler för denna nyckel</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Description" xml:space="preserve">
+        <value>Grafsignaler för ärendets nyckel.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Name" xml:space="preserve">
+        <value>Undertryckningar på detta ärende</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Description" xml:space="preserve">
+        <value>Begäranden om undertryckning på ärendet.</value>
+    </data>
+</root>

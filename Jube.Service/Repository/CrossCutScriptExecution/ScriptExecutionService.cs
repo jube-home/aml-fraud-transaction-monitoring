@@ -29,7 +29,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Repository.CrossCutScriptExecution
 {
-    public sealed class ScriptExecutionService
+    public sealed partial class ScriptExecutionService
     {
         private const int MaxScriptChars = 200000;
         private const int MinTimeoutSeconds = 1;
@@ -204,8 +204,8 @@ namespace Jube.Service.Repository.CrossCutScriptExecution
             return resolved;
         }
 
-        private static readonly System.Text.RegularExpressions.Regex rIdentifier =
-            new(@"^(?:[a-zA-Z]|\.(?![0-9]))[a-zA-Z0-9._]*$", System.Text.RegularExpressions.RegexOptions.Compiled);
+        [System.Text.RegularExpressions.GeneratedRegex(@"^(?:[a-zA-Z]|\.(?![0-9]))[a-zA-Z0-9._]*$")]
+        private static partial System.Text.RegularExpressions.Regex RIdentifier();
 
         private static void ValidateRunRequest(string script, int? timeoutSeconds,
             IReadOnlyList<RScriptDataframeRequest>? dataframes, IReadOnlyList<RScriptVariableRequest>? variables)
@@ -246,7 +246,7 @@ namespace Jube.Service.Repository.CrossCutScriptExecution
 
             foreach (var dataframe in dataframes ?? [])
             {
-                if (string.IsNullOrWhiteSpace(dataframe.Name) || !rIdentifier.IsMatch(dataframe.Name))
+                if (string.IsNullOrWhiteSpace(dataframe.Name) || !RIdentifier().IsMatch(dataframe.Name))
                 {
                     failures.Add(new ValidationFailure(nameof(dataframes),
                         $"'{dataframe.Name}' is not a valid R identifier for a dataframe name.")
@@ -274,7 +274,7 @@ namespace Jube.Service.Repository.CrossCutScriptExecution
 
             foreach (var variable in variables ?? [])
             {
-                if (string.IsNullOrWhiteSpace(variable.Name) || !rIdentifier.IsMatch(variable.Name))
+                if (string.IsNullOrWhiteSpace(variable.Name) || !RIdentifier().IsMatch(variable.Name))
                 {
                     failures.Add(new ValidationFailure(nameof(variables),
                         $"'{variable.Name}' is not a valid R identifier for a variable name.")
@@ -310,34 +310,32 @@ namespace Jube.Service.Repository.CrossCutScriptExecution
 
         private static bool VariableValueWithinLimits(object value, out string reason)
         {
-            if (value is JsonElement { ValueKind: JsonValueKind.Array } array)
+            switch (value)
             {
-                if (array.GetArrayLength() > MaxVariableVectorElements)
+                case JsonElement { ValueKind: JsonValueKind.Array } array:
                 {
-                    reason = $"at most {MaxVariableVectorElements} elements are allowed in one variable's array.";
-
-                    return false;
-                }
-
-                foreach (var element in array.EnumerateArray())
-                {
-                    if (!VariableValueWithinLimits(element, out reason))
+                    if (array.GetArrayLength() > MaxVariableVectorElements)
                     {
+                        reason = $"at most {MaxVariableVectorElements} elements are allowed in one variable's array.";
+
                         return false;
                     }
+
+                    foreach (var element in array.EnumerateArray())
+                    {
+                        if (!VariableValueWithinLimits(element, out reason))
+                        {
+                            return false;
+                        }
+                    }
+
+                    break;
                 }
+                case JsonElement { ValueKind: JsonValueKind.String } text when
+                    (text.GetString()?.Length ?? 0) > MaxVariableStringChars:
+                    reason = $"at most {MaxVariableStringChars} characters are allowed in one variable's string.";
 
-                reason = "";
-
-                return true;
-            }
-
-            if (value is JsonElement { ValueKind: JsonValueKind.String } text &&
-                (text.GetString()?.Length ?? 0) > MaxVariableStringChars)
-            {
-                reason = $"at most {MaxVariableStringChars} characters are allowed in one variable's string.";
-
-                return false;
+                    return false;
             }
 
             reason = "";

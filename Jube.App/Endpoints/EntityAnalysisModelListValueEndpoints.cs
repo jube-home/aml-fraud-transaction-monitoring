@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +22,6 @@ using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Dto.EntityAnalysisModelListValue;
 using Jube.Dto.EntityApproval;
 using Jube.Service.EntityAnalysisModelListValue;
@@ -45,6 +46,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelListValueService.RequiredPermissions)
                 .WithTags("EntityAnalysisModelListValue");
 
             group.MapGet("", GetAsync)
@@ -88,45 +90,24 @@ namespace Jube.App.Endpoints
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelListValueRetract");
 
-            endpoints.MapPost(CsvUploadBase, UploadCsvAsync)
+            endpoints.MapPost(CsvUploadBase + "/{entityAnalysisModelListId:int}", UploadCsvAsync)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelListValueService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithTags("EntityAnalysisModelListValue")
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelListValueUploadCsv");
         }
 
-        private static async Task<int> ResolveListIdAsync(HttpContext httpContext)
-        {
-            if (httpContext.Request.Query.TryGetValue("entityAnalysisModelListId", out var queryValue) &&
-                int.TryParse(queryValue, out var queryId))
-            {
-                return queryId;
-            }
-
-            if (httpContext.Request.HasFormContentType)
-            {
-                var form = await httpContext.Request.ReadFormAsync();
-
-                if (form.TryGetValue("entityAnalysisModelListId", out var formValue) &&
-                    int.TryParse(formValue, out var formId))
-                {
-                    return formId;
-                }
-            }
-
-            return 0;
-        }
-
         private static async Task<IResult> UploadCsvAsync(
-            IFormFileCollection files, HttpContext httpContext, ILog log,
+            int entityAnalysisModelListId, IFormFileCollection files, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
-            var entityAnalysisModelListId = await ResolveListIdAsync(httpContext);
 
             if (log.IsDebugEnabled)
             {
@@ -143,7 +124,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
 
                 var dtos = new List<EntityAnalysisModelListValueCsvFileDto>();
 
@@ -180,6 +161,15 @@ namespace Jube.App.Endpoints
 
                 return TypedResults.Forbid();
             }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CsvUploadBase}: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
+            }
             catch (NotFoundException)
             {
                 if (log.IsWarnEnabled)
@@ -214,25 +204,12 @@ namespace Jube.App.Endpoints
             }
         }
 
-        private static async Task<int?> ResolveIdAsync(HttpContext httpContext)
+        private static int? ResolveId(HttpContext httpContext)
         {
-            if (httpContext.Request.Query.TryGetValue("id", out var queryValue) &&
-                int.TryParse(queryValue, out var queryId))
-            {
-                return queryId;
-            }
-
-            if (httpContext.Request.HasFormContentType)
-            {
-                var form = await httpContext.Request.ReadFormAsync();
-
-                if (form.TryGetValue("id", out var formValue) && int.TryParse(formValue, out var formId))
-                {
-                    return formId;
-                }
-            }
-
-            return null;
+            return httpContext.Request.Query.TryGetValue("id", out var queryValue) &&
+                   int.TryParse(queryValue, out var queryId)
+                ? queryId
+                : null;
         }
 
         private static async Task<IResult> GetAsync(
@@ -254,7 +231,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.GetAsync(token);
 
                 return TypedResults.Ok(result);
@@ -328,9 +305,9 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
-                var result = await service.GetByEntityAnalysisModelListIdAsync(entityAnalysisModelListId, token,
-                    IncludeDeletedOf(httpContext));
+                    token);
+                var result = await service.GetByEntityAnalysisModelListIdAsync(entityAnalysisModelListId,
+                    IncludeDeletedOf(httpContext), token);
 
                 return TypedResults.Ok(result);
             }
@@ -390,7 +367,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.GetByIdAsync(id, token);
 
                 return TypedResults.Ok(result);
@@ -449,7 +426,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.InsertAsync(model, token);
 
                 return TypedResults.Ok(result);
@@ -517,7 +494,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.UpdateAsync(model, token);
 
                 return TypedResults.Ok(result);
@@ -558,6 +535,21 @@ namespace Jube.App.Endpoints
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
             }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)
@@ -582,7 +574,7 @@ namespace Jube.App.Endpoints
         {
             var user = httpContext.User.Identity?.Name;
 
-            var id = await ResolveIdAsync(httpContext);
+            var id = ResolveId(httpContext);
 
             if (id is null)
             {
@@ -606,7 +598,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 await service.DeleteAsync(id.Value, token);
 
                 return TypedResults.Ok();
@@ -673,7 +665,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.ResubmitAsync(id, body?.Note, token);
                 return TypedResults.Ok(result);
             }
@@ -747,7 +739,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.RetractAsync(id, body?.Note, token);
                 return TypedResults.Ok(result);
             }

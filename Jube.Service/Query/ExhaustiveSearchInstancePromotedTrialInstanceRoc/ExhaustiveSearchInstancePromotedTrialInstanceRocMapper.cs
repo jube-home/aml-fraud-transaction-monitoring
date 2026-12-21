@@ -30,6 +30,6 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceRoc
 
         public static List<ExhaustiveSearchInstancePromotedTrialInstanceRocDto> ToDto(
             IEnumerable<DataQuery.GetExhaustiveSearchInstancePromotedTrialInstanceRocQueryDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

@@ -67,8 +67,8 @@ namespace Accord.Statistics.Models.Regression.Fitting
         ISupervisedLearning<MultipleLinearRegression, double[], double>
 #pragma warning restore 612, 618
     {
-        private readonly List<int> p = new();
-        private readonly List<int> r = new();
+        private readonly List<int> p = [];
+        private readonly List<int> r = [];
         private double[] W;
         private double[][] X;
         private int cols;
@@ -145,7 +145,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (regression == null)
@@ -170,8 +170,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
             ComputeWeights(w);
             var iter = 0;
             var limit = MaxIterations > 0 ? MaxIterations : System.Math.Max(100, 30 * cols);
-            int maxWeightIndex;
-            W.Max(out maxWeightIndex);
+            W.Max(out var maxWeightIndex);
 
             while (r.Count > 0 && W[maxWeightIndex] > Tolerance && iter < limit)
             {

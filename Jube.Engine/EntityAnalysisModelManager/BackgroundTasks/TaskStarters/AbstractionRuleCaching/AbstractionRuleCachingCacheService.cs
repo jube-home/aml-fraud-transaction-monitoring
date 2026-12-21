@@ -16,7 +16,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ab
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Cache.Redis;
+    using Cache.Resp;
     using Dictionary;
     using EntityAnalysisModel;
     using EntityAnalysisModel.Models.Models;
@@ -43,10 +43,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ab
 
                 var deleteLineCacheKeys = distinctSearchKey.SearchKeyCacheTtlInterval switch
                 {
-                    "s" => value.AddSeconds(distinctSearchKey.SearchKeyCacheTtlValue * -1),
-                    "n" => value.AddMinutes(distinctSearchKey.SearchKeyCacheTtlValue * -1),
-                    "h" => value.AddHours(distinctSearchKey.SearchKeyCacheTtlValue * -1),
-                    _ => value.AddDays(distinctSearchKey.SearchKeyCacheTtlValue * -1)
+                    "s" => value.AddSeconds((double)distinctSearchKey.SearchKeyCacheTtlValue * -1),
+                    "n" => value.AddMinutes((double)distinctSearchKey.SearchKeyCacheTtlValue * -1),
+                    "h" => value.AddHours((double)distinctSearchKey.SearchKeyCacheTtlValue * -1),
+                    _ => value.AddDays((double)distinctSearchKey.SearchKeyCacheTtlValue * -1)
                 };
 
                 if (entityAnalysisModel.Services.Log.IsInfoEnabled)

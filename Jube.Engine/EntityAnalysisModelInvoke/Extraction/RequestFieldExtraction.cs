@@ -16,12 +16,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
     using System;
     using System.Globalization;
     using System.IO;
+    using Jube.Data.Context;
+    using Jube.Data.Helpers;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
     public static class RequestFieldExtraction
     {
-        private const int ReferenceDateFromClock = 3;
+        public const int ReferenceDateFromClock = 3;
 
         public static JObject Parse(TextReader reader)
         {
@@ -35,7 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         {
             try
             {
-                var value = json.SelectToken(xPath)?.ToString();
+                var value = BoundedJsonPath.Select(json, xPath)?.ToString();
 
                 if (value == null && !string.IsNullOrEmpty(defaultValue))
                 {
@@ -79,7 +81,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 case 3:
                 case 6:
                 case 7:
-                    if (double.TryParse(value, out var doubleValue))
+                    if (double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands,
+                            CultureInfo.CurrentCulture,
+                            out var doubleValue))
                     {
                         converted = doubleValue;
 
@@ -109,10 +113,24 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
         public static DateTime ParseDate(string value, bool assumeLocal, DateTime utcNow)
         {
-            return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture,
-                assumeLocal ? DateTimeStyles.AssumeLocal : DateTimeStyles.AssumeUniversal, out var parsed)
-                ? parsed.UtcDateTime
-                : utcNow;
+            return ParseDate(value, assumeLocal, utcNow, UtcTimestampStorage.HostTimeZone);
+        }
+
+        public static DateTime ParseDate(string value, bool assumeLocal, DateTime utcNow, TimeZoneInfo hostTimeZone)
+        {
+            if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+                    out var parsed))
+            {
+                return utcNow;
+            }
+
+            if (!assumeLocal || !DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind,
+                    out var wallClock) || wallClock.Kind != DateTimeKind.Unspecified)
+            {
+                return parsed.UtcDateTime;
+            }
+
+            return DateTime.SpecifyKind(wallClock - hostTimeZone.GetUtcOffset(wallClock), DateTimeKind.Utc);
         }
 
         public static DateTime ReferenceDate(JObject json, int referenceDatePayloadLocationTypeId,
@@ -123,7 +141,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 return utcNow;
             }
 
-            var token = json?.SelectToken(referenceDateXPath);
+            var token = BoundedJsonPath.Select(json, referenceDateXPath);
 
             return token == null ? utcNow : ParseDate(token.Value<string>(), assumeLocal, utcNow);
         }

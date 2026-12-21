@@ -23,15 +23,7 @@ namespace Jube.Charting.More
 
         public static double[] Finite(IReadOnlyList<double> values)
         {
-            var result = new List<double>(values.Count);
-
-            foreach (var v in values)
-            {
-                if (double.IsFinite(v))
-                {
-                    result.Add(v);
-                }
-            }
+            var result = values.Where(double.IsFinite).ToList();
 
             result.Sort();
 
@@ -83,6 +75,7 @@ namespace Jube.Charting.More
 
             var sum = 0.0;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var v in sorted)
             {
                 sum += (v - mean) * (v - mean);
@@ -163,11 +156,13 @@ namespace Jube.Charting.More
 
                     for (var i = 0; i <= BinnedPoints; i++)
                     {
-                        if (counts[i] > 0)
+                        if (!(counts[i] > 0))
                         {
-                            c.Add(s[0] + (i + 0.5) * width);
-                            w.Add(counts[i]);
+                            continue;
                         }
+
+                        c.Add(s[0] + (i + 0.5) * width);
+                        w.Add(counts[i]);
                     }
 
                     centres = [.. c];
@@ -188,7 +183,7 @@ namespace Jube.Charting.More
                 {
                     var z = (x - centres[i]) / h;
 
-                    if (z > 8 || z < -8)
+                    if (z is > 8 or < -8)
                     {
                         continue;
                     }

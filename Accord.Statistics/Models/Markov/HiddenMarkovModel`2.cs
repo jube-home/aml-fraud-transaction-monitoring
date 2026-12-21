@@ -218,8 +218,7 @@ namespace Accord.Statistics.Models.Markov
         protected HiddenMarkovModel(ITopology topology)
             : this()
         {
-            double[,] a;
-            NumberOfStates = topology.Create(true, out a, out logPi);
+            NumberOfStates = topology.Create(true, out var a, out logPi);
             LogTransitions = a.ToJagged();
             NumberOfOutputs = NumberOfStates;
         }
@@ -247,10 +246,7 @@ namespace Accord.Statistics.Models.Markov
         public HiddenMarkovModel(ITopology topology, Func<int, TDistribution> emissions)
             : this(topology)
         {
-            if (emissions == null)
-            {
-                throw new ArgumentNullException("emissions");
-            }
+            ArgumentNullException.ThrowIfNull(emissions);
 
             // Initialize B using the initial distribution
             B = new TDistribution[NumberOfStates];
@@ -427,13 +423,9 @@ namespace Accord.Statistics.Models.Markov
             ref int[] path)
         {
             var T = x.Length;
-            int maxState;
-            logLikelihood = viterbiLikelihood(x, lnFwd, s, out maxState);
+            logLikelihood = viterbiLikelihood(x, lnFwd, s, out var maxState);
 
-            if (path == null)
-            {
-                path = new int[T];
-            }
+            path ??= new int[T];
 
             // Trackback
             path[T - 1] = maxState;
@@ -542,10 +534,7 @@ namespace Accord.Statistics.Models.Markov
             // Reference: C. S. Foo, CS262 Winter 2007, Lecture 5, Stanford
             // http://ai.stanford.edu/~serafim/CS262_2007/notes/lecture5.pdf
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             double logLikelihood;
 
@@ -767,10 +756,7 @@ namespace Accord.Statistics.Models.Markov
         /// </example>
         public TObservation Predict(TObservation[] observations)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             return Predict(observations, out _);
         }
@@ -799,10 +785,7 @@ namespace Accord.Statistics.Models.Markov
         /// </example>
         public TObservation Predict(TObservation[] observations, out double logLikelihood)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             // Compute the next observation (currently only one ahead is supported).
             return predict(observations, 1, out logLikelihood, out _)[0];
@@ -1239,10 +1222,8 @@ namespace Accord.Statistics.Models.Markov
         {
             // Matrix to store the probabilities in assuming the next
             // observations (prediction) will belong to each state.
-            double[][] weights;
-
             // Compute the next observation (currently only one ahead is supported).
-            var prediction = predict(observations, 1, out logLikelihood, out weights);
+            var prediction = predict(observations, 1, out logLikelihood, out var weights);
 
             // Create the mixture distribution defining the model likelihood in
             // assuming the next observation belongs will belong to each state.
@@ -1261,10 +1242,8 @@ namespace Accord.Statistics.Models.Markov
         {
             // Matrix to store the probabilities in assuming the next
             // observations (prediction) will belong to each state.
-            double[][] weights;
-
             // Compute the next observation (currently only one ahead is supported).
-            var prediction = predict(observations, 1, out logLikelihood, out weights);
+            var prediction = predict(observations, 1, out logLikelihood, out var weights);
 
             // Create the mixture distribution defining the model likelihood in
             // assuming the next observation belongs will belong to each state.
@@ -1280,8 +1259,6 @@ namespace Accord.Statistics.Models.Markov
         private TObservation[] predict(TObservation[] observations, int next, out double logLikelihood,
             out double[][] lnFuture)
         {
-            var T = next;
-
             var lnA = LogTransitions;
 
             var prediction = new TObservation[next];
@@ -1299,7 +1276,7 @@ namespace Accord.Statistics.Models.Markov
 
             // Create a matrix to store the future probabilities for the prediction
             // sequence and copy the latest forward probabilities on its first row.
-            var lnFwd = new double[T + 1][];
+            var lnFwd = new double[next + 1][];
             for (var i = 0; i < lnFwd.Length; i++)
             {
                 lnFwd[i] = new double[NumberOfStates];
@@ -1314,7 +1291,7 @@ namespace Accord.Statistics.Models.Markov
 
 
             // 2. Induction
-            for (var t = 0; t < T; t++)
+            for (var t = 0; t < next; t++)
             {
                 var weights = lnFwd[t + 1];
 
@@ -1330,9 +1307,9 @@ namespace Accord.Statistics.Models.Markov
                 }
 
                 var sumWeight = double.NegativeInfinity;
-                for (var i = 0; i < weights.Length; i++)
+                foreach (var weight in weights)
                 {
-                    sumWeight = Special.LogSum(sumWeight, weights[i]);
+                    sumWeight = Special.LogSum(sumWeight, weight);
                 }
 
                 for (var i = 0; i < weights.Length; i++)
@@ -1364,8 +1341,7 @@ namespace Accord.Statistics.Models.Markov
 
         private static TObservation getMode(TDistribution dist)
         {
-            var uni = dist as IUnivariateDistribution<TObservation>;
-            if (uni != null)
+            if (dist is IUnivariateDistribution<TObservation> uni)
             {
                 // TODO: Add support for proper mode calculation 
                 // (with correct type) in IUnivariateDistribution
@@ -1384,7 +1360,8 @@ namespace Accord.Statistics.Models.Markov
                     throw new ArgumentException("The hidden states vector must "
                                                 + "only contain values higher than or equal to 0 and less than " +
                                                 NumberOfStates
-                                                + ". The value at the position " + i + " is " + path[i] + ".", "path",
+                                                + ". The value at the position " + i + " is " + path[i] + ".",
+                        nameof(path),
                         ex);
                 }
             }

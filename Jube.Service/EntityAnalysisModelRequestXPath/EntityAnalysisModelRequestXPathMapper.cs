@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
                     Id = requestXPath.Id,
                     EntityAnalysisModelId = requestXPath.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = requestXPath.Name,
+                    Description = requestXPath.Description,
                     Active = requestXPath.Active == 1,
                     Locked = requestXPath.Locked == 1,
                     DataTypeId = requestXPath.DataTypeId.GetValueOrDefault(),
@@ -64,16 +65,18 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
 
         public static List<EntityAnalysisModelRequestXPathDto> ToDto(IEnumerable<RequestXPathPoco>? source)
         {
-            return (source ?? Enumerable.Empty<RequestXPathPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static RequestXPathPoco ToPoco(EntityAnalysisModelRequestXPathDto dto)
         {
             return new RequestXPathPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 DataTypeId = dto.DataTypeId,

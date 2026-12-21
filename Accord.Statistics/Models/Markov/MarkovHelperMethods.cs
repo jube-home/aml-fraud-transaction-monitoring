@@ -48,19 +48,14 @@ namespace Accord.Statistics.Models.Markov
         /// </summary>
         internal static double[][] convertNoCheck(Array array, int dimension)
         {
-            var multivariate = array as double[][];
-            if (multivariate != null)
+            if (array is double[][] multivariate)
             {
                 return multivariate;
             }
 
-            var univariate = array as double[];
-            if (univariate != null)
-            {
-                return univariate.Split(dimension);
-            }
-
-            throw new ArgumentException("Invalid array argument type.", "array");
+            return array is double[] univariate
+                ? univariate.Split(dimension)
+                : throw new ArgumentException("Invalid array argument type.", nameof(array));
         }
 
         /// <summary>
@@ -69,21 +64,17 @@ namespace Accord.Statistics.Models.Markov
         /// </summary>
         internal static double[][] checkAndConvert(Array observations, int dimension)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             // Test if the observations are multivariate
             {
-                var multivariate = observations as double[][];
-                if (multivariate != null)
+                if (observations is double[][] multivariate)
                 {
-                    for (var i = 0; i < multivariate.Length; i++)
+                    foreach (var observation in multivariate)
                     {
-                        if (multivariate[i].Length != dimension)
+                        if (observation.Length != dimension)
                         {
-                            throw new DimensionMismatchException("observations",
+                            throw new DimensionMismatchException(nameof(observations),
                                 "This model expects observations of length " + dimension);
                         }
                     }
@@ -92,12 +83,11 @@ namespace Accord.Statistics.Models.Markov
                 }
 
                 // Test if the observations are univariate
-                var univariate = observations as double[];
-                if (univariate != null)
+                if (observations is double[] univariate)
                 {
                     if (dimension != 1)
                     {
-                        throw new DimensionMismatchException("observations",
+                        throw new DimensionMismatchException(nameof(observations),
                             "This model expects univariate observations");
                     }
 
@@ -107,14 +97,13 @@ namespace Accord.Statistics.Models.Markov
 
             {
                 // Test if the observations are multivariate integers
-                var multivariate = observations as int[][];
-                if (multivariate != null)
+                if (observations is int[][] multivariate)
                 {
-                    for (var i = 0; i < multivariate.Length; i++)
+                    foreach (var observation in multivariate)
                     {
-                        if (multivariate[i].Length != dimension)
+                        if (observation.Length != dimension)
                         {
-                            throw new DimensionMismatchException("observations",
+                            throw new DimensionMismatchException(nameof(observations),
                                 "This model expects observations of length " + dimension);
                         }
                     }
@@ -123,12 +112,11 @@ namespace Accord.Statistics.Models.Markov
                 }
 
                 // Test if the observations are univariate
-                var univariate = observations as int[];
-                if (univariate != null)
+                if (observations is int[] univariate)
                 {
                     if (dimension != 1)
                     {
-                        throw new DimensionMismatchException("observations",
+                        throw new DimensionMismatchException(nameof(observations),
                             "This model expects univariate observations");
                     }
 
@@ -139,7 +127,7 @@ namespace Accord.Statistics.Models.Markov
             // else
             throw new ArgumentException("Argument should be either of type " +
                                         "double[] (for univariate observation) or double[][] (for " +
-                                        "multivariate observation).", "observations");
+                                        "multivariate observation).", nameof(observations));
         }
 
         internal static void CheckObservationDimensions<TObservation, TDistribution>(TObservation[][] x,
@@ -151,19 +139,15 @@ namespace Accord.Statistics.Models.Markov
 
             if (actual != expected)
             {
-                throw new InvalidOperationException(string.Format(
+                throw new InvalidOperationException(
                     "The specified emission distributions do not model observations with the same name of dimensions " +
-                    "as the training data. The training data has {0}-dimensional observations, but the emissions can model up to {1} dimensions.",
-                    expected, actual));
+                    $"as the training data. The training data has {expected}-dimensional observations, but the emissions can model up to {actual} dimensions.");
             }
         }
 
         internal static void checkArgs(int[][] observations, int symbols)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             for (var i = 0; i < observations.Length; i++)
             {
@@ -173,11 +157,11 @@ namespace Accord.Statistics.Models.Markov
 
                     if (symbol < 0 || symbol >= symbols)
                     {
-                        var message = "Observation sequences should only contain symbols that are " +
-                                      "greater than or equal to 0, and lesser than the number of symbols passed to " +
-                                      "the HiddenMarkovModel. This model is expecting at most {0} symbols.";
+                        const string message = "Observation sequences should only contain symbols that are " +
+                                               "greater than or equal to 0, and lesser than the number of symbols passed to " +
+                                               "the HiddenMarkovModel. This model is expecting at most {0} symbols.";
 
-                        throw new ArgumentOutOfRangeException("observations", string.Format(message, symbols));
+                        throw new ArgumentOutOfRangeException(nameof(observations), string.Format(message, symbols));
                     }
                 }
             }
@@ -185,13 +169,7 @@ namespace Accord.Statistics.Models.Markov
 
         public static int GetObservationDimensions<T>(T[][] x)
         {
-            var arr = x[0][0] as IList;
-            if (arr != null)
-            {
-                return arr.Count;
-            }
-
-            return 1;
+            return x[0][0] is IList arr ? arr.Count : 1;
         }
     }
 }

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Security.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Jube.AskJooby.Agents.Basic.Models;
@@ -51,34 +52,39 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         public static IReadOnlyList<AdvancedAnalyticsToolDescriptor> Descriptors => catalogue.Value;
 
         public static IReadOnlyList<string> Groups =>
-            catalogue.Value.Select(descriptor => descriptor.GroupName)
+        [
+            .. catalogue.Value.Select(descriptor => descriptor.GroupName)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         public static IReadOnlyList<string> ComputationGroups =>
-            catalogue.Value.Where(descriptor => IsPureComputation(descriptor.GroupType))
+        [
+            .. catalogue.Value.Where(descriptor => IsPureComputation(descriptor.GroupType))
                 .Select(descriptor => descriptor.GroupName)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         public static IReadOnlyList<string> ServiceConstructedGroups =>
-            catalogue.Value.Where(descriptor => !IsPureComputation(descriptor.GroupType))
+        [
+            .. catalogue.Value.Where(descriptor => !IsPureComputation(descriptor.GroupType))
                 .Select(descriptor => descriptor.GroupName)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         public static IReadOnlyList<int> PermissionIdsFor(IReadOnlyList<string> permissionNames)
         {
-            return permissionNames
-                .Select(name => permissionIds.TryGetValue(name, out var id) ? id : (int?)null)
-                .Where(id => id.HasValue)
-                .Select(id => id!.Value)
-                .Distinct()
-                .OrderBy(id => id)
-                .ToList();
+            return
+            [
+                .. permissionNames
+                    .Select(name => permissionIds.TryGetValue(name, out var id) ? id : (int?)null)
+                    .Where(id => id.HasValue)
+                    .Select(id => id!.Value)
+                    .Distinct()
+                    .OrderBy(id => id)
+            ];
         }
 
         public static bool IsPureComputation(Type groupType)
@@ -110,7 +116,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                 resultCache, maxToolResultCharacters, pointerReader, pointerWriter);
         }
 
-        private static IReadOnlyList<AgentToolDefinition> BindDescriptors(
+        private static List<AgentToolDefinition> BindDescriptors(
             IEnumerable<AdvancedAnalyticsToolDescriptor> descriptors,
             IToolResultCache? resultCache, int maxToolResultCharacters,
             IAdvancedAnalyticsTrainingDataPointerReader? pointerReader = null,
@@ -158,9 +164,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                         ExcludeResultSchema = true
                     });
 
+                if (descriptor.GroupType == typeof(ModelEvaluationTools) && pointerReader is not null)
+                {
+                    function = new CachePointerAiFunction(function, pointerReader);
+                }
+
                 tools.Add(new AgentToolDefinition(
                     new AdvancedAnalyticsBoundAiFunction(function, resultCache, maxToolResultCharacters),
-                    PermissionIdsFor(descriptor.Permissions)));
+                    PermissionIdsFor(descriptor.Permissions), ToolResultProvenance.PlatformData));
             }
 
             return tools;

@@ -43,15 +43,14 @@ namespace Jube.Charting.Charts
 
         public string Render()
         {
-            var s = Spec;
-            ChartLimits.Series(s.Curves.Count);
+            ChartLimits.Series(Spec.Curves.Count);
             var series = new List<PointSeries>();
             var legend = new List<string>();
             var highlights = new List<PointHighlight>();
 
-            for (var ci = 0; ci < s.Curves.Count; ci++)
+            for (var ci = 0; ci < Spec.Curves.Count; ci++)
             {
-                var c = s.Curves[ci];
+                var c = Spec.Curves[ci];
 
                 if (c.FalsePositiveRate.Count != c.TruePositiveRate.Count)
                 {
@@ -82,7 +81,7 @@ namespace Jube.Charting.Charts
                     continue;
                 }
 
-                if (s.ShowThresholdPoints && points.Length > 2)
+                if (Spec.ShowThresholdPoints && points.Length > 2)
                 {
                     var step = Math.Max(1, (points.Length - 1) / HoverPoints);
 
@@ -92,37 +91,41 @@ namespace Jube.Charting.Charts
                     }
                 }
 
-                if (s is { ShowBestPoint: true, Curves.Count: <= 3 })
+                if (Spec is not { ShowBestPoint: true, Curves.Count: <= 3 })
                 {
-                    var best = -1;
-                    var bestJ = double.NegativeInfinity;
+                    continue;
+                }
 
-                    for (var i = 0; i < points.Length; i++)
+                var best = -1;
+                var bestJ = double.NegativeInfinity;
+
+                for (var i = 0; i < points.Length; i++)
+                {
+                    var j = points[i].Y - points[i].X;
+
+                    if (!double.IsFinite(j) || !(j > bestJ) || !double.IsFinite(c.Thresholds[i]))
                     {
-                        var j = points[i].Y - points[i].X;
-
-                        if (double.IsFinite(j) && j > bestJ && double.IsFinite(c.Thresholds[i]))
-                        {
-                            bestJ = j;
-                            best = i;
-                        }
+                        continue;
                     }
 
-                    if (best >= 0)
-                    {
-                        highlights.Add(new PointHighlight(ci, points[best].X, points[best].Y,
-                            "Best cut-off (Youden J " + NumberFormat.Value(bestJ) + ")\n" + ThresholdLabel(c, best)));
-                    }
+                    bestJ = j;
+                    best = i;
+                }
+
+                if (best >= 0)
+                {
+                    highlights.Add(new PointHighlight(ci, points[best].X, points[best].Y,
+                        "Best cut-off (Youden J " + NumberFormat.Value(bestJ) + ")\n" + ThresholdLabel(c, best)));
                 }
             }
 
-            var refs = s.ShowChance ? new[] { new ReferenceLine(0, 0, 1, 1, "Chance") } : [];
+            var refs = Spec.ShowChance ? new[] { new ReferenceLine(0, 0, 1, 1, "Chance") } : [];
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
-                XAxisTitle = s.Options.XAxisTitle ?? "False positive rate",
-                YAxisTitle = s.Options.YAxisTitle ?? "True positive rate",
-                Legend = s.Options.Legend == LegendPosition.Auto ? LegendPosition.Top : s.Options.Legend
+                XAxisTitle = Spec.Options.XAxisTitle ?? "False positive rate",
+                YAxisTitle = Spec.Options.YAxisTitle ?? "True positive rate",
+                Legend = Spec.Options.Legend == LegendPosition.Auto ? LegendPosition.Top : Spec.Options.Legend
             };
 
             return ChartRun.Execute(options, id => XyRenderer.Render(new XyModel

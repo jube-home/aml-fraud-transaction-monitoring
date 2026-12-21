@@ -39,7 +39,7 @@ namespace Jube.App.Middlewares
                 || context.User.Identity?.IsAuthenticated != true
                 || context.User.FindFirstValue(ClaimTypes.AuthenticationMethod) == "ApiHmacKey"
                 || !context.Request.Cookies.TryGetValue("authentication-jwt", out var accessToken)
-                || String.IsNullOrEmpty(accessToken))
+                || string.IsNullOrEmpty(accessToken))
             {
                 return Task.CompletedTask;
             }
@@ -53,7 +53,7 @@ namespace Jube.App.Middlewares
 
             var username = context.User.FindFirstValue(ClaimTypes.Name);
 
-            if (String.IsNullOrEmpty(username))
+            if (string.IsNullOrEmpty(username))
             {
                 return Task.CompletedTask;
             }

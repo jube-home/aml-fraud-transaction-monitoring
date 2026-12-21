@@ -11,13 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Data.Poco;
+using Jube.RespMessageQueue.Exceptions;
+using Jube.Engine.InlineScriptEvents;
 using Newtonsoft.Json;
+using Jube.Cache.Resp.Models;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
 {
@@ -30,8 +34,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             EntityAnalysisModelActivationRule evaluateActivationRule,
             bool suppressed, CacheService cacheService)
         {
-            if (!evaluateActivationRule.SendToActivationWatcher || suppressed || context
-                    .EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue ||
+            if (!evaluateActivationRule.SendToActivationWatcher || suppressed ||
+                !context.Effects.Allows(ReplayEffect.ActivationWatcher) ||
                 !context.EntityAnalysisModel.Flags.EnableActivationWatcher)
             {
                 return;
@@ -39,6 +43,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
             try
             {
+                var activationWatcher = BuildActivationWatcher(context, evaluateActivationRule);
+                var previous = await ExchangeLastLocationAsync(context, activationWatcher, cacheService);
+
                 context.TraceLog(
                     $"the current activation watch count is {context.EntityAnalysisModel.Counters.ActivationWatcherCount} which will be tested against the threshold {context.EntityAnalysisModel.Counters.MaxActivationWatcherThreshold}.");
 
@@ -52,7 +59,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.TraceLog(
                     $"the current activation watch count is {context.EntityAnalysisModel.Counters.ActivationWatcherCount} which will be tested against the threshold {context.EntityAnalysisModel.Counters.MaxActivationWatcherThreshold} and selected via random sampling.");
 
-                var activationWatcher = BuildActivationWatcher(context, evaluateActivationRule);
+                if (previous != null)
+                {
+                    activationWatcher.PreviousLatitude = previous.Latitude;
+                    activationWatcher.PreviousLongitude = previous.Longitude;
+                    activationWatcher.PreviousCreatedDate = previous.SeenAt;
+                }
+
+                var watcherEvent = await context.RaiseBeforeAsync(InlineScriptEventKind.ActivationWatcher,
+                    evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                    activationWatcher).ConfigureAwait(false);
+
+                if (watcherEvent.Cancel || watcherEvent.Value == null)
+                {
+                    context.TraceLog($"an Inline Script has vetoed the Activation Watcher dispatch.");
+
+                    return;
+                }
+
+                activationWatcher = watcherEvent.Value;
 
                 var jsonString = JsonConvert.SerializeObject(activationWatcher,
                     context.EntityAnalysisModel.JsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
@@ -62,8 +87,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 if (context.Environment.AppSettings("ActivationWatcherAllowPersist")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
-                    context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Enqueue(
-                        activationWatcher);
+                    await context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync
+                        .EnqueueAsync(context.QueueOwner(), activationWatcher, CancellationToken.None)
+                        .ConfigureAwait(false);
 
                     context.TraceLog(
                         $"replay is allowed so it has been sent to the database. {context.EntityAnalysisModel.Counters.ActivationWatcherCount}.");
@@ -94,10 +120,66 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.TraceLog(
                     $"has sent a message to the watcher as {jsonString} the activation watcher counter has been incremented and is currently {context.EntityAnalysisModel.Counters.ActivationWatcherCount}.");
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException and not RespMessageQueueException)
             {
                 context.TraceLog($"there has been an error in Activation Watcher processing {ex}.");
             }
+        }
+
+        private static async Task<LastLocation> ExchangeLastLocationAsync(Context context,
+            ActivationWatcher activationWatcher, CacheService cacheService)
+        {
+            if (cacheService?.CacheActivationWatcherLastLocationRepository == null ||
+                !HasLocation(activationWatcher) || !HasEntity(activationWatcher))
+            {
+                return null;
+            }
+
+            var entity = (activationWatcher.Key, activationWatcher.KeyValue);
+
+            context.activationWatcherPreviousLocations ??= [];
+
+            if (context.activationWatcherPreviousLocations.TryGetValue(entity, out var known))
+            {
+                context.TraceLog(
+                    $"has already exchanged the location of {activationWatcher.Key}:{activationWatcher.KeyValue} for this transaction, so the same previous location is used.");
+
+                return known;
+            }
+
+            var previous = await cacheService.CacheActivationWatcherLastLocationRepository.ExchangeAsync(
+                activationWatcher.TenantRegistryId.GetValueOrDefault(), activationWatcher.Key,
+                activationWatcher.KeyValue, activationWatcher.Latitude.GetValueOrDefault(),
+                activationWatcher.Longitude.GetValueOrDefault(),
+                activationWatcher.CreatedDate.GetValueOrDefault(DateTime.UtcNow)).ConfigureAwait(false);
+
+            context.activationWatcherPreviousLocations[entity] = previous;
+
+            if (previous == null)
+            {
+                context.TraceLog(
+                    $"has recorded the first known location of {activationWatcher.Key}:{activationWatcher.KeyValue}.");
+            }
+            else
+            {
+                context.TraceLog(
+                    $"has found a previous location of {previous.Latitude},{previous.Longitude} seen at {previous.SeenAt.ToString("O")} for {activationWatcher.Key}:{activationWatcher.KeyValue}.");
+            }
+
+            return previous;
+        }
+
+        private static bool HasLocation(ActivationWatcher activationWatcher)
+        {
+            return activationWatcher.Latitude.HasValue && activationWatcher.Longitude.HasValue &&
+                   (activationWatcher.Latitude.Value != 0d || activationWatcher.Longitude.Value != 0d);
+        }
+
+        private static bool HasEntity(ActivationWatcher activationWatcher)
+        {
+            return !string.IsNullOrWhiteSpace(activationWatcher.Key) &&
+                   !string.IsNullOrWhiteSpace(activationWatcher.KeyValue) &&
+                   !activationWatcher.KeyValue.Equals("Missing", StringComparison.OrdinalIgnoreCase);
         }
 
         private static ActivationWatcher BuildActivationWatcher(Context context,
@@ -109,6 +191,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 ForeColor = evaluateActivationRule.ResponseElevationForeColor,
                 ResponseElevation = evaluateActivationRule.ResponseElevation,
                 ResponseElevationContent = evaluateActivationRule.ResponseElevationContent,
+                ResponseElevationName = context.Snapshot.EntityAnalysisModelResponseElevationRanges
+                    .FirstOrDefault(f => f.Contains(evaluateActivationRule.ResponseElevation))?.Name,
                 ActivationRuleSummary = evaluateActivationRule.Name,
                 TenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId,
                 CreatedDate = DateTime.UtcNow,

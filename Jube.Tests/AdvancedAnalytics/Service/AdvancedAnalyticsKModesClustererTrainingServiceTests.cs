@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -29,7 +30,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
 using Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models;
 using Jube.Engine.AdvancedAnalytics.Recall.Models;
-using Jube.Service.Repository.AdvancedAnalyticsModel.Models;
+using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Service
 {
@@ -73,6 +74,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
 
                     if (random.NextDouble() < 0.05)
                     {
+                        // ReSharper disable once CompareOfFloatsByEqualityOperator
                         row[random.Next(row.Length)] = group[0] == 1 ? 2 : 1;
                     }
 
@@ -96,7 +98,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
 
             var submission = await service.SubmitTrainingAsync(new AdvancedAnalyticsKModesClustererTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instance.Id,
+                AskJoobyAnalyticsInstanceId = instance.Id,
                 ModelName = modelName,
                 VariableNames = names,
                 ProcessingTypeIds = processingTypeIds,
@@ -119,7 +121,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new KModesClustererTrainingExecutor(Db, TenantA, Permitted, TestLog.NoOp);
 
             var executed = await executor.ExecuteAsync(run, arguments,
-                _ => Task.FromResult(arguments.Inputs!), default);
+                _ => Task.FromResult(arguments.Inputs!), CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Result.Should().NotBeNull();
@@ -136,7 +138,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var trainedModelId = executed.Model!.Id;
             var versionId = executed.Version.Id;
 
-            var trainedModelRepository = new AdvancedAnalyticsTrainedModelRepository(Db, TenantA, Permitted);
+            var trainedModelRepository = new AskJoobyAnalyticsTrainedModelRepository(Db, TenantA, Permitted);
             await trainedModelRepository.SetActiveVersionAsync(trainedModelId, versionId);
             await trainedModelRepository.SetActiveAsync(trainedModelId, true);
 

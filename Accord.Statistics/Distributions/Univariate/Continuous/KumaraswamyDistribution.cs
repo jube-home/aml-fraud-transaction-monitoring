@@ -97,16 +97,16 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (a <= 0)
             {
-                throw new ArgumentOutOfRangeException("a", "The shape parameter a must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(a), "The shape parameter a must be positive.");
             }
 
             if (b <= 0)
             {
-                throw new ArgumentOutOfRangeException("b", "The shape parameter b must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(b), "The shape parameter b must be positive.");
             }
 
-            this.A = a;
-            this.B = b;
+            A = a;
+            B = b;
         }
 
         /// <summary>

@@ -17,6 +17,6 @@ namespace Jube.Service.Query.Icons
 {
     internal static class IconsMapper
     {
-        public static IconDto ToDto(string fileName) => new() { Name = fileName };
+        public static IconsDto ToDto(string fileName) => new() { Name = fileName };
     }
 }

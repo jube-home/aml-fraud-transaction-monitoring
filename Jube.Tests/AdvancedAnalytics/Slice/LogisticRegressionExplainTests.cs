@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LogisticRegressionExplainTests
     {
         private static LogisticRegressionPipeline Pipeline(double[] weights, double intercept,

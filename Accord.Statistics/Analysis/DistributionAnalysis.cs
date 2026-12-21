@@ -79,14 +79,14 @@ namespace Accord.Statistics.Analysis
         /// </summary>
         public DistributionAnalysis()
         {
-            Distributions = new List<IFittableDistribution<double>>
-            {
+            Distributions =
+            [
                 new NormalDistribution(),
                 new UniformContinuousDistribution(),
                 new GammaDistribution(),
                 new GumbelDistribution(),
                 new PoissonDistribution()
-            };
+            ];
 
             Options = new Dictionary<IFittableDistribution<double>, IFittingOptions>();
         }
@@ -234,7 +234,7 @@ namespace Accord.Statistics.Analysis
                     continue;
                 }
 
-                var ms = 5000;
+                const int ms = 5000;
                 var index = i;
 
                 run(() =>

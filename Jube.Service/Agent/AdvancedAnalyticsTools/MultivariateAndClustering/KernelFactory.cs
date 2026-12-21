@@ -136,6 +136,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 case SimilarityKernelKind.Dirichlet:
                     return new Dirichlet(dimensions);
                 default:
+                    // ReSharper disable once NotResolvedInText
                     throw new ArgumentException($"Kernel {kind} is not supported.", "kernel");
             }
         }
@@ -153,10 +154,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
         private static void RequireDegree(int degree, SimilarityKernelKind kind)
         {
-            if (degree < 1 || degree > 20)
+            if (degree is < 1 or > 20)
             {
                 throw new ArgumentException(
                     $"kernelDegree must be between 1 and 20 for the {kind} kernel but was {degree}.",
+                    // ReSharper disable once NotResolvedInText
                     "kernelDegree");
             }
         }

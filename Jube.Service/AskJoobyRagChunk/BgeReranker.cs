@@ -108,7 +108,7 @@ namespace Jube.Service.AskJoobyRagChunk
                 : null;
         }
 
-        private static IReadOnlyList<RerankedDocument>? Read(JsonElement root, int candidateCount)
+        private static List<RerankedDocument>? Read(JsonElement root, int candidateCount)
         {
             var results = root.ValueKind switch
             {
@@ -147,7 +147,7 @@ namespace Jube.Service.AskJoobyRagChunk
                 }
             }
 
-            return ranked.OrderByDescending(candidate => candidate.Score).ToList();
+            return [.. ranked.OrderByDescending(candidate => candidate.Score)];
         }
 
         private static string Shorten(string value)

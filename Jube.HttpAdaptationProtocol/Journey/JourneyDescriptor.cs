@@ -13,10 +13,12 @@
 
 namespace Jube.HttpAdaptationProtocol.Journey
 {
+    using MessagePack;
     using System.Collections.Generic;
 
+    [MessagePackObject]
     public sealed record JourneyDescriptor
     {
-        public List<JourneyNode> Path { get; init; }
+        [Key(0)] public List<JourneyNode> Path { get; init; }
     }
 }

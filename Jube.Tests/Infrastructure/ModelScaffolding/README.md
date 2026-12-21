@@ -7,15 +7,16 @@ remove everything again.
 Namespace `Jube.Test.Infrastructure.ModelScaffolding`. It is used by the Invoke tests (`Jube.Tests/Service/Invoke`) and
 is tested by `Jube.Tests/Service/ModelScaffolding`.
 
-| Type                   | What it is                                                                              |
-|------------------------|-----------------------------------------------------------------------------------------|
-| `ModelScaffold`        | The handle: a model copy in a tenant, its callers, the id maps, `DisposeAsync` cleanup. |
-| `ModelScaffoldOptions` | Source model, tenant, guid, name prefix, include/exclude tables, flags.                 |
-| `ModelEngineHost`      | The real engine, in process. Owns start, ready-wait and teardown.                       |
-| `ModelSync`            | `SyncAsync(engine, scaffold, timeout)`: triggers the real synchronisation and waits.    |
-| `ModelInvokeHost`      | Kestrel host of the Invoke Minimal API, with a typed `InvokeAsync(scaffold, payload)`.  |
-| `Payloads`             | `Payloads.Example()`, the documentation JSON, with `With` / `Without` overrides.        |
-| `ModelScaffoldFixture` | xUnit class fixture: ONE engine, ONE synced shared model, isolated copies on demand.    |
+| Type                        | What it is                                                                                                                                                                      |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ModelScaffold`             | The handle: a model copy in a tenant, its callers, the id maps, `DisposeAsync` cleanup.                                                                                         |
+| `ModelScaffoldOptions`      | Source model, tenant, guid, name prefix, include/exclude tables, flags.                                                                                                         |
+| `ModelEngineHost`           | The real engine, in process. Owns start, ready-wait and teardown.                                                                                                               |
+| `ModelSync`                 | `SyncAsync(engine, scaffold, timeout)`: triggers the real synchronisation and waits.                                                                                            |
+| `TrainedExhaustiveInstance` | A real approved Exhaustive Search Instance with a promoted trial, its variables, optional calibration and categorical fields, synchronised into the engine; removed on dispose. |
+| `ModelInvokeHost`           | Kestrel host of the Invoke Minimal API, with a typed `InvokeAsync(scaffold, payload)`.                                                                                          |
+| `Payloads`                  | `Payloads.Example()`, the documentation JSON, with `With` / `Without` overrides.                                                                                                |
+| `ModelScaffoldFixture`      | xUnit class fixture: ONE engine, ONE synced shared model, isolated copies on demand.                                                                                            |
 
 ## The short version
 
@@ -79,7 +80,7 @@ preservation import replaced the example model on 2026-09-19:
 
 Rules the example model's other rules depend on, for reference: `ThresholdTtlCounterAll` needs the TTL counter above 5
 (it accumulates across invocations of one account, so a test must not rely on it), `AllIPDenyList` needs the payload IP
-in the list (the documentation list holds 123.456.789.123, the payload IP is 123.456.789.200, so it does not fire), and
+in the list (the documentation list holds 123.456.789.123, the payload IP is 8.8.8.8, so it does not fire), and
 `VolumeThresholdByAccountId` compares the abstraction volume (123.45) with the dictionary value for
 `Test1` (1000), so it does not fire either. Only the sanction rule is expected to fire on the documentation payload.
 
@@ -154,6 +155,22 @@ host has moved past its earlier value, the engine holds the model and, when the 
 them. On timeout it throws `ModelSyncTimeoutException` saying what it was waiting on: the status date it expected to
 move, the schedule rows that exist, whether the engine holds the model or lists the caller, the synchronisation error
 rows added and the engine's recent errors. `ModelSyncResult` reports the elapsed time.
+
+`SyncAsync` returns when the node status moves, which the engine writes before it persists its snapshot and prunes
+engines
+that have stopped reporting. A test that then seeds a silent engine, or compares what the pass reloaded, calls
+`ModelSync.SettleAsync(tenantRegistryId)` first: it waits for the next heartbeat of the node, which the pass writes
+last.
+
+A test that needs an Exhaustive Search Instance in the engine creates a `TrainedExhaustiveInstance` instead of adding an
+in-memory instance to the snapshot: the engine rebuilds the list from the database at every synchronisation and drops an
+in-memory one, so a request in that window answered 404.
+
+```csharp
+await using var trained = await TrainedExhaustiveInstance.CreateAsync(fixture,
+    new TrainedExhaustiveOptions("Name", network, [new TrainedExhaustiveVariable("X")]));
+var response = await fixture.Api.SendAsync("POST", "/api/Invoke/ExhaustiveSearchInstance/" + trained.Guid, user, body, "application/json");
+```
 
 Creating the scaffold **before** starting the engine also works: the engine's first pass synchronises every tenant that
 has a schedule row (`ModelScaffold.CreateAsync` does not insert one; `SyncAsync` does, so call it either way).

@@ -156,11 +156,9 @@ namespace Accord.Math.Optimization
         public GoldfarbIdnani(QuadraticObjectiveFunction function, LinearConstraintCollection constraints)
             : base(function.NumberOfVariables, function.Function, function.Gradient)
         {
-            int equalities;
-
             // Create the constraint matrix A from the specified constraint list
             var A = constraints.CreateMatrix(function.NumberOfVariables,
-                out constraintValues, out constraintTolerances, out equalities);
+                out constraintValues, out constraintTolerances, out var equalities);
 
             Debug.Assert(A.GetLength(1) == function.NumberOfVariables);
 
@@ -184,17 +182,17 @@ namespace Accord.Math.Optimization
             {
                 throw new ArgumentException("The number of columns in the constraint matrix A "
                                             + "should equal the number of variables in the problem.",
-                    "constraintMatrix");
+                    nameof(constraintMatrix));
             }
 
             if (constraintValues.Length != constraintMatrix.GetLength(0))
             {
-                throw new DimensionMismatchException("constraintValues");
+                throw new DimensionMismatchException(nameof(constraintValues));
             }
 
             if (numberOfEqualities < 0 || numberOfEqualities > constraintValues.Length)
             {
-                throw new ArgumentOutOfRangeException("numberOfEqualities");
+                throw new ArgumentOutOfRangeException(nameof(numberOfEqualities));
             }
 
             constraintTolerances = Vector.Create(constraintValues.Length, LinearConstraint.DefaultTolerance);
@@ -371,10 +369,10 @@ namespace Accord.Math.Optimization
             double[,] constraintMatrix, double[] b, int numberOfEqualities)
         {
             NumberOfVariables = numberOfVariables;
-            this.LinearTerms = linearTerms;
-            this.QuadraticTerms = hessian;
+            LinearTerms = linearTerms;
+            QuadraticTerms = hessian;
 
-            this.ConstraintMatrix = constraintMatrix;
+            ConstraintMatrix = constraintMatrix;
             constraintValues = b;
 
             NumberOfEqualities = numberOfEqualities;
@@ -405,13 +403,12 @@ namespace Accord.Math.Optimization
 
         private GoldfarbIdnaniStatus minimize(double[,] D, double[] d)
         {
-            int numberOfActiveConstraints;
             var activeConstraints = new int[NumberOfConstraints];
 
             var ierr = 0;
 
             // Call qpgen2 routine from Turlach's Fortran code
-            qpgen2(D, d, activeConstraints, out numberOfActiveConstraints, ref ierr);
+            qpgen2(D, d, activeConstraints, out var numberOfActiveConstraints, ref ierr);
 
             if (ierr != 0)
             {
@@ -420,12 +417,9 @@ namespace Accord.Math.Optimization
                     return GoldfarbIdnaniStatus.NoPossibleSolution;
                 }
 
-                if (ierr == 2)
-                {
-                    return GoldfarbIdnaniStatus.NonPositiveDefinite;
-                }
-
-                throw new InvalidOperationException("Unexpected error.");
+                return ierr == 2
+                    ? GoldfarbIdnaniStatus.NonPositiveDefinite
+                    : throw new InvalidOperationException("Unexpected error.");
             }
 
             // Extract Lagrange multipliers from the work vector
@@ -523,7 +517,7 @@ namespace Accord.Math.Optimization
 
                 for (var j = 0; j < k; j++)
                 {
-                    a[k, j] = a[k, j] * t;
+                    a[k, j] *= t;
                 }
 
                 for (var j = k + 1; j < n; j++)
@@ -551,7 +545,7 @@ namespace Accord.Math.Optimization
                     b[k] -= b[i] * a[k, i];
                 }
 
-                b[k] = b[k] / a[k, k];
+                b[k] /= a[k, k];
             }
 
             // solve r*x = y
@@ -581,7 +575,7 @@ namespace Accord.Math.Optimization
                         t -= a[j, i] * a[k, i];
                     }
 
-                    t = t / a[k, k];
+                    t /= a[k, k];
 
                     a[j, k] = t;
                     s += t * t;

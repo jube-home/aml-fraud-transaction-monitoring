@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
+using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -18,49 +20,85 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code.Waf
 {
     public sealed class WafAttackFlushService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-        ILog log) : BackgroundService
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-        {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("WafEnabled"), StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
+        private const int MaxStoredTextLength = 512;
+        private static readonly TimeSpan finalFlushTimeout = TimeSpan.FromSeconds(10);
 
+        public async Task StartAsync(CancellationToken token)
+        {
             var intervalValue = int.TryParse(dynamicEnvironment.AppSettings("WafFlushIntervalValue"),
                 NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value > 0
                 ? value
                 : 10;
 
-            using var timer = new PeriodicTimer(
-                ComputeWindow(dynamicEnvironment.AppSettings("WafFlushInterval"), intervalValue));
+            var job = backgroundJobs.Register("WafAttackFlush:Flush");
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            try
             {
-                try
+                var window = ComputeWindow(dynamicEnvironment.AppSettings("WafFlushInterval"), intervalValue);
+
+                await BackgroundJobLoop.RunAsync(job, window, window, async (run, cancellationToken) =>
                 {
-                    await FlushAsync(stoppingToken).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error($"Waf: A flush of captured attacks has failed as {ex}.");
-                }
+                    try
+                    {
+                        await FlushAsync(run, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !cancellationToken.IsCancellationRequested)
+                    {
+                        run.Failed(ex);
+                        log.Error($"Waf: A flush of captured attacks has failed as {ex}.");
+                    }
+                }, log, null, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                await FinalFlushAsync(job).ConfigureAwait(false);
+            }
+        }
+
+        private async Task FinalFlushAsync(BackgroundJob job)
+        {
+            if (PlatformHoldShutdown.SkipsStoreWork("WafAttackFlush", log.Info))
+            {
+                return;
             }
 
-            await FlushAsync(CancellationToken.None).ConfigureAwait(false);
+            try
+            {
+                using var finalRun = job.Start();
+                using var bound = new CancellationTokenSource(finalFlushTimeout);
+
+                await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout, bound.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Waf: The final flush of captured attacks on stopping has failed.", ex);
+            }
+        }
+
+        private static string Clean(string value)
+        {
+            var redacted = Storable(SensitiveTextRedactor.Redact(value));
+
+            return redacted is { Length: > MaxStoredTextLength } ? redacted[..MaxStoredTextLength] : redacted;
+        }
+
+        private static string Storable(string value)
+        {
+            return string.IsNullOrEmpty(value) ? value : value.Replace("\0", "\\0", StringComparison.Ordinal);
         }
 
         private static TimeSpan ComputeWindow(string interval, int intervalValue)
@@ -74,12 +112,14 @@ namespace Jube.App.Code.Waf
             };
         }
 
-        private async Task FlushAsync(CancellationToken token)
+        private async Task FlushAsync(BackgroundJobRun run, CancellationToken token)
         {
             var drained = WafAttackCapture.DrainAll();
 
             if (drained.Count == 0)
             {
+                run.Skipped();
+
                 return;
             }
 
@@ -89,17 +129,17 @@ namespace Jube.App.Code.Waf
             {
                 CreatedDate = record.CreatedDate,
                 Transport = record.Transport,
-                Route = record.Route,
-                Method = record.Method,
-                RemoteIp = record.RemoteIp,
-                UserName = record.UserName,
+                Route = Clean(record.Route),
+                Method = Storable(record.Method),
+                RemoteIp = Storable(record.RemoteIp),
+                UserName = Storable(record.UserName),
                 WafSignatureId = record.SignatureId,
                 SignatureName = record.SignatureName,
                 Category = record.Category,
-                MatchedField = record.MatchedField,
-                MatchedValue = record.MatchedValue,
+                MatchedField = Clean(record.MatchedField),
+                MatchedValue = Clean(record.MatchedValue),
                 Action = record.Action,
-                CorrelationId = record.CorrelationId,
+                CorrelationId = Storable(record.CorrelationId),
                 Instance = instance
             }).ToList();
 
@@ -119,6 +159,8 @@ namespace Jube.App.Code.Waf
 
                 throw;
             }
+
+            run.Items(models.Count);
 
             if (log.IsDebugEnabled)
             {

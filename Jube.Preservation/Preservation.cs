@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -14,7 +14,9 @@
 namespace Jube.Preservation
 {
     using Cryptography;
+    using Cryptography.Exceptions;
     using Data.Context;
+    using Data.Naming;
     using Data.Poco;
     using Data.Query.ApproveEntireModelQuery;
     using Data.Query.RecoverOrphanedUsersQuery;
@@ -22,27 +24,51 @@ namespace Jube.Preservation
     using Data.Repository.Models;
     using Exceptions;
     using LinqToDB;
+    using LinqToDB.Data;
     using System.Text;
     using Newtonsoft.Json;
     using MessagePack;
     using Models;
+    using Process.Abstractions.Interfaces;
+    using BindingKind = Jube.Process.Abstractions.Models.ProcessBindingEntityKind;
+    using Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery;
 
-    public class Preservation(
-        DbContext dbContext,
-        string userName,
-        string? salt = null,
-        bool legacyFallbackEnabled = false) : IAsyncDisposable
+    public class Preservation(DbContext dbContext, string userName, IProcessDefinitionGuard? processGuard = null)
+        : IAsyncDisposable
     {
-        private readonly string salt = salt ?? "";
-
-        private static readonly JsonSerializerSettings BodyJsonSettings = new()
+        private static readonly JsonSerializerSettings bodyJsonSettings = new()
         {
             NullValueHandling = NullValueHandling.Ignore,
             ReferenceLoopHandling = ReferenceLoopHandling.Ignore
         };
 
+        public const byte BeforeImportSource = 4;
+        public const long MaximumRecordedBytes = 104_857_600;
+        public const long DefaultMaximumSnapshotBytes = 104_857_600;
+
+        public IReadOnlyList<InFlightInstance> InFlight { get; private set; } = [];
+
+        private static ExportOptions BeforeImportOptions(long maximumSnapshotBytes)
+        {
+            return new ExportOptions
+            {
+                MaximumBytes = maximumSnapshotBytes,
+                Exhaustive = true,
+                Lists = true,
+                Dictionaries = true,
+                Visualisations = true,
+                Roles = true,
+                AdvancedAnalytics = true,
+                ExhaustiveTrainingDetail = true,
+                ExhaustiveDatasetRows = true,
+                DatasetUploadContent = true
+            };
+        }
+
         public ValueTask DisposeAsync()
         {
+            GC.SuppressFinalize(this);
+
             return dbContext.DisposeAsync();
         }
 
@@ -63,6 +89,8 @@ namespace Jube.Preservation
 
             try
             {
+                await EnsureWithinExportGuardAsync(options, snapshot.TenantRegistryId, token).ConfigureAwait(false);
+
                 var payload = await ExportPayloadAsync(options, snapshot.TenantRegistryId, token)
                     .ConfigureAwait(false);
 
@@ -70,10 +98,12 @@ namespace Jube.Preservation
                 {
                     Guid = snapshot.Guid,
                     Version = 2,
-                    Payload = payload
+                    Payload = payload,
+                    Options = PackageOptions.From(options),
+                    TrainingInstances = InFlightInstances.From(payload)
                 };
 
-                var json = JsonConvert.SerializeObject(wrapper, Formatting.Indented, BodyJsonSettings);
+                var json = JsonConvert.SerializeObject(wrapper, Formatting.Indented, bodyJsonSettings);
 
                 snapshot.Json = json;
                 snapshot.ExportVersion = wrapper.Version;
@@ -95,7 +125,13 @@ namespace Jube.Preservation
             }
         }
 
-        public async Task<PreservationSnapshot> ImportSnapshotAsync(int id, CancellationToken token = default)
+        public Task<PreservationSnapshot> ImportSnapshotAsync(int id, CancellationToken token = default)
+        {
+            return ImportSnapshotAsync(id, DefaultMaximumSnapshotBytes, token);
+        }
+
+        public async Task<PreservationSnapshot> ImportSnapshotAsync(int id, long maximumSnapshotBytes,
+            CancellationToken token = default)
         {
             var snapshotRepository = new PreservationSnapshotRepository(dbContext, userName);
             var snapshot = await snapshotRepository.GetByIdAsync(id, token).ConfigureAwait(false);
@@ -107,32 +143,58 @@ namespace Jube.Preservation
 
             if (string.IsNullOrEmpty(snapshot.Json))
             {
-                throw new InvalidOperationException("The snapshot holds no body and cannot be imported.");
+                throw new KeyNotFoundException("The snapshot holds no body and cannot be imported.");
             }
 
             await ApplyWrapperAsync(null,
-                () => JsonConvert.DeserializeObject<Wrapper>(snapshot.Json, BodyJsonSettings)
+                () => JsonConvert.DeserializeObject<Wrapper>(snapshot.Json, bodyJsonSettings)
                       ?? throw new InvalidOperationException("The snapshot body could not be read."),
-                token).ConfigureAwait(false);
+                false, maximumSnapshotBytes, null, token).ConfigureAwait(false);
 
             return snapshot;
         }
 
-        public Task ImportAsync(byte[] bytes, ImportOptions options, CancellationToken token = default)
+        public Task<ImportResult> ImportAsync(byte[] bytes, ImportOptions options, CancellationToken token = default)
         {
-            return ApplyWrapperAsync(bytes, () =>
-            {
-                var aesEncryption = new JempAesEncryption(options.Password ?? "", salt, legacyFallbackEnabled);
-                var decryptedBytes = aesEncryption.Decrypt(bytes);
+            var recorded = bytes.Length <= MaximumRecordedBytes ? bytes : null;
 
-                var lz4Options =
-                    MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
-
-                return MessagePackSerializer.Deserialize<Wrapper>(decryptedBytes, lz4Options);
-            }, token);
+            return ApplyWrapperAsync(recorded,
+                () => ReadPackage(bytes, options, recorded is null && options.KeyMaterial is not null, out _),
+                options.SkipInvalidProcessDefinitions, options.MaximumSnapshotBytes, options.InspectFiles, token);
         }
 
-        private async Task ApplyWrapperAsync(byte[]? bytes, Func<Wrapper> read,
+        private async Task EnsureImportWithinCallersPrivilegeAsync(Wrapper wrapper, int? tenantRegistryId,
+            CancellationToken token)
+        {
+            var caller = await new Data.Security.PermissionValidation()
+                .GetPermissionsAsync(dbContext, userName, log4net.LogManager.GetLogger(typeof(Preservation)))
+                .ConfigureAwait(false);
+
+            if (caller.Landlord)
+            {
+                return;
+            }
+
+            var held = caller.Permissions.ToHashSet();
+
+            var imported = (wrapper.Payload?.RoleRegistry ?? [])
+                .SelectMany(r => r.RoleRegistryPermission ?? [])
+                .Select(g => g.PermissionSpecificationId)
+                .Where(id => id.HasValue)
+                .Select(id => id.GetValueOrDefault());
+
+            var replaced = await new GetCarriedPermissionsByTenantRegistryIdQuery(dbContext,
+                tenantRegistryId.GetValueOrDefault()).ExecuteAsync(token).ConfigureAwait(false);
+
+            if (imported.Concat(replaced).Any(id => !held.Contains(id)))
+            {
+                throw new PrivilegeEscalationImportException();
+            }
+        }
+
+        private async Task<ImportResult> ApplyWrapperAsync(byte[]? bytes, Func<Wrapper> read,
+            bool skipInvalidProcessDefinitions, long maximumSnapshotBytes,
+            Func<IReadOnlyList<ReadOnlyMemory<byte>>, CancellationToken, Task>? inspectFiles,
             CancellationToken token = default)
         {
             var importRepository = new ImportRepository(dbContext, userName);
@@ -150,7 +212,43 @@ namespace Jube.Preservation
             {
                 var wrapper = read();
 
+                if (inspectFiles is not null)
+                {
+                    await inspectFiles(PackageFiles.Of(wrapper), token).ConfigureAwait(false);
+                }
+
+                await EnsureImportWithinCallersPrivilegeAsync(wrapper, import.TenantRegistryId, token)
+                    .ConfigureAwait(false);
+
+                var callerPermissions = await new Data.Security.PermissionValidation()
+                    .GetPermissionsAsync(dbContext, userName, log4net.LogManager.GetLogger(typeof(Preservation)))
+                    .ConfigureAwait(false);
+
+                var processImportPlan = wrapper.Payload?.Process == null
+                    ? null
+                    : ProcessPreservation.Prepare(wrapper.Payload.Process, import.TenantRegistryId, processGuard,
+                        skipInvalidProcessDefinitions);
+
+                try
+                {
+                    await SnapshotAsync(BeforeImportOptions(maximumSnapshotBytes), BeforeImportSource,
+                        "Before import of " + wrapper.Guid, token).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    throw new BeforeImportSnapshotFailedException(ex);
+                }
+
                 await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+
+                await dbContext.ExecuteAsync("select pg_advisory_xact_lock(hashtext(@key))", token,
+                    new DataParameter("key", $"PreservationImport|{import.TenantRegistryId}")).ConfigureAwait(false);
+
+                if (wrapper.Payload?.Process != null)
+                {
+                    await new ProcessPreservation(dbContext, import.TenantRegistryId, userName)
+                        .ClearAsync(import.Id, token).ConfigureAwait(false);
+                }
 
                 var roleRegistryRepository = new RoleRegistryRepository(dbContext, import.TenantRegistryId);
                 var roleRegistryAcrossAllTenants = await roleRegistryRepository.GetAllTenantsAsync(token);
@@ -209,6 +307,18 @@ namespace Jube.Preservation
                 await entityAnalysisModelTagRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
                     import.TenantRegistryId, import.Id, token);
 
+                var entityAnalysisModelReleaseHookRepository =
+                    new EntityAnalysisModelReleaseHookRepository(dbContext, import.TenantRegistryId);
+
+                await entityAnalysisModelReleaseHookRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                var entityAnalysisModelResponseElevationRangeRepository =
+                    new EntityAnalysisModelResponseElevationRangeRepository(dbContext, import.TenantRegistryId);
+
+                await entityAnalysisModelResponseElevationRangeRepository
+                    .DeleteByTenantRegistryIdOutsideOfInstanceAsync(import.TenantRegistryId, import.Id, token);
+
                 var entityAnalysisModelTtlCounterRepository =
                     new EntityAnalysisModelTtlCounterRepository(dbContext, import.TenantRegistryId);
 
@@ -232,6 +342,18 @@ namespace Jube.Preservation
                     new EntityAnalysisModelHttpAdaptationRepository(dbContext, import.TenantRegistryId);
 
                 await entityAnalysisModelHttpAdaptationRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                var entityAnalysisModelGraphRecallRepository =
+                    new EntityAnalysisModelGraphRecallRepository(dbContext, import.TenantRegistryId);
+
+                await entityAnalysisModelGraphRecallRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                var entityAnalysisModelSvirfdRepository =
+                    new EntityAnalysisModelSvirfdRepository(dbContext, import.TenantRegistryId);
+
+                await entityAnalysisModelSvirfdRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
                     import.TenantRegistryId, import.Id, token);
 
                 var entityAnalysisModelActivationRuleRepository =
@@ -397,10 +519,6 @@ namespace Jube.Preservation
                 var exhaustiveSearchInstancePrescriptionHistogramRepository =
                     new ExhaustiveSearchInstancePrescriptionHistogramRepository(dbContext);
 
-                await exhaustiveSearchInstancePrescriptionHistogramRepository
-                    .DeleteByTenantRegistryIdOutsideOfInstanceAsync(import.TenantRegistryId, token)
-                    .ConfigureAwait(false);
-
                 var exhaustiveSearchInstanceVariableAnomalyRepository =
                     new ExhaustiveSearchInstanceVariableAnomalyRepository(dbContext);
 
@@ -485,7 +603,8 @@ namespace Jube.Preservation
                     .DeleteExistingAsync(token).ConfigureAwait(false);
 
                 await new EntityApprovalRepository(dbContext, import.TenantRegistryId)
-                    .DeleteByTenantRegistryIdAsync(import.TenantRegistryId, token).ConfigureAwait(false);
+                    .DeleteByTenantRegistryIdAsync(import.TenantRegistryId, import.Id, userName, token)
+                    .ConfigureAwait(false);
 
                 var exhaustiveInstanceDatasetRepository =
                     new ExhaustiveInstanceDatasetRepository(dbContext, import.TenantRegistryId);
@@ -515,25 +634,38 @@ namespace Jube.Preservation
                             exhaustiveInstanceJsonExport.Rows ?? [], import.Id, false, token).ConfigureAwait(false);
                 }
 
+                await new ExhaustiveInstanceDatasetUploadPreservation(dbContext, import.TenantRegistryId, userName)
+                    .ImportAsync(wrapper.Payload ?? new Payload(), exhaustiveInstanceCsvIdMap,
+                        exhaustiveInstanceJsonIdMap, token).ConfigureAwait(false);
+
                 var visualisationRegistryRepository =
                     new VisualisationRegistryRepository(dbContext, import.TenantRegistryId);
 
                 var visualisationRegistryAllTenants = await visualisationRegistryRepository.GetAllTenantsAsync(token);
 
-                await visualisationRegistryRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
-                    import.TenantRegistryId, import.Id, token);
-
                 var visualisationRegistryDatasourceRepository =
                     new VisualisationRegistryDatasourceRepository(dbContext, import.TenantRegistryId);
-
-                await visualisationRegistryDatasourceRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
-                    import.TenantRegistryId, import.Id, token);
 
                 var visualisationRegistryParameterRepository =
                     new VisualisationRegistryParameterRepository(dbContext, import.TenantRegistryId);
 
+                await visualisationRegistryRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                await visualisationRegistryDatasourceRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
                 await visualisationRegistryParameterRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
                     import.TenantRegistryId, import.Id, token);
+
+                var graphPreservation = wrapper.Payload?.GraphRegistry == null
+                    ? null
+                    : new GraphPreservation(dbContext, import.TenantRegistryId);
+
+                if (graphPreservation != null)
+                {
+                    await graphPreservation.ClearAsync(import.Id, token).ConfigureAwait(false);
+                }
 
                 var caseWorkflowRoleRepository = new CaseWorkflowRoleRepository(dbContext, import.TenantRegistryId);
 
@@ -562,6 +694,24 @@ namespace Jube.Preservation
                     new CaseWorkflowFormRoleRepository(dbContext, import.TenantRegistryId);
 
                 await caseWorkflowFormRoleRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                var caseWorkflowFormValidatorRepository =
+                    new CaseWorkflowFormValidatorRepository(dbContext, import.TenantRegistryId);
+
+                await caseWorkflowFormValidatorRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                var caseWorkflowChecklistRepository =
+                    new CaseWorkflowChecklistRepository(dbContext, import.TenantRegistryId);
+
+                await caseWorkflowChecklistRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
+                    import.TenantRegistryId, import.Id, token);
+
+                var caseWorkflowChecklistItemRepository =
+                    new CaseWorkflowChecklistItemRepository(dbContext, import.TenantRegistryId);
+
+                await caseWorkflowChecklistItemRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
                     import.TenantRegistryId, import.Id, token);
 
                 var caseWorkflowMacroRoleRepository =
@@ -594,18 +744,6 @@ namespace Jube.Preservation
                 await entityAnalysisModelRoleRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
                     import.TenantRegistryId, import.Id, token);
 
-                var visualisationRegistryDatasourceRoleRepository =
-                    new VisualisationRegistryDatasourceRoleRepository(dbContext, import.TenantRegistryId);
-
-                await visualisationRegistryDatasourceRoleRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
-                    import.TenantRegistryId, import.Id, token);
-
-                var visualisationRegistryParameterRoleRepository =
-                    new VisualisationRegistryParameterRoleRepository(dbContext, import.TenantRegistryId);
-
-                await visualisationRegistryParameterRoleRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
-                    import.TenantRegistryId, import.Id, token);
-
                 var roleRegistryRekey = new Dictionary<Guid, Guid>();
                 var roleRegistryPermissionRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelRekey = new Dictionary<Guid, Guid>();
@@ -615,13 +753,18 @@ namespace Jube.Preservation
                 var entityAnalysisModelGatewayRuleRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelSanctionRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelTagRekey = new Dictionary<Guid, Guid>();
+                var entityAnalysisModelReleaseHookRekey = new Dictionary<Guid, Guid>();
+                var entityAnalysisModelResponseElevationRangeRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelTtlCounterRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelAbstractionRuleRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelAbstractionCalculationsRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelHttpAdaptationRekey = new Dictionary<Guid, Guid>();
+                var entityAnalysisModelGraphRecallRekey = new Dictionary<Guid, Guid>();
+                var entityAnalysisModelSvirfdRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelExhaustiveSearchInstanceRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelActivationRuleRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowRekey = new Dictionary<Guid, Guid>();
+                var caseWorkflowIdMap = new Dictionary<int, int>();
                 var caseWorkflowsXPathRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowsActionRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowsDisplayRekey = new Dictionary<Guid, Guid>();
@@ -629,6 +772,7 @@ namespace Jube.Preservation
                 var caseWorkflowsFilterRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowsMacroRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowsStatusRekey = new Dictionary<Guid, Guid>();
+                var caseWorkflowsChecklistRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelListRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelListValueRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelDictionaryRekey = new Dictionary<Guid, Guid>();
@@ -649,7 +793,7 @@ namespace Jube.Preservation
 
                         if (existsAnywhere)
                         {
-                            var existsInTenant = roleRegistryAcrossAllTenants
+                            var existsInTenant = visualisationRegistryAllTenants
                                 .FirstOrDefault(f =>
                                     f.Guid == visualisationRegistry.Guid &&
                                     f.TenantRegistryId == import.TenantRegistryId) != null;
@@ -692,6 +836,7 @@ namespace Jube.Preservation
                         {
                             visualisationRegistryParameter.VisualisationRegistryId = visualisationRegistryId;
                             visualisationRegistryParameter.ImportId = import.Id;
+                            visualisationRegistryParameter.Name = TokenName.Escape(visualisationRegistryParameter.Name);
 
                             if (rekey)
                             {
@@ -706,6 +851,12 @@ namespace Jube.Preservation
                                 token);
                         }
                     }
+                }
+
+                if (graphPreservation != null)
+                {
+                    await graphPreservation.ImportAsync(wrapper.Payload!.GraphRegistry!, import.Id, token)
+                        .ConfigureAwait(false);
                 }
 
                 var importedEntityAnalysisModelIds = new List<int>();
@@ -766,6 +917,8 @@ namespace Jube.Preservation
 
                             entityAnalysisModelRequestXpath.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelRequestXpath.ImportId = import.Id;
+                            entityAnalysisModelRequestXpath.Name =
+                                TokenName.Escape(entityAnalysisModelRequestXpath.Name);
 
                             if (rekey)
                             {
@@ -792,6 +945,8 @@ namespace Jube.Preservation
 
                             entityAnalysisModelInlineFunction.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelInlineFunction.ImportId = import.Id;
+                            entityAnalysisModelInlineFunction.Name =
+                                TokenName.Escape(entityAnalysisModelInlineFunction.Name);
 
                             if (rekey)
                             {
@@ -871,6 +1026,9 @@ namespace Jube.Preservation
 
                             entityAnalysisModelSanction.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelSanction.ImportId = import.Id;
+                            entityAnalysisModelSanction.Name = TokenName.Escape(entityAnalysisModelSanction.Name);
+                            entityAnalysisModelSanction.MultipartStringDataName =
+                                TokenName.Escape(entityAnalysisModelSanction.MultipartStringDataName);
 
                             if (rekey)
                             {
@@ -896,6 +1054,7 @@ namespace Jube.Preservation
 
                             entityAnalysisModelTag.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelTag.ImportId = import.Id;
+                            entityAnalysisModelTag.Name = TokenName.Escape(entityAnalysisModelTag.Name);
 
                             if (rekey)
                             {
@@ -910,6 +1069,66 @@ namespace Jube.Preservation
                                 entityApprovalEntityIdMaps, token);
                         }
 
+                        foreach (var entityAnalysisModelReleaseHook in oldEntityAnalysisModel
+                                     .EntityAnalysisModelReleaseHook ?? [])
+                        {
+                            var oldReleaseHookId = entityAnalysisModelReleaseHook.Id;
+                            var oldReleaseHookVersion = entityAnalysisModelReleaseHook.Version;
+
+                            entityAnalysisModelReleaseHook.EntityAnalysisModelId = newEntityAnalysisModel.Id;
+                            entityAnalysisModelReleaseHook.ImportId = import.Id;
+
+                            if (entityAnalysisModelReleaseHook.SourceField != null)
+                            {
+                                entityAnalysisModelReleaseHook.SourceField =
+                                    TokenName.Escape(entityAnalysisModelReleaseHook.SourceField);
+                            }
+
+                            if (rekey)
+                            {
+                                entityAnalysisModelReleaseHookRekey.TryAdd(entityAnalysisModelReleaseHook.Guid,
+                                    Guid.NewGuid());
+                                entityAnalysisModelReleaseHook.Guid =
+                                    entityAnalysisModelReleaseHookRekey[entityAnalysisModelReleaseHook.Guid];
+                            }
+
+                            await entityAnalysisModelReleaseHookRepository.InsertAsync(entityAnalysisModelReleaseHook,
+                                token);
+
+                            await CarryVersionForApprovalReplayAsync(entityAnalysisModelReleaseHook,
+                                oldReleaseHookVersion, oldReleaseHookId, entityAnalysisModelReleaseHook.Id,
+                                EntityApprovalKind.EntityAnalysisModelReleaseHook, entityApprovalEntityIdMaps, token);
+                        }
+
+                        foreach (var entityAnalysisModelResponseElevationRange in oldEntityAnalysisModel
+                                     .EntityAnalysisModelResponseElevationRange ?? [])
+                        {
+                            var oldResponseElevationRangeId = entityAnalysisModelResponseElevationRange.Id;
+                            var oldResponseElevationRangeVersion = entityAnalysisModelResponseElevationRange.Version;
+
+                            entityAnalysisModelResponseElevationRange.EntityAnalysisModelId = newEntityAnalysisModel.Id;
+                            entityAnalysisModelResponseElevationRange.ImportId = import.Id;
+
+                            if (rekey)
+                            {
+                                entityAnalysisModelResponseElevationRangeRekey.TryAdd(
+                                    entityAnalysisModelResponseElevationRange.Guid, Guid.NewGuid());
+
+                                entityAnalysisModelResponseElevationRange.Guid =
+                                    entityAnalysisModelResponseElevationRangeRekey[
+                                        entityAnalysisModelResponseElevationRange.Guid];
+                            }
+
+                            await entityAnalysisModelResponseElevationRangeRepository.InsertAsync(
+                                entityAnalysisModelResponseElevationRange, token);
+
+                            await CarryVersionForApprovalReplayAsync(entityAnalysisModelResponseElevationRange,
+                                oldResponseElevationRangeVersion, oldResponseElevationRangeId,
+                                entityAnalysisModelResponseElevationRange.Id,
+                                EntityApprovalKind.EntityAnalysisModelResponseElevationRange,
+                                entityApprovalEntityIdMaps, token);
+                        }
+
                         foreach (var entityAnalysisModelTtlCounter in oldEntityAnalysisModel
                                      .EntityAnalysisModelTtlCounter)
                         {
@@ -918,6 +1137,15 @@ namespace Jube.Preservation
 
                             entityAnalysisModelTtlCounter.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelTtlCounter.ImportId = import.Id;
+                            entityAnalysisModelTtlCounter.Name = TokenName.Escape(entityAnalysisModelTtlCounter.Name);
+                            entityAnalysisModelTtlCounter.TtlCounterDataName =
+                                TokenName.Escape(entityAnalysisModelTtlCounter.TtlCounterDataName);
+
+                            if (entityAnalysisModelTtlCounter.TtlCounterDataValue != null)
+                            {
+                                entityAnalysisModelTtlCounter.TtlCounterDataValue =
+                                    TokenName.Escape(entityAnalysisModelTtlCounter.TtlCounterDataValue);
+                            }
 
                             if (rekey)
                             {
@@ -944,6 +1172,14 @@ namespace Jube.Preservation
 
                             entityAnalysisModelAbstractionRule.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelAbstractionRule.ImportId = import.Id;
+                            entityAnalysisModelAbstractionRule.Name =
+                                TokenName.Escape(entityAnalysisModelAbstractionRule.Name);
+
+                            if (entityAnalysisModelAbstractionRule.SearchKey != null)
+                            {
+                                entityAnalysisModelAbstractionRule.SearchKey =
+                                    TokenName.Escape(entityAnalysisModelAbstractionRule.SearchKey);
+                            }
 
                             if (rekey)
                             {
@@ -972,6 +1208,8 @@ namespace Jube.Preservation
                             entityAnalysisModelAbstractionCalculations.EntityAnalysisModelId =
                                 newEntityAnalysisModel.Id;
                             entityAnalysisModelAbstractionCalculations.ImportId = import.Id;
+                            entityAnalysisModelAbstractionCalculations.Name =
+                                TokenName.Escape(entityAnalysisModelAbstractionCalculations.Name);
 
                             if (rekey)
                             {
@@ -1001,6 +1239,8 @@ namespace Jube.Preservation
 
                             entityAnalysisModelHttpAdaptation.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelHttpAdaptation.ImportId = import.Id;
+                            entityAnalysisModelHttpAdaptation.Name =
+                                TokenName.Escape(entityAnalysisModelHttpAdaptation.Name);
 
                             if (rekey)
                             {
@@ -1020,6 +1260,75 @@ namespace Jube.Preservation
                                 token);
                         }
 
+                        foreach (var entityAnalysisModelGraphRecall in oldEntityAnalysisModel
+                                     .EntityAnalysisModelGraphRecall ?? [])
+                        {
+                            var oldGraphRecallId = entityAnalysisModelGraphRecall.Id;
+                            var oldGraphRecallVersion = entityAnalysisModelGraphRecall.Version;
+
+                            entityAnalysisModelGraphRecall.EntityAnalysisModelId = newEntityAnalysisModel.Id;
+                            entityAnalysisModelGraphRecall.ImportId = import.Id;
+                            entityAnalysisModelGraphRecall.Name = TokenName.Escape(entityAnalysisModelGraphRecall.Name);
+                            entityAnalysisModelGraphRecall.RequestXPathName =
+                                TokenName.Escape(entityAnalysisModelGraphRecall.RequestXPathName);
+
+                            if (entityAnalysisModelGraphRecall.CounterpartName != null)
+                            {
+                                entityAnalysisModelGraphRecall.CounterpartName =
+                                    TokenName.Escape(entityAnalysisModelGraphRecall.CounterpartName);
+                            }
+
+                            if (graphPreservation != null && entityAnalysisModelGraphRecall.GraphRegistryGuid.HasValue)
+                            {
+                                entityAnalysisModelGraphRecall.GraphRegistryGuid =
+                                    graphPreservation.Remap(entityAnalysisModelGraphRecall.GraphRegistryGuid.Value);
+                            }
+
+                            if (rekey)
+                            {
+                                entityAnalysisModelGraphRecallRekey.TryAdd(entityAnalysisModelGraphRecall.Guid,
+                                    Guid.NewGuid());
+
+                                entityAnalysisModelGraphRecall.Guid =
+                                    entityAnalysisModelGraphRecallRekey[entityAnalysisModelGraphRecall.Guid];
+                            }
+
+                            await entityAnalysisModelGraphRecallRepository.InsertAsync(entityAnalysisModelGraphRecall,
+                                token);
+
+                            await CarryVersionForApprovalReplayAsync(entityAnalysisModelGraphRecall,
+                                oldGraphRecallVersion, oldGraphRecallId, entityAnalysisModelGraphRecall.Id,
+                                EntityApprovalKind.EntityAnalysisModelGraphRecall, entityApprovalEntityIdMaps,
+                                token);
+                        }
+
+                        foreach (var entityAnalysisModelSvirfd in oldEntityAnalysisModel
+                                     .EntityAnalysisModelSvirfd ?? [])
+                        {
+                            var oldSvirfdId = entityAnalysisModelSvirfd.Id;
+                            var oldSvirfdVersion = entityAnalysisModelSvirfd.Version;
+
+                            entityAnalysisModelSvirfd.EntityAnalysisModelId = newEntityAnalysisModel.Id;
+                            entityAnalysisModelSvirfd.ImportId = import.Id;
+                            entityAnalysisModelSvirfd.Name = TokenName.Escape(entityAnalysisModelSvirfd.Name);
+                            entityAnalysisModelSvirfd.RequestXPathName =
+                                TokenName.Escape(entityAnalysisModelSvirfd.RequestXPathName);
+
+                            if (rekey)
+                            {
+                                entityAnalysisModelSvirfdRekey.TryAdd(entityAnalysisModelSvirfd.Guid, Guid.NewGuid());
+
+                                entityAnalysisModelSvirfd.Guid =
+                                    entityAnalysisModelSvirfdRekey[entityAnalysisModelSvirfd.Guid];
+                            }
+
+                            await entityAnalysisModelSvirfdRepository.InsertAsync(entityAnalysisModelSvirfd, token);
+
+                            await CarryVersionForApprovalReplayAsync(entityAnalysisModelSvirfd, oldSvirfdVersion,
+                                oldSvirfdId, entityAnalysisModelSvirfd.Id, EntityApprovalKind.EntityAnalysisModelSvirfd,
+                                entityApprovalEntityIdMaps, token);
+                        }
+
                         if (oldEntityAnalysisModel.ExhaustiveSearchInstance != null)
                         {
                             foreach (var entityAnalysisModelExhaustiveSearchInstance in oldEntityAnalysisModel
@@ -1033,6 +1342,8 @@ namespace Jube.Preservation
                                 entityAnalysisModelExhaustiveSearchInstance.EntityAnalysisModelId =
                                     newEntityAnalysisModel.Id;
                                 entityAnalysisModelExhaustiveSearchInstance.ImportId = import.Id;
+                                entityAnalysisModelExhaustiveSearchInstance.Name =
+                                    TokenName.Escape(entityAnalysisModelExhaustiveSearchInstance.Name);
 
                                 if (entityAnalysisModelExhaustiveSearchInstance.ExhaustiveInstanceCsvId.HasValue)
                                 {
@@ -1085,7 +1396,7 @@ namespace Jube.Preservation
                                     EntityApprovalKind.ExhaustiveSearchInstance, entityApprovalEntityIdMaps, token);
 
                                 foreach (var exhaustiveSearchInstanceData in entityAnalysisModelExhaustiveSearchInstance
-                                             .ExhaustiveSearchInstanceData)
+                                             .ExhaustiveSearchInstanceData ?? [])
                                 {
                                     exhaustiveSearchInstanceData.ExhaustiveSearchInstanceId =
                                         entityAnalysisModelExhaustiveSearchInstanceId;
@@ -1244,13 +1555,15 @@ namespace Jube.Preservation
 
                                         exhaustiveSearchInstancePromotedTrialInstance.ImportId = import.Id;
 
-                                        await exhaustiveSearchInstancePromotedTrialInstanceRepository.InsertAsync(
-                                            exhaustiveSearchInstancePromotedTrialInstance, token).ConfigureAwait(false);
+                                        await exhaustiveSearchInstancePromotedTrialInstanceRepository
+                                            .InsertImportedAsync(
+                                                exhaustiveSearchInstancePromotedTrialInstance, token)
+                                            .ConfigureAwait(false);
                                     }
 
                                     foreach (var exhaustiveSearchInstancePromotedTrialInstancePredictedActual in
                                              exhaustiveSearchInstanceTrialInstance
-                                                 .ExhaustiveSearchInstancePromotedTrialInstancePredictedActual)
+                                                 .ExhaustiveSearchInstancePromotedTrialInstancePredictedActual ?? [])
                                     {
                                         exhaustiveSearchInstancePromotedTrialInstancePredictedActual
                                                 .ExhaustiveSearchInstanceTrialInstanceId =
@@ -1509,15 +1822,23 @@ namespace Jube.Preservation
                         foreach (var oldEntityAnalysisModelCaseWorkflow in oldEntityAnalysisModel
                                      .CaseWorkflow)
                         {
+                            var oldCaseWorkflowId = oldEntityAnalysisModelCaseWorkflow.Id;
+
                             oldEntityAnalysisModelCaseWorkflow.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             oldEntityAnalysisModelCaseWorkflow.ImportId = import.Id;
 
                             oldEntityAnalysisModelCaseWorkflow.VisualisationRegistryGuid
                                 = visualisationRegistryRekey.TryGetValue(
                                     oldEntityAnalysisModelCaseWorkflow.VisualisationRegistryGuid,
-                                    out var entityAnalysisModelGuidTtlCounter)
-                                    ? entityAnalysisModelGuidTtlCounter
-                                    : newEntityAnalysisModel.Guid;
+                                    out var rekeyedVisualisationRegistryGuid)
+                                    ? rekeyedVisualisationRegistryGuid
+                                    : oldEntityAnalysisModelCaseWorkflow.VisualisationRegistryGuid;
+
+                            if (graphPreservation != null)
+                            {
+                                oldEntityAnalysisModelCaseWorkflow.GraphRegistryGuid =
+                                    graphPreservation.Remap(oldEntityAnalysisModelCaseWorkflow.GraphRegistryGuid);
+                            }
 
                             if (rekey)
                             {
@@ -1531,11 +1852,14 @@ namespace Jube.Preservation
                                 (await caseWorkflowRepository.InsertAsync(oldEntityAnalysisModelCaseWorkflow, token))
                                 .Id;
 
+                            caseWorkflowIdMap[oldCaseWorkflowId] = entityAnalysisModelCaseWorkflowId;
+
                             foreach (var oldCaseWorkflowsXPath in oldEntityAnalysisModelCaseWorkflow
                                          .CaseWorkflowXPath)
                             {
                                 oldCaseWorkflowsXPath.CaseWorkflowId = entityAnalysisModelCaseWorkflowId;
                                 oldCaseWorkflowsXPath.ImportId = import.Id;
+                                oldCaseWorkflowsXPath.Name = TokenName.Escape(oldCaseWorkflowsXPath.Name);
 
                                 if (rekey)
                                 {
@@ -1648,6 +1972,26 @@ namespace Jube.Preservation
 
                             entityAnalysisModelActivationRule.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelActivationRule.ImportId = import.Id;
+                            entityAnalysisModelActivationRule.Name =
+                                TokenName.Escape(entityAnalysisModelActivationRule.Name);
+
+                            if (entityAnalysisModelActivationRule.OverrideKey != null)
+                            {
+                                entityAnalysisModelActivationRule.OverrideKey =
+                                    TokenName.Escape(entityAnalysisModelActivationRule.OverrideKey);
+                            }
+
+                            if (entityAnalysisModelActivationRule.CaseKey != null)
+                            {
+                                entityAnalysisModelActivationRule.CaseKey =
+                                    TokenName.Escape(entityAnalysisModelActivationRule.CaseKey);
+                            }
+
+                            if (entityAnalysisModelActivationRule.ResponseElevationKey != null)
+                            {
+                                entityAnalysisModelActivationRule.ResponseElevationKey =
+                                    TokenName.Escape(entityAnalysisModelActivationRule.ResponseElevationKey);
+                            }
 
                             if (rekey)
                             {
@@ -1717,6 +2061,7 @@ namespace Jube.Preservation
                                         : newEntityAnalysisModel.Guid;
 
                                 oldEntityAnalysisModelList.ImportId = import.Id;
+                                oldEntityAnalysisModelList.Name = TokenName.Escape(oldEntityAnalysisModelList.Name);
 
                                 var newEntityAnalysisModelListId =
                                     (await entityAnalysisModelListRepository.InsertAsync(oldEntityAnalysisModelList,
@@ -1761,91 +2106,114 @@ namespace Jube.Preservation
                             }
                         }
 
-                        if (oldEntityAnalysisModel.EntityAnalysisModelDictionary != null)
+                        if (oldEntityAnalysisModel.EntityAnalysisModelDictionary == null)
                         {
-                            foreach (var oldEntityAnalysisModelDictionary in oldEntityAnalysisModel
-                                         .EntityAnalysisModelDictionary)
+                            continue;
+                        }
+
+                        foreach (var oldEntityAnalysisModelDictionary in oldEntityAnalysisModel
+                                     .EntityAnalysisModelDictionary)
+                        {
+                            var oldEntityAnalysisModelDictionaryId = oldEntityAnalysisModelDictionary.Id;
+
+                            var oldEntityAnalysisModelDictionaryVersion =
+                                oldEntityAnalysisModelDictionary.Version;
+
+                            oldEntityAnalysisModelDictionary.ImportId = import.Id;
+                            oldEntityAnalysisModelDictionary.Name =
+                                TokenName.Escape(oldEntityAnalysisModelDictionary.Name);
+                            oldEntityAnalysisModelDictionary.DataName =
+                                TokenName.Escape(oldEntityAnalysisModelDictionary.DataName);
+
+                            oldEntityAnalysisModelDictionary.EntityAnalysisModelGuid
+                                = entityAnalysisModelRekey.TryGetValue(
+                                    oldEntityAnalysisModelDictionary.EntityAnalysisModelGuid, out var guid)
+                                    ? guid
+                                    : newEntityAnalysisModel.Guid;
+
+                            if (rekey)
                             {
-                                var oldEntityAnalysisModelDictionaryId = oldEntityAnalysisModelDictionary.Id;
+                                entityAnalysisModelDictionaryRekey.TryAdd(oldEntityAnalysisModelDictionary.Guid,
+                                    Guid.NewGuid());
 
-                                var oldEntityAnalysisModelDictionaryVersion =
-                                    oldEntityAnalysisModelDictionary.Version;
+                                oldEntityAnalysisModelDictionary.Guid =
+                                    entityAnalysisModelDictionaryRekey[oldEntityAnalysisModelDictionary.Guid];
+                            }
 
-                                oldEntityAnalysisModelDictionary.ImportId = import.Id;
+                            var newEntityAnalysisModelDictionaryId = (await entityAnalysisModelDictionaryRepository
+                                .InsertAsync(oldEntityAnalysisModelDictionary, token)).Id;
 
-                                oldEntityAnalysisModelDictionary.EntityAnalysisModelGuid
-                                    = entityAnalysisModelRekey.TryGetValue(
-                                        oldEntityAnalysisModelDictionary.EntityAnalysisModelGuid, out var guid)
-                                        ? guid
-                                        : newEntityAnalysisModel.Guid;
+                            await CarryVersionForApprovalReplayAsync(oldEntityAnalysisModelDictionary,
+                                oldEntityAnalysisModelDictionaryVersion, oldEntityAnalysisModelDictionaryId,
+                                newEntityAnalysisModelDictionaryId,
+                                EntityApprovalKind.EntityAnalysisModelDictionary, entityApprovalEntityIdMaps,
+                                token);
+
+                            foreach (var oldEntityAnalysisModelDictionaryKvp in oldEntityAnalysisModelDictionary
+                                         .EntityAnalysisModelDictionaryKvp)
+                            {
+                                var oldEntityAnalysisModelDictionaryKvpId = oldEntityAnalysisModelDictionaryKvp.Id;
+
+                                var oldEntityAnalysisModelDictionaryKvpVersion =
+                                    oldEntityAnalysisModelDictionaryKvp.Version;
+
+                                oldEntityAnalysisModelDictionaryKvp.EntityAnalysisModelDictionaryId =
+                                    newEntityAnalysisModelDictionaryId;
+
+                                oldEntityAnalysisModelDictionaryKvp.ImportId = import.Id;
 
                                 if (rekey)
                                 {
-                                    entityAnalysisModelDictionaryRekey.TryAdd(oldEntityAnalysisModelDictionary.Guid,
-                                        Guid.NewGuid());
+                                    entityAnalysisModelDictionaryKvpRekey.TryAdd(
+                                        oldEntityAnalysisModelDictionaryKvp.Guid, Guid.NewGuid());
 
-                                    oldEntityAnalysisModelDictionary.Guid =
-                                        entityAnalysisModelDictionaryRekey[oldEntityAnalysisModelDictionary.Guid];
+                                    oldEntityAnalysisModelDictionaryKvp.Guid =
+                                        entityAnalysisModelDictionaryKvpRekey[
+                                            oldEntityAnalysisModelDictionaryKvp.Guid];
                                 }
 
-                                var newEntityAnalysisModelDictionaryId = (await entityAnalysisModelDictionaryRepository
-                                    .InsertAsync(oldEntityAnalysisModelDictionary, token)).Id;
+                                await entityAnalysisModelDictionaryKvpRepository.InsertAsync(
+                                    oldEntityAnalysisModelDictionaryKvp, token);
 
-                                await CarryVersionForApprovalReplayAsync(oldEntityAnalysisModelDictionary,
-                                    oldEntityAnalysisModelDictionaryVersion, oldEntityAnalysisModelDictionaryId,
-                                    newEntityAnalysisModelDictionaryId,
-                                    EntityApprovalKind.EntityAnalysisModelDictionary, entityApprovalEntityIdMaps,
-                                    token);
-
-                                foreach (var oldEntityAnalysisModelDictionaryKvp in oldEntityAnalysisModelDictionary
-                                             .EntityAnalysisModelDictionaryKvp)
-                                {
-                                    var oldEntityAnalysisModelDictionaryKvpId = oldEntityAnalysisModelDictionaryKvp.Id;
-
-                                    var oldEntityAnalysisModelDictionaryKvpVersion =
-                                        oldEntityAnalysisModelDictionaryKvp.Version;
-
-                                    oldEntityAnalysisModelDictionaryKvp.EntityAnalysisModelDictionaryId =
-                                        newEntityAnalysisModelDictionaryId;
-
-                                    oldEntityAnalysisModelDictionaryKvp.ImportId = import.Id;
-
-                                    if (rekey)
-                                    {
-                                        entityAnalysisModelDictionaryKvpRekey.TryAdd(
-                                            oldEntityAnalysisModelDictionaryKvp.Guid, Guid.NewGuid());
-
-                                        oldEntityAnalysisModelDictionaryKvp.Guid =
-                                            entityAnalysisModelDictionaryKvpRekey[
-                                                oldEntityAnalysisModelDictionaryKvp.Guid];
-                                    }
-
-                                    await entityAnalysisModelDictionaryKvpRepository.InsertAsync(
-                                        oldEntityAnalysisModelDictionaryKvp, token);
-
-                                    await CarryVersionForApprovalReplayAsync(oldEntityAnalysisModelDictionaryKvp,
-                                        oldEntityAnalysisModelDictionaryKvpVersion,
-                                        oldEntityAnalysisModelDictionaryKvpId, oldEntityAnalysisModelDictionaryKvp.Id,
-                                        EntityApprovalKind.EntityAnalysisModelDictionaryKvp,
-                                        entityApprovalEntityIdMaps, token);
-                                }
+                                await CarryVersionForApprovalReplayAsync(oldEntityAnalysisModelDictionaryKvp,
+                                    oldEntityAnalysisModelDictionaryKvpVersion,
+                                    oldEntityAnalysisModelDictionaryKvpId, oldEntityAnalysisModelDictionaryKvp.Id,
+                                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp,
+                                    entityApprovalEntityIdMaps, token);
                             }
                         }
                     }
                 }
 
+                await ExtractionSourceRekey.ApplyAsync(dbContext, importedEntityAnalysisModelIds, import.Id,
+                [
+                    entityAnalysisModelRekey, entityAnalysisModelRequestXpathRekey,
+                    entityAnalysisModelInlineFunctionRekey, entityAnalysisModelSanctionRekey,
+                    entityAnalysisModelTagRekey, entityAnalysisModelTtlCounterRekey,
+                    entityAnalysisModelAbstractionRuleRekey, entityAnalysisModelAbstractionCalculationsRekey,
+                    entityAnalysisModelHttpAdaptationRekey, entityAnalysisModelGraphRecallRekey,
+                    entityAnalysisModelSvirfdRekey, entityAnalysisModelExhaustiveSearchInstanceRekey,
+                    entityAnalysisModelActivationRuleRekey, entityAnalysisModelDictionaryRekey
+                ], entityAnalysisModelInlineScriptRekey, token);
+
+                if (graphPreservation != null)
+                {
+                    await graphPreservation.RemapModelsAsync(entityAnalysisModelRekey, import.Id, token)
+                        .ConfigureAwait(false);
+                }
+
                 if (wrapper.Payload?.AdvancedAnalytics != null)
                 {
-                    var advancedAnalyticsInstanceIdMap =
+                    var askJoobyAnalyticsInstanceIdMap =
                         await new AdvancedAnalyticsPreservation(dbContext, import.TenantRegistryId, userName)
                             .ImportAsync(wrapper.Payload.AdvancedAnalytics, entityAnalysisModelIdMap, token)
                             .ConfigureAwait(false);
 
-                    foreach (var (oldAdvancedAnalyticsInstanceId, newAdvancedAnalyticsInstanceId) in
-                             advancedAnalyticsInstanceIdMap)
+                    foreach (var (oldAskJoobyAnalyticsInstanceId, newAskJoobyAnalyticsInstanceId) in
+                             askJoobyAnalyticsInstanceIdMap)
                     {
-                        entityApprovalEntityIdMaps[EntityApprovalKind.AdvancedAnalyticsInstance][
-                            oldAdvancedAnalyticsInstanceId] = newAdvancedAnalyticsInstanceId;
+                        entityApprovalEntityIdMaps[EntityApprovalKind.AskJoobyAnalyticsInstance][
+                            oldAskJoobyAnalyticsInstanceId] = newAskJoobyAnalyticsInstanceId;
                     }
                 }
 
@@ -1874,6 +2242,10 @@ namespace Jube.Preservation
                         entityApproval.EntityId = newEntityApprovalEntityId;
                         entityApproval.TenantRegistryId = import.TenantRegistryId;
                         entityApproval.Guid = Guid.NewGuid();
+                        entityApproval.Deleted = 0;
+                        entityApproval.DeletedDate = null;
+                        entityApproval.DeletedUser = null;
+                        entityApproval.ImportId = import.Id;
                         entityApproval.Id = await dbContext.InsertWithInt32IdentityAsync(entityApproval, token: token);
                     }
                 }
@@ -1913,14 +2285,6 @@ namespace Jube.Preservation
 
                         if (rekey)
                         {
-                            var userRegistryRepositoryForRekey =
-                                new UserRegistryRepository(dbContext, import.TenantRegistryId);
-
-                            if (await userRegistryRepositoryForRekey.AnyAsync(token))
-                            {
-                                throw new UserRegistryRecordsExistOnRoleRegistryRekeyImportException();
-                            }
-
                             roleRegistryRekey.Add(roleRegistry.Guid, Guid.NewGuid());
                             roleRegistry.Guid = roleRegistryRekey[roleRegistry.Guid];
                         }
@@ -1947,6 +2311,87 @@ namespace Jube.Preservation
 
                 if (wrapper.Payload is { EntityPermission: not null })
                 {
+                    var permissionTable = wrapper.Payload.EntityPermission;
+
+                    var knownGuids = PackageReferenceGuard.Collect(wrapper.Payload.EntityAnalysisModel,
+                        wrapper.Payload.VisualisationRegistry, wrapper.Payload.RoleRegistry,
+                        wrapper.Payload.GraphRegistry, permissionTable.CaseWorkflowChecklist);
+
+                    if (graphPreservation != null)
+                    {
+                        knownGuids.UnionWith(graphPreservation.Rekey.Keys);
+                    }
+
+                    foreach (var rekeyed in new[]
+                             {
+                                 roleRegistryRekey, entityAnalysisModelRekey, caseWorkflowRekey,
+                                 caseWorkflowsXPathRekey, caseWorkflowsActionRekey, caseWorkflowsDisplayRekey,
+                                 caseWorkflowsFormRekey, caseWorkflowsFilterRekey, caseWorkflowsMacroRekey,
+                                 caseWorkflowsStatusRekey, visualisationRegistryRekey,
+                                 visualisationRegistryDatasourceRekey, visualisationRegistryParameterRekey
+                             })
+                    {
+                        knownGuids.UnionWith(rekeyed.Keys);
+                    }
+
+                    permissionTable.CaseWorkflowRole = PackageReferenceGuard.Within(permissionTable.CaseWorkflowRole,
+                        knownGuids, r => r.CaseWorkflowGuid, r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowActionRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowActionRole, knownGuids, r => r.CaseWorkflowActionGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowDisplayRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowDisplayRole, knownGuids, r => r.CaseWorkflowDisplayGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowFilterRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowFilterRole, knownGuids, r => r.CaseWorkflowFilterGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowFormRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowFormRole, knownGuids, r => r.CaseWorkflowFormGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowMacroRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowMacroRole, knownGuids, r => r.CaseWorkflowMacroGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowStatusRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowStatusRole, knownGuids, r => r.CaseWorkflowStatusGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowXPathRole = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowXPathRole, knownGuids, r => r.CaseWorkflowXPathGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.VisualisationRegistryRole = PackageReferenceGuard.Within(
+                        permissionTable.VisualisationRegistryRole, knownGuids, r => r.VisualisationRegistryGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.GraphRegistryRole = PackageReferenceGuard.Within(
+                        permissionTable.GraphRegistryRole, knownGuids, r => r.GraphRegistryGuid,
+                        r => r.RoleRegistryGuid);
+
+                    if (graphPreservation != null && permissionTable.GraphRegistryRole != null)
+                    {
+                        await graphPreservation.ImportRolesAsync(permissionTable.GraphRegistryRole, roleRegistryRekey,
+                            import.Id, token).ConfigureAwait(false);
+                    }
+
+                    permissionTable.EntityAnalysisModelRole = PackageReferenceGuard.Within(
+                        permissionTable.EntityAnalysisModelRole, knownGuids, r => r.EntityAnalysisModelGuid,
+                        r => r.RoleRegistryGuid);
+
+                    permissionTable.CaseWorkflowFormValidator = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowFormValidator, knownGuids, r => r.CaseWorkflowFormGuid);
+
+                    permissionTable.CaseWorkflowChecklist = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowChecklist, knownGuids, r => r.CaseWorkflowStatusGuid);
+
+                    permissionTable.CaseWorkflowChecklistItem = PackageReferenceGuard.Within(
+                        permissionTable.CaseWorkflowChecklistItem, knownGuids, r => r.CaseWorkflowChecklistGuid);
+
                     if (wrapper.Payload.EntityPermission.VisualisationRegistryRole != null)
                     {
                         foreach (var visualisationRegistryRole in wrapper.Payload.EntityPermission
@@ -1967,56 +2412,6 @@ namespace Jube.Preservation
                             visualisationRegistryRole.ImportId = import.Id;
 
                             await visualisationRegistryRoleRepository.InsertAsync(visualisationRegistryRole, token);
-                        }
-                    }
-
-                    if (wrapper.Payload.EntityPermission.VisualisationRegistryParameterRole != null)
-                    {
-                        foreach (var visualisationRegistryParameterRole in wrapper.Payload.EntityPermission
-                                     .VisualisationRegistryParameterRole)
-                        {
-                            visualisationRegistryParameterRole.VisualisationRegistryParameterGuid
-                                = visualisationRegistryParameterRekey.TryGetValue(
-                                    visualisationRegistryParameterRole.VisualisationRegistryParameterGuid,
-                                    out var entityGuid)
-                                    ? entityGuid
-                                    : visualisationRegistryParameterRole.VisualisationRegistryParameterGuid;
-
-                            visualisationRegistryParameterRole.RoleRegistryGuid
-                                = roleRegistryRekey.TryGetValue(visualisationRegistryParameterRole.RoleRegistryGuid,
-                                    out var roleGuid)
-                                    ? roleGuid
-                                    : visualisationRegistryParameterRole.RoleRegistryGuid;
-
-                            visualisationRegistryParameterRole.ImportId = import.Id;
-
-                            await visualisationRegistryParameterRoleRepository.InsertAsync(
-                                visualisationRegistryParameterRole, token);
-                        }
-                    }
-
-                    if (wrapper.Payload.EntityPermission.VisualisationRegistryDatasourceRole != null)
-                    {
-                        foreach (var visualisationRegistryDatasourceRole in wrapper.Payload.EntityPermission
-                                     .VisualisationRegistryDatasourceRole)
-                        {
-                            visualisationRegistryDatasourceRole.VisualisationRegistryDatasourceGuid
-                                = visualisationRegistryDatasourceRekey.TryGetValue(
-                                    visualisationRegistryDatasourceRole.VisualisationRegistryDatasourceGuid,
-                                    out var entityGuid)
-                                    ? entityGuid
-                                    : visualisationRegistryDatasourceRole.VisualisationRegistryDatasourceGuid;
-
-                            visualisationRegistryDatasourceRole.RoleRegistryGuid
-                                = roleRegistryRekey.TryGetValue(visualisationRegistryDatasourceRole.RoleRegistryGuid,
-                                    out var roleGuid)
-                                    ? roleGuid
-                                    : visualisationRegistryDatasourceRole.RoleRegistryGuid;
-
-                            visualisationRegistryDatasourceRole.ImportId = import.Id;
-
-                            await visualisationRegistryDatasourceRoleRepository.InsertAsync(
-                                visualisationRegistryDatasourceRole, token);
                         }
                     }
 
@@ -2151,6 +2546,58 @@ namespace Jube.Preservation
                         }
                     }
 
+                    if (wrapper.Payload.EntityPermission.CaseWorkflowFormValidator != null)
+                    {
+                        foreach (var caseWorkflowFormValidator in wrapper.Payload.EntityPermission
+                                     .CaseWorkflowFormValidator)
+                        {
+                            caseWorkflowFormValidator.CaseWorkflowFormGuid
+                                = caseWorkflowsFormRekey.TryGetValue(caseWorkflowFormValidator.CaseWorkflowFormGuid,
+                                    out var entityGuid)
+                                    ? entityGuid
+                                    : caseWorkflowFormValidator.CaseWorkflowFormGuid;
+
+                            caseWorkflowFormValidator.ImportId = import.Id;
+
+                            await caseWorkflowFormValidatorRepository.InsertAsync(caseWorkflowFormValidator, token);
+                        }
+                    }
+
+                    if (wrapper.Payload.EntityPermission.CaseWorkflowChecklist != null)
+                    {
+                        foreach (var caseWorkflowChecklist in wrapper.Payload.EntityPermission.CaseWorkflowChecklist)
+                        {
+                            if (caseWorkflowsStatusRekey.TryGetValue(caseWorkflowChecklist.CaseWorkflowStatusGuid,
+                                    out var statusGuid))
+                            {
+                                caseWorkflowChecklist.CaseWorkflowStatusGuid = statusGuid;
+                                caseWorkflowsChecklistRekey.TryAdd(caseWorkflowChecklist.Guid, Guid.NewGuid());
+                                caseWorkflowChecklist.Guid = caseWorkflowsChecklistRekey[caseWorkflowChecklist.Guid];
+                            }
+
+                            caseWorkflowChecklist.ImportId = import.Id;
+
+                            await caseWorkflowChecklistRepository.InsertAsync(caseWorkflowChecklist, token);
+                        }
+                    }
+
+                    if (wrapper.Payload.EntityPermission.CaseWorkflowChecklistItem != null)
+                    {
+                        foreach (var caseWorkflowChecklistItem in wrapper.Payload.EntityPermission
+                                     .CaseWorkflowChecklistItem)
+                        {
+                            caseWorkflowChecklistItem.CaseWorkflowChecklistGuid
+                                = caseWorkflowsChecklistRekey.TryGetValue(
+                                    caseWorkflowChecklistItem.CaseWorkflowChecklistGuid, out var checklistGuid)
+                                    ? checklistGuid
+                                    : caseWorkflowChecklistItem.CaseWorkflowChecklistGuid;
+
+                            caseWorkflowChecklistItem.ImportId = import.Id;
+
+                            await caseWorkflowChecklistItemRepository.InsertAsync(caseWorkflowChecklistItem, token);
+                        }
+                    }
+
                     if (wrapper.Payload.EntityPermission.CaseWorkflowMacroRole != null)
                     {
                         foreach (var caseWorkflowMacroRole in wrapper.Payload.EntityPermission.CaseWorkflowMacroRole)
@@ -2218,15 +2665,53 @@ namespace Jube.Preservation
                     }
                 }
 
+                if (wrapper.Payload?.Process != null && processImportPlan != null)
+                {
+                    var processKnownGuids = PackageReferenceGuard.Collect(wrapper.Payload.EntityAnalysisModel);
+
+                    foreach (var rekeyed in new[]
+                             {
+                                 entityAnalysisModelRekey, caseWorkflowRekey, caseWorkflowsActionRekey,
+                                 caseWorkflowsFormRekey, caseWorkflowsMacroRekey, caseWorkflowsStatusRekey,
+                                 entityAnalysisModelReleaseHookRekey
+                             })
+                    {
+                        processKnownGuids.UnionWith(rekeyed.Keys);
+                    }
+
+                    var processReferences = new ProcessImportReferences(
+                        new Dictionary<short, IReadOnlyDictionary<Guid, Guid>>
+                        {
+                            [(short)BindingKind.Form] = caseWorkflowsFormRekey,
+                            [(short)BindingKind.Macro] = caseWorkflowsMacroRekey,
+                            [(short)BindingKind.Status] = caseWorkflowsStatusRekey,
+                            [(short)BindingKind.Workflow] = caseWorkflowRekey,
+                            [(short)BindingKind.Action] = caseWorkflowsActionRekey,
+                            [(short)BindingKind.Model] = entityAnalysisModelRekey,
+                            [(short)BindingKind.ReleaseHook] = entityAnalysisModelReleaseHookRekey
+                        }, caseWorkflowIdMap, processKnownGuids);
+
+                    await new ProcessPreservation(dbContext, import.TenantRegistryId, userName)
+                        .ImportAsync(wrapper.Payload.Process, processImportPlan, processReferences, import.Id, token)
+                        .ConfigureAwait(false);
+                }
+
                 await new RecoverOrphanedUsersQuery(dbContext, import.TenantRegistryId, userName)
-                    .ExecuteAsync(token);
+                    .ExecuteAsync(callerPermissions.Landlord ? null : callerPermissions.Permissions, token);
 
                 await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
                 import.CompletedDate = DateTime.UtcNow;
                 import.ExportGuid = wrapper.Guid;
                 import.ExportVersion = wrapper.Version;
 
-                await importRepository.UpdateAsync(import, token);
+                await importRepository.UpdateAsync(import, CancellationToken.None);
+
+                return new ImportResult
+                {
+                    ImportId = import.Id,
+                    SkippedProcessDefinitions = processImportPlan?.Skipped ?? [],
+                    InFlightInstances = InFlightInstances.From(wrapper.Payload)
+                };
             }
             catch (Exception ex)
             {
@@ -2240,8 +2725,94 @@ namespace Jube.Preservation
             }
         }
 
+        private static readonly string[] optionalSwitchOrder =
+        [
+            "exhaustiveTrainingDetail", "exhaustiveDatasetRows", "datasetUploadContent", "exhaustive",
+            "advancedAnalytics",
+            "visualisations",
+            "lists", "dictionaries", "roles"
+        ];
+
+        public const long EstimatedBytesPerTrainingDataRow = 60;
+        public const long EstimatedBytesPerTrainingDataValue = 9;
+        public const long EstimatedBytesPerPredictedActualRow = 45;
+        public const long EstimatedBytesPerPredictedActualVariableValueRow = 40;
+
+        public static long EstimateTrainingDetailBytes(
+            Data.Query.GetPreservationLargeOptionSizesQuery.GetPreservationLargeOptionSizesQueryDto sizes)
+        {
+            return sizes.TrainingDataRows * EstimatedBytesPerTrainingDataRow
+                   + sizes.TrainingDataValues * EstimatedBytesPerTrainingDataValue
+                   + sizes.PredictedActualRows * EstimatedBytesPerPredictedActualRow
+                   + sizes.PredictedActualVariableValueRows * EstimatedBytesPerPredictedActualVariableValueRow;
+        }
+
+        private static string OptionToSwitchOff(ExportOptions options, string? preferred)
+        {
+            if (preferred != null)
+            {
+                return preferred;
+            }
+
+            return optionalSwitchOrder.FirstOrDefault(key => key switch
+            {
+                "exhaustiveTrainingDetail" => options is { Exhaustive: true, ExhaustiveTrainingDetail: true },
+                "exhaustiveDatasetRows" => options is { Exhaustive: true, ExhaustiveDatasetRows: true },
+                "datasetUploadContent" => options is { Exhaustive: true, DatasetUploadContent: true },
+                "exhaustive" => options.Exhaustive,
+                "advancedAnalytics" => options.AdvancedAnalytics,
+                "visualisations" => options.Visualisations,
+                "lists" => options.Lists,
+                "dictionaries" => options.Dictionaries,
+                "roles" => options.Roles,
+                _ => false
+            }) ?? string.Empty;
+        }
+
+        private async Task EnsureWithinExportGuardAsync(ExportOptions options, int tenantRegistryId,
+            CancellationToken token)
+        {
+            var trainingDetail = options is { Exhaustive: true, ExhaustiveTrainingDetail: true };
+            var uploadContent = options is { Exhaustive: true, DatasetUploadContent: true };
+            var datasetRows = options is { Exhaustive: true, ExhaustiveDatasetRows: true };
+
+            if ((!trainingDetail && !uploadContent && !datasetRows) || options.MaximumBytes <= 0)
+            {
+                return;
+            }
+
+            var sizes = await new Data.Query.GetPreservationLargeOptionSizesQuery.GetPreservationLargeOptionSizesQuery(
+                dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
+
+            var detailBytes = trainingDetail ? EstimateTrainingDetailBytes(sizes) : 0;
+            var contentBytes = uploadContent ? sizes.UploadContentBytes : 0;
+            var rowBytes = datasetRows ? sizes.DatasetBytes : 0;
+
+            if (detailBytes + contentBytes + rowBytes <= options.MaximumBytes)
+            {
+                return;
+            }
+
+            var largest = Math.Max(detailBytes, Math.Max(contentBytes, rowBytes));
+
+            throw new ExportRefusedException(Dto.Options.PreservationExportRefusal.PackageTooLarge,
+                largest == detailBytes ? "exhaustiveTrainingDetail"
+                : largest == rowBytes ? "exhaustiveDatasetRows" : "datasetUploadContent",
+                detailBytes + contentBytes + rowBytes, options.MaximumBytes);
+        }
+
         public async Task<Export> ExportAsync(ExportOptions options, CancellationToken token = default)
         {
+            if (options.KeyMaterial is null && !JempAesEncryption.IsAcceptablePassword(options.Password))
+            {
+                throw new InvalidPasswordException(JempAesEncryption.MinimumPasswordLength);
+            }
+
+            var tenant = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+                .ConfigureAwait(false)).GetValueOrDefault();
+
+            await EnsureWithinExportGuardAsync(options, tenant, token).ConfigureAwait(false);
+
             var exportRepository = new ExportRepository(dbContext, userName);
 
             var export = new Export
@@ -2254,27 +2825,31 @@ namespace Jube.Preservation
 
             try
             {
-                var wrapper = new Wrapper
+                var (bytes, version) = await SerialiseExportAsync(options, export, token).ConfigureAwait(false);
+
+                EnsureWithinDecompressedBound(options, bytes);
+
+                var encryptedBytes = options.KeyMaterial is null
+                    ? new JempAesEncryption(options.Password ?? "").Encrypt(bytes)
+                    : JempAesEncryption.EncryptWithKey(bytes, options.KeyMaterial,
+                        options.Header ?? throw new InvalidOperationException("The package header is missing."));
+
+                if (options.MaximumBytes > 0 && encryptedBytes.Length > options.MaximumBytes)
                 {
-                    Guid = export.Guid,
-                    Version = 2,
-                    Payload = await ExportPayloadAsync(options, export.TenantRegistryId, token).ConfigureAwait(false)
-                };
+                    throw new ExportRefusedException(Dto.Options.PreservationExportRefusal.PackageTooLarge,
+                        OptionToSwitchOff(options, null), encryptedBytes.Length, options.MaximumBytes);
+                }
 
-                var lz4Options =
-                    MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
+                var recorded = encryptedBytes.Length <= MaximumRecordedBytes;
 
-                var bytes = MessagePackSerializer.Serialize(wrapper, lz4Options);
-
-                var aesEncryption = new JempAesEncryption(options.Password ?? "", salt, legacyFallbackEnabled);
-                var encryptedBytes = aesEncryption.Encrypt(bytes);
-
-                export.Bytes = bytes;
-                export.EncryptedBytes = encryptedBytes;
+                export.Bytes = recorded ? bytes : null;
+                export.EncryptedBytes = recorded ? encryptedBytes : null;
                 export.CompletedDate = DateTime.UtcNow;
-                export.Version = wrapper.Version;
+                export.Version = version;
 
                 await exportRepository.UpdateAsync(export, token);
+
+                export.EncryptedBytes = encryptedBytes;
 
                 return export;
             }
@@ -2282,42 +2857,102 @@ namespace Jube.Preservation
             {
                 export.InError = 1;
                 export.ErrorStack = ex.ToString();
-                await exportRepository.UpdateAsync(export, token);
+                await exportRepository.UpdateAsync(export, CancellationToken.None);
                 throw;
             }
         }
 
-        public async Task<ExportPeek> ExportPeekAsync(ExportOptions options, CancellationToken token = default)
+        public static void EnsureWithinDecompressedBound(ExportOptions options, byte[] serialised)
         {
-            var exportPeekRepository = new ExportPeekRepository(dbContext, userName);
-
-            var exportPeek = new ExportPeek
+            if (options.MaximumDecompressedBytes <= 0)
             {
-                Guid = Guid.NewGuid(),
-                CreatedUser = userName
+                return;
+            }
+
+            var declared = PackageSizeGuard.DeclaredBytes(serialised);
+
+            if (declared > options.MaximumDecompressedBytes)
+            {
+                throw new ExportRefusedException(Dto.Options.PreservationExportRefusal.PackageTooLarge,
+                    OptionToSwitchOff(options, null), declared, options.MaximumDecompressedBytes) { Unpacked = true };
+            }
+        }
+
+        private async Task<(byte[] Bytes, int Version)> SerialiseExportAsync(ExportOptions options, Export export,
+            CancellationToken token)
+        {
+            var wrapper = new Wrapper
+            {
+                Guid = export.Guid,
+                Version = 2,
+                Payload = await ExportPayloadAsync(options, export.TenantRegistryId, token).ConfigureAwait(false),
+                Options = PackageOptions.From(options)
             };
 
-            exportPeek = await exportPeekRepository.InsertAsync(exportPeek, token).ConfigureAwait(false);
+            wrapper.TrainingInstances = InFlightInstances.From(wrapper.Payload);
+            InFlight = wrapper.TrainingInstances;
 
-            try
+            var lz4Options =
+                MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
+
+            return (MessagePackSerializer.Serialize(wrapper, lz4Options, token), wrapper.Version);
+        }
+
+        public async Task<Payload> LivePayloadAsync(ExportOptions options, CancellationToken token = default)
+        {
+            var tenantRegistryId = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+                .ConfigureAwait(false)).GetValueOrDefault();
+
+            return await ExportPayloadAsync(options, tenantRegistryId, token).ConfigureAwait(false);
+        }
+
+        public static string PayloadJson(Payload payload)
+        {
+            return JsonConvert.SerializeObject(payload, Formatting.None, bodyJsonSettings);
+        }
+
+        public IReadOnlyList<SkippedProcessDefinition> InspectProcess(Payload payload, int tenantRegistryId,
+            bool skipInvalidProcessDefinitions)
+        {
+            return payload.Process == null
+                ? []
+                : ProcessPreservation.Prepare(payload.Process, tenantRegistryId, processGuard,
+                    skipInvalidProcessDefinitions).Skipped;
+        }
+
+        public Wrapper ReadPackage(byte[] bytes, ImportOptions options)
+        {
+            return ReadPackage(bytes, options, false, out _);
+        }
+
+        public static Wrapper ReadPackage(byte[] bytes, ImportOptions options, bool consumeBytes,
+            out long unpackedBytes)
+        {
+            var decryptedBytes = Decrypt(bytes, options, consumeBytes);
+
+            PackageSizeGuard.EnsureWithin(decryptedBytes, options.MaximumDecompressedBytes);
+            unpackedBytes = PackageSizeGuard.DeclaredBytes(decryptedBytes);
+
+            var lz4Options =
+                MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray)
+                    .WithSecurity(MessagePackSecurity.UntrustedData);
+
+            return MessagePackSerializer.Deserialize<Wrapper>(decryptedBytes, lz4Options);
+        }
+
+        private static ReadOnlyMemory<byte> Decrypt(byte[] bytes, ImportOptions options, bool consumeBytes)
+        {
+            if (options.KeyMaterial is null)
             {
-                var payload = await ExportPayloadAsync(options, exportPeek.TenantRegistryId, token)
-                    .ConfigureAwait(false);
-
-                exportPeek.Json = JsonConvert.SerializeObject(payload, Formatting.Indented, BodyJsonSettings);
-                exportPeek.CompletedDate = DateTime.UtcNow;
-
-                await exportPeekRepository.UpdateAsync(exportPeek, token);
-
-                return exportPeek;
+                return new JempAesEncryption(options.Password ?? "", options.LegacySalt,
+                    options.LegacyFixedInitialisationVectorEnabled).Decrypt(bytes);
             }
-            catch (Exception ex)
-            {
-                exportPeek.InError = 1;
-                exportPeek.ErrorStack = ex.ToString();
-                await exportPeekRepository.UpdateAsync(exportPeek, token);
-                throw;
-            }
+
+            return consumeBytes
+                ? JempAesEncryption.DecryptInPlaceWithKey(bytes, options.KeyMaterial, options.LegacySalt,
+                    options.LegacyFixedInitialisationVectorEnabled)
+                : JempAesEncryption.DecryptWithKey(bytes, options.KeyMaterial, options.LegacySalt,
+                    options.LegacyFixedInitialisationVectorEnabled);
         }
 
         private async Task CarryVersionForApprovalReplayAsync<T>(T imported, int? oldVersion, int oldId, int newId,
@@ -2368,6 +3003,12 @@ namespace Jube.Preservation
                     entityIdsByKind[EntityApprovalKind.EntityAnalysisModelTag].AddRange(
                         (entityAnalysisModel.EntityAnalysisModelTag ?? []).Select(s => s.Id));
 
+                    entityIdsByKind[EntityApprovalKind.EntityAnalysisModelReleaseHook].AddRange(
+                        (entityAnalysisModel.EntityAnalysisModelReleaseHook ?? []).Select(s => s.Id));
+
+                    entityIdsByKind[EntityApprovalKind.EntityAnalysisModelResponseElevationRange].AddRange(
+                        (entityAnalysisModel.EntityAnalysisModelResponseElevationRange ?? []).Select(s => s.Id));
+
                     entityIdsByKind[EntityApprovalKind.EntityAnalysisModelTtlCounter].AddRange(
                         (entityAnalysisModel.EntityAnalysisModelTtlCounter ?? []).Select(s => s.Id));
 
@@ -2379,6 +3020,12 @@ namespace Jube.Preservation
 
                     entityIdsByKind[EntityApprovalKind.EntityAnalysisModelHttpAdaptation].AddRange(
                         (entityAnalysisModel.EntityAnalysisModelHttpAdaptation ?? []).Select(s => s.Id));
+
+                    entityIdsByKind[EntityApprovalKind.EntityAnalysisModelGraphRecall].AddRange(
+                        (entityAnalysisModel.EntityAnalysisModelGraphRecall ?? []).Select(s => s.Id));
+
+                    entityIdsByKind[EntityApprovalKind.EntityAnalysisModelSvirfd].AddRange(
+                        (entityAnalysisModel.EntityAnalysisModelSvirfd ?? []).Select(s => s.Id));
 
                     entityIdsByKind[EntityApprovalKind.EntityAnalysisModelActivationRule].AddRange(
                         (entityAnalysisModel.EntityAnalysisModelActivationRule ?? []).Select(s => s.Id));
@@ -2409,7 +3056,7 @@ namespace Jube.Preservation
 
             if (payload.AdvancedAnalytics?.Instances != null)
             {
-                entityIdsByKind[EntityApprovalKind.AdvancedAnalyticsInstance].AddRange(
+                entityIdsByKind[EntityApprovalKind.AskJoobyAnalyticsInstance].AddRange(
                     payload.AdvancedAnalytics.Instances.Select(s => s.Id));
             }
 
@@ -2418,12 +3065,13 @@ namespace Jube.Preservation
             foreach (var (entityApprovalKind, entityIds) in entityIdsByKind)
             {
                 entityApprovals.AddRange(await entityApprovalRepository.GetByKindAndEntityIdsAsync(entityApprovalKind,
-                    entityIds.Distinct().ToList(), token).ConfigureAwait(false));
+                    [.. entityIds.Distinct()], token).ConfigureAwait(false));
             }
 
             foreach (var entityApproval in entityApprovals)
             {
                 entityApproval.TenantRegistryId = null;
+                entityApproval.ImportId = null;
             }
 
             return entityApprovals;
@@ -2467,21 +3115,32 @@ namespace Jube.Preservation
                 var exhaustiveInstanceDatasetRepository =
                     new ExhaustiveInstanceDatasetRepository(dbContext, tenantRegistryId);
 
-                payload.ExhaustiveInstanceCsv = (await exhaustiveInstanceDatasetRepository
-                        .GetForExportAsync(DatasetKind.Csv, token: token).ConfigureAwait(false))
+                payload.ExhaustiveInstanceCsv =
+                [
+                    .. (await exhaustiveInstanceDatasetRepository
+                        .GetForExportAsync(DatasetKind.Csv, includeRows: options.ExhaustiveDatasetRows, token: token)
+                        .ConfigureAwait(false))
                     .Select(s => new ExhaustiveInstanceCsvExport
                     {
                         Dataset = (ExhaustiveInstanceCsv)s.Dataset,
-                        Rows = s.Rows.Cast<ExhaustiveInstanceCsvRow>().ToList()
-                    }).ToList();
+                        Rows = [.. s.Rows.Cast<ExhaustiveInstanceCsvRow>()]
+                    })
+                ];
 
-                payload.ExhaustiveInstanceJson = (await exhaustiveInstanceDatasetRepository
-                        .GetForExportAsync(DatasetKind.Json, token: token).ConfigureAwait(false))
+                payload.ExhaustiveInstanceJson =
+                [
+                    .. (await exhaustiveInstanceDatasetRepository
+                        .GetForExportAsync(DatasetKind.Json, includeRows: options.ExhaustiveDatasetRows, token: token)
+                        .ConfigureAwait(false))
                     .Select(s => new ExhaustiveInstanceJsonExport
                     {
                         Dataset = (ExhaustiveInstanceJson)s.Dataset,
-                        Rows = s.Rows.Cast<ExhaustiveInstanceJsonRow>().ToList()
-                    }).ToList();
+                        Rows = [.. s.Rows.Cast<ExhaustiveInstanceJsonRow>()]
+                    })
+                ];
+
+                await new ExhaustiveInstanceDatasetUploadPreservation(dbContext, tenantRegistryId, userName)
+                    .ExportAsync(payload, options.DatasetUploadContent, token).ConfigureAwait(false);
             }
 
             var entityAnalysisModelRepository = new EntityAnalysisModelRepository(dbContext, tenantRegistryId);
@@ -2494,21 +3153,24 @@ namespace Jube.Preservation
 
                 entityAnalysisModel.EntityAnalysisModelRequestXpath
                     = await entityAnalysisModelRequestXPathRepository
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
 
                 var entityAnalysisModelInlineFunctionRepository =
                     new EntityAnalysisModelInlineFunctionRepository(dbContext, tenantRegistryId);
 
                 entityAnalysisModel.EntityAnalysisModelInlineFunction
                     = await entityAnalysisModelInlineFunctionRepository
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
 
                 var entityAnalysisModelInlineScriptRepository =
                     new EntityAnalysisModelInlineScriptRepository(dbContext, tenantRegistryId);
 
                 entityAnalysisModel.EntityAnalysisModelInlineScript
                     = await entityAnalysisModelInlineScriptRepository
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
 
                 var entityAnalysisModelGatewayRuleRepository =
                     new EntityAnalysisModelGatewayRuleRepository(dbContext, tenantRegistryId);
@@ -2522,28 +3184,47 @@ namespace Jube.Preservation
 
                 entityAnalysisModel.EntityAnalysisModelSanction
                     = await entityAnalysisModelSanctionRepository
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
 
                 var entityAnalysisModelTagRepository =
                     new EntityAnalysisModelTagRepository(dbContext, tenantRegistryId);
 
                 entityAnalysisModel.EntityAnalysisModelTag
                     = await entityAnalysisModelTagRepository
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
+
+                var entityAnalysisModelReleaseHookRepository =
+                    new EntityAnalysisModelReleaseHookRepository(dbContext, tenantRegistryId);
+
+                entityAnalysisModel.EntityAnalysisModelReleaseHook
+                    = await entityAnalysisModelReleaseHookRepository
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
+
+                var entityAnalysisModelResponseElevationRangeRepository =
+                    new EntityAnalysisModelResponseElevationRangeRepository(dbContext, tenantRegistryId);
+
+                entityAnalysisModel.EntityAnalysisModelResponseElevationRange
+                    = await entityAnalysisModelResponseElevationRangeRepository
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
 
                 var entityAnalysisModelTtlCounterRepository =
                     new EntityAnalysisModelTtlCounterRepository(dbContext, tenantRegistryId);
 
                 entityAnalysisModel.EntityAnalysisModelTtlCounter
                     = await entityAnalysisModelTtlCounterRepository
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
 
                 var entityAnalysisModelAbstractionRuleRepository =
                     new EntityAnalysisModelAbstractionRuleRepository(dbContext, tenantRegistryId);
 
                 entityAnalysisModel.EntityAnalysisModelAbstractionRule
                     = await entityAnalysisModelAbstractionRuleRepository
-                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModel.Id, token)
+                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModel.Id, token: token)
                         .ConfigureAwait(false);
 
                 var entityAnalysisModelAbstractionCalculationRepository =
@@ -2551,7 +3232,7 @@ namespace Jube.Preservation
 
                 entityAnalysisModel.EntityAnalysisModelAbstractionCalculation
                     = await entityAnalysisModelAbstractionCalculationRepository
-                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModel.Id, token)
+                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModel.Id, token: token)
                         .ConfigureAwait(false);
 
                 var entityAnalysisModelHttpAdaptationRepository =
@@ -2559,6 +3240,21 @@ namespace Jube.Preservation
 
                 entityAnalysisModel.EntityAnalysisModelHttpAdaptation
                     = await entityAnalysisModelHttpAdaptationRepository
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
+                        .ConfigureAwait(false);
+
+                var entityAnalysisModelGraphRecallRepository =
+                    new EntityAnalysisModelGraphRecallRepository(dbContext, tenantRegistryId);
+
+                entityAnalysisModel.EntityAnalysisModelGraphRecall
+                    = await entityAnalysisModelGraphRecallRepository
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
+
+                var entityAnalysisModelSvirfdRepository =
+                    new EntityAnalysisModelSvirfdRepository(dbContext, tenantRegistryId);
+
+                entityAnalysisModel.EntityAnalysisModelSvirfd
+                    = await entityAnalysisModelSvirfdRepository
                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token).ConfigureAwait(false);
 
                 if (options.Exhaustive)
@@ -2568,7 +3264,7 @@ namespace Jube.Preservation
 
                     entityAnalysisModel.ExhaustiveSearchInstance
                         = await exhaustiveSearchInstanceRepository
-                            .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token)
+                            .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token: token)
                             .ConfigureAwait(false);
 
                     foreach (var exhaustiveSearchInstance in entityAnalysisModel.ExhaustiveSearchInstance)
@@ -2576,9 +3272,11 @@ namespace Jube.Preservation
                         var exhaustiveSearchInstanceDataRepository =
                             new ExhaustiveSearchInstanceDataRepository(dbContext);
 
-                        exhaustiveSearchInstance.ExhaustiveSearchInstanceData =
-                            await exhaustiveSearchInstanceDataRepository.GetByExhaustiveSearchInstanceIdOrderByIdAsync(
-                                exhaustiveSearchInstance.Id, token).ConfigureAwait(false);
+                        exhaustiveSearchInstance.ExhaustiveSearchInstanceData = options.ExhaustiveTrainingDetail
+                            ? await exhaustiveSearchInstanceDataRepository
+                                .GetByExhaustiveSearchInstanceIdOrderByIdAsync(exhaustiveSearchInstance.Id, token)
+                                .ConfigureAwait(false)
+                            : [];
 
                         var exhaustiveSearchInstanceCategoricalFieldRepository =
                             new ExhaustiveSearchInstanceCategoricalFieldRepository(dbContext);
@@ -2630,10 +3328,12 @@ namespace Jube.Preservation
 
                             exhaustiveSearchInstanceTrialInstance
                                     .ExhaustiveSearchInstancePromotedTrialInstancePredictedActual =
-                                await exhaustiveSearchInstancePromotedTrialInstancePredictedActualRepository
-                                    .GetByExhaustiveSearchInstanceTrialInstanceIdOrderByIdAsync(
-                                        exhaustiveSearchInstanceTrialInstance
-                                            .Id, token).ConfigureAwait(false);
+                                options.ExhaustiveTrainingDetail
+                                    ? await exhaustiveSearchInstancePromotedTrialInstancePredictedActualRepository
+                                        .GetByExhaustiveSearchInstanceTrialInstanceIdOrderByIdAsync(
+                                            exhaustiveSearchInstanceTrialInstance
+                                                .Id, token).ConfigureAwait(false)
+                                    : [];
 
                             var exhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValueRepository =
                                 new ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValueRepository(
@@ -2880,58 +3580,60 @@ namespace Jube.Preservation
                         entityAnalysisModelListsEntityAnalysisModel.EntityAnalysisModelListValue
                             = await entityAnalysisModelListValueRepository
                                 .GetByEntityAnalysisModelListIdOrderByIdAsync(
-                                    entityAnalysisModelListsEntityAnalysisModel.Id, token);
+                                    entityAnalysisModelListsEntityAnalysisModel.Id, token: token);
                     }
                 }
 
-                if (options.Dictionaries)
+                if (!options.Dictionaries)
                 {
-                    var entityAnalysisModelDictionaryRepository =
-                        new EntityAnalysisModelDictionaryRepository(dbContext, tenantRegistryId);
-
-                    entityAnalysisModel.EntityAnalysisModelDictionary
-                        = await entityAnalysisModelDictionaryRepository
-                            .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token)
-                            .ConfigureAwait(false);
-
-                    foreach (var entityAnalysisModelDictionaryEntityAnalysisModel in entityAnalysisModel
-                                 .EntityAnalysisModelDictionary)
-                    {
-                        var entityAnalysisModelDictionaryKvpRepository =
-                            new EntityAnalysisModelDictionaryKvpRepository(dbContext, tenantRegistryId);
-
-                        entityAnalysisModelDictionaryEntityAnalysisModel
-                                .EntityAnalysisModelDictionaryKvp
-                            = await entityAnalysisModelDictionaryKvpRepository
-                                .GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(
-                                    entityAnalysisModelDictionaryEntityAnalysisModel
-                                        .Id, token).ConfigureAwait(false);
-                    }
+                    continue;
                 }
 
-                if (options.Visualisations)
+                var entityAnalysisModelDictionaryRepository =
+                    new EntityAnalysisModelDictionaryRepository(dbContext, tenantRegistryId);
+
+                entityAnalysisModel.EntityAnalysisModelDictionary
+                    = await entityAnalysisModelDictionaryRepository
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModel.Id, token)
+                        .ConfigureAwait(false);
+
+                foreach (var entityAnalysisModelDictionaryEntityAnalysisModel in entityAnalysisModel
+                             .EntityAnalysisModelDictionary)
                 {
-                    var visualisationRegistryRepository =
-                        new VisualisationRegistryRepository(dbContext, tenantRegistryId);
+                    var entityAnalysisModelDictionaryKvpRepository =
+                        new EntityAnalysisModelDictionaryKvpRepository(dbContext, tenantRegistryId);
 
-                    payload.VisualisationRegistry = await visualisationRegistryRepository.GetOrderByIdAsync(token);
+                    entityAnalysisModelDictionaryEntityAnalysisModel
+                            .EntityAnalysisModelDictionaryKvp
+                        = await entityAnalysisModelDictionaryKvpRepository
+                            .GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(
+                                entityAnalysisModelDictionaryEntityAnalysisModel
+                                    .Id, token: token).ConfigureAwait(false);
+                }
+            }
 
-                    foreach (var visualisationRegistry in payload.VisualisationRegistry)
-                    {
-                        var visualisationRegistryDatasourceRepository =
-                            new VisualisationRegistryDatasourceRepository(dbContext, tenantRegistryId);
+            if (options.Visualisations)
+            {
+                var visualisationRegistryRepository =
+                    new VisualisationRegistryRepository(dbContext, tenantRegistryId);
 
-                        visualisationRegistry.VisualisationRegistryDatasource
-                            = await visualisationRegistryDatasourceRepository
-                                .GetByVisualisationRegistryIdOrderByIdAsync(visualisationRegistry.Id, token);
+                payload.VisualisationRegistry = await visualisationRegistryRepository.GetOrderByIdAsync(token);
 
-                        var visualisationRegistryParameterRepository =
-                            new VisualisationRegistryParameterRepository(dbContext, tenantRegistryId);
+                foreach (var visualisationRegistry in payload.VisualisationRegistry)
+                {
+                    var visualisationRegistryDatasourceRepository =
+                        new VisualisationRegistryDatasourceRepository(dbContext, tenantRegistryId);
 
-                        visualisationRegistry.VisualisationRegistryParameter
-                            = await visualisationRegistryParameterRepository
-                                .GetByVisualisationRegistryIdOrderByIdAsync(visualisationRegistry.Id, token);
-                    }
+                    visualisationRegistry.VisualisationRegistryDatasource
+                        = await visualisationRegistryDatasourceRepository
+                            .GetByVisualisationRegistryIdOrderByIdAsync(visualisationRegistry.Id, token);
+
+                    var visualisationRegistryParameterRepository =
+                        new VisualisationRegistryParameterRepository(dbContext, tenantRegistryId);
+
+                    visualisationRegistry.VisualisationRegistryParameter
+                        = await visualisationRegistryParameterRepository
+                            .GetByVisualisationRegistryIdOrderByIdAsync(visualisationRegistry.Id, token);
                 }
             }
 
@@ -2959,6 +3661,24 @@ namespace Jube.Preservation
             var caseWorkflowFormRoleRepository = new CaseWorkflowFormRoleRepository(dbContext, tenantRegistryId);
             payload.EntityPermission.CaseWorkflowFormRole = await caseWorkflowFormRoleRepository.GetAllDescAsync(token);
 
+            var caseWorkflowFormValidatorRepository =
+                new CaseWorkflowFormValidatorRepository(dbContext, tenantRegistryId);
+
+            payload.EntityPermission.CaseWorkflowFormValidator =
+                await caseWorkflowFormValidatorRepository.GetAllDescAsync(token);
+
+            var caseWorkflowChecklistRepository =
+                new CaseWorkflowChecklistRepository(dbContext, tenantRegistryId);
+
+            payload.EntityPermission.CaseWorkflowChecklist =
+                await caseWorkflowChecklistRepository.GetAllAsync(token);
+
+            var caseWorkflowChecklistItemRepository =
+                new CaseWorkflowChecklistItemRepository(dbContext, tenantRegistryId);
+
+            payload.EntityPermission.CaseWorkflowChecklistItem =
+                await caseWorkflowChecklistItemRepository.GetAllDescAsync(token);
+
             var caseWorkflowMacroRoleRepository = new CaseWorkflowMacroRoleRepository(dbContext, tenantRegistryId);
 
             payload.EntityPermission.CaseWorkflowMacroRole =
@@ -2980,19 +3700,16 @@ namespace Jube.Preservation
 
                 payload.EntityPermission.VisualisationRegistryRole =
                     await visualisationRegistryRole.GetAllDescAsync(token);
-
-                var visualisationRegistryParameterRole =
-                    new VisualisationRegistryParameterRoleRepository(dbContext, tenantRegistryId);
-
-                payload.EntityPermission.VisualisationRegistryParameterRole =
-                    await visualisationRegistryParameterRole.GetAllDescAsync(token);
-
-                var visualisationRegistryDatasourceRole =
-                    new VisualisationRegistryDatasourceRoleRepository(dbContext, tenantRegistryId);
-
-                payload.EntityPermission.VisualisationRegistryDatasourceRole =
-                    await visualisationRegistryDatasourceRole.GetAllDescAsync(token);
             }
+
+            payload.GraphRegistry = await GraphPreservation.ExportAsync(dbContext, tenantRegistryId, token)
+                .ConfigureAwait(false);
+
+            payload.EntityPermission.GraphRegistryRole = await GraphPreservation
+                .ExportRolesAsync(dbContext, tenantRegistryId, token).ConfigureAwait(false);
+
+            payload.Process = await new ProcessPreservation(dbContext, tenantRegistryId, userName)
+                .ExportAsync(token).ConfigureAwait(false);
 
             payload.EntityApproval = await ExportEntityApprovalsAsync(payload, tenantRegistryId, token);
 

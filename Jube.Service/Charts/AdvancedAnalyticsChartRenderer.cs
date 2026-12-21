@@ -76,11 +76,11 @@ namespace Jube.Service.Charts
         {
             const string title = "Calibration";
             var metrics = (source?.Evidence as
-                Jube.Service.Repository.AdvancedAnalyticsModel.Models.AdvancedAnalyticsLogisticEvidence)?.TestMetrics;
+                Jube.Service.Repository.AskJoobyAnalyticsModel.Models.AdvancedAnalyticsLogisticEvidence)?.TestMetrics;
 
             var bins = metrics?.ReliabilityBins
-                .Where(b => b.Count > 0 && b.MeanPredicted.HasValue && b.ObservedRate.HasValue
-                            && double.IsFinite(b.MeanPredicted.Value) && double.IsFinite(b.ObservedRate.Value))
+                .Where(b => b is { Count: > 0, MeanPredicted: { } meanPredicted, ObservedRate: { } observedRate }
+                            && double.IsFinite(meanPredicted) && double.IsFinite(observedRate))
                 .ToList();
 
             if (metrics == null || bins == null || bins.Count == 0)
@@ -198,7 +198,7 @@ namespace Jube.Service.Charts
         }
 
         private static bool DecorateNames(JArray? names,
-            IReadOnlyDictionary<string, VariableTransformationKind> transformations)
+            Dictionary<string, VariableTransformationKind> transformations)
         {
             if (names == null)
             {
@@ -216,19 +216,21 @@ namespace Jube.Service.Charts
 
                 var name = token.Value<string>();
 
-                if (name != null && transformations.TryGetValue(name, out var kind) &&
-                    kind != VariableTransformationKind.None)
+                if (name == null || !transformations.TryGetValue(name, out var kind) ||
+                    kind == VariableTransformationKind.None)
                 {
-                    token.Replace(VariableTransformationDisplayName.DisplayName(name, kind));
-                    changed = true;
+                    continue;
                 }
+
+                token.Replace(VariableTransformationDisplayName.DisplayName(name, kind));
+                changed = true;
             }
 
             return changed;
         }
 
         private static bool DecorateCoefficientNames(JArray? coefficients,
-            IReadOnlyDictionary<string, VariableTransformationKind> transformations)
+            Dictionary<string, VariableTransformationKind> transformations)
         {
             if (coefficients == null)
             {
@@ -246,12 +248,14 @@ namespace Jube.Service.Charts
 
                 var name = nameToken.Value<string>();
 
-                if (name != null && transformations.TryGetValue(name, out var kind) &&
-                    kind != VariableTransformationKind.None)
+                if (name == null || !transformations.TryGetValue(name, out var kind) ||
+                    kind == VariableTransformationKind.None)
                 {
-                    coefficient["name"] = VariableTransformationDisplayName.DisplayName(name, kind);
-                    changed = true;
+                    continue;
                 }
+
+                coefficient["name"] = VariableTransformationDisplayName.DisplayName(name, kind);
+                changed = true;
             }
 
             return changed;

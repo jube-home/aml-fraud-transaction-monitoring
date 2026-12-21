@@ -42,6 +42,7 @@ namespace Jube.Analytics.Anomaly
                     }
 
                     return result;
+                case CovarianceRegularisation.LedoitWolf:
                 default:
                     var delta = LedoitWolfIntensity(data, mean, s, mu);
 

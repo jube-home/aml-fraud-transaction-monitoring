@@ -27,6 +27,7 @@ using Xunit;
 namespace Jube.Test.RuleParser
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class BuilderRuleTranslatorTests
     {
         private static readonly IReadOnlyDictionary<string, BuilderField> fields = BuilderRuleTranslator.Fields([
@@ -123,7 +124,7 @@ namespace Jube.Test.RuleParser
             var parsed = BuilderProfile.Parse(json, fields, BuilderTarget.RuleText);
 
             parsed.Valid.Should().BeFalse();
-            parsed.Errors.Should().Contain(e => e.Code == code && e.Path.StartsWith("$"));
+            parsed.Errors.Should().Contain(e => e.Code == code && e.Path.StartsWith('$'));
         }
 
         [Fact]

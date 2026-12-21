@@ -120,7 +120,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (alpha <= 0)
             {
-                throw new ArgumentOutOfRangeException("alpha", "Alpha must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(alpha), "Alpha must be positive.");
             }
 
             initialize(alpha, 1);
@@ -136,12 +136,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (alpha <= 0)
             {
-                throw new ArgumentOutOfRangeException("alpha", "Alpha must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(alpha), "Alpha must be positive.");
             }
 
             if (beta <= 0)
             {
-                throw new ArgumentOutOfRangeException("beta", "Beta must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(beta), "Beta must be positive.");
             }
 
             initialize(alpha, beta);

@@ -76,13 +76,15 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void JoinWithAnEnumerableOfStringConcatenatesUsingTheSeparator()
         {
+            ",".Join(Values()).Should().Be("x,y");
+
+            return;
+
             IEnumerable<string> Values()
             {
                 yield return "x";
                 yield return "y";
             }
-
-            ",".Join(Values()).Should().Be("x,y");
         }
 
         [Fact]
@@ -270,6 +272,17 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Fact]
+        public void RepeatRefusesAResultOverTheCharacterLimitInsteadOfAllocatingIt()
+        {
+            Action overString = () => "ab".Repeat(50001);
+            Action overflowing = () => "ab".Repeat(int.MaxValue);
+
+            overString.Should().Throw<ArgumentOutOfRangeException>();
+            overflowing.Should().Throw<ArgumentOutOfRangeException>();
+            "ab".Repeat(50000).Length.Should().Be(100000);
+        }
+
+        [Fact]
         public void RepeatWithASingleCharacterStringRepeatsItNTimes()
         {
             "x".Repeat(3).Should().Be("xxx");
@@ -419,7 +432,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void ToByteArrayEncodesUsingAscii()
         {
-            "abc".ToByteArray().Should().Equal(Encoding.ASCII.GetBytes("abc"));
+            "abc".ToByteArray().Should().Equal([.. "abc"u8]);
         }
 
         [Fact]

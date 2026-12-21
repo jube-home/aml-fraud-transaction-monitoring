@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Engine.AdvancedAnalytics.Regression
@@ -44,17 +45,15 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     "Gamma must be finite and not negative; 0 means an automatic gamma of one over the number of predictors.");
             }
 
-            if (Degree < 1 || Degree > 10)
+            if (Degree is < 1 or > 10)
             {
                 throw new ArgumentException("The polynomial degree must be between 1 and 10.");
             }
 
-            foreach (var fraction in new[] { ValidationFraction, TestFraction })
+            if (new[] { ValidationFraction, TestFraction }.Any(fraction =>
+                    !double.IsFinite(fraction) || fraction < 0 || fraction >= 1))
             {
-                if (!double.IsFinite(fraction) || fraction < 0 || fraction >= 1)
-                {
-                    throw new ArgumentException("Validation and test fractions must be at least 0 and below 1.");
-                }
+                throw new ArgumentException("Validation and test fractions must be at least 0 and below 1.");
             }
 
             if (ValidationFraction + TestFraction > 0.9)

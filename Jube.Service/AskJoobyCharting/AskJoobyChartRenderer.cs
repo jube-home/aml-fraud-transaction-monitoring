@@ -19,6 +19,9 @@ using Jube.AskJooby.Tools.Charting.Interfaces;
 using Jube.Charting;
 using Jube.Charting.Core;
 using Jube.Charting.Core.Models;
+using Jube.Dto.Options;
+using Jube.Service.Charts.Datasource;
+using Jube.Service.Charts.Datasource.Models;
 
 namespace Jube.Service.AskJoobyCharting
 {
@@ -32,7 +35,19 @@ namespace Jube.Service.AskJoobyCharting
         private static readonly string[] chartTypes =
             ["column", "bar", "line", "area", "pie", "donut", "scatter", "histogram"];
 
-        public IReadOnlyList<string> SupportedChartTypes => chartTypes;
+        private const int MaximumRegistryRows = 20000;
+
+        private static readonly IReadOnlyDictionary<string, DatasourceDisplayKind> registryKinds =
+            Enum.GetValues<DatasourceDisplayKind>().Where(k => k != DatasourceDisplayKind.Template)
+                .ToDictionary(k => k.ToString().ToLowerInvariant());
+
+        private static readonly string[] allChartTypes =
+        [
+            .. chartTypes,
+            .. registryKinds.Keys.Where(k => !chartTypes.Contains(k))
+        ];
+
+        public IReadOnlyList<string> SupportedChartTypes => allChartTypes;
 
         public byte[] Render(CachedTable table, ChartSpecification specification)
         {
@@ -48,9 +63,16 @@ namespace Jube.Service.AskJoobyCharting
 
             if (!chartTypes.Contains(type))
             {
+                var normalised = new string(type.Where(char.IsLetter).ToArray());
+
+                if (registryKinds.TryGetValue(normalised, out var kind))
+                {
+                    return Encoding.UTF8.GetBytes(RenderRegistryKind(table, specification, kind));
+                }
+
                 throw new ArgumentException(
                     $"\"{specification.ChartType}\" is not a chart type. Choose one of: "
-                    + string.Join(", ", chartTypes) + ".");
+                    + string.Join(", ", allChartTypes) + ".");
             }
 
             var histogram = type == "histogram";
@@ -100,10 +122,8 @@ namespace Jube.Service.AskJoobyCharting
                 {
                     var chart = Chart.Line().Categories(categories);
 
-                    foreach (var column in valueColumns)
-                    {
-                        chart = chart.Series(column, Numbers(table, column));
-                    }
+                    chart = valueColumns.Aggregate(chart,
+                        (current, column) => current.Series(column, Numbers(table, column)));
 
                     return Finish(chart.Size(Width, Height), specification, categoryColumn, valueColumns);
                 }
@@ -112,10 +132,8 @@ namespace Jube.Service.AskJoobyCharting
                 {
                     var chart = Chart.Area().Categories(categories);
 
-                    foreach (var column in valueColumns)
-                    {
-                        chart = chart.Series(column, Numbers(table, column));
-                    }
+                    chart = valueColumns.Aggregate(chart,
+                        (current, column) => current.Series(column, Numbers(table, column)));
 
                     return Finish(chart.Size(Width, Height), specification, categoryColumn, valueColumns);
                 }
@@ -126,10 +144,8 @@ namespace Jube.Service.AskJoobyCharting
                         ? Chart.Bar().Categories(categories)
                         : Chart.Column().Categories(categories);
 
-                    foreach (var column in valueColumns)
-                    {
-                        chart = chart.Series(column, Numbers(table, column));
-                    }
+                    chart = valueColumns.Aggregate(chart,
+                        (current, column) => current.Series(column, Numbers(table, column)));
 
                     return Finish(chart.Size(Width, Height), specification, categoryColumn, valueColumns);
                 }
@@ -156,10 +172,8 @@ namespace Jube.Service.AskJoobyCharting
             var xs = Numbers(table, xColumn);
             var chart = Chart.Scatter().Size(Width, Height);
 
-            foreach (var column in valueColumns)
-            {
-                chart = chart.Series(column, xs, Numbers(table, column));
-            }
+            chart = valueColumns.Aggregate(chart,
+                (current, column) => current.Series(column, xs, Numbers(table, column)));
 
             return Finish(chart, specification, xColumn, valueColumns);
         }
@@ -169,10 +183,8 @@ namespace Jube.Service.AskJoobyCharting
         {
             var chart = Chart.Histogram();
 
-            foreach (var column in valueColumns)
-            {
-                chart = chart.Values(column, Numbers(table, column));
-            }
+            chart = valueColumns.Aggregate(chart,
+                (current, column) => current.Values(column, Numbers(table, column)));
 
             if (specification.Bins is > 0)
             {
@@ -202,6 +214,100 @@ namespace Jube.Service.AskJoobyCharting
                 .Render();
         }
 
+        private static string RenderRegistryKind(CachedTable table, ChartSpecification specification,
+            DatasourceDisplayKind kind)
+        {
+            if (table.Rows.Count > MaximumRegistryRows)
+            {
+                throw new ArgumentException(
+                    $"That table has {table.Rows.Count} rows, over the {MaximumRegistryRows} this chart will draw. "
+                    + "Aggregate it in SQL, or filter it down, before charting it.");
+            }
+
+            IReadOnlyDictionary<DatasourceChartRole, IReadOnlyList<string>>? overrides = null;
+            var used = table.Columns.Select(c => c.Name).ToList();
+
+            if (specification.Roles is { Count: > 0 })
+            {
+                overrides = ParseRoles(table, specification.Roles);
+            }
+            else
+            {
+                var named = new List<string>();
+
+                if (!string.IsNullOrWhiteSpace(specification.CategoryColumn))
+                {
+                    named.Add(ResolveColumn(table, specification.CategoryColumn, "categoryColumn"));
+                }
+
+                named.AddRange(specification.ValueColumns.Select(c => ResolveColumn(table, c, "valueColumns")));
+
+                if (named.Count > 0)
+                {
+                    used = [.. named.Distinct(StringComparer.Ordinal)];
+                }
+            }
+
+            var frame = new DatasourceFrame(
+                [
+                    .. used.Select((name, i) => new DatasourceColumn(name, i + 1, TypeName(table, name),
+                        TypeOf(table, name)))
+                ],
+                [.. table.Rows.Select(row => used.Select(name => row.GetValueOrDefault(name)).ToArray())]);
+
+            return DatasourceChartRenderer.Render(kind, frame, overrides,
+                new DatasourceChartPresentation(ChartStyleMode.Inline, ThemeMode.Light, Width, Height,
+                    specification.Title, null, false));
+        }
+
+        private static Dictionary<DatasourceChartRole, IReadOnlyList<string>> ParseRoles(CachedTable table,
+            IReadOnlyDictionary<string, IReadOnlyList<string>> roles)
+        {
+            var parsed = new Dictionary<DatasourceChartRole, IReadOnlyList<string>>();
+
+            foreach (var (name, columns) in roles)
+            {
+                if (!Enum.TryParse<DatasourceChartRole>(name, true, out var role) ||
+                    !Enum.IsDefined(role))
+                {
+                    throw new ArgumentException(
+                        $"\"{name}\" is not a chart role. Choose from: "
+                        + string.Join(", ", Enum.GetNames<DatasourceChartRole>()) + ".");
+                }
+
+                parsed[role] = [.. columns.Select(c => ResolveColumn(table, c, "roles"))];
+            }
+
+            return parsed;
+        }
+
+        private static string TypeName(CachedTable table, string name)
+        {
+            return table.Columns.First(c => c.Name == name).Type;
+        }
+
+        private static SeriesDataType TypeOf(CachedTable table, string name)
+        {
+            foreach (var row in table.Rows)
+            {
+                if (!row.TryGetValue(name, out var value) || value is null)
+                {
+                    continue;
+                }
+
+                return value switch
+                {
+                    bool => SeriesDataType.Flag,
+                    sbyte or byte or short or ushort or int or uint or long or ulong => SeriesDataType.Integer,
+                    float or double or decimal => SeriesDataType.Decimal,
+                    DateTime or DateTimeOffset => SeriesDataType.DateTime,
+                    _ => SeriesDataType.Text
+                };
+            }
+
+            return SeriesDataType.Text;
+        }
+
         private static string ResolveColumn(CachedTable table, string? requested, string parameterName)
         {
             if (string.IsNullOrWhiteSpace(requested))
@@ -222,7 +328,7 @@ namespace Jube.Service.AskJoobyCharting
             return match.Name;
         }
 
-        private static IReadOnlyList<double> Numbers(CachedTable table, string column)
+        private static List<double> Numbers(CachedTable table, string column)
         {
             var values = new List<double>(table.Rows.Count);
             var unusable = 0;
@@ -252,7 +358,7 @@ namespace Jube.Service.AskJoobyCharting
 
         private static object? Value(IReadOnlyDictionary<string, object?> row, string column)
         {
-            return row.TryGetValue(column, out var value) ? value : null;
+            return row.GetValueOrDefault(column);
         }
 
         private static bool TryToDouble(object? value, out double number)

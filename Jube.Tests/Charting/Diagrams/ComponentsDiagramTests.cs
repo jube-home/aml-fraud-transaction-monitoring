@@ -24,6 +24,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class ComponentsDiagramTests
     {
         private static double[] BarHeights(string svg)
@@ -50,7 +51,7 @@ namespace Jube.Test.Charting.Diagrams
         {
             var svg = DiagramSamples.Pca().Render();
             SvgAssert.IsSafe(svg, false);
-            Regex.Matches(svg, "class=\"cell d\\d+\"").Count.Should().Be(8 * 6 + 11);
+            Regex.Count(svg, "class=\"cell d\\d+\"").Should().Be(8 * 6 + 11);
             svg.Should().Contain("class=\"cell d10\"").And.Contain("class=\"cell d1\"");
             svg.Should().Contain("Share of component: ").And.Contain("Cumulative: 93%");
             svg.Should().Contain("Top loadings: amount_z 0.52");
@@ -83,12 +84,12 @@ namespace Jube.Test.Charting.Diagrams
                 var number = c + 1;
 
                 b.Component("PC" + number, 0.04,
-                    features.Select((_, i) => Math.Sin(i * number) * (i % 7 == 0 ? 2 : 1)));
+                    features.Select((_, i) => Math.Sin((double)i * number) * (i % 7 == 0 ? 2 : 1)));
             }
 
             var svg = b.Render();
             svg.Should().Contain("first 12 of 20 components").And.Contain("top 40 of 100 features by loading");
-            Regex.Matches(svg, "class=\"cell d\\d+\"").Count.Should().Be(40 * 12 + 11);
+            Regex.Count(svg, "class=\"cell d\\d+\"").Should().Be(40 * 12 + 11);
             b.Build().ShownFeatures().Should().HaveCount(40).And.BeInAscendingOrder();
         }
 
@@ -106,7 +107,7 @@ namespace Jube.Test.Charting.Diagrams
 
             heights.Should().HaveCount(5).And.BeInDescendingOrder();
             (heights[1] / heights[0]).Should().BeApproximately(1800.0 / 5200, 0.01);
-            Regex.Matches(svg, "class=\"cell d\\d+\"").Count.Should().Be(5 * 9 + 11);
+            Regex.Count(svg, "class=\"cell d\\d+\"").Should().Be(5 * 9 + 11);
             svg.Should().Contain("5200 · 54%").And.Contain("Defining features: ").And.Contain("Standardised value");
             svg.Should().Contain(":has(.hc.rr0:hover,.hc.rr0:focus-visible) .hc:not(.rr0)");
         }

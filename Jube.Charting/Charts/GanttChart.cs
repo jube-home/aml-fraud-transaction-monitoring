@@ -39,8 +39,7 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var tasks = s.Tasks;
+            var tasks = Spec.Tasks;
             ChartLimits.Categories(tasks.Count);
             var groups = tasks.Select(t => t.Group).Where(g => g is not null).Distinct().Cast<string>().ToList();
             var extent = new Extent();
@@ -51,7 +50,7 @@ namespace Jube.Charting.Charts
                 extent.Add(TimeScale.ToSeconds(t.End));
             }
 
-            if (s.Marker is { } m)
+            if (Spec.Marker is { } m)
             {
                 extent.Add(TimeScale.ToSeconds(m));
             }
@@ -64,7 +63,7 @@ namespace Jube.Charting.Charts
                   TimeScale.FromSeconds(extent.Max).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "."
                 : ".");
 
-            var canvas = new ChartCanvas(s.Options, id, summary, legend, Math.Max(groups.Count, 1), []);
+            var canvas = new ChartCanvas(Spec.Options, id, summary, legend, Math.Max(groups.Count, 1), []);
             canvas.LimitInteractive(tasks.Count);
             var labelWidth = Math.Min(TextMetrics.MaxWidth(tasks.Select(t => t.Label), 11), canvas.Width * 0.3);
             var plot = canvas.Frame(labelWidth, 20);
@@ -165,19 +164,20 @@ namespace Jube.Charting.Charts
                 canvas.W.Close();
             }
 
-            if (s.Marker is { } marker)
+            if (Spec.Marker is { } marker)
             {
                 var mx = scale.Map(TimeScale.ToSeconds(marker));
 
                 canvas.W.Open("line", ("class", "ref"), ("x1", Num.F(mx)), ("y1", Num.F(plot.Top)), ("x2", Num.F(mx)),
                     ("y2", Num.F(plot.Bottom)));
 
-                canvas.W.Element("title", s.MarkerLabel ?? marker.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                canvas.W.Element("title",
+                    Spec.MarkerLabel ?? marker.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
                 canvas.W.Close();
 
-                if (!string.IsNullOrEmpty(s.MarkerLabel))
+                if (!string.IsNullOrEmpty(Spec.MarkerLabel))
                 {
-                    canvas.Text(mx + 4, plot.Top + 11, TextMetrics.Truncate(s.MarkerLabel, 120, 11), "tk");
+                    canvas.Text(mx + 4, plot.Top + 11, TextMetrics.Truncate(Spec.MarkerLabel, 120, 11), "tk");
                 }
             }
 

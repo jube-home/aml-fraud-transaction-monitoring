@@ -11,23 +11,42 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
+
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
 {
     public static class CheckSuppressedResponseElevationExtensions
     {
         public static bool CheckSuppressedResponseElevation(this Context context)
         {
-            if (context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Count >
-                context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter)
+            if (!context.Effects.Allows(ReplayEffect.ResponseElevationLimit))
+            {
+                context.TraceLog($"is reprocessing, so the live response elevation limit is not consulted.");
+
+                return false;
+            }
+
+            if (!context.EntityAnalysisModel.Flags.EnableResponseElevationLimit)
             {
                 context.TraceLog(
-                    $"has an activation balance of {context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Count} and has exceeded threshold.");
+                    $"does not have response elevation limit enabled, so the limit is not consulted.");
+
+                return false;
+            }
+
+            var balance = context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Count;
+            var threshold = context.EntityAnalysisModel.Counters.MaxResponseElevationThreshold;
+
+            if (balance >= threshold)
+            {
+                context.TraceLog(
+                    $"has a response elevation balance of {balance} which has reached the threshold of {threshold}.");
 
                 return true;
             }
 
             context.TraceLog(
-                $"has an activation balance of {context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Count} and has not exceeded threshold.");
+                $"has a response elevation balance of {balance} which is under the threshold of {threshold}.");
 
             return false;
         }

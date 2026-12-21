@@ -42,8 +42,7 @@ namespace Accord.Math
         public static int[] ArgSort<T>(this T[] values)
             where T : IComparable<T>
         {
-            int[] idx;
-            values.Copy().Sort(out idx);
+            values.Copy().Sort(out var idx);
             return idx;
         }
 

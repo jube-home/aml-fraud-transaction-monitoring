@@ -95,11 +95,8 @@ namespace Accord.Math.Optimization
                 // FORTRAN function CGFAM by Jorge Nocedal, 1992.
 
                 // Make initial progress report with initialization parameters
-                if (owner.Progress != null)
-                {
-                    owner.Progress(owner, new OptimizationProgressEventArgs
-                        (owner.Iterations, owner.Evaluations, owner.g, gnorm, owner.Solution, xnorm, f, stp1, finish));
-                }
+                owner.Progress?.Invoke(owner, new OptimizationProgressEventArgs
+                    (owner.Iterations, owner.Evaluations, owner.g, gnorm, owner.Solution, xnorm, f, stp1, finish));
 
                 // Main iteration
                 while (!finish)
@@ -244,7 +241,7 @@ namespace Accord.Math.Optimization
                         beta = System.Math.Max(0.0, betapr);
                     }
 
-                    if ((method == 2 || method == 3) && betapr < 0.0)
+                    if (method is 2 or 3 && betapr < 0.0)
                     {
                     }
                 }
@@ -291,11 +288,8 @@ namespace Accord.Math.Optimization
                     }
                 }
 
-                if (owner.Progress != null)
-                {
-                    owner.Progress(owner, new OptimizationProgressEventArgs(owner.Iterations,
-                        owner.Evaluations, owner.g, gnorm, owner.Solution, xnorm, f, stp, finish));
-                }
+                owner.Progress?.Invoke(owner, new OptimizationProgressEventArgs(owner.Iterations,
+                    owner.Evaluations, owner.g, gnorm, owner.Solution, xnorm, f, stp, finish));
             }
         }
     }

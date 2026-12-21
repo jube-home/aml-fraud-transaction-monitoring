@@ -16,42 +16,99 @@ using System.Threading.Tasks;
 using Jube.Engine.BackgroundTasks.Context;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.RespMessageQueue;
+using Jube.RespMessageQueue.Models;
+using Jube.Data.Poco;
+using Jube.Engine.BackgroundTasks.TaskStarters.Models;
+using Jube.Engine.EntityAnalysisModelInvoke.Models;
+using Jube.Engine.Graph.Models;
 
 namespace Jube.Engine.EntityAnalysisModelManager
 {
-    public class EntityAnalysisModelManager(Context context)
+    public class EntityAnalysisModelManager
     {
-        public BackgroundTasks.Context.Context Context { get; } = new()
+        public EntityAnalysisModelManager(Context context)
         {
-            JsonSerializationHelper = context.JsonSerializationHelper,
-            Services =
+            Context = new BackgroundTasks.Context.Context
             {
-                Log = context.Services.Log,
-                DynamicEnvironment = context.Services.DynamicEnvironment,
-                RabbitMqConnection = context.Services.RabbitMqConnection,
-                CacheService = context.Services.CacheService,
-                TaskCoordinator = context.Services.TaskCoordinator,
-                ImplicitAsyncInvocationTracker = context.Services.ImplicitAsyncInvocationTracker,
-                ReportConnectionString = context.Services.ReportConnectionString
-            },
-            Caching =
-            {
-                HashCacheAssembly = context.Services.HashCacheAssembly,
-                HashCacheAssemblyMetadata = context.Services.HashCacheAssemblyMetadata,
-                SanctionsEntries = context.Sanctions.SanctionsEntries,
-                SanctionsStopTokens = context.Sanctions.SanctionsStopTokens
-            },
-            EntityAnalysisModels =
-            {
-                EntityAnalysisInstanceGuid = Guid.NewGuid()
-            },
-            ConcurrentQueues =
-            {
-                PendingNotifications = context.ConcurrentQueues.PendingNotifications,
-                PendingEntityInvoke = context.ConcurrentQueues.PendingEntityInvoke,
-                PendingCases = context.ConcurrentQueues.PendingCases
-            }
-        };
+                JsonSerializationHelper = context.JsonSerializationHelper,
+                Services =
+                {
+                    Log = context.Services.Log,
+                    DynamicEnvironment = context.Services.DynamicEnvironment,
+                    RabbitMqConnection = context.Services.RabbitMqConnection,
+                    CacheService = context.Services.CacheService,
+                    Svirfd = context.Services.Svirfd,
+                    TaskCoordinator = context.Services.TaskCoordinator,
+                    RespMessageQueueConnection = context.Services.RespMessageQueueConnection,
+                    ImplicitAsyncInvocationTracker = context.Services.ImplicitAsyncInvocationTracker
+                },
+                Caching =
+                {
+                    HashCacheAssembly = context.Services.HashCacheAssembly,
+                    HashCacheAssemblyMetadata = context.Services.HashCacheAssemblyMetadata,
+                    SanctionsEntries = context.Sanctions.SanctionsEntries,
+                    SanctionsStopTokens = context.Sanctions.SanctionsStopTokens,
+                    GraphRecall = context.GraphRecall
+                },
+                EntityAnalysisModels =
+                {
+                    EntityAnalysisInstanceGuid = Guid.NewGuid()
+                }
+            };
+
+            var connection = context.Services.RespMessageQueueConnection;
+
+            Context.ConcurrentQueues.PersistToDatabaseAsync =
+                new RespMessageQueue<EntityAnalysisModelInstanceEntryPayload>(RespMessageQueueName.Archive,
+                    connection, () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            Context.ConcurrentQueues.PendingCases = new RespMessageQueue<CreateCase>(RespMessageQueueName.Case,
+                connection, () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingCases = Context.ConcurrentQueues.PendingCases;
+
+            Context.ConcurrentQueues.PersistToActivationWatcher = new RespMessageQueue<ActivationWatcher>(
+                RespMessageQueueName.ActivationWatcher, connection,
+                () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingTagging = new RespMessageQueue<TagMessage>(RespMessageQueueName.Tag,
+                connection, () => Context.EntityAnalysisModels.TenantRespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingNotifications = new RespMessageQueue<Notification>(
+                RespMessageQueueName.Notification, connection,
+                () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingWebhooks = new RespMessageQueue<Webhook>(RespMessageQueueName.Webhook,
+                connection, () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingProcesses = new RespMessageQueue<ActivationProcess>(
+                RespMessageQueueName.Process, connection,
+                () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingEntityInvoke = new RespMessageQueue<AsyncInvokeMessage>(
+                RespMessageQueueName.AsyncInvoke, connection,
+                () => Context.EntityAnalysisModels.AsyncInvokeRespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingGraphBuilds = new RespMessageQueue<GraphBuildMessage>(
+                RespMessageQueueName.Graph, connection,
+                () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            context.ConcurrentQueues.PendingHoldLegs = new RespMessageQueue<HoldLegMessage>(
+                RespMessageQueueName.HoldLeg, connection,
+                () => Context.EntityAnalysisModels.RespMessageQueueOwners);
+
+            Context.ConcurrentQueues.PendingTagging = context.ConcurrentQueues.PendingTagging;
+            Context.ConcurrentQueues.PendingNotifications = context.ConcurrentQueues.PendingNotifications;
+            Context.ConcurrentQueues.PendingWebhooks = context.ConcurrentQueues.PendingWebhooks;
+            Context.ConcurrentQueues.PendingProcesses = context.ConcurrentQueues.PendingProcesses;
+            Context.ConcurrentQueues.PendingEntityInvoke = context.ConcurrentQueues.PendingEntityInvoke;
+            Context.ConcurrentQueues.PendingGraphBuilds = context.ConcurrentQueues.PendingGraphBuilds;
+        }
+
+        public BackgroundTasks.Context.Context Context { get; }
 
         public async Task StartAsync()
         {
@@ -278,7 +335,7 @@ namespace Jube.Engine.EntityAnalysisModelManager
 
                 for (i = 1; i <= threadCount; i++)
                 {
-                    var archiverTaskStarter = new ArchiverTaskStarter(Context, i);
+                    var archiverTaskStarter = new ArchiverTaskStarter(Context);
 
                     Context.Tasks.ArchiverTasks.Add(Context.Services.TaskCoordinator.RunAsync("ArchiverTask",
                         _ => archiverTaskStarter.StartAsync()));

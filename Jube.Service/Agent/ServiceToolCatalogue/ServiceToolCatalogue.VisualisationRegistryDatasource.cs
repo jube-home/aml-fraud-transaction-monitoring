@@ -54,7 +54,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly", OperationKind.Read,
                     true, false,
-                    "Lists active, role-visible Datasources belonging to a given Visualisation Registry for the caller.",
+                    "Lists the active Datasources belonging to a given Visualisation Registry when the caller holds a role granted on that Visualisation Registry.",
                     VisualisationRegistryDatasourceService.ReadByParentPermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceCreate", OperationKind.Write, false, false,
@@ -65,8 +65,28 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Validates a Visualisation Registry Datasource without saving it and returns every failure.",
                     VisualisationRegistryDatasourceService.WritePermissions),
                 new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourceIntrospect", OperationKind.Read, true, false,
+                    "Reads the columns a Datasource's SQL Command would return, in order and with their types, without saving; a rejected command is reported with its reason.",
+                    VisualisationRegistryDatasourceService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourceCheckSql", OperationKind.Read, true, false,
+                    "Checks a Datasource's SQL Command against the permitted tables and columns without running or saving it and returns every finding.",
+                    VisualisationRegistryDatasourceService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourceChartKinds", OperationKind.Read, true, false,
+                    "Lists the chart kinds a Datasource can be drawn as and the column roles each one reads.",
+                    VisualisationRegistryDatasourceService.ListPermissions),
+                new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourcePreview", OperationKind.Read, true, false,
+                    "Runs a Datasource's SQL Command without saving and returns the card as the Visualisation page receives it: the drawn SVG chart, the rows only when the grid is on, and its state.",
+                    VisualisationRegistryDatasourceService.WritePermissions),
+                new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceUpdate", OperationKind.Write, true, false,
                     "Updates a Datasource in the caller's tenant by id, re-validating its SQL Command.",
+                    VisualisationRegistryDatasourceService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourceUpdateLayout", OperationKind.Write, true, false,
+                    "Arranges the tiles of a dashboard in one step, setting the grid position, size and order of each Datasource without touching its query or chart.",
                     VisualisationRegistryDatasourceService.WritePermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceDelete", OperationKind.Delete, true, true,

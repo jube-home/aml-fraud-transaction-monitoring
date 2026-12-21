@@ -19,7 +19,7 @@ namespace Jube.Test.Infrastructure
     using log4net;
     using log4net.Core;
 
-    public sealed class TestLog(bool enabled = true) : ILog
+    public sealed class TestLog(bool enabled = true, bool throwsOnError = false) : ILog
     {
         public static readonly TestLog NoOp = new();
         private readonly ConcurrentQueue<Entry> entries = new();
@@ -44,7 +44,7 @@ namespace Jube.Test.Infrastructure
             Capture("DEBUG", Format(format, arg0, arg1, arg2));
 
         public void DebugFormat(IFormatProvider? provider, string format, params object?[]? args) =>
-            Capture("DEBUG", String.Format(provider, format, args!));
+            Capture("DEBUG", string.Format(provider, format, args!));
 
         public void Info(object? message) => Capture("INFO", message);
         public void Info(object? message, Exception? exception) => Capture("INFO", message, exception);
@@ -58,7 +58,7 @@ namespace Jube.Test.Infrastructure
             Capture("INFO", Format(format, arg0, arg1, arg2));
 
         public void InfoFormat(IFormatProvider? provider, string format, params object?[]? args) =>
-            Capture("INFO", String.Format(provider, format, args!));
+            Capture("INFO", string.Format(provider, format, args!));
 
         public void Warn(object? message) => Capture("WARN", message);
         public void Warn(object? message, Exception? exception) => Capture("WARN", message, exception);
@@ -72,7 +72,7 @@ namespace Jube.Test.Infrastructure
             Capture("WARN", Format(format, arg0, arg1, arg2));
 
         public void WarnFormat(IFormatProvider? provider, string format, params object?[]? args) =>
-            Capture("WARN", String.Format(provider, format, args!));
+            Capture("WARN", string.Format(provider, format, args!));
 
         public void Error(object? message) => Capture("ERROR", message);
         public void Error(object? message, Exception? exception) => Capture("ERROR", message, exception);
@@ -86,7 +86,7 @@ namespace Jube.Test.Infrastructure
             Capture("ERROR", Format(format, arg0, arg1, arg2));
 
         public void ErrorFormat(IFormatProvider? provider, string format, params object?[]? args) =>
-            Capture("ERROR", String.Format(provider, format, args!));
+            Capture("ERROR", string.Format(provider, format, args!));
 
         public void Fatal(object? message) => Capture("FATAL", message);
         public void Fatal(object? message, Exception? exception) => Capture("FATAL", message, exception);
@@ -100,13 +100,20 @@ namespace Jube.Test.Infrastructure
             Capture("FATAL", Format(format, arg0, arg1, arg2));
 
         public void FatalFormat(IFormatProvider? provider, string format, params object?[]? args) =>
-            Capture("FATAL", String.Format(provider, format, args!));
+            Capture("FATAL", string.Format(provider, format, args!));
 
         public ILogger Logger => throw new NotSupportedException("TestLog does not back a real logger repository.");
 
-        private void Capture(string level, object? message, Exception? exception = null) =>
-            entries.Enqueue(new Entry(level, message?.ToString() ?? String.Empty, exception));
+        private void Capture(string level, object? message, Exception? exception = null)
+        {
+            entries.Enqueue(new Entry(level, message?.ToString() ?? string.Empty, exception));
 
-        private static string Format(string format, params object?[]? args) => String.Format(format, args!);
+            if (throwsOnError && level == "ERROR")
+            {
+                throw new InvalidOperationException("The log was told to fail on an error.");
+            }
+        }
+
+        private static string Format(string format, params object?[]? args) => string.Format(format, args!);
     }
 }

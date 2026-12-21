@@ -34,17 +34,16 @@ namespace Jube.Service.AskJoobyWebSearch
         {
             var clock = Stopwatch.StartNew();
 
-            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint);
+
+            httpRequest.Content = JsonContent.Create(new
             {
-                Content = JsonContent.Create(new
-                {
-                    query = request.Query,
-                    max_results = request.MaxResults,
-                    search_depth = ToSearchDepth(request.Depth),
-                    include_answer = ToIncludeAnswer(request.AnswerMode),
-                    include_raw_content = ToIncludeRawContent(request.RawContentMode)
-                })
-            };
+                query = request.Query,
+                max_results = request.MaxResults,
+                search_depth = ToSearchDepth(request.Depth),
+                include_answer = ToIncludeAnswer(request.AnswerMode),
+                include_raw_content = ToIncludeRawContent(request.RawContentMode)
+            });
 
             httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
@@ -115,28 +114,27 @@ namespace Jube.Service.AskJoobyWebSearch
 
             var results = new List<WebSearchResult>();
 
-            if (root.TryGetProperty("results", out var resultsElement)
-                && resultsElement.ValueKind == JsonValueKind.Array)
+            if (!root.TryGetProperty("results", out var resultsElement)
+                || resultsElement.ValueKind != JsonValueKind.Array)
             {
-                foreach (var element in resultsElement.EnumerateArray())
-                {
-                    results.Add(new WebSearchResult(
-                        element.TryGetProperty("title", out var title) ? title.GetString() ?? "" : "",
-                        element.TryGetProperty("url", out var url) ? url.GetString() ?? "" : "",
-                        element.TryGetProperty("content", out var content) ? content.GetString() ?? "" : "",
-                        element.TryGetProperty("score", out var score) && score.TryGetDouble(out var parsedScore)
-                            ? parsedScore
-                            : null,
-                        element.TryGetProperty("published_date", out var publishedDate)
-                        && publishedDate.ValueKind == JsonValueKind.String
-                            ? publishedDate.GetString()
-                            : null,
-                        element.TryGetProperty("raw_content", out var rawContent)
-                        && rawContent.ValueKind == JsonValueKind.String
-                            ? rawContent.GetString()
-                            : null));
-                }
+                return new WebSearchResponse(answer, results, rawJson);
             }
+
+            results.AddRange(resultsElement.EnumerateArray().Select(element => new WebSearchResult(
+                element.TryGetProperty("title", out var title) ? title.GetString() ?? "" : "",
+                element.TryGetProperty("url", out var url) ? url.GetString() ?? "" : "",
+                element.TryGetProperty("content", out var content) ? content.GetString() ?? "" : "",
+                element.TryGetProperty("score", out var score) && score.TryGetDouble(out var parsedScore)
+                    ? parsedScore
+                    : null,
+                element.TryGetProperty("published_date", out var publishedDate)
+                && publishedDate.ValueKind == JsonValueKind.String
+                    ? publishedDate.GetString()
+                    : null,
+                element.TryGetProperty("raw_content", out var rawContent)
+                && rawContent.ValueKind == JsonValueKind.String
+                    ? rawContent.GetString()
+                    : null)));
 
             return new WebSearchResponse(answer, results, rawJson);
         }

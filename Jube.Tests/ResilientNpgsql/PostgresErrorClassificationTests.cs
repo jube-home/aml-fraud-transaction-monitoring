@@ -34,6 +34,30 @@ namespace Jube.Test.ResilientNpgsql
         }
 
         [Theory]
+        [InlineData("08006", true)]
+        [InlineData("57P01", true)]
+        [InlineData("57P03", true)]
+        [InlineData("53300", false)]
+        [InlineData("28P01", false)]
+        [InlineData("42501", false)]
+        [InlineData("40001", false)]
+        public void OnlyALostOrStoppingServerStateIsUnavailability(string sqlState, bool expected)
+        {
+            PostgresErrorClassification.IsUnavailable(For(sqlState)).Should().Be(expected);
+        }
+
+        [Fact]
+        public void UnreachabilityIsUnavailabilityAndOtherFailuresAreNot()
+        {
+            PostgresErrorClassification.IsUnavailable(new NpgsqlException("refused", new SocketException()))
+                .Should().BeTrue();
+            PostgresErrorClassification.IsUnavailable(PoolExhausted()).Should().BeTrue();
+            PostgresErrorClassification.IsUnavailable(new SocketException()).Should().BeTrue();
+            PostgresErrorClassification.IsUnavailable(new NpgsqlException("protocol")).Should().BeFalse();
+            PostgresErrorClassification.IsUnavailable(new InvalidOperationException("defect")).Should().BeFalse();
+        }
+
+        [Theory]
         [InlineData("25006")]
         [InlineData("08000")]
         [InlineData("08006")]
@@ -91,6 +115,16 @@ namespace Jube.Test.ResilientNpgsql
         {
             PostgresErrorClassification.WarrantsPoolClear(new SocketException()).Should().BeTrue();
             PostgresErrorClassification.WarrantsPoolClear(new TimeoutException()).Should().BeTrue();
+        }
+
+        [Fact]
+        public void AStatementThatExceedsAConfiguredLimitIsNotRetriedBecauseRunningItAgainFailsTheSameWay()
+        {
+            PostgresErrorClassification.IsRetryable(For("53400")).Should().BeFalse();
+            PostgresErrorClassification.IsConfigurationLimitExceeded(For("53400")).Should().BeTrue();
+            PostgresErrorClassification.IsConfigurationLimitExceeded(For("53300")).Should().BeFalse();
+            PostgresErrorClassification.IsRetryable(For("53300")).Should().BeTrue();
+            PostgresErrorClassification.IsRetryable(For("53200")).Should().BeTrue();
         }
 
         [Fact]

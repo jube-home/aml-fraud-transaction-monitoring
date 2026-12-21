@@ -16,7 +16,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariableQuery
 {
@@ -51,10 +51,10 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariab
                     .Where(w3 => w3.Id == v.CategoricalFieldId).DefaultIfEmpty()
                 where (t.Removed == 0 || t.Removed == null)
                       && t.ExhaustiveSearchInstanceTrialInstanceId == promotedExhaustiveSearchInstanceTrialInstanceId
+                      && (t.Deleted == 0 || t.Deleted == null)
+                      && (v.Deleted == 0 || v.Deleted == null)
                       && (!tenantRestricted
                           || (v.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                              && (t.Deleted == 0 || t.Deleted == null)
-                              && (v.Deleted == 0 || v.Deleted == null)
                               && (v.ExhaustiveSearchInstance.Deleted == 0
                                   || v.ExhaustiveSearchInstance.Deleted == null)))
                 orderby t.VariableSequence
@@ -62,10 +62,10 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariab
                 {
                     Id = v.Id,
                     Name = v.Name,
-                    Mean = v.Mean ?? v.Mean.Value,
-                    Maximum = v.Maximum ?? v.Maximum.Value,
-                    Minimum = v.Minimum ?? v.Minimum.Value,
-                    StandardDeviation = v.StandardDeviation ?? v.StandardDeviation.Value,
+                    Mean = v.Mean.GetValueOrDefault(),
+                    Maximum = v.Maximum.GetValueOrDefault(),
+                    Minimum = v.Minimum.GetValueOrDefault(),
+                    StandardDeviation = v.StandardDeviation.GetValueOrDefault(),
                     NormalisationTypeId = v.NormalisationTypeId.GetValueOrDefault(),
                     EmptyRange = v.Maximum + v.Minimum == 0,
                     VariableSequence = v.VariableSequence.GetValueOrDefault(),

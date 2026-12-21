@@ -34,5 +34,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery.Model
         long ModelTotalResponseTime,
         long? MinResponseTimeMicroseconds,
         long? MaxResponseTimeMicroseconds,
-        int? ArchiveWalPendingCount);
+        int? ResponseElevationValueGatewayLimit,
+        int? ResponseElevationValueLimit);
 }

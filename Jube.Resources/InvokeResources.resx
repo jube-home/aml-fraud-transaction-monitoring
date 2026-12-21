@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>Max coverage ratio must be a number between 0 and 100.</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>Match algorithm must be 1 (Levenshtein), 2 (Jaro-Winkler) or 3 (Token set).</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>Minimum similarity must be a number between 0 and 1.</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>Transliterate must be true or false.</value>
+  </data>
 </root>

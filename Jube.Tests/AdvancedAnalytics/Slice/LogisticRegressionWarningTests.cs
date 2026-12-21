@@ -20,6 +20,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LogisticRegressionWarningTests
     {
         private static readonly LogisticRegressionOptions plain = new()
@@ -58,7 +59,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void PerfectSeparationIsDetected()
         {
             var random = new Random(3);
-            var n = 400;
+            const int n = 400;
             var labels = Enumerable.Range(0, n).Select(i => i % 2).ToArray();
 
             var inputs = labels.Select(l => new[]
@@ -82,7 +83,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         [Fact]
         public void QuasiSeparationFromAZeroCellIsFlaggedByHugeCoefficientsOrNonConvergence()
         {
-            var n = 3000;
+            const int n = 3000;
             var random = new Random(4);
             var labels = new int[n];
             var inputs = new double[n][];
@@ -92,6 +93,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                 var x = SliceData.Gaussian(random);
                 var flag = i % 10 == 0 ? 1d : 0d;
                 var eta = -0.5 + 0.8 * x;
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 labels[i] = flag == 1d ? 1 : random.NextDouble() < SliceData.Sigmoid(eta) ? 1 : 0;
                 inputs[i] = [x, flag];
             }

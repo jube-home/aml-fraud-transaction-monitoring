@@ -170,7 +170,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (outputs[0].Length != 1)
             {
-                throw new ArgumentException("Function must have a single output.", "outputs");
+                throw new ArgumentException("Function must have a single output.", nameof(outputs));
             }
 
             var output = new double[outputs.Length];
@@ -194,7 +194,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (outputs[0].Length != 1)
             {
-                throw new ArgumentException("Function must have a single output.", "outputs");
+                throw new ArgumentException("Function must have a single output.", nameof(outputs));
             }
 
             var output = new double[outputs.Length];
@@ -217,7 +217,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (outputs[0].Length != 1)
             {
-                throw new ArgumentException("Function must have a single output.", "outputs");
+                throw new ArgumentException("Function must have a single output.", nameof(outputs));
             }
 
             var output = new double[outputs.Length];
@@ -437,7 +437,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
 
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y",
+                throw new DimensionMismatchException(nameof(y),
                     "The number of input vectors and their associated output values must have the same size.");
             }
 
@@ -581,12 +581,9 @@ namespace Accord.Statistics.Models.Regression.Fitting
         /// </summary>
         protected void Initialize(TModel regression)
         {
-            if (regression == null)
-            {
-                throw new ArgumentNullException("regression");
-            }
+            ArgumentNullException.ThrowIfNull(regression);
 
-            this.Model = regression;
+            Model = regression;
             Parameters = regression.NumberOfParameters;
             Hessian = Jagged.Zeros(Parameters, Parameters);
             Gradient = new double[Parameters];

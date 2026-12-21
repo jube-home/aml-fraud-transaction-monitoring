@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class AnalyticsPageModelDiagramTests
     {
         public static IEnumerable<object[]> Kinds()

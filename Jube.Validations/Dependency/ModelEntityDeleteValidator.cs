@@ -58,7 +58,8 @@ namespace Jube.Validations.Dependency
 
                 foreach (var dependency in graph.DependentsOf(request.Kind, request.Id)
                              .Where(d => d.Dependent.Kind != request.Kind || d.Dependent.Id != request.Id)
-                             .OrderBy(d => d.Dependent.Kind).ThenBy(d => d.Dependent.Name))
+                             .OrderBy(d => d.Dependent.Kind)
+                             .ThenBy(d => d.Dependent.Name, StringComparer.CurrentCulture))
                 {
                     var through = dependency.Kind == ModelDependencyKind.RuleText
                         ? $"{dependency.Namespace}.{dependency.Name}"

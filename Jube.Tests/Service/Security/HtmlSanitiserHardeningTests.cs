@@ -22,6 +22,7 @@ using HtmlSanitiser = global::Jube.Service.Security.HtmlSanitiser;
 namespace Jube.Test.Service.Security
 {
     [Trait("Category", "Service")]
+    [Collection("WallClock")]
     public sealed class HtmlSanitiserHardeningTests(ITestOutputHelper output)
     {
         [Theory]

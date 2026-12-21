@@ -35,7 +35,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstancePredic
         public static List<ExhaustiveSearchInstancePromotedTrialInstancePredictedActualDto> ToDto(
             IEnumerable<DataDto> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

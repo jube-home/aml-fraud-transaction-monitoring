@@ -132,12 +132,7 @@ namespace Accord.Statistics.Kernels
 #endif
         public double Distance(Sparse<double> x, Sparse<double> y)
         {
-            if (x == y)
-            {
-                return 0.0;
-            }
-
-            return Math.Distance.SquareEuclidean(x, y);
+            return x == y ? 0.0 : Math.Distance.SquareEuclidean(x, y);
         }
 
         /// <summary>

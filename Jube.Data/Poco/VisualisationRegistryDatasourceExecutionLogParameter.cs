@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,16 +19,40 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("The parameter values one dashboard tile execution was given.")]
+    [PrimaryKeyConstraint("PK_VisualisationRegistryDatasourceExecutionLogParameter")]
+    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceExecutionLogParameter_Visuali",
+        ["VisualisationRegistryParameterId"], "VisualisationRegistryParameter", ["Id"])]
+    [TableIndex("IX_Truncated_VRDELP_VRDELI", ["VisualisationRegistryDatasourceExecutionLogId"])]
+    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLogParameter_Visuali",
+        ["VisualisationRegistryParameterId"])]
     public class VisualisationRegistryDatasourceExecutionLogParameter
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? VisualisationRegistryParameterId { get; set; }
-        [Column] [Nullable] [Key(2)] public string Value { get; set; }
-        [Column] [Nullable] [Key(3)] public int? VisualisationRegistryDatasourceExecutionLogId { get; set; }
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? VisualisationRegistryParameterId { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Value { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(3)]
+        public int? VisualisationRegistryDatasourceExecutionLogId { get; set; }
     }
 }

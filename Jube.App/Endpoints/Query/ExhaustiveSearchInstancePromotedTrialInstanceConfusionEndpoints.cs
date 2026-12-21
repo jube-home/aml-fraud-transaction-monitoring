@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstanceConfusion");
 
             group.MapGet("{id:int}", GetAsync)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceConfusionService.RequiredPermissions)
                 .Produces<ExhaustiveSearchInstancePromotedTrialInstanceConfusionDto>()
                 .WithName("ExhaustiveSearchInstancePromotedTrialInstanceConfusionGet");
         }

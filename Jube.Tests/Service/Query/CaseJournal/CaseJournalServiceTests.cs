@@ -34,6 +34,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -64,6 +65,7 @@ namespace Jube.Test.Service.Query.CaseJournal
         {
             await using var dbContext = fx.GetDbContext();
 
+            await ArchiveKeySeed.CleanupAsync(dbContext, createdModelIds, createdArchiveIds);
             await dbContext.Archive.Where(w => createdArchiveIds.Contains(w.Id)).DeleteAsync();
 
             var caseWorkflowXPathGuids = dbContext.CaseWorkflowXPath.Where(s => createdXPathIds.Contains(s.Id))
@@ -116,9 +118,10 @@ namespace Jube.Test.Service.Query.CaseJournal
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(saved.Id);
+            await ArchiveKeySeed.FieldAsync(dbContext, saved.Id, DrillName);
 
             return saved.Id;
         }
@@ -139,7 +142,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = user,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdWorkflowIds.Add(id);
 
@@ -158,7 +161,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 RoleRegistryGuid = roleGuid,
                 CreatedUser = user,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return guid;
@@ -177,11 +180,12 @@ namespace Jube.Test.Service.Query.CaseJournal
                 Guid = guid,
                 CaseWorkflowId = workflowId,
                 Name = name,
-                XPath = xPath,
+                SourceKindId = 6,
+                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                    ArchiveKeySeed.NameOf(xPath), archiveKey: true),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
-                Drill = 0,
                 Version = 1,
                 BoldLineMatched = (byte)(boldLine ? 1 : 0),
                 BoldLineFormatBackColor = "#111111",
@@ -193,7 +197,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 ForeRowColorScope = 1,
                 BackRowColorScope = 0,
                 CreatedUser = user,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdXPathIds.Add(id);
 
@@ -209,7 +213,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                     RoleRegistryGuid = roleGuid,
                     CreatedUser = user,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
         }
@@ -238,9 +242,10 @@ namespace Jube.Test.Service.Query.CaseJournal
                 ResponseElevation = responseElevation,
                 ActivationRuleCount = activationRuleCount,
                 CreatedDate = created,
-                ReferenceDate = created,
+                ReferenceDate = created
             }).ConfigureAwait(false);
             createdArchiveIds.Add(id);
+            await ArchiveKeySeed.KeysAsync(dbContext, modelId, guid, payload).ConfigureAwait(false);
 
             return (id, guid, created);
         }
@@ -327,11 +332,11 @@ namespace Jube.Test.Service.Query.CaseJournal
             Convert.ToInt64(row["Id"]).Should().Be(id);
             $"{row["EntityAnalysisModelInstanceEntryGuid"]}".Should().Be(guid.ToString());
             row["EntryKeyValue"].Should().Be(keyValue);
-            Convert.ToDouble(row["ResponseElevation"]).Should().Be(7.5);
+            Convert.ToDouble(row["ResponseElevation"], CultureInfo.InvariantCulture).Should().Be(7.5);
             row["Activation"].Should().BeNull();
             row["CreatedDate"].Should().NotBeNull();
             row["ReferenceDate"].Should().NotBeNull();
-            ((JArray)row["Tag"].Required()).Select(t => t.ToString()).Should().BeEquivalentTo(["Alpha", "Beta"]);
+            ((JArray)row["Tag"].Required()).Select(t => t.ToString()).Should().BeEquivalentTo("Alpha", "Beta");
             var expectedUtc = new DateTime(created.Ticks - created.Ticks % 10, DateTimeKind.Utc);
 
             foreach (var column in new[] { "CreatedDate", "ReferenceDate" })
@@ -467,8 +472,8 @@ namespace Jube.Test.Service.Query.CaseJournal
                 payload: new JObject { ["Amount"] = 42, ["Note"] = "hello" });
 
             var workflowGuid = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission, true);
-            var amountCol = $"{DatabaseFixture.Prefix}Amount";
-            var missingCol = $"{DatabaseFixture.Prefix}Missing";
+            const string amountCol = $"{DatabaseFixture.Prefix}Amount";
+            const string missingCol = $"{DatabaseFixture.Prefix}Missing";
 
             await CreateXPathAsync(dbContext, workflowGuid, fx.Seed.UserWithPermission, amountCol,
                 "payload.Amount", true);
@@ -496,7 +501,7 @@ namespace Jube.Test.Service.Query.CaseJournal
             var keyValue = NewKeyValue();
             await CreateArchiveAsync(dbContext, modelId, keyValue, payload: new JObject { ["Amount"] = 42 });
             var workflowGuid = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission, true);
-            var col = $"{DatabaseFixture.Prefix}NoRole";
+            const string col = $"{DatabaseFixture.Prefix}NoRole";
             await CreateXPathAsync(dbContext, workflowGuid, fx.Seed.UserWithPermission, col, "payload.Amount", false);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -514,7 +519,7 @@ namespace Jube.Test.Service.Query.CaseJournal
             var keyValue = NewKeyValue();
             await CreateArchiveAsync(dbContext, modelId, keyValue, payload: new JObject { ["Amount"] = 42 });
             var workflowGuid = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission, false);
-            var col = $"{DatabaseFixture.Prefix}NoWfRole";
+            const string col = $"{DatabaseFixture.Prefix}NoWfRole";
             await CreateXPathAsync(dbContext, workflowGuid, fx.Seed.UserWithPermission, col, "payload.Amount", true);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -531,7 +536,7 @@ namespace Jube.Test.Service.Query.CaseJournal
             var keyValue = NewKeyValue();
             await CreateArchiveAsync(dbContext, modelId, keyValue, payload: new JObject { ["Note"] = "Matching" });
             var workflowGuid = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission, true);
-            var col = $"{DatabaseFixture.Prefix}Fmt";
+            const string col = $"{DatabaseFixture.Prefix}Fmt";
 
             await CreateXPathAsync(dbContext, workflowGuid, fx.Seed.UserWithPermission, col, "payload.Note", true,
                 true, true);

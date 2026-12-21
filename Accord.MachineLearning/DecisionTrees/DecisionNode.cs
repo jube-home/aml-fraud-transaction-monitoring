@@ -134,7 +134,7 @@ namespace Accord.MachineLearning.DecisionTrees
         /// </returns>
         public IEnumerator<DecisionNode> GetEnumerator()
         {
-            var stack = new Stack<DecisionNode>(new[] { this });
+            var stack = new Stack<DecisionNode>([this]);
 
             while (stack.Count != 0)
             {
@@ -287,7 +287,7 @@ namespace Accord.MachineLearning.DecisionTrees
             }
 
 
-            return string.Format("{0} {1} {2}", name, op, value);
+            return $"{name} {op} {value}";
         }
 
         /// <summary>

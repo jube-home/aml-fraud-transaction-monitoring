@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20260917160000)]
-    public class CreateDynamicSqlTokensTable : Migration
+    public class CreateDynamicSqlTokensTable : AnnouncedMigration
     {
         public override void Up()
         {

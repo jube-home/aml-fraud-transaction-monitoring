@@ -34,5 +34,15 @@ namespace Jube.Resources
         public const string CaseKeyValueRequired = nameof(CaseKeyValueRequired);
         public const string LockedUserInvalid = nameof(LockedUserInvalid);
         public const string LockedByAnotherUser = nameof(LockedByAnotherUser);
+        public const string ChecklistIncomplete = nameof(ChecklistIncomplete);
+        public const string ProcessStepsOpen = nameof(ProcessStepsOpen);
+        public const string ProcessStepOpen = nameof(ProcessStepOpen);
+        public const string ProcessStepHeld = nameof(ProcessStepHeld);
+        public const string ProcessStepsUnavailable = nameof(ProcessStepsUnavailable);
+        public const string CaseKeyNotArchiveKey = nameof(CaseKeyNotArchiveKey);
+        public const string ClosedStatusIdMinimum = nameof(ClosedStatusIdMinimum);
+        public const string ClosedStatusIdRange = nameof(ClosedStatusIdRange);
+        public const string ClosedReasonIdRange = nameof(ClosedReasonIdRange);
+        public const string ClosedReasonNoteLength = nameof(ClosedReasonNoteLength);
     }
 }

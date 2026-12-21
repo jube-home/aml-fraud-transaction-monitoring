@@ -32,6 +32,6 @@ namespace Jube.Service.Query.EntityAnalysisRequestXPathInlineScriptNamesByString
             IEnumerable<global::Jube.Data.Query.
                 GetEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeQuery.
                 GetEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeQueryDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

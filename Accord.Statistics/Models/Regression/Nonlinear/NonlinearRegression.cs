@@ -109,7 +109,7 @@ namespace Accord.Statistics.Models.Regression
         {
             Coefficients = new double[parameters];
             StandardErrors = new double[parameters];
-            this.Function = function;
+            Function = function;
         }
 
         /// <summary>
@@ -158,9 +158,11 @@ namespace Accord.Statistics.Models.Regression
         /// </returns>
         public object Clone()
         {
-            var clone = new NonlinearRegression(Coefficients.Length, Function, gradient);
-            clone.Coefficients = (double[])Coefficients.Clone();
-            clone.StandardErrors = (double[])StandardErrors.Clone();
+            var clone = new NonlinearRegression(Coefficients.Length, Function, gradient)
+            {
+                Coefficients = (double[])Coefficients.Clone(),
+                StandardErrors = (double[])StandardErrors.Clone()
+            };
             return clone;
         }
 

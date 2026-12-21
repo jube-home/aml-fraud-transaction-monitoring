@@ -29,6 +29,7 @@ namespace Jube.Service.OpenTelemetryLogCounter
                 {
                     Id = logCounter.Id,
                     Name = logCounter.Name,
+                    Description = logCounter.Description,
                     Regex = logCounter.Regex,
                     Active = logCounter.Active == 1,
                     Locked = logCounter.Locked == 1,
@@ -44,15 +45,17 @@ namespace Jube.Service.OpenTelemetryLogCounter
 
         public static List<OpenTelemetryLogCounterDto> ToDto(IEnumerable<LogCounterPoco>? source)
         {
-            return (source ?? Enumerable.Empty<LogCounterPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static LogCounterPoco ToPoco(OpenTelemetryLogCounterDto dto)
         {
             return new LogCounterPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 Name = dto.Name,
+                Description = dto.Description,
                 Regex = dto.Regex,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)

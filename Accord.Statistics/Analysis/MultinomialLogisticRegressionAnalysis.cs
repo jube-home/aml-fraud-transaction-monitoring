@@ -131,15 +131,9 @@ namespace Accord.Statistics.Analysis
         public MultinomialLogisticRegressionAnalysis(double[][] inputs, int[] outputs)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
@@ -159,15 +153,9 @@ namespace Accord.Statistics.Analysis
         public MultinomialLogisticRegressionAnalysis(double[][] inputs, double[][] outputs)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
@@ -526,17 +514,17 @@ namespace Accord.Statistics.Analysis
             inputCount = inputs[0].Length;
             OutputCount = outputs[0].Length;
 
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var input in inputs)
             {
-                if (inputs[i].Length != inputCount)
+                if (input.Length != inputCount)
                 {
                     throw new ArgumentException("All input vectors must have the same length.");
                 }
             }
 
-            for (var i = 0; i < outputs.Length; i++)
+            foreach (var output in outputs)
             {
-                if (outputs[i].Length != OutputCount)
+                if (output.Length != OutputCount)
                 {
                     throw new ArgumentException("All output vectors must have the same length.");
                 }
@@ -630,8 +618,8 @@ namespace Accord.Statistics.Analysis
         internal MultinomialCoefficient(MultinomialLogisticRegressionAnalysis analysis, int category, int index)
         {
             this.category = category;
-            this.Index = index;
-            this.Analysis = analysis;
+            Index = index;
+            Analysis = analysis;
         }
 
         /// <summary>
@@ -662,12 +650,7 @@ namespace Accord.Statistics.Analysis
                     return "(baseline)";
                 }
 
-                if (Index == 0)
-                {
-                    return "Intercept";
-                }
-
-                return Analysis.InputNames[Index - 1];
+                return Index == 0 ? "Intercept" : Analysis.InputNames[Index - 1];
             }
         }
 
@@ -675,86 +658,32 @@ namespace Accord.Statistics.Analysis
         ///     Gets the coefficient value.
         /// </summary>
         [DisplayName("Value")]
-        public double Value
-        {
-            get
-            {
-                if (category == 0)
-                {
-                    return 0.0;
-                }
-
-                return Analysis.regression.Coefficients[category - 1][Index];
-            }
-        }
+        public double Value => category == 0 ? 0.0 : Analysis.regression.Coefficients[category - 1][Index];
 
         /// <summary>
         ///     Gets the Standard Error for the current coefficient.
         /// </summary>
         [DisplayName("Std. Error")]
-        public double StandardError
-        {
-            get
-            {
-                if (category == 0)
-                {
-                    return 0.0;
-                }
-
-                return Analysis.StandardErrors[category - 1][Index];
-            }
-        }
+        public double StandardError => category == 0 ? 0.0 : Analysis.StandardErrors[category - 1][Index];
 
         /// <summary>
         ///     Gets the confidence interval (C.I.) for the current coefficient.
         /// </summary>
         [Browsable(false)]
-        public DoubleRange Confidence
-        {
-            get
-            {
-                if (category == 0)
-                {
-                    return new DoubleRange(0, 0);
-                }
-
-                return Analysis.Confidences[category - 1][Index];
-            }
-        }
+        public DoubleRange Confidence =>
+            category == 0 ? new DoubleRange(0, 0) : Analysis.Confidences[category - 1][Index];
 
         /// <summary>
         ///     Gets the upper limit for the confidence interval.
         /// </summary>
         [DisplayName("Upper confidence limit")]
-        public double ConfidenceUpper
-        {
-            get
-            {
-                if (category == 0)
-                {
-                    return 0.0;
-                }
-
-                return Analysis.Confidences[category - 1][Index].Max;
-            }
-        }
+        public double ConfidenceUpper => category == 0 ? 0.0 : Analysis.Confidences[category - 1][Index].Max;
 
         /// <summary>
         ///     Gets the lower limit for the confidence interval.
         /// </summary>
         [DisplayName("Lower confidence limit")]
-        public double ConfidenceLower
-        {
-            get
-            {
-                if (category == 0)
-                {
-                    return 0.0;
-                }
-
-                return Analysis.Confidences[category - 1][Index].Min;
-            }
-        }
+        public double ConfidenceLower => category == 0 ? 0.0 : Analysis.Confidences[category - 1][Index].Min;
 
         /// <summary>
         ///     Returns a <see cref="System.String" /> that represents this instance.
@@ -769,7 +698,7 @@ namespace Accord.Statistics.Analysis
                 return Class + " (baseline)";
             }
 
-            return string.Format("{0}, {1}; {2} ({3}, {4})", Class, Name, Value, ConfidenceLower, ConfidenceUpper);
+            return $"{Class}, {Name}; {Value} ({ConfidenceLower}, {ConfidenceUpper})";
         }
     }
 

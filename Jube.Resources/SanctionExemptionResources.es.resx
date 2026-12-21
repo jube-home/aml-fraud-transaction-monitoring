@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para gestionar exenciones de sanciones.</value>
+  </data>
+    <data name="ScreenedNameRequired" xml:space="preserve">
+    <value>El nombre cribado es obligatorio.</value>
+  </data>
+    <data name="ScreenedNameMaxLength" xml:space="preserve">
+    <value>El nombre cribado debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ScreenedNameNothingToMatch" xml:space="preserve">
+    <value>El nombre cribado no contiene nada con lo que establecer coincidencias.</value>
+  </data>
+    <data name="SanctionEntryReferenceRequired" xml:space="preserve">
+    <value>La referencia de la entrada es obligatoria.</value>
+  </data>
+    <data name="SanctionEntryReferenceMaxLength" xml:space="preserve">
+    <value>La referencia de la entrada debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>El motivo es obligatorio.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>El motivo debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ExpiryDateNotInFuture" xml:space="preserve">
+    <value>La fecha de caducidad debe ser futura.</value>
+  </data>
+    <data name="SanctionEntrySourceIdInvalid" xml:space="preserve">
+    <value>La lista de sanciones no existe.</value>
+  </data>
+    <data name="ExemptionAlreadyExists" xml:space="preserve">
+    <value>Ya hay una exención pendiente o aprobada para este nombre y esta entrada.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>La nota debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ExemptionNotFound" xml:space="preserve">
+    <value>No se encontró la exención.</value>
+  </data>
+    <data name="ExemptionAlreadyDecided" xml:space="preserve">
+    <value>La exención ya ha sido decidida.</value>
+  </data>
+    <data name="DecideOwnRequestDenied" xml:space="preserve">
+    <value>Nadie puede decidir su propia solicitud.</value>
+  </data>
+    <data name="RetractDenied" xml:space="preserve">
+    <value>Solo el solicitante o un aprobador puede retirarla.</value>
+  </data>
+    <data name="ExemptionNotPendingOrApproved" xml:space="preserve">
+    <value>La exención ya no está pendiente ni aprobada.</value>
+  </data>
+</root>

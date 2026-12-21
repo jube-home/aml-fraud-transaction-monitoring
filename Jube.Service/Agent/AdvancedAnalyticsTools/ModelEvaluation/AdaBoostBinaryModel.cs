@@ -38,12 +38,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             for (var i = 0; i < rows.Length; i++)
             {
-                var sum = 0d;
-
-                for (var m = 0; m < trees.Length; m++)
-                {
-                    sum += alphas[m] * (trees[m].Predict(rows[i]) >= 0.5 ? 1d : -1d);
-                }
+                var row = rows[i];
+                var sum = Enumerable.Range(0, trees.Length)
+                    .Aggregate(0d, (current, m) => current + alphas[m] * (trees[m].Predict(row) >= 0.5 ? 1d : -1d));
 
                 result[i] = total > 0 ? sum / total : 0d;
             }
@@ -69,7 +66,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (sum > 0)
             {
-                importance = importance.Select(v => v / sum).ToArray();
+                importance = [.. importance.Select(v => v / sum)];
             }
 
             return new ModelDescription(
@@ -89,7 +86,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var n = x.Length;
             var target = y.Select(v => (double)v).ToArray();
             var weights = new double[n];
-            var start = w == null ? Enumerable.Repeat(1d, n).ToArray() : w;
+            var start = w ?? [.. Enumerable.Repeat(1d, n)];
             var total = start.Sum();
 
             for (var i = 0; i < n; i++)
@@ -159,7 +156,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
             }
 
-            return new AdaBoostBinaryModel(trees.ToArray(), alphas.ToArray(), errors.ToArray());
+            return new AdaBoostBinaryModel([.. trees], [.. alphas], [.. errors]);
         }
     }
 }

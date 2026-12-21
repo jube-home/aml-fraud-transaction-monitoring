@@ -12,6 +12,7 @@
  */
 
 using Jube.AskJooby.Agents.Basic.Models;
+using Jube.AskJooby.Security.Models;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.PageAgentToolBinder.Models;
 using log4net;
@@ -33,7 +34,8 @@ namespace Jube.Service.Agent.PageAgentToolBinder
             }
 
             tools.Add(new AgentToolDefinition(function, descriptor.RequiredPermissions,
-                requiresSnapshot, descriptor.RequiresLandlord));
+                ToolResultProvenance.PlatformData, requiresSnapshot, descriptor.RequiresLandlord,
+                SkipsApproval: ScratchDataTools.Names.Contains(toolName)));
         }
 
         public static IReadOnlyList<AgentToolDefinition> Bind(

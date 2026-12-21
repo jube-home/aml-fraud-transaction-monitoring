@@ -42,6 +42,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     "The cached input has expired or does not exist. Put the rows in the cache again and try again.");
             }
 
+            if (AdvancedAnalyticsPacking.ReadMetadata(entry.Data, entry.PackingVersion)?.Partitions != null)
+            {
+                throw new InvalidOperationException(
+                    "The cached input is split, balanced or bootstrapped, which only the classifiers train on. " +
+                    "Evaluate against the data as it was before splitting.");
+            }
+
             var values = AdvancedAnalyticsPacking.Unpack(entry.Data, entry.PackingVersion);
 
             return CachedTableRows.Split(values, entry.Columns, entry.Rows, labelColumn,

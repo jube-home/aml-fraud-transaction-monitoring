@@ -11,16 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
-using Microsoft.Extensions.Logging.Abstractions;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -194,40 +195,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowAction> UpdateAsync(CaseWorkflowAction model, CancellationToken token = default)
+        public Task<CaseWorkflowAction> UpdateAsync(CaseWorkflowAction model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflowAction
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<CaseWorkflowAction, CaseWorkflowActionVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<CaseWorkflowActionVersion>(existing);
-            audit.CaseWorkflowActionId = existing.Id;
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -258,6 +228,53 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflowAction>> GetByCaseWorkflowIdsAsync(IReadOnlyCollection<int> caseWorkflowIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowAction
+                .Where(w => w.CaseWorkflowId != null && caseWorkflowIds.Contains(w.CaseWorkflowId.Value)
+                                                     && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
+        }
+
+        private async Task<CaseWorkflowAction> UpdateVersionedAsync(CaseWorkflowAction model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflowAction
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowAction>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+            model.InheritedId = existing.InheritedId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = CaseWorkflowActionVersionMapper.ToVersion(existing);
+            audit.CaseWorkflowActionId = existing.Id;
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

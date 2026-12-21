@@ -12,12 +12,16 @@
  */
 
 using System.Buffers.Binary;
+using System.Text;
+using Jube.Analytics.Datasets.Models;
+using Newtonsoft.Json;
 
 namespace Jube.Analytics.Datasets
 {
     public static class AdvancedAnalyticsPacking
     {
         public const int CurrentVersion = 1;
+        public const int MetadataVersion = 2;
 
         public static byte[] Pack(double[] values)
         {
@@ -34,11 +38,49 @@ namespace Jube.Analytics.Datasets
             return bytes;
         }
 
+        public static byte[] Pack(double[] values, TrainingDataMetadata metadata)
+        {
+            ArgumentNullException.ThrowIfNull(metadata);
+
+            var header = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(metadata));
+            var body = Pack(values);
+            var bytes = new byte[sizeof(int) + header.Length + body.Length];
+
+            BinaryPrimitives.WriteInt32LittleEndian(bytes, header.Length);
+            header.CopyTo(bytes, sizeof(int));
+            body.CopyTo(bytes, sizeof(int) + header.Length);
+
+            return bytes;
+        }
+
+        public static TrainingDataMetadata? ReadMetadata(byte[] bytes, int packingVersion)
+        {
+            ArgumentNullException.ThrowIfNull(bytes);
+
+            return packingVersion == MetadataVersion
+                ? JsonConvert.DeserializeObject<TrainingDataMetadata>(
+                    Encoding.UTF8.GetString(bytes, sizeof(int), HeaderLength(bytes)))
+                : null;
+        }
+
+        public static int ValueBytes(byte[] bytes, int packingVersion)
+        {
+            ArgumentNullException.ThrowIfNull(bytes);
+
+            return packingVersion == MetadataVersion
+                ? bytes.Length - sizeof(int) - HeaderLength(bytes)
+                : bytes.Length;
+        }
+
         public static double[] Unpack(byte[] bytes, int packingVersion)
         {
             ArgumentNullException.ThrowIfNull(bytes);
 
-            if (packingVersion != CurrentVersion)
+            if (packingVersion == MetadataVersion)
+            {
+                bytes = bytes[(sizeof(int) + HeaderLength(bytes))..];
+            }
+            else if (packingVersion != CurrentVersion)
             {
                 throw new NotSupportedException($"Unsupported packing version {packingVersion}.");
             }
@@ -57,6 +99,18 @@ namespace Jube.Analytics.Datasets
             }
 
             return values;
+        }
+
+        private static int HeaderLength(byte[] bytes)
+        {
+            var length = bytes.Length < sizeof(int) ? -1 : BinaryPrimitives.ReadInt32LittleEndian(bytes);
+
+            if (length < 0 || length > bytes.Length - sizeof(int))
+            {
+                throw new ArgumentException("The packed metadata length is not valid.", nameof(bytes));
+            }
+
+            return length;
         }
     }
 }

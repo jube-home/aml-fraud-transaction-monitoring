@@ -29,6 +29,7 @@ namespace Jube.Data.Query.GetAskJoobyRagChunkByParentHashQuery
                                    FROM "AskJoobyRagChunk"
                                    WHERE "ParentHash" = ANY(@parentHashes)
                                      AND "KindId" = ANY(@kindIds)
+                                     AND "Deleted" = 0
                                    ORDER BY "Id"
                                    """;
 

@@ -16,6 +16,7 @@ namespace Jube.Data.QueryBuilder.Models
     public enum BuilderTarget
     {
         InMemory,
-        RuleText
+        RuleText,
+        Extraction
     }
 }

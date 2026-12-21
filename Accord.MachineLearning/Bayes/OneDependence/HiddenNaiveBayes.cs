@@ -64,7 +64,7 @@ namespace Accord.MachineLearning.Bayes
             DiscreteBayesTools.CheckInput(input, NumberOfInputs);
             if (classIndex < 0 || classIndex >= NumberOfOutputs)
             {
-                throw new ArgumentOutOfRangeException("classIndex");
+                throw new ArgumentOutOfRangeException(nameof(classIndex));
             }
 
             return LogJoint(DiscreteBayesTools.States(input, BinEdges), classIndex);

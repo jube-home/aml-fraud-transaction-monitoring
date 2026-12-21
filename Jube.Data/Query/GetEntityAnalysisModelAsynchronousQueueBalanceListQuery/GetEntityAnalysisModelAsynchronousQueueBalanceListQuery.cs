@@ -20,7 +20,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Models;
     using Poco;
 
@@ -45,8 +45,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
 
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var archive = statisticsRows.Select(s => (double)s.Archive.GetValueOrDefault())
                 .ToArray();
@@ -99,7 +99,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
         private static IOrderedQueryable<EntityAnalysisModelAsynchronousQueueBalance> ApplySort(
             IQueryable<EntityAnalysisModelAsynchronousQueueBalance> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -108,7 +108,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "archive" => query.OrderByField(o => o.Archive, descending),
                 "activationWatcher" => query.OrderByField(o => o.ActivationWatcher, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

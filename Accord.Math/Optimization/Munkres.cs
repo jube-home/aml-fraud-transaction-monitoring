@@ -473,9 +473,8 @@ namespace Accord.Math.Optimization
             primeZ.Clear();
 
             var done = true;
-            for (var i = 0; i < starZ.Length; i++)
+            foreach (var j in starZ)
             {
-                var j = starZ[i];
                 if (j >= 0)
                 {
                     colCover[j] = true;
@@ -486,12 +485,7 @@ namespace Accord.Math.Optimization
                 }
             }
 
-            if (done)
-            {
-                return 7; // done
-            }
-
-            return 4;
+            return done ? 7 : 4;
         }
 
         /// <summary>

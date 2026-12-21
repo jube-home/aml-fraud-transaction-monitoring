@@ -92,7 +92,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingData
                 for (var c = 0; c < columns; c++)
                 {
                     var name = ordered[c];
-                    var held = row.TryGetValue(name, out var value) ? value : null;
+                    var held = row.GetValueOrDefault(name);
                     var isLabel = c == columns - 1;
                     var number = Number(held, name, r, isLabel);
 

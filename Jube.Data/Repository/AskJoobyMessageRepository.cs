@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 
 namespace Jube.Data.Repository
@@ -34,6 +35,7 @@ namespace Jube.Data.Repository
         public const byte EntryTypeHandoff = (byte)AskJoobyEntryType.Handoff;
         public const byte EntryTypeValidation = (byte)AskJoobyEntryType.Validation;
         public const byte EntryTypeRevision = (byte)AskJoobyEntryType.Revision;
+        public const byte EntryTypePlan = (byte)AskJoobyEntryType.Plan;
 
         private const string InsertWithEmbeddingSql = """
                                                       INSERT INTO "AskJoobyMessage"

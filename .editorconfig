@@ -94,6 +94,27 @@ dotnet_diagnostic.CS1574.severity = none
 dotnet_diagnostic.CS1584.severity = none
 dotnet_diagnostic.CS1658.severity = none
 
+[Jube.Svirfd/Library/**.cs]
+dotnet_naming_rule.constants_are_pascal_case.severity = none
+dotnet_naming_rule.non_public_fields_are_camel_case.severity = none
+# Vendored code -- not ours to impose a namespace/global:: house style on.
+csharp_style_namespace_declarations = unset
+resharper_csharp_can_use_global_alias = unset
+resharper_csharp_qualified_using_at_nested_scope = unset
+resharper_check_namespace_highlighting = none
+resharper_redundant_extends_list_entry_highlighting = none
+resharper_virtual_member_call_in_constructor_highlighting = none
+resharper_parameter_hides_member_highlighting = none
+resharper_local_variable_hides_member_highlighting = none
+resharper_empty_general_catch_clause_highlighting = none
+resharper_possible_interface_member_ambiguity_highlighting = none
+resharper_unused_parameter_global_highlighting = none
+resharper_unused_parameter_local_highlighting = none
+resharper_value_parameter_not_used_highlighting = none
+dotnet_diagnostic.CS1574.severity = none
+dotnet_diagnostic.CS1584.severity = none
+dotnet_diagnostic.CS1658.severity = none
+
 [{Jube.Dictionary,Jube.Cache}/**.cs]
 # Pre-existing, unrelated use of 'global::' (e.g. global::System.DateTime in extension-method
 # files) predates this convention -- leave Rider's default behaviour alone here.

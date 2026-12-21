@@ -110,7 +110,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 {
                     throw new ArgumentException(
                         $"values[{i}] is {v[i].ToString(CultureInfo.InvariantCulture)}; the geometric standard deviation needs strictly positive finite values.",
-                        "values");
+                        nameof(values));
                 }
 
                 logs[i] = Math.Log(v[i]);
@@ -187,7 +187,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             [Description(IgnoreMissingText)] bool ignoreMissing = false)
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
-            var q = v.Quantiles(new[] { 0.25, 0.75 }, false, DescriptiveInput.Map(interpolation));
+            var q = v.Quantiles([0.25, 0.75], false, DescriptiveInput.Map(interpolation));
 
             return DescriptiveInput.Scalar(q[1] - q[0], v.Length, missing);
         }
@@ -203,7 +203,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
 
-            var q = v.Quantiles(new[] { 0.25, 0.75 }, false,
+            var q = v.Quantiles([0.25, 0.75], false,
                 DescriptiveInput.Map(DescriptiveQuantileInterpolation.Linear));
 
             return DescriptiveInput.Scalar((q[1] - q[0]) / (q[1] + q[0]), v.Length, missing);
@@ -220,12 +220,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
             var mean = v.Mean();
-            var total = 0.0;
-
-            foreach (var x in v)
-            {
-                total += (x - mean) * (x - mean);
-            }
+            var total = v.Aggregate(0.0, (current, x) => current + (x - mean) * (x - mean));
 
             return DescriptiveInput.Scalar(total, v.Length, missing);
         }
@@ -292,7 +287,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (double.IsNaN(alpha) || alpha <= 0 || alpha > 1)
             {
-                throw new ArgumentException("alpha must be greater than 0 and at most 1.", "alpha");
+                throw new ArgumentException("alpha must be greater than 0 and at most 1.", nameof(alpha));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 2, out var missing);
@@ -342,13 +337,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (sizes == null || variances == null || sizes.Length == 0 || sizes.Length != variances.Length)
             {
                 throw new ArgumentException("sizes and variances must be non-empty and have one entry per group.",
-                    "sizes");
+                    nameof(sizes));
             }
 
             if (sizes.Any(s => s < 2) || variances.Any(x => double.IsNaN(x) || x < 0))
             {
                 throw new ArgumentException("Every size must be at least 2 and every variance a non-negative number.",
-                    "variances");
+                    nameof(variances));
             }
 
             return DescriptiveInput.Scalar(Measures.PooledVariance(sizes, variances), sizes.Sum(), 0);
@@ -466,10 +461,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             int order,
             [Description(IgnoreMissingText)] bool ignoreMissing = false)
         {
-            if (order < 3 || order > 12)
+            if (order is < 3 or > 12)
             {
                 throw new ArgumentException("order must be between 3 and 12; orders 1 and 2 are the mean and variance.",
-                    "order");
+                    nameof(order));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -491,18 +486,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (counts == null || counts.Length == 0)
             {
-                throw new ArgumentException("counts is empty. Supply one count per category.", "counts");
+                throw new ArgumentException("counts is empty. Supply one count per category.", nameof(counts));
             }
 
             if (counts.Any(c => double.IsNaN(c) || double.IsInfinity(c) || c < 0))
             {
-                throw new ArgumentException("counts must be finite and not negative.", "counts");
+                throw new ArgumentException("counts must be finite and not negative.", nameof(counts));
             }
 
             if (counts.Sum() <= 0)
             {
                 throw new ArgumentException(
-                    "counts sum to zero, so there is no distribution. Give at least one positive count.", "counts");
+                    "counts sum to zero, so there is no distribution. Give at least one positive count.",
+                    nameof(counts));
             }
 
             return EntropyResult(counts, unit, 0);
@@ -541,7 +537,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 throw new ArgumentException(
                     "values must not be negative for inequality measures. Use absolute amounts or filter first.",
-                    "values");
+                    nameof(values));
             }
 
             var total = v.Sum();
@@ -549,7 +545,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (total <= 0)
             {
                 throw new ArgumentException(
-                    "values sum to zero, so shares are undefined. Supply at least one positive amount.", "values");
+                    "values sum to zero, so shares are undefined. Supply at least one positive amount.",
+                    nameof(values));
             }
 
             var sorted = DescriptiveInput.Sorted(v);
@@ -585,13 +582,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 running += sorted[i];
 
-                if (i + 1 == (int)Math.Ceiling((double)next * n / points))
+                if (i + 1 != (int)Math.Ceiling((double)next * n / points))
                 {
-                    lorenz.Add(new DescriptiveLorenzPoint
-                        { PopulationShare = (double)(i + 1) / n, ValueShare = running / total });
-
-                    next++;
+                    continue;
                 }
+
+                lorenz.Add(new DescriptiveLorenzPoint
+                    { PopulationShare = (double)(i + 1) / n, ValueShare = running / total });
+
+                next++;
             }
 
             return new DescriptiveInequalityResult
@@ -600,7 +599,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 Theil = theil / n,
                 HerfindahlIndex = herfindahl,
                 CoefficientOfVariation = n > 1 ? v.StandardDeviation(mean, false) / mean : double.NaN,
-                Lorenz = lorenz.ToArray(),
+                Lorenz = [.. lorenz],
                 Count = n,
                 MissingIgnored = missing
             };
@@ -631,7 +630,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 DescriptiveEntropyUnit.Bits => Math.Log(2),
                 DescriptiveEntropyUnit.Nats => 1.0,
                 DescriptiveEntropyUnit.Hartleys => Math.Log(10),
-                _ => throw new ArgumentException("Unknown unit. Use Bits, Nats or Hartleys.", "unit")
+                _ => throw new ArgumentException("Unknown unit. Use Bits, Nats or Hartleys.", nameof(unit))
             };
 
             var nats = Math.Abs(probabilities.Entropy());
@@ -665,21 +664,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
         private static double MomentAbout(double[] values, double centre, int order)
         {
-            var total = 0.0;
-
-            foreach (var x in values)
-            {
-                total += Math.Pow(x - centre, order);
-            }
+            var total = values.Aggregate(0.0, (current, x) => current + Math.Pow(x - centre, order));
 
             return total / values.Length;
         }
 
         private static void RequireOrder(int order)
         {
-            if (order < 1 || order > 12)
+            if (order is < 1 or > 12)
             {
-                throw new ArgumentException("order must be between 1 and 12.", "order");
+                throw new ArgumentException("order must be between 1 and 12.", nameof(order));
             }
         }
 
@@ -698,7 +692,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (weights.Sum() <= 0)
             {
-                throw new ArgumentException("weights sum to zero. Give at least one positive weight.", "weights");
+                throw new ArgumentException("weights sum to zero. Give at least one positive weight.", nameof(weights));
             }
         }
 
@@ -706,7 +700,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (groups == null || groups.Length < 2)
             {
-                throw new ArgumentException("groups needs at least two groups, each an array of numbers.", "groups");
+                throw new ArgumentException("groups needs at least two groups, each an array of numbers.",
+                    nameof(groups));
             }
 
             var cleaned = new double[groups.Length][];

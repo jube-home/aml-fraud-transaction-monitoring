@@ -26,6 +26,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class RandomForestRegressorRecallTests
     {
         private static RandomForestRegressorOptions FastOptions(int seed = 1)
@@ -74,6 +75,12 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             var recall = RandomForestRegressorRecall.FromSnapshot(result.SnapshotJson);
             recall.Variables.Should().Equal(data.Names);
 
+            AssertBitForBit(result.TrainPredictions);
+            AssertBitForBit(result.ValidationPredictions);
+            AssertBitForBit(result.TestPredictions);
+
+            return;
+
             void AssertBitForBit(RandomForestRegressorPredictions predictions)
             {
                 predictions.Rows.Length.Should().BeGreaterThan(0);
@@ -87,10 +94,6 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                         "row " + predictions.Rows[i]);
                 }
             }
-
-            AssertBitForBit(result.TrainPredictions);
-            AssertBitForBit(result.ValidationPredictions);
-            AssertBitForBit(result.TestPredictions);
         }
 
         [Fact]
@@ -245,13 +248,14 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             result.Details.FeaturesPerSplit.Should().BeGreaterThan(0).And.BeLessOrEqualTo(data.Names.Length);
 
-            if (featureFraction == 0d)
+            switch (featureFraction)
             {
-                result.Details.FeaturesPerSplit.Should().Be(Math.Max(1, data.Names.Length / 3));
-            }
-            else if (featureFraction == 1d)
-            {
-                result.Details.FeaturesPerSplit.Should().Be(data.Names.Length);
+                case 0d:
+                    result.Details.FeaturesPerSplit.Should().Be(Math.Max(1, data.Names.Length / 3));
+                    break;
+                case 1d:
+                    result.Details.FeaturesPerSplit.Should().Be(data.Names.Length);
+                    break;
             }
         }
 

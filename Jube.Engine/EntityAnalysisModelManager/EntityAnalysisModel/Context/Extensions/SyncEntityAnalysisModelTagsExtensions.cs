@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
@@ -25,7 +26,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
         {
             try
             {
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
@@ -44,7 +45,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelTags = new List<EntityAnalysisModelTag>();
@@ -90,7 +90,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             }
                             else
                             {
-                                entityAnalysisModelTag.Name = record.Name.Replace(" ", "_");
+                                entityAnalysisModelTag.Name = TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {

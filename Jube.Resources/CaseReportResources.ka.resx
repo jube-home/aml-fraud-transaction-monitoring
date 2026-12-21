@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>საქმე ვერ მოიძებნა.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>საქმე სავალდებულოა.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ მარეგულირებელ ანგარიშებთან მუშაობის უფლება.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>ანგარიში ვერ მოიძებნა.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>პროფილი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>პროფილი სავალდებულოა.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>ანგარიშის კოდი სავალდებულოა.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>ანგარიშის კოდი უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>ანგარიში სხვამ შეცვალა.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>ანგარიშის რედაქტირება შესაძლებელია მხოლოდ მონახაზის ან დადასტურებული ვერსიის სახით; ჯერ გაიწვიეთ ან შეასწორეთ იგი.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>მხოლოდ მონახაზის სტატუსის ანგარიშის დადასტურებაა შესაძლებელი.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>ეს ვერსია უკვე დადასტურებულია; ახალი ვერსიის შესაქმნელად შეცვალეთ იგი.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>ამ ვერსიის დადასტურება შეუძლია მხოლოდ მის ბოლო რედაქტორს; გადასაბარებლად თავად შეინახეთ იგი.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>ამ ვერსიის დამტკიცების მოთხოვნა შეუძლია მხოლოდ მის ბოლო რედაქტორს; გადასაბარებლად თავად შეინახეთ იგი.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>ანგარიშის უარსაყოფად მიზეზი სავალდებულოა.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>შენიშვნა უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>ამ ანგარიშის გაწვევა შეუძლებელია.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>ახალი ვერსიის სახით შესწორება შესაძლებელია მხოლოდ FIU-ს მიერ უარყოფილი ანგარიშისა.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>FIU-ს მითითება სავალდებულოა.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>FIU-ს მითითება უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>წარდგენილად აღრიცხვა შესაძლებელია მხოლოდ დამტკიცებული ანგარიშისა.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>ტიპი უნდა იყოს 1, 2 ან 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>შეტყობინება უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>ველის გზა უნდა იყოს {0} სიმბოლო ან ნაკლები.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>FIU-ს უკუკავშირის აღრიცხვა შესაძლებელია მხოლოდ წარდგენილ ანგარიშზე.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>მიღების თარიღი უნდა იყოს ბოლო ათი წლის ფარგლებში და არა მომავალში.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>ჩამოტვირთვა შესაძლებელია მხოლოდ დამტკიცებული ან წარდგენილი ანგარიშისა.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>ანგარიშის ფაილი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>შენახულმა ანგარიშმა მთლიანობის შემოწმება ვერ გაიარა.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>ანგარიში ამისთვის სათანადო მდგომარეობაში არ არის.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>თქვენ მიერ მომზადებულ ანგარიშზე გადაწყვეტილებას ვერ მიიღებთ.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>ველები უნდა იყოს JSON ობიექტი არაუმეტეს {0} სიმბოლოსი.</value>
+  </data>
+</root>

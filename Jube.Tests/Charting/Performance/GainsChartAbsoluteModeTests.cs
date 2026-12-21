@@ -18,6 +18,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Performance
 {
+    [Trait("Category", "Unit")]
     public class GainsChartAbsoluteModeTests
     {
         [Fact]

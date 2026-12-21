@@ -64,7 +64,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             CategoricalGuards.SameLength(covariates.Length, events.Length, nameof(covariates), nameof(events));
             CategoricalGuards.Level(confidenceLevel, nameof(confidenceLevel));
 
-            if (maximumIterations < 1 || maximumIterations > 500)
+            if (maximumIterations is < 1 or > 500)
             {
                 throw new ArgumentException("maximumIterations must be between 1 and 500.", nameof(maximumIterations));
             }
@@ -107,7 +107,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                         nameof(times));
                 }
 
-                if (covariates[i].Any(v => double.IsInfinity(v)))
+                if (covariates[i].Any(double.IsInfinity))
                 {
                     throw new ArgumentException($"covariates must be finite; row {i} contains an infinite value.",
                         nameof(covariates));
@@ -119,17 +119,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 }
             }
 
-            if (keep.Count == 0)
+            switch (keep.Count)
             {
-                throw new ArgumentException("There are no complete rows: every row has a NaN time or covariate.",
-                    nameof(covariates));
-            }
-
-            if (keep.Count > MaximumCoxRows)
-            {
-                throw new ArgumentException(
-                    $"At most {MaximumCoxRows} rows are supported for a Cox fit; sample or aggregate the data first.",
-                    nameof(covariates));
+                case 0:
+                    throw new ArgumentException("There are no complete rows: every row has a NaN time or covariate.",
+                        nameof(covariates));
+                case > MaximumCoxRows:
+                    throw new ArgumentException(
+                        $"At most {MaximumCoxRows} rows are supported for a Cox fit; sample or aggregate the data first.",
+                        nameof(covariates));
             }
 
             var x = keep.Select(i => (double[])covariates[i].Clone()).ToArray();
@@ -216,18 +214,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             var means = Enumerable.Range(0, columns).Select(c => x.Average(row => row[c])).ToArray();
 
-            double Linear(double[] row)
-            {
-                var sum = 0d;
-
-                for (var c = 0; c < columns; c++)
-                {
-                    sum += fit.Coefficients[c] * (row[c] - means[c]);
-                }
-
-                return sum;
-            }
-
             var linear = x.Select(Linear).ToArray();
             var concordance = SurvivalModelMath.Concordance(t, e, linear, 0).ConcordanceIndex;
             var relative = linear.Select(Math.Exp).ToArray();
@@ -244,28 +230,31 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             if (fresh != null)
             {
-                foreach (var row in fresh)
+                predictions.AddRange(fresh.Select(row =>
                 {
                     var lp = Linear(row);
                     var rr = Math.Exp(lp);
 
-                    predictions.Add(new CoxPredictionRow
+                    return new CoxPredictionRow
                     {
                         LinearPredictor = lp,
                         RelativeHazard = rr,
-                        SurvivalAtPredictionTimes = evaluation.Select(time =>
-                        {
-                            var h0 = 0d;
-
-                            for (var i = 0; i < baseline.Times.Length && baseline.Times[i] <= time; i++)
+                        SurvivalAtPredictionTimes =
+                        [
+                            .. evaluation.Select(time =>
                             {
-                                h0 = baseline.Hazard[i];
-                            }
+                                var h0 = 0d;
 
-                            return Math.Exp(-h0 * rr);
-                        }).ToArray()
-                    });
-                }
+                                for (var i = 0; i < baseline.Times.Length && baseline.Times[i] <= time; i++)
+                                {
+                                    h0 = baseline.Hazard[i];
+                                }
+
+                                return Math.Exp(-h0 * rr);
+                            })
+                        ]
+                    };
+                }));
             }
 
             var warnings = new List<string>();
@@ -293,7 +282,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new CoxModelResult
             {
-                Coefficients = coefficients.ToArray(),
+                Coefficients = [.. coefficients],
                 Subjects = t.Length,
                 Events = eventCount,
                 LogLikelihood = fit.PartialLogLikelihood,
@@ -308,10 +297,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 CovariateMeans = means,
                 BaselineRows = Thin(baselineRows, maxBaselineRows),
                 PredictionTimes = evaluation,
-                Predictions = predictions.ToArray(),
-                Warnings = warnings.ToArray(),
+                Predictions = [.. predictions],
+                Warnings = [.. warnings],
                 SkippedRows = times.Length - keep.Count
             };
+
+            double Linear(double[] row)
+            {
+                var sum = 0d;
+
+                for (var c = 0; c < columns; c++)
+                {
+                    sum += fit.Coefficients[c] * (row[c] - means[c]);
+                }
+
+                return sum;
+            }
         }
 
         [AdvancedAnalyticsTool("CalculateHarrellConcordanceIndex")]
@@ -348,19 +349,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var keep = Enumerable.Range(0, times.Length)
                 .Where(i => !double.IsNaN(times[i]) && !double.IsNaN(riskScores[i])).ToArray();
 
-            if (keep.Length == 0)
+            switch (keep.Length)
             {
-                throw new ArgumentException("There are no rows with both a time and a risk score.", nameof(riskScores));
+                case 0:
+                    throw new ArgumentException("There are no rows with both a time and a risk score.",
+                        nameof(riskScores));
+                case > MaximumConcordanceRows:
+                    throw new ArgumentException(
+                        $"At most {MaximumConcordanceRows} rows are supported; sample the data first.",
+                        nameof(times));
             }
 
-            if (keep.Length > MaximumConcordanceRows)
-            {
-                throw new ArgumentException(
-                    $"At most {MaximumConcordanceRows} rows are supported; sample the data first.", nameof(times));
-            }
-
-            return SurvivalModelMath.Concordance(keep.Select(i => times[i]).ToArray(),
-                keep.Select(i => events[i]).ToArray(), keep.Select(i => riskScores[i]).ToArray(),
+            return SurvivalModelMath.Concordance([.. keep.Select(i => times[i])],
+                [.. keep.Select(i => events[i])], [.. keep.Select(i => riskScores[i])],
                 times.Length - keep.Length);
         }
 
@@ -401,12 +402,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var interval = CategoricalIntervals.PoissonRate(events1, total, confidenceLevel);
             var rate = interval.Estimate;
             var steps = SurvivalMath.Steps(t, e);
-            var maxDifference = 0d;
-
-            foreach (var step in steps.Where(s => s.Events > 0))
-            {
-                maxDifference = Math.Max(maxDifference, Math.Abs(step.Survival - Math.Exp(-rate * step.Time)));
-            }
+            var maxDifference = steps.Where(s => s.Events > 0).Aggregate(0d,
+                (current, step) => Math.Max(current, Math.Abs(step.Survival - Math.Exp(-rate * step.Time))));
 
             return new ExponentialSurvivalResult
             {
@@ -420,13 +417,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 Events = events1,
                 Subjects = t.Length,
                 TotalTimeAtRisk = total,
-                SurvivalAtTimes = (evaluationTimes ?? []).Select(time => new ExponentialSurvivalPoint
-                {
-                    Time = time,
-                    Survival = Math.Exp(-rate * time),
-                    Lower = Math.Exp(-interval.Upper * time),
-                    Upper = Math.Exp(-interval.Lower * time)
-                }).ToArray(),
+                SurvivalAtTimes =
+                [
+                    .. (evaluationTimes ?? []).Select(time => new ExponentialSurvivalPoint
+                    {
+                        Time = time,
+                        Survival = Math.Exp(-rate * time),
+                        Lower = Math.Exp(-interval.Upper * time),
+                        Upper = Math.Exp(-interval.Lower * time)
+                    })
+                ],
                 MaximumAbsoluteDifferenceFromKaplanMeier = maxDifference,
                 Fit = "maximum likelihood, constant hazard",
                 SkippedRows = skipped
@@ -471,18 +471,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             });
 
             var comparer = new RateAndInformationValueTools();
-            var rows = new List<IncidenceRateGroupRow>();
-
-            foreach (var name in names)
-            {
-                rows.Add(Row(name, totals[name], totals[reference], name == reference, confidenceLevel, comparer));
-            }
+            var rows = names
+                .Select(name =>
+                    Row(name, totals[name], totals[reference], name == reference, confidenceLevel, comparer))
+                .ToList();
 
             var overall = (Subjects: t.Length, Events: e.Sum(), Time: t.Sum());
 
             return new IncidenceRatesResult
             {
-                Groups = rows.ToArray(),
+                Groups = [.. rows],
                 ReferenceGroup = reference,
                 Overall = Row("Overall", overall, overall, true, confidenceLevel, comparer),
                 SkippedRows = skipped
@@ -527,16 +525,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                         exposure += Math.Min(t[i], end) - start;
                     }
 
-                    if (t[i] >= start && t[i] < end)
+                    if (!(t[i] >= start && t[i] < end))
                     {
-                        if (e[i] == 1)
-                        {
-                            eventCount++;
-                        }
-                        else
-                        {
-                            censored++;
-                        }
+                        continue;
+                    }
+
+                    if (e[i] == 1)
+                    {
+                        eventCount++;
+                    }
+                    else
+                    {
+                        censored++;
                     }
                 }
 
@@ -563,7 +563,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new HazardIntervalResult
             {
-                Intervals = rows.ToArray(),
+                Intervals = [.. rows],
                 Subjects = t.Length,
                 Events = e.Sum(),
                 ConfidenceLevel = confidenceLevel,
@@ -602,16 +602,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
                 for (var i = 0; i < t.Length; i++)
                 {
-                    if (t[i] >= start && t[i] < end)
+                    if (!(t[i] >= start && t[i] < end))
                     {
-                        if (e[i] == 1)
-                        {
-                            deaths++;
-                        }
-                        else
-                        {
-                            withdrawn++;
-                        }
+                        continue;
+                    }
+
+                    if (e[i] == 1)
+                    {
+                        deaths++;
+                    }
+                    else
+                    {
+                        withdrawn++;
                     }
                 }
 
@@ -641,7 +643,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new LifeTableResult
             {
-                Intervals = rows.ToArray(),
+                Intervals = [.. rows],
                 Subjects = t.Length,
                 Events = e.Sum(),
                 SkippedRows = skipped
@@ -744,13 +746,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                         cumulative[k] += survival * counts[k] / atRisk;
                     }
 
-                    var before = atRisk;
                     survival *= 1d - deaths / (double)atRisk;
 
                     rows.Add(new CumulativeIncidenceRow
                     {
                         Time = time,
-                        AtRisk = before,
+                        AtRisk = atRisk,
                         EventsByType = counts,
                         OverallSurvival = survival,
                         CumulativeIncidenceByType = (double[])cumulative.Clone()
@@ -763,12 +764,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             return new CumulativeIncidenceResult
             {
                 EventTypes = codes,
-                Rows = Thin(rows.ToArray(), maxRows),
+                Rows = Thin<CumulativeIncidenceRow>([.. rows], maxRows),
                 FinalCumulativeIncidenceByType = cumulative,
                 FinalOverallSurvival = survival,
                 Subjects = t.Length,
                 Censored = type.Count(v => v == 0),
-                TotalEventsByType = codes.Select(c => type.Count(v => v == c)).ToArray(),
+                TotalEventsByType = [.. codes.Select(c => type.Count(v => v == c))],
                 SkippedRows = times.Length - keep.Length
             };
         }
@@ -781,37 +782,35 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 ? CategoricalIntervals.PoissonRate(group.Events, group.Time, level)
                 : new CategoricalEstimate { Estimate = double.NaN, Lower = double.NaN, Upper = double.NaN };
 
-            var ratio = double.NaN;
-            var lower = double.NaN;
-            var upper = double.NaN;
-            var p = double.NaN;
-
-            if (group.Time > 0d && reference.Time > 0d && !isReference)
+            if (!(group.Time > 0d && reference.Time > 0d && !isReference))
             {
-                var comparison = comparer.ComparePoissonRates(group.Events, group.Time, reference.Events,
-                    reference.Time,
-                    level);
-
-                ratio = comparison.RateRatio;
-                lower = comparison.RateRatioLower;
-                upper = comparison.RateRatioUpper;
-                p = comparison.PValue;
+                return Build(double.NaN, double.NaN, double.NaN, double.NaN);
             }
 
-            return new IncidenceRateGroupRow
+            var comparison = comparer.ComparePoissonRates(group.Events, group.Time, reference.Events,
+                reference.Time,
+                level);
+
+            return Build(comparison.RateRatio, comparison.RateRatioLower, comparison.RateRatioUpper,
+                comparison.PValue);
+
+            IncidenceRateGroupRow Build(double ratio, double lower, double upper, double p)
             {
-                Group = name,
-                Subjects = group.Subjects,
-                Events = group.Events,
-                PersonTime = group.Time,
-                Rate = interval.Estimate,
-                RateLower = interval.Lower,
-                RateUpper = interval.Upper,
-                RateRatioVersusReference = isReference ? 1d : ratio,
-                RateRatioLower = isReference ? 1d : lower,
-                RateRatioUpper = isReference ? 1d : upper,
-                PValueVersusReference = isReference ? double.NaN : p
-            };
+                return new IncidenceRateGroupRow
+                {
+                    Group = name,
+                    Subjects = group.Subjects,
+                    Events = group.Events,
+                    PersonTime = group.Time,
+                    Rate = interval.Estimate,
+                    RateLower = interval.Lower,
+                    RateUpper = interval.Upper,
+                    RateRatioVersusReference = isReference ? 1d : ratio,
+                    RateRatioLower = isReference ? 1d : lower,
+                    RateRatioUpper = isReference ? 1d : upper,
+                    PValueVersusReference = isReference ? double.NaN : p
+                };
+            }
         }
 
         private static void CheckBreaks(double[] breaks)
@@ -823,15 +822,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 throw new ArgumentException("Give at least one break, for example 0.", nameof(breaks));
             }
 
-            for (var i = 0; i < breaks.Length; i++)
+            if (breaks.Where((value, i) => double.IsNaN(value) || double.IsInfinity(value) || value < 0d ||
+                                           (i > 0 && value <= breaks[i - 1])).Any())
             {
-                if (double.IsNaN(breaks[i]) || double.IsInfinity(breaks[i]) || breaks[i] < 0d ||
-                    (i > 0 && breaks[i] <= breaks[i - 1]))
-                {
-                    throw new ArgumentException(
-                        "breaks must be finite, not negative and strictly increasing, for example 0, 30, 90.",
-                        nameof(breaks));
-                }
+                throw new ArgumentException(
+                    "breaks must be finite, not negative and strictly increasing, for example 0, 30, 90.",
+                    nameof(breaks));
             }
         }
 
@@ -854,7 +850,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 picked.Add((int)Math.Round(k * (rows.Length - 1d) / (maxRows - 1d)));
             }
 
-            return picked.Select(i => rows[i]).ToArray();
+            return [.. picked.Select(i => rows[i])];
         }
     }
 }

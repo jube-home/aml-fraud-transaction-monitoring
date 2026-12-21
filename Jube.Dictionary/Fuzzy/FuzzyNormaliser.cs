@@ -65,12 +65,9 @@ namespace Jube.Dictionary.Fuzzy
                 }
             }
 
-            if (options.RemoveCompanySuffixes)
+            while (options.RemoveCompanySuffixes && tokens.Count > 1 && companySuffixes.Contains(tokens[^1]))
             {
-                while (tokens.Count > 1 && companySuffixes.Contains(tokens[^1]))
-                {
-                    tokens.RemoveAt(tokens.Count - 1);
-                }
+                tokens.RemoveAt(tokens.Count - 1);
             }
 
             return string.Join(options.RemoveSpaces ? "" : " ", tokens);
@@ -88,13 +85,9 @@ namespace Jube.Dictionary.Fuzzy
             var decomposed = text.Normalize(NormalizationForm.FormD);
             var builder = new StringBuilder(decomposed.Length);
 
-            foreach (var c in decomposed)
+            foreach (var c in decomposed.Where(ch =>
+                         CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark))
             {
-                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
-                {
-                    continue;
-                }
-
                 switch (c)
                 {
                     case 'ß':
@@ -146,13 +139,8 @@ namespace Jube.Dictionary.Fuzzy
         {
             var builder = new StringBuilder(text.Length);
 
-            foreach (var c in text)
+            foreach (var c in text.Where(ch => ch is not ('\'' or '’' or '‘' or '`' or '´')))
             {
-                if (c is '\'' or '’' or '‘' or '`' or '´')
-                {
-                    continue;
-                }
-
                 builder.Append(char.IsLetterOrDigit(c) || char.IsWhiteSpace(c) ? c : ' ');
             }
 

@@ -32,7 +32,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 EvaluationFamily.Bagging => 5,
                 EvaluationFamily.RandomForest => 6,
                 EvaluationFamily.AdaBoost => 6,
-                EvaluationFamily.GradientBoosting => 7,
                 _ => 7
             };
         }
@@ -46,7 +45,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 RegressionFamily.KNearestNeighbours => 4,
                 RegressionFamily.KernelRidge => 5,
                 RegressionFamily.RandomForest => 6,
-                RegressionFamily.GradientBoosting => 7,
                 _ => 7
             };
         }
@@ -100,65 +98,59 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             if (scored.Count == 0)
             {
                 throw new ArgumentException("None of the requested families could be fitted on these data.",
-                    "families");
-            }
-
-            double Utility(double v)
-            {
-                return SearchEngine.Utility(v, higher);
+                    nameof(families));
             }
 
             var means = scored.ToDictionary(r => r.Family, r => r.Scores!.Held.Where(double.IsFinite).Average());
             var best = scored.OrderByDescending(r => Utility(means[r.Family])).ThenBy(r => (int)r.Family).First();
             var bestUtilities = best.Scores!.Held.Select(Utility).ToArray();
             var folds = options.Folds;
-            var rows = new List<ComparedModelRow>();
+            List<ComparedModelRow> rows =
+            [
+                .. scored.OrderByDescending(r => Utility(means[r.Family])).ThenBy(r => (int)r.Family).Select(entry =>
+                {
+                    var held = entry.Scores!.Held;
+                    var train = entry.Scores.Train.Where(double.IsFinite).ToList();
 
-            foreach (var entry in scored.OrderByDescending(r => Utility(means[r.Family])).ThenBy(r => (int)r.Family))
-            {
-                var held = entry.Scores!.Held;
-                var train = entry.Scores.Train.Where(double.IsFinite).ToList();
+                    var differences = Enumerable.Range(0, held.Length)
+                        .Where(i => double.IsFinite(held[i]) && double.IsFinite(bestUtilities[i]))
+                        .Select(i => bestUtilities[i] - Utility(held[i])).ToArray();
 
-                var differences = Enumerable.Range(0, held.Length)
-                    .Where(i => double.IsFinite(held[i]) && double.IsFinite(bestUtilities[i]))
-                    .Select(i => bestUtilities[i] - Utility(held[i])).ToArray();
+                    var meanDifference = differences.Length == 0 ? double.NaN : differences.Average();
 
-                var meanDifference = differences.Length == 0 ? double.NaN : differences.Average();
+                    var standardError = differences.Length > 1
+                        ? ModelMath.StandardDeviation(differences) / Math.Sqrt(differences.Length)
+                        : double.NaN;
 
-                var standardError = differences.Length > 1
-                    ? ModelMath.StandardDeviation(differences) / Math.Sqrt(differences.Length)
-                    : double.NaN;
+                    var same = entry.Family == best.Family || (double.IsFinite(meanDifference) &&
+                                                               (double.IsFinite(standardError)
+                                                                   ? meanDifference <= standardError
+                                                                   : meanDifference <= 0));
 
-                var same = entry.Family == best.Family || (double.IsFinite(meanDifference) &&
-                                                           (double.IsFinite(standardError)
-                                                               ? meanDifference <= standardError
-                                                               : meanDifference <= 0));
+                    var pooled = ClassificationMetricsBuilder.Pool(entry.Scores.Runs);
+                    var trainMean = train.Count == 0 ? double.NaN : train.Average();
 
-                var pooled = ClassificationMetricsBuilder.Pool(entry.Scores.Runs);
-                var trainMean = train.Count == 0 ? double.NaN : train.Average();
+                    var gap = double.IsFinite(trainMean)
+                        ? higher ? trainMean - means[entry.Family] : means[entry.Family] - trainMean
+                        : double.NaN;
 
-                var gap = double.IsFinite(trainMean)
-                    ? higher ? trainMean - means[entry.Family] : means[entry.Family] - trainMean
-                    : double.NaN;
-
-                rows.Add(new ComparedModelRow(0, entry.Family.ToString(), ModelMath.Finite(means[entry.Family]),
-                    ModelMath.Finite(ModelMath.StandardDeviation(held.Where(double.IsFinite).ToList())),
-                    ModelMath.Finite(trainMean), ModelMath.Finite(gap), ModelMath.Finite(meanDifference), same,
-                    pooled?.RocAuc, pooled?.AveragePrecision, pooled?.LogLoss, pooled?.BrierScore, pooled?.F1,
-                    gap > ModelEvaluationLimits.OverfitGap && metric == SelectionMetric.RocAuc
-                        ? "Large train to held-out gap: likely overfitting."
-                        : null));
-            }
-
-            foreach (var failure in results.Where(r => r.Scores == null || !r.Scores.Held.Any(double.IsFinite)))
-            {
-                rows.Add(new ComparedModelRow(0, failure.Family.ToString(), null, null, null, null, null, false, null,
-                    null,
-                    null, null, null, failure.Failure ?? "No finite score was produced."));
-            }
+                    return new ComparedModelRow(0, entry.Family.ToString(), ModelMath.Finite(means[entry.Family]),
+                        ModelMath.Finite(ModelMath.StandardDeviation([.. held.Where(double.IsFinite)])),
+                        ModelMath.Finite(trainMean), ModelMath.Finite(gap), ModelMath.Finite(meanDifference), same,
+                        pooled?.RocAuc, pooled?.AveragePrecision, pooled?.LogLoss, pooled?.BrierScore, pooled?.F1,
+                        gap > ModelEvaluationLimits.OverfitGap && metric == SelectionMetric.RocAuc
+                            ? "Large train to held-out gap: likely overfitting."
+                            : null);
+                }),
+                .. results.Where(r => r.Scores == null || !r.Scores.Held.Any(double.IsFinite)).Select(failure =>
+                    new ComparedModelRow(0, failure.Family.ToString(), null, null, null, null, null, false, null,
+                        null,
+                        null, null, null, failure.Failure ?? "No finite score was produced."))
+            ];
 
             var ranked = rows.Select((r, i) => r with { Rank = i + 1 }).ToArray();
-            var indistinguishable = ranked.Where(r => r.IndistinguishableFromBest && r.MeanScore.HasValue).ToArray();
+            var indistinguishable = ranked.Where(r => r is { IndistinguishableFromBest: true, MeanScore: not null })
+                .ToArray();
 
             var recommended = indistinguishable
                 .OrderBy(r => Complexity(Enum.Parse<EvaluationFamily>(r.Model)))
@@ -239,8 +231,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Ranking = ranked,
                 Recommended = recommended.Model,
                 Recommendation = text,
-                Warnings = warnings.ToArray()
+                Warnings = [.. warnings]
             };
+
+            double Utility(double v)
+            {
+                return SearchEngine.Utility(v, higher);
+            }
         }
 
         public static RegressorComparisonResult CompareRegressors(RegressionFamily[] families, double[][] x, double[] y,
@@ -271,12 +268,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 try
                 {
-                    for (var f = 0; f < plan.Count; f++)
-                    {
-                        runs.Add(RegressionEvaluationEngine.RunOne([config], [config.Name], x, y, names, plan[f],
-                            options,
-                            SeededLibrary.Derive(options.Seed, 31 * (f + 1)), token));
-                    }
+                    runs.AddRange(Enumerable.Range(0, plan.Count).Select(f => RegressionEvaluationEngine.RunOne(
+                        [config], [config.Name], x, y, names, plan[f], options,
+                        SeededLibrary.Derive(options.Seed, 31 * (f + 1)), token)));
 
                     results.Add((family, runs, null));
                 }
@@ -291,17 +285,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             if (scored.Count == 0)
             {
                 throw new ArgumentException("None of the requested families could be fitted on these data.",
-                    "families");
-            }
-
-            double Held(RegressionRun run)
-            {
-                return RegressionMetricsBuilder.Score(run.TestMetrics, metric);
-            }
-
-            double Utility(double v)
-            {
-                return higher ? v : -v;
+                    nameof(families));
             }
 
             var means = scored.ToDictionary(r => r.Family,
@@ -313,63 +297,62 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var best = ordered[0];
             var bestUtilities = best.Runs!.Select(r => Utility(Held(r))).ToArray();
-            var rows = new List<ComparedRegressorRow>();
+            List<ComparedRegressorRow> rows =
+            [
+                .. ordered.Select(entry =>
+                {
+                    var held = entry.Runs!.Select(Held).ToArray();
 
-            foreach (var entry in ordered)
-            {
-                var held = entry.Runs!.Select(Held).ToArray();
+                    var train = entry.Runs!.Select(r => RegressionMetricsBuilder.Score(r.TrainMetrics, metric))
+                        .Where(double.IsFinite).ToList();
 
-                var train = entry.Runs!.Select(r => RegressionMetricsBuilder.Score(r.TrainMetrics, metric))
-                    .Where(double.IsFinite).ToList();
+                    var differences = Enumerable.Range(0, held.Length)
+                        .Where(i => double.IsFinite(held[i]) && double.IsFinite(bestUtilities[i]))
+                        .Select(i => bestUtilities[i] - Utility(held[i])).ToArray();
 
-                var differences = Enumerable.Range(0, held.Length)
-                    .Where(i => double.IsFinite(held[i]) && double.IsFinite(bestUtilities[i]))
-                    .Select(i => bestUtilities[i] - Utility(held[i])).ToArray();
+                    var meanDifference = differences.Length == 0 ? double.NaN : differences.Average();
 
-                var meanDifference = differences.Length == 0 ? double.NaN : differences.Average();
+                    var standardError = differences.Length > 1
+                        ? ModelMath.StandardDeviation(differences) / Math.Sqrt(differences.Length)
+                        : double.NaN;
 
-                var standardError = differences.Length > 1
-                    ? ModelMath.StandardDeviation(differences) / Math.Sqrt(differences.Length)
-                    : double.NaN;
+                    var same = entry.Family == best.Family || (double.IsFinite(meanDifference) &&
+                                                               (double.IsFinite(standardError)
+                                                                   ? meanDifference <= standardError
+                                                                   : meanDifference <= 0));
 
-                var same = entry.Family == best.Family || (double.IsFinite(meanDifference) &&
-                                                           (double.IsFinite(standardError)
-                                                               ? meanDifference <= standardError
-                                                               : meanDifference <= 0));
+                    var pooled = RegressionMetricsBuilder.Build([.. entry.Runs!.SelectMany(r => r.TestTargets)],
+                        [.. entry.Runs!.SelectMany(r => r.TestPredictions)]);
 
-                var pooled = RegressionMetricsBuilder.Build(entry.Runs!.SelectMany(r => r.TestTargets).ToArray(),
-                    entry.Runs!.SelectMany(r => r.TestPredictions).ToArray());
+                    var trainMean = train.Count == 0 ? double.NaN : train.Average();
 
-                var trainMean = train.Count == 0 ? double.NaN : train.Average();
+                    var gap = double.IsFinite(trainMean)
+                        ? higher ? trainMean - means[entry.Family] : means[entry.Family] - trainMean
+                        : double.NaN;
 
-                var gap = double.IsFinite(trainMean)
-                    ? higher ? trainMean - means[entry.Family] : means[entry.Family] - trainMean
-                    : double.NaN;
-
-                rows.Add(new ComparedRegressorRow(0, entry.Family.ToString(), ModelMath.Finite(means[entry.Family]),
-                    ModelMath.Finite(ModelMath.StandardDeviation(held.Where(double.IsFinite).ToList())),
-                    ModelMath.Finite(trainMean), ModelMath.Finite(gap), ModelMath.Finite(meanDifference), same,
-                    pooled?.RSquared, pooled?.MeanAbsoluteError, pooled?.RootMeanSquaredError,
-                    metric == RegressionSelectionMetric.RSquared && gap > 0.2
-                        ? "Large train to held-out gap: likely overfitting."
-                        : null));
-            }
-
-            foreach (var failure in results.Where(r => r.Runs == null))
-            {
-                rows.Add(new ComparedRegressorRow(0, failure.Family.ToString(), null, null, null, null, null, false,
-                    null,
-                    null, null, failure.Failure));
-            }
+                    return new ComparedRegressorRow(0, entry.Family.ToString(), ModelMath.Finite(means[entry.Family]),
+                        ModelMath.Finite(ModelMath.StandardDeviation([.. held.Where(double.IsFinite)])),
+                        ModelMath.Finite(trainMean), ModelMath.Finite(gap), ModelMath.Finite(meanDifference), same,
+                        pooled?.RSquared, pooled?.MeanAbsoluteError, pooled?.RootMeanSquaredError,
+                        metric == RegressionSelectionMetric.RSquared && gap > 0.2
+                            ? "Large train to held-out gap: likely overfitting."
+                            : null);
+                }),
+                .. results.Where(r => r.Runs == null).Select(failure =>
+                    new ComparedRegressorRow(0, failure.Family.ToString(), null, null, null, null, null, false,
+                        null,
+                        null, null, failure.Failure))
+            ];
 
             var ranked = rows.Select((r, i) => r with { Rank = i + 1 }).ToArray();
-            var indistinguishable = ranked.Where(r => r.IndistinguishableFromBest && r.MeanScore.HasValue).ToArray();
+            var indistinguishable = ranked.Where(r => r is { IndistinguishableFromBest: true, MeanScore: not null })
+                .ToArray();
 
             var recommended = indistinguishable.OrderBy(r => Complexity(Enum.Parse<RegressionFamily>(r.Model)))
                 .ThenBy(r => r.Rank).First();
 
             var top = ranked[0];
-            var baseline = RegressionMetricsBuilder.Build(y, y.Select(_ => y.Average()).ToArray());
+            var baseline = RegressionMetricsBuilder.Build(y, [.. y.Select(_ => y.Average())]);
             var baselineScore = RegressionMetricsBuilder.Score(baseline, metric);
 
             var text =
@@ -412,8 +395,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Ranking = ranked,
                 Recommended = recommended.Model,
                 Recommendation = text,
-                Warnings = warnings.ToArray()
+                Warnings = [.. warnings]
             };
+
+            double Held(RegressionRun run)
+            {
+                return RegressionMetricsBuilder.Score(run.TestMetrics, metric);
+            }
+
+            double Utility(double v)
+            {
+                return higher ? v : -v;
+            }
         }
     }
 }

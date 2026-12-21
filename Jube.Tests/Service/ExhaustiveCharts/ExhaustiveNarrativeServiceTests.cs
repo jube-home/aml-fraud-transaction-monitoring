@@ -152,7 +152,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             }
         }
 
-        private Task<ExhaustiveNarrativeService> NarrativeServiceAsync(DbContext dbContext, string user)
+        private static Task<ExhaustiveNarrativeService> NarrativeServiceAsync(DbContext dbContext, string user)
         {
             return ExhaustiveNarrativeService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus());

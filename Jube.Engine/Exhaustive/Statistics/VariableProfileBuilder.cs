@@ -136,8 +136,8 @@ namespace Jube.Engine.Exhaustive.Statistics
 
             try
             {
-                if ((Math.Abs(modelExhaustiveSearchInstanceVariableClassification.Maximum.Value - 1) < 0.0001) &
-                    (modelExhaustiveSearchInstanceVariableClassification.Minimum.Value == 0) &
+                if ((Math.Abs(modelExhaustiveSearchInstanceVariableClassification.Maximum.Value - 1) < 0.0001) &&
+                    (modelExhaustiveSearchInstanceVariableClassification.Minimum.Value == 0) &&
                     (modelExhaustiveSearchInstanceVariableClassification.DistinctValues.Value == 2))
                 {
                     numberOfBins = 2;

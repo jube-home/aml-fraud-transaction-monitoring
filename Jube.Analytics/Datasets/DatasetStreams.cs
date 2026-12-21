@@ -30,30 +30,30 @@ namespace Jube.Analytics.Datasets
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer,
             CancellationToken cancellationToken = default)
         {
-            if (position < prefix.Length)
+            if (position >= prefix.Length)
             {
-                var count = Math.Min(buffer.Length, prefix.Length - position);
-                prefix.Slice(position, count).CopyTo(buffer);
-                position += count;
-
-                return count;
+                return await inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
             }
 
-            return await inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+            var count = Math.Min(buffer.Length, prefix.Length - position);
+            prefix.Slice(position, count).CopyTo(buffer);
+            position += count;
+
+            return count;
         }
 
         public override int Read(byte[] buffer, int offset, int count)
         {
-            if (position < prefix.Length)
+            if (position >= prefix.Length)
             {
-                var take = Math.Min(count, prefix.Length - position);
-                prefix.Span.Slice(position, take).CopyTo(buffer.AsSpan(offset));
-                position += take;
-
-                return take;
+                return inner.Read(buffer, offset, count);
             }
 
-            return inner.Read(buffer, offset, count);
+            var take = Math.Min(count, prefix.Length - position);
+            prefix.Span.Slice(position, take).CopyTo(buffer.AsSpan(offset));
+            position += take;
+
+            return take;
         }
 
         public override void Flush()

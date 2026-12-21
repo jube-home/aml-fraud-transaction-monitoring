@@ -261,6 +261,17 @@ namespace Jube.Service.Repository.CaseWorkflowDisplayRole
                 op.Outcome("forbidden");
                 throw;
             }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseWorkflowDisplayRole.Delete: not found or not visible id={id} user={userName}");
+                }
+
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");

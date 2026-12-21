@@ -35,6 +35,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -161,6 +162,23 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
         }
 
         [Fact]
+        public async Task TheMultipartStringDataNameIsStoredAndReturnedAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("Token"));
+            dto.MultipartStringDataName = "Joined Name";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.MultipartStringDataName.Should().Be("Joined_Name");
+            (await dbContext.EntityAnalysisModelSanction.Where(w => w.Id == saved.Id)
+                .Select(s => s.MultipartStringDataName).FirstAsync()).Should().Be("Joined_Name");
+        }
+
+        [Fact]
         public async Task GetAllReturnsCreatedRowAndGetByIdReturnsItAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -207,7 +225,7 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("Update")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             dto.Distance = 4;
 
@@ -261,7 +279,7 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
 
             await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByIdAsync(seedRow.Id));
 
-            var updateDto = NewDto(modelId, seedRow.Name);
+            var updateDto = NewDto(modelId, seedRow.Name!);
             updateDto.Id = seedRow.Id;
             await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(seedRow.Id));
@@ -324,7 +342,7 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             var byId = await otherTenant.GetByIdAsync(saved.Id);
             byId.Should().BeNull();
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             await Assert.ThrowsAsync<DtoValidationException>(() => otherTenant.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.DeleteAsync(saved.Id));
@@ -582,10 +600,9 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("TamperUpdate")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -607,7 +624,7 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelSanction>()
                 .Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
         }
@@ -623,7 +640,7 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
 
             await service.DeleteAsync(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             await service.UpdateAsync(dto);
 
@@ -712,8 +729,11 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelSanction>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -758,7 +778,7 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSanction,
                 saved.Id, 1, tenantRegistryId);
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             updateDto.Distance = 5;
             await service.UpdateAsync(updateDto);
@@ -800,7 +820,9 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelSanction>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -1041,6 +1063,33 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

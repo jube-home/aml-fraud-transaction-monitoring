@@ -153,10 +153,7 @@ namespace Accord.Math.Integration
         /// <param name="function">The unidimensional function whose integral should be computed.</param>
         public RombergMethod(int steps, Func<double, double> function)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             Range = new DoubleRange(0, 1);
             Function = function;
@@ -174,12 +171,12 @@ namespace Accord.Math.Integration
         {
             if (double.IsInfinity(a) || double.IsNaN(a))
             {
-                throw new ArgumentOutOfRangeException("a");
+                throw new ArgumentOutOfRangeException(nameof(a));
             }
 
             if (double.IsInfinity(b) || double.IsNaN(b))
             {
-                throw new ArgumentOutOfRangeException("b");
+                throw new ArgumentOutOfRangeException(nameof(b));
             }
 
             Function = function;
@@ -216,12 +213,12 @@ namespace Accord.Math.Integration
             {
                 if (double.IsInfinity(range.Min) || double.IsNaN(range.Min))
                 {
-                    throw new ArgumentOutOfRangeException("value", "Minimum is out of range.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Minimum is out of range.");
                 }
 
                 if (double.IsInfinity(range.Max) || double.IsNaN(range.Max))
                 {
-                    throw new ArgumentOutOfRangeException("value", "Maximum is out of range.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Maximum is out of range.");
                 }
 
                 range = value;

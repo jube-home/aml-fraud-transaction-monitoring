@@ -82,7 +82,7 @@ namespace Accord.Collections
         {
             this.priority = priority;
             this.value = value;
-            this.InsertionIndex = insertionIndex;
+            InsertionIndex = insertionIndex;
             queueIndex = new Reference { Value = index };
         }
 
@@ -244,16 +244,9 @@ namespace Accord.Collections
         /// </returns>
         public override string ToString()
         {
-            if (this == Empty)
-            {
-                return "None";
-            }
-
-            return string.Format("Priority: {0}, Value: {1}, Order: {2}, Index: {3}",
-                priority,
-                value,
-                InsertionIndex,
-                queueIndex.Value);
+            return this == Empty
+                ? "None"
+                : $"Priority: {priority}, Value: {value}, Order: {InsertionIndex}, Index: {queueIndex.Value}";
         }
     }
 }

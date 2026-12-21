@@ -50,8 +50,8 @@ namespace Jube.Test.Service.Query.Completions
     [Collection("Database")]
     public sealed class CompletionsServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly string[] names = ["bInt", "aString"];
@@ -152,10 +152,10 @@ namespace Jube.Test.Service.Query.Completions
         private async Task<ExhaustiveInstanceDatasetDto> ConfirmedDatasetAsync(DbContext dbContext, string userName)
         {
             var service = await BuildDatasetServiceAsync(dbContext, userName);
-            var csv = "Amount,Country,Fraud\n1,SE,0\n2,NO,1\n3,SE,0\n";
+            const string csv = "Amount,Country,Fraud\n1,SE,0\n2,NO,1\n3,SE,0\n";
 
             var uploaded = await service.UploadCsvAsync($"{DatabaseFixture.Prefix}Ds{Guid.NewGuid():N}"[..40],
-                "sample.csv", "text/csv", new MemoryStream(Encoding.UTF8.GetBytes(csv)));
+                "sample.csv", "text/csv", new MemoryStream(Encoding.UTF8.GetBytes(csv))).StoredAsync(service);
             createdDatasetIds.Add(uploaded.Id);
 
             var confirmed = await service.ConfirmAsync(DatasetKind.Csv, new ExhaustiveInstanceDatasetMappingDto
@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Query.Completions
             return confirmed;
         }
 
-        private static void AssertMapped(List<CompletionDto> dtos)
+        private static void AssertMapped(List<CompletionsDto> dtos)
         {
             dtos.Should().HaveCount(2);
 
@@ -296,7 +296,8 @@ namespace Jube.Test.Service.Query.Completions
             var datasetService = await BuildDatasetServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var pending = await datasetService.UploadCsvAsync($"{DatabaseFixture.Prefix}Ds{Guid.NewGuid():N}"[..40],
-                "p.csv", "text/csv", new MemoryStream(Encoding.UTF8.GetBytes("A,B\n1,2\n")));
+                    "p.csv", "text/csv", new MemoryStream([.. "A,B\n1,2\n"u8]))
+                .StoredAsync(datasetService);
             createdDatasetIds.Add(pending.Id);
 
             var confirmed = await ConfirmedDatasetAsync(dbContext, fx.Seed.UserTenantB);

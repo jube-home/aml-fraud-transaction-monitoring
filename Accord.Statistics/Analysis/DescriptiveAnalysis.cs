@@ -124,10 +124,7 @@ namespace Accord.Statistics.Analysis
         /// <param name="columnNames">Names for the analyzed variables.</param>
         public DescriptiveAnalysis(string[] columnNames)
         {
-            if (columnNames == null)
-            {
-                throw new ArgumentNullException("columnNames");
-            }
+            ArgumentNullException.ThrowIfNull(columnNames);
 
             init(null, null, columnNames);
         }
@@ -139,10 +136,7 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please call the Learn() method passing the data to be analyzed.")]
         public DescriptiveAnalysis(double[] data)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             var matrix = new double[data.Length, 1];
 
@@ -158,10 +152,7 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please call the Learn() method passing the data to be analyzed.")]
         public DescriptiveAnalysis(double[,] data)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             init(data, null, null);
         }
@@ -174,15 +165,9 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please pass only columnNames and call the Learn() method passing the data to be analyzed.")]
         public DescriptiveAnalysis(double[,] data, string[] columnNames)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (columnNames == null)
-            {
-                throw new ArgumentNullException("columnNames");
-            }
+            ArgumentNullException.ThrowIfNull(columnNames);
 
             init(data, null, columnNames);
         }
@@ -195,10 +180,7 @@ namespace Accord.Statistics.Analysis
         public DescriptiveAnalysis(double[][] data)
         {
             // Initial argument checking
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             init(null, data, null);
         }
@@ -212,15 +194,9 @@ namespace Accord.Statistics.Analysis
         public DescriptiveAnalysis(double[][] data, string[] columnNames)
         {
             // Initial argument checking
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (columnNames == null)
-            {
-                throw new ArgumentNullException("columnNames");
-            }
+            ArgumentNullException.ThrowIfNull(columnNames);
 
             init(null, data, columnNames);
         }
@@ -245,10 +221,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (sourceArray == null)
-                {
-                    sourceArray = sourceMatrix.ToJagged();
-                }
+                sourceArray ??= sourceMatrix.ToJagged();
 
                 return sourceArray;
             }
@@ -315,10 +288,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (zScores == null)
-                {
-                    zScores = DeviationScores.Standardize(StandardDeviations);
-                }
+                zScores ??= DeviationScores.Standardize(StandardDeviations);
 
                 return zScores;
             }
@@ -423,10 +393,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (standardErrors == null)
-                {
-                    standardErrors = Statistics.Measures.StandardError(Samples, StandardDeviations);
-                }
+                standardErrors ??= Statistics.Measures.StandardError(Samples, StandardDeviations);
 
                 return standardErrors;
             }
@@ -836,10 +803,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (sourceMatrix == null)
-                {
-                    sourceMatrix = sourceArray.ToMatrix();
-                }
+                sourceMatrix ??= sourceArray.ToMatrix();
 
                 return sourceMatrix;
             }
@@ -951,8 +915,8 @@ namespace Accord.Statistics.Analysis
     {
         internal DescriptiveMeasures(DescriptiveAnalysis analysis, int index)
         {
-            this.Analysis = analysis;
-            this.Index = index;
+            Analysis = analysis;
+            Index = index;
         }
 
         /// <summary>

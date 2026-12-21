@@ -22,6 +22,7 @@ using Jube.Data.Repository.Models;
 using Jube.Engine.Sanctions;
 using Jube.Engine.Sanctions.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.VisualBasic.FileIO;
 using Xunit;
 using SanctionEntry = Jube.Data.Poco.SanctionEntry;
@@ -92,7 +93,7 @@ namespace Jube.Test.Infrastructure
                         SanctionEntryHash = record.Hash,
                         CreatedDate = DateTime.UtcNow,
                         CreatedUser = DatabaseFixture.DatabaseFixture.Prefix
-                    }, token).ConfigureAwait(false);
+                    }, token: token).ConfigureAwait(false);
 
                     switch (outcome)
                     {
@@ -102,6 +103,7 @@ namespace Jube.Test.Infrastructure
                         case SanctionEntryUpsertOutcome.Revived:
                             RevivedCount++;
                             break;
+                        case SanctionEntryUpsertOutcome.Unchanged:
                         default:
                             UnchangedCount++;
                             break;

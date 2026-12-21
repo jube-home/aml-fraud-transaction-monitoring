@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class NetworkDiagramTests
     {
         [Fact]
@@ -111,7 +112,7 @@ namespace Jube.Test.Charting.Diagrams
             var layout = DiagramSamples.Wide().Build().Layout();
             layout.Nodes.Where(n => n.Layer == 0).Should().HaveCount(24);
             layout.Nodes.Where(n => n.IsAggregate).Select(n => n.Layer).Should().Equal(0, 1);
-            layout.Nodes.Single(n => n.Layer == 0 && n.IsAggregate).HiddenCount.Should().Be(17);
+            layout.Nodes.Single(n => n is { Layer: 0, IsAggregate: true }).HiddenCount.Should().Be(17);
             layout.Edges.Count.Should().BeLessThanOrEqualTo(450);
             layout.DrawnEdgesBeforeElision.Should().BeGreaterThan(450);
             var svg = DiagramSamples.Wide().Render();
@@ -129,6 +130,7 @@ namespace Jube.Test.Charting.Diagrams
                 .Output(Enumerable.Range(0, 30).Select(i => "b" + i), weights).MaxNodesPerLayer(30).MaxEdges(50).Build()
                 .Layout();
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             layout.Edges.Should().Contain(e => e.Weight == 99.0);
             layout.Edges.Count.Should().Be(50);
         }

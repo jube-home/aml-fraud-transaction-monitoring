@@ -11,16 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220430125443)]
-    public class AddExhaustiveSearchInstancePromotedTrialInstanceRocFk : Migration
+    public class AddExhaustiveSearchInstancePromotedTrialInstanceRocFk : AnnouncedMigration
     {
         public override void Up()
         {
-            Create.ForeignKey("FK_Truncated_ESIPTIR_ESITI").FromTable("ExhaustiveSearchInstancePromotedTrialInstanceRoc")
+            Create.ForeignKey("FK_Truncated_ESIPTIR_ESITI")
+                .FromTable("ExhaustiveSearchInstancePromotedTrialInstanceRoc")
                 .ForeignColumn("ExhaustiveSearchInstanceTrialInstanceId")
                 .ToTable("ExhaustiveSearchInstanceTrialInstance").PrimaryColumn("Id");
         }

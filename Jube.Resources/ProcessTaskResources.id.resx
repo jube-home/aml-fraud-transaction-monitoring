@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="TaskNotFoundToSee" xml:space="preserve">
+    <value>Tidak ada tugas seperti itu yang dapat Anda lihat.</value>
+  </data>
+    <data name="TaskNotFoundToClaim" xml:space="preserve">
+    <value>Tidak ada tugas seperti itu yang dapat Anda ambil.</value>
+  </data>
+    <data name="TaskNotFoundToRelease" xml:space="preserve">
+    <value>Tidak ada tugas seperti itu yang dapat Anda lepaskan.</value>
+  </data>
+    <data name="TaskNotFoundToComplete" xml:space="preserve">
+    <value>Tidak ada tugas seperti itu yang dapat Anda selesaikan.</value>
+  </data>
+    <data name="ReleaseNotAllowed" xml:space="preserve">
+    <value>Hanya orang yang mengambil tugas, atau administrator insiden proses, yang dapat melepaskannya.</value>
+  </data>
+    <data name="HandOverRequired" xml:space="preserve">
+    <value>Diperlukan orang yang akan menerima tugas dan alasan hingga {0} karakter.</value>
+  </data>
+    <data name="PersonNotFound" xml:space="preserve">
+    <value>Tidak ada orang seperti itu di tenant ini.</value>
+  </data>
+    <data name="PersonCannotComplete" xml:space="preserve">
+    <value>Orang itu tidak dapat menyelesaikan tugas proses.</value>
+  </data>
+    <data name="TaskNotOfferedToRole" xml:space="preserve">
+    <value>Tugas itu tidak ditawarkan kepada peran orang tersebut.</value>
+  </data>
+    <data name="PersonLacksPermissions" xml:space="preserve">
+    <value>Orang itu tidak memiliki izin yang dibutuhkan proses.</value>
+  </data>
+    <data name="DifferentPersonRequired" xml:space="preserve">
+    <value>Proses mensyaratkan orang yang berbeda untuk langkah ini, dan orang itu sudah ikut serta.</value>
+  </data>
+    <data name="TaskClaimedBy" xml:space="preserve">
+    <value>Tugas telah diambil oleh {0}.</value>
+  </data>
+    <data name="TaskJustClaimed" xml:space="preserve">
+    <value>Tugas baru saja diambil oleh orang lain.</value>
+  </data>
+    <data name="OutcomeInvalid" xml:space="preserve">
+    <value>Hasil harus berupa kata pendek huruf kecil hingga 32 huruf, angka, atau tanda hubung.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Alasan harus paling banyak {0} karakter.</value>
+  </data>
+    <data name="OutcomeRequired" xml:space="preserve">
+    <value>Langkah ini memerlukan hasil yang dipilih dari: {0}.</value>
+  </data>
+    <data name="OutcomeNotOffered" xml:space="preserve">
+    <value>Hasil '{0}' bukan yang ditawarkan langkah ini. Pilih salah satu dari: {1}.</value>
+  </data>
+    <data name="OutcomeNeedsReason" xml:space="preserve">
+    <value>Hasil '{0}' memerlukan alasan.</value>
+  </data>
+    <data name="TaskBeingCompleted" xml:space="preserve">
+    <value>Tugas sedang diselesaikan oleh orang lain.</value>
+  </data>
+    <data name="CaseFormRequired" xml:space="preserve">
+    <value>Tugas ini memerlukan pengiriman formulir kasusnya untuk menyelesaikannya.</value>
+  </data>
+    <data name="CaseFormMismatch" xml:space="preserve">
+    <value>Kiriman ini bukan untuk kasus dan formulir tugas ini.</value>
+  </data>
+</root>

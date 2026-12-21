@@ -140,19 +140,6 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
 
             var distinctTrainRows = trainDesign
@@ -245,11 +232,9 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
             var clusterSummaries = BuildClusterSummaries(options.Components, trainLabels, trainXFilled, mixtureWeights,
                 variableCount);
 
-            foreach (var summary in clusterSummaries.Where(s => s.Size == 0))
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureWarningCodes.EmptyComponent,
-                    $"Component {summary.Index} received no training rows under its highest posterior."));
-            }
+            warnings.AddRange(clusterSummaries.Where(s => s.Size == 0).Select(summary =>
+                new AdvancedAnalyticsWarning(GaussianMixtureWarningCodes.EmptyComponent,
+                    $"Component {summary.Index} received no training rows under its highest posterior.")));
 
             var trainLogLikelihood = model.LogLikelihood;
             double? validationLogLikelihood = null;
@@ -274,16 +259,17 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 ? MeanMaxPosterior(testDesign, mixtureModel, options.Components)
                 : null;
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureWarningCodes.NoTestSet,
-                    "There is no test split, so there are no held-out diagnostics; do not promote on training " +
-                    "figures alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureWarningCodes.TinyTestSet,
-                    $"The test split has {testX.Length} rows; held-out diagnostics will be noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureWarningCodes.NoTestSet,
+                        "There is no test split, so there are no held-out diagnostics; do not promote on training " +
+                        "figures alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureWarningCodes.TinyTestSet,
+                        $"The test split has {testX.Length} rows; held-out diagnostics will be noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -357,6 +343,19 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
         }
 
         private static GaussianMixtureClusterSummary[] BuildClusterSummaries(int components, int[] labels,

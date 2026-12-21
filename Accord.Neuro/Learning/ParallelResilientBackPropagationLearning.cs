@@ -259,9 +259,9 @@ namespace Accord.Neuro.Learning
             get => etaMinus;
             set
             {
-                if (value <= 0 || value >= 1)
+                if (value is <= 0 or >= 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value should be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value should be between 0 and 1.");
                 }
 
                 etaMinus = value;
@@ -279,7 +279,7 @@ namespace Accord.Neuro.Learning
             {
                 if (value <= 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value should be higher than 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value should be higher than 1.");
                 }
 
                 etaPlus = value;

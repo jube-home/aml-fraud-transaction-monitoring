@@ -91,14 +91,6 @@ namespace Jube.Charting.Charts
 
             var decimals = Math.Clamp(s.Decimals, 0, 6);
 
-            string Fmt(double v)
-            {
-                return double.IsFinite(v)
-                    ? Math.Round(v, decimals).ToString("0." + new string('#', decimals),
-                        CultureInfo.InvariantCulture)
-                    : "n/a";
-            }
-
             return new HeatModel
             {
                 Options = s.Options,
@@ -118,8 +110,16 @@ namespace Jube.Charting.Charts
                     new TipRow(s.RowLabels[r] + " / " + s.ColumnLabels[c], true),
                     new TipRow("Value: " + Fmt(values[r][c]))
                 ],
-                LegendFormat = v => Fmt(v)
+                LegendFormat = Fmt
             };
+
+            string Fmt(double v)
+            {
+                return double.IsFinite(v)
+                    ? Math.Round(v, decimals).ToString("0." + new string('#', decimals),
+                        CultureInfo.InvariantCulture)
+                    : "n/a";
+            }
         }
     }
 }

@@ -112,13 +112,10 @@ namespace Jube.Engine.AdvancedAnalytics.Models
                         "Snapshot component 'InverseCovariance' must be a square matrix matching ActiveInputs.");
                 }
 
-                foreach (var row in component.InverseCovariance)
+                if (component.InverseCovariance.Any(row => row.Any(v => double.IsNaN(v) || double.IsInfinity(v))))
                 {
-                    if (row.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
-                    {
-                        throw new AdvancedAnalyticsSnapshotException(
-                            "Snapshot component 'InverseCovariance' must be finite.");
-                    }
+                    throw new AdvancedAnalyticsSnapshotException(
+                        "Snapshot component 'InverseCovariance' must be finite.");
                 }
 
                 for (var i = 0; i < d; i++)

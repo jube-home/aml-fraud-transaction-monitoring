@@ -150,13 +150,13 @@ in [Event Sequencing](RuleTaxonomyTypes/EventSequencing.html). See
 
 ### Choosing Between Reference Data Constructs
 
-| Requirement                                     | Use                                                                                       |
-|-------------------------------------------------|-------------------------------------------------------------------------------------------|
-| Is this value on a set that analysts maintain?  | List                                                                                      |
-| Enrich the event with a score or number per key | Dictionary                                                                                |
+| Requirement                                     | Use                                                                                        |
+|-------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Is this value on a set that analysts maintain?  | List                                                                                       |
+| Enrich the event with a score or number per key | Dictionary                                                                                 |
 | Regulatory list with fuzzy name matching        | Sanction, see [Static and Match Screening](RuleTaxonomyTypes/StaticAndMatchScreening.html) |
-| A handful of stable values that never change    | Inline literals in `In` or `ContainsAny` are acceptable                                   |
-| State written by the events themselves          | TTL Counter                                                                               |
+| A handful of stable values that never change    | Inline literals in `In` or `ContainsAny` are acceptable                                    |
+| State written by the events themselves          | TTL Counter                                                                                |
 
 ## Derived Values: Use an Abstraction Calculation
 
@@ -168,14 +168,14 @@ supported, because the fluent methods make it a single line and there are places
 standard is to endeavour to use an Abstraction Calculation, because the value can be reused, and because it organises
 concerns: the calculation says what the number is, and the rule says what to do about it.
 
-| Reason             | Why an Abstraction Calculation is better                                                                                                                                                                                                                 |
-|--------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Reuse              | The value is defined once and named. Every Activation Rule reads `AbstractionCalculation.<Name>`, so the definition is changed in one place, and no two rules drift apart.                                                                               |
-| Coverage           | The value exists for the whole invocation, and not only inside one rule. It can be a model input, appear in the response payload, be archived for SQL reporting with Report Table, and be seen in the case, which an expression buried in a rule cannot. |
-| Observability      | The number that a rule compared is visible, so an analyst can see that a ratio was 0.34 against a threshold of 0.3, and tune the threshold from the recorded distribution.                                                                               |
-| One evaluation     | The value is computed once per invocation, and not again in each rule that needs it.                                                                                                                                                                     |
-| Organised concerns | The calculation defines the number, and the rule makes the decision, so each can be read, tested and changed on its own.                                                                                                                                 |
-| Simpler rules      | The rule is a comparison, which is what the [taxonomy](index.html) and the pipeline steps are for.                                                                                                                                                |
+| Reason             | Why an Abstraction Calculation is better                                                                                                                                                                                                                |
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Reuse              | The value is defined once and named. Every Activation Rule reads `AbstractionCalculation.<Name>`, so the definition is changed in one place, and no two rules drift apart.                                                                              |
+| Coverage           | The value exists for the whole invocation, and not only inside one rule. It can be a model input, appear in the response payload, be archived for SQL reporting with Archive Key, and be seen in the case, which an expression buried in a rule cannot. |
+| Observability      | The number that a rule compared is visible, so an analyst can see that a ratio was 0.34 against a threshold of 0.3, and tune the threshold from the recorded distribution.                                                                              |
+| One evaluation     | The value is computed once per invocation, and not again in each rule that needs it.                                                                                                                                                                    |
+| Organised concerns | The calculation defines the number, and the rule makes the decision, so each can be read, tested and changed on its own.                                                                                                                                |
+| Simpler rules      | The rule is a comparison, which is what the [taxonomy](index.html) and the pipeline steps are for.                                                                                                                                                      |
 
 Written inline, a rule mixes calculation and decision:
 
@@ -472,8 +472,11 @@ These are known edges of the extension methods. None changes behaviour today.
   is. Functions whose result is undefined when the denominator is zero end in `ZeroIfUndefined()`, which stores zero
   instead. A stored zero cannot be told apart from an undefined result, so where an undefined value must fail a
   comparison, leave the `NaN` in place or compute it inline in the rule.
-* **An HTTP Adaptation value is a nullable number.** `Value.OrNaN()` and `Value.OrZero()` read it, but the `Value` token
-  has to be permitted on the instance, as it is not one of the parser's hard coded tokens.
+* **An HTTP Adaptation value is a nullable number.** `HttpAdaptation.Name.OrNaN()` and `HttpAdaptation.Name.OrZero()`
+  read
+  it. Write the name and nothing after it but the call: the name is already compiled to the nullable value, and
+  `HttpAdaptation.Name.Value.OrNaN()` does not compile, because `.Value` is already a plain number, which has no
+  `OrNaN`.
 * **A pipeline cannot follow a plain Boolean.** `Payload.Count > 5 And Payload.Amount.MatchGreater(100)` does not
   compile, because VB cannot choose between the conversions, while
   `Payload.Amount.MatchGreater(100) And Payload.Count > 5` does.

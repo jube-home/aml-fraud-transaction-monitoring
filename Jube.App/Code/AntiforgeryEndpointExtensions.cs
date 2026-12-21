@@ -31,24 +31,26 @@ namespace Jube.App.Code
         {
             var httpContext = context.HttpContext;
 
-            if (CookieSessionRequest.IsCookieSessionOnly(httpContext.Request))
+            if (!CookieSessionRequest.IsCookieSessionOnly(httpContext.Request))
             {
-                if (!httpContext.Request.Headers.ContainsKey(CookieSessionRequest.AntiforgeryHeaderName))
-                {
-                    return Results.Json("Missing antiforgery token.",
-                        statusCode: StatusCodes.Status400BadRequest);
-                }
+                return await next(context).ConfigureAwait(false);
+            }
 
-                try
-                {
-                    await httpContext.RequestServices.GetRequiredService<IAntiforgery>()
-                        .ValidateRequestAsync(httpContext).ConfigureAwait(false);
-                }
-                catch (AntiforgeryValidationException)
-                {
-                    return Results.Json("Invalid antiforgery token.",
-                        statusCode: StatusCodes.Status400BadRequest);
-                }
+            if (!httpContext.Request.Headers.ContainsKey(CookieSessionRequest.AntiforgeryHeaderName))
+            {
+                return Results.Json("Missing antiforgery token.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            try
+            {
+                await httpContext.RequestServices.GetRequiredService<IAntiforgery>()
+                    .ValidateRequestAsync(httpContext).ConfigureAwait(false);
+            }
+            catch (AntiforgeryValidationException)
+            {
+                return Results.Json("Invalid antiforgery token.",
+                    statusCode: StatusCodes.Status400BadRequest);
             }
 
             return await next(context).ConfigureAwait(false);

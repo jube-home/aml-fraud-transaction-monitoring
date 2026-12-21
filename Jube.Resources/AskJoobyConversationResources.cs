@@ -24,5 +24,27 @@ namespace Jube.Resources
         public const string FileTypeNotAllowed = nameof(FileTypeNotAllowed);
         public const string EmptyReply = nameof(EmptyReply);
         public const string NoInferenceBackend = nameof(NoInferenceBackend);
+        public const string StreamFailed = nameof(StreamFailed);
+        public const string ApprovalSummary = nameof(ApprovalSummary);
+        public const string ApprovalNotFound = nameof(ApprovalNotFound);
+        public const string RateLimited = nameof(RateLimited);
+        public const string AnswerFlagged = nameof(AnswerFlagged);
+        public const string FileNameRequired = nameof(FileNameRequired);
+        public const string FileNameMaxLength = nameof(FileNameMaxLength);
+        public const string FileEmpty = nameof(FileEmpty);
+        public const string FileContentMismatch = nameof(FileContentMismatch);
+        public const string TooManyFiles = nameof(TooManyFiles);
+        public const string ConversationFileBudgetReached = nameof(ConversationFileBudgetReached);
+        public const string ImageUnreadable = nameof(ImageUnreadable);
+        public const string ImageTooLarge = nameof(ImageTooLarge);
+        public const string ImagesSwitchedOff = nameof(ImagesSwitchedOff);
+        public const string FileScanUnavailable = nameof(FileScanUnavailable);
+        public const string FileRejectedByScanner = nameof(FileRejectedByScanner);
+        public const string PdfEncrypted = nameof(PdfEncrypted);
+        public const string PdfTooManyPages = nameof(PdfTooManyPages);
+        public const string PdfUnreadable = nameof(PdfUnreadable);
+        public const string PdfEmpty = nameof(PdfEmpty);
+        public const string PdfTimedOut = nameof(PdfTimedOut);
+        public const string PdfBusy = nameof(PdfBusy);
     }
 }

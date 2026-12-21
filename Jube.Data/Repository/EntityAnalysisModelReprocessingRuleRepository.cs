@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +21,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -51,7 +54,10 @@ namespace Jube.Data.Repository
         public async Task<IEnumerable<EntityAnalysisModelReprocessingRule>> GetAsync(CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelReprocessingRule
-                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId).ToListAsync(token);
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.Deleted == 0 || w.Deleted == null))
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelReprocessingRule>> GetByEntityAnalysisModelIdAsync(
@@ -81,34 +87,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelReprocessingRule> UpdateAsync(EntityAnalysisModelReprocessingRule model,
+        public Task<EntityAnalysisModelReprocessingRule> UpdateAsync(EntityAnalysisModelReprocessingRule model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelReprocessingRule
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-            model.Id = existing.Id;
-
-            var id = await dbContext
-                .InsertWithInt32IdentityAsync(model, token: token);
-
-            await DeleteAsync(existing.Id, token);
-
-            model.Id = id;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -127,6 +109,56 @@ namespace Jube.Data.Repository
             {
                 throw new KeyNotFoundException();
             }
+
+            await dbContext.EntityAnalysisModelReprocessingRuleInstance
+                .Where(d => d.EntityAnalysisModelReprocessingRuleId == id
+                            && (d.Deleted == 0 || d.Deleted == null)
+                            && d.StatusId != 4
+                            && d.StatusId != 5)
+                .Set(s => s.Deleted, Convert.ToByte(1))
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .UpdateAsync(token);
+        }
+
+        private async Task<EntityAnalysisModelReprocessingRule> UpdateVersionedAsync(
+            EntityAnalysisModelReprocessingRule model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelReprocessingRule
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelReprocessingRule>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+            model.Id = existing.Id;
+
+            var id = await dbContext
+                .InsertWithInt32IdentityAsync(model, token: token);
+
+            await DeleteAsync(existing.Id, token);
+
+            await dbContext.EntityAnalysisModelReprocessingRuleInstance
+                .Where(d => d.EntityAnalysisModelReprocessingRuleId == existing.Id
+                            && (d.Deleted == 0 || d.Deleted == null))
+                .Set(s => s.EntityAnalysisModelReprocessingRuleId, id)
+                .UpdateAsync(token);
+
+            model.Id = id;
+
+            return model;
         }
     }
 }

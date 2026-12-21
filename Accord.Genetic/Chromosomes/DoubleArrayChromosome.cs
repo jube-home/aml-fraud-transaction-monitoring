@@ -158,7 +158,7 @@ namespace Accord.Genetic
             IRandomNumberGenerator<double> mutationAdditionGenerator,
             double[] values)
         {
-            if (values.Length < 2 || values.Length > MaxLength)
+            if (values.Length is < 2 or > MaxLength)
             {
                 throw new ArgumentOutOfRangeException(nameof(values), "Invalid length of values array.");
             }
@@ -299,9 +299,11 @@ namespace Accord.Genetic
         public override IChromosome CreateNew()
         {
             var chromosome = new DoubleArrayChromosome(chromosomeGenerator, mutationMultiplierGenerator,
-                mutationAdditionGenerator, length);
-            chromosome.CrossoverBalancer = CrossoverBalancer;
-            chromosome.MutationBalancer = MutationBalancer;
+                mutationAdditionGenerator, length)
+            {
+                CrossoverBalancer = CrossoverBalancer,
+                MutationBalancer = MutationBalancer
+            };
 
             return chromosome;
         }

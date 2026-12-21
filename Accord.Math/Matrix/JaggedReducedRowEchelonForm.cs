@@ -55,10 +55,7 @@ namespace Accord.Math
         /// </param>
         public JaggedReducedRowEchelonForm(double[][] value, bool inPlace = false)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             Result = inPlace ? value : Matrix.MemberwiseClone(value);
 
@@ -164,10 +161,7 @@ namespace Accord.Math
         {
             get
             {
-                if (freeCount == null)
-                {
-                    freeCount = count();
-                }
+                freeCount ??= count();
 
                 return freeCount.Value;
             }

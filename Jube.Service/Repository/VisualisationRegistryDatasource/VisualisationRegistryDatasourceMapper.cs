@@ -30,16 +30,18 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     VisualisationRegistryId = datasource.VisualisationRegistryId.GetValueOrDefault(),
                     Guid = datasource.Guid,
                     Name = datasource.Name,
+                    Description = datasource.Description,
                     Active = datasource.Active == 1,
                     Locked = datasource.Locked == 1,
-                    VisualisationTypeId = datasource.VisualisationTypeId.GetValueOrDefault(),
                     Command = datasource.Command,
-                    VisualisationText = datasource.VisualisationText,
                     Priority = datasource.Priority.GetValueOrDefault(),
                     IncludeGrid = datasource.IncludeGrid == 1,
-                    IncludeDisplay = datasource.IncludeDisplay == 1,
                     ColumnSpan = datasource.ColumnSpan.GetValueOrDefault(),
                     RowSpan = datasource.RowSpan.GetValueOrDefault(),
+                    ColumnStart = datasource.ColumnStart.GetValueOrDefault(),
+                    RowStart = datasource.RowStart.GetValueOrDefault(),
+                    DisplayKindId = datasource.DisplayKindId.GetValueOrDefault(),
+                    TemplateText = datasource.TemplateText,
                     CreatedUser = datasource.CreatedUser,
                     CreatedDate = ToOffset(datasource.CreatedDate),
                     UpdatedUser = datasource.UpdatedUser,
@@ -52,26 +54,29 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
         public static List<VisualisationRegistryDatasourceDto> ToDto(IEnumerable<DatasourcePoco>? source)
         {
-            return (source ?? Enumerable.Empty<DatasourcePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static DatasourcePoco ToPoco(VisualisationRegistryDatasourceDto dto)
         {
             return new DatasourcePoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 VisualisationRegistryId = dto.VisualisationRegistryId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
-                VisualisationTypeId = dto.VisualisationTypeId,
                 Command = dto.Command,
-                VisualisationText = dto.VisualisationText,
                 Priority = dto.Priority,
                 IncludeGrid = (byte)(dto.IncludeGrid ? 1 : 0),
-                IncludeDisplay = (byte)(dto.IncludeDisplay ? 1 : 0),
                 ColumnSpan = dto.ColumnSpan,
-                RowSpan = dto.RowSpan
+                RowSpan = dto.RowSpan,
+                ColumnStart = dto.ColumnStart == 0 ? null : dto.ColumnStart,
+                RowStart = dto.RowStart == 0 ? null : dto.RowStart,
+                DisplayKindId = dto.DisplayKindId == 0 ? null : dto.DisplayKindId,
+                TemplateText = dto.TemplateText
             };
         }
 

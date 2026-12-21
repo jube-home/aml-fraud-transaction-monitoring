@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class CategoricalAndSurvivalSurvivalToolsTests
     {
         private const double Tight = 1e-9;
@@ -105,6 +106,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             Action empty = () => estimation.EstimateKaplanMeierSurvival([], []);
 
             censored.Rows.Should().HaveCount(2);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             censored.Rows.Should().OnlyContain(r => r.Survival == 1d);
             double.IsNaN(censored.MedianSurvivalTime).Should().BeTrue();
             censored.SkippedRows.Should().Be(1);

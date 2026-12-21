@@ -45,7 +45,7 @@ namespace Jube.LoadTest
 
             var fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 .Skip(1)
-                .Select(field => Int64.Parse(field, CultureInfo.InvariantCulture))
+                .Select(field => long.Parse(field, CultureInfo.InvariantCulture))
                 .ToArray();
 
             var idle = fields[3] + (fields.Length > 4 ? fields[4] : 0);
@@ -88,7 +88,7 @@ namespace Jube.LoadTest
                 var key = line[..separatorIndex];
                 var rest = line[(separatorIndex + 1)..].Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-                if (rest.Length > 0 && Int64.TryParse(rest[0], NumberStyles.Integer, CultureInfo.InvariantCulture,
+                if (rest.Length > 0 && long.TryParse(rest[0], NumberStyles.Integer, CultureInfo.InvariantCulture,
                         out var kb))
                 {
                     values[key] = kb;

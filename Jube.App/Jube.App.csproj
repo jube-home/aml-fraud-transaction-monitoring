@@ -7,18 +7,30 @@
         <CopyRefAssembliesToPublishDirectory>false</CopyRefAssembliesToPublishDirectory>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
         <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+        <DefaultItemExcludes>$(DefaultItemExcludes);Vue/node_modules/**;Rag/Corpus/**</DefaultItemExcludes>
     </PropertyGroup>
+
+    <PropertyGroup>
+        <WireGeneratedDirectory>$(MSBuildProjectDirectory)/Vue/src/generated</WireGeneratedDirectory>
+        <WireGeneratedStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)wire.generated.stamp</WireGeneratedStamp>
+    </PropertyGroup>
+
+    <Target Name="GenerateWireDecoders" AfterTargets="Build"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(WireGenerate)' != 'false' And Exists('$(MSBuildProjectDirectory)/Vue/src')"
+            Inputs="$(TargetPath);$(OutDir)Jube.Dto.dll"
+            Outputs="$(WireGeneratedStamp)">
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; --wire-generate &quot;$(WireGeneratedDirectory)&quot;" EnvironmentVariables="DOTNET_hostBuilder__reloadConfigOnChange=false"/>
+        <Touch Files="$(WireGeneratedStamp)" AlwaysCreate="true"/>
+    </Target>
 
     <ItemGroup>
         <PackageReference Include="AsyncFixer" Version="1.6.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="AutoMapper" Version="15.1.3"/>
         <PackageReference Include="FluentValidation" Version="10.3.6"/>
         <PackageReference Include="Isopoh.Cryptography.Argon2" Version="1.1.12"/>
-        <PackageReference Include="linq2db" Version="3.6.0"/>
-        <PackageReference Include="linq2db.AspNet" Version="3.6.0"/>
+        <PackageReference Include="linq2db" Version="6.5.1"/>
         <PackageReference Include="log4net" Version="3.3.1"/>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.14"/>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="6.0.8"/>
@@ -30,9 +42,8 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.10.0"/>
         <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" Version="4.10.0"/>
         <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="4.10.0"/>
-        <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="3.1.10"/>
         <PackageReference Include="Microsoft.Extensions.Logging.Log4Net.AspNetCore" Version="6.0.0"/>
-        <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9"/>
+        <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0"/>
         <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.18.0"/>
         <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.18.0"/>
         <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.18.0"/>
@@ -53,57 +64,28 @@
     </ItemGroup>
 
     <ItemGroup>
-        <EmbeddedResource Update="Resources\Pages\Index.en.resx">
-            <Generator>ResXFileCodeGenerator</Generator>
-            <LastGenOutput>Index.en.Designer.cs</LastGenOutput>
-        </EmbeddedResource>
-        <EmbeddedResource Update="Resources\Shared\_Layout.en.resx">
-            <Generator>ResXFileCodeGenerator</Generator>
-            <LastGenOutput>_Layout.en.Designer.cs</LastGenOutput>
-        </EmbeddedResource>
-        <EmbeddedResource Update="Resources\Pages\Shared\_Layout.en.resx">
-            <Generator>ResXFileCodeGenerator</Generator>
-            <LastGenOutput>_Layout.en.Designer.cs</LastGenOutput>
-        </EmbeddedResource>
-    </ItemGroup>
-
-    <ItemGroup>
-        <Compile Update="Resources\Pages\Index.en.Designer.cs">
-            <DesignTime>True</DesignTime>
-            <AutoGen>True</AutoGen>
-            <DependentUpon>Index.en.resx</DependentUpon>
-        </Compile>
-
-        <Compile Update="Resources\Shared\_Layout.en.Designer.cs">
-            <DesignTime>True</DesignTime>
-            <AutoGen>True</AutoGen>
-            <DependentUpon>Layout.en.resx</DependentUpon>
-        </Compile>
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\Jube.ApiTokensCache\Jube.ApiTokensCache.csproj"/>
         <ProjectReference Include="..\Jube.AskJooby\Jube.AskJooby.csproj"/>
         <ProjectReference Include="..\Jube.Cache\Jube.Cache.csproj"/>
         <ProjectReference Include="..\Jube.Data\Jube.Data.csproj"/>
         <ProjectReference Include="..\Jube.DynamicEnvironment\Jube.DynamicEnvironment.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
         <ProjectReference Include="..\Jube.Engine\Jube.Engine.csproj"/>
-        <ProjectReference Include="..\Jube.HttpHeaders\Jube.HttpHeaders.csproj"/>
         <ProjectReference Include="..\Jube.Migrations\Jube.Migrations.csproj"/>
         <ProjectReference Include="..\Jube.Parser\Jube.Parser.csproj"/>
         <ProjectReference Include="..\Jube.Preservation\Jube.Preservation.csproj"/>
+        <ProjectReference Include="..\Jube.Process\Jube.Process.csproj"/>
+        <ProjectReference Include="..\Jube.Rag\Jube.Rag.csproj"/>
+        <ProjectReference Include="..\Jube.Schema\Jube.Schema.csproj"/>
         <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
         <ProjectReference Include="..\Jube.Service\Jube.Service.csproj"/>
+        <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>
         <ProjectReference Include="..\Jube.TaskCancellation\Jube.TaskCancellation.csproj"/>
         <ProjectReference Include="..\Jube.Validations\Jube.Validations.csproj"/>
+        <ProjectReference Include="..\Jube.UploadScan\Jube.UploadScan.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
         <None Include="bin\Debug\net10.0\.env"/>
-        <None Include="wwwroot\**">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -114,8 +96,128 @@
 
     <ItemGroup>
         <Folder Include="bin\Debug\net10.0\"/>
-        <Folder Include="wwwroot\images"/>
-        <Folder Include="wwwroot\js\signalr"/>
     </ItemGroup>
+
+    <PropertyGroup>
+        <VueDirectory>$(MSBuildProjectDirectory)/Vue</VueDirectory>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <VueInput Include="Vue\src\**;Vue\public\**;Vue\index.html;Vue\package.json;Vue\package-lock.json;Vue\vite.config.ts;Vue\tsconfig*.json"/>
+        <Content Remove="Vue\**"/>
+        <None Remove="Vue\**"/>
+        <EmbeddedResource Remove="Vue\**"/>
+    </ItemGroup>
+
+    <Target Name="InstallVue" Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipClientBuild)' != 'true'"
+            Inputs="$(VueDirectory)/package-lock.json" Outputs="$(VueDirectory)/node_modules/.package-lock.json">
+        <Exec Command="npm ci" WorkingDirectory="$(VueDirectory)"/>
+    </Target>
+
+    <Target Name="BuildVue" AfterTargets="Build" DependsOnTargets="GenerateWireDecoders;InstallVue"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipClientBuild)' != 'true'"
+            Inputs="@(VueInput);$(WireGeneratedStamp)" Outputs="$(MSBuildProjectDirectory)/wwwroot/index.html">
+        <ItemGroup>
+            <StaleClientAsset Include="$(MSBuildProjectDirectory)/wwwroot/assets/**"/>
+        </ItemGroup>
+        <Delete Files="@(StaleClientAsset)"/>
+        <Exec Command="npm run build-only" WorkingDirectory="$(VueDirectory)"/>
+    </Target>
+
+    <Target Name="RenderDocsShots" AfterTargets="BuildVue"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(DocsShots)' == 'true'">
+        <Exec Command="npm run docs:shots" WorkingDirectory="$(VueDirectory)"/>
+    </Target>
+
+    <PropertyGroup>
+        <SchemaRepositoryDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))</SchemaRepositoryDirectory>
+        <SchemaConstitutionStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)schema.constitution.stamp</SchemaConstitutionStamp>
+    </PropertyGroup>
+
+    <Target Name="CollectSchemaInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(SchemaConstitute)' != 'false' And Exists('$(SchemaRepositoryDirectory)/docs')">
+        <ItemGroup>
+            <SchemaPage Include="$(SchemaRepositoryDirectory)/docs/Schema/**/*.md"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="ConstituteSchema" AfterTargets="Build" DependsOnTargets="CollectSchemaInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(SchemaConstitute)' != 'false' And Exists('$(SchemaRepositoryDirectory)/docs')"
+            Inputs="@(SchemaPage);$(OutDir)Jube.Data.dll;$(OutDir)Jube.Schema.dll;$(MSBuildProjectFullPath)"
+            Outputs="$(SchemaConstitutionStamp)">
+        <PropertyGroup>
+            <SchemaConstitutionFlag>--schema-constitute</SchemaConstitutionFlag>
+            <SchemaConstitutionFlag Condition="'$(CI)' == 'true' Or '$(SchemaCheck)' == 'true'">--schema-check</SchemaConstitutionFlag>
+            <SchemaConstitutionArguments></SchemaConstitutionArguments>
+            <SchemaConstitutionArguments Condition="'$(SchemaStrictCurrent)' == 'true'">$(SchemaConstitutionArguments) --strict-current</SchemaConstitutionArguments>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; $(SchemaConstitutionFlag) &quot;$(SchemaRepositoryDirectory)&quot;$(SchemaConstitutionArguments)"/>
+        <Touch Files="$(SchemaConstitutionStamp)" AlwaysCreate="true"/>
+    </Target>
+
+    <PropertyGroup>
+        <AgentHierarchyDirectory>$(SchemaRepositoryDirectory)/docs/AskJooby/AgentHierarchy</AgentHierarchyDirectory>
+        <AgentHierarchyMapStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)agent.hierarchy.map.stamp</AgentHierarchyMapStamp>
+    </PropertyGroup>
+
+    <Target Name="BuildAgentHierarchyMap" AfterTargets="BuildRagCorpus"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(AgentHierarchyMap)' != 'false' And Exists('$(AgentHierarchyDirectory)/index.md')"
+            Inputs="$(AgentHierarchyDirectory)/index.md;$(AgentHierarchyDirectory)/tool-inventory.md;$(AgentHierarchyDirectory)/agent-hierarchy.json;$(SchemaRepositoryDirectory)/docs/facts.json;$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)rag.corpus.stamp;$(TargetPath)"
+            Outputs="$(AgentHierarchyMapStamp)">
+        <PropertyGroup>
+            <AgentHierarchyMapFlag>--agent-hierarchy-map</AgentHierarchyMapFlag>
+            <AgentHierarchyMapFlag Condition="'$(CI)' == 'true' Or '$(AgentHierarchyCheck)' == 'true'">--agent-hierarchy-check</AgentHierarchyMapFlag>
+            <AgentHierarchyMapArguments></AgentHierarchyMapArguments>
+            <AgentHierarchyMapArguments Condition="'$(AgentHierarchyStrictCurrent)' == 'true'">$(AgentHierarchyMapArguments) --strict-current</AgentHierarchyMapArguments>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; $(AgentHierarchyMapFlag) &quot;$(SchemaRepositoryDirectory)&quot;$(AgentHierarchyMapArguments)"/>
+        <Touch Files="$(AgentHierarchyMapStamp)" AlwaysCreate="true"/>
+    </Target>
+
+    <PropertyGroup>
+        <RagRepositoryDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))</RagRepositoryDirectory>
+        <RagGeneratedDirectory>$(RagRepositoryDirectory)/Jube.App/Rag/Corpus</RagGeneratedDirectory>
+        <RagExcludedDirectories>Accord.Core;Accord.Genetic;Accord.MachineLearning;Accord.Math;Accord.Math.Core;Accord.Neuro;Accord.Statistics</RagExcludedDirectories>
+        <RagCorpusStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)rag.corpus.stamp</RagCorpusStamp>
+    </PropertyGroup>
+
+    <Target Name="CollectRagInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(RagCorpus)' != 'false' And Exists('$(RagRepositoryDirectory)/docs')">
+        <ItemGroup>
+            <RagExcludedName Include="$(RagExcludedDirectories)"/>
+            <RagInput Include="$(RagRepositoryDirectory)/**/*.cs;$(RagRepositoryDirectory)/**/*.md;$(RagRepositoryDirectory)/**/*.markdown;$(RagRepositoryDirectory)/**/*.yml;$(RagRepositoryDirectory)/**/*.yaml;$(RagRepositoryDirectory)/Jube.Cluster/**"
+                      Exclude="$(RagRepositoryDirectory)/**/bin/**;$(RagRepositoryDirectory)/**/obj/**;$(RagRepositoryDirectory)/**/node_modules/**;$(RagRepositoryDirectory)/**/test-results/**;$(RagRepositoryDirectory)/**/playwright-report/**;$(RagRepositoryDirectory)/**/.*/**;$(RagGeneratedDirectory)/**;@(RagExcludedName->'$(RagRepositoryDirectory)/**/%(Identity)/**')"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="ForceRagCorpusForEmbed" BeforeTargets="BuildRagCorpus" Condition="'$(RagEmbed)' == 'true'">
+        <Delete Files="$(RagCorpusStamp)"/>
+    </Target>
+
+    <Target Name="BuildRagCorpus" AfterTargets="Build" DependsOnTargets="ConstituteSchema;CollectRagInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(RagCorpus)' != 'false' And Exists('$(RagRepositoryDirectory)/docs')"
+            Inputs="@(RagInput);$(OutDir)Jube.Rag.dll;$(MSBuildProjectFullPath)" Outputs="$(RagCorpusStamp)">
+        <PropertyGroup>
+            <RagCorpusFlag>--rag-corpus</RagCorpusFlag>
+            <RagCorpusFlag Condition="'$(CI)' == 'true' Or '$(RagCheck)' == 'true'">--rag-check</RagCorpusFlag>
+            <RagCorpusArguments></RagCorpusArguments>
+            <RagCorpusArguments Condition="'$(RagStrictCurrent)' == 'true'">$(RagCorpusArguments) --strict-current</RagCorpusArguments>
+            <RagCorpusArguments Condition="'$(RagStrictVectors)' == 'true'">$(RagCorpusArguments) --strict-vectors</RagCorpusArguments>
+            <RagCorpusArguments Condition="'$(RagEmbed)' == 'true'">$(RagCorpusArguments) --embed</RagCorpusArguments>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; $(RagCorpusFlag) &quot;$(RagRepositoryDirectory)&quot; --exclude-dir &quot;$(RagExcludedDirectories.Replace(';', ','))&quot;$(RagCorpusArguments)"/>
+        <Touch Files="$(RagCorpusStamp)" AlwaysCreate="true"/>
+    </Target>
+
+    <Target Name="PublishVue" AfterTargets="ComputeFilesToPublish">
+        <ItemGroup>
+            <VueDistribution Include="wwwroot\**" Exclude="wwwroot\css\**"/>
+            <ResolvedFileToPublish Include="@(VueDistribution->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+                <RelativePath>wwwroot\%(VueDistribution.RecursiveDir)%(VueDistribution.Filename)%(VueDistribution.Extension)</RelativePath>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+                <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
 
 </Project>

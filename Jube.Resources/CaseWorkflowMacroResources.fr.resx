@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne peut pas dépasser {0} caractères.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>Le JavaScript est requis.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>Une URL de webhook est requise lorsque le point de terminaison HTTP est activé.</value>
   </data>
@@ -80,5 +77,14 @@
   </data>
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>L'emplacement de l'image doit être le nom de fichier d'une icône et ne peut pas contenir de séparateurs de chemin.</value>
+  </data>
+    <data name="HttpEndpointInvalid" xml:space="preserve">
+    <value>Le point de terminaison HTTP doit être une URL http ou https absolue dont le schéma, l'hôte et le port sont écrits littéralement, avec des jetons uniquement dans le chemin et la requête.</value>
+  </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>Le message de réussite ne peut pas dépasser {0} caractères.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>Le message d'échec ne peut pas dépasser {0} caractères.</value>
   </data>
 </root>

@@ -22,7 +22,8 @@ namespace Jube.Data.Repository
 
     public class CachePayloadRemovalBatchEntryRepository(DbContext dbContext)
     {
-        public Task BulkCopyAsync(List<CachePayloadRemovalBatchEntry> cachePayloadRemovalBatchEntryList, CancellationToken token = default)
+        public Task BulkCopyAsync(List<CachePayloadRemovalBatchEntry> cachePayloadRemovalBatchEntryList,
+            CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(cachePayloadRemovalBatchEntryList, token);
         }

@@ -51,13 +51,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             if (withReplacement)
             {
-                indices = Enumerable.Range(0, sampleSize).Select(_ => random.Next(rowCount)).ToArray();
+                indices = [.. Enumerable.Range(0, sampleSize).Select(_ => random.Next(rowCount))];
             }
             else
             {
                 var all = DataPreparationGuard.Range(rowCount);
                 DataPreparationGuard.Shuffle(all, random);
-                indices = all.Take(sampleSize).OrderBy(i => i).ToArray();
+                indices = [.. all.Take(sampleSize).OrderBy(i => i)];
             }
 
             return new IndexSampleResult(indices, DataPreparationGuard.Complement(indices, rowCount), seed);
@@ -71,7 +71,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         public StratifiedSampleResult SampleStratified(
             [Description(
                 "The stratum name for each row, in row order; rows with the same text belong to the same stratum.")]
-            string[] strata,
+            string?[] strata,
             [Description("Total number of rows to draw, at least 1 and not more than the number of rows.")]
             int sampleSize,
             [Description(
@@ -97,8 +97,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 .ToArray();
 
             var allocation = equalAllocation
-                ? EqualAllocation(groups.Select(g => g.Rows.Length).ToArray(), sampleSize)
-                : ProportionalAllocation(groups.Select(g => g.Rows.Length).ToArray(), sampleSize);
+                ? EqualAllocation([.. groups.Select(g => g.Rows.Length)], sampleSize)
+                : ProportionalAllocation([.. groups.Select(g => g.Rows.Length)], sampleSize);
 
             var random = new Random(seed);
             var chosen = new List<int>();
@@ -113,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var indices = chosen.OrderBy(i => i).ToArray();
 
             return new StratifiedSampleResult(indices, DataPreparationGuard.Complement(indices, strata.Length),
-                groups.Select((g, k) => new StratumAllocation(g.Key, g.Rows.Length, allocation[k])).ToArray(), seed);
+                [.. groups.Select((g, k) => new StratumAllocation(g.Key, g.Rows.Length, allocation[k]))], seed);
         }
 
         [AdvancedAnalyticsTool("SampleSystematic")]
@@ -180,7 +180,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 }
             }
 
-            return reservoir.OrderBy(i => i).ToArray();
+            return [.. reservoir.OrderBy(i => i)];
         }
 
         [AdvancedAnalyticsTool("SampleWeighted")]
@@ -224,9 +224,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                         nameof(sampleSize));
                 }
 
-                return Enumerable.Range(0, weights.Length).Where(i => weights[i] > 0)
-                    .Select(i => (Row: i, Key: Math.Log(1 - random.NextDouble()) / weights[i]))
-                    .OrderByDescending(x => x.Key).Take(sampleSize).Select(x => x.Row).OrderBy(i => i).ToArray();
+                return
+                [
+                    .. Enumerable.Range(0, weights.Length).Where(i => weights[i] > 0)
+                        .Select(i => (Row: i, Key: Math.Log(1 - random.NextDouble()) / weights[i]))
+                        .OrderByDescending(x => x.Key).Take(sampleSize).Select(x => x.Row).OrderBy(i => i)
+                ];
             }
 
             var cumulative = new double[weights.Length];
@@ -238,13 +241,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 cumulative[i] = total;
             }
 
-            return Enumerable.Range(0, sampleSize).Select(_ =>
-            {
-                var u = random.NextDouble() * total;
-                var position = Array.FindIndex(cumulative, c => c > u);
+            return
+            [
+                .. Enumerable.Range(0, sampleSize).Select(_ =>
+                {
+                    var u = random.NextDouble() * total;
+                    var position = Array.FindIndex(cumulative, c => c > u);
 
-                return position < 0 ? weights.Length - 1 : position;
-            }).ToArray();
+                    return position < 0 ? weights.Length - 1 : position;
+                })
+            ];
         }
 
         [AdvancedAnalyticsTool("SampleClusters")]
@@ -254,7 +260,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         public ClusterSampleResult SampleClusters(
             [Description(
                 "The group name for each row, in row order; rows with the same text belong to the same group.")]
-            string[] groupKeys,
+            string?[] groupKeys,
             [Description("Number of groups to choose, at least 1 and not more than the number of distinct groups.")]
             int groupCount,
             [Description("Seed that makes the draw reproducible. Default 1.")]
@@ -330,7 +336,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             }
 
             var split = DataSplit.Split(
-                useLabels ? labels!.Select(l => (double)l).ToArray() : new double[rowCount],
+                useLabels ? [.. labels!.Select(l => (double)l)] : new double[rowCount],
                 trainFraction, validationFraction, testFraction, seed, useLabels);
 
             return new SplitResult(split.Train, split.Validation, split.Test, seed);
@@ -344,7 +350,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         public SplitResult SplitByGroup(
             [Description(
                 "The group name for each row, in row order; rows with the same text belong to the same group.")]
-            string[] groupKeys,
+            string?[] groupKeys,
             [Description("Target share of rows for training, between 0 and 1. Default 0.6.")]
             double trainFraction = 0.6,
             [Description("Target share of rows for validation, between 0 and 1. Default 0.2.")]
@@ -370,7 +376,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     nameof(trainFraction));
             }
 
-            var split = GroupSplit.Split(groupKeys.Select(g => g ?? string.Empty).ToArray(), trainFraction,
+            var split = GroupSplit.Split([.. groupKeys.Select(g => g ?? string.Empty)], trainFraction,
                 validationFraction, testFraction, seed);
 
             return new SplitResult(split.Train, split.Validation, split.Test, seed);
@@ -421,18 +427,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var validationCount = (int)Math.Floor(n * validationFraction);
             var testCount = (int)Math.Floor(n * testFraction);
 
-            var validationStart = trainCount;
-            var testStart = validationStart + validationCount;
+            var testStart = trainCount + validationCount;
 
             var train = order.Take(trainCount).ToArray();
 
-            var validation = order.Skip(validationStart + (validationCount > 0 ? purgeGap : 0))
+            var validation = order.Skip(trainCount + (validationCount > 0 ? purgeGap : 0))
                 .Take(Math.Max(0, validationCount - (validationCount > 0 ? purgeGap : 0))).ToArray();
             var test = order.Skip(testStart + (testCount > 0 ? purgeGap : 0))
                 .Take(Math.Max(0, testCount - (testCount > 0 ? purgeGap : 0))).ToArray();
 
             return new TimeSplitResult(train, validation, test,
-                validationCount > 0 && testStart > 0 ? times[order[validationStart]] : double.NaN,
+                validationCount > 0 && testStart > 0 ? times[order[trainCount]] : double.NaN,
                 testCount > 0 && testStart < n ? times[order[testStart]] : double.NaN);
         }
 
@@ -468,7 +473,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             DataPreparationGuard.Labels(labels, nameof(labels));
             ValidateFolds(labels.Length, folds);
 
-            return ToFolds(KFoldSplit.Stratified(labels.Select(l => (double)l).ToArray(), folds, seed));
+            return ToFolds(KFoldSplit.Stratified([.. labels.Select(l => (double)l)], folds, seed));
         }
 
         [AdvancedAnalyticsTool("GenerateGroupKFolds")]
@@ -478,7 +483,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         public FoldResult[] GenerateGroupKFolds(
             [Description(
                 "The group name for each row, in row order; rows with the same text belong to the same group.")]
-            string[] groupKeys,
+            string?[] groupKeys,
             [Description("Number of folds, at least 2. Default 5.")]
             int folds = 5,
             [Description("Seed that makes the shuffle reproducible. Default 1.")]
@@ -560,13 +565,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             [Description("Number of rows, between 2 and 1000.")]
             int rowCount)
         {
-            if (rowCount < 2 || rowCount > 1000)
+            if (rowCount is < 2 or > 1000)
             {
                 throw new ArgumentException("rowCount must be between 2 and 1000 for leave-one-out.", nameof(rowCount));
             }
 
-            return Enumerable.Range(0, rowCount).Select(i => new FoldResult(i,
-                Enumerable.Range(0, rowCount).Where(r => r != i).ToArray(), new[] { i })).ToArray();
+            return
+            [
+                .. Enumerable.Range(0, rowCount).Select(i => new FoldResult(i,
+                    [.. Enumerable.Range(0, rowCount).Where(r => r != i)], [i]))
+            ];
         }
 
         [AdvancedAnalyticsTool("GenerateRepeatedKFolds")]
@@ -598,13 +606,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             for (var r = 0; r < repeats; r++)
             {
                 var split = labels is { Length: > 0 }
-                    ? KFoldSplit.Stratified(labels.Select(l => (double)l).ToArray(), folds, seed + r)
+                    ? KFoldSplit.Stratified([.. labels.Select(l => (double)l)], folds, seed + r)
                     : KFoldSplit.Split(rowCount, folds, seed + r);
 
                 results.AddRange(split.Select((f, i) => new RepeatedFoldResult(r, i, f.Train, f.Test)));
             }
 
-            return results.ToArray();
+            return [.. results];
         }
 
         [AdvancedAnalyticsTool("GenerateBootstrapSamples")]
@@ -631,14 +639,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var size = sampleSize == 0 ? rowCount : sampleSize;
 
-            return Enumerable.Range(0, resamples).Select(r =>
-            {
-                var random = new Random(unchecked(seed * 486187739 + r));
-                var inBag = Enumerable.Range(0, size).Select(_ => random.Next(rowCount)).ToArray();
+            return
+            [
+                .. Enumerable.Range(0, resamples).Select(r =>
+                {
+                    var random = new Random(unchecked(seed * 486187739 + r));
+                    var inBag = Enumerable.Range(0, size).Select(_ => random.Next(rowCount)).ToArray();
 
-                return new BootstrapSampleResult(r, inBag,
-                    DataPreparationGuard.Complement(inBag.Distinct().ToArray(), rowCount));
-            }).ToArray();
+                    return new BootstrapSampleResult(r, inBag,
+                        DataPreparationGuard.Complement([.. inBag.Distinct()], rowCount));
+                })
+            ];
         }
 
         [AdvancedAnalyticsTool("GeneratePermutation")]
@@ -674,7 +685,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         private static FoldResult[] ToFolds(SplitFold[] folds)
         {
-            return folds.Select((f, i) => new FoldResult(i, f.Train, f.Test)).ToArray();
+            return [.. folds.Select((f, i) => new FoldResult(i, f.Train, f.Test))];
         }
 
         private static int[] ProportionalAllocation(int[] sizes, int sample)
@@ -690,7 +701,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 allocation[g]++;
             }
 
-            return allocation.Select((a, g) => Math.Min(a, sizes[g])).ToArray();
+            return [.. allocation.Select((a, g) => Math.Min(a, sizes[g]))];
         }
 
         private static int[] EqualAllocation(int[] sizes, int sample)

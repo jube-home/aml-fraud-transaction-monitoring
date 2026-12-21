@@ -92,7 +92,7 @@ namespace Jube.Charting.More
             foreach (var (name, values, color) in groups)
             {
                 ChartLimits.Observations(values.Length);
-                var silvermanBandwidth = this.bandwidth ?? DensityMath.SilvermanBandwidth(values) * adjust;
+                var silvermanBandwidth = bandwidth ?? DensityMath.SilvermanBandwidth(values) * adjust;
                 var estimate = DensityMath.Estimate(values, silvermanBandwidth, points, 3, lower, upper);
 
                 var label = name + " (n=" + estimate.Count + ", bandwidth " +

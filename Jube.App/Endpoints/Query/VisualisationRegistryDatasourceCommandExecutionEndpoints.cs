@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -18,12 +19,15 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Dto.Repository.VisualisationRegistryDatasource;
 using Jube.Service.Exceptions.Query.VisualisationRegistryDatasourceCommandExecution;
 using Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -34,6 +38,7 @@ namespace Jube.App.Endpoints.Query
 {
     public static class VisualisationRegistryDatasourceCommandExecutionEndpoints
     {
+        private const string CardBase = "/api/VisualisationRegistryDatasource";
         private const string Base = "/api/GetByVisualisationRegistryDatasourceCommandExecutionQuery";
 
         private static readonly JsonSerializerSettings serializerSettings = new()
@@ -47,11 +52,23 @@ namespace Jube.App.Endpoints.Query
         public static void MapVisualisationRegistryDatasourceCommandExecutionEndpoints(
             this IEndpointRouteBuilder endpoints)
         {
-            var group = endpoints.MapGroup(Base)
+            endpoints.MapGroup(CardBase)
                 .RequireAuthorization()
-                .WithTags("VisualisationRegistryDatasourceCommandExecution");
+                .WithTags("VisualisationRegistryDatasourceCommandExecution")
+                .MapPost("{id:int}/Card", CardAsync)
+                .RequirePermission(VisualisationRegistryDatasourceCommandExecutionService.RequiredPermissions)
+                .Produces<VisualisationRegistryDatasourceCardDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("VisualisationRegistryDatasourceCommandExecutionCard");
 
-            group.MapPost("{id:int}", ExecuteAsync)
+            endpoints.MapGroup(Base)
+                .RequireAuthorization()
+                .WithTags("VisualisationRegistryDatasourceCommandExecution")
+                .MapPost("{id:int}", ExecuteAsync)
+                .RequirePermission(VisualisationRegistryDatasourceCommandExecutionService.RequiredPermissions)
+                .Produces((int)HttpStatusCode.OK, contentType: "application/json")
+                .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("VisualisationRegistryDatasourceCommandExecutionExecute");
         }
 
@@ -144,6 +161,83 @@ namespace Jube.App.Endpoints.Query
             catch (Exception e)
             {
                 log.Error($"POST {Base}/{id}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> CardAsync(int id,
+            [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)]
+            VisualisationRegistryDatasourceCardRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"POST {CardBase}/{id}/Card: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await VisualisationRegistryDatasourceCommandExecutionService.CreateAsync(dbContext, user,
+                    log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
+
+                return TypedResults.Ok(await service.CardAsync(id, request, token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CardBase}/{id}/Card: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CardBase}/{id}/Card: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CardBase}/{id}/Card: 404 user={user}");
+                }
+
+                return TypedResults.NotFound();
+            }
+            catch (InvalidParametersException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CardBase}/{id}/Card: 400 user={user} message={ex.Message}");
+                }
+
+                return TypedResults.BadRequest(new { code = ex.Code, message = ex.Message });
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"POST {CardBase}/{id}/Card: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {CardBase}/{id}/Card: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }

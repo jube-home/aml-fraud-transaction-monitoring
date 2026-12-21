@@ -353,9 +353,9 @@ namespace Accord.Math
         public static T[] KHot<T>(int[] indices, T[] result)
         {
             var one = Constants.One<T>();
-            for (var i = 0; i < indices.Length; i++)
+            foreach (var index in indices)
             {
-                result[indices[i]] = one;
+                result[index] = one;
             }
 
             return result;
@@ -397,9 +397,9 @@ namespace Accord.Math
 #endif
         public static double[] KHot(int[] indices, double[] result)
         {
-            for (var i = 0; i < indices.Length; i++)
+            foreach (var index in indices)
             {
-                result[indices[i]] = 1;
+                result[index] = 1;
             }
 
             return result;
@@ -452,9 +452,9 @@ namespace Accord.Math
         /// </returns>
         public static int[] Histogram(this int[] labels, int[] result)
         {
-            for (var i = 0; i < labels.Length; i++)
+            foreach (var label in labels)
             {
-                result[labels[i]]++;
+                result[label]++;
             }
 
             return result;

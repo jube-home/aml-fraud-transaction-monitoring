@@ -50,7 +50,7 @@ public static class CaseAttackStrings
     ];
 
     public static IReadOnlyList<string> Seeds { get; } = [.. sqlSeeds, .. markupSeeds, .. otherSeeds];
-    public static IReadOnlyList<string> SqlOnly { get; } = sqlSeeds;
+    public static IReadOnlyList<string> SqlOnly => sqlSeeds;
     public static IReadOnlyList<string> Mutated { get; } = [.. Seeds.SelectMany(Variants).Distinct()];
     public static IReadOnlyList<string> MutatedSql { get; } = [.. sqlSeeds.SelectMany(Variants).Distinct()];
 
@@ -71,7 +71,7 @@ public static class CaseAttackStrings
         yield return "1" + seed;
         yield return seed + seed;
         yield return $" {seed} ";
-        yield return seed + "\u0000";
+        yield return seed + "\0";
     }
 
     private static string AlternateCase(string value)

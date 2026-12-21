@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,8 @@ using Jube.Engine.AdvancedAnalytics.DimensionReduction.Models;
 using Jube.Engine.AdvancedAnalytics.Training.Models;
 using Jube.Data.Query.GetNextAdvancedAnalyticsTrainingRunQuery;
 using Jube.Analytics;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
@@ -46,8 +49,10 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         Func<DbContext> contextFactory,
         Func<DateTime> clock = null,
         string engineName = null,
-        AdvancedAnalyticsTrainingInputResolver resolver = null)
+        AdvancedAnalyticsTrainingInputResolver resolver = null,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
         public const string EngineStoppedError = "The engine stopped while the run was in progress.";
         public const string TimeoutError = "The run exceeded the maximum run duration and was cancelled.";
         public const string StoppedByRequestError = "The run was stopped on request.";
@@ -179,6 +184,12 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             }
         }
 
+        private static readonly TimeSpan trainingWarnAfter = TimeSpan.FromHours(6);
+
+        private BackgroundJob PassJob => jobs.Register("AdvancedAnalyticsTrainingTask", trainingWarnAfter);
+
+        private BackgroundJob RunJob => jobs.Register("AdvancedAnalyticsTrainingRun", trainingWarnAfter, true);
+
         public async Task StartAsync(CancellationToken token = default)
         {
             var consecutiveErrors = 0;
@@ -199,24 +210,39 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 while (!token.IsCancellationRequested)
                 {
-                    try
-                    {
-                        await RunPassAsync(token).ConfigureAwait(false);
-                        consecutiveErrors = 0;
-                    }
-                    catch (OperationCanceledException) when (token.IsCancellationRequested)
-                    {
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        consecutiveErrors++;
+                    await PlatformHoldGate.WaitAsync("AdvancedAnalyticsTrainingTask", token).ConfigureAwait(false);
 
-                        log.Error($"Advanced Analytics Training: pass failed as {ex}  backing off " +
-                                  $"(consecutive errors {consecutiveErrors}).");
+                    {
+                        using var passRun = PassJob.Start();
+
+                        try
+                        {
+                            var startedRuns = await RunPassAsync(token).ConfigureAwait(false);
+                            consecutiveErrors = 0;
+
+                            passRun.Items(startedRuns);
+
+                            if (startedRuns == 0)
+                            {
+                                passRun.Skipped();
+                            }
+                        }
+                        catch (OperationCanceledException) when (token.IsCancellationRequested)
+                        {
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            passRun.Failed(ex);
+                            consecutiveErrors++;
+
+                            log.Error($"Advanced Analytics Training: pass failed as {ex}  backing off " +
+                                      $"(consecutive errors {consecutiveErrors}).");
+                        }
                     }
 
-                    await Task.Delay(NextDelay(consecutiveErrors), token).ConfigureAwait(false);
+                    await JobWakeSignal.WaitAsync(JobWakeNames.AdvancedAnalyticsTraining, NextDelay(consecutiveErrors),
+                        token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException)
@@ -261,6 +287,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
                 try
                 {
+                    await PlatformHoldGate.WaitWithinRunAsync("AdvancedAnalyticsTrainingTask:Claim", token)
+                        .ConfigureAwait(false);
+
                     var claimContext = contextFactory();
 
                     try
@@ -270,7 +299,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     }
                     finally
                     {
-                        await claimContext.DisposeAsync(token).ConfigureAwait(false);
+                        await claimContext.DisposeAsync().ConfigureAwait(false);
                     }
                 }
                 catch
@@ -308,7 +337,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             try
             {
                 var recovered = await AdvancedAnalyticsTrainingRunRepository
-                    .RecoverStaleAsync(context, now - settings.StaleThreshold, now, EngineStoppedError, token)
+                    .RecoverStaleAsync(context, PlatformHoldStale.Cutoff(now, settings.StaleThreshold), now,
+                        EngineStoppedError, token)
                     .ConfigureAwait(false);
 
                 if (recovered.Count > 0)
@@ -319,7 +349,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             }
             finally
             {
-                await context.DisposeAsync(token).ConfigureAwait(false);
+                await context.DisposeAsync().ConfigureAwait(false);
             }
         }
 
@@ -345,6 +375,11 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
         private async Task DrainAsync()
         {
+            if (PlatformHoldShutdown.SkipsStoreWork("AdvancedAnalyticsTrainingTask", log.Info))
+            {
+                return;
+            }
+
             try
             {
                 using var grace = new CancellationTokenSource(settings.ShutdownGrace);
@@ -363,13 +398,22 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
             self[0] = Task.Run(async () =>
             {
+                using var trainingRun = RunJob.Start();
+
                 try
                 {
-                    await gate.WaitAsync(shutdown).ConfigureAwait(false);
+                    await gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+                    shutdown.ThrowIfCancellationRequested();
                     await RunClaimedAsync(run, shutdown).ConfigureAwait(false);
+                    trainingRun.Items(1);
                 }
                 catch (Exception ex)
                 {
+                    if (ex is not OperationCanceledException)
+                    {
+                        trainingRun.Failed(ex);
+                    }
+
                     log.Error($"Advanced Analytics Training: run {run.Id} escaped its handler as {ex}");
                 }
                 finally
@@ -460,6 +504,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 {
                     string status;
 
+                    // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
                     switch (claimed.ModelKindId)
                     {
                         case AdvancedAnalyticsModelKind.KMeansClustererPipeline:
@@ -748,6 +793,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 neuralNetworkClassifierExecutor.Trainer = NeuralNetworkClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = neuralNetworkClassifierExecutor.Trainer;
+                            neuralNetworkClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.NeuralNetworkClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = NeuralNetworkClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -762,7 +815,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 Input = arguments.Input,
                                 VariableCount = arguments.VariableNames?.Length ?? 0,
                                 Settings = settings,
-                                UtcNow = clock()
+                                UtcNow = clock(),
+                                Partition = partition
                             }, linked.Token).ConfigureAwait(false);
 
                             var result = await neuralNetworkClassifierExecutor.ExecuteAsync(run, arguments,
@@ -782,6 +836,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 randomForestClassifierExecutor.Trainer = RandomForestClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = randomForestClassifierExecutor.Trainer;
+                            randomForestClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.RandomForestClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = RandomForestClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -800,7 +862,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                             Input = arguments.Input,
                                             VariableCount = arguments.VariableNames?.Length ?? 0,
                                             Settings = settings,
-                                            UtcNow = clock()
+                                            UtcNow = clock(),
+                                            Partition = partition
                                         }, innerToken).ConfigureAwait(false);
 
                                     return (resolved.Inputs, resolved.Labels);
@@ -821,6 +884,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 decisionTreeClassifierExecutor.Trainer = DecisionTreeClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = decisionTreeClassifierExecutor.Trainer;
+                            decisionTreeClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.DecisionTreeClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = DecisionTreeClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -839,7 +910,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                             Input = arguments.Input,
                                             VariableCount = arguments.VariableNames?.Length ?? 0,
                                             Settings = settings,
-                                            UtcNow = clock()
+                                            UtcNow = clock(),
+                                            Partition = partition
                                         }, innerToken).ConfigureAwait(false);
 
                                     return (resolved.Inputs, resolved.Labels);
@@ -859,6 +931,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 naiveBayesClassifierExecutor.Trainer = NaiveBayesClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = naiveBayesClassifierExecutor.Trainer;
+                            naiveBayesClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.NaiveBayesClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = NaiveBayesClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -873,7 +953,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 Input = arguments.Input,
                                 VariableCount = arguments.VariableNames?.Length ?? 0,
                                 Settings = settings,
-                                UtcNow = clock()
+                                UtcNow = clock(),
+                                Partition = partition
                             }, linked.Token).ConfigureAwait(false);
 
                             var result = await naiveBayesClassifierExecutor.ExecuteAsync(run, arguments,
@@ -894,6 +975,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                     TreeAugmentedNaiveBayesClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = treeAugmentedNaiveBayesClassifierExecutor.Trainer;
+                            treeAugmentedNaiveBayesClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.TreeAugmentedNaiveBayesClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments =
                                 TreeAugmentedNaiveBayesClassifierTrainingArguments.FromJson(claimed.Arguments);
 
@@ -909,7 +998,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 Input = arguments.Input,
                                 VariableCount = arguments.VariableNames?.Length ?? 0,
                                 Settings = settings,
-                                UtcNow = clock()
+                                UtcNow = clock(),
+                                Partition = partition
                             }, linked.Token).ConfigureAwait(false);
 
                             var result = await treeAugmentedNaiveBayesClassifierExecutor.ExecuteAsync(run, arguments,
@@ -927,6 +1017,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                             {
                                 baggingClassifierExecutor.Trainer = BaggingClassifierTrainer;
                             }
+
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = baggingClassifierExecutor.Trainer;
+                            baggingClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.BaggingClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
 
                             var arguments = BaggingClassifierTrainingArguments.FromJson(claimed.Arguments);
 
@@ -946,7 +1044,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                             Input = arguments.Input,
                                             VariableCount = arguments.VariableNames?.Length ?? 0,
                                             Settings = settings,
-                                            UtcNow = clock()
+                                            UtcNow = clock(),
+                                            Partition = partition
                                         }, innerToken).ConfigureAwait(false);
 
                                     return (resolved.Inputs, resolved.Labels);
@@ -966,6 +1065,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 adaBoostClassifierExecutor.Trainer = AdaBoostClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = adaBoostClassifierExecutor.Trainer;
+                            adaBoostClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.AdaBoostClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = AdaBoostClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -984,7 +1091,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                             Input = arguments.Input,
                                             VariableCount = arguments.VariableNames?.Length ?? 0,
                                             Settings = settings,
-                                            UtcNow = clock()
+                                            UtcNow = clock(),
+                                            Partition = partition
                                         }, innerToken).ConfigureAwait(false);
 
                                     return (resolved.Inputs, resolved.Labels);
@@ -1005,6 +1113,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 gradientBoostingClassifierExecutor.Trainer = GradientBoostingClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = gradientBoostingClassifierExecutor.Trainer;
+                            gradientBoostingClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.GradientBoostingClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = GradientBoostingClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -1023,7 +1139,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                             Input = arguments.Input,
                                             VariableCount = arguments.VariableNames?.Length ?? 0,
                                             Settings = settings,
-                                            UtcNow = clock()
+                                            UtcNow = clock(),
+                                            Partition = partition
                                         }, innerToken).ConfigureAwait(false);
 
                                     return (resolved.Inputs, resolved.Labels);
@@ -1044,6 +1161,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 linearSupportVectorClassifierExecutor.Trainer = LinearSupportVectorClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = linearSupportVectorClassifierExecutor.Trainer;
+                            linearSupportVectorClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.LinearSupportVectorClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = LinearSupportVectorClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -1058,7 +1183,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 Input = arguments.Input,
                                 VariableCount = arguments.VariableNames?.Length ?? 0,
                                 Settings = settings,
-                                UtcNow = clock()
+                                UtcNow = clock(),
+                                Partition = partition
                             }, linked.Token).ConfigureAwait(false);
 
                             var result = await linearSupportVectorClassifierExecutor.ExecuteAsync(run, arguments,
@@ -1078,6 +1204,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 kernelSupportVectorClassifierExecutor.Trainer = KernelSupportVectorClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = kernelSupportVectorClassifierExecutor.Trainer;
+                            kernelSupportVectorClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.KernelSupportVectorClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = KernelSupportVectorClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -1092,7 +1226,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 Input = arguments.Input,
                                 VariableCount = arguments.VariableNames?.Length ?? 0,
                                 Settings = settings,
-                                UtcNow = clock()
+                                UtcNow = clock(),
+                                Partition = partition
                             }, linked.Token).ConfigureAwait(false);
 
                             var result = await kernelSupportVectorClassifierExecutor.ExecuteAsync(run, arguments,
@@ -1112,6 +1247,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 kNearestNeighboursClassifierExecutor.Trainer = KNearestNeighboursClassifierTrainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = kNearestNeighboursClassifierExecutor.Trainer;
+                            kNearestNeighboursClassifierExecutor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : Classification.KNearestNeighboursClassifierTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = KNearestNeighboursClassifierTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -1126,7 +1269,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 Input = arguments.Input,
                                 VariableCount = arguments.VariableNames?.Length ?? 0,
                                 Settings = settings,
-                                UtcNow = clock()
+                                UtcNow = clock(),
+                                Partition = partition
                             }, linked.Token).ConfigureAwait(false);
 
                             var result = await kNearestNeighboursClassifierExecutor.ExecuteAsync(run, arguments,
@@ -1280,6 +1424,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 executor.Trainer = Trainer;
                             }
 
+                            var partition = new AdvancedAnalyticsPartition();
+                            var train = executor.Trainer;
+                            executor.Trainer = (inputs, labels, names, options, innerToken) =>
+                                partition.Split == null
+                                    ? train(inputs, labels, names, options, innerToken)
+                                    : LogisticRegressionTrainer.TrainWithSplit(inputs, labels, names, options,
+                                        partition.Split, innerToken);
+
                             var arguments = AdvancedAnalyticsTrainingArguments.FromJson(claimed.Arguments);
 
                             arguments.Input ??= claimed.InputPointer.HasValue
@@ -1287,7 +1439,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                 : new AdvancedAnalyticsTrainingInput();
 
                             var result = await executor.ExecuteAsync(run, arguments,
-                                token => resolver.ResolveAsync(new AdvancedAnalyticsTrainingInputContext
+                                async token =>
+                                {
+                                    var resolved = await resolver.ResolveAsync(new AdvancedAnalyticsTrainingInputContext
                                 {
                                     DbContext = context,
                                     TenantRegistryId = claimed.TenantRegistryId,
@@ -1295,8 +1449,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                                     Input = arguments.Input,
                                     VariableCount = arguments.VariableNames?.Length ?? 0,
                                     Settings = settings,
-                                    UtcNow = clock()
-                                }, token), linked.Token).ConfigureAwait(false);
+                                    UtcNow = clock(),
+                                    Partition = partition
+                                    }, token).ConfigureAwait(false);
+
+                                    arguments.BaseRateOverride ??= resolved.PopulationRate;
+
+                                    return resolved;
+                                }, linked.Token).ConfigureAwait(false);
 
                             status = result.Status.ToString();
                             break;
@@ -1373,7 +1533,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     log.Warn($"Advanced Analytics Training: run {claimed.Id} left without a terminal status.");
                 }
 
-                await context.DisposeAsync(linked.Token).ConfigureAwait(false);
+                await context.DisposeAsync().ConfigureAwait(false);
             }
         }
 
@@ -1562,23 +1722,22 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 return linearSupportVectorClassifierExecutor.RecordTerminalAsync(runId, status, error);
             }
 
-            if (kernelSupportVectorClassifierExecutor != null)
-            {
-                return kernelSupportVectorClassifierExecutor.RecordTerminalAsync(runId, status, error);
-            }
-
-            return executor!.RecordTerminalAsync(runId, status, error);
+            return kernelSupportVectorClassifierExecutor != null
+                ? kernelSupportVectorClassifierExecutor.RecordTerminalAsync(runId, status, error)
+                : executor!.RecordTerminalAsync(runId, status, error);
         }
 
         private async Task MonitorAsync(int runId, CancellationTokenSource userStop, CancellationToken token)
         {
-            var context = contextFactory();
-
             try
             {
                 while (!token.IsCancellationRequested)
                 {
                     await Task.Delay(settings.HeartbeatInterval, token).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitAsync("AdvancedAnalyticsTrainingTask:Heartbeat", token)
+                        .ConfigureAwait(false);
+
+                    var context = contextFactory();
 
                     try
                     {
@@ -1597,14 +1756,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     {
                         log.Error($"Advanced Analytics Training: heartbeat for run {runId} failed as {ex}");
                     }
+                    finally
+                    {
+                        await context.DisposeAsync().ConfigureAwait(false);
+                    }
                 }
             }
             catch (OperationCanceledException)
             {
-            }
-            finally
-            {
-                await context.DisposeAsync(token).ConfigureAwait(false);
             }
         }
     }

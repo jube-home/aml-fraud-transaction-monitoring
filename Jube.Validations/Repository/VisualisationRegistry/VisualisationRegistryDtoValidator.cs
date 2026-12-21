@@ -21,11 +21,18 @@ namespace Jube.Validations.Repository.VisualisationRegistry
 {
     public sealed class VisualisationRegistryDtoValidator : AbstractValidator<VisualisationRegistryDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
 
         public VisualisationRegistryDtoValidator(VisualisationRegistryRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[VisualisationRegistryResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

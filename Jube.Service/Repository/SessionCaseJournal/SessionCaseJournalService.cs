@@ -254,11 +254,13 @@ namespace Jube.Service.Repository.SessionCaseJournal
 
         private static bool IsStorable(JsonElement element)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (element.ValueKind)
             {
                 case JsonValueKind.String:
                     return element.GetString() is not { } text || !text.Contains('\0');
                 case JsonValueKind.Object:
+                    // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                     foreach (var property in element.EnumerateObject())
                     {
                         if (property.Name.Contains('\0') || !IsStorable(property.Value))
@@ -269,6 +271,7 @@ namespace Jube.Service.Repository.SessionCaseJournal
 
                     return true;
                 case JsonValueKind.Array:
+                    // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                     foreach (var item in element.EnumerateArray())
                     {
                         if (!IsStorable(item))

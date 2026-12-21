@@ -133,7 +133,7 @@ namespace Accord.MachineLearning.Performance
                 lengths.Add(p.Length);
             }
 
-            return lengths.ToArray();
+            return [.. lengths];
         }
 
         /// <summary>

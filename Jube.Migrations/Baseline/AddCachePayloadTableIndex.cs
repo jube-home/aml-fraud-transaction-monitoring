@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220529090400)]
-    public class AddCachePayloadTableIndex : Migration
+    public class AddCachePayloadTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

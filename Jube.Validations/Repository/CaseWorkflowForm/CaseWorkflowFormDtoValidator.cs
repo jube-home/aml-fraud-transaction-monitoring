@@ -12,6 +12,7 @@
  */
 
 using FluentValidation;
+using Jube.Case.Outbound;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowForm;
 using Jube.Resources;
@@ -22,7 +23,7 @@ namespace Jube.Validations.Repository.CaseWorkflowForm
     public sealed class CaseWorkflowFormDtoValidator : AbstractValidator<CaseWorkflowFormDto>
     {
         private const int MaxNameLength = 256;
-        private const int MaxDescriptionLength = 1024;
+        private const int MaxDescriptionLength = 500;
         private static readonly int[] httpEndpointTypeIds = [1, 2];
         private static readonly int[] notificationTypeIds = [1, 2];
 
@@ -78,6 +79,13 @@ namespace Jube.Validations.Repository.CaseWorkflowForm
                 .When(w => w.EnableHttpEndpoint)
                 .WithMessage(_ => localiser[CaseWorkflowFormResources.HttpEndpointTypeIdInvalid])
                 .WithErrorCode("HttpEndpointTypeIdInvalid");
+
+            RuleFor(p => p.HttpEndpoint)
+                .Must(PayloadEndpointCall.IsWellFormedTemplate)
+                .WithMessage(_ => localiser[CaseWorkflowFormResources.HttpEndpointInvalid])
+                .WithErrorCode("HttpEndpointInvalid")
+                .When(w => w.EnableHttpEndpoint && !string.IsNullOrWhiteSpace(w.HttpEndpoint)
+                                                && w.HttpEndpoint.Length <= 2048);
 
             RuleFor(p => p.HttpEndpoint)
                 .NotEmpty()

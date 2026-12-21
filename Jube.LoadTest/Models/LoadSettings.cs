@@ -23,7 +23,7 @@ namespace Jube.LoadTest.Models
         public static readonly IReadOnlyList<ContainerRole> DefaultContainerRoles =
         [
             new("Postgres", ["postgres", "patroni"]),
-            new("Redis", ["redis"]),
+            new("RESP", ["resp", "garnet", "redis"]),
             new("Sentinel", ["sentinel"]),
             new("Etcd", ["etcd"]),
             new("HAProxy", ["haproxy"]),
@@ -45,11 +45,12 @@ namespace Jube.LoadTest.Models
         public long KeyPoolSize { get; init; } = 1_000_000;
         public double KeySkew { get; init; } = 0.8;
         public bool UseUniformKeyDistribution { get; init; }
+        public double DuplicateRate { get; init; }
         public IReadOnlyList<ContainerRole> ContainerRoles { get; init; } = DefaultContainerRoles;
         public bool ContainerNamePatternsAreRegex { get; init; }
         public bool SampleContainerStats { get; init; } = true;
         public bool SampleHostStats { get; init; } = true;
         public string? PostgresConnectionString { get; init; }
-        public string? RedisConnectionString { get; init; }
+        public string? RespConnectionString { get; init; }
     }
 }

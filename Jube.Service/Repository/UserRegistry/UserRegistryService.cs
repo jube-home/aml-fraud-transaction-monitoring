@@ -11,13 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Security;
+using Jube.Dto.Authentication;
 using Jube.Dto.Filter;
 using Jube.Dto.Repository.UserRegistry;
 using Jube.Dto.Validation;
+using Jube.Mfa.Totp;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
@@ -31,7 +34,9 @@ using Jube.Validations.Repository.UserRegistry;
 using log4net;
 using Microsoft.Extensions.Localization;
 using PermissionValidation = Jube.Service.Security.PermissionValidation;
+using PrivilegeEscalationGuard = Jube.Service.Security.PrivilegeEscalationGuard;
 using RulePoco = Jube.Data.Poco.UserRegistry;
+using Jube.Data.Query.ResetUserRegistryTotpByIdQuery;
 
 namespace Jube.Service.Repository.UserRegistry
 {
@@ -43,6 +48,7 @@ namespace Jube.Service.Repository.UserRegistry
         private readonly DbContext dbContext;
         private readonly DynamicEnvironment.DynamicEnvironment dynamicEnvironment;
         private readonly ILog log;
+        private readonly PrivilegeEscalationGuard guard;
         private readonly PermissionValidation permissionValidation;
         private readonly UserRegistryRepository repository;
         private readonly IServiceChangeBus serviceChangeBus;
@@ -65,6 +71,7 @@ namespace Jube.Service.Repository.UserRegistry
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new UserRegistryRepository(dbContext, userName);
+            guard = new PrivilegeEscalationGuard(dbContext, tenantRegistryId, permissionValidation);
             var roleRegistryRepository = new RoleRegistryRepository(dbContext, userName);
             validator = new UserRegistryDtoValidator(repository, roleRegistryRepository, strings);
         }
@@ -114,11 +121,6 @@ namespace Jube.Service.Repository.UserRegistry
 
             return new UserRegistryService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
                 log, auditLog, serviceChangeBus, strings, dynamicEnvironment);
-        }
-
-        public static UserRegistryDto ToDto(RulePoco userRegistry)
-        {
-            return UserRegistryMapper.ToDto(userRegistry);
         }
 
         [Description("Lists every user account visible to the calling user's tenant. Unbounded -- intended for " +
@@ -557,7 +559,7 @@ namespace Jube.Service.Repository.UserRegistry
                      "-- calling twice creates two rows. The account has no usable password until a password " +
                      "reset is performed.")]
         [ServiceOperation("UserRegistryCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<RulePoco> InsertAsync(
+        public async Task<UserRegistryDto> InsertAsync(
             [Description("The user account to create.")]
             UserRegistryDto? model,
             CancellationToken token = default)
@@ -588,6 +590,9 @@ namespace Jube.Service.Repository.UserRegistry
                     throw new DtoValidationException(results);
                 }
 
+                await EnsureMayAssignRoleAsync("UserRegistry.Create", model.RoleRegistryGuid, token)
+                    .ConfigureAwait(false);
+
                 var newPoco = UserRegistryMapper.ToPoco(model);
 
                 newPoco.PasswordLocked = 0;
@@ -606,7 +611,7 @@ namespace Jube.Service.Repository.UserRegistry
                     log.Info($"UserRegistry.Create: created Id={saved.Id} name={saved.Name} user={userName}");
                 }
 
-                return saved;
+                return UserRegistryMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -616,6 +621,17 @@ namespace Jube.Service.Repository.UserRegistry
             catch (DtoValidationException)
             {
                 op.Outcome("invalid");
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"UserRegistry.Create: not found or not visible user={userName} name={model?.Name}");
+                }
+
                 throw;
             }
             catch (OperationCanceledException)
@@ -686,7 +702,7 @@ namespace Jube.Service.Repository.UserRegistry
                      "existing password and its expiry are always preserved; use the password reset operation to " +
                      "change them.")]
         [ServiceOperation("UserRegistryUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<RulePoco> UpdateAsync(
+        public async Task<UserRegistryDto> UpdateAsync(
             [Description("The user account to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             UserRegistryDto? model,
@@ -705,6 +721,8 @@ namespace Jube.Service.Repository.UserRegistry
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("UserRegistry.Update");
 
+                await EnsureMayActAsUserAsync("UserRegistry.Update", model.Id, token).ConfigureAwait(false);
+
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
                 if (!results.IsValid)
@@ -722,6 +740,14 @@ namespace Jube.Service.Repository.UserRegistry
 
                 try
                 {
+                    var existing = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
+
+                    if (existing is not null && existing.RoleRegistryGuid != model.RoleRegistryGuid)
+                    {
+                        await EnsureMayAssignRoleAsync("UserRegistry.Update", model.RoleRegistryGuid, token)
+                            .ConfigureAwait(false);
+                    }
+
                     var poco = UserRegistryMapper.ToPoco(model);
 
                     if (model.PasswordLocked is null)
@@ -760,7 +786,7 @@ namespace Jube.Service.Repository.UserRegistry
                     log.Info($"UserRegistry.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return UserRegistryMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -777,6 +803,12 @@ namespace Jube.Service.Repository.UserRegistry
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -823,6 +855,8 @@ namespace Jube.Service.Repository.UserRegistry
                     throw new KeyNotFoundException();
                 }
 
+                await EnsureMayActAsUserAsync("UserRegistry.UpdatePassword", model.Id, token).ConfigureAwait(false);
+
                 var generatedPassword = HashPassword.CreateSecurePassword(16);
 
                 var response = new UserRegistryPasswordResponseDto
@@ -857,6 +891,17 @@ namespace Jube.Service.Repository.UserRegistry
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"UserRegistry.UpdatePassword: not found or not visible id={model?.Id} user={userName}");
+                }
+
                 throw;
             }
             catch (OperationCanceledException)
@@ -898,6 +943,7 @@ namespace Jube.Service.Repository.UserRegistry
             try
             {
                 EnsurePermitted("UserRegistry.Delete");
+                await EnsureMayActAsUserAsync("UserRegistry.Delete", id, token).ConfigureAwait(false);
 
                 try
                 {
@@ -951,10 +997,59 @@ namespace Jube.Service.Repository.UserRegistry
             }
         }
 
-        [Description("Ends every browser and bearer-token (JWT) login session of a user in the caller's tenant: " +
-                     "each token issued before now is refused on its next request and the user must log in " +
-                     "again. API keys are not affected (they are revoked separately). Not registered as an " +
-                     "agent tool.")]
+        [Description("Clears a user's TOTP enrolment in the caller's tenant and issues a single use enrolment code, " +
+                     "returned once, which the user needs to enrol an authenticator again. The code works until the " +
+                     "authenticator is confirmed or MfaTotpEnrolmentCodeLifetimeHours pass. Needs the user " +
+                     "registry permission and is audited. Not registered as an agent tool.")]
+        public async Task<TotpEnrolmentCodeDto> ResetTotpAsync(int id, CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("UserRegistry", "ResetTotp", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("UserRegistry.ResetTotp");
+                await EnsureMayActAsUserAsync("UserRegistry.ResetTotp", id, token).ConfigureAwait(false);
+
+                var enrolmentCode = TotpEnrolmentCode.Generate();
+
+                var reset = await new ResetUserRegistryTotpByIdQuery(dbContext)
+                    .ExecuteAsync(id, TotpEnrolmentCode.Hash(enrolmentCode)!, DateTime.UtcNow, token)
+                    .ConfigureAwait(false);
+
+                if (reset == 0)
+                {
+                    throw new NotFoundException("The User was not found.");
+                }
+
+                op.Entity(id);
+                op.Updated();
+
+                return new TotpEnrolmentCodeDto { EnrolmentCode = enrolmentCode };
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("notfound");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"UserRegistry.ResetTotp: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
         public async Task RevokeTokensAsync(int id, CancellationToken token = default)
         {
             using var op = OperationScope.Start("UserRegistry", "RevokeTokens", userName, tenantRegistryId, auditLog,
@@ -968,6 +1063,7 @@ namespace Jube.Service.Repository.UserRegistry
             try
             {
                 EnsurePermitted("UserRegistry.RevokeTokens");
+                await EnsureMayActAsUserAsync("UserRegistry.RevokeTokens", id, token).ConfigureAwait(false);
 
                 try
                 {
@@ -1019,6 +1115,36 @@ namespace Jube.Service.Repository.UserRegistry
                 log.Error($"UserRegistry.RevokeTokens: unexpected failure id={id} user={userName}", ex);
                 throw;
             }
+        }
+
+        private async Task EnsureMayAssignRoleAsync(string op, Guid roleRegistryGuid, CancellationToken token)
+        {
+            if (await guard.MayAssignRoleAsync(roleRegistryGuid, token).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            ThrowInsufficientPrivilege(op);
+        }
+
+        private async Task EnsureMayActAsUserAsync(string op, int userRegistryId, CancellationToken token)
+        {
+            if (await guard.MayActAsUserAsync(userRegistryId, token).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            ThrowInsufficientPrivilege(op);
+        }
+
+        private void ThrowInsufficientPrivilege(string op)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: privilege escalation refused user={userName}");
+            }
+
+            throw new ForbiddenException(strings[UserRegistryResources.InsufficientPrivilege], permissions);
         }
 
         private void EnsurePermitted(string op)

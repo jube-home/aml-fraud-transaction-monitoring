@@ -27,6 +27,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class MultipleLinearRegressionRecallTests
     {
         private static LinearSliceDataset Continuous(int n, int seed, double intercept, double[] slopes,

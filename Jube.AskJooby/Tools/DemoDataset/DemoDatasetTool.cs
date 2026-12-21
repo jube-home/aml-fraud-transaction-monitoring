@@ -31,7 +31,9 @@ namespace Jube.AskJooby.Tools.DemoDataset
             "naming real data. It is a fixed, anonymous sample that belongs to nobody, so nothing in it " +
             "is a real customer or a real transaction and nothing about it describes this deployment. " +
             "Say which dataset you loaded and how big it is; do not list its rows.")]
+#pragma warning disable VSTHRD200
         public async Task<string> GetDemoDataset(
+#pragma warning restore VSTHRD200
             [Description(
                 "Which demo dataset to load. \"transactions\" is a labelled card-transaction sample: one " +
                 "row per transaction, a \"Dependent\" column that is 1 for fraud and 0 for genuine, and " +

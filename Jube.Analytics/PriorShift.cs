@@ -27,14 +27,13 @@ namespace Jube.Analytics
         {
             var offset = Offset(trainingPrior, targetRate);
 
-            if (double.IsNaN(probability))
+            switch (probability)
             {
-                return double.NaN;
-            }
-
-            if (probability < 0 || probability > 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(probability), "A probability must be between 0 and 1.");
+                case double.NaN:
+                    return double.NaN;
+                case < 0 or > 1:
+                    throw new ArgumentOutOfRangeException(nameof(probability),
+                        "A probability must be between 0 and 1.");
             }
 
             var logit = Math.Log(probability) - Numerics.Log1P(-probability);

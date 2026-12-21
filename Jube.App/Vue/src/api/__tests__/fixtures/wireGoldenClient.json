@@ -1,0 +1,2415 @@
+{
+  "typesHash": "DAF705217C310A36",
+  "requests": [
+    {
+      "shape": "Jube.App.Endpoints.ExhaustiveSearchInstanceSetActiveRequest",
+      "variant": "omitted",
+      "hex": "91c2"
+    },
+    {
+      "shape": "Jube.App.Endpoints.ExhaustiveSearchInstanceSetActiveRequest",
+      "variant": "populated",
+      "hex": "91c3"
+    },
+    {
+      "shape": "Jube.App.Endpoints.ExhaustiveSearchInstanceSetMonitoringThresholdRequest",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.App.Endpoints.ExhaustiveSearchInstanceSetMonitoringThresholdRequest",
+      "variant": "populated",
+      "hex": "91cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyApprovalDecisionRequestDto",
+      "variant": "omitted",
+      "hex": "91c2"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyApprovalDecisionRequestDto",
+      "variant": "populated",
+      "hex": "91c3"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyFeedbackRequestDto",
+      "variant": "omitted",
+      "hex": "91c2"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyFeedbackRequestDto",
+      "variant": "populated",
+      "hex": "91c3"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyFileUploadRequestDto",
+      "variant": "omitted",
+      "hex": "93c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyFileUploadRequestDto",
+      "variant": "populated",
+      "hex": "93a474657874a474657874c40103"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyGuidanceRequestDto",
+      "variant": "omitted",
+      "hex": "91a0"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyGuidanceRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobySendMessageRequestDto",
+      "variant": "omitted",
+      "hex": "95a0a090c0c0"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobySendMessageRequestDto",
+      "variant": "populated",
+      "hex": "95a474657874a474657874910303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyStartConversationRequestDto",
+      "variant": "omitted",
+      "hex": "91a0"
+    },
+    {
+      "shape": "Jube.Dto.AskJoobyConversation.AskJoobyStartConversationRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.AuthenticationRequestDto",
+      "variant": "omitted",
+      "hex": "9ac0c0c0c0c0c0c0c2c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.AuthenticationRequestDto",
+      "variant": "populated",
+      "hex": "9aa474657874a474657874a474657874a474657874a474657874a474657874a474657874c3a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.AuthenticationSchemaRequestDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.AuthenticationSchemaRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.ChangePasswordRequestDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.ChangePasswordRequestDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.TotpEnrolmentConfirmRequestDto",
+      "variant": "omitted",
+      "hex": "93c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Authentication.TotpEnrolmentConfirmRequestDto",
+      "variant": "populated",
+      "hex": "93a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModel.EntityAnalysisModelDto",
+      "variant": "omitted",
+      "hex": "dc0032c0c0c000c000c0c200a10000c200c2a1000000c2a100000000c2c2c0c0c200c2c2c2c200c200c2c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c200c0c0c0c000c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModel.EntityAnalysisModelDto",
+      "variant": "populated",
+      "hex": "dc0032a474657874a474657874a47465787403a47465787403a474657874c303a16303c3cb3ff8000000000000c3a1630303c3a1630303cb3ff8000000000000c3c3c0c0c303c3c3c3c3cb3ff8000000000000c303c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9c0a47465787491920303"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelAbstractionCalculation.EntityAnalysisModelAbstractionCalculationDto",
+      "variant": "omitted",
+      "hex": "dc001100c0c0c2c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelAbstractionCalculation.EntityAnalysisModelAbstractionCalculationDto",
+      "variant": "populated",
+      "hex": "dc001103a474657874a474657874c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelAbstractionRule.EntityAnalysisModelAbstractionRuleDto",
+      "variant": "omitted",
+      "hex": "dc002000c000c0c2c000c000c0c20000c2c200d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c2a0a000c0c0c0c000c0c001c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelAbstractionRule.EntityAnalysisModelAbstractionRuleDto",
+      "variant": "populated",
+      "hex": "dc002003a47465787403a474657874c3a47465787403a47465787403a474657874c30303c3c303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c3a474657874a47465787403a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d90381a16bcb3ff8000000000000a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelActivationRule.EntityAnalysisModelActivationRuleDto",
+      "variant": "omitted",
+      "hex": "dc003400c00000c0c2c2c0c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c200a16800c200c0c0c2c0c0c0c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c2c2c2c20000c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c2a0a000c0c0c0c000c0c0c2c0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelActivationRule.EntityAnalysisModelActivationRuleDto",
+      "variant": "populated",
+      "hex": "dc003403a474657874cb3ff800000000000003a474657874c3c3a474657874c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3cb3ff8000000000000a16303c303a474657874a474657874c3a474657874a474657874a474657874c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535cb3ff8000000000000c3c3c3c30303d6ff69fae8d9d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c3a474657874a47465787403a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9c3a474657874c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelActivationRule.ShadowVariantRequestDto",
+      "variant": "omitted",
+      "hex": "9400a0a0a0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelActivationRule.ShadowVariantRequestDto",
+      "variant": "populated",
+      "hex": "9403a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelActivationRuleOverride.EntityAnalysisModelActivationRuleOverrideDto",
+      "variant": "omitted",
+      "hex": "9fd92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c2c00000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelActivationRuleOverride.EntityAnalysisModelActivationRuleOverrideDto",
+      "variant": "populated",
+      "hex": "9fd92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a474657874c3d6ff69fae8d90003d6ff69fae8d9a474657874d6ff69fae8d9a47465787403a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelDictionary.EntityAnalysisModelDictionaryDto",
+      "variant": "omitted",
+      "hex": "dc0010d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelDictionary.EntityAnalysisModelDictionaryDto",
+      "variant": "populated",
+      "hex": "dc0010d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303d6ff69fae8d9a474657874d6ff69fae8d9a47465787403a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelDictionaryKvp.EntityAnalysisModelDictionaryKvpDto",
+      "variant": "omitted",
+      "hex": "9d00c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelDictionaryKvp.EntityAnalysisModelDictionaryKvpDto",
+      "variant": "populated",
+      "hex": "9d03a474657874cb3ff8000000000000d6ff69fae8d9d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelGatewayRule.EntityAnalysisModelGatewayRuleDto",
+      "variant": "omitted",
+      "hex": "dc001900c0c00000c00000c000c000d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c2a0a000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelGatewayRule.EntityAnalysisModelGatewayRuleDto",
+      "variant": "populated",
+      "hex": "dc001903a474657874a474657874cb3ff800000000000003a47465787403cb3ff8000000000000c003d6ff69fae8d903d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c3a474657874a47465787403a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelHttpAdaptation.EntityAnalysisModelHttpAdaptationDto",
+      "variant": "omitted",
+      "hex": "dc001400c0c000c2c200d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelHttpAdaptation.EntityAnalysisModelHttpAdaptationDto",
+      "variant": "populated",
+      "hex": "dc001403a474657874a474657874cb3ff8000000000000c3c303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelInlineFunction.EntityAnalysisModelInlineFunctionDto",
+      "variant": "omitted",
+      "hex": "dc001300c000c000c2c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelInlineFunction.EntityAnalysisModelInlineFunctionDto",
+      "variant": "populated",
+      "hex": "dc001303a47465787403a47465787403c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelInlineScript.EntityAnalysisModelInlineScriptDto",
+      "variant": "omitted",
+      "hex": "9f00c000d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelInlineScript.EntityAnalysisModelInlineScriptDto",
+      "variant": "populated",
+      "hex": "9f03a47465787403d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelList.EntityAnalysisModelListDto",
+      "variant": "omitted",
+      "hex": "9ed92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelList.EntityAnalysisModelListDto",
+      "variant": "populated",
+      "hex": "9ed92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelListValue.EntityAnalysisModelListValueDto",
+      "variant": "omitted",
+      "hex": "9c00c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelListValue.EntityAnalysisModelListValueDto",
+      "variant": "populated",
+      "hex": "9c03a474657874d6ff69fae8d9d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelOverride.EntityAnalysisModelOverrideDto",
+      "variant": "omitted",
+      "hex": "9ed92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c2c00000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelOverride.EntityAnalysisModelOverrideDto",
+      "variant": "populated",
+      "hex": "9ed92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874c3d6ff69fae8d90003d6ff69fae8d9a474657874d6ff69fae8d9a47465787403a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelReprocessingRule.EntityAnalysisModelReprocessingRuleDto",
+      "variant": "omitted",
+      "hex": "dc001500c00000a0a0c0c2c20000c000c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelReprocessingRule.EntityAnalysisModelReprocessingRuleDto",
+      "variant": "populated",
+      "hex": "dc001503a474657874cb3ff800000000000003a474657874a474657874a474657874c3c3cb3ff800000000000003a47465787403a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelReprocessingRuleInstance.EntityAnalysisModelReprocessingRuleInstanceDto",
+      "variant": "omitted",
+      "hex": "dc001e0000c000000000c000c000c0c0c0c000c0c0c0c0c0c0c0c000000000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelReprocessingRuleInstance.EntityAnalysisModelReprocessingRuleInstanceDto",
+      "variant": "populated",
+      "hex": "dc001e0303d6ff69fae8d903030303d6ff69fae8d903d6ff69fae8d903a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9d6ff69fae8d9d6ff69fae8d9d6ff69fae8d903a474657874cb3ff80000000000000303030303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelRequestXPath.EntityAnalysisModelRequestXPathDto",
+      "variant": "omitted",
+      "hex": "dc002400c000c0c000c2c2c2c2c2c00000c2c000c200c000c2c2c2c2c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelRequestXPath.EntityAnalysisModelRequestXPathDto",
+      "variant": "populated",
+      "hex": "dc002403a47465787403a474657874a47465787403c3c3c3c3c3a4746578740303c3a47465787403c303a47465787403c3c3c3c3c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelResponseElevationRange.EntityAnalysisModelResponseElevationRangeDto",
+      "variant": "omitted",
+      "hex": "dc002300c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c20000c2c2c0c0c0c0c2c000c0c0c200c0c0c0c000c0c0c0c000c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelResponseElevationRange.EntityAnalysisModelResponseElevationRangeDto",
+      "variant": "populated",
+      "hex": "dc002303a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c30303c3c3a474657874a474657874a474657874a474657874c3a47465787403a474657874a474657874c303a474657874a474657874a474657874a47465787403a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelSanction.EntityAnalysisModelSanctionDto",
+      "variant": "omitted",
+      "hex": "dc001a00c0c000c0c0c0a10000c2c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0c0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelSanction.EntityAnalysisModelSanctionDto",
+      "variant": "populated",
+      "hex": "dc001a03a474657874a4746578740303cb3ff8000000000000cb3ff8000000000000a16303c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d903cb3ff8000000000000c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelTag.EntityAnalysisModelTagDto",
+      "variant": "omitted",
+      "hex": "9e00c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelTag.EntityAnalysisModelTagDto",
+      "variant": "populated",
+      "hex": "9e03a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelTtlCounter.EntityAnalysisModelTtlCounterDto",
+      "variant": "omitted",
+      "hex": "dc001800c0c0c2c000c0c2c0c2c2c2c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityAnalysisModelTtlCounter.EntityAnalysisModelTtlCounterDto",
+      "variant": "populated",
+      "hex": "dc001803a474657874a474657874c3a47465787403a474657874c3a474657874c3c3c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalActionRequestDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalActionRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalBulkDto",
+      "variant": "omitted",
+      "hex": "920000"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalBulkDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalDecisionDto",
+      "variant": "omitted",
+      "hex": "94000000c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalDecisionDto",
+      "variant": "populated",
+      "hex": "94030303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalOverrideScopeDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.EntityApproval.EntityApprovalOverrideScopeDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.ExhaustiveInstanceDataset.ExhaustiveInstanceDatasetMappingDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.ExhaustiveInstanceDataset.ExhaustiveInstanceDatasetMappingDto",
+      "variant": "populated",
+      "hex": "9303a474657874919403c3a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.ExhaustiveSearchInstance.ExhaustiveSearchInstanceDto",
+      "variant": "omitted",
+      "hex": "dc002b00c0c0c0c0c0c2c0c0c0c0c200c0c0c0c0c2c0c0c0c0c2c20000000000c0c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c200c0c0c0c000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.ExhaustiveSearchInstance.ExhaustiveSearchInstanceDto",
+      "variant": "populated",
+      "hex": "dc002b03a474657874030303cb3ff8000000000000c303cb3ff8000000000000cb3ff8000000000000a474657874c3cb3ff800000000000003a474657874a474657874a474657874c3a474657874a474657874a474657874a474657874c3c3030303cb3ff8000000000000cb3ff8000000000000d6ff69fae8d9c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.OpenTelemetryExclude.OpenTelemetryExcludeDto",
+      "variant": "omitted",
+      "hex": "9cc0c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.OpenTelemetryExclude.OpenTelemetryExcludeDto",
+      "variant": "populated",
+      "hex": "9ca474657874c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.OpenTelemetryLogCounter.OpenTelemetryLogCounterDto",
+      "variant": "omitted",
+      "hex": "9dc0c0c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.OpenTelemetryLogCounter.OpenTelemetryLogCounterDto",
+      "variant": "populated",
+      "hex": "9da474657874a474657874c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Payload.BacktestChartRequest",
+      "variant": "omitted",
+      "hex": "92c200"
+    },
+    {
+      "shape": "Jube.Dto.Payload.BacktestChartRequest",
+      "variant": "populated",
+      "hex": "92c303"
+    },
+    {
+      "shape": "Jube.Dto.Payload.StatisticsChartRequest",
+      "variant": "omitted",
+      "hex": "96c0c0c2c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Payload.StatisticsChartRequest",
+      "variant": "populated",
+      "hex": "96a474657874a474657874c3a4746578749dcb3ff8000000000000cb3ff8000000000000cb3ff8000000000000cb3ff8000000000000cb3ff80000000000009192cb3ff80000000000000303cb3ff8000000000000cb3ff8000000000000cb3ff8000000000000cb3ff80000000000000391cb3ff8000000000000a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Payload.WatcherSummaryChartRequest",
+      "variant": "omitted",
+      "hex": "94c2c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Payload.WatcherSummaryChartRequest",
+      "variant": "populated",
+      "hex": "94c3a474657874a4746578749193a47465787403cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.Query.AskJoobyConversationSearch.AskJoobyConversationSearchRequestDto",
+      "variant": "omitted",
+      "hex": "dc0010c0c0c0c0c0c0c2c2c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.AskJoobyConversationSearch.AskJoobyConversationSearchRequestDto",
+      "variant": "populated",
+      "hex": "dc0010a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d9a474657874c3c30303030303a4746578740303"
+    },
+    {
+      "shape": "Jube.Dto.Query.AskJoobyRunMonitor.AskJoobyRunMonitorSteerDto",
+      "variant": "omitted",
+      "hex": "91a0"
+    },
+    {
+      "shape": "Jube.Dto.Query.AskJoobyRunMonitor.AskJoobyRunMonitorSteerDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseAnalytics.CaseAnalyticsChartRequestDto",
+      "variant": "omitted",
+      "hex": "9293d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseAnalytics.CaseAnalyticsChartRequestDto",
+      "variant": "populated",
+      "hex": "9293d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d6ff69fae8d9d6ff69fae8d9c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseAnalytics.CaseAnalyticsRequestDto",
+      "variant": "omitted",
+      "hex": "93d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseAnalytics.CaseAnalyticsRequestDto",
+      "variant": "populated",
+      "hex": "93d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d6ff69fae8d9d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseBulk.CaseBulkCloseDto",
+      "variant": "omitted",
+      "hex": "939000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseBulk.CaseBulkCloseDto",
+      "variant": "populated",
+      "hex": "93910303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseBulk.CaseBulkReassignDto",
+      "variant": "omitted",
+      "hex": "9290c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseBulk.CaseBulkReassignDto",
+      "variant": "populated",
+      "hex": "929103a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseChecklist.CaseChecklistOverrideRequestDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseChecklist.CaseChecklistOverrideRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseDiary.CaseDiaryClearDto",
+      "variant": "omitted",
+      "hex": "9100"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseDiary.CaseDiaryClearDto",
+      "variant": "populated",
+      "hex": "9103"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseDiary.CaseDiarySetDto",
+      "variant": "omitted",
+      "hex": "930000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseDiary.CaseDiarySetDto",
+      "variant": "populated",
+      "hex": "930303d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseHold.CaseHoldDecisionDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseHold.CaseHoldDecisionDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAnalyticsRequestDto",
+      "variant": "omitted",
+      "hex": "dc0011d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAnalyticsRequestDto",
+      "variant": "populated",
+      "hex": "dc0011d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d903c3cb3ff800000000000003c3a474657874a474657874a474657874a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalChartRequestDto",
+      "variant": "omitted",
+      "hex": "93dc0011d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalChartRequestDto",
+      "variant": "populated",
+      "hex": "93dc0011d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d903c3cb3ff800000000000003c3a474657874a474657874a474657874a474657874a474657874a474657874a474657874c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPinRequestDto",
+      "variant": "omitted",
+      "hex": "930090c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPinRequestDto",
+      "variant": "populated",
+      "hex": "930391d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalReplayRequestDto",
+      "variant": "omitted",
+      "hex": "9a00c000c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalReplayRequestDto",
+      "variant": "populated",
+      "hex": "9a03a47465787403a474657874a474657874cb3ff8000000000000cb3ff8000000000000c3c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalRequestDto",
+      "variant": "omitted",
+      "hex": "9ed92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalRequestDto",
+      "variant": "populated",
+      "hex": "9ed92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d903c3cb3ff800000000000003c3a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalSvirfdRequestDto",
+      "variant": "omitted",
+      "hex": "93d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalSvirfdRequestDto",
+      "variant": "populated",
+      "hex": "93d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagJobPreviewRequestDto",
+      "variant": "omitted",
+      "hex": "99d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagJobPreviewRequestDto",
+      "variant": "populated",
+      "hex": "99d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874d6ff69fae8d9d6ff69fae8d9c3cb3ff8000000000000a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagJobRequestDto",
+      "variant": "omitted",
+      "hex": "9bd92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagJobRequestDto",
+      "variant": "populated",
+      "hex": "9bd92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874d6ff69fae8d9d6ff69fae8d9c3cb3ff8000000000000a474657874a47465787491a47465787491a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagRequestDto",
+      "variant": "omitted",
+      "hex": "94d92430303030303030302d303030302d303030302d303030302d30303030303030303030303090c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagRequestDto",
+      "variant": "populated",
+      "hex": "94d92431313131313131312d323232322d333333332d343434342d35353535353535353535353591d92431313131313131312d323232322d333333332d343434342d35353535353535353535353591a47465787491a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagRestoreRequestDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d30303030303030303030303090"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagRestoreRequestDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d3535353535353535353535359192d92431313131313131312d323232322d333333332d343434342d35353535353535353535353590"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTrackRequestDto",
+      "variant": "omitted",
+      "hex": "9ed92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTrackRequestDto",
+      "variant": "populated",
+      "hex": "9ed92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874d6ff69fae8d9d6ff69fae8d9c3cb3ff8000000000000a474657874a474657874c303c3cb3ff8000000000000cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionChartRequestDto",
+      "variant": "omitted",
+      "hex": "9492d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionChartRequestDto",
+      "variant": "populated",
+      "hex": "9492d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a47465787403c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionRequestDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionRequestDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSearch.CaseSearchRequestDto",
+      "variant": "omitted",
+      "hex": "99d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0003200c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSearch.CaseSearchRequestDto",
+      "variant": "populated",
+      "hex": "99d92431313131313131312d323232322d333333332d343434342d35353535353535353535353501d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535000303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSearch.CaseSearchRiskMatrixChartRequestDto",
+      "variant": "omitted",
+      "hex": "9299d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0003200c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSearch.CaseSearchRiskMatrixChartRequestDto",
+      "variant": "populated",
+      "hex": "9299d92431313131313131312d323232322d333333332d343434342d35353535353535353535353501d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535000303a474657874c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSummary.CaseSummaryWaterfallRequestDto",
+      "variant": "omitted",
+      "hex": "9200c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSummary.CaseSummaryWaterfallRequestDto",
+      "variant": "populated",
+      "hex": "9203c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionBreakLockDto",
+      "variant": "omitted",
+      "hex": "9200c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionBreakLockDto",
+      "variant": "populated",
+      "hex": "9203a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionLegalHoldDto",
+      "variant": "omitted",
+      "hex": "9300c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionLegalHoldDto",
+      "variant": "populated",
+      "hex": "9303c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionReassignDto",
+      "variant": "omitted",
+      "hex": "9200c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionReassignDto",
+      "variant": "populated",
+      "hex": "9203a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionStuckLocksRequestDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionStuckLocksRequestDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionTakeOverDto",
+      "variant": "omitted",
+      "hex": "9200c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSupervision.CaseSupervisionTakeOverDto",
+      "variant": "populated",
+      "hex": "9203a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesRequestDto",
+      "variant": "omitted",
+      "hex": "9400c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesRequestDto",
+      "variant": "populated",
+      "hex": "9403a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDispatchesDto",
+      "variant": "omitted",
+      "hex": "9100"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDispatchesDto",
+      "variant": "populated",
+      "hex": "9103"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDto",
+      "variant": "omitted",
+      "hex": "920000"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormEntriesRenderDto",
+      "variant": "omitted",
+      "hex": "9100"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormEntriesRenderDto",
+      "variant": "populated",
+      "hex": "9103"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormRenderDto",
+      "variant": "omitted",
+      "hex": "940000c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormRenderDto",
+      "variant": "populated",
+      "hex": "94030381a16ba474657874c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionSqlTestDto",
+      "variant": "omitted",
+      "hex": "92a000"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionSqlTestDto",
+      "variant": "populated",
+      "hex": "92a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowMacroExecution.CaseWorkflowMacroExecutionDto",
+      "variant": "omitted",
+      "hex": "920000"
+    },
+    {
+      "shape": "Jube.Dto.Query.CaseWorkflowMacroExecution.CaseWorkflowMacroExecutionDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestExplainRequestDto",
+      "variant": "omitted",
+      "hex": "929b00ae41637469766174696f6e52756c65c0c0c0c0c0c0c0cd03e80ad92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestExplainRequestDto",
+      "variant": "populated",
+      "hex": "929b03a47465787403a474657874a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d90303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestSubmitRequestDto",
+      "variant": "omitted",
+      "hex": "939b00ae41637469766174696f6e52756c65c0c0c0c0c0c0c0cd03e80ac0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestSubmitRequestDto",
+      "variant": "populated",
+      "hex": "939b03a47465787403a474657874a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d90303a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneRequestDto",
+      "variant": "omitted",
+      "hex": "93c0a090"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneRequestDto",
+      "variant": "populated",
+      "hex": "939b03a47465787403a474657874a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d90303a47465787491a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelSample.EntityAnalysisModelSampleOptionsDto",
+      "variant": "omitted",
+      "hex": "94d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c000"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelSample.EntityAnalysisModelSampleOptionsDto",
+      "variant": "populated",
+      "hex": "94d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d6ff69fae8d9d6ff69fae8d9cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.Query.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstanceVariableReallocateDto",
+      "variant": "omitted",
+      "hex": "92c000"
+    },
+    {
+      "shape": "Jube.Dto.Query.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstanceVariableReallocateDto",
+      "variant": "populated",
+      "hex": "92a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphCaptureRequestDto",
+      "variant": "omitted",
+      "hex": "9300989dd92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0c0c090c290c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphCaptureRequestDto",
+      "variant": "populated",
+      "hex": "9303989dd92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a4746578740303d6ff69fae8d9d6ff69fae8d9cb3ff8000000000000a474657874c3a474657874c3039dd92431313131313131312d323232322d333333332d343434342d3535353535353535353535350303d6ff69fae8d9cb3ff8000000000000c303cb3ff80000000000000303a474657874d6ff69fae8d9d6ff69fae8d903039193a474657874cb3ff8000000000000cb3ff8000000000000c391a474657874cb3ff8000000000000a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphCommunityListRequestDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphCommunityListRequestDto",
+      "variant": "populated",
+      "hex": "9103"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphEdgeTransactionsRequestDto",
+      "variant": "omitted",
+      "hex": "9400c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphEdgeTransactionsRequestDto",
+      "variant": "populated",
+      "hex": "9403d6ff69fae8d9d6ff69fae8d903"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphEntityMatchDecideDto",
+      "variant": "omitted",
+      "hex": "930000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphEntityMatchDecideDto",
+      "variant": "populated",
+      "hex": "930303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphEntityMatchListRequestDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphEntityMatchListRequestDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphExplodeRequestDto",
+      "variant": "omitted",
+      "hex": "96d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphExplodeRequestDto",
+      "variant": "populated",
+      "hex": "96d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9d6ff69fae8d9a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphExplorationDto",
+      "variant": "omitted",
+      "hex": "9700c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphExplorationDto",
+      "variant": "populated",
+      "hex": "9703a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874d6ff69fae8d9d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphFlowRequestDto",
+      "variant": "omitted",
+      "hex": "9dd92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphFlowRequestDto",
+      "variant": "populated",
+      "hex": "9dd92431313131313131312d323232322d333333332d343434342d3535353535353535353535350303d6ff69fae8d9cb3ff8000000000000c303cb3ff80000000000000303a474657874d6ff69fae8d9d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphHubOverrideRequestDto",
+      "variant": "omitted",
+      "hex": "920000"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphHubOverrideRequestDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphNeighbourhoodRequestDto",
+      "variant": "omitted",
+      "hex": "9dd92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphNeighbourhoodRequestDto",
+      "variant": "populated",
+      "hex": "9dd92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a4746578740303d6ff69fae8d9d6ff69fae8d9cb3ff8000000000000a474657874c3a474657874c303"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphNodeRequestDto",
+      "variant": "omitted",
+      "hex": "93c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphNodeRequestDto",
+      "variant": "populated",
+      "hex": "9303a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphPathsRequestDto",
+      "variant": "omitted",
+      "hex": "99d92430303030303030302d303030302d303030302d303030302d3030303030303030303030300000c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphPathsRequestDto",
+      "variant": "populated",
+      "hex": "99d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503030303c3a474657874d6ff69fae8d9d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphPatternDecideRequestDto",
+      "variant": "omitted",
+      "hex": "930000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphPatternDecideRequestDto",
+      "variant": "populated",
+      "hex": "93030303"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphPatternListRequestDto",
+      "variant": "omitted",
+      "hex": "94c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphPatternListRequestDto",
+      "variant": "populated",
+      "hex": "94030303d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphRenderRequestDto",
+      "variant": "omitted",
+      "hex": "989dd92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0c0c090c290c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphRenderRequestDto",
+      "variant": "populated",
+      "hex": "989dd92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a4746578740303d6ff69fae8d9d6ff69fae8d9cb3ff8000000000000a474657874c3a474657874c3039dd92431313131313131312d323232322d333333332d343434342d3535353535353535353535350303d6ff69fae8d9cb3ff8000000000000c303cb3ff80000000000000303a474657874d6ff69fae8d9d6ff69fae8d903039193a474657874cb3ff8000000000000cb3ff8000000000000c391a474657874cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphTimeStripRequestDto",
+      "variant": "omitted",
+      "hex": "939dd92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c0c0c0c0c0c0c0c0c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.Graph.GraphTimeStripRequestDto",
+      "variant": "populated",
+      "hex": "939dd92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a4746578740303d6ff69fae8d9d6ff69fae8d9cb3ff8000000000000a474657874c3a474657874c30303c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.ModelGovernance.ModelGovernanceRecordDto",
+      "variant": "omitted",
+      "hex": "9a00d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000a0a000a0c0a0c70cff00000000fffffff1886e0900"
+    },
+    {
+      "shape": "Jube.Dto.Query.ModelGovernance.ModelGovernanceRecordDto",
+      "variant": "populated",
+      "hex": "9a03d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874a47465787403a474657874d6ff69fae8d9a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Query.ModelGovernance.ModelGovernanceSignalChartRequestDto",
+      "variant": "omitted",
+      "hex": "95d92430303030303030302d303030302d303030302d303030302d3030303030303030303030300000a0c2"
+    },
+    {
+      "shape": "Jube.Dto.Query.ModelGovernance.ModelGovernanceSignalChartRequestDto",
+      "variant": "populated",
+      "hex": "95d92431313131313131312d323232322d333333332d343434342d3535353535353535353535350303a474657874c3"
+    },
+    {
+      "shape": "Jube.Dto.Query.Parser.ParserParseRuleRequestDto",
+      "variant": "omitted",
+      "hex": "9300c000"
+    },
+    {
+      "shape": "Jube.Dto.Query.Parser.ParserParseRuleRequestDto",
+      "variant": "populated",
+      "hex": "9303a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Query.PaymentHold.PaymentHoldRequestActionDto",
+      "variant": "omitted",
+      "hex": "930000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.PaymentHold.PaymentHoldRequestActionDto",
+      "variant": "populated",
+      "hex": "930303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.PaymentHold.PaymentHoldRequestCreateDto",
+      "variant": "omitted",
+      "hex": "9400d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.PaymentHold.PaymentHoldRequestCreateDto",
+      "variant": "populated",
+      "hex": "9403d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Archive.ArchiveTagDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Archive.ArchiveTagDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d35353535353535353535353591a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceCompareRequestDto",
+      "variant": "omitted",
+      "hex": "9190"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceCompareRequestDto",
+      "variant": "populated",
+      "hex": "9191d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceRequestDto",
+      "variant": "omitted",
+      "hex": "98d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000009090c2c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceRequestDto",
+      "variant": "populated",
+      "hex": "98d92431313131313131312d323232322d333333332d343434342d3535353535353535353535350303910391a474657874c30303"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyModelProfile.AskJoobyModelProfileDto",
+      "variant": "omitted",
+      "hex": "dc001a00d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c2c200c200c0c0c000c0c0c0c2c200c0c0c0c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyModelProfile.AskJoobyModelProfileDto",
+      "variant": "populated",
+      "hex": "dc001a03d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a474657874a474657874c3c303c303cb3ff8000000000000030303cb3ff8000000000000cb3ff8000000000000cb3ff8000000000000c3c303d6ff69fae8d9a474657874d6ff69fae8d9a474657874c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyModelProfile.AskJoobyModelProfileKeyDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyModelProfile.AskJoobyModelProfileKeyDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionChangeDto",
+      "variant": "omitted",
+      "hex": "96c0c0c0c3c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionChangeDto",
+      "variant": "populated",
+      "hex": "96a474657874a474657874a474657874c3a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionRemoveDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionRemoveDto",
+      "variant": "populated",
+      "hex": "92a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionRevertDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionRevertDto",
+      "variant": "populated",
+      "hex": "9303a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobySetting.AskJoobySettingChangeDto",
+      "variant": "omitted",
+      "hex": "93c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobySetting.AskJoobySettingChangeDto",
+      "variant": "populated",
+      "hex": "93a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobySetting.AskJoobySettingRevertDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.AskJoobySetting.AskJoobySettingRevertDto",
+      "variant": "populated",
+      "hex": "9303a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Case.CaseDto",
+      "variant": "omitted",
+      "hex": "dc001400c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c0c000c0c0c0c2c000c0c000c000c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Case.CaseDto",
+      "variant": "populated",
+      "hex": "dc001403d6ff69fae8d9d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d6ff69fae8d9c3a474657874d6ff69fae8d903d6ff69fae8d9a474657874a474657874c3a47465787403a474657874a47465787403a47465787403a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Case.CreateCaseDto",
+      "variant": "omitted",
+      "hex": "94d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Case.CreateCaseDto",
+      "variant": "populated",
+      "hex": "94d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentReplay.CaseAgentReplayDispositionRequestDto",
+      "variant": "omitted",
+      "hex": "920000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentReplay.CaseAgentReplayDispositionRequestDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentReplay.CaseAgentReplayNoteRequestDto",
+      "variant": "omitted",
+      "hex": "9200c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentReplay.CaseAgentReplayNoteRequestDto",
+      "variant": "populated",
+      "hex": "9203a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentReplay.CaseAgentReplayRequestDto",
+      "variant": "omitted",
+      "hex": "96c70cff00000000fffffff1886e0900c70cff00000000fffffff1886e0900323cc0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentReplay.CaseAgentReplayRequestDto",
+      "variant": "populated",
+      "hex": "96d6ff69fae8d9d6ff69fae8d90303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentRun.CaseAgentRunDecisionDto",
+      "variant": "omitted",
+      "hex": "93d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAgentRun.CaseAgentRunDecisionDto",
+      "variant": "populated",
+      "hex": "93d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentDto",
+      "variant": "omitted",
+      "hex": "99d92430303030303030302d303030302d303030302d303030302d3030303030303030303030300000c0c0a0c70cff00000000fffffff1886e0900c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentDto",
+      "variant": "populated",
+      "hex": "99d92431313131313131312d323232322d333333332d343434342d3535353535353535353535350303a474657874cb3ff8000000000000a474657874d6ff69fae8d9d6ff69fae8d9c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentWithdrawDto",
+      "variant": "omitted",
+      "hex": "91d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentWithdrawDto",
+      "variant": "populated",
+      "hex": "91d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestSearchDto",
+      "variant": "omitted",
+      "hex": "93c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestSearchDto",
+      "variant": "populated",
+      "hex": "93030303"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestWithdrawDto",
+      "variant": "omitted",
+      "hex": "9200c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestWithdrawDto",
+      "variant": "populated",
+      "hex": "9203a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseFile.CaseFileUploadRequestDto",
+      "variant": "omitted",
+      "hex": "98c0c000c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseFile.CaseFileUploadRequestDto",
+      "variant": "populated",
+      "hex": "98a474657874a474657874030303a474657874a474657874c40103"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseLink.CaseLinkRequestDto",
+      "variant": "omitted",
+      "hex": "930000c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseLink.CaseLinkRequestDto",
+      "variant": "populated",
+      "hex": "930303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteDto",
+      "variant": "omitted",
+      "hex": "dc001100a00000c0a0a0a000c2000000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteDto",
+      "variant": "populated",
+      "hex": "dc001103a4746578740303d6ff69fae8d9a474657874a474657874a47465787403c303030391dc001003d6ff69fae8d9a474657874a474657874a474657874030303d6ff69fae8d9a474657874c3a474657874a474657874a47465787403a474657874a474657874a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteFindingRequestDto",
+      "variant": "omitted",
+      "hex": "9200c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteFindingRequestDto",
+      "variant": "populated",
+      "hex": "9203c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteNarrativeFixRequestDto",
+      "variant": "omitted",
+      "hex": "9200c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteNarrativeFixRequestDto",
+      "variant": "populated",
+      "hex": "9203c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteNarrativeRefreshRequestDto",
+      "variant": "omitted",
+      "hex": "9100"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseNote.CaseNoteNarrativeRefreshRequestDto",
+      "variant": "populated",
+      "hex": "9103"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseQaReview.CaseQaReviewDto",
+      "variant": "omitted",
+      "hex": "960000c0c0a0c70cff00000000fffffff1886e0900"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseQaReview.CaseQaReviewDto",
+      "variant": "populated",
+      "hex": "96030303a474657874a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportDecisionDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportDecisionDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportFeedbackRequestDto",
+      "variant": "omitted",
+      "hex": "95d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportFeedbackRequestDto",
+      "variant": "populated",
+      "hex": "95d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportProfileDto",
+      "variant": "omitted",
+      "hex": "98a000c0a08080a0c70cff00000000fffffff1886e0900"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportProfileDto",
+      "variant": "populated",
+      "hex": "98a47465787403a474657874a47465787481a16ba47465787481a16b81a16ba474657874a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportSaveDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030a27b7d"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportSaveDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportStartDto",
+      "variant": "omitted",
+      "hex": "9300a0a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportStartDto",
+      "variant": "populated",
+      "hex": "9303a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportSubmissionDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseReport.CaseReportSubmissionDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseResearch.CaseResearchByCaseKeyValueRequestDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseResearch.CaseResearchByCaseKeyValueRequestDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseResearch.CaseResearchDto",
+      "variant": "omitted",
+      "hex": "9b0000c0c0a0a0009090c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseResearch.CaseResearchDto",
+      "variant": "populated",
+      "hex": "9b0303a474657874a474657874a474657874a47465787403919403a474657874a474657874d6ff69fae8d991dc001003d6ff69fae8d9a474657874a474657874a474657874030303d6ff69fae8d9a474657874c3a474657874a474657874a47465787403a474657874a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSearchFilter.CaseSearchFilterDto",
+      "variant": "omitted",
+      "hex": "9cd92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c0c0c2c0c0c0c000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSearchFilter.CaseSearchFilterDto",
+      "variant": "populated",
+      "hex": "9cd92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3a474657874d6ff69fae8d9a474657874d6ff69fae8d903"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSuppression.CaseSuppressionAwaitingRequestDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSuppression.CaseSuppressionAwaitingRequestDto",
+      "variant": "populated",
+      "hex": "9103"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSuppression.CaseSuppressionDecisionDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSuppression.CaseSuppressionDecisionDto",
+      "variant": "populated",
+      "hex": "9303a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSuppression.CaseSuppressionRequestDto",
+      "variant": "omitted",
+      "hex": "990000a0c0a0c09090c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseSuppression.CaseSuppressionRequestDto",
+      "variant": "populated",
+      "hex": "990303a474657874a474657874a474657874d6ff69fae8d99193d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874039103a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseTag.CaseTagMergeRequestDto",
+      "variant": "omitted",
+      "hex": "920090"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseTag.CaseTagMergeRequestDto",
+      "variant": "populated",
+      "hex": "920391a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflow.CaseWorkflowDto",
+      "variant": "omitted",
+      "hex": "dc002c00c0c0c2c2c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c000c0c0c0c0c0c0c0c0c0c0c0c0c0c2d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflow.CaseWorkflowDto",
+      "variant": "populated",
+      "hex": "dc002c03a474657874a474657874c3c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a47465787403030303cb3ff8000000000000cb3ff8000000000000cb3ff8000000000000cb3ff800000000000003cb3ff8000000000000a474657874a474657874cb3ff800000000000003c3d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a47465787403a47465787403a47465787403a47465787403a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowAction.CaseWorkflowActionDto",
+      "variant": "omitted",
+      "hex": "dc001700c0c0c2c2c2c000c200c0c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowAction.CaseWorkflowActionDto",
+      "variant": "populated",
+      "hex": "dc001703a474657874a474657874c3c3c3a47465787403c303a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowActionRole.CaseWorkflowActionRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowActionRole.CaseWorkflowActionRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistDto",
+      "variant": "omitted",
+      "hex": "9f00d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c2d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistDto",
+      "variant": "populated",
+      "hex": "9f03d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a47465787403c3d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemDto",
+      "variant": "omitted",
+      "hex": "dc001700d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c000c2c2c0c2c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemDto",
+      "variant": "populated",
+      "hex": "dc001703d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a47465787403c3c3a474657874c3a474657874a47465787403d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemTestDto",
+      "variant": "omitted",
+      "hex": "940000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemTestDto",
+      "variant": "populated",
+      "hex": "940303a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowDisplay.CaseWorkflowDisplayDto",
+      "variant": "omitted",
+      "hex": "dc001800c0c0c2c2c0c2c000c200c0c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowDisplay.CaseWorkflowDisplayDto",
+      "variant": "populated",
+      "hex": "dc001803a474657874a474657874c3c3a474657874c3a47465787403c303a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowDisplayRole.CaseWorkflowDisplayRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowDisplayRole.CaseWorkflowDisplayRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFilter.CaseWorkflowFilterDto",
+      "variant": "omitted",
+      "hex": "dc001900c0c0c2c2c0c0c0c2c000c200c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFilter.CaseWorkflowFilterDto",
+      "variant": "populated",
+      "hex": "dc001903a474657874a474657874c3c3a474657874a474657874a474657874c3a47465787403c303a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFilterRole.CaseWorkflowFilterRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFilterRole.CaseWorkflowFilterRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowForm.CaseWorkflowFormDto",
+      "variant": "omitted",
+      "hex": "dc001800c0c0c2c2c0c2c000c200c0c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowForm.CaseWorkflowFormDto",
+      "variant": "populated",
+      "hex": "dc001803a474657874a474657874c3c3a474657874c3a47465787403c303a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormEntry.CaseWorkflowFormEntryDto",
+      "variant": "omitted",
+      "hex": "9800c0c0a0a00000a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormEntry.CaseWorkflowFormEntryDto",
+      "variant": "populated",
+      "hex": "980381a16ba3616e79d6ff69fae8d9a474657874a4746578740303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormRole.CaseWorkflowFormRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormRole.CaseWorkflowFormRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorDto",
+      "variant": "omitted",
+      "hex": "dc001400d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c000c0c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorDto",
+      "variant": "populated",
+      "hex": "dc001403d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3a47465787403a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorTestDto",
+      "variant": "omitted",
+      "hex": "9400c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorTestDto",
+      "variant": "populated",
+      "hex": "9403a47465787481a16ba474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowMacro.CaseWorkflowMacroDto",
+      "variant": "omitted",
+      "hex": "dc001b00c0c0c2c2c0c0c2c000c200c0c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowMacro.CaseWorkflowMacroDto",
+      "variant": "populated",
+      "hex": "dc001b03a474657874a474657874c3c3c0a474657874c3a47465787403c303a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowMacroRole.CaseWorkflowMacroRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowMacroRole.CaseWorkflowMacroRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowRole.CaseWorkflowRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowRole.CaseWorkflowRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowStatus.CaseWorkflowStatusDto",
+      "variant": "omitted",
+      "hex": "dc002200c0c2c20000c0c0c0c0c2c0c0c2c000c200c0c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowStatus.CaseWorkflowStatusDto",
+      "variant": "populated",
+      "hex": "dc002203a474657874c3c30303030303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3a474657874a474657874c3a47465787403c303a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowStatusRole.CaseWorkflowStatusRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowStatusRole.CaseWorkflowStatusRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowXPath.CaseWorkflowXPathDto",
+      "variant": "omitted",
+      "hex": "dc002000c0c2c2c0c00000c2c2c0c0c2c0c0c2c0c2d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c00000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowXPath.CaseWorkflowXPathDto",
+      "variant": "populated",
+      "hex": "dc002003a474657874c3c3d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a4746578740303c3c3a474657874a474657874c3a474657874a474657874c3a474657874c3d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a4746578740303a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowXPath.CaseWorkflowXPathPreviewRequestDto",
+      "variant": "omitted",
+      "hex": "9600c0003200c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowXPath.CaseWorkflowXPathPreviewRequestDto",
+      "variant": "populated",
+      "hex": "9603d92431313131313131312d323232322d333333332d343434342d353535353535353535353535030303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowXPathRole.CaseWorkflowXPathRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.CaseWorkflowXPathRole.CaseWorkflowXPathRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallDto",
+      "variant": "omitted",
+      "hex": "dc001400d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c2c0c0c0c0c2c200c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallDto",
+      "variant": "populated",
+      "hex": "dc001403d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3c3a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelReleaseHook.EntityAnalysisModelReleaseHookDto",
+      "variant": "omitted",
+      "hex": "dc001d00c0c2c2c0c0c0c000c0c0c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0c200c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelReleaseHook.EntityAnalysisModelReleaseHookDto",
+      "variant": "populated",
+      "hex": "dc001d03a474657874c3c3a474657874a474657874a474657874a47465787403a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874c303a474657874a474657874a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelRole.EntityAnalysisModelRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelRole.EntityAnalysisModelRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdDto",
+      "variant": "omitted",
+      "hex": "dc001200d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c2c0c2c200c0c0c0c000c0c0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdDto",
+      "variant": "populated",
+      "hex": "dc001203d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3c3a474657874c3c303d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelSynchronisationSchedule.EntityAnalysisModelSynchronisationScheduleDto",
+      "variant": "omitted",
+      "hex": "9600c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityAnalysisModelSynchronisationSchedule.EntityAnalysisModelSynchronisationScheduleDto",
+      "variant": "populated",
+      "hex": "9603d6ff69fae8d90303a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingByKeyRequestDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingByKeyRequestDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingDecisionDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingDecisionDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingDto",
+      "variant": "omitted",
+      "hex": "9ba0a00000c000c0c0a0c70cff00000000fffffff1886e0900c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingDto",
+      "variant": "populated",
+      "hex": "9ba474657874a4746578740303cb3ff800000000000003a474657874d6ff69fae8d9a474657874d6ff69fae8d903"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingImportDto",
+      "variant": "omitted",
+      "hex": "9190"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingImportDto",
+      "variant": "populated",
+      "hex": "91919ba474657874a4746578740303cb3ff800000000000003a474657874d6ff69fae8d9a474657874d6ff69fae8d903"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EnvironmentSetting.EnvironmentSettingOverrideRequestDto",
+      "variant": "omitted",
+      "hex": "95a0a0a0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.EnvironmentSetting.EnvironmentSettingOverrideRequestDto",
+      "variant": "populated",
+      "hex": "95a474657874a474657874a474657874c303"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Erasure.ErasureDecisionDto",
+      "variant": "omitted",
+      "hex": "92d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Erasure.ErasureDecisionDto",
+      "variant": "populated",
+      "hex": "92d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Erasure.ErasureRequestCreateDto",
+      "variant": "omitted",
+      "hex": "93a0a0a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Erasure.ErasureRequestCreateDto",
+      "variant": "populated",
+      "hex": "93a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Erasure.ErasureSubjectDto",
+      "variant": "omitted",
+      "hex": "92a0a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Erasure.ErasureSubjectDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ExhaustiveSearchInstancePromotedTrialInstance.ExhaustiveSearchInstancePromotedTrialInstanceDto",
+      "variant": "omitted",
+      "hex": "9200c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ExhaustiveSearchInstancePromotedTrialInstance.ExhaustiveSearchInstancePromotedTrialInstanceDto",
+      "variant": "populated",
+      "hex": "9203c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.FirstResponderInstance.FirstResponderInstanceRequestDto",
+      "variant": "omitted",
+      "hex": "94c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.FirstResponderInstance.FirstResponderInstanceRequestDto",
+      "variant": "populated",
+      "hex": "94d6ff69fae8d9d6ff69fae8d9d6ff69fae8d9d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdChangeDto",
+      "variant": "omitted",
+      "hex": "94c0c2c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdChangeDto",
+      "variant": "populated",
+      "hex": "94cb3ff8000000000000c3a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdRevertDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdRevertDto",
+      "variant": "populated",
+      "hex": "9303a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.GraphRegistry.GraphRegistryDto",
+      "variant": "omitted",
+      "hex": "dc0015c0c2c2000000000000d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.GraphRegistry.GraphRegistryDto",
+      "variant": "populated",
+      "hex": "dc0015a474657874c3c3030303030303d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeDto",
+      "variant": "omitted",
+      "hex": "dc002300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c200c0c0c0c0c0000000c0c2c200c0c0c0c000c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeDto",
+      "variant": "populated",
+      "hex": "dc002303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3c303a474657874a474657874a474657874a474657874a474657874cb3ff800000000000003cb3ff800000000000003c3c303d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874a474657874a474657874a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3c3a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.GraphRegistryRole.GraphRegistryRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.GraphRegistryRole.GraphRegistryRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ModelApprovalProcess.ModelApprovalProcessDto",
+      "variant": "omitted",
+      "hex": "9700d92430303030303030302d303030302d303030302d303030302d303030303030303030303030a0c301c3c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ModelApprovalProcess.ModelApprovalProcessDto",
+      "variant": "populated",
+      "hex": "9703d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c303c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PlatformHold.PlatformHoldRequestDto",
+      "variant": "omitted",
+      "hex": "93c2a0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PlatformHold.PlatformHoldRequestDto",
+      "variant": "populated",
+      "hex": "93c3a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Preservation.PreservationDiffRequestDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Preservation.PreservationDiffRequestDto",
+      "variant": "populated",
+      "hex": "920303"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Preservation.PreservationImportRequestDto",
+      "variant": "omitted",
+      "hex": "94c0c0c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.Preservation.PreservationImportRequestDto",
+      "variant": "populated",
+      "hex": "94a474657874a474657874c40103c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationOperation.PreservationOperationRequestDto",
+      "variant": "omitted",
+      "hex": "9500c0c0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationOperation.PreservationOperationRequestDto",
+      "variant": "populated",
+      "hex": "9501d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c39aa474657874c3c3c3c3c3c3c3c3c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationPackage.PreservationPackageChunkDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationPackage.PreservationPackageChunkDto",
+      "variant": "populated",
+      "hex": "9303c40103a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationPackage.PreservationPackageCreateDto",
+      "variant": "omitted",
+      "hex": "92c000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationPackage.PreservationPackageCreateDto",
+      "variant": "populated",
+      "hex": "92a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotRequestDto",
+      "variant": "omitted",
+      "hex": "9ac001c3c3c3c3c3c3c3c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotRequestDto",
+      "variant": "populated",
+      "hex": "9aa47465787401c3c3c3c3c3c3c3c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessBacktest.ProcessBacktestRequestDto",
+      "variant": "omitted",
+      "hex": "98c0c0c000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessBacktest.ProcessBacktestRequestDto",
+      "variant": "populated",
+      "hex": "98a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9d6ff69fae8d99192a474657874a4746578749193a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessBacktest.ProcessBacktestVersionRequestDto",
+      "variant": "omitted",
+      "hex": "97c0c000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessBacktest.ProcessBacktestVersionRequestDto",
+      "variant": "populated",
+      "hex": "97d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9d6ff69fae8d99192a474657874a4746578749193a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessBinding.ProcessBindingDto",
+      "variant": "omitted",
+      "hex": "dc00110000d92430303030303030302d303030302d303030302d303030302d303030303030303030303030a0a00180c2c30000c001c3c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessBinding.ProcessBindingDto",
+      "variant": "populated",
+      "hex": "dc00110303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a4746578740381a16ba474657874c3c303030303c3a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogSearchDto",
+      "variant": "omitted",
+      "hex": "9300c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogSearchDto",
+      "variant": "populated",
+      "hex": "930303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto",
+      "variant": "omitted",
+      "hex": "91a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionSubmitRequestDto",
+      "variant": "omitted",
+      "hex": "92c090"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionSubmitRequestDto",
+      "variant": "populated",
+      "hex": "92a4746578749103"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadRequestDto",
+      "variant": "omitted",
+      "hex": "9400a0a0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadRequestDto",
+      "variant": "populated",
+      "hex": "9403a474657874a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDryRun.ProcessDryRunRequestDto",
+      "variant": "omitted",
+      "hex": "95c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDryRun.ProcessDryRunRequestDto",
+      "variant": "populated",
+      "hex": "95a4746578749192a474657874a4746578749192a474657874a4746578749192a474657874a47465787491a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDryRun.ProcessDryRunVersionRequestDto",
+      "variant": "omitted",
+      "hex": "94c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessDryRun.ProcessDryRunVersionRequestDto",
+      "variant": "populated",
+      "hex": "949192a474657874a4746578749192a474657874a4746578749192a474657874a47465787491a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessHook.ProcessHookDto",
+      "variant": "omitted",
+      "hex": "dc001300a000c001a0c080c2c3c33c64c200c0c0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessHook.ProcessHookDto",
+      "variant": "populated",
+      "hex": "dc001303a474657874030303a474657874a47465787481a16ba474657874c3c3c30303c303a474657874a474657874c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessInstance.ProcessInstanceCancelDto",
+      "variant": "omitted",
+      "hex": "91a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessInstance.ProcessInstanceCancelDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessInstance.ProcessInstanceSearchDto",
+      "variant": "omitted",
+      "hex": "92c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessInstance.ProcessInstanceSearchDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessInstance.ProcessInstanceStartRequestDto",
+      "variant": "omitted",
+      "hex": "95a0c0c080c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessInstance.ProcessInstanceStartRequestDto",
+      "variant": "populated",
+      "hex": "95a474657874a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353581a16ba474657874980381a16ba3616e79d6ff69fae8d9a474657874a4746578740303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringEmissionSearchDto",
+      "variant": "omitted",
+      "hex": "93c0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringEmissionSearchDto",
+      "variant": "populated",
+      "hex": "9303c3a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessOffer.ProcessOfferReplaceDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d30303030303030303030303090"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessOffer.ProcessOfferReplaceDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d35353535353535353535353591a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessSearch.ProcessSearchRequestDto",
+      "variant": "omitted",
+      "hex": "dc0011c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessSearch.ProcessSearchRequestDto",
+      "variant": "populated",
+      "hex": "dc0011a474657874a474657874a474657874a474657874a474657874a474657874a474657874c3c3d6ff69fae8d9d6ff69fae8d9d6ff69fae8d9d6ff69fae8d9a474657874c3a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteDto",
+      "variant": "omitted",
+      "hex": "93c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteDto",
+      "variant": "populated",
+      "hex": "93980381a16ba3616e79d6ff69fae8d9a474657874a4746578740303a474657874a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessTask.ProcessTaskReassignDto",
+      "variant": "omitted",
+      "hex": "92a0a0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessTask.ProcessTaskReassignDto",
+      "variant": "populated",
+      "hex": "92a474657874a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessTrigger.ProcessTriggerRequestDto",
+      "variant": "omitted",
+      "hex": "95c000c000c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.ProcessTrigger.ProcessTriggerRequestDto",
+      "variant": "populated",
+      "hex": "95a474657874030303a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.RoleRegistry.RoleRegistryDto",
+      "variant": "omitted",
+      "hex": "9dc0c2c2c0d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.RoleRegistry.RoleRegistryDto",
+      "variant": "populated",
+      "hex": "9da474657874c3c3a474657874d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.RoleRegistryPermission.RoleRegistryPermissionDto",
+      "variant": "omitted",
+      "hex": "9d0000d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c2c200c0c0c0c000c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.RoleRegistryPermission.RoleRegistryPermissionDto",
+      "variant": "populated",
+      "hex": "9d0303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535c3c303a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SanctionExemption.SanctionExemptionDecisionDto",
+      "variant": "omitted",
+      "hex": "9200c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SanctionExemption.SanctionExemptionDecisionDto",
+      "variant": "populated",
+      "hex": "9203a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SanctionExemption.SanctionExemptionRequestDto",
+      "variant": "omitted",
+      "hex": "95c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SanctionExemption.SanctionExemptionRequestDto",
+      "variant": "populated",
+      "hex": "95a47465787403a474657874a474657874d6ff69fae8d9"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SessionCaseJournal.SessionCaseJournalDto",
+      "variant": "omitted",
+      "hex": "9500c0c0c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SessionCaseJournal.SessionCaseJournalDto",
+      "variant": "populated",
+      "hex": "9503a474657874a474657874d6ff69fae8d9d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SessionCaseSearchCompiledSql.SessionCaseSearchCompiledSqlDto",
+      "variant": "omitted",
+      "hex": "9e00d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c000c0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c0c000c0c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.SessionCaseSearchCompiledSql.SessionCaseSearchCompiledSqlDto",
+      "variant": "populated",
+      "hex": "9e03d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874a474657874a47465787403a474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874d6ff69fae8d903d6ff69fae8d9c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.TenantRegistry.TenantRegistryDto",
+      "variant": "omitted",
+      "hex": "dc0012c0c0c2c200c0c0c0c000c0c0c000c3c30000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.TenantRegistry.TenantRegistryDto",
+      "variant": "populated",
+      "hex": "dc0012a474657874a474657874c3c303d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a47465787403c3c30303"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserInTenant.UserInTenantDto",
+      "variant": "omitted",
+      "hex": "92c000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserInTenant.UserInTenantDto",
+      "variant": "populated",
+      "hex": "92a47465787403"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserPreference.UserPreferenceRequestDto",
+      "variant": "omitted",
+      "hex": "91c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserPreference.UserPreferenceRequestDto",
+      "variant": "populated",
+      "hex": "91a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserRegistry.UserRegistryDto",
+      "variant": "omitted",
+      "hex": "9cc0d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c000d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c00000c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserRegistry.UserRegistryDto",
+      "variant": "populated",
+      "hex": "9ca474657874d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3c303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874d6ff69fae8d90303c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserRegistry.UserRegistryPasswordResetDto",
+      "variant": "omitted",
+      "hex": "9200c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserRegistry.UserRegistryPasswordResetDto",
+      "variant": "populated",
+      "hex": "9203c3"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserRegistryApiKey.UserRegistryApiKeyDto",
+      "variant": "omitted",
+      "hex": "960000c0c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.UserRegistryApiKey.UserRegistryApiKeyDto",
+      "variant": "populated",
+      "hex": "960303a474657874a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistry.VisualisationRegistryDto",
+      "variant": "omitted",
+      "hex": "dc0011c0c2c200000000d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistry.VisualisationRegistryDto",
+      "variant": "populated",
+      "hex": "dc0011a474657874c3c303030303d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503d6ff69fae8d9a474657874a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceCardRequestDto",
+      "variant": "omitted",
+      "hex": "9790c00000c00000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceCardRequestDto",
+      "variant": "populated",
+      "hex": "97919203a474657874030303a474657874cb3ff8000000000000cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceDto",
+      "variant": "omitted",
+      "hex": "dc001a00d92430303030303030302d303030302d303030302d303030302d303030303030303030303030c0c2c2c2c0c00000000000c09000c0c0c0c000c0c0000090"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceDto",
+      "variant": "populated",
+      "hex": "dc001a03d92431313131313131312d323232322d333333332d343434342d353535353535353535353535a474657874c3c3c3a474657874a474657874cb3ff800000000000003030303a4746578749192039003d6ff69fae8d9a474657874d6ff69fae8d9a47465787403a474657874d6ff69fae8d9030391a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceIntrospectionRequestDto",
+      "variant": "omitted",
+      "hex": "9500c00090c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceIntrospectionRequestDto",
+      "variant": "populated",
+      "hex": "9503a4746578740391920390a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceLayoutDto",
+      "variant": "omitted",
+      "hex": "920090"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceLayoutDto",
+      "variant": "populated",
+      "hex": "92039197030303030303cb3ff8000000000000"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourcePreviewRequestDto",
+      "variant": "omitted",
+      "hex": "9b00c00090c0c29790c00000c0000000000090"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourcePreviewRequestDto",
+      "variant": "populated",
+      "hex": "9b03a4746578740391920390a474657874c397919203a474657874030303a474657874cb3ff8000000000000cb3ff800000000000003030391a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryParameter.VisualisationRegistryParameterDto",
+      "variant": "omitted",
+      "hex": "dc001100c0c2c200c0c2d92430303030303030302d303030302d303030302d303030302d30303030303030303030303000c0c0c0c000c0c0c0"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryParameter.VisualisationRegistryParameterDto",
+      "variant": "populated",
+      "hex": "dc001103a474657874c3c303a474657874c3d92431313131313131312d323232322d333333332d343434342d35353535353535353535353503a474657874d6ff69fae8d9a474657874d6ff69fae8d903a474657874d6ff69fae8d9a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryRole.VisualisationRegistryRoleDto",
+      "variant": "omitted",
+      "hex": "9300d92430303030303030302d303030302d303030302d303030302d303030303030303030303030d92430303030303030302d303030302d303030302d303030302d303030303030303030303030"
+    },
+    {
+      "shape": "Jube.Dto.Repository.VisualisationRegistryRole.VisualisationRegistryRoleDto",
+      "variant": "populated",
+      "hex": "9303d92431313131313131312d323232322d333333332d343434342d353535353535353535353535d92431313131313131312d323232322d333333332d343434342d353535353535353535353535"
+    },
+    {
+      "shape": "Jube.Dto.Repository.WorkingCalendar.WorkingCalendarDto",
+      "variant": "omitted",
+      "hex": "94a35554439090c2"
+    },
+    {
+      "shape": "Jube.Dto.Repository.WorkingCalendar.WorkingCalendarDto",
+      "variant": "populated",
+      "hex": "94a474657874919303a474657874a4746578749192a474657874a474657874c3"
+    },
+    {
+      "shape": "int[]",
+      "variant": "omitted",
+      "hex": "90"
+    },
+    {
+      "shape": "int[]",
+      "variant": "populated",
+      "hex": "9103"
+    }
+  ]
+}

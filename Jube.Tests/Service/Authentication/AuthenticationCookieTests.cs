@@ -70,7 +70,7 @@ public sealed class AuthenticationCookieTests
         var options = new HybridAuthOptions { JwtKey = key, JwtValidIssuer = issuer, JwtValidAudience = audience };
 
         var handler = new HybridAuthHandler(new StaticOptionsMonitor<HybridAuthOptions>(options),
-            NullLoggerFactory.Instance, UrlEncoder.Default, null,
+            NullLoggerFactory.Instance, UrlEncoder.Default, null, null,
             TestDynamicEnvironment.Create(new Dictionary<string, string>
             {
                 ["ConnectionString"] = Environment.GetEnvironmentVariable("JubeTestConnectionString")

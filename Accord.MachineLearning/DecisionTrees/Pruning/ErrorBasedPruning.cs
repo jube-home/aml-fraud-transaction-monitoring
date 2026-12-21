@@ -135,7 +135,7 @@ namespace Accord.MachineLearning.DecisionTrees.Pruning
             //
             foreach (var node in tree)
             {
-                subsets[node] = new List<int>();
+                subsets[node] = [];
             }
 
             // Compute the entire pruning set and track the path

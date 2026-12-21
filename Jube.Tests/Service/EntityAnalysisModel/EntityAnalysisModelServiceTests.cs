@@ -34,6 +34,7 @@ using Jube.Service.Reactivity.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -97,15 +98,16 @@ namespace Jube.Test.Service.EntityAnalysisModel
                 auditLog ?? TestLog.NoOp);
         }
 
-        private static EntityAnalysisModelDto NewDto(string name)
+        private static EntityAnalysisModelDto NewDto(string name, string entryXPath = "$.TxnId",
+            string referenceDateXPath = "$.TxnDateTime")
         {
             return new EntityAnalysisModelDto
             {
                 Name = name,
                 EntryName = "TxnId",
-                EntryXPath = "$.TxnId",
+                EntryXPath = entryXPath,
                 ReferenceDateName = "TxnDateTime",
-                ReferenceDateXPath = "$.TxnDateTime",
+                ReferenceDateXPath = referenceDateXPath,
                 ReferenceDatePayloadLocationTypeId = 1,
                 CacheTtlInterval = 'h',
                 CacheFetchLimit = 100,
@@ -166,7 +168,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var saved = await service.InsertAsync(NewDto(UniqueName("Update")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(saved.Name);
+            var dto = NewDto(saved.Name!);
             dto.Id = saved.Id;
             dto.CacheFetchLimit = 250;
 
@@ -190,7 +192,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var saved = await service.InsertAsync(NewDto(UniqueName("AuditTrail")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(saved.Name);
+            var dto = NewDto(saved.Name!);
             dto.Id = saved.Id;
             var updated = await service.UpdateAsync(dto);
 
@@ -236,7 +238,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
             await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(NewDto(UniqueName("Denied"))));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByIdAsync(seedRow.Id));
 
-            var updateDto = NewDto(seedRow.Name);
+            var updateDto = NewDto(seedRow.Name!);
             updateDto.Id = seedRow.Id;
             await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(seedRow.Id));
@@ -332,7 +334,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var byId = await otherTenant.GetByIdAsync(saved.Id);
             byId.Should().BeNull();
 
-            var updateDto = NewDto(saved.Name);
+            var updateDto = NewDto(saved.Name!);
             updateDto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.DeleteAsync(saved.Id));
@@ -463,7 +465,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var saved = await service.InsertAsync(NewDto(UniqueName("SelfName")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(saved.Name);
+            var dto = NewDto(saved.Name!);
             dto.Id = saved.Id;
             var updated = await service.UpdateAsync(dto);
             updated.Id.Should().Be(saved.Id);
@@ -495,6 +497,30 @@ namespace Jube.Test.Service.EntityAnalysisModel
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
             ex.Result.Errors.Should().Contain(e => e.PropertyName == nameof(EntityAnalysisModelDto.ReferenceDateXPath));
+        }
+
+        [Theory]
+        [InlineData("$.a[?(@.b =~ /(a+)+$/)]")]
+        [InlineData("$..[?(@.name=~/^(a|aa)+$/i)]")]
+        public async Task EntryAndReferenceDateXPathUsingTheRegularExpressionOperatorAreRefusedAndNothingIsStoredAsync(
+            string xPath)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var entry = NewDto(UniqueName("RegexEntry"), xPath);
+            var entryEx = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(entry));
+            entryEx.Result.Errors.Should().Contain(e => e.ErrorCode == "XPathRegexNotPermitted"
+                                                        && e.PropertyName == nameof(EntityAnalysisModelDto.EntryXPath));
+
+            var reference = NewDto(UniqueName("RegexReference"), referenceDateXPath: xPath);
+            var referenceEx = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(reference));
+            referenceEx.Result.Errors.Should().Contain(e => e.ErrorCode == "XPathRegexNotPermitted"
+                                                            && e.PropertyName ==
+                                                            nameof(EntityAnalysisModelDto.ReferenceDateXPath));
+
+            (await dbContext.EntityAnalysisModel.CountAsync(w =>
+                w.Name == entry.Name || w.Name == reference.Name)).Should().Be(0);
         }
 
         [Fact]
@@ -719,11 +745,10 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var saved = await service.InsertAsync(NewDto(UniqueName("TamperUpdate")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(saved.Name);
+            var dto = NewDto(saved.Name!);
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
             dto.Guid = Guid.NewGuid();
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -744,9 +769,116 @@ namespace Jube.Test.Service.EntityAnalysisModel
 
             await dbContext.EntityAnalysisModel.Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
 
-            var dto = NewDto(saved.Name);
+            var dto = NewDto(saved.Name!);
             dto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
+        }
+
+        [Fact]
+        public async Task UnlockOfLockedRowAllowsUpdateAndDeleteAgainAndArchivesTheLockedVersionAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(UniqueName("Unlock")));
+            createdIds.Add(saved.Id);
+
+            await dbContext.EntityAnalysisModel.Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
+
+            var dto = NewDto(saved.Name!);
+            dto.Id = saved.Id;
+            await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
+            await Assert.ThrowsAsync<NotFoundException>(() => service.DeleteAsync(saved.Id));
+
+            var unlocked = await service.UnlockAsync(saved.Id);
+
+            unlocked.Locked.Should().BeFalse();
+            unlocked.Version.Should().Be(2);
+            unlocked.UpdatedUser.Should().Be(fx.Seed.UserWithPermission);
+
+            var archived = await dbContext.GetTable<EntityAnalysisModelVersion>()
+                .Where(w => w.EntityAnalysisModelId == saved.Id && w.Locked == 1)
+                .ToListAsync();
+            archived.Should().ContainSingle();
+
+            dto.Version = 0;
+            var updated = await service.UpdateAsync(dto);
+            updated.Version.Should().Be(3);
+
+            await service.DeleteAsync(saved.Id);
+        }
+
+        [Fact]
+        public async Task UnlockOfUnlockedMissingOrForeignRowThrowsNotFoundAndPermissionIsRequiredAsync()
+        {
+            await using var ownerDb = fx.GetDbContext();
+            var owner = await BuildServiceAsync(ownerDb, fx.Seed.UserWithPermission);
+            var saved = await owner.InsertAsync(NewDto(UniqueName("UnlockRefused")));
+            createdIds.Add(saved.Id);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => owner.UnlockAsync(saved.Id));
+            await Assert.ThrowsAsync<NotFoundException>(() => owner.UnlockAsync(int.MaxValue));
+
+            await ownerDb.EntityAnalysisModel.Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
+
+            await using var otherDb = fx.GetDbContext();
+            var otherTenant = await BuildServiceAsync(otherDb, fx.Seed.UserTenantB);
+            await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.UnlockAsync(saved.Id));
+
+            await using var deniedDb = fx.GetDbContext();
+            var denied = await BuildServiceAsync(deniedDb, fx.Seed.UserWithoutPermission);
+            await Assert.ThrowsAsync<ForbiddenException>(() => denied.UnlockAsync(saved.Id));
+
+            var stillLocked = await ownerDb.EntityAnalysisModel.FirstAsync(w => w.Id == saved.Id);
+            stillLocked.Locked.Should().Be(1);
+            stillLocked.Version.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task UpdatePreservesImportIdAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(UniqueName("ImportId")));
+            createdIds.Add(saved.Id);
+
+            var importId = await dbContext.InsertWithInt32IdentityAsync(new Import
+            {
+                Guid = Guid.NewGuid(),
+                TenantRegistryId = 1,
+                CreatedUser = "Administrator",
+                CreatedDate = DateTime.UtcNow,
+                ExportGuid = Guid.NewGuid()
+            });
+
+            await dbContext.EntityAnalysisModel.Where(w => w.Id == saved.Id).Set(s => s.ImportId, importId)
+                .UpdateAsync();
+
+            var dto = NewDto(saved.Name!);
+            dto.Id = saved.Id;
+            await service.UpdateAsync(dto);
+
+            (await dbContext.EntityAnalysisModel.FirstAsync(w => w.Id == saved.Id)).ImportId.Should().Be(importId);
+        }
+
+        [Fact]
+        public async Task TenantlessRepositoryReadsAcrossTenantsButNeverUpdatesDeletesOrUnlocksAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(UniqueName("Tenantless")));
+            createdIds.Add(saved.Id);
+
+            var tenantless = new Jube.Data.Repository.EntityAnalysisModelRepository(dbContext);
+
+            var stored = await tenantless.GetByIdAsync(saved.Id);
+            stored.Should().NotBeNull();
+            (await tenantless.GetByGuidAsync(saved.Guid)).Should().NotBeNull();
+
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => tenantless.UpdateAsync(stored!));
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => tenantless.DeleteAsync(saved.Id));
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => tenantless.UnlockAsync(saved.Id));
+
+            (await service.GetByIdAsync(saved.Id)).Should().NotBeNull();
         }
 
         [Fact]
@@ -759,7 +891,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
 
             await service.DeleteAsync(saved.Id);
 
-            var dto = NewDto(saved.Name);
+            var dto = NewDto(saved.Name!);
             dto.Id = saved.Id;
             await service.UpdateAsync(dto);
 
@@ -843,8 +975,11 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModel>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -886,7 +1021,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModel,
                 saved.Id, 1, tenantRegistryId);
 
-            var updateDto = NewDto(saved.Name);
+            var updateDto = NewDto(saved.Name!);
             updateDto.Id = saved.Id;
             updateDto.CacheFetchLimit = 250;
             await service.UpdateAsync(updateDto);
@@ -927,7 +1062,9 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModel>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -947,21 +1084,24 @@ namespace Jube.Test.Service.EntityAnalysisModel
             fetched.Locked.Should().BeFalse();
         }
 
-        [Fact]
-        public async Task FieldsWithNoBackingPocoColumnAreAlwaysDefaultOnReadAsync()
+        [Theory]
+        [InlineData((byte)0, (byte)1)]
+        [InlineData((byte)1, (byte)1)]
+        [InlineData((byte)2, (byte)2)]
+        public async Task PayloadFormatIsPersistedAndAnOmittedValueReadsBackAsJsonAsync(byte sent, byte expected)
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var dto = NewDto(UniqueName("Orphan"));
-            dto.EnableElasticsearchArchive = true;
-            dto.EntryPayloadLocationTypeId = 1;
+            var dto = sent == 2
+                ? NewDto(UniqueName("Format"), "/Transaction/TxnId", "/Transaction/TxnDateTime")
+                : NewDto(UniqueName("Format"));
+            dto.EntryPayloadLocationTypeId = sent;
 
             var saved = await service.InsertAsync(dto);
             createdIds.Add(saved.Id);
 
             var fetched = await service.GetByIdAsync(saved.Id);
-            fetched!.EnableElasticsearchArchive.Should().BeFalse();
-            fetched.EntryPayloadLocationTypeId.Should().Be(0);
+            fetched!.EntryPayloadLocationTypeId.Should().Be(expected);
         }
 
         [Fact]

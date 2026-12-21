@@ -18,11 +18,12 @@ namespace Jube.Migrations.Branches
     using System.IO;
     using System.Linq;
     using Cache;
-    using Cache.Redis.Serialization;
-    using Cache.Redis.Serialization.DictionaryNoBoxing.MessagePack;
-    using Cache.Redis.Serialization.DictionaryNoBoxing.MessagePack.Models;
+    using Cache.Resp.Serialization;
+    using Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack;
+    using Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack.Models;
     using Dictionary;
     using DynamicEnvironment;
+    using Announcements;
     using FluentMigrator;
     using log4net;
     using MessagePack;
@@ -33,8 +34,10 @@ namespace Jube.Migrations.Branches
     public class GitHubIssueBranch84(
         CacheService cacheService,
         DynamicEnvironment dynamicEnvironment,
-        ILog log) : Migration
+        ILog log) : AnnouncedMigration
     {
+        protected override bool WorksDuringUp => true;
+
         public override void Up()
         {
             CreateLocalCacheInstance();
@@ -121,31 +124,32 @@ namespace Jube.Migrations.Branches
 
         private void UpdateInlineScriptCodeForDictionaryNoBoxingAndDeprecatedAttributes()
         {
-            var code = "Imports log4net\nI" +
-                       "mports System\n" +
-                       "Imports System.Collections.Generic\n" +
-                       "Imports Jube.Dictionary\n" +
-                       "Imports Jube.Dictionary.Attributes\n" +
-                       "Imports Microsoft.VisualBasic\n" +
-                       "Public Class IssueOTP\n" +
-                       "   Inherits System.Attribute\n\n" +
-                       "   <ResponsePayload>\n" +
-                       "   Public Property OTP As String\n\n" +
-                       "   Private _log as ILog\n" +
-                       "   Public Sub New(Log As ILog)\n" +
-                       "       _log = Log\n   End Sub\n\n" +
-                       "   Public Sub Execute(Data As DictionaryNoBoxing, Log As ILog)\n" +
-                       "       Data.Add(\"OTP\", RandomDigits(6))\n" +
-                       "   End Sub\n\n" +
-                       "   Private Function RandomDigits(ByVal length As Integer) As String\n" +
-                       "       Dim random = New Random()\n" +
-                       "       Dim s As String = String.Empty\n" +
-                       "       For i As Integer = 0 To length - 1\n" +
-                       "           s = String.Concat(s, random.[Next](10).ToString())\n" +
-                       "       Next\n" +
-                       "       Return s\n" +
-                       "   End Function\n" +
-                       "End Class";
+            const string code =
+                "Imports log4net\nI" +
+                "mports System\n" +
+                "Imports System.Collections.Generic\n" +
+                "Imports Jube.Dictionary\n" +
+                "Imports Jube.Dictionary.Attributes\n" +
+                "Imports Microsoft.VisualBasic\n" +
+                "Public Class IssueOTP\n" +
+                "   Inherits System.Attribute\n\n" +
+                "   <ResponsePayload>\n" +
+                "   Public Property OTP As String\n\n" +
+                "   Private _log as ILog\n" +
+                "   Public Sub New(Log As ILog)\n" +
+                "       _log = Log\n   End Sub\n\n" +
+                "   Public Sub Execute(Data As DictionaryNoBoxing, Log As ILog)\n" +
+                "       Data.Add(\"OTP\", RandomDigits(6))\n" +
+                "   End Sub\n\n" +
+                "   Private Function RandomDigits(ByVal length As Integer) As String\n" +
+                "       Dim random = New Random()\n" +
+                "       Dim s As String = String.Empty\n" +
+                "       For i As Integer = 0 To length - 1\n" +
+                "           s = String.Concat(s, random.[Next](10).ToString())\n" +
+                "       Next\n" +
+                "       Return s\n" +
+                "   End Function\n" +
+                "End Class";
 
             Update.Table("EntityAnalysisInlineScript").Set(new
             {
@@ -180,8 +184,12 @@ namespace Jube.Migrations.Branches
                     ? MessagePackCompression.Lz4BlockArray
                     : MessagePackCompression.None);
 
+            var keys = 0;
+
             foreach (var key in redisServers.SelectMany(redisServer => redisServer.Keys()))
             {
+                Progress($"{++keys} Redis keys examined so far.");
+
                 try
                 {
                     var splits = key.ToString().Split(":");
@@ -195,7 +203,7 @@ namespace Jube.Migrations.Branches
                             continue;
                         }
 
-                        cacheService.ResilientRedisResilientRedisDatabase?.KeyRename(key, String.Join(":", splits));
+                        cacheService.ResilientRespResilientRespDatabase?.KeyRename(key, string.Join(":", splits));
                     }
 
                     if (splits[0] != "PayloadCount")
@@ -210,13 +218,15 @@ namespace Jube.Migrations.Branches
                     log.Error($"Could not migrate key {key} for exception {ex}.");
                 }
             }
+
+            Write($"{keys} Redis keys examined.");
         }
 
         private void CorrectWrongGuidFormatInThePayloadCountHashSet(string[] splits)
         {
-            var redisKeyPayloadCount = String.Join(":", splits);
+            var redisKeyPayloadCount = string.Join(":", splits);
 
-            foreach (var hashEntry in cacheService.ResilientRedisResilientRedisDatabase.HashScan(redisKeyPayloadCount))
+            foreach (var hashEntry in cacheService.ResilientRespResilientRespDatabase.HashScan(redisKeyPayloadCount))
             {
                 try
                 {
@@ -233,10 +243,10 @@ namespace Jube.Migrations.Branches
         {
             var guid = Guid.Parse(hashEntry.Name.ToString());
 
-            cacheService.ResilientRedisResilientRedisDatabase?.HashSet(redisKeyPayloadCount, guid.ToString("N"),
+            cacheService.ResilientRespResilientRespDatabase?.HashSet(redisKeyPayloadCount, guid.ToString("N"),
                 hashEntry.Value);
 
-            cacheService.ResilientRedisResilientRedisDatabase?.HashDelete(redisKeyPayloadCount, hashEntry.Name);
+            cacheService.ResilientRespResilientRespDatabase?.HashDelete(redisKeyPayloadCount, hashEntry.Name);
         }
 
         private bool CheckAndChangeKeyNameGivenNumberOfSplits(
@@ -266,7 +276,7 @@ namespace Jube.Migrations.Branches
             MessagePackSerializerOptions messagePackSerializerOptionsOld,
             MessagePackSerializerOptions messagePackSerializerOptionsNew, RedisKey key)
         {
-            foreach (var hashEntry in cacheService.ResilientRedisResilientRedisDatabase.HashScan(key))
+            foreach (var hashEntry in cacheService.ResilientRespResilientRespDatabase.HashScan(key))
             {
                 try
                 {
@@ -295,10 +305,10 @@ namespace Jube.Migrations.Branches
             var bytes = SerializeToMessagePackFormatForEnvelopeDictionaryNoBoxing(messagePackSerializerOptionsNew,
                 oldKeyValuePairs);
 
-            cacheService.ResilientRedisResilientRedisDatabase.HashSet(key, hashEntry.Name, bytes);
+            cacheService.ResilientRespResilientRespDatabase.HashSet(key, hashEntry.Name, bytes);
         }
 
-        private byte[] SerializeToMessagePackFormatForEnvelopeDictionaryNoBoxing(
+        private static byte[] SerializeToMessagePackFormatForEnvelopeDictionaryNoBoxing(
             MessagePackSerializerOptions messagePackSerializerOptions, Dictionary<string, object> oldKeyValuePairs)
         {
             var ms = new MemoryStream();

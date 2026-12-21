@@ -104,19 +104,14 @@ namespace Accord.Collections
         /// <returns>A <see cref="KDTree{T}" /> populated with the given data points.</returns>
         public static KDTree<T> FromData<T>(double[][] points, bool inPlace = false)
         {
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
+            ArgumentNullException.ThrowIfNull(points);
 
             if (points.Length == 0)
             {
                 throw new ArgumentException("Insufficient points for creating a tree.");
             }
 
-            int leaves;
-
-            var root = KDTree<T>.CreateRoot(points, inPlace, out leaves);
+            var root = KDTree<T>.CreateRoot(points, inPlace, out var leaves);
 
             return new KDTree<T>(points[0].Length, root, points.Length, leaves);
         }
@@ -134,19 +129,14 @@ namespace Accord.Collections
         /// <returns>A <see cref="KDTree{T}" /> populated with the given data points.</returns>
         public static KDTree FromData(double[][] points, bool inPlace = false)
         {
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
+            ArgumentNullException.ThrowIfNull(points);
 
             if (points.Length == 0)
             {
                 throw new ArgumentException("Insufficient points for creating a tree.");
             }
 
-            int leaves;
-
-            var root = CreateRoot(points, inPlace, out leaves);
+            var root = CreateRoot(points, inPlace, out var leaves);
 
             return new KDTree(points[0].Length, root, points.Length, leaves);
         }
@@ -166,19 +156,14 @@ namespace Accord.Collections
         /// <returns>A <see cref="KDTree{T}" /> populated with the given data points.</returns>
         public static KDTree<T> FromData<T>(double[][] points, T[] values, bool inPlace = false)
         {
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
+            ArgumentNullException.ThrowIfNull(points);
 
             if (points.Length == 0)
             {
                 throw new ArgumentException("Insufficient points for creating a tree.");
             }
 
-            int leaves;
-
-            var root = KDTree<T>.CreateRoot(points, values, inPlace, out leaves);
+            var root = KDTree<T>.CreateRoot(points, values, inPlace, out var leaves);
 
             return new KDTree<T>(points[0].Length, root, points.Length, leaves);
         }
@@ -198,24 +183,16 @@ namespace Accord.Collections
         public static KDTree FromData(double[][] points, IMetric<double[]> distance,
             bool inPlace = false)
         {
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
+            ArgumentNullException.ThrowIfNull(points);
 
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
             if (points.Length == 0)
             {
                 throw new ArgumentException("Insufficient points for creating a tree.");
             }
 
-            int leaves;
-
-            var root = CreateRoot(points, inPlace, out leaves);
+            var root = CreateRoot(points, inPlace, out var leaves);
 
             return new KDTree(points[0].Length, root, points.Length, leaves)
             {
@@ -240,19 +217,11 @@ namespace Accord.Collections
         public static KDTree<T> FromData<T>(double[][] points, T[] values,
             IMetric<double[]> distance, bool inPlace = false)
         {
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
+            ArgumentNullException.ThrowIfNull(values);
 
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
-            int leaves;
-
-            var root = KDTree<T>.CreateRoot(points, values, inPlace, out leaves);
+            var root = KDTree<T>.CreateRoot(points, values, inPlace, out var leaves);
 
             return new KDTree<T>(points[0].Length, root, points.Length, leaves)
             {
@@ -276,14 +245,9 @@ namespace Accord.Collections
         public static KDTree<T> FromData<T>(double[][] points, IMetric<double[]> distance,
             bool inPlace = false)
         {
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
-            int leaves;
-
-            var root = KDTree<T>.CreateRoot(points, inPlace, out leaves);
+            var root = KDTree<T>.CreateRoot(points, inPlace, out var leaves);
 
             return new KDTree<T>(points[0].Length, root, points.Length, leaves)
             {

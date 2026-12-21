@@ -21,12 +21,10 @@ namespace Jube.Analytics
     {
         public double MinimumRiskThreshold()
         {
-            foreach (var cost in new[] { FalseNegative, FalsePositive, TruePositive, TrueNegative })
+            if (new[] { FalseNegative, FalsePositive, TruePositive, TrueNegative }.Any(cost =>
+                    !Numerics.IsFinite(cost)))
             {
-                if (!Numerics.IsFinite(cost))
-                {
-                    throw new ArgumentException("Costs must be finite.");
-                }
+                throw new ArgumentException("Costs must be finite.");
             }
 
             var costOfFlagging = FalsePositive - TrueNegative;

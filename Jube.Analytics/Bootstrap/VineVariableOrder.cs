@@ -21,7 +21,7 @@ namespace Jube.Analytics.Bootstrap
 
             if (d <= 2)
             {
-                return Enumerable.Range(0, d).ToArray();
+                return [.. Enumerable.Range(0, d)];
             }
 
             var tau = new double[d, d];
@@ -43,11 +43,13 @@ namespace Jube.Analytics.Bootstrap
             {
                 for (var j = i + 1; j < d; j++)
                 {
-                    if (tau[i, j] > tau[bestI, bestJ])
+                    if (!(tau[i, j] > tau[bestI, bestJ]))
                     {
-                        bestI = i;
-                        bestJ = j;
+                        continue;
                     }
+
+                    bestI = i;
+                    bestJ = j;
                 }
             }
 
@@ -77,12 +79,14 @@ namespace Jube.Analytics.Bootstrap
 
                     var backScore = tau[back, candidate];
 
-                    if (backScore > bestScore)
+                    if (!(backScore > bestScore))
                     {
-                        bestScore = backScore;
-                        bestCandidate = candidate;
-                        prependToFront = false;
+                        continue;
                     }
+
+                    bestScore = backScore;
+                    bestCandidate = candidate;
+                    prependToFront = false;
                 }
 
                 if (prependToFront)
@@ -97,7 +101,7 @@ namespace Jube.Analytics.Bootstrap
                 remaining.Remove(bestCandidate);
             }
 
-            return path.ToArray();
+            return [.. path];
         }
     }
 }

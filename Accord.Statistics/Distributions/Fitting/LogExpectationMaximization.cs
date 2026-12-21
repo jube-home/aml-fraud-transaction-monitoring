@@ -108,7 +108,6 @@ namespace Accord.Statistics.Distributions.Fitting
         {
             // Estimation parameters
 
-            var coefficients = Coefficients;
             var components = Distributions;
 
 
@@ -125,7 +124,7 @@ namespace Accord.Statistics.Distributions.Fitting
             }
 
             // Clone the current distribution values
-            var logPi = coefficients.Log();
+            var logPi = Coefficients.Log();
             var pdf = new IFittableDistribution<TObservation>[components.Length];
 
             for (var i = 0; i < components.Length; i++)
@@ -157,9 +156,9 @@ namespace Accord.Statistics.Distributions.Fitting
                 Parallel.For(0, lnnorms.Length, ParallelOptions, i =>
                 {
                     var lnsum = double.NegativeInfinity;
-                    for (var k = 0; k < LogGamma.Length; k++)
+                    foreach (var logGamma in LogGamma)
                     {
-                        lnsum = Special.LogSum(lnsum, LogGamma[k][i]);
+                        lnsum = Special.LogSum(lnsum, logGamma[i]);
                     }
 
                     lnnorms[i] = lnsum;

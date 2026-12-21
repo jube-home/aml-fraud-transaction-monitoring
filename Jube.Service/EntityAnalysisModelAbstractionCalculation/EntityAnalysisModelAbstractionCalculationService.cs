@@ -11,9 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelAbstractionCalculation;
 using Jube.Dto.Filter;
@@ -209,7 +211,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                     "EntityAnalysisModelAbstractionCalculation.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelAbstractionCalculationMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -604,7 +606,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
         [Description("Registers a new Abstraction Calculation under a Model in the caller's tenant. Not " +
                      "idempotent -- calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelAbstractionCalculationCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<AbstractionCalculationPoco> InsertAsync(
+        public async Task<EntityAnalysisModelAbstractionCalculationDto> InsertAsync(
             [Description("The Abstraction Calculation to create.")]
             EntityAnalysisModelAbstractionCalculationDto? model,
             CancellationToken token = default)
@@ -623,6 +625,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted(writePermissions, "EntityAnalysisModelAbstractionCalculation.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -653,7 +656,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                         $"user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelAbstractionCalculationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -708,6 +711,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelAbstractionCalculation.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -800,7 +804,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                 "The Abstraction Calculation to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelAbstractionCalculationDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelAbstractionCalculation", "Execute", userName,
@@ -848,7 +852,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
         [Description("Updates an existing Abstraction Calculation in the caller's tenant, identified by its Id. " +
                      "Idempotent -- repeating the same update has no further effect beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelAbstractionCalculationUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<AbstractionCalculationPoco> UpdateAsync(
+        public async Task<EntityAnalysisModelAbstractionCalculationDto> UpdateAsync(
             [Description("The Abstraction Calculation to update. Id selects the row; identity/tenant/audit " +
                          "fields are server-owned and ignored.")]
             EntityAnalysisModelAbstractionCalculationDto? model,
@@ -866,6 +870,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelAbstractionCalculation.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -910,7 +915,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                         $"EntityAnalysisModelAbstractionCalculation.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelAbstractionCalculationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -927,6 +932,12 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -1056,7 +1067,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                      "the maker still wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelAbstractionCalculationResubmit", OperationKind.Write,
             Idempotent = false)]
-        public async Task<AbstractionCalculationPoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelAbstractionCalculationDto> ResubmitAsync(
             [Description("Numeric identifier of the Abstraction Calculation to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1098,7 +1109,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                         $"EntityAnalysisModelAbstractionCalculation.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelAbstractionCalculationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1136,7 +1147,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                      "change.")]
         [ServiceOperation("EntityAnalysisModelAbstractionCalculationRetract", OperationKind.Write,
             Idempotent = false)]
-        public async Task<AbstractionCalculationPoco> RetractAsync(
+        public async Task<EntityAnalysisModelAbstractionCalculationDto> RetractAsync(
             [Description("Numeric identifier of the Abstraction Calculation to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1178,7 +1189,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                         $"EntityAnalysisModelAbstractionCalculation.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelAbstractionCalculationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1213,6 +1224,11 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelAbstractionCalculationDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
         }
 
         private void EnsurePermitted(int[] specs, string op)

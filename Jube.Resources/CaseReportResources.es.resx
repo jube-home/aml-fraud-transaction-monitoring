@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>No se encontró el caso.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>El caso es obligatorio.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para trabajar con informes regulatorios.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>No se encontró el informe.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>No se encontró el perfil.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>El perfil es obligatorio.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>El código del informe es obligatorio.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>El código del informe debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>Otra persona cambió el informe.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>El informe solo se puede editar como borrador o como versión validada; retírelo o corríjalo primero.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>Solo se puede validar un informe en borrador.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>Esta versión ya está validada; edítela para crear una nueva versión.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>Solo la persona que editó esta versión por última vez puede validarla; guárdela usted mismo para hacerse cargo de ella.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>Solo la persona que editó esta versión por última vez puede solicitar su aprobación; guárdela usted mismo para hacerse cargo de ella.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Se requiere un motivo para rechazar un informe.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>La nota debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>Este informe no se puede retirar.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>Solo un informe rechazado por la UIF se puede corregir como una nueva versión.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>La referencia de la UIF es obligatoria.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>La referencia de la UIF debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>Solo un informe aprobado se puede registrar como presentado.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>El tipo debe ser 1, 2 o 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>El mensaje debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>La ruta del campo debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>Solo en un informe presentado se pueden registrar los comentarios de la UIF.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>La fecha de recepción debe estar dentro de los últimos diez años y no ser futura.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>Solo se puede descargar un informe aprobado o presentado.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>No se encontró el archivo del informe.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>El informe almacenado no superó su comprobación de integridad.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>El informe no se encuentra en el estado adecuado para eso.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>No puede decidir sobre un informe que usted preparó.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>Los campos deben ser un objeto JSON de {0} caracteres como máximo.</value>
+  </data>
+</root>

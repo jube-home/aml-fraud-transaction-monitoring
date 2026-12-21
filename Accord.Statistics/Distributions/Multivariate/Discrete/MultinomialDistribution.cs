@@ -241,9 +241,9 @@ namespace Accord.Statistics.Distributions.Multivariate
             {
                 for (var c = 0; c < Probabilities.Length; c++)
                 {
-                    for (var i = 0; i < observations.Length; i++)
+                    foreach (var observation in observations)
                     {
-                        pi[c] += observations[i][c];
+                        pi[c] += observation[c];
                     }
 
                     pi[c] /= NumberOfTrials;
@@ -316,14 +316,14 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (x.Length != Dimension)
             {
-                throw new DimensionMismatchException("x",
+                throw new DimensionMismatchException(nameof(x),
                     "Input length must match the number of dimensions in this distribution.");
             }
 
             if (x.Sum() != NumberOfTrials)
             {
                 throw new ArgumentException("Elements must sum up to the number of trials (" + NumberOfTrials + ")",
-                    "x");
+                    nameof(x));
             }
 
             double theta = 0;
@@ -354,7 +354,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (x.Length != Dimension)
             {
-                throw new DimensionMismatchException("x",
+                throw new DimensionMismatchException(nameof(x),
                     "Input length must match the number of dimensions in this distribution.");
             }
 

@@ -158,11 +158,13 @@ namespace Jube.Charting.Performance
                 pos.Add(pc);
                 neg.Add(nc);
 
-                if (Math.Abs(nc - pc) > bestGap)
+                if (!(Math.Abs(nc - pc) > bestGap))
                 {
-                    bestGap = Math.Abs(nc - pc);
-                    best = xs.Count - 1;
+                    continue;
                 }
+
+                bestGap = Math.Abs(nc - pc);
+                best = xs.Count - 1;
             }
 
             var keep = Indices(xs.Count, maxPoints, best);
@@ -202,11 +204,13 @@ namespace Jube.Charting.Performance
                 var mcc = denominator > 0 ? (tp * tn - fp * fn) / denominator : 0;
                 points[i] = new SweepPoint(t, precision, recall, f1, mcc, tn / neg.Length);
 
-                if (f1 > bestF1)
+                if (!(f1 > bestF1))
                 {
-                    bestF1 = f1;
-                    bestIndex = i;
+                    continue;
                 }
+
+                bestF1 = f1;
+                bestIndex = i;
             }
 
             return new SweepResult(points, bestIndex);
@@ -265,12 +269,14 @@ namespace Jube.Charting.Performance
 
             for (var i = 0; i < scores.Count; i++)
             {
-                if (double.IsFinite(scores[i]) && (weights is null || double.IsFinite(weights[i])))
+                if (!double.IsFinite(scores[i]) || (weights is not null && !double.IsFinite(weights[i])))
                 {
-                    s.Add(scores[i]);
-                    y.Add(actual[i]);
-                    w?.Add(weights![i]);
+                    continue;
                 }
+
+                s.Add(scores[i]);
+                y.Add(actual[i]);
+                w?.Add(weights![i]);
             }
 
             return ([.. s], [.. y], w?.ToArray());

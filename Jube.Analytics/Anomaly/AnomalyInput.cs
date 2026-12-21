@@ -45,8 +45,8 @@ namespace Jube.Analytics.Anomaly
             }
         }
 
-        public static double[] ScoreAll(IAnomalyDetector detector, double[][] rows, CancellationToken token = default,
-            int maxDegreeOfParallelism = 0)
+        public static double[] ScoreAll(IAnomalyDetector detector, double[][] rows,
+            int maxDegreeOfParallelism = 0, CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(detector);
             ArgumentNullException.ThrowIfNull(rows);

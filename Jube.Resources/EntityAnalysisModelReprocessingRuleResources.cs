@@ -32,5 +32,6 @@ namespace Jube.Resources
         public const string ReprocessingSampleRange = nameof(ReprocessingSampleRange);
         public const string ReprocessingValueRange = nameof(ReprocessingValueRange);
         public const string ReprocessingIntervalInvalid = nameof(ReprocessingIntervalInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -24,8 +25,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -34,14 +33,6 @@ namespace Jube.App.Endpoints.Query
         private const int MaximumLimit = 1000;
         private const string Base = "/api/GetCaseJournalQuery";
 
-        private static readonly JsonSerializerSettings serializerSettings = new()
-        {
-            ContractResolver = new DefaultContractResolver
-            {
-                NamingStrategy = new CamelCaseNamingStrategy()
-            }
-        };
-
         public static void MapCaseJournalEndpoints(this IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(Base)
@@ -49,6 +40,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseJournal");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseJournalService.RequiredPermissions)
                 .Produces<Jube.Dto.Query.CaseJournal.CaseJournalDto>()
                 .WithName("CaseJournalGet");
         }
@@ -61,12 +53,7 @@ namespace Jube.App.Endpoints.Query
         {
             var user = httpContext.User.Identity?.Name;
 
-            if (string.IsNullOrEmpty(drillName) || drillValue == null)
-            {
-                return TypedResults.BadRequest();
-            }
-
-            if (limit < 0)
+            if (string.IsNullOrEmpty(drillName) || drillValue == null || limit < 0)
             {
                 return TypedResults.BadRequest();
             }
@@ -91,8 +78,15 @@ namespace Jube.App.Endpoints.Query
                     activationsOnly,
                     responseElevation, token);
 
-                return TypedResults.Content(JsonConvert.SerializeObject(result, serializerSettings),
-                    "application/json");
+                return TypedResults.Ok(result);
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.NotFound();
             }
             catch (NotAuthenticatedException)
             {

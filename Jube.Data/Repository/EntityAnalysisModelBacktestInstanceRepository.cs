@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Repository.Models;
 
 namespace Jube.Data.Repository
@@ -22,6 +23,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class EntityAnalysisModelBacktestInstanceRepository(DbContext dbContext, int tenantRegistryId)
@@ -43,6 +45,21 @@ namespace Jube.Data.Repository
         {
             return dbContext.EntityAnalysisModelBacktestInstance.FirstOrDefaultAsync(w =>
                 w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0, token);
+        }
+
+        public Task<int> CountUncompletedAsync(int? entityAnalysisModelId, CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelBacktestInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                                   && (entityAnalysisModelId == null ||
+                                                                       w.EntityAnalysisModelId ==
+                                                                       entityAnalysisModelId)
+                                                                   && (w.Status == (short)BacktestInstanceStatus.Pending
+                                                                       || w.Status ==
+                                                                       (short)BacktestInstanceStatus.Running
+                                                                       || w.Status ==
+                                                                       (short)BacktestInstanceStatus.Cancelling))
+                .CountAsync(token);
         }
 
         public Task<List<EntityAnalysisModelBacktestInstance>> GetByRuleAsync(int entityAnalysisModelId,
@@ -132,7 +149,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             var now = DateTime.UtcNow;
-            var threshold = now - stale;
+            var threshold = PlatformHoldStale.Cutoff(now, stale);
 
             var failed = await dbContext.EntityAnalysisModelBacktestInstance
                 .Where(w => w.Status == (short)BacktestInstanceStatus.Running &&

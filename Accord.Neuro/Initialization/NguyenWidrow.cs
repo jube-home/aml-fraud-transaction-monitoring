@@ -75,18 +75,18 @@ namespace Accord.Neuro
         /// </summary>
         public void Randomize(int layerIndex)
         {
-            for (var j = 0; j < network.Layers[layerIndex].Neurons.Length; j++)
+            foreach (var layerNeuron in network.Layers[layerIndex].Neurons)
             {
-                var neuron = network.Layers[layerIndex].Neurons[j] as ActivationNeuron;
+                var neuron = layerNeuron as ActivationNeuron;
                 neuron.RandGenerator = new UniformContinuousDistribution(randRange);
                 neuron.Randomize();
 
                 var norm = 0.0;
 
                 // Calculate the Euclidean Norm for the weights
-                for (var k = 0; k < neuron.Weights.Length; k++)
+                foreach (var weight in neuron.Weights)
                 {
-                    norm += neuron.Weights[k] * neuron.Weights[k];
+                    norm += weight * weight;
                 }
 
                 norm += neuron.Threshold * neuron.Threshold;

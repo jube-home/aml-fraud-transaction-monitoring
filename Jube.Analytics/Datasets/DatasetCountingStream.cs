@@ -35,12 +35,7 @@ namespace Jube.Analytics.Datasets
             var read = await inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
             BytesRead += read;
 
-            if (BytesRead > limit)
-            {
-                throw new DatasetSizeLimitException();
-            }
-
-            return read;
+            return BytesRead > limit ? throw new DatasetSizeLimitException() : read;
         }
 
         public override int Read(byte[] buffer, int offset, int count)
@@ -48,12 +43,7 @@ namespace Jube.Analytics.Datasets
             var read = inner.Read(buffer, offset, count);
             BytesRead += read;
 
-            if (BytesRead > limit)
-            {
-                throw new DatasetSizeLimitException();
-            }
-
-            return read;
+            return BytesRead > limit ? throw new DatasetSizeLimitException() : read;
         }
 
         public override void Flush()

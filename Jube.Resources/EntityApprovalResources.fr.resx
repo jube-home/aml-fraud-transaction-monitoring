@@ -42,6 +42,9 @@
     <data name="EntityIdRequired" xml:space="preserve">
     <value>Une entité doit être identifiée.</value>
   </data>
+    <data name="OverrideKeyRequired" xml:space="preserve">
+    <value>Une clé de dérogation doit être identifiée.</value>
+  </data>
     <data name="VersionRequired" xml:space="preserve">
     <value>Une version doit être identifiée.</value>
   </data>

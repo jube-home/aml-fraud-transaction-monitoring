@@ -21,26 +21,32 @@ namespace Jube.Service.Query.QueryBuilder
 {
     public sealed class QueryBuilderService
     {
-        private static readonly List<BuilderOperatorDto> catalogue = BuilderOperators.All
-            .Where(builderOperator => builderOperator.Template != null)
-            .Select(builderOperator => new BuilderOperatorDto
-            {
-                Type = builderOperator.Type,
-                Label = builderOperator.Label,
-                Group = builderOperator.Group,
-                Arguments = builderOperator.Arguments.Select(argument => new BuilderOperatorArgumentDto
+        private static readonly List<QueryBuilderOperatorDto> catalogue =
+        [
+            .. BuilderOperators.All
+                .Where(builderOperator => builderOperator.Template != null)
+                .Select(builderOperator => new QueryBuilderOperatorDto
                 {
-                    Name = argument.Name,
-                    Kind = argument.Kind.ToString().ToLowerInvariant(),
-                    Many = argument.Many
-                }).ToList(),
-                ApplyTo = builderOperator.RuleTextTypes.Select(DataType).ToList(),
-                Template = builderOperator.Template
-            }).ToList();
+                    Type = builderOperator.Type,
+                    Label = builderOperator.Label,
+                    Group = builderOperator.Group,
+                    Arguments =
+                    [
+                        .. builderOperator.Arguments.Select(argument => new QueryBuilderOperatorArgumentDto
+                        {
+                            Name = argument.Name,
+                            Kind = argument.Kind.ToString().ToLowerInvariant(),
+                            Many = argument.Many
+                        })
+                    ],
+                    ApplyTo = [.. builderOperator.RuleTextTypes.Select(DataType)],
+                    Template = builderOperator.Template
+                })
+        ];
 
         private static readonly int[] requiredPermissions = [];
         public static IReadOnlyList<int> RequiredPermissions => requiredPermissions;
-        public static IReadOnlyList<BuilderOperatorDto> All => catalogue;
+        public static IReadOnlyList<QueryBuilderOperatorDto> All => catalogue;
 
         public static Task<QueryBuilderService> CreateAsync()
         {
@@ -52,7 +58,7 @@ namespace Jube.Service.Query.QueryBuilder
                      "build actually has, so an operator absent from this list cannot be used in a rule however " +
                      "it may be described elsewhere. Read it before writing or validating a rule fragment.")]
         [ServiceOperation("QueryBuilderOperatorsList", OperationKind.Read, Idempotent = true)]
-        public Task<List<BuilderOperatorDto>> ListAsync(CancellationToken token = default)
+        public Task<List<QueryBuilderOperatorDto>> ListAsync(CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
 

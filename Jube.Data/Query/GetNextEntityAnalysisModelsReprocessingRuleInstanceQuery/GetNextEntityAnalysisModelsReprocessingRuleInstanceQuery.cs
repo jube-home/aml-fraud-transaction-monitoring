@@ -19,21 +19,52 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Jube.BackgroundJobs.PlatformHold;
     using LinqToDB;
+    using LinqToDB.Async;
 
     public class GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery(DbContext dbContext)
     {
+        public static readonly TimeSpan DefaultStaleAfter = TimeSpan.FromMinutes(30);
+
         public async Task<GetNextEntityAnalysisModelsReprocessingRuleInstanceQueryDto> ExecuteAsync(
-            int entityAnalysisModelId, CancellationToken token = default)
+            int entityAnalysisModelId, TimeSpan? staleAfter = null, CancellationToken token = default)
         {
             await dbContext.BeginTransactionAsync(IsolationLevel.Serializable, token);
 
             try
             {
+                var cutoff = PlatformHoldStale.Cutoff(DateTime.UtcNow, staleAfter ?? DefaultStaleAfter);
+
+                await dbContext.EntityAnalysisModelReprocessingRuleInstance
+                    .Where(w => (w.StatusId == 1 || w.StatusId == 2 || w.StatusId == 3)
+                                && (w.Deleted == 0 || w.Deleted == null)
+                                && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId ==
+                                entityAnalysisModelId
+                                && (w.UpdatedDate == null || w.UpdatedDate < cutoff)
+                                && (w.StartedDate == null || w.StartedDate < cutoff))
+                    .Set(s => s.StatusId, Convert.ToByte(0))
+                    .UpdateAsync(token);
+
+                var running = await dbContext.EntityAnalysisModelReprocessingRuleInstance
+                    .AnyAsync(w => (w.StatusId == 1 || w.StatusId == 2 || w.StatusId == 3)
+                                   && (w.Deleted == 0 || w.Deleted == null)
+                                   && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId ==
+                                   entityAnalysisModelId, token);
+
+                if (running)
+                {
+                    await dbContext.CommitTransactionAsync(token);
+
+                    return null;
+                }
+
                 var query = await dbContext.EntityAnalysisModelReprocessingRuleInstance
                     .Where(w => w.StatusId == 0
                                 && (w.Deleted == 0 || w.Deleted == null)
                                 && w.EntityAnalysisModelReprocessingRule.Active == 1
+                                && (w.EntityAnalysisModelReprocessingRule.Deleted == 0
+                                    || w.EntityAnalysisModelReprocessingRule.Deleted == null)
                                 && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId ==
                                 entityAnalysisModelId)
                     .OrderBy(o => o.EntityAnalysisModelReprocessingRule.Priority)
@@ -65,6 +96,7 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
                             query.Id)
                         .Set(s => s.StatusId, Convert.ToByte(1))
                         .Set(s => s.StartedDate, DateTime.UtcNow)
+                        .Set(s => s.UpdatedDate, DateTime.UtcNow)
                         .UpdateAsync(token);
                 }
 
@@ -74,7 +106,7 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None);
                 throw;
             }
         }

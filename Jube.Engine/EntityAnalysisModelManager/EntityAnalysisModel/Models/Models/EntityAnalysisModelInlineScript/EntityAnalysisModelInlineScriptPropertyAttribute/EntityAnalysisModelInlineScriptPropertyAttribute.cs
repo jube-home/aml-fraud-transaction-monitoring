@@ -11,7 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript.EntityAnalysisModelInlineScriptPropertyAttribute
+namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript.
+    EntityAnalysisModelInlineScriptPropertyAttribute
 {
     using System;
 

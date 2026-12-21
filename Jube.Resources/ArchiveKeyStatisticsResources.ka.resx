@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ ავტორიზებული არ ხართ.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Archive Keys-ის სტატისტიკის წაკითხვა მხოლოდ პლატფორმის მფლობელს შეუძლია.</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>Archive Keys-ზე ინდექსი {0} არასწორია ან ჯერ კიდევ შენდება, ამიტომ ძიებას მისი გამოყენება არ შეუძლია.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>Archive Keys-ის უნიკალური ინდექსი აკლია ან არასწორია, ამიტომ გასაღების დუბლირება არ იზღუდება და ძრავი უფრო ნელ გზას მიჰყვება.</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>ინდექსი {0} მხოლოდ აქტიური გასაღებებით არ შემოიფარგლება, ამიტომ საჭიროზე დიდია.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>ადრინდელი უნიკალური ინდექსი {0} მის შემცვლელ ინდექსთან ერთად რჩება და მხოლოდ ზრდის ყოველი ჩაწერის ღირებულებას.</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>ინდექსი {0} სტატისტიკის ბოლო განულების შემდეგ არ დასკანერებულა.</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>ცხრილის {0} სტატისტიკა ძველია ან მოძველებულია, ამიტომ აქ მოცემული შეფასებები შეიძლება არასწორი იყოს.</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>ცხრილში {0} მკვდარი სტრიქონების მაღალი წილია, რომლებიც ვაკუუმს ელოდება.</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} ველმა Archive Keys-ის აგება ვერ შეძლო და ხელახლა მოთხოვნაა საჭირო.</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} ველი {1} წუთზე მეტია სინქრონიზაციას ელოდება; შესაძლოა ძრავის რომელიმე კვანძს დამტკიცებული მოდელი არ ჩაუტვირთავს.</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>სანამ ინდექსი ვალიდური არ გახდება, მისი გამომყენებელი ძიებები ცხრილის მეტ ნაწილს კითხულობს.</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>თუ განახლება ან ინდექსის აგება ჯერ კიდევ მიმდინარეობს, დაელოდეთ დასრულებას. სხვა შემთხვევაში სთხოვეთ მონაცემთა ბაზის ადმინისტრატორს მისი ხელახლა აგება ისე, რომ ცხრილში ჩაწერა არ დაიბლოკოს.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>მონაცემთა ბაზაში არაფერი უშლის ხელს ერთი ტრანზაქციისთვის იმავე გასაღების ორჯერ ჩაწერას.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>ამ ინდექსს განახლება აგებს. სთხოვეთ მონაცემთა ბაზის ადმინისტრატორს გაარკვიოს, რატომ აკლია ან არავალიდურია, და ხელახლა გაუშვას განახლება.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>ის ინდექსირებს როგორც გაუქმებულ, ისე მოქმედ გასაღებებს, ამიტომ მეტ ადგილს იკავებს და ყოველ ჩაწერაზე ძვირი ჯდება. ძიებები მაინც მუშაობს.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>განახლება მის გვერდით აგებს გაფილტრულ ინდექსს იმავე სახელით, _Partial დაბოლოებით. გაუშვით განახლება ხელახლა; სასწრაფო არაფერია.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>პლატფორმა მას აღარ კითხულობს, მაგრამ მონაცემთა ბაზა ყოველ ჩაწერაზე მაინც ანახლებს.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>პლატფორმა ინდექსს არასოდეს შლის. მონაცემთა ბაზის ადმინისტრატორს შეუძლია პირდაპირ ბაზაში წაშალოს, ისე, რომ ცხრილში ჩაწერა არ დაიბლოკოს.</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>მის გვერდით გაფილტრული ინდექსი {1} იმავე ძიებებს ნაკლები სტრიქონით პასუხობს, ამიტომ ბაზა მას კითხულობს. ეს კვლავ იკავებს ადგილს და ყოველ ჩაწერაზე ახლდება.</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>პლატფორმის მუშაობისთვის არაფერია საჭირო. პლატფორმა ინდექსს არასოდეს შლის; მონაცემთა ბაზის ადმინისტრატორს შეუძლია ეს პირდაპირ ბაზაში წაშალოს, ისე, რომ ცხრილში ჩაწერა არ დაიბლოკოს.</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>პლატფორმა ამ ინდექსს ინახავს ისეთი ძიების ან წაშლისთვის, რომელიც ბაზის სტატისტიკის ბოლო განულების შემდეგ არ მომხდარა, მაგალითად იმიტომ, რომ ამ ტიპის მნიშვნელობა ჯერ არცერთ არქივის გასაღებს არ აქვს ან სტატისტიკა ახლახან განულდა.</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>არაფერი. შეინარჩუნეთ ინდექსი; ის გამოიყენება, როგორც კი ასეთი ძიება შესრულდება.</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>პლატფორმა ამ ინდექსს არ ქმნის და ბაზის სტატისტიკის ბოლო განულების შემდეგ ის არავის წაუკითხავს. ის ადგილს იკავებს და ყოველ ჩაწერაზე ახლდება.</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>ჰკითხეთ მის შემქმნელს, ჯერ კიდევ საჭიროა თუ არა.</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>ამ გვერდის ციფრები და ბაზის მიერ ძიებების დაგეგმვა ამ სტატისტიკას ეყრდნობა.</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>ბაზა ჩვეულებრივ თავად აგროვებს მას. თუ ეს გრძელდება, სთხოვეთ ბაზის ადმინისტრატორს ცხრილზე ANALYZE გაუშვას და შეამოწმოს, რომ autovacuum ჩართულია.</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>მკვდარი სტრიქონები ადგილს იკავებს და ძიებებს ანელებს, სანამ არ გაიწმინდება.</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>ბაზა ჩვეულებრივ თავად იწმინდება. თუ წილი მაღალი რჩება, სთხოვეთ ბაზის ადმინისტრატორს შეამოწმოს autovacuum და ცხრილზე VACUUM გაუშვას.</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>ამ ველებზე ძიებები გამოტოვებს ტრანზაქციებს, რომლებიც არქივში მოხვდა მანამ, სანამ ველი არქივის გასაღები გახდებოდა.</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>გახსენით თითოეული შესაბამისი მოდელის არქივის გასაღებები, გაფილტრეთ წარუმატებელი სტატუსით, გახსენით ველი მიზეზის წასაკითხად, გამოასწორეთ და კვლავ აირჩიეთ ისტორიის ჩაწერა.</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>ველის ისტორია არ იწერება, სანამ ძრავის ყველა მოქმედი კვანძი დამტკიცებულ მოდელს არ მიიღებს, ამიტომ ძიებები ძველ ტრანზაქციებს გამოტოვებს.</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>შეამოწმეთ, რომ ძრავის ყველა კვანძი მუშაობს და დამტკიცებული მოდელი ჩატვირთული აქვს. ამის შემდეგ ისტორია თავად დაიწყება.</value>
+  </data>
+</root>

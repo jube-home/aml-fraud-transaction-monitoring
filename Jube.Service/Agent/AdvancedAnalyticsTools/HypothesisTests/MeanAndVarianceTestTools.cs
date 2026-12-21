@@ -907,25 +907,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             var error = anova.Sources.Error.SumOfSquares;
 
-            double Partial(AnovaVariationSource source)
-            {
-                return source.SumOfSquares / (source.SumOfSquares + error);
-            }
-
             var a1 = anova.Sources.FactorA;
             var b1 = anova.Sources.FactorB;
             var ab = anova.Sources.Interaction;
-
-            bool Rejects(AnovaVariationSource source)
-            {
-                return !double.IsNaN(source.Significance.PValue) && source.Significance.PValue < alpha;
-            }
-
-            string Sentence(string name, AnovaVariationSource source)
-            {
-                return
-                    $"{name}: F = {Format(source.Significance.Statistic)}, p = {Format(source.Significance.PValue)} ({(Rejects(source) ? "significant" : "not significant")})";
-            }
 
             return new HypothesisTwoWayAnovaResult
             {
@@ -947,10 +931,26 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 FactorBLevels = levelsB,
                 Replications = replications,
                 Alpha = alpha,
-                Table = anova.Table.Select(ToRow).ToArray(),
+                Table = [.. anova.Table.Select(ToRow)],
                 Interpretation =
                     $"Two-way ANOVA ({model}) at alpha = {Format(alpha)}. {Sentence("Factor A", a1)}; {Sentence("Factor B", b1)}; {Sentence("Interaction", ab)}."
             };
+
+            double Partial(AnovaVariationSource source)
+            {
+                return source.SumOfSquares / (source.SumOfSquares + error);
+            }
+
+            bool Rejects(AnovaVariationSource source)
+            {
+                return !double.IsNaN(source.Significance.PValue) && source.Significance.PValue < alpha;
+            }
+
+            string Sentence(string name, AnovaVariationSource source)
+            {
+                return
+                    $"{name}: F = {Format(source.Significance.Statistic)}, p = {Format(source.Significance.PValue)} ({(Rejects(source) ? "significant" : "not significant")})";
+            }
         }
 
         [AdvancedAnalyticsTool("GrubbsOutlierTest")]
@@ -983,6 +983,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             {
                 HypothesisOutlierSide.Maximum => test.Mean + test.Max,
                 HypothesisOutlierSide.Minimum => test.Mean + test.Min,
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 _ => test.Abs == test.Max ? test.Mean + test.Max : test.Mean + test.Min
             };
 
@@ -1011,7 +1012,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             RequireValues(sample1, nameof(sample1), 2);
             RequireValues(sample2, nameof(sample2), 2);
 
+            // ReSharper disable CompareOfFloatsByEqualityOperator
             if (sample1.All(v => v == sample1[0]) && sample2.All(v => v == sample2[0]))
+                // ReSharper restore CompareOfFloatsByEqualityOperator
             {
                 throw new ArgumentException("Both groups are constant, so the standardised effect size is undefined.",
                     nameof(sample1));
@@ -1241,8 +1244,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 EtaSquared = eta,
                 GroupMeans = means,
                 GroupSizes = sizes,
-                Table = anova.Table.Select(ToRow).ToArray(),
-                Warnings = warnings.ToArray(),
+                Table = [.. anova.Table.Select(ToRow)],
+                Warnings = [.. warnings],
                 Interpretation = interpretation
             };
         }

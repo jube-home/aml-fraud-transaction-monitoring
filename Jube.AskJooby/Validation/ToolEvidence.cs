@@ -19,13 +19,15 @@ namespace Jube.AskJooby.Validation
     {
         private static readonly HashSet<string> excludedToolNames = new(StringComparer.OrdinalIgnoreCase)
         {
-            "SearchRag", "AskClarifyingQuestion", "WritePlan", "SpawnAgent", "SpawnAgents", "HandBack", "Remember"
+            "SearchRag", "AskClarifyingQuestion", "WritePlan", "SpawnAgent", "SpawnAgents", "HandBack", "Remember",
+            "CheckTurnHealth"
         };
 
         public static string Compact(
             IEnumerable<ToolCallEvidence> calls, int perItemCharacters = 400, int budgetCharacters = 4000)
         {
             var lines = new List<string>();
+            var omitted = new List<string>();
             var used = 0;
 
             foreach (var call in calls)
@@ -42,13 +44,20 @@ namespace Jube.AskJooby.Validation
                     ? $"{call.ToolName}() -> {result}"
                     : $"{call.ToolName}({arguments}) -> {result}";
 
-                if (budgetCharacters > 0 && used + line.Length > budgetCharacters && lines.Count > 0)
+                if (omitted.Count > 0 ||
+                    budgetCharacters > 0 && used + line.Length > budgetCharacters && lines.Count > 0)
                 {
-                    break;
+                    omitted.Add(call.ToolName);
+                    continue;
                 }
 
                 lines.Add(line);
                 used += line.Length;
+            }
+
+            if (omitted.Count > 0)
+            {
+                lines.Add($"Also called, detail not shown: {string.Join(", ", omitted.Distinct())}.");
             }
 
             return string.Join("\n", lines);

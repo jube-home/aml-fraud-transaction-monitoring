@@ -140,12 +140,7 @@ namespace Accord.Neuro
                 return range.Max;
             }
 
-            if (y < range.Min)
-            {
-                return range.Min;
-            }
-
-            return y;
+            return y < range.Min ? range.Min : y;
         }
 
         /// <summary>

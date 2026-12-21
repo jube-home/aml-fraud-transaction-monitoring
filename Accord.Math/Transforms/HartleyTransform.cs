@@ -109,7 +109,7 @@ namespace Accord.Math
                     {
                         for (var k = 0; k < cols; k++)
                         {
-                            sum += data[i, k] * cas(s * (i * m + k * n));
+                            sum += data[i, k] * cas(s * ((double)i * m + (double)k * n));
                         }
 
                         result[m, n] = sum / rows;

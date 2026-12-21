@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -23,7 +24,9 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -34,6 +37,7 @@ using ScheduleService =
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class SyncScheduleEngineTests(ModelScaffoldFixture fixture, DatabaseFixture database)
         : IClassFixture<ModelScaffoldFixture>, IAsyncLifetime
@@ -41,6 +45,8 @@ namespace Jube.Test.Service.ModelScaffolding
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
+        private static readonly string engineInstance = Dns.GetHostName();
 
         private static readonly TimeSpan patience = TimeSpan.FromSeconds(45);
         private readonly List<string> deadInstances = [];
@@ -83,6 +89,7 @@ namespace Jube.Test.Service.ModelScaffolding
             });
 
             await ModelSync.SyncAsync(fixture.Engine, model);
+            await ModelSync.SettleAsync(model.TenantRegistryId);
 
             return model;
         }
@@ -92,12 +99,12 @@ namespace Jube.Test.Service.ModelScaffolding
             await using var dbContext = database.GetDbContext();
 
             return await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => w.TenantRegistryId == model.TenantRegistryId)
+                .Where(w => w.TenantRegistryId == model.TenantRegistryId && w.Instance == engineInstance)
                 .Select(s => s.SynchronisedDate)
                 .MaxAsync();
         }
 
-        private async Task ScheduleAsync(DateTimeOffset? scheduleDate)
+        private async Task ScheduleAsync(DateTimeOffset? scheduleDate, int? entityAnalysisModelId = null)
         {
             await using var dbContext = database.GetDbContext();
 
@@ -106,7 +113,8 @@ namespace Jube.Test.Service.ModelScaffolding
 
             var saved = await service.InsertAsync(new EntityAnalysisModelSynchronisationScheduleDto
             {
-                ScheduleDate = scheduleDate
+                ScheduleDate = scheduleDate,
+                EntityAnalysisModelId = entityAnalysisModelId
             });
             scheduleIds.Add(saved.Id);
         }
@@ -121,6 +129,8 @@ namespace Jube.Test.Service.ModelScaffolding
 
                 if (current is { } moved && (baseline is null || moved > baseline))
                 {
+                    await ModelSync.SettleAsync(model.TenantRegistryId);
+
                     return moved;
                 }
 
@@ -140,6 +150,44 @@ namespace Jube.Test.Service.ModelScaffolding
 
             var moved = await WaitForSynchronisationAfterAsync(model, baseline);
             moved.Should().BeAfter(baseline ?? DateTime.MinValue);
+        }
+
+        [Fact]
+        public async Task AScheduleForOneModelReloadsThatModelAndLeavesTheOthersLoadedAsIsAsync()
+        {
+            await using var first = await CreateModelAsync();
+            await using var second = await CreateModelAsync();
+
+            var reloaded = fixture.Engine.FindActiveModel(first.ModelGuid).Required();
+            var untouched = fixture.Engine.FindActiveModel(second.ModelGuid).Required();
+            var reloadedTags = reloaded.Snapshot.EntityAnalysisModelTags;
+            var untouchedTags = untouched.Snapshot.EntityAnalysisModelTags;
+
+            await ScheduleAsync(null, first.ModelId);
+            await WaitForSynchronisationAfterAsync(first, await SynchronisedDateAsync(first));
+
+            reloaded.Snapshot.EntityAnalysisModelTags.Should().NotBeSameAs(reloadedTags,
+                "the model the schedule names is rebuilt from its records");
+            untouched.Snapshot.EntityAnalysisModelTags.Should().BeSameAs(untouchedTags,
+                "a schedule for one model leaves the tenant's other models exactly as they were");
+        }
+
+        [Fact]
+        public async Task AWholeTenantScheduleAfterAModelScheduleStillReloadsEveryModelAsync()
+        {
+            await using var first = await CreateModelAsync();
+            await using var second = await CreateModelAsync();
+
+            var other = fixture.Engine.FindActiveModel(second.ModelGuid).Required();
+            var otherTags = other.Snapshot.EntityAnalysisModelTags;
+
+            await ScheduleAsync(null, first.ModelId);
+            await WaitForSynchronisationAfterAsync(first, await SynchronisedDateAsync(first));
+
+            await ScheduleAsync(null);
+            await WaitForSynchronisationAfterAsync(first, await SynchronisedDateAsync(first));
+
+            other.Snapshot.EntityAnalysisModelTags.Should().NotBeSameAs(otherTags);
         }
 
         [Fact]
@@ -254,28 +302,17 @@ namespace Jube.Test.Service.ModelScaffolding
                 .Should().Be(1);
         }
 
-        private static async Task UntilAsync(Func<Task<bool>> condition, string because)
+        private static Task UntilAsync(Func<Task<bool>> condition, string because)
         {
-            var deadline = DateTime.UtcNow + patience;
-
-            while (DateTime.UtcNow < deadline)
-            {
-                if (await condition())
-                {
-                    return;
-                }
-
-                await Task.Delay(250);
-            }
-
-            throw new TimeoutException($"Timed out waiting until {because}.");
+            return TransientStep.UntilAsync(condition, because, patience, TimeSpan.FromMilliseconds(250));
         }
 
         private async Task<int> SnapshotCountAsync(string instance)
         {
             await using var dbContext = database.GetDbContext();
 
-            return await dbContext.EntityAnalysisModelEngineSnapshot.CountAsync(w => w.Instance == instance);
+            return await dbContext.EntityAnalysisModelEngineSnapshot
+                .CountAsync(w => w.Instance == instance && w.Deleted == 0);
         }
 
         private async Task<int> NodeRowCountAsync(string instance)
@@ -283,7 +320,7 @@ namespace Jube.Test.Service.ModelScaffolding
             await using var dbContext = database.GetDbContext();
 
             return await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .CountAsync(w => w.Instance == instance);
+                .CountAsync(w => w.Instance == instance && w.Deleted == 0);
         }
 
         private string Instance(string prefix)
@@ -317,8 +354,9 @@ namespace Jube.Test.Service.ModelScaffolding
             });
         }
 
-        private async Task<Jube.Dto.Query.EntityAnalysisModelIntegrity.ModelIntegrityReportDto> IntegrityAsync(
-            ModelScaffold model)
+        private async Task<Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityReportDto>
+            IntegrityAsync(
+                ModelScaffold model)
         {
             await using var dbContext = database.GetDbContext();
 

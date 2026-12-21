@@ -91,8 +91,7 @@ namespace Accord.Statistics.Models.Markov
         /// </summary>
         int IHiddenMarkovClassifier.Compute(Array sequence, out double[] likelihoods)
         {
-            int decision;
-            likelihoods = LogLikelihoods(sequence as int[], out decision);
+            likelihoods = LogLikelihoods(sequence as int[], out int decision);
             return decision;
         }
 #pragma warning restore 612, 618
@@ -140,8 +139,7 @@ namespace Accord.Statistics.Models.Markov
         [Obsolete("Please use Decide(input) or Probability(input) instead.")]
         public int Compute(int[] sequence, out double response)
         {
-            int decision;
-            response = base.Probability(sequence, out decision);
+            response = base.Probability(sequence, out int decision);
             return decision;
         }
 
@@ -168,8 +166,7 @@ namespace Accord.Statistics.Models.Markov
         [Obsolete("Please use Decide(input) instead.")]
         public int Compute(int[] sequence, out double[] responsibilities)
         {
-            int decision;
-            responsibilities = Probabilities(sequence, out decision);
+            responsibilities = Probabilities(sequence, out int decision);
             return decision;
         }
 
@@ -290,7 +287,7 @@ namespace Accord.Statistics.Models.Markov
             if (topology.Length != classes)
             {
                 throw new ArgumentException("The number of topology specifications should equal the number of classes",
-                    "classes");
+                    nameof(classes));
             }
 
             for (var i = 0; i < classes; i++)
@@ -315,7 +312,7 @@ namespace Accord.Statistics.Models.Markov
             if (topology.Length != classes)
             {
                 throw new ArgumentException("The number of topology specifications should equal the number of classes",
-                    "classes");
+                    nameof(classes));
             }
 
             for (var i = 0; i < classes; i++)
@@ -340,7 +337,7 @@ namespace Accord.Statistics.Models.Markov
             if (states.Length != classes)
             {
                 throw new ArgumentException("The number of state specifications should equal the number of classes.",
-                    "classes");
+                    nameof(classes));
             }
 
             for (var i = 0; i < classes; i++)
@@ -364,7 +361,7 @@ namespace Accord.Statistics.Models.Markov
             if (states.Length != classes)
             {
                 throw new ArgumentException("The number of state specifications should equal the number of classes.",
-                    "classes");
+                    nameof(classes));
             }
 
             for (var i = 0; i < classes; i++)

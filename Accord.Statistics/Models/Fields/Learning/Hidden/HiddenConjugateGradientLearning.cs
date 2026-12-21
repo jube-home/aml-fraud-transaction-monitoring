@@ -82,15 +82,7 @@ namespace Accord.Statistics.Models.Fields.Learning
 
         int IConvergenceLearning.Iterations
         {
-            get
-            {
-                if (Optimizer == null)
-                {
-                    return 0;
-                }
-
-                return Optimizer.Iterations;
-            }
+            get => Optimizer?.Iterations ?? 0;
             set => throw new NotImplementedException();
         }
 
@@ -98,18 +90,7 @@ namespace Accord.Statistics.Models.Fields.Learning
         ///     Gets the current iteration number.
         /// </summary>
         /// <value>The current iteration.</value>
-        public int CurrentIteration
-        {
-            get
-            {
-                if (Optimizer != null)
-                {
-                    return Optimizer.Iterations;
-                }
-
-                return 0;
-            }
-        }
+        public int CurrentIteration => Optimizer?.Iterations ?? 0;
 
         /// <summary>
         ///     Occurs when the current learning progress has changed.
@@ -145,10 +126,7 @@ namespace Accord.Statistics.Models.Fields.Learning
                 percentage = (int)System.Math.Max(0, System.Math.Min(100, (1.0 - ratio) * 100));
             }
 
-            if (ProgressChanged != null)
-            {
-                ProgressChanged(this, new ProgressChangedEventArgs(percentage, e));
-            }
+            ProgressChanged?.Invoke(this, new ProgressChangedEventArgs(percentage, e));
         }
     }
 }

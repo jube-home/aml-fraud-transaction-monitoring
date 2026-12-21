@@ -75,6 +75,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Sets whether an Exhaustive Adaptation is Active in the caller's tenant.",
                     ExhaustiveSearchInstanceService.WritePermissions),
                 new ServiceToolDescriptor(
+                    "ExhaustiveSearchInstanceSetMonitoringThreshold", OperationKind.Write, true, false,
+                    "Sets the monitoring threshold of an Exhaustive Adaptation in the caller's tenant: the score at " +
+                    "or above which its score counts as a breach. Null means 0.5. The change is a new version that " +
+                    "needs approval before the engine uses it.",
+                    ExhaustiveSearchInstanceService.WritePermissions),
+                new ServiceToolDescriptor(
                     "ExhaustiveSearchInstanceResubmit", OperationKind.Write, false, false,
                     "Resubmits a rejected Exhaustive Adaptation for approval again, unchanged, opening a fresh approval cycle.",
                     ExhaustiveSearchInstanceService.WritePermissions),

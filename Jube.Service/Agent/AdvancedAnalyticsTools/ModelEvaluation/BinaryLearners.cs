@@ -51,6 +51,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     return SupportVectorBinaryModel.Fit(c, x, y, w, ctx);
                 case EvaluationFamily.NeuralNetwork:
                     return NeuralBinaryModel.Fit(c, x, y, ctx);
+                case EvaluationFamily.LogisticRegression:
                 default:
                     throw new ArgumentException($"{c.Family} is fitted by its dedicated trainer, not here.");
             }
@@ -61,62 +62,68 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var p = x[0].Length;
 
-            if (c.Algorithm == TreeAlgorithm.Cart)
+            switch (c.Algorithm)
             {
-                var target = y.Select(v => (double)v).ToArray();
-                var options = new CartTree.Options(c.MaxDepth, c.MinLeaf, minimumSplit, p);
-
-                var tree = CartTree.Fit(x, target, w, Enumerable.Range(0, x.Length).ToArray(), options,
-                    new Random(ctx.Seed));
-
-                if (c.Pruning == TreePruning.ReducedError && ctx.ValidationX is { Length: > 0 } &&
-                    ctx.ValidationY != null)
+                case TreeAlgorithm.Cart:
                 {
-                    tree.PruneReducedError(ctx.ValidationX, ctx.ValidationY.Select(v => (double)v).ToArray());
+                    var target = y.Select(v => (double)v).ToArray();
+                    var options = new CartTree.Options(c.MaxDepth, c.MinLeaf, minimumSplit, p);
+
+                    var tree = CartTree.Fit(x, target, w, [.. Enumerable.Range(0, x.Length)], options,
+                        new Random(ctx.Seed));
+
+                    if (c.Pruning == TreePruning.ReducedError &&
+                        ctx is { ValidationX.Length: > 0, ValidationY: not null })
+                    {
+                        tree.PruneReducedError(ctx.ValidationX, [.. ctx.ValidationY.Select(v => (double)v)]);
+                    }
+
+                    return new CartBinaryModel(tree);
                 }
-
-                return new CartBinaryModel(tree);
-            }
-
-            if (c.Algorithm == TreeAlgorithm.Id3)
-            {
-                var discretiser = Discretiser.Fit(x, ctx.Names, c.Bins);
-                var codes = x.Select(r => discretiser.ApplyInt(r)).ToArray();
-                var symbols = discretiser.Symbols;
-                var variables = ctx.Names.Select((n, j) => DecisionVariable.Discrete(n, symbols[j])).ToArray();
-
-                var learner = new ID3Learning(variables) { MaxHeight = c.MaxDepth };
-                var tree = SeededLibrary.Run(ctx.Seed, () => learner.Learn(codes, y));
-                var model = new LibraryTreeModel(tree, discretiser, x, y, null, "ID3");
-
-                if (c.Pruning == TreePruning.ReducedError && ctx.ValidationX is { Length: > 0 } &&
-                    ctx.ValidationY != null)
+                case TreeAlgorithm.Id3:
                 {
-                    model.Prune(ctx.ValidationX, ctx.ValidationY);
+                    var discretiser = Discretiser.Fit(x, ctx.Names, c.Bins);
+                    var codes = x.Select(discretiser.ApplyInt).ToArray();
+                    var symbols = discretiser.Symbols;
+                    var variables = ctx.Names.Select((n, j) => DecisionVariable.Discrete(n, symbols[j])).ToArray();
+
+                    var learner = new ID3Learning(variables) { MaxHeight = c.MaxDepth };
+                    var tree = SeededLibrary.Run(ctx.Seed, () => learner.Learn(codes, y));
+                    var model = new LibraryTreeModel(tree, discretiser, x, y, null, "ID3");
+
+                    if (c.Pruning == TreePruning.ReducedError &&
+                        ctx is { ValidationX.Length: > 0, ValidationY: not null })
+                    {
+                        model.Prune(ctx.ValidationX, ctx.ValidationY);
+                    }
+
+                    return model;
                 }
+                case TreeAlgorithm.C45:
+                default:
+                {
+                    var continuous = ctx.Names.Select(DecisionVariable.Continuous).ToArray();
 
-                return model;
+                    var c45 = new C45Learning(continuous)
+                    {
+                        MaxHeight = c.MaxDepth,
+                        Join = 0,
+                        MinimumLeafSize = c.MinLeaf,
+                        MinimumSplitSize = minimumSplit
+                    };
+
+                    var fitted = SeededLibrary.Run(ctx.Seed, () => c45.Learn(x, y, w));
+                    var wrapped = new LibraryTreeModel(fitted, null, x, y, w, "C4.5");
+
+                    if (c.Pruning == TreePruning.ReducedError &&
+                        ctx is { ValidationX.Length: > 0, ValidationY: not null })
+                    {
+                        wrapped.Prune(ctx.ValidationX, ctx.ValidationY);
+                    }
+
+                    return wrapped;
+                }
             }
-
-            var continuous = ctx.Names.Select(DecisionVariable.Continuous).ToArray();
-
-            var c45 = new C45Learning(continuous)
-            {
-                MaxHeight = c.MaxDepth,
-                Join = 0,
-                MinimumLeafSize = c.MinLeaf,
-                MinimumSplitSize = minimumSplit
-            };
-
-            var fitted = SeededLibrary.Run(ctx.Seed, () => c45.Learn(x, y, w));
-            var wrapped = new LibraryTreeModel(fitted, null, x, y, w, "C4.5");
-
-            if (c.Pruning == TreePruning.ReducedError && ctx.ValidationX is { Length: > 0 } && ctx.ValidationY != null)
-            {
-                wrapped.Prune(ctx.ValidationX, ctx.ValidationY);
-            }
-
-            return wrapped;
         }
     }
 }

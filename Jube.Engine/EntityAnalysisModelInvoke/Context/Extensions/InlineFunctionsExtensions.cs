@@ -14,10 +14,14 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System.Threading.Tasks;
 using Jube.Cryptography;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -28,14 +32,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
     public static class InlineFunctionsExtensions
     {
-        public static Context ExecuteInlineFunctions(this Context context)
+        public static async ValueTask<Context> ExecuteInlineFunctionsAsync(this Context context)
         {
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
             try
             {
-                IterateAndProcess(context, items);
+                await IterateAndProcessAsync(context, items).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -61,7 +65,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return context;
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items)
         {
             context.TraceLog($"is going to check for inline functions.");
 
@@ -71,16 +76,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 try
                 {
-                    object output = null;
+                    var before = await context.RaiseBeforeAsync<object>(InlineScriptEventKind.InlineFunction,
+                        inlineFunction.Id, null, inlineFunction.Name).ConfigureAwait(false);
 
-                    var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.InlineFunction, () =>
+                    var output = before.Value;
+
+                    if (!before.Cancel)
                     {
-                        output = ReflectRuleHelper.Execute(inlineFunction, context.Snapshot,
-                            context.EntityAnalysisModelInstanceEntryPayload,
-                            context.EntityAnalysisModelInstanceEntryPayload.Dictionary, context.Log);
-                    });
+                        var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.InlineFunction, () =>
+                        {
+                            output = ReflectRuleHelper.Execute(inlineFunction, context.Snapshot,
+                                context.EntityAnalysisModelInstanceEntryPayload,
+                                context.EntityAnalysisModelInstanceEntryPayload.Dictionary, context.Log);
+                        });
 
-                    items[inlineFunction.Name] = new TaskPerformance(timed.ComputeTime, timed.ThreadMemory);
+                        items[inlineFunction.Name] = new TaskPerformance(timed.ComputeTime, timed.ThreadMemory);
+                    }
+
+                    output = (await context.RaiseAfterAsync(InlineScriptEventKind.InlineFunction, inlineFunction.Id,
+                        null, inlineFunction.Name, output).ConfigureAwait(false)).Value;
 
                     context.TraceLog(
                         $"has invoked inline function {inlineFunction.Id} and returned a value of {output}.");
@@ -118,7 +132,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     context.EntityAnalysisModelInstanceEntryPayload, context.Log, inlineFunction.Name);
             }
 
-            if (inlineFunction.ReportTable)
+            if (inlineFunction.ReportTable && writtenToPayload)
             {
                 PopulateArchiveKeys(context, inlineFunction, output);
             }
@@ -132,7 +146,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 1:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
                         KeyValueString = output == null ? null : Convert.ToString(output),
                         EntityAnalysisModelInstanceEntryGuid =
@@ -148,7 +162,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     {
                         context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                         {
-                            ProcessingTypeId = 3,
+                            ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                             Key = inlineFunction.Name,
                             KeyValueInteger = (int)output,
                             EntityAnalysisModelInstanceEntryGuid =
@@ -163,9 +177,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 3:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
-                        KeyValueFloat = Convert.ToDouble(output),
+                        KeyValueFloat = Convert.ToDouble(output, CultureInfo.InvariantCulture),
                         EntityAnalysisModelInstanceEntryGuid =
                             context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid
                     });
@@ -177,9 +191,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 4:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
-                        KeyValueDate = DateTime.SpecifyKind(Convert.ToDateTime(output), DateTimeKind.Utc),
+                        KeyValueDate = DateTime.SpecifyKind(Convert.ToDateTime(output, CultureInfo.InvariantCulture),
+                            DateTimeKind.Utc),
                         EntityAnalysisModelInstanceEntryGuid =
                             context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid
                     });
@@ -191,7 +206,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 5:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
                         KeyValueBoolean = Convert.ToByte(output),
                         EntityAnalysisModelInstanceEntryGuid =
@@ -230,7 +245,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         break;
                     case 3:
                         context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(inlineFunction.Name,
-                            Convert.ToDouble(output));
+                            Convert.ToDouble(output, CultureInfo.InvariantCulture));
 
                         context.TraceLog(
                             $"has invoked inline function {inlineFunction.Id} but has added to payload as name {inlineFunction.Name} with value of {output} as double.");
@@ -239,7 +254,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     case 4:
                         context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(
                             inlineFunction.Name,
-                            DateTime.SpecifyKind(Convert.ToDateTime(output), DateTimeKind.Utc));
+                            DateTime.SpecifyKind(Convert.ToDateTime(output, CultureInfo.InvariantCulture),
+                                DateTimeKind.Utc));
 
                         context.TraceLog(
                             $"has invoked inline function {inlineFunction.Id} but has added to payload as name {inlineFunction.Name} with value of {output} as date.");

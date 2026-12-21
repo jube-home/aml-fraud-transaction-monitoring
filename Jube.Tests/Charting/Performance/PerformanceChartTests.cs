@@ -28,6 +28,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Performance
 {
+    [Trait("Category", "Unit")]
     public class PerformanceChartTests
     {
         public static IEnumerable<object[]> Names()
@@ -316,7 +317,7 @@ namespace Jube.Test.Charting.Performance
         [InlineData("' onload='alert(1)")]
         [InlineData("</text></svg><script>alert(1)</script>")]
         [InlineData("<foreignObject><body onload=alert(1)></foreignObject>")]
-        [InlineData("\u0000\u0001\u0008 x")]
+        [InlineData("\0\u0001\b x")]
         [InlineData("]]><script>x</script><![CDATA[")]
         public void HostileTextNeverProducesMarkupInEitherMode(string hostile)
         {
@@ -344,7 +345,7 @@ namespace Jube.Test.Charting.Performance
                 var inline = chart.Render();
                 inline.Should().NotContain("<script");
                 inline.Should().NotContain("<foreignObject");
-                XDocument.Parse(inline);
+                _ = XDocument.Parse(inline);
                 var external = ExternalSamples.ToExternal(chart).Render();
                 ExternalStyleTests.AssertExternalSafe(external, false);
             }
@@ -375,7 +376,7 @@ namespace Jube.Test.Charting.Performance
 
             foreach (var svg in charts)
             {
-                XDocument.Parse(svg);
+                _ = XDocument.Parse(svg);
                 svg.Should().NotContain("NaN");
                 svg.Should().NotContain("Infinity");
             }
@@ -410,7 +411,7 @@ namespace Jube.Test.Charting.Performance
             {
                 var svg = chart.Render();
                 svg.Length.Should().BeLessThan(ChartLimits.MaxOutputCharacters);
-                XDocument.Parse(svg);
+                _ = XDocument.Parse(svg);
             }
         }
 

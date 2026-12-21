@@ -56,10 +56,7 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(training);
 
-            if (seasonality < 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(seasonality));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(seasonality, 1);
 
             var (a, p) = Numerics.CleanRegressionPairs(actual, predicted);
             var differences = new List<double>();

@@ -26,8 +26,17 @@ namespace Jube.Validations.EntityAnalysisModelOverride
         private const int MaxOverrideKeyValueLength = 256;
 
         public EntityAnalysisModelOverrideDtoValidator(EntityAnalysisModelRepository entityAnalysisModelRepository,
-            IStringLocalizer localiser)
+            IStringLocalizer localiser, EntityAnalysisModelOverrideRepository? repository = null)
         {
+            RuleFor(p => p.OverrideKeyValue)
+                .MustAsync(async (dto, value, cancellation) =>
+                    !await repository!.ExistsUnresolvedDeletionAsync(dto.EntityAnalysisModelGuid, dto.OverrideKey!,
+                        value!, cancellation))
+                .WithMessage(_ => localiser[EntityAnalysisModelOverrideResources.RemovalAwaitingApproval])
+                .WithErrorCode("RemovalAwaitingApproval")
+                .When(p => repository != null && !string.IsNullOrEmpty(p.OverrideKey)
+                                              && !string.IsNullOrEmpty(p.OverrideKeyValue));
+
             RuleFor(p => p.OverrideKey)
                 .NotEmpty()
                 .WithMessage(_ => localiser[EntityAnalysisModelOverrideResources.OverrideKeyRequired])

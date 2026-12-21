@@ -42,7 +42,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
 
     protected string OwnName(CaseGraph graph) => $"ZzTestPen{Kind}{LabelOf(graph)}{World.Tag}";
 
-    private string ChildWhere =>
+    private static string ChildWhere =>
         "\"CaseWorkflowId\" IN (SELECT \"Id\" FROM \"CaseWorkflow\" WHERE \"EntityAnalysisModelId\" = ANY(@m))";
 
     protected Task<long> RowCountAsync(string extraWhere = "TRUE") =>
@@ -52,7 +52,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
         $"SELECT COALESCE(string_agg(\"Id\"::text || ':' || COALESCE(\"Name\",'') || ':' || COALESCE(\"Deleted\"::text,'') || ':' || COALESCE(\"Version\"::text,'') || ':' || \"CaseWorkflowId\"::text || ':' || COALESCE(\"Locked\"::text,'') || ':' || COALESCE(\"Active\"::text,''), ',' ORDER BY \"Id\"), '') FROM \"{Table}\" WHERE {ChildWhere}",
         new DataParameter("m", World.ModelIds.ToArray()));
 
-    private string Target(string template, CaseGraph graph) =>
+    private static string Target(string template, CaseGraph graph) =>
         template.Replace("{id}", graph.WorkflowId.ToString()).Replace("{guid}", graph.WorkflowGuid.ToString());
 
     private Dictionary<string, object?> WithId(CaseGraph graph, int id,
@@ -87,7 +87,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
         run.Expect(list.Body.Contains(OwnName(World.A)), list, "OWN-DATA", "own row missing from the list");
         run.Expect(!list.Body.Contains(OwnName(World.B)), list, "BOLA", "tenant B's row is listed for tenant A");
 
-        var byId = await MatrixAsync(run, "GET", $"{Route}/{OwnId(World.A)}", () => null, s => s == 200 && true,
+        var byId = await MatrixAsync(run, "GET", $"{Route}/{OwnId(World.A)}", () => null, s => s == 404,
             s => s == 200);
 
         run.Expect(byId.Body.Contains(OwnName(World.A)), byId, "OWN-DATA", "own row not returned by id");
@@ -324,7 +324,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
                 b["createdUser"] = "forged-admin";
                 b["createdDate"] = "1999-01-01T00:00:00Z";
                 b["deleted"] = 1;
-                b["version"] = 500;
+                b["version"] = 1;
                 b["deletedUser"] = "forged-admin";
             })));
 
@@ -339,6 +339,15 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
         run.Expect(after[2] is "0" or "", update, "MASS", "update soft-deleted the row");
         run.Expect(after[3] == "2", update, "MASS", $"version not server managed: {after[3]}");
         run.Expect(after[4] == parts[5], update, "MASS", "created date changed by update");
+
+        var forgedUpdate = run.Check(await SendJsonAsync(PenTestUser.WithPermission, "PUT", Route + "/", WithId(
+            World.A, id, b =>
+            {
+                b["name"] = $"ZzTestPen{Kind}NewMass{World.Tag}";
+                b["version"] = 500;
+            })));
+
+        run.Expect(forgedUpdate.Status == 409, forgedUpdate, "MASS", "a forged version was accepted");
         await run.AssertCleanAsync(Output);
     }
 
@@ -352,7 +361,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
             await World.CountAsync(Table, "\"CaseWorkflowId\" = @w", new DataParameter("w", World.B.WorkflowId));
 
         var values = CaseAttackStrings.Mutated.Where(v => !v.Contains('\0') && v.Length < 400).Take(220).ToList();
-        var fields = new[] { "name" }.Concat(TextFields.Keys).ToList();
+        List<string> fields = ["name", .. TextFields.Keys];
         var counter = 0;
 
         foreach (var field in fields)
@@ -363,7 +372,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
                 var body = Valid(World.A, $"ZzTestPen{Kind}Inj{n}{World.Tag}");
                 body[field] = field == "name" ? $"ZzTestPen{Kind}Inj{n}{World.Tag}{value}" : Encode(field, value);
 
-                if (field.StartsWith("enable", StringComparison.Ordinal) is false)
+                if (!field.StartsWith("enable", StringComparison.Ordinal))
                 {
                     EnableFor(body, field);
                 }
@@ -412,15 +421,17 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
             body["httpEndpointTypeId"] = 1;
         }
 
-        if (field.StartsWith("notification", StringComparison.Ordinal))
+        if (!field.StartsWith("notification", StringComparison.Ordinal))
         {
-            body["enableNotification"] = true;
-            body["notificationTypeId"] = 1;
-
-            body["notificationDestination"] = body.TryGetValue("notificationDestination", out var d) && d is not null
-                ? d
-                : "a@b.example";
+            return;
         }
+
+        body["enableNotification"] = true;
+        body["notificationTypeId"] = 1;
+
+        body["notificationDestination"] = body.TryGetValue("notificationDestination", out var d) && d is not null
+            ? d
+            : "a@b.example";
     }
 
     [Fact]
@@ -482,43 +493,30 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
         var before = await StateAsync();
         var workflowId = World.A.WorkflowId;
 
-        string Raw(string field, string value) =>
-            $"{{\"caseWorkflowId\":{workflowId},\"name\":\"ZzTestPen{Kind}Bnd{World.Tag}\",\"active\":true,{Fixed()}\"{field}\":{value}}}";
-
         var cases = new List<(string, string)>();
 
-        foreach (var field in new[]
-                     { "caseWorkflowId", "id", "httpEndpointTypeId", "notificationTypeId", "notificationType" })
-        {
-            foreach (var value in new[]
-                     {
-                         "0", "-1", "2147483647", "2147483648", "-2147483649", "1.5", "1e3", "\"1\"", "\"abc\"", "null",
-                         "true", "[]", "{}", "NaN",
-                         "999999999999999999999", "[1]", "{\"a\":1}"
-                     })
-            {
-                cases.Add((field, value));
-            }
-        }
+        string[] confusedValues =
+        [
+            "0", "-1", "2147483647", "2147483648", "-2147483649", "1.5", "1e3", "\"1\"", "\"abc\"", "null",
+            "true", "[]", "{}", "NaN",
+            "999999999999999999999", "[1]", "{\"a\":1}"
+        ];
 
-        foreach (var field in new[] { "active", "locked", "enableHttpEndpoint", "enableNotification" })
-        {
-            foreach (var value in new[] { "\"yes\"", "1", "0", "null", "[]", "{}", "\"true\"", "2" })
-            {
-                cases.Add((field, value));
-            }
-        }
+        string[] flagValues = ["\"yes\"", "1", "0", "null", "[]", "{}", "\"true\"", "2"];
 
-        foreach (var field in new[] { "name", "description" }.Concat(TextFields.Keys))
-        {
-            foreach (var value in new[]
-                     {
-                         "null", "\"\"", "\" \"", "123", "[]", "{}", "true", "[\"a\"]", "\"\\u0000\"", "\"\\ud800\""
-                     })
-            {
-                cases.Add((field, value));
-            }
-        }
+        string[] textValues =
+        [
+            "null", "\"\"", "\" \"", "123", "[]", "{}", "true", "[\"a\"]", "\"\\u0000\"", "\"\\ud800\""
+        ];
+
+        string[] confusedFields =
+            ["caseWorkflowId", "id", "httpEndpointTypeId", "notificationTypeId", "notificationType"];
+        string[] flagFields = ["active", "locked", "enableHttpEndpoint", "enableNotification"];
+        string[] textFieldNames = ["name", "description", .. TextFields.Keys];
+
+        cases.AddRange(confusedFields.SelectMany(field => confusedValues.Select(value => (field, value))));
+        cases.AddRange(flagFields.SelectMany(field => flagValues.Select(value => (field, value))));
+        cases.AddRange(textFieldNames.SelectMany(field => textValues.Select(value => (field, value))));
 
         await run.ForEachAsync(cases, async c =>
         {
@@ -561,6 +559,11 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
             new PenTestResponse { Request = "state" }, "INTEGRITY", "seeded rows changed");
 
         await run.AssertCleanAsync(Output);
+
+        return;
+
+        string Raw(string field, string value) =>
+            $"{{\"caseWorkflowId\":{workflowId},\"name\":\"ZzTestPen{Kind}Bnd{World.Tag}\",\"active\":true,{Fixed()}\"{field}\":{value}}}";
     }
 
     protected virtual string Fixed() => string.Empty;

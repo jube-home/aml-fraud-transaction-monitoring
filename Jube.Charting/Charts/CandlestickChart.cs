@@ -36,8 +36,7 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var candles = s.Candles;
+            var candles = Spec.Candles;
             ChartLimits.Categories(candles.Count);
             var extent = new Extent();
 
@@ -47,13 +46,13 @@ namespace Jube.Charting.Charts
                 extent.Add(c.Low);
             }
 
-            var ohlc = s.Style == CandleStyle.Ohlc;
+            var ohlc = Spec.Style == CandleStyle.Ohlc;
             var summary = (ohlc ? "OHLC chart" : "Candlestick chart") + " with " + candles.Count + " periods.";
 
-            var canvas = new ChartCanvas(s.Options with { Legend = LegendPosition.Top }, id, summary,
+            var canvas = new ChartCanvas(Spec.Options with { Legend = LegendPosition.Top }, id, summary,
                 [new LegendEntry("Rising", 0), new LegendEntry("Falling", 1)], 2, []);
             canvas.LimitInteractive(candles.Count);
-            var layout = CategoryLayout.Vertical(canvas, extent, candles.Count, s.ValueFormat, 0.35);
+            var layout = CategoryLayout.Vertical(canvas, extent, candles.Count, Spec.ValueFormat, 0.35);
             canvas.Begin();
             layout.DrawAxes(canvas, [.. candles.Select(c => c.Label)], false);
             var y = layout.Value;

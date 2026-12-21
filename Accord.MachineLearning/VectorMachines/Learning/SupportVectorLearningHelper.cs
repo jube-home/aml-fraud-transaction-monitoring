@@ -105,13 +105,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     "Impossible to determine number of inputs because there are no training samples in this set.");
             }
 
-            var linear = kernel as ILinear<TInput>;
-            if (linear != null)
-            {
-                return linear.GetLength(x);
-            }
-
-            return Tools.GetNumberOfInputs(x);
+            return kernel is ILinear<TInput> linear ? linear.GetLength(x) : Tools.GetNumberOfInputs(x);
         }
 
         public static void CheckOutput<TInput>(ISupportVectorMachine<TInput> model)
@@ -135,8 +129,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         public static TKernel EstimateKernel<TKernel, TInput>(TKernel kernel, TInput[] x)
             where TKernel : IKernel<TInput>
         {
-            var estimable = kernel as IEstimable<TInput>;
-            if (estimable == null)
+            if (kernel is not IEstimable<TInput> estimable)
             {
                 throw new InvalidOperationException("Kernel type does not support estimation.");
             }
@@ -154,8 +147,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             }
 
             var kernel = Activator.CreateInstance<TKernel>();
-            var estimable = kernel as IEstimable<TInput>;
-            if (estimable != null)
+            if (kernel is IEstimable<TInput> estimable)
             {
                 estimable.Estimate(x);
                 return (TKernel)estimable;

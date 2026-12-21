@@ -70,7 +70,8 @@ namespace Jube.Test.RuleParser
             rule = parser.WrapGatewayRule(rule, true);
 
             var references = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location) &&
+                            a.GetName().Name?.EndsWith(".resources", StringComparison.Ordinal) != true)
                 .Select(a => a.Location)
                 .ToArray();
 
@@ -89,7 +90,7 @@ namespace Jube.Test.RuleParser
 
             var match = compile.CompiledAssembly.GetType("GatewayRule")!.GetMethod("Match")!;
 
-            return (bool)match.Invoke(null, [data, lists, kvp, TestLog.NoOp])!;
+            return (bool)match.Invoke(null, [data, lists, kvp, null, TestLog.NoOp])!;
         }
 
         [Theory]
@@ -271,24 +272,12 @@ namespace Jube.Test.RuleParser
             flowMethods.Should().NotBeEmpty();
 
             var parser = NewParser();
-            var failures = new List<string>();
-
-            foreach (var name in flowMethods)
+            var failures = flowMethods.Where(name => parser.Parse(new ParsedRule
             {
-                var rule = new ParsedRule
-                {
-                    ErrorSpans = [],
-                    OriginalRuleText = "Matched = x." + name,
-                    ParsedRuleText = "Matched = x." + name
-                };
-
-                var parsed = parser.Parse(rule);
-
-                if (parsed.ErrorSpans.Any(e => e.Message.Contains("'" + name + "'")))
-                {
-                    failures.Add(name);
-                }
-            }
+                ErrorSpans = [],
+                OriginalRuleText = "Matched = x." + name,
+                ParsedRuleText = "Matched = x." + name
+            }).ErrorSpans.Any(e => e.Message.Contains("'" + name + "'"))).ToList();
 
             failures.Should().BeEmpty();
         }

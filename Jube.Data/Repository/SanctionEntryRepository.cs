@@ -20,6 +20,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Models;
     using Poco;
 
@@ -41,7 +42,25 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
+        public async Task<int> GetMaxLastImportIdAsync(CancellationToken token = default)
+        {
+            var max = await dbContext.SanctionEntry
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .MaxAsync(m => m.LastImportId, token).ConfigureAwait(false);
+
+            return max ?? 0;
+        }
+
+        public Task<List<int>> GetIdsByLastImportIdAfterAsync(int lastImportId, CancellationToken token = default)
+        {
+            return dbContext.SanctionEntry
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && w.LastImportId > lastImportId)
+                .Select(s => s.Id)
+                .ToListAsync(token);
+        }
+
         public async Task<(SanctionEntry Entry, SanctionEntryUpsertOutcome Outcome)> UpsertAsync(SanctionEntry model,
+            int? importId = null,
             CancellationToken token = default)
         {
             var existing =
@@ -61,6 +80,7 @@ namespace Jube.Data.Repository
                     .Set(s => s.Deleted, (byte?)null)
                     .Set(s => s.DeletedDate, (DateTime?)null)
                     .Set(s => s.DeletedUser, (string)null)
+                    .Set(s => s.LastImportId, importId)
                     .UpdateAsync(token).ConfigureAwait(false);
 
                 existing.Deleted = null;
@@ -70,6 +90,7 @@ namespace Jube.Data.Repository
                 return (existing, SanctionEntryUpsertOutcome.Revived);
             }
 
+            model.LastImportId = importId;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return (model, SanctionEntryUpsertOutcome.Inserted);

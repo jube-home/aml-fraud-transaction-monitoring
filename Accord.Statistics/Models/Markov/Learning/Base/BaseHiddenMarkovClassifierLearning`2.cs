@@ -148,27 +148,21 @@ namespace Accord.Statistics.Models.Markov.Learning
         [Obsolete("Please use the Learn method.")]
         protected double Run<T>(T[] inputs, int[] outputs)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
-                throw new DimensionMismatchException("outputs",
+                throw new DimensionMismatchException(nameof(outputs),
                     "The number of inputs and outputs does not match.");
             }
 
-            for (var i = 0; i < outputs.Length; i++)
+            foreach (var label in outputs)
             {
-                if (outputs[i] < 0 || outputs[i] >= Classifier.Classes)
+                if (label < 0 || label >= Classifier.Classes)
                 {
-                    throw new ArgumentOutOfRangeException("outputs");
+                    throw new ArgumentOutOfRangeException(nameof(outputs));
                 }
             }
 
@@ -241,9 +235,9 @@ namespace Accord.Statistics.Models.Markov.Learning
             var states = 0;
 
             // Get the total number of states
-            for (var i = 0; i < models.Length; i++)
+            foreach (var model in models)
             {
-                states += models[i].States;
+                states += model.States;
             }
 
             // Create the threshold model transition matrix
@@ -325,10 +319,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// <param name="args">The <see cref="GenerativeLearningEventArgs" /> instance containing the event data.</param>
         protected void OnGenerativeClassModelLearningFinished(GenerativeLearningEventArgs args)
         {
-            if (ClassModelLearningFinished != null)
-            {
-                ClassModelLearningFinished(this, args);
-            }
+            ClassModelLearningFinished?.Invoke(this, args);
         }
 
         /// <summary>
@@ -337,10 +328,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// <param name="args">The <see cref="GenerativeLearningEventArgs" /> instance containing the event data.</param>
         protected void OnGenerativeClassModelLearningStarted(GenerativeLearningEventArgs args)
         {
-            if (ClassModelLearningStarted != null)
-            {
-                ClassModelLearningStarted(this, args);
-            }
+            ClassModelLearningStarted?.Invoke(this, args);
         }
     }
 }

@@ -84,11 +84,8 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 entries.Add(Entry(names[j], weights[j], errors?[j]));
             }
 
-            for (var k = 0; k < indicators.Length; k++)
-            {
-                entries.Add(Entry(names[indicators[k]] + " is missing", weights[inputCount + k],
-                    errors?[inputCount + k]));
-            }
+            entries.AddRange(Enumerable.Range(0, indicators.Length).Select(k =>
+                Entry(names[indicators[k]] + " is missing", weights[inputCount + k], errors?[inputCount + k])));
 
             if (entries.Count == 0)
             {

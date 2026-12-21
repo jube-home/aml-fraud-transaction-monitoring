@@ -202,8 +202,12 @@ namespace Jube.Charting.Diagrams
                 rows.Add(new TipRow(TextMetrics.Truncate(title, 240, 12, true), true));
 
                 rows.Add(new TipRow(
-                    (p.Kind == TreeNodeKind.Leaf ? "Leaf" :
-                        p.Kind == TreeNodeKind.Collapsed ? "Collapsed subtree" : "Split") + " at depth " + p.Depth));
+                    p.Kind switch
+                    {
+                        TreeNodeKind.Leaf => "Leaf",
+                        TreeNodeKind.Collapsed => "Collapsed subtree",
+                        _ => "Split"
+                    } + " at depth " + p.Depth));
 
                 if (src.Samples is { } s)
                 {
@@ -273,16 +277,16 @@ namespace Jube.Charting.Diagrams
                 .ThenBy(i => i)
                 .Take(max).ToArray();
 
-            foreach (var i in order)
+            rows.AddRange(order.Select(i =>
             {
                 var name = i < spec.ClassNames.Count ? spec.ClassNames[i] : "class " + i;
 
-                rows.Add(new TipRow(TextMetrics.Truncate(name, 160, 12) + ": " +
-                                    NumberFormat.Value(node.ClassCounts[i]) +
-                                    (total > 0
-                                        ? " (" + NumberFormat.Percent(node.ClassCounts[i] / total) + ")"
-                                        : string.Empty), false, i % 8));
-            }
+                return new TipRow(TextMetrics.Truncate(name, 160, 12) + ": " +
+                                  NumberFormat.Value(node.ClassCounts[i]) +
+                                  (total > 0
+                                      ? " (" + NumberFormat.Percent(node.ClassCounts[i] / total) + ")"
+                                      : string.Empty), false, i % 8);
+            }));
         }
 
         private static void DrawNode(SvgWriter w, PlacedTreeNode p, TreeDiagramSpec spec, bool compact, bool horizontal,
@@ -299,18 +303,22 @@ namespace Jube.Charting.Diagrams
 
                 w.Empty("path", ("class", "tri"), ("d", tri.ToString()));
 
-                if (!compact)
+                if (compact)
                 {
-                    w.Element("text", "+" + p.HiddenNodes, ("class", "lbl ctr mid"),
-                        ("x", Num.F(p.X + (horizontal ? p.Width / 6 : 0))),
-                        ("y", Num.F(p.Y + (horizontal ? 0 : 8))));
-
-                    if (p.Source.Samples is { } samples)
-                    {
-                        w.Element("text", "n = " + NumberFormat.Value(samples), ("class", "kn ctr"), ("x", Num.F(p.X)),
-                            ("y", Num.F(y + p.Height + 12)));
-                    }
+                    return;
                 }
+
+                w.Element("text", "+" + p.HiddenNodes, ("class", "lbl ctr mid"),
+                    ("x", Num.F(p.X + (horizontal ? p.Width / 6 : 0))),
+                    ("y", Num.F(p.Y + (horizontal ? 0 : 8))));
+
+                if (p.Source.Samples is not { } samples)
+                {
+                    return;
+                }
+
+                w.Element("text", "n = " + NumberFormat.Value(samples), ("class", "kn ctr"), ("x", Num.F(p.X)),
+                    ("y", Num.F(y + p.Height + 12)));
 
                 return;
             }
@@ -375,27 +383,29 @@ namespace Jube.Charting.Diagrams
                     ("width", Num.F(Math.Max(2, track * fraction))), ("height", "4"));
             }
 
-            if (hasBar)
+            if (!hasBar)
             {
-                var counts = p.Source.ClassCounts!;
-                var total = counts.Sum();
-                var barWidth = p.Width - 20;
-                var cursor = x + 10;
+                return;
+            }
 
-                for (var i = 0; i < counts.Count; i++)
+            var counts = p.Source.ClassCounts!;
+            var total = counts.Sum();
+            var barWidth = p.Width - 20;
+            var cursor = x + 10;
+
+            for (var i = 0; i < counts.Count; i++)
+            {
+                var segment = barWidth * counts[i] / total;
+
+                if (segment < 0.4)
                 {
-                    var segment = barWidth * counts[i] / total;
-
-                    if (segment < 0.4)
-                    {
-                        continue;
-                    }
-
-                    w.Empty("rect", ("class", "cl s" + i % 8), ("x", Num.F(cursor)), ("y", Num.F(y + p.Height - 9)),
-                        ("width", Num.F(segment)), ("height", "4"));
-
-                    cursor += segment;
+                    continue;
                 }
+
+                w.Empty("rect", ("class", "cl s" + i % 8), ("x", Num.F(cursor)), ("y", Num.F(y + p.Height - 9)),
+                    ("width", Num.F(segment)), ("height", "4"));
+
+                cursor += segment;
             }
         }
     }

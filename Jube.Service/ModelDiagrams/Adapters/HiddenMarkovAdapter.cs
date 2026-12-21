@@ -52,12 +52,10 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 throw ModelJson.Inconsistent("the initial probabilities must cover " + states + " states");
             }
 
-            foreach (var row in transitions)
+            if (transitions.Any(row =>
+                    row.Any(p => !double.IsFinite(p) || p < 0 || p > 1.000001) || Math.Abs(row.Sum() - 1) > 0.01))
             {
-                if (row.Any(p => !double.IsFinite(p) || p < 0 || p > 1.000001) || Math.Abs(row.Sum() - 1) > 0.01)
-                {
-                    throw ModelJson.Inconsistent("a transition row is not a probability distribution");
-                }
+                throw ModelJson.Inconsistent("a transition row is not a probability distribution");
             }
 
             var emissions = (JArray)ModelJson.Get(model, "emissions")!;
@@ -116,7 +114,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
         {
             var logarithm = values.Any(r => r.Any(v => v < 0));
 
-            return logarithm ? values.Select(r => r.Select(Math.Exp).ToArray()).ToArray() : values;
+            return logarithm ? [.. values.Select(r => r.Select(Math.Exp).ToArray())] : values;
         }
 
         private static string Detail(int state, double[] initial, JToken? normal, double[][]? symbols)

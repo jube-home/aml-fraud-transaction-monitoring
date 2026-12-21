@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 using Jube.Engine.AdvancedAnalytics.Clustering.Models;
 
 namespace Jube.Engine.AdvancedAnalytics.Clustering
@@ -35,7 +36,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 throw new ArgumentException("Bandwidth must be finite and greater than zero.");
             }
 
-            if (!Enum.IsDefined(typeof(MeanShiftKernel), Kernel))
+            if (!Enum.IsDefined(Kernel))
             {
                 throw new ArgumentException("Kernel must be one of the recognised kernel functions.");
             }
@@ -55,12 +56,10 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 throw new ArgumentException("Tolerance must be finite and not negative.");
             }
 
-            foreach (var fraction in new[] { ValidationFraction, TestFraction })
+            if (new[] { ValidationFraction, TestFraction }.Any(fraction =>
+                    !double.IsFinite(fraction) || fraction < 0 || fraction >= 1))
             {
-                if (!double.IsFinite(fraction) || fraction < 0 || fraction >= 1)
-                {
-                    throw new ArgumentException("Validation and test fractions must be between 0 and 1 (exclusive).");
-                }
+                throw new ArgumentException("Validation and test fractions must be between 0 and 1 (exclusive).");
             }
 
             if (ValidationFraction + TestFraction > 0.9)

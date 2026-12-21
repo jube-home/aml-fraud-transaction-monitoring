@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Threading;
 using System.Linq;
 using FluentAssertions;
 using Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation;
@@ -20,6 +21,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class ModelEvaluationToolsTests
     {
         private readonly ModelEvaluationTools tools = new();
@@ -270,7 +272,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 var config = new LearnerConfig { Family = family, Algorithm = TreeAlgorithm.Cart, Trees = 15 };
 
                 var baseline = BinaryEvaluationEngine.RunOne([config], ["x"], x, y,
-                    ModelEvaluationData.Names, split, options, 1, default);
+                    ModelEvaluationData.Names, split, options, 1, CancellationToken.None);
 
                 var flipped = (int[])y.Clone();
                 var garbled = x.Select(r => (double[])r.Clone()).ToArray();
@@ -283,7 +285,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 }
 
                 var tampered = BinaryEvaluationEngine.RunOne([config], ["x"], garbled, flipped,
-                    ModelEvaluationData.Names, split, options, 1, default);
+                    ModelEvaluationData.Names, split, options, 1, CancellationToken.None);
 
                 tampered.Calibration.Should().BeEquivalentTo(baseline.Calibration);
                 tampered.TrainMetrics.Should().BeEquivalentTo(baseline.TrainMetrics);
@@ -299,7 +301,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 }
 
                 var changed = BinaryEvaluationEngine.RunOne([config], ["x"], x, relabelled,
-                    ModelEvaluationData.Names, split, options, 1, default);
+                    ModelEvaluationData.Names, split, options, 1, CancellationToken.None);
 
                 var trainRows = split.Train.Take(50).Select(i => x[i]).ToArray();
                 changed.PredictRaw(trainRows).Should().Equal(baseline.PredictRaw(trainRows));

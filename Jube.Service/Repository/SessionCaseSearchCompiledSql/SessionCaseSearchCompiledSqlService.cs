@@ -65,7 +65,9 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
             validator = new SessionCaseSearchCompiledSqlDtoValidator(strings);
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
-                                     ?? dbContext.Connection.ConnectionString;
+                                     ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
+                                     ?? throw new InvalidOperationException(
+                                         "No report or primary connection string is available.");
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -148,7 +150,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
                 model = await CheckRebuildAsync(model, token).ConfigureAwait(false);
 
-                using var postgres = new Postgres(reportConnectionString, log);
+                using var postgres = new Postgres(reportConnectionString, log, consumer: "SessionCaseSearch");
 
                 var tokens = JsonConvert.DeserializeObject<List<object>>(model.FilterTokens ?? "[]");
 
@@ -158,7 +160,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
                                                                            + " "
                                                                            + model.WhereSql
                                                                            + " " + model.OrderSql + " limit 100",
-                    tokens ?? new List<object>(), token).ConfigureAwait(false);
+                    tokens ?? [], token).ConfigureAwait(false);
 
                 sw.Stop();
 
@@ -285,7 +287,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
                 var saved = await SessionCaseSearchCompiler.CompileAsync(dbContext, model.CaseWorkflowGuid,
                     model.CaseWorkflowFilterGuid, model.SelectJson, model.FilterJson, userName, log,
-                    reportConnectionString, token).ConfigureAwait(false);
+                    reportConnectionString, token: token).ConfigureAwait(false);
                 op.Entity(saved.Id);
 
                 return SessionCaseSearchCompiledSqlMapper.ToDto(saved);
@@ -323,7 +325,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
             var rebuilt = await SessionCaseSearchCompiler.CompileAsync(dbContext, model.CaseWorkflowGuid,
                 model.CaseWorkflowFilterGuid, model.SelectJson, model.FilterJson, userName, log,
-                reportConnectionString, token, false).ConfigureAwait(false);
+                reportConnectionString, false, token: token).ConfigureAwait(false);
 
             model.FilterTokens = rebuilt.FilterTokens;
             model.FilterSql = rebuilt.FilterSql;

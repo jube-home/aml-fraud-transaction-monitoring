@@ -29,12 +29,9 @@ namespace Jube.App.Code
         {
             if (reader.TokenType == JsonToken.Null)
             {
-                if (objectType == typeof(double?))
-                {
-                    return null;
-                }
-
-                throw new JsonSerializationException("The value must be a finite number.");
+                return objectType == typeof(double?)
+                    ? null
+                    : throw new JsonSerializationException("The value must be a finite number.");
             }
 
             var value = reader.TokenType switch
@@ -46,12 +43,9 @@ namespace Jube.App.Code
                 _ => throw new JsonSerializationException("The value could not be read as a number.")
             };
 
-            if (!double.IsFinite(value))
-            {
-                throw new JsonSerializationException("The value must be a finite number.");
-            }
-
-            return value;
+            return double.IsFinite(value)
+                ? value
+                : throw new JsonSerializationException("The value must be a finite number.");
         }
 
         public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)

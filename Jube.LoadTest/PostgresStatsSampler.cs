@@ -38,7 +38,7 @@ namespace Jube.LoadTest
                                           WHERE d.datname = current_database()
                                           """;
 
-        private readonly Stopwatch sinceLastSample = new Stopwatch();
+        private readonly Stopwatch sinceLastSample = new();
         private NpgsqlConnection? connection;
         private (long Commits, long Rollbacks, long BlksHit, long BlksRead, long TempBytes)? lastSample;
 
@@ -116,11 +116,13 @@ namespace Jube.LoadTest
                 await Console.Error.WriteLineAsync($"postgres stats sampling failed: {ex.Message}")
                     .ConfigureAwait(false);
 
-                if (connection != null)
+                if (connection == null)
                 {
-                    await connection.DisposeAsync().ConfigureAwait(false);
-                    connection = null;
+                    return null;
                 }
+
+                await connection.DisposeAsync().ConfigureAwait(false);
+                connection = null;
 
                 return null;
             }

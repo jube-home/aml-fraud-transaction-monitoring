@@ -11,73 +11,64 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics.Metrics;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Helpers;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 
 namespace Jube.Engine.Observability
 {
-    public sealed class LogCounterRuleCache(string connectionString, ILog log)
+    public sealed class LogCounterRuleCache(
+        Func<string> connectionString,
+        ILog log,
+        TimeSpan? matchTimeout = null,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
+        public LogCounterRuleCache(string connectionString, ILog log, TimeSpan? matchTimeout = null,
+            IBackgroundJobRegistry backgroundJobs = null)
+            : this(() => connectionString, log, matchTimeout, backgroundJobs)
+        {
+        }
+
         public OpenTelemetryExcludeCache ExcludeCache { private get; set; }
 
         public void CheckAndIncrement(string text)
         {
-            if (string.IsNullOrEmpty(text))
-            {
-                return;
-            }
+            ruleSet.Match(text, IsExcluded, Increment, Warn);
+        }
 
-            var snapshot = rules;
-
-            if (snapshot.Length == 0)
-            {
-                return;
-            }
-
-            foreach (var rule in snapshot)
-            {
-                bool isMatch;
-
-                try
-                {
-                    isMatch = rule.Regex.IsMatch(text);
-                }
-                catch (RegexMatchTimeoutException)
-                {
-                    log.Warn($"LogCounterRuleCache: rule '{rule.Name}' timed out matching a log line and was skipped.");
-                    continue;
-                }
-
-                if (!isMatch)
-                {
-                    continue;
-                }
-
-                if (ExcludeCache?.IsExcluded(rule.Name) == true)
-                {
-                    continue;
-                }
-
-                var counter = counters.GetOrAdd(rule.Name, name => EngineDiagnostics.Meter.CreateCounter<long>(name));
-                counter.Add(1);
-            }
+        public void ApplyRules(IEnumerable<(string Name, string Pattern)> definitions)
+        {
+            ruleSet.Apply(definitions, Warn);
         }
 
         public async Task StartAsync(CancellationToken token)
         {
+            var job = jobs.Register("LogCounterRuleCacheTask");
+
             while (!token.IsCancellationRequested)
             {
+                BackgroundJobRun run = null;
+
                 try
                 {
+                    await PlatformHoldGate.WaitAsync("LogCounterRuleCacheTask", token).ConfigureAwait(false);
+
+                    run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
+                    run.Dispose();
                     await Task.Delay(PollIntervalMilliseconds, token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
@@ -86,6 +77,9 @@ namespace Jube.Engine.Observability
                 }
                 catch (Exception ex)
                 {
+                    run?.Failed(ex);
+                    run?.Dispose();
+
                     log.Error($"LogCounterRuleCache: Could not refresh rules: {ex}. Waiting for retry.");
 
                     try
@@ -97,45 +91,43 @@ namespace Jube.Engine.Observability
                         break;
                     }
                 }
+                finally
+                {
+                    run?.Dispose();
+                }
             }
         }
 
         private const int PollIntervalMilliseconds = 60000;
         private const int RetryDelayMilliseconds = 5000;
-        private static readonly TimeSpan regexMatchTimeout = TimeSpan.FromSeconds(1);
         private readonly ConcurrentDictionary<string, Counter<long>> counters = new(StringComparer.Ordinal);
-        private volatile (string Name, Regex Regex)[] rules = [];
+        private readonly LogCounterRuleSet ruleSet = new(matchTimeout);
+
+        private bool IsExcluded(string name)
+        {
+            return ExcludeCache?.IsExcluded(name) == true;
+        }
+
+        private void Increment(string name)
+        {
+            counters.GetOrAdd(name, key => EngineDiagnostics.Meter.CreateCounter<long>(key)).Add(1);
+        }
+
+        private void Warn(string message)
+        {
+            log.Warn($"LogCounterRuleCache: {message}");
+        }
 
         private async Task RefreshAsync(CancellationToken token)
         {
             await using var dbContext =
-                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
 
             var repository = new OpenTelemetryLogCounterRepository(dbContext);
 
             var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
 
-            var refreshed = new List<(string Name, Regex Regex)>(rows.Count);
-
-            foreach (var row in rows)
-            {
-                if (string.IsNullOrEmpty(row.Name) || string.IsNullOrEmpty(row.Regex))
-                {
-                    continue;
-                }
-
-                try
-                {
-                    refreshed.Add((row.Name, new Regex(row.Regex, RegexOptions.Compiled, regexMatchTimeout)));
-                }
-                catch (ArgumentException ex)
-                {
-                    log.Warn(
-                        $"LogCounterRuleCache: rule '{row.Name}' has an invalid Regex and was skipped: {ex.Message}");
-                }
-            }
-
-            rules = [.. refreshed];
+            ApplyRules([.. rows.Select(row => (row.Name, Pattern: row.Regex))]);
         }
     }
 }

@@ -64,7 +64,7 @@
     <value>The distance must be between 0 and 5.</value>
   </data>
     <data name="CacheValueRange" xml:space="preserve">
-    <value>The cache interval value cannot be negative.</value>
+    <value>The cache interval value must be zero or more and within the limit for the chosen interval.</value>
   </data>
     <data name="CacheIntervalInvalid" xml:space="preserve">
     <value>The cache interval type must be one of seconds, minutes, hours or days.</value>
@@ -77,5 +77,14 @@
   </data>
     <data name="MaxCoverageRatioRange" xml:space="preserve">
     <value>The maximum coverage ratio cannot be negative.</value>
+  </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>The match algorithm must be 1 (Levenshtein), 2 (Jaro-Winkler) or 3 (Token set).</value>
+  </data>
+    <data name="MinimumSimilarityRange" xml:space="preserve">
+    <value>The minimum similarity must be between 0 and 1.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
   </data>
 </root>

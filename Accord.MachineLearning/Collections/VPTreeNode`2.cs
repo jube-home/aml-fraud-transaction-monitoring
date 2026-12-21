@@ -56,7 +56,7 @@ namespace Accord.Collections
         /// </returns>
         public override string ToString()
         {
-            return string.Format("{0}: {1}", Value, base.ToString());
+            return $"{Value}: {base.ToString()}";
         }
     }
 #endif

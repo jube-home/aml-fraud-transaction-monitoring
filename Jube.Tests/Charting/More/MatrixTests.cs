@@ -23,16 +23,12 @@ using Xunit;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class MatrixTests
     {
         private static double[,] Tiny()
         {
             var d = new double[4, 4];
-
-            void Set(int i, int j, double v)
-            {
-                d[i, j] = d[j, i] = v;
-            }
 
             Set(0, 2, 1);
             Set(1, 3, 1.5);
@@ -42,6 +38,11 @@ namespace Jube.Test.Charting.More
             Set(2, 3, 4.8);
 
             return d;
+
+            void Set(int i, int j, double v)
+            {
+                d[i, j] = d[j, i] = v;
+            }
         }
 
         [Fact]
@@ -53,7 +54,7 @@ namespace Jube.Test.Charting.More
         [Fact]
         public void OrderIsAPermutationAndDeterministicForLargerInput()
         {
-            var n = 40;
+            const int n = 40;
             var d = new double[n, n];
 
             for (var i = 0; i < n; i++)
@@ -105,7 +106,8 @@ namespace Jube.Test.Charting.More
             var labels = Regex.Matches(svg, "<text class=\"tk end mid\"[^>]*>([^<]+)</text>")
                 .Select(m => m.Groups[1].Value).ToArray();
             labels.Should().HaveCount(6);
-            labels.OrderBy(x => x).Should().Equal("Age", "Amount", "Balance", "Distance", "Hour", "Velocity");
+            labels.OrderBy(x => x, StringComparer.Ordinal).Should()
+                .Equal("Age", "Amount", "Balance", "Distance", "Hour", "Velocity");
             labels.Should().NotEqual(["Amount", "Distance", "Velocity", "Hour", "Balance", "Age"]);
 
             var plain = Chart.CorrelationMatrix().Order(MatrixOrder.None).Variable("x", [1.0, 2, 3])
@@ -130,15 +132,15 @@ namespace Jube.Test.Charting.More
         public void AdjacencyIsSymmetricUnlessDirectedAndClustersCommunities()
         {
             var undirected = Chart.Adjacency().Nodes(["a", "b"]).Edge("a", "b", 3).Render();
-            Regex.Matches(undirected, "Value: 3").Count.Should().BeGreaterThan(0);
+            Regex.Count(undirected, "Value: 3").Should().BeGreaterThan(0);
             var directed = Chart.Adjacency().Directed().Nodes(["a", "b"]).Edge("a", "b", 3).ShowValues().Render();
-            Regex.Matches(directed, "<text class=\"lbl ctr mid[^>]*>3</text>").Count.Should().Be(1);
+            Regex.Count(directed, "<text class=\"lbl ctr mid[^>]*>3</text>").Should().Be(1);
             var svg = MoreSamples.Adjacency().Render();
 
             var labels = Regex.Matches(svg, "<text class=\"tk end mid\"[^>]*>([^<]+)</text>")
                 .Select(m => m.Groups[1].Value).ToArray();
 
-            var first = labels.Take(4).OrderBy(x => x).ToArray();
+            var first = labels.Take(4).OrderBy(x => x, StringComparer.Ordinal).ToArray();
             (first.SequenceEqual(["A", "C", "E", "G"]) || first.SequenceEqual(["B", "D", "F", "H"])).Should().BeTrue();
             MoreAssert.IsSafe(svg);
         }

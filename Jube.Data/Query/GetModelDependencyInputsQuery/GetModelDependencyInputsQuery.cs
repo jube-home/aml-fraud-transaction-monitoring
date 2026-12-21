@@ -41,25 +41,29 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             ["List"] = EntityApprovalKind.EntityAnalysisModelList,
             ["Dictionary"] = EntityApprovalKind.EntityAnalysisModelDictionary,
             ["HttpAdaptation"] = EntityApprovalKind.EntityAnalysisModelHttpAdaptation,
+            ["GraphRecall"] = EntityApprovalKind.EntityAnalysisModelGraphRecall,
+            ["Svirfd"] = EntityApprovalKind.EntityAnalysisModelSvirfd,
             ["ExhaustiveAdaptation"] = EntityApprovalKind.ExhaustiveSearchInstance
         };
 
         public async Task<ModelDependencyInputsDto> ExecuteAsync(int entityAnalysisModelId,
-            CancellationToken token = default, int approvalsRequired = ApprovalsRequiredResolver.Default)
+            CancellationToken token = default)
         {
             var dto = new ModelDependencyInputsDto();
 
             foreach (var x in await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("RequestXPath", x.Id, x.Name, x.Active, x.Version);
             }
 
-            await AddInlineScriptPropertiesAsync(dto, entityAnalysisModelId, approvalsRequired, token)
+            await AddInlineScriptPropertiesAsync(dto, entityAnalysisModelId, token)
                 .ConfigureAwait(false);
 
             foreach (var f in await new EntityAnalysisModelInlineFunctionRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("InlineFunction", f.Id, f.Name, f.Active, f.Version);
                 dto.Text("InlineFunction", f.Id, 1, f.FunctionScript, null);
@@ -75,7 +79,7 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             foreach (var a in await new EntityAnalysisModelAbstractionRuleRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                          .ConfigureAwait(false))
             {
                 dto.Add("AbstractionRule", a.Id, a.Name, a.Active, a.Version);
@@ -98,7 +102,7 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
 
             foreach (var c in await new EntityAnalysisModelAbstractionCalculationRepository(dbContext,
                              tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                          .ConfigureAwait(false))
             {
                 dto.Add("AbstractionCalculation", c.Id, c.Name, c.Active, c.Version);
@@ -106,7 +110,9 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             var ttlCounters = (await new EntityAnalysisModelTtlCounterRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false)).ToList();
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
+                .ToList();
 
             foreach (var t in ttlCounters)
             {
@@ -164,7 +170,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             foreach (var s in await new EntityAnalysisModelSanctionRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("Sanction", s.Id, s.Name, s.Active, s.Version);
                 dto.Reference("Sanction", s.Id, "SanctionDataName", "Payload", s.MultipartStringDataName);
@@ -184,13 +191,27 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             foreach (var h in await new EntityAnalysisModelHttpAdaptationRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("HttpAdaptation", h.Id, h.Name, h.Active, h.Version);
             }
 
-            foreach (var e in await new ExhaustiveSearchInstanceRepository(dbContext, tenantRegistryId)
+            foreach (var g in await new EntityAnalysisModelGraphRecallRepository(dbContext, tenantRegistryId)
                          .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+            {
+                dto.Add("GraphRecall", g.Id, g.Name, g.Active, g.Version);
+            }
+
+            foreach (var s in await new EntityAnalysisModelSvirfdRepository(dbContext, tenantRegistryId)
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+            {
+                dto.Add("Svirfd", s.Id, s.Name, s.Active, s.Version);
+            }
+
+            foreach (var e in await new ExhaustiveSearchInstanceRepository(dbContext, tenantRegistryId)
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("ExhaustiveAdaptation", e.Id, e.Name, e.Active, e.Version);
             }
@@ -204,12 +225,12 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
                     null);
             }
 
-            await ApplyApprovalsAsync(dto, approvalsRequired, token).ConfigureAwait(false);
+            await ApplyApprovalsAsync(dto, token).ConfigureAwait(false);
 
             return dto;
         }
 
-        private async Task ApplyApprovalsAsync(ModelDependencyInputsDto dto, int approvalsRequired,
+        private async Task ApplyApprovalsAsync(ModelDependencyInputsDto dto,
             CancellationToken token)
         {
             var repository = new EntityApprovalRepository(dbContext, tenantRegistryId);
@@ -224,7 +245,7 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
                 var rows = await repository
                     .GetRowsByKindAndEntityIdsAsync(kind, [.. current.Keys], token).ConfigureAwait(false);
 
-                var effective = EntityApprovalResolver.EffectiveVersionsByEntity(rows, current, approvalsRequired);
+                var effective = EntityApprovalResolver.EffectiveVersionsByEntity(rows, current);
 
                 foreach (var entity in group)
                 {
@@ -235,14 +256,15 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
         }
 
         private async Task AddInlineScriptPropertiesAsync(ModelDependencyInputsDto dto, int entityAnalysisModelId,
-            int approvalsRequired, CancellationToken token)
+            CancellationToken token)
         {
             var inlineScriptRepository = new EntityAnalysisInlineScriptRepository(dbContext);
             var wirings = new List<(EntityAnalysisModelInlineScript Wiring, EntityAnalysisInlineScript Script)>();
 
             foreach (var modelInlineScript in await new EntityAnalysisModelInlineScriptRepository(dbContext,
                              tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 if (!modelInlineScript.EntityAnalysisInlineScriptId.HasValue)
                 {
@@ -271,7 +293,7 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
                 .GetRowsByKindAndEntityIdsAsync(EntityApprovalKind.EntityAnalysisModelInlineScript,
                     [.. current.Keys], token).ConfigureAwait(false);
 
-            var effective = EntityApprovalResolver.EffectiveVersionsByEntity(rows, current, approvalsRequired);
+            var effective = EntityApprovalResolver.EffectiveVersionsByEntity(rows, current);
 
             foreach (var (wiring, script) in wirings)
             {

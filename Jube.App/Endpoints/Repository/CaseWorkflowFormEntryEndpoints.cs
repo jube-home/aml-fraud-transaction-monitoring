@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseWorkflowFormEntryService.RequiredPermissions)
                 .WithTags("CaseWorkflowFormEntry");
 
             group.MapPost("", InsertAsync)
@@ -103,6 +105,15 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.BadRequest(ex.Result);
             }
+            catch (CaseLockedException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}: 409 (case locked) user={user}");
+                }
+
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
+            }
             catch (NotFoundException ex)
             {
                 if (log.IsWarnEnabled)
@@ -111,6 +122,18 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.BadRequest(ex.Message);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
+            {
+                return Code.DecisionResults.Pending(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
+            {
+                return Code.DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
+            {
+                return TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message });
             }
             catch (OperationCanceledException)
             {

@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 
 namespace Jube.AskJooby.Agents
 {
-    public static class AgentToolNarration
+    public static partial class AgentToolNarration
     {
         public static string? DescribeStarting(string toolName)
         {
@@ -29,8 +29,8 @@ namespace Jube.AskJooby.Agents
 
         private const string AnLetters = "AEFHILMNORSX";
 
-        private static readonly Regex tokenPattern =
-            new(@"[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+", RegexOptions.Compiled);
+        [GeneratedRegex("[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+")]
+        private static partial Regex TokenPattern();
 
         private static readonly Dictionary<string, (string Gerund, string Past, bool TakesArticle)> operations =
             new(StringComparer.Ordinal)
@@ -75,7 +75,45 @@ namespace Jube.AskJooby.Agents
                 ["Capture"] = ("Capturing", "Captured", true),
                 ["Exclude"] = ("Excluding", "Excluded", true),
                 ["Show"] = ("Showing", "Showed", true),
-                ["Set"] = ("Setting", "Set", true)
+                ["Set"] = ("Setting", "Set", true),
+                ["Resubmit"] = ("Resubmitting", "Resubmitted", true),
+                ["Retract"] = ("Retracting", "Retracted", true),
+                ["Withdraw"] = ("Withdrawing", "Withdrew", true),
+                ["Generate"] = ("Generating", "Generated", true),
+                ["Start"] = ("Starting", "Started", true),
+                ["Download"] = ("Downloading", "Downloaded", true),
+                ["Cancel"] = ("Cancelling", "Cancelled", true),
+                ["Undo"] = ("Undoing", "Undid", true),
+                ["Restore"] = ("Restoring", "Restored", true),
+                ["Unlink"] = ("Unlinking", "Unlinked", true),
+                ["Link"] = ("Linking", "Linked", true),
+                ["Import"] = ("Importing", "Imported", true),
+                ["Merge"] = ("Merging", "Merged", true),
+                ["Save"] = ("Saving", "Saved", true),
+                ["Retire"] = ("Retiring", "Retired", true),
+                ["Replace"] = ("Replacing", "Replaced", true),
+                ["Requeue"] = ("Requeuing", "Requeued", true),
+                ["Recover"] = ("Recovering", "Recovered", true),
+                ["Unlock"] = ("Unlocking", "Unlocked", true),
+                ["Release"] = ("Releasing", "Released", true),
+                ["Refuse"] = ("Refusing", "Refused", true),
+                ["Reassign"] = ("Reassigning", "Reassigned", true),
+                ["Override"] = ("Overriding", "Overrode", true),
+                ["Clear"] = ("Clearing", "Cleared", true),
+                ["Uncheck"] = ("Unchecking", "Unchecked", true),
+                ["Preview"] = ("Previewing", "Previewed", true),
+                ["Close"] = ("Closing", "Closed", true),
+                ["Decide"] = ("Deciding", "Decided", true),
+                ["Recall"] = ("Recalling", "Recalled", true),
+                ["Remember"] = ("Remembering", "Remembered", true),
+                ["Failover"] = ("Failing over", "Failed over", true),
+                ["Defragment"] = ("Defragmenting", "Defragmented", true),
+                ["Introspect"] = ("Introspecting", "Introspected", true),
+                ["Lookup"] = ("Looking up", "Looked up", true),
+                ["Retry"] = ("Retrying", "Retried", true),
+                ["Test"] = ("Testing", "Tested", true),
+                ["Record"] = ("Recording", "Recorded", true),
+                ["Summary"] = ("Summarising", "Summarised", true)
             };
 
         private static readonly Dictionary<string, string> acronyms = new(StringComparer.Ordinal)
@@ -101,7 +139,7 @@ namespace Jube.AskJooby.Agents
             ["Jooby"] = "Jooby",
             ["Rag"] = "Rag",
             ["Postgres"] = "Postgres",
-            ["Redis"] = "Redis",
+            ["RESP"] = "RESP",
             ["Patroni"] = "Patroni",
             ["Docker"] = "Docker",
             ["Sentinel"] = "Sentinel",
@@ -127,6 +165,11 @@ namespace Jube.AskJooby.Agents
             if (string.IsNullOrWhiteSpace(toolName))
             {
                 return null;
+            }
+
+            if (AgentToolSentences.byName.TryGetValue(toolName, out var sentence))
+            {
+                return finished ? sentence.Finished : sentence.Starting;
             }
 
             var tokens = Tokenise(toolName);
@@ -159,7 +202,7 @@ namespace Jube.AskJooby.Agents
         {
             var raw = new List<string>();
 
-            foreach (Match match in tokenPattern.Matches(toolName))
+            foreach (Match match in TokenPattern().Matches(toolName))
             {
                 raw.Add(match.Value);
             }
@@ -246,19 +289,17 @@ namespace Jube.AskJooby.Agents
 
             var first = words[0];
 
-            if (first.Length > 1 && first == first.ToUpperInvariant() && char.IsLetter(first[0]))
+            if (first.Length > 1 && string.Equals(first, first.ToUpperInvariant(), StringComparison.Ordinal)
+                                 && char.IsLetter(first[0]))
             {
                 return AnLetters.Contains(first[0]) ? "an" : "a";
             }
 
             var lower = first.ToLowerInvariant();
 
-            foreach (var exception in soundedConsonant)
+            if (soundedConsonant.Any(exception => lower.StartsWith(exception, StringComparison.Ordinal)))
             {
-                if (lower.StartsWith(exception, StringComparison.Ordinal))
-                {
-                    return "a";
-                }
+                return "a";
             }
 
             return "aeiou".Contains(char.ToLowerInvariant(first[0])) ? "an" : "a";
@@ -268,7 +309,7 @@ namespace Jube.AskJooby.Agents
         {
             var lower = word.ToLowerInvariant();
 
-            if (!lower.EndsWith("s", StringComparison.Ordinal))
+            if (!lower.EndsWith('s'))
             {
                 return false;
             }

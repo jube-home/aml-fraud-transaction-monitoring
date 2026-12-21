@@ -13,7 +13,6 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery;
 using Jube.Data.Query.GetRejectedEntityApprovalEntityIdsQuery;
 using Jube.Data.Query.GetRoleRegistryPermissionByRoleRegistryIdQuery;
@@ -26,7 +25,7 @@ using Jube.Service.Observability;
 using Jube.Service.Query.TreeChildren.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -38,7 +37,6 @@ namespace Jube.Service.Query.TreeChildren
         private const string RejectedColour = "purple";
         private static readonly int[] viewPendingApprovalsPermissions = [45];
         private static readonly int[] viewApprovalStatePermissions = [45, 44];
-        private readonly int approvalsRequired;
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
         private readonly ILog log;
@@ -50,9 +48,8 @@ namespace Jube.Service.Query.TreeChildren
 
         private TreeChildrenService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings, int approvalsRequired)
+            IStringLocalizer strings)
         {
-            this.approvalsRequired = approvalsRequired;
             this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
@@ -65,16 +62,15 @@ namespace Jube.Service.Query.TreeChildren
 
         public static Task<TreeChildrenService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            CancellationToken token = default, int approvalsRequired = ApprovalsRequiredResolver.Default)
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token, approvalsRequired);
+                LogManager.GetLogger("Jube.Audit"), token);
         }
 
         internal static async Task<TreeChildrenService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default,
-            int approvalsRequired = ApprovalsRequiredResolver.Default)
+            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(TreeChildrenResources));
 
@@ -105,7 +101,7 @@ namespace Jube.Service.Query.TreeChildren
                 .ConfigureAwait(false);
 
             return new TreeChildrenService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, strings, approvalsRequired);
+                permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
         private async Task<List<TDto>> RunAsync<TRow, TDto>(TreeChildrenNode node,
@@ -127,9 +123,9 @@ namespace Jube.Service.Query.TreeChildren
                 var dtos = (await load(token).ConfigureAwait(false)).Select(map).ToList();
                 await MarkPendingAsync(node, dtos, token).ConfigureAwait(false);
 
-                dtos.RemoveAll(d => d is EntityAnalysisModelTreeChildDto child && child.Deleted
-                                                                               && child.Color != PendingColour &&
-                                                                               child.Color != RejectedColour);
+                dtos.RemoveAll(d => d is TreeChildrenEntityAnalysisModelDto { Deleted: true } child
+                                    && child.Color != PendingColour &&
+                                    child.Color != RejectedColour);
 
                 op.Rows(dtos.Count);
 
@@ -167,7 +163,7 @@ namespace Jube.Service.Query.TreeChildren
                 return;
             }
 
-            var modelId = await ParentModelIdAsync(dtos.OfType<EntityAnalysisModelTreeChildDto>().FirstOrDefault(),
+            var modelId = await ParentModelIdAsync(dtos.OfType<TreeChildrenEntityAnalysisModelDto>().FirstOrDefault(),
                 token).ConfigureAwait(false);
 
             if (!modelId.HasValue)
@@ -180,16 +176,16 @@ namespace Jube.Service.Query.TreeChildren
             var canSeePending = permissionValidation.Validate(viewPendingApprovalsPermissions);
 
             var pending = canSeePending
-                ? await pendingQuery.ExecuteAsync(node.ApprovalKind.Value, modelId.Value, approvalsRequired, token)
+                ? await pendingQuery.ExecuteAsync(node.ApprovalKind.Value, modelId.Value, token)
                     .ConfigureAwait(false)
-                : new HashSet<int>();
+                : [];
 
             var rejected = await rejectedQuery.ExecuteAsync(node.ApprovalKind.Value, modelId.Value, token)
                 .ConfigureAwait(false);
 
             foreach (var dto in dtos)
             {
-                if (dto is not EntityAnalysisModelTreeChildDto child)
+                if (dto is not TreeChildrenEntityAnalysisModelDto child)
                 {
                     continue;
                 }
@@ -205,7 +201,7 @@ namespace Jube.Service.Query.TreeChildren
             }
         }
 
-        private async Task<int?> ParentModelIdAsync(EntityAnalysisModelTreeChildDto? child, CancellationToken token)
+        private async Task<int?> ParentModelIdAsync(TreeChildrenEntityAnalysisModelDto? child, CancellationToken token)
         {
             if (child is null)
             {
@@ -223,7 +219,8 @@ namespace Jube.Service.Query.TreeChildren
             }
 
             return await dbContext.EntityAnalysisModel
-                .Where(m => m.Guid == child.EntityAnalysisModelGuid.Value && m.TenantRegistryId == tenantRegistryId)
+                .Where(m => m.Guid == child.EntityAnalysisModelGuid.Value && m.TenantRegistryId == tenantRegistryId
+                                                                          && (m.Deleted == 0 || m.Deleted == null))
                 .Select(m => (int?)m.Id)
                 .FirstOrDefaultAsync(token)
                 .ConfigureAwait(false);
@@ -248,13 +245,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the request XPath nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenRequestXPathGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetRequestXPathAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetRequestXPathAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.RequestXPath,
                 t => new EntityAnalysisModelRequestXpathRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -262,7 +259,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the datasource nodes of a Visualisation Registry as tree children, ordered by priority. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenVisualisationRegistryDatasourceGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<VisualisationRegistryTreeChildDto>> GetVisualisationRegistryDatasourceAsync(
+        public Task<List<TreeChildrenVisualisationRegistryDto>> GetVisualisationRegistryDatasourceAsync(
             [Description("Id of the parent Visualisation Registry.")]
             int id = 0, CancellationToken token = default)
         {
@@ -276,7 +273,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the users of a Role Registry as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenUserRegistryGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<RoleRegistryTreeChildDto>> GetUserRegistryAsync(
+        public Task<List<TreeChildrenRoleRegistryDto>> GetUserRegistryAsync(
             [Description("Guid of the parent Role Registry.")]
             Guid guid = default, CancellationToken token = default)
         {
@@ -289,7 +286,7 @@ namespace Jube.Service.Query.TreeChildren
                      "permission specification name. Only roles in the caller's tenant are returned; Colour is " +
                      "'orange' for a row awaiting approval (only for callers who may view pending approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenRoleRegistryPermissionGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<RoleRegistryTreeChildDto>> GetRoleRegistryPermissionAsync(
+        public Task<List<TreeChildrenRoleRegistryDto>> GetRoleRegistryPermissionAsync(
             [Description("Id of the parent Role Registry.")]
             int id = 0, CancellationToken token = default)
         {
@@ -302,7 +299,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the parameter nodes of a Visualisation Registry as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenVisualisationRegistryParameterGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<VisualisationRegistryTreeChildDto>> GetVisualisationRegistryParameterAsync(
+        public Task<List<TreeChildrenVisualisationRegistryDto>> GetVisualisationRegistryParameterAsync(
             [Description("Id of the parent Visualisation Registry.")]
             int id = 0, CancellationToken token = default)
         {
@@ -316,13 +313,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the inline function nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenInlineFunctionGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetInlineFunctionAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetInlineFunctionAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.InlineFunction,
                 t => new EntityAnalysisModelInlineFunctionRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -330,13 +327,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the tag nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenTagGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetTagAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetTagAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.Tag,
                 t => new EntityAnalysisModelTagRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -344,13 +341,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the gateway rule nodes of an Entity Analysis Model as tree children, ordered by priority. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenGatewayRuleGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetGatewayRuleAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetGatewayRuleAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.GatewayRule,
                 t => new EntityAnalysisModelGatewayRuleRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByPriorityAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByPriorityAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -358,13 +355,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the exhaustive search instance nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenExhaustiveGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetExhaustiveAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetExhaustiveAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.Exhaustive,
                 t => new ExhaustiveSearchInstanceRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -372,7 +369,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the reprocessing rule nodes of an Entity Analysis Model as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenReprocessingGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetReprocessingAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetReprocessingAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
@@ -385,13 +382,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the HTTP adaptation nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenAdaptationGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetAdaptationAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetAdaptationAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.Adaptation,
                 t => new EntityAnalysisModelHttpAdaptationRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -399,7 +396,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the case workflow nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetCaseWorkflowAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetCaseWorkflowAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
@@ -411,13 +408,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the abstraction calculation nodes of an Entity Analysis Model as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenAbstractionCalculationGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetAbstractionCalculationAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetAbstractionCalculationAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.AbstractionCalculation,
                 t => new EntityAnalysisModelAbstractionCalculationRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -425,13 +422,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the abstraction rule nodes of an Entity Analysis Model as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenAbstractionRuleGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetAbstractionRuleAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetAbstractionRuleAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.AbstractionRule,
                 t => new EntityAnalysisModelAbstractionRuleRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -439,13 +436,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the activation rule nodes of an Entity Analysis Model as tree children, ordered by priority. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenActivationRuleGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetActivationRuleAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetActivationRuleAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.ActivationRule,
                 t => new EntityAnalysisModelActivationRuleRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByPriorityDescAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByPriorityDescAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -453,13 +450,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the TTL counter nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenTTLCounterGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetTtlCounterAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetTtlCounterAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.TtlCounter,
                 t => new EntityAnalysisModelTtlCounterRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -467,13 +464,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the inline script nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenInlineScriptGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetInlineScriptAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetInlineScriptAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.InlineScript,
                 t => new EntityAnalysisModelInlineScriptRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -481,13 +478,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the sanction nodes of an Entity Analysis Model as tree children, ordered by Id. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenSanctionsGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetSanctionsAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetSanctionsAsync(
             [Description("Id of the parent Entity Analysis Model.")]
             int id = 0, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.Sanctions,
                 t => new EntityAnalysisModelSanctionRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -495,13 +492,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the list nodes of an Entity Analysis Model, addressed by model Guid, as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenListGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetListAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetListAsync(
             [Description("Guid of the parent Entity Analysis Model.")]
             Guid guid = default, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.List,
                 t => new EntityAnalysisModelListRepository(dbContext, userName).GetByEntityAnalysisModelGuidAsync(guid,
-                    t, includeDeleted: true),
+                    includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelGuidChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelGuid,
                     e.Deleted == 1), token);
         }
@@ -509,13 +506,13 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the dictionary nodes of an Entity Analysis Model, addressed by model Guid, as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), a deleted row is listed only while its deletion is awaiting approval or rejected, otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenDictionaryGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<EntityAnalysisModelTreeChildDto>> GetDictionaryAsync(
+        public Task<List<TreeChildrenEntityAnalysisModelDto>> GetDictionaryAsync(
             [Description("Guid of the parent Entity Analysis Model.")]
             Guid guid = default, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.Dictionary,
                 t => new EntityAnalysisModelDictionaryRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelGuidAsync(guid, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelGuidAsync(guid, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelGuidChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelGuid,
                     e.Deleted == 1), token);
         }
@@ -523,7 +520,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the xpath nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowXPathGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowXPathAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowXPathAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {
@@ -536,7 +533,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the form nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowFormGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowFormAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowFormAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {
@@ -548,7 +545,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the action nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowActionGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowActionAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowActionAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {
@@ -560,7 +557,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the macro nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowMacroGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowMacroAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowMacroAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {
@@ -572,7 +569,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the filter nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowFilterGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowFilterAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowFilterAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {
@@ -584,7 +581,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the display nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowDisplayGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowDisplayAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowDisplayAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {
@@ -596,7 +593,7 @@ namespace Jube.Service.Query.TreeChildren
         [Description(
             "Lists the status nodes of a Case Workflow as tree children. Only rows in the caller's tenant are returned; Colour is 'orange' for a row awaiting approval (only for callers who may view pending approvals), 'purple' for a row whose current version was rejected (for callers who may view approvals), otherwise 'green' for active rows and 'red' for inactive ones.")]
         [ServiceOperation("TreeChildrenCaseWorkflowStatusGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<CasesWorkflowTreeChildDto>> GetCaseWorkflowStatusAsync(
+        public Task<List<TreeChildrenCasesWorkflowDto>> GetCaseWorkflowStatusAsync(
             [Description("Id of the parent Case Workflow.")]
             int key = 0, CancellationToken token = default)
         {

@@ -12,12 +12,13 @@
  */
 
 using System;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107520100)]
-    public class AddAdvancedAnalyticsRScriptExecutionPermission : Migration
+    public class AddAdvancedAnalyticsRScriptExecutionPermission : AnnouncedMigration
     {
         private static readonly (int Id, string Name)[] permissions =
         [

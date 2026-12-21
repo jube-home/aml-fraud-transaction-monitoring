@@ -22,15 +22,18 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         double[] standardDeviations,
         RandomForestRegressorTree[] trees)
     {
+        private readonly double[] retainedMeans = (double[])means.Clone();
+        private readonly double[] retainedStandardDeviations = (double[])standardDeviations.Clone();
+
         private readonly double[] fill = (double[])fill.Clone();
-        private readonly double[] means = (double[])means.Clone();
-        private readonly double[] standardDeviations = (double[])standardDeviations.Clone();
 
         public int InputCount => fill.Length;
         public int TreeCount => trees.Length;
         public double[] Fill => (double[])fill.Clone();
-        public double[] Means => (double[])means.Clone();
-        public double[] StandardDeviations => (double[])standardDeviations.Clone();
+
+        public double[] Means => (double[])retainedMeans.Clone();
+
+        public double[] StandardDeviations => (double[])retainedStandardDeviations.Clone();
 
         public double[] Prepare(double[] row)
         {
@@ -54,12 +57,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         public double Predict(double[] row)
         {
             var prepared = Prepare(row);
-            var sum = 0d;
-
-            foreach (var tree in trees)
-            {
-                sum += tree.Predict(prepared);
-            }
+            var sum = trees.Sum(tree => tree.Predict(prepared));
 
             return sum / trees.Length;
         }

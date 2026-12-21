@@ -25,15 +25,19 @@ using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Xunit;
 using Jube.Data.Query.GetNextExhaustiveSearchInstanceQuery;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public class TrainInstanceRunTests(DatabaseFixture fx)
     {
+        private readonly Jube.BackgroundJobs.BackgroundJobRegistry registry = new();
+
         private static readonly SemaphoreSlim modelGate = new(1, 1);
         private static int? sharedModelId;
         private static int sharedTenantId;
@@ -54,11 +58,12 @@ namespace Jube.Test.Exhaustive
                 ["ExhaustiveTopologyExplorationEpochs"] = "2",
                 ["ExhaustiveTopologyFinalisationEpochs"] = "2",
                 ["ExhaustiveActivationFunctionExplorationEpochs"] = "3",
-                ["ExhaustiveSimulationsCount"] = "50"
+                ["ExhaustiveSimulationsCount"] = "50",
+                ["ExhaustiveChallengerModelBaseProbability"] = "0"
             });
 
             return new Training(LogManager.GetLogger(typeof(TrainInstanceRunTests)), environment,
-                new JsonSerializationHelper())
+                new JsonSerializationHelper(), registry)
             {
                 seeded = new Random(seed),
                 pollDelay = TimeSpan.FromMilliseconds(20)
@@ -211,6 +216,7 @@ namespace Jube.Test.Exhaustive
             var data = await db.GetTable<ExhaustiveSearchInstanceData>()
                 .Where(w => w.ExhaustiveSearchInstanceId == instance.Id).ToListAsync();
             data.Should().NotBeEmpty();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             data.Count(d => d.Dependent == 1).Should().Be(data.Count(d => d.Dependent == 0));
             data.Should().OnlyContain(d => d.Independent.Length == 26);
 
@@ -434,6 +440,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(50);
             }
 
@@ -473,6 +480,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(50);
             }
 
@@ -495,12 +503,9 @@ namespace Jube.Test.Exhaustive
             {
                 polls++;
 
-                if (polls == 1)
-                {
-                    throw new InvalidOperationException("boom");
-                }
-
-                return Task.FromResult<GetNextExhaustiveSearchInstanceQueryDto>(null!);
+                return polls == 1
+                    ? throw new InvalidOperationException("boom")
+                    : Task.FromResult<GetNextExhaustiveSearchInstanceQueryDto>(null!);
             };
 
             using var cts = new CancellationTokenSource();
@@ -510,6 +515,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(20);
             }
 
@@ -538,6 +544,124 @@ namespace Jube.Test.Exhaustive
             await training.StartAsync(cts.Token);
 
             polls.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task RunOneInstanceWithinLimitATinyLimitStopsTheRunMarksItStoppedAndFailsTheJobRunAsync()
+        {
+            var instance = await NewInstanceAsync(0.5);
+            var training = NewTraining();
+            training.maxRunOverride = TimeSpan.FromMilliseconds(1);
+            var job = registry.Register("ZzTestExhaustiveLimit" + Guid.NewGuid().ToString("N"));
+            await using var db = fx.GetDbContext();
+
+            bool completed;
+
+            using (var run = job.Start())
+            {
+                completed = await training.RunOneInstanceWithinLimitAsync(instance, db, run, CancellationToken.None);
+            }
+
+            completed.Should().BeFalse();
+            (await ReloadAsync(instance.Id)).StatusId.Should()
+                .Be(19, "a run over its time limit is recorded as stopped");
+
+            var sample = job.Sample();
+            sample.Failures.Should().Be(1);
+            sample.LastError.Should().StartWith("Timeout (ref ");
+        }
+
+        [Fact]
+        public async Task RunOneInstanceWithinLimitAHostCancellationStillPropagatesAndIsNotATimeLimitAsync()
+        {
+            var instance = await NewInstanceAsync(0.5, dataSource: 0);
+            var training = NewTraining();
+            training.maxRunOverride = TimeSpan.FromMinutes(30);
+            using var cts = new CancellationTokenSource();
+            await cts.CancelAsync();
+            await using var db = fx.GetDbContext();
+
+            // ReSharper disable AccessToDisposedClosure
+            var act = async () => await training.RunOneInstanceWithinLimitAsync(instance, db, null!, cts.Token);
+            // ReSharper restore AccessToDisposedClosure
+
+            await act.Should().ThrowAsync<OperationCanceledException>();
+            (await ReloadAsync(instance.Id)).StatusId.Should()
+                .Be(0, "a shutdown is not a time limit and leaves the status alone");
+        }
+
+        [Fact]
+        public async Task RunOneInstanceWithinLimitZeroDisablesTheLimitAndAStoppedInstanceStillEndsNormallyAsync()
+        {
+            var instance = await NewInstanceAsync(0.5, 18, dataSource: 0);
+            var training = NewTraining();
+            training.maxRunOverride = TimeSpan.Zero;
+            await using var db = fx.GetDbContext();
+
+            (await training.RunOneInstanceWithinLimitAsync(instance, db, null!, CancellationToken.None)).Should()
+                .BeFalse();
+            (await ReloadAsync(instance.Id)).StatusId.Should().Be(19);
+        }
+
+        [Fact]
+        public void MaxRunDefaultsToSixHoursAndZeroDisablesTheLimit()
+        {
+            For(null).Should().Be(TimeSpan.FromMinutes(360),
+                "six hours, the stuck threshold registered for the training job");
+            For("5").Should().Be(TimeSpan.FromMinutes(5));
+            For("0").Should().Be(TimeSpan.Zero, "0 disables the limit");
+            For("abc").Should().Be(TimeSpan.FromMinutes(360), "a bad value falls back to the default");
+            For("-3").Should().Be(TimeSpan.FromMinutes(360));
+
+            return;
+
+            TimeSpan For(string? value)
+            {
+                var values = new Dictionary<string, string> { ["ConnectionString"] = ConnectionString };
+
+                if (value != null)
+                {
+                    values["ExhaustiveTrainingMaxRunMinutes"] = value;
+                }
+
+                return new Training(LogManager.GetLogger(typeof(TrainInstanceRunTests)),
+                    TestDynamicEnvironment.Create(values), new JsonSerializationHelper()).MaxRun();
+            }
+        }
+
+        [Fact]
+        public async Task StartAsyncARunOverTheTimeLimitIsRecordedAsStoppedAndFailedAndPollingContinuesAsync()
+        {
+            var instance = await NewInstanceAsync(0.5);
+            var training = NewTraining();
+            training.maxRunOverride = TimeSpan.FromMilliseconds(1);
+            var polls = 0;
+
+            training.fetchNext = (_, _) =>
+            {
+                polls++;
+
+                return Task.FromResult(polls == 1 ? instance : null!);
+            };
+
+            using var cts = new CancellationTokenSource();
+            var run = training.StartAsync(cts.Token);
+            var deadline = DateTime.UtcNow.AddSeconds(120);
+
+            while (polls < 3 && DateTime.UtcNow < deadline)
+            {
+                // ReSharper disable once MethodSupportsCancellation
+                await Task.Delay(50);
+            }
+
+            await cts.CancelAsync();
+            await run;
+
+            polls.Should().BeGreaterThanOrEqualTo(3, "the loop carries on after a time limit");
+            (await ReloadAsync(instance.Id)).StatusId.Should().Be(19);
+
+            var sample = registry.Find("ExhaustiveTrainingTask")!.Sample();
+            sample.LastError.Should().StartWith("Timeout (ref ");
         }
     }
 }

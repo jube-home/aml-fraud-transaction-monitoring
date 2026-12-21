@@ -17,6 +17,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseWorkflowActionRole;
 using Jube.Service.Repository.CaseWorkflowActionRole;
@@ -39,6 +40,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseWorkflowActionRoleService.RequiredPermissions)
                 .WithTags("CaseWorkflowActionRole");
 
             group.MapGet("ByCaseWorkflowActionGuid/{guid:guid}", ByCaseWorkflowActionGuidAsync)

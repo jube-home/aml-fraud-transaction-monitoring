@@ -37,8 +37,7 @@ namespace Jube.Service.Patroni
         private readonly string userName;
 
         private PatroniAdministratorService(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, string userName,
-            int tenantRegistryId, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings)
+            int tenantRegistryId, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
         {
             this.dynamicEnvironment = dynamicEnvironment;
             this.userName = userName;
@@ -93,18 +92,18 @@ namespace Jube.Service.Patroni
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (!permissionValidation.Landlord)
+            if (permissionValidation.Landlord)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"PatroniAdministrator.Create: permission denied (landlord only) user={userName}");
-                }
-
-                throw new ForbiddenException(strings[PatroniAdministratorResources.PermissionDenied], permissions);
+                return new PatroniAdministratorService(dynamicEnvironment, userName, resolvedTenantRegistryId.Value,
+                    log, auditLog, serviceChangeBus);
             }
 
-            return new PatroniAdministratorService(dynamicEnvironment, userName, resolvedTenantRegistryId.Value,
-                log, auditLog, serviceChangeBus, strings);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"PatroniAdministrator.Create: permission denied (landlord only) user={userName}");
+            }
+
+            throw new ForbiddenException(strings[PatroniAdministratorResources.PermissionDenied], permissions);
         }
 
         [Description("Reads every discoverable Patroni member's status RIGHT NOW over its own REST API -- " +
@@ -118,7 +117,7 @@ namespace Jube.Service.Patroni
             using var op = OperationScope.Start("PatroniAdministrator", "ClusterStatusNow", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
 
-            var endpoints = await new EtcdPatroniDiscovery().DiscoverPatroniEndpointsAsync(dynamicEnvironment, token)
+            var endpoints = await EtcdPatroniDiscovery.DiscoverPatroniEndpointsAsync(dynamicEnvironment, token)
                 .ConfigureAwait(false);
 
             if (endpoints.Count == 0)
@@ -134,7 +133,7 @@ namespace Jube.Service.Patroni
             var statuses = await client.GetClusterStatusAsync(endpoints, token).ConfigureAwait(false);
             op.Rows(statuses.Count);
 
-            return statuses.ToList();
+            return [.. statuses];
         }
 
         [Description("Reads a Patroni member's own resolved dynamic configuration (DCS-stored config " +

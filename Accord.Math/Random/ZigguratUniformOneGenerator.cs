@@ -134,9 +134,9 @@ namespace Accord.Math.Random
             unchecked
             {
                 var value = jsr;
-                jsr = jsr ^ (jsr << 13);
-                jsr = jsr ^ (jsr >> 17);
-                jsr = jsr ^ (jsr << 5);
+                jsr ^= jsr << 13;
+                jsr ^= jsr >> 17;
+                jsr ^= jsr << 5;
                 // https://core.ac.uk/download/files/153/6287927.pdf
                 // return 0.5 + (value + jsr) * 0.2328306e-9;
                 return (0.5 + (value + jsr) / 65536.0 / 65536.0) % 1.0;
@@ -210,9 +210,9 @@ namespace Accord.Math.Random
             unchecked
             {
                 var value = jsr;
-                jsr = jsr ^ (jsr << 13);
-                jsr = jsr ^ (jsr >> 17);
-                jsr = jsr ^ (jsr << 5);
+                jsr ^= jsr << 13;
+                jsr ^= jsr >> 17;
+                jsr ^= jsr << 5;
                 return value + jsr;
             }
         }

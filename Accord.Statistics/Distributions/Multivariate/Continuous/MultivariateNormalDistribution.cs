@@ -241,13 +241,13 @@ namespace Accord.Statistics.Distributions.Multivariate
 
             if (rows != cols)
             {
-                throw new DimensionMismatchException("covariance",
+                throw new DimensionMismatchException(nameof(covariance),
                     "Covariance matrix should be square.");
             }
 
             if (mean.Length != rows)
             {
-                throw new DimensionMismatchException("covariance",
+                throw new DimensionMismatchException(nameof(covariance),
                     "Covariance matrix should have the same dimensions as mean vector's length.");
             }
 
@@ -287,10 +287,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             get
             {
-                if (variance == null)
-                {
-                    variance = covariance.Diagonal();
-                }
+                variance ??= covariance.Diagonal();
 
                 return variance;
             }
@@ -327,11 +324,11 @@ namespace Accord.Statistics.Distributions.Multivariate
             if (weights != null)
             {
 #if DEBUG
-                for (var i = 0; i < weights.Length; i++)
+                foreach (var weight in weights)
                 {
-                    if (double.IsNaN(weights[i]) || double.IsInfinity(weights[i]))
+                    if (double.IsNaN(weight) || double.IsInfinity(weight))
                     {
-                        throw new ArgumentException("Invalid numbers in the weight vector.", "weights");
+                        throw new ArgumentException("Invalid numbers in the weight vector.", nameof(weights));
                     }
                 }
 #endif
@@ -339,7 +336,7 @@ namespace Accord.Statistics.Distributions.Multivariate
                 mean = observations.WeightedMean(weights);
 
                 // Compute weighted covariance matrix
-                if (options != null && options.Diagonal)
+                if (options is { Diagonal: true })
                 {
                     cov = Matrix.Diagonal(observations.WeightedVariance(weights, mean));
                 }
@@ -354,7 +351,7 @@ namespace Accord.Statistics.Distributions.Multivariate
                 mean = observations.Mean(0);
 
                 // Compute covariance matrix
-                if (options != null && options.Diagonal)
+                if (options is { Diagonal: true })
                 {
                     cov = Matrix.Diagonal(observations.Variance(mean));
                 }
@@ -365,7 +362,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             }
 
 
-            if (options != null && options.Shared)
+            if (options is { Shared: true })
             {
                 options.Postprocessing = (components, pi) =>
                 {
@@ -401,10 +398,12 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public override object Clone()
         {
-            var clone = new MultivariateNormalDistribution(Dimension, false);
-            clone.lnconstant = lnconstant;
-            clone.covariance = (double[,])covariance.Clone();
-            clone.mean = (double[])mean.Clone();
+            var clone = new MultivariateNormalDistribution(Dimension, false)
+            {
+                lnconstant = lnconstant,
+                covariance = (double[,])covariance.Clone(),
+                mean = (double[])mean.Clone()
+            };
 
             if (chol != null)
             {
@@ -625,7 +624,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (x.Length != Dimension)
             {
-                throw new DimensionMismatchException("x",
+                throw new DimensionMismatchException(nameof(x),
                     "The vector should have the same dimension as the distribution.");
             }
 
@@ -667,7 +666,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             var normalOptions = options as NormalOptions;
             if (options != null && normalOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, normalOptions);
@@ -845,7 +844,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         public static MultivariateNormalDistribution Bivariate(double mean1, double mean2, double stdDev1,
             double stdDev2, double rho)
         {
-            double[] mean = { mean1, mean2 };
+            double[] mean = [mean1, mean2];
 
             double[,] covariance =
             {

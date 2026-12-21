@@ -106,7 +106,7 @@ namespace Accord.Neuro.Networks
         public DeepBeliefNetwork(int inputsCount, params RestrictedBoltzmannMachine[] layers)
             : base(null, inputsCount, null, new int[layers.Length])
         {
-            machines = new List<RestrictedBoltzmannMachine>(layers);
+            machines = [.. layers];
 
             // Override AForge layers
             this.layers = new Layer[machines.Count];
@@ -120,18 +120,7 @@ namespace Accord.Neuro.Networks
         ///     Gets the number of output neurons in the network
         ///     (the size of the computed output vectors).
         /// </summary>
-        public int OutputCount
-        {
-            get
-            {
-                if (machines.Count == 0)
-                {
-                    return 0;
-                }
-
-                return machines[machines.Count - 1].Hidden.Neurons.Length;
-            }
-        }
+        public int OutputCount => machines.Count == 0 ? 0 : machines[machines.Count - 1].Hidden.Neurons.Length;
 
         /// <summary>
         ///     Gets the Restricted Boltzmann Machines

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,45 +46,54 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelGatewayRule");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.ListPermissions)
                 .Produces<List<EntityAnalysisModelGatewayRuleDto>>()
                 .WithName("EntityAnalysisModelGatewayRuleGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.ReadPermissions)
                 .Produces<List<EntityAnalysisModelGatewayRuleDto>>()
                 .WithName("EntityAnalysisModelGatewayRuleGetByEntityAnalysisModelId");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.ReadPermissions)
                 .Produces<EntityAnalysisModelGatewayRuleDto>()
                 .WithName("EntityAnalysisModelGatewayRuleGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelGatewayRuleCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGatewayRuleUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGatewayRuleDelete");
 
             group.MapPost("{id:int}/Reset", ResetCounterAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGatewayRuleResetCounter");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGatewayRuleResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelGatewayRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
@@ -396,6 +407,21 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

@@ -1,0 +1,19 @@
+{
+ "min_completed_fraction": 0.995,
+ "max_implicit_timeout_fraction": 0.001,
+ "max_connection_fraction": 0.8,
+ "drain_slack": 10,
+ "queue_metrics": [
+  "depth",
+  "archive_wal_pending",
+  "pending_unsent",
+  "total_outstanding",
+  "sent_awaiting_response",
+  "responses_awaiting_completion"
+ ],
+ "ignore_bad": [],
+ "ignore_bad_subjects": {
+  "ClientAssetPublisher:Compress": "Runs once at start-up and finishes; its Alive flag dropping is completion, not a death.",
+  "Startup:WireSchemaWarmup": "Runs once at start-up and finishes; its Alive flag dropping is completion, not a death."
+ }
+}

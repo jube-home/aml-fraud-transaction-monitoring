@@ -33,7 +33,7 @@ namespace Jube.Service.Repository.SanctionEntrySource
 
         public static List<SanctionEntrySourceDto> ToDto(IEnumerable<SanctionEntrySourcePoco>? source)
         {
-            return (source ?? Enumerable.Empty<SanctionEntrySourcePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
     }
 }

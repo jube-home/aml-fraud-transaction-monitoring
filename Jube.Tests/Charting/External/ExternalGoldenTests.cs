@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.External
 {
+    [Trait("Category", "Unit")]
     public class ExternalGoldenTests
     {
         private const string ResourcePrefix = "Jube.Test.Charting.External.Golden.";

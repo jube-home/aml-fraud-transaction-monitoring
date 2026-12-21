@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429125026)]
-    public class AddVisualisationRegistryParameterTableIndex : Migration
+    public class AddVisualisationRegistryParameterTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -46,7 +47,7 @@ namespace Jube.Migrations.Baseline
             Insert.IntoTable("VisualisationRegistryParameter").Row(new
             {
                 VisualisationRegistryId = 1,
-                Name = "Percentage Contribution Greater Than",
+                Name = "Percentage_Contribution_Greater_Than",
                 Active = 1,
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = "Administrator",
@@ -59,7 +60,7 @@ namespace Jube.Migrations.Baseline
             Insert.IntoTable("VisualisationRegistryParameter").Row(new
             {
                 VisualisationRegistryId = 1,
-                Name = "Frequency Greater Than",
+                Name = "Frequency_Greater_Than",
                 Active = 1,
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = "Administrator",
@@ -67,19 +68,6 @@ namespace Jube.Migrations.Baseline
                 DataTypeId = 2,
                 Required = 1,
                 DefaultValue = 0
-            });
-
-            Insert.IntoTable("VisualisationRegistryParameter").Row(new
-            {
-                VisualisationRegistryId = 2,
-                Name = "AccountId",
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                DataTypeId = 1,
-                Required = 1,
-                DefaultValue = "Test1"
             });
         }
 

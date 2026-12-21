@@ -23,7 +23,7 @@ namespace Jube.Test.ModelDiagrams
 {
     public sealed record FixtureCase(string Name, string Adapter, int Variables);
 
-    public static class ModelDiagramFixtures
+    public static partial class ModelDiagramFixtures
     {
         private const string FixturePrefix = "Jube.Test.ModelDiagrams.Fixtures.";
         private const string TopologyResource = "Jube.Test.NetworkGolden.topologies.json";
@@ -129,16 +129,19 @@ namespace Jube.Test.ModelDiagrams
         {
             foreach (var property in token.SelectTokens("$..*").OfType<JProperty>().ToArray())
             {
-                if (property.Name == "name" && property.Value.Type == JTokenType.String)
+                switch (property)
                 {
-                    property.Value = hostile;
-                }
-                else if (property.Name is "variablesInOrder" or "classNames" && property.Value is JArray array)
-                {
-                    for (var i = 0; i < array.Count; i++)
-                    {
-                        array[i] = hostile + i;
-                    }
+                    case { Name: "name", Value.Type: JTokenType.String }:
+                        property.Value = hostile;
+
+                        break;
+                    case { Name: "variablesInOrder" or "classNames", Value: JArray array }:
+                        for (var i = 0; i < array.Count; i++)
+                        {
+                            array[i] = hostile + i;
+                        }
+
+                        break;
                 }
             }
         }
@@ -147,8 +150,7 @@ namespace Jube.Test.ModelDiagrams
         {
             var stem = kind.EndsWith("Pipeline", StringComparison.Ordinal) ? kind[..^"Pipeline".Length] : kind;
 
-            var words = Regex.Replace(stem,
-                "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "-");
+            var words = WordBoundary().Replace(stem, "-");
 
             return "snapshot-" + words.ToLowerInvariant();
         }
@@ -157,5 +159,8 @@ namespace Jube.Test.ModelDiagrams
         {
             return [.. Enumerable.Range(1, count).Select(i => prefix + i)];
         }
+
+        [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
+        private static partial Regex WordBoundary();
     }
 }

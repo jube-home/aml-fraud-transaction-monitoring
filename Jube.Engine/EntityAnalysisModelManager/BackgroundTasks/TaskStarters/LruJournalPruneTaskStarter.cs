@@ -12,7 +12,9 @@
  */
 
 using System;
+using System.Globalization;
 using System.Threading.Tasks;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 {
@@ -20,7 +22,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         internal static TimeSpan ComputeMaxAge(string interval, string value)
         {
-            if (!double.TryParse(value, out var parsedValue))
+            if (!double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture,
+                    out var parsedValue))
             {
                 parsedValue = 1;
             }
@@ -35,6 +38,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("LruJournalPruneTask");
+
             try
             {
                 if (context.Services.Log.IsDebugEnabled)
@@ -51,32 +56,58 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate
+                        .WaitAsync("LruJournalPruneTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
+
                     if (context.Services.Log.IsDebugEnabled)
                     {
                         context.Services.Log.Debug(
                             $"Lru Journal Prune: There are {context.EntityAnalysisModels.ActiveEntityAnalysisModels.Count} active models.");
                     }
 
-                    foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
+                    using (var run = job.Start())
                     {
-                        context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
-
-                        if (context.Services.Log.IsDebugEnabled)
+                        foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
                         {
-                            context.Services.Log.Debug(
-                                $"Lru Journal Prune: For model {model.Instance.Id} calling the cache service prune method.");
+                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+
+                            if (context.Services.Log.IsDebugEnabled)
+                            {
+                                context.Services.Log.Debug(
+                                    $"Lru Journal Prune: For model {model.Instance.Id} calling the cache service prune method.");
+                            }
+
+                            try
+                            {
+                                var removed = await context.Services.CacheService.CachePayloadRepository
+                                    .PurgeExpiredLruJournalEntriesAsync
+                                    (model.Instance.TenantRegistryId,
+                                        model.Instance.Guid,
+                                        lruJournalMaxAgeTimeSpan);
+
+                                run.Items(1);
+
+                                if (removed > 0)
+                                {
+                                    context.Services.Log.Info(
+                                        $"Lru Journal Prune: For model {model.Instance.Id} has removed {removed}.");
+                                }
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException ||
+                                                       !context.Services.TaskCoordinator.CancellationToken
+                                                           .IsCancellationRequested)
+                            {
+                                run.Failed(ex);
+
+                                context.Services.Log.Error(
+                                    $"Lru Journal Prune: A prune cycle for model {model.Instance.Id} has failed and the task will continue after the wait. The error is {ex}");
+                            }
                         }
 
-                        var removed = await context.Services.CacheService.CachePayloadRepository
-                            .PurgeExpiredLruJournalEntriesAsync
-                            (model.Instance.TenantRegistryId,
-                                model.Instance.EntityAnalysisInstanceGuid,
-                                lruJournalMaxAgeTimeSpan);
-
-                        if (removed > 0)
+                        if (run.ItemCount == 0)
                         {
-                            context.Services.Log.Info(
-                                $"Lru Journal Prune: For model {model.Instance.Id} has removed {removed}.");
+                            run.Skipped();
                         }
                     }
 

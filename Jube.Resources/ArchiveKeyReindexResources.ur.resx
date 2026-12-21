@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی توثیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو اس ماڈل کی Archive Keys پڑھنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Archive Keys کے ساتھ یہ صرف پلیٹ فارم کا مالک ہی کر سکتا ہے۔</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>Archive Keys کا ریکارڈ نہیں ملا۔</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>ماڈل نہیں ملا۔</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>Archive Keys کو دوبارہ صرف اسی وقت بنایا جا سکتا ہے جب وہ انڈیکس ہو چکی ہوں یا ناکام ہو گئی ہوں۔</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>Archive Key کے طور پر نشان زد نہیں ہے، یا انجن نے اسے ابھی تک نہیں دیکھا۔</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>منظوری اور ہر انجن نوڈ پر مطابقت پذیری کے بعد نافذ ہوتا ہے۔</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>قطار میں: Archive Keys جلد بنائی جائیں گی۔</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>Archive Keys بنائی جا رہی ہیں: {0}%۔</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>Archive Keys کی تعمیر وہیں سے جاری ہے جہاں رکی تھی: {0}%۔</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>Archive Keys بن چکی ہیں، {0} کو مکمل ہوئیں۔</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>Archive Keys کی تعمیر ناکام رہی۔ {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>اب Archive Key کے طور پر نشان زد نہیں ہے۔ پہلے سے بنی چابیاں محفوظ رکھی جاتی ہیں۔</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>ایک مرحلے میں ڈیٹابیس کی اجازت سے زیادہ وقت لگا۔ اسے جاری رکھنے کے لیے تعمیر کی دوبارہ درخواست کریں۔</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>ایک ہی لین دین کے لیے وہی چابی دو بار ملی۔</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>ڈیٹابیس کے وسائل، جیسے ڈسک کی جگہ، میموری یا کنکشن، ختم ہو گئے۔</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>تعمیر ڈیٹابیس کی ایک غیر متوقع حالت پر رک گئی۔</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>فیلڈ کی یہ قسم ایسی نہیں ہے جس میں Archive Keys ہوتی ہیں۔</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>فیلڈ کا guid درکار ہے۔</value>
+  </data>
+</root>

@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -85,7 +86,7 @@ namespace Jube.Engine.Exhaustive.Storage
 
                         for (var i = 0; i < splitsString.Length; i++)
                         {
-                            splitsDouble[i] = double.Parse(splitsString[i]);
+                            splitsDouble[i] = double.Parse(splitsString[i], CultureInfo.InvariantCulture);
 
                             if (i == 0)
                             {

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107170000)]
-    public class AddCompileStatusAndSyncErrorTable : Migration
+    public class AddCompileStatusAndSyncErrorTable : AnnouncedMigration
     {
         public override void Up()
         {

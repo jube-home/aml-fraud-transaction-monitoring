@@ -28,6 +28,5 @@ namespace Jube.Data.Repository.Models.EntityAnalysisModelProcessingCounter
         int? ResponseElevationLimit,
         long ModelTotalResponseTime,
         long? MinResponseTimeMicroseconds,
-        long? MaxResponseTimeMicroseconds,
-        int? ArchiveWalPendingCount);
+        long? MaxResponseTimeMicroseconds);
 }

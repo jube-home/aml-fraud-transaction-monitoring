@@ -121,8 +121,7 @@ namespace Accord.Math.Optimization
                             "The constraint refers to a variable index which is not present on the objective function.");
                     }
 
-                    if (constraint.ShouldBe == ConstraintType.GreaterThanOrEqualTo ||
-                        constraint.ShouldBe == ConstraintType.EqualTo)
+                    if (constraint.ShouldBe is ConstraintType.GreaterThanOrEqualTo or ConstraintType.EqualTo)
                     {
                         A[i, k] = constraint.CombinedAs[j];
                         b[i] = constraint.Value;

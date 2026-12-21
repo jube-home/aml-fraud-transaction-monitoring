@@ -17,9 +17,12 @@ namespace Jube.AskJooby.Observability.Models
     {
         Pattern = 1,
         Continuity = 6,
+        Conversation = 7,
         Embedding = 2,
         Model = 3,
         Default = 4,
-        NoCandidates = 5
+        NoCandidates = 5,
+        Pinned = 8,
+        Safeguard = 9
     }
 }

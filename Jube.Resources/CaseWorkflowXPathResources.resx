@@ -36,6 +36,9 @@
             PublicKeyToken=b77a5c561934e089
         </value>
     </resheader>
+    <data name="RoleIdInvalid" xml:space="preserve">
+    <value>The field role must be between 0 and 6.</value>
+  </data>
     <data name="PermissionDenied" xml:space="preserve">
     <value>You do not have permission to perform this action.</value>
   </data>
@@ -81,6 +84,9 @@
     <data name="RegularExpressionMaxLength" xml:space="preserve">
     <value>The regular expression cannot exceed {0} characters.</value>
   </data>
+    <data name="RegularExpressionInvalid" xml:space="preserve">
+    <value>The regular expression is not valid. Back references and look-around are not supported.</value>
+  </data>
     <data name="ConditionalFormatForeColorRequired" xml:space="preserve">
     <value>The conditional format fore colour is required when Conditional Formatting is enabled.</value>
   </data>
@@ -89,5 +95,41 @@
   </data>
     <data name="ColorInvalid" xml:space="preserve">
     <value>The colour must be a hexadecimal value such as #FF0000, a colour name or an rgb() value.</value>
+  </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>A source field is required: choose the model field the extraction reads.</value>
+  </data>
+    <data name="SourceNotFound" xml:space="preserve">
+    <value>The source field is not a field of the workflow's model.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>The number of rows to preview must be between 1 and {0}.</value>
+  </data>
+    <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>The kind of composition is not recognised.</value>
+  </data>
+    <data name="CompositionRequired" xml:space="preserve">
+    <value>A composed extraction needs a composition.</value>
+  </data>
+    <data name="CompositionInvalid" xml:space="preserve">
+    <value>The composition is not valid JSON of the expected shape.</value>
+  </data>
+    <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>The number of inputs is not allowed for this kind of composition: Calculate takes one, Cases takes none, the others take 1 to 8.</value>
+  </data>
+    <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>Step {0} is not allowed here, does not suit the type of the value, or has no usable operand (0 means the number of steps).</value>
+  </data>
+    <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>Case {0} has no usable condition (0 means the number of cases).</value>
+  </data>
+    <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>Item {0} names a field that is not a field of the workflow's model.</value>
+  </data>
+    <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>A label, otherwise or separator is empty, too long, contains control characters or is not allowed for this kind (item {0}).</value>
   </data>
 </root>

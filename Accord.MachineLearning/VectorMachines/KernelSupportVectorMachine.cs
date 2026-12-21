@@ -83,11 +83,13 @@ namespace Accord.MachineLearning.VectorMachines
         /// </summary>
         public override object Clone()
         {
-            var clone = new KernelSupportVectorMachine(Kernel, NumberOfInputs);
-            clone.SupportVectors = Matrix.MemberwiseClone(SupportVectors);
-            clone.IsProbabilistic = IsProbabilistic;
-            clone.Weights = (double[])Weights.Clone();
-            clone.Threshold = Threshold;
+            var clone = new KernelSupportVectorMachine(Kernel, NumberOfInputs)
+            {
+                SupportVectors = Matrix.MemberwiseClone(SupportVectors),
+                IsProbabilistic = IsProbabilistic,
+                Weights = (double[])Weights.Clone(),
+                Threshold = Threshold
+            };
             return clone;
         }
 
@@ -155,8 +157,7 @@ namespace Accord.MachineLearning.VectorMachines
                     Threshold = obj.threshold
                 };
 
-                var fn = obj.linkFunction as LogLinkFunction;
-                if (fn != null)
+                if (obj.linkFunction is LogLinkFunction fn)
                 {
                     svm.Weights.Multiply(fn.B, svm.Weights);
                     svm.Threshold = svm.Threshold * fn.B + fn.A;

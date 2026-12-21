@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Dto.Options;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowStatus;
@@ -30,6 +31,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -103,7 +105,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -125,7 +127,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -133,7 +135,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -147,11 +149,12 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private async Task GrantStatusRoleAsync(DbContext dbContext, Guid caseWorkflowStatusGuid, string userName)
+        private static async Task GrantStatusRoleAsync(DbContext dbContext, Guid caseWorkflowStatusGuid,
+            string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
@@ -163,7 +166,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -177,7 +180,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             ForeColor = "#0000FF",
             BackColor = "#880808",
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -318,12 +321,30 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
 
             created.Guid = Guid.NewGuid();
             created.CreatedUser = "tampered";
-            created.Version = 999;
             var updated = await service.UpdateAsync(created);
 
             updated.Guid.Should().NotBe(created.Guid);
             updated.CreatedUser.Should().NotBe("tampered");
             updated.Version.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task UpdateCannotMoveAStatusToAnotherWorkflowOfTheSameTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var otherWorkflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var created = await service.InsertAsync(ValidDto(workflowId));
+            createdStatusIds.Add(created.Id);
+
+            created.CaseWorkflowId = otherWorkflowId;
+            var updated = await service.UpdateAsync(created);
+
+            updated.CaseWorkflowId.Should().Be(workflowId);
+            (await dbContext.CaseWorkflowStatus.Where(w => w.Id == created.Id)
+                .Select(w => w.CaseWorkflowId).FirstAsync()).Should().Be(workflowId);
         }
 
         [Fact]
@@ -371,7 +392,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 TenantRegistryId = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowStatus.Where(w => w.Id == created.Id)
@@ -576,6 +597,28 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             dto.EnableHttpEndpoint = true;
             dto.HttpEndpoint = "https://example.test/hook";
             dto.HttpEndpointTypeId = 99;
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+        }
+
+        [Theory]
+        [InlineData("not a url")]
+        [InlineData("/relative/path")]
+        [InlineData("ftp://example.test/hook")]
+        [InlineData("file:///etc/passwd")]
+        [InlineData("https://[@Payload.Host@]/hook")]
+        [InlineData("https://user:pass@example.test/hook")]
+        public async Task InsertWithAnHttpEndpointThatIsNotAWellFormedLiteralUrlThrowsValidationFailedAsync(
+            string endpoint)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.EnableHttpEndpoint = true;
+            dto.HttpEndpoint = endpoint;
+            dto.HttpEndpointTypeId = 1;
 
             await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
         }
@@ -860,6 +903,172 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
         }
 
         [Fact]
+        public async Task AnEscalationRulePersistsWithAStrongerTargetAndCanBeClearedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var target = ValidDto(workflowId);
+            target.Priority = 1;
+            var strong = await service.InsertAsync(target);
+            createdStatusIds.Add(strong.Id);
+
+            var dto = ValidDto(workflowId);
+            dto.EscalationTriggerId = (int)CaseEscalationTrigger.TimeInStatus;
+            dto.EscalationThreshold = 240;
+            dto.EscalationTargetCaseWorkflowStatusGuid = strong.Guid;
+            dto.EscalationReleaseLock = true;
+
+            var saved = await service.InsertAsync(dto);
+            createdStatusIds.Add(saved.Id);
+
+            var read = await service.GetByIdAsync(saved.Id)
+                       ?? throw new InvalidOperationException("The saved status could not be read back.");
+            read.EscalationTriggerId.Should().Be((int)CaseEscalationTrigger.TimeInStatus);
+            read.EscalationThreshold.Should().Be(240);
+            read.EscalationTargetCaseWorkflowStatusGuid.Should().Be(strong.Guid);
+            read.EscalationReleaseLock.Should().BeTrue();
+
+            read.EscalationTriggerId = null;
+            read.EscalationThreshold = null;
+            read.EscalationTargetCaseWorkflowStatusGuid = null;
+            read.EscalationReleaseLock = false;
+            var cleared = await service.UpdateAsync(read);
+
+            cleared.EscalationTriggerId.Should().BeNull();
+            cleared.EscalationTargetCaseWorkflowStatusGuid.Should().BeNull();
+            cleared.EscalationReleaseLock.Should().BeFalse();
+        }
+
+        [Theory]
+        [InlineData(1, 0, "EscalationThresholdInvalid")]
+        [InlineData(1, null, "EscalationThresholdInvalid")]
+        [InlineData(1, 525601, "EscalationThresholdInvalid")]
+        [InlineData(3, 4, "EscalationThresholdInvalid")]
+        [InlineData(3, 0, "EscalationThresholdInvalid")]
+        [InlineData(4, 101, "EscalationThresholdInvalid")]
+        [InlineData(4, 0, "EscalationThresholdInvalid")]
+        [InlineData(9, 5, "EscalationTriggerInvalid")]
+        public async Task AnEscalationTriggerWithABadThresholdOrNumberIsRefusedAsync(int trigger, int? threshold,
+            string expected)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var strong = await service.InsertAsync(ValidDto(workflowId));
+            createdStatusIds.Add(strong.Id);
+            var dto = ValidDto(workflowId);
+            dto.Priority = 5;
+            dto.EscalationTriggerId = trigger;
+            dto.EscalationThreshold = threshold;
+            dto.EscalationTargetCaseWorkflowStatusGuid = strong.Guid;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == expected);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-5)]
+        [InlineData(525601)]
+        public async Task AMaxDwellOutsideOneMinuteToOneYearIsRefusedAsync(int minutes)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.MaxDwellMinutes = minutes;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            ex.Result.Errors.Should().Contain(e => e.PropertyName == "MaxDwellValue");
+        }
+
+        [Fact]
+        public async Task EscalationNeedsBothATriggerAndATargetAndNeverAnUnusedThresholdProblemAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var other = await service.InsertAsync(ValidDto(workflowId));
+            createdStatusIds.Add(other.Id);
+
+            var noTarget = ValidDto(workflowId);
+            noTarget.EscalationTriggerId = (int)CaseEscalationTrigger.DeadlineOverdue;
+            (await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(noTarget)))
+                .Result.Errors.Should().Contain(e => e.ErrorCode == "EscalationTargetRequired");
+
+            var noTrigger = ValidDto(workflowId);
+            noTrigger.EscalationTargetCaseWorkflowStatusGuid = other.Guid;
+            (await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(noTrigger)))
+                .Result.Errors.Should().Contain(e => e.ErrorCode == "EscalationTriggerRequired");
+
+            var unused = ValidDto(workflowId);
+            unused.Priority = 5;
+            unused.EscalationTriggerId = (int)CaseEscalationTrigger.DeadlineOverdue;
+            unused.EscalationThreshold = 99999;
+            unused.EscalationTargetCaseWorkflowStatusGuid = other.Guid;
+            var saved = await service.InsertAsync(unused);
+            createdStatusIds.Add(saved.Id);
+            saved.EscalationThreshold.Should().Be(99999);
+        }
+
+        [Fact]
+        public async Task TheEscalationTargetMustBeAnotherActiveStatusOfTheSameWorkflowAndAStrongerPriorityAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var otherWorkflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var sameRank = await service.InsertAsync(ValidDto(workflowId));
+            var weaker = ValidDto(workflowId);
+            weaker.Priority = 5;
+            var weak = await service.InsertAsync(weaker);
+            var inactive = ValidDto(workflowId);
+            inactive.Priority = 1;
+            inactive.Active = false;
+            var off = await service.InsertAsync(inactive);
+            var foreign = ValidDto(otherWorkflowId);
+            foreign.Priority = 1;
+            var elsewhere = await service.InsertAsync(foreign);
+            createdStatusIds.AddRange([sameRank.Id, weak.Id, off.Id, elsewhere.Id]);
+
+            (await CodeForAsync(sameRank.Guid)).Should().Contain("EscalationTargetNotStronger");
+            (await CodeForAsync(weak.Guid)).Should().Contain("EscalationTargetNotStronger");
+            (await CodeForAsync(off.Guid)).Should().Contain("EscalationTargetNotFound");
+            (await CodeForAsync(elsewhere.Guid)).Should().Contain("EscalationTargetNotFound");
+            (await CodeForAsync(Guid.NewGuid())).Should().Contain("EscalationTargetNotFound");
+
+            var self = await service.GetByIdAsync(sameRank.Id)
+                       ?? throw new InvalidOperationException("The status could not be read back.");
+            self.EscalationTriggerId = (int)CaseEscalationTrigger.TimeInStatus;
+            self.EscalationThreshold = 60;
+            self.EscalationTargetCaseWorkflowStatusGuid = self.Guid;
+            self.Priority = 4;
+            (await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(self)))
+                .Result.Errors.Should().Contain(e => e.ErrorCode == "EscalationTargetNotFound");
+
+            async Task<string> CodeForAsync(Guid? target, int priority = 3)
+            {
+                var dto = ValidDto(workflowId);
+                dto.Priority = priority;
+                dto.EscalationTriggerId = (int)CaseEscalationTrigger.TimeInStatus;
+                dto.EscalationThreshold = 60;
+                dto.EscalationTargetCaseWorkflowStatusGuid = target;
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+                return string.Join(",", ex.Result.Errors.Select(e => e.ErrorCode).Distinct());
+            }
+        }
+
+        [Fact]
         public void CatalogueRegistersUniqueCaseWorkflowStatusToolNames()
         {
             var tools = ServiceToolCatalogue.All;
@@ -869,7 +1078,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 "CaseWorkflowStatusList", "CaseWorkflowStatusListByWorkflowGuid",
                 "CaseWorkflowStatusListByWorkflowIdActiveOnly", "CaseWorkflowStatusListByWorkflowGuidActiveOnly",
                 "CaseWorkflowStatusGet", "CaseWorkflowStatusCreate", "CaseWorkflowStatusUpdate",
-                "CaseWorkflowStatusDelete",
+                "CaseWorkflowStatusDelete"
             };
 
             foreach (var name in names)

@@ -197,14 +197,14 @@ namespace Accord.MachineLearning
         {
             if (x == null)
             {
-                throw new ArgumentNullException("x",
+                throw new ArgumentNullException(nameof(x),
                     "No data supplied to Mini-Batch K-Means. The parameter x cannot be null.");
             }
 
             if (x.Length < K)
             {
                 throw new ArgumentException(
-                    "Not enough points. There should be more points than the number K of clusters.", "x");
+                    "Not enough points. There should be more points than the number K of clusters.", nameof(x));
             }
 
             if (weights == null)
@@ -215,7 +215,7 @@ namespace Accord.MachineLearning
             {
                 if (x.Length != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "Data weights vector must be the same length as data samples.");
                 }
             }
@@ -229,12 +229,12 @@ namespace Accord.MachineLearning
 
             if (weightSum <= 0)
             {
-                throw new ArgumentException("The sum of the weights must be positive.", "weights");
+                throw new ArgumentException("The sum of the weights must be positive.", nameof(weights));
             }
 
             if (!x.IsRectangular())
             {
-                throw new DimensionMismatchException("x",
+                throw new DimensionMismatchException(nameof(x),
                     "The points matrix should be rectangular. The vector at position {} has a different length than previous ones.");
             }
 
@@ -276,7 +276,7 @@ namespace Accord.MachineLearning
 
             while (!shouldStop) // Main loop
             {
-                Iterations = Iterations + 1;
+                Iterations += 1;
                 // Getting indices of the points in this iteration's batch
                 batchIndices = MakeBatch(rows, batchSize);
 

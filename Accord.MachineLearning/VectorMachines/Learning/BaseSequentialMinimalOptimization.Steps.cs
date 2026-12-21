@@ -52,7 +52,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 {
                     for (var j = 0; j < length; j++)
                     {
-                        row[j] = y[i] * y[indices[j]] * kernelCache.GetOrCompute(i, indices[j]);
+                        row[j] = (double)y[i] * y[indices[j]] * kernelCache.GetOrCompute(i, indices[j]);
                     }
 
                     return row;
@@ -64,7 +64,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 {
                     for (var j = 0; j < length; j++)
                     {
-                        row[j] = y[i] * y[indices[j]] * Kernel.Function(x[i], x[indices[j]]);
+                        row[j] = (double)y[i] * y[indices[j]] * Kernel.Function(x[i], x[indices[j]]);
                     }
 
                     return row;
@@ -377,7 +377,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         {
             // Approximate precision as
             // suggested in Platt's errata
-            var roundoff = 1e-8;
+            const double roundoff = 1e-8;
             if (a2 > c2 - c2 * roundoff)
             {
                 a2 = c2;

@@ -107,14 +107,16 @@ namespace Jube.Service.Charts
 
             if (liveRelevance is { Count: > 0 } && liveRelevance.Count == layers.Count)
             {
-                layers = layers.Select((l, i) => EmphasiseByPosition(l, liveRelevance[i])).ToArray();
+                layers = [.. layers.Select((l, i) => EmphasiseByPosition(l, liveRelevance[i]))];
                 emphasisTitle = RelevanceTitle;
             }
             else if (layers.Count > 0 && names is not null && names.Length == layers[0].Nodes.Count &&
                      sensitivities is { Count: > 0 })
             {
-                layers = layers.Select((l, i) => i == 0 ? l with { Nodes = Emphasise(l.Nodes, sensitivities) } : l)
-                    .ToArray();
+                layers =
+                [
+                    .. layers.Select((l, i) => i == 0 ? l with { Nodes = Emphasise(l.Nodes, sensitivities) } : l)
+                ];
 
                 emphasisTitle = SensitivityTitle;
             }
@@ -159,11 +161,14 @@ namespace Jube.Service.Charts
 
             return layer with
             {
-                Nodes = layer.Nodes.Select((n, i) => n with
-                {
-                    Emphasis = Math.Abs(relevance[i]) / maximum,
-                    EmphasisText = relevance[i].ToString("+0.####;-0.####;0", CultureInfo.InvariantCulture)
-                }).ToArray()
+                Nodes =
+                [
+                    .. layer.Nodes.Select((n, i) => n with
+                    {
+                        Emphasis = Math.Abs(relevance[i]) / maximum,
+                        EmphasisText = relevance[i].ToString("+0.####;-0.####;0", CultureInfo.InvariantCulture)
+                    })
+                ]
             };
         }
 
@@ -209,16 +214,19 @@ namespace Jube.Service.Charts
 
             if (!(maximum > 0))
             {
-                return nodes.ToArray();
+                return [.. nodes];
             }
 
-            return nodes.Select(n => byName.TryGetValue(n.Label, out var value)
-                ? n with
-                {
-                    Emphasis = value / maximum,
-                    EmphasisText = value.ToString("0.####", CultureInfo.InvariantCulture)
-                }
-                : n).ToArray();
+            return
+            [
+                .. nodes.Select(n => byName.TryGetValue(n.Label, out var value)
+                    ? n with
+                    {
+                        Emphasis = value / maximum,
+                        EmphasisText = value.ToString("0.####", CultureInfo.InvariantCulture)
+                    }
+                    : n)
+            ];
         }
 
         private static string Caption(IReadOnlyList<NetworkLayer> layers, int? topologyComplexity, double? score,

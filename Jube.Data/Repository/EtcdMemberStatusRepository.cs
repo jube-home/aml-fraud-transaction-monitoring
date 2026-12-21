@@ -21,6 +21,7 @@ using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -55,8 +56,8 @@ namespace Jube.Data.Repository
         {
             var rows = await BuildFilteredQuery(from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -140,7 +141,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.Endpoint != null && w.Endpoint.ToLower().Contains(lowerSearch)) ||
@@ -160,7 +161,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<EtcdMemberStatus> ApplySort(IQueryable<EtcdMemberStatus> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -194,7 +195,8 @@ namespace Jube.Data.Repository
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
                 "occurredDate" => query.OrderByField(o => o.OccurredDate, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

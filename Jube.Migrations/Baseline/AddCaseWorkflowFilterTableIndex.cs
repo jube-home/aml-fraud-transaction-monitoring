@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429124911)]
-    public class AddCaseWorkflowFilterTableIndex : Migration
+    public class AddCaseWorkflowFilterTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -57,38 +58,39 @@ namespace Jube.Migrations.Baseline
                              "\"type\": \"integer\", \"field\": \"\\\"Case\\\".\\\"Locked\\\"\", " +
                              "\"input\": \"radio\", \"value\": 0, \"operator\": \"equal\"}], " +
                              "\"valid\": true, \"condition\": \"AND\"}",
-                SelectJson = "{\"rules\": [{\"id\": \"CaseKey\", \"type\": \"string\", \"field\": \"\\\"CaseKey\\\"\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"CaseKeyValue\", \"type\": \"string\", " +
-                             "\"field\": \"\\\"CaseKeyValue\\\"\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", " +
-                             "\"operator\": \"order\"}, {\"id\": \"CaseWorkflowStatusId\", " +
-                             "\"type\": \"string\", \"field\": \"\\\"CaseWorkflowStatus\\\".\\\"Id\\\"\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.CurrencyAmount\", " +
-                             "\"type\": \"string\", \"field\": \"(\\\"Json\\\"-> 'payload' -> 'CurrencyAmount')::double precision\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.BusinessModel\", \"type\": \"string\", " +
-                             "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'BusinessModel')\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.IP\", \"type\": \"string\", " +
-                             "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'IP')\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.Email\", \"type\": \"string\", " +
-                             "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'Email')\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.BusinessModel\", \"type\": \"string\", " +
-                             "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'BusinessModel')\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.BillingAddress\", \"type\": \"string\", " +
-                             "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'BillingAddress')\", " +
-                             "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
-                             "{\"id\": \"Payload.BillingCountry\", \"type\": \"string\", \"field\": " +
-                             "\"(\\\"Json\\\"-> 'payload' -> 'BillingCountry')\", \"input\": \"radio\", " +
-                             "\"value\": \"ASC\", \"operator\": \"order\"}, {\"id\": \"CreatedDate\", " +
-                             "\"type\": \"string\", \"field\": \"\\\"Case\\\".\\\"CreatedDate\\\"\", " +
-                             "\"input\": \"radio\", \"value\": \"DESC\", \"operator\": \"order\"}], " +
-                             "\"valid\": true, \"condition\": \"AND\"}",
+                SelectJson =
+                    "{\"rules\": [{\"id\": \"CaseKey\", \"type\": \"string\", \"field\": \"\\\"CaseKey\\\"\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"CaseKeyValue\", \"type\": \"string\", " +
+                    "\"field\": \"\\\"CaseKeyValue\\\"\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", " +
+                    "\"operator\": \"order\"}, {\"id\": \"CaseWorkflowStatusId\", " +
+                    "\"type\": \"string\", \"field\": \"\\\"CaseWorkflowStatus\\\".\\\"Id\\\"\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.CurrencyAmount\", " +
+                    "\"type\": \"string\", \"field\": \"(\\\"Json\\\"-> 'payload' -> 'CurrencyAmount')::double precision\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.BusinessModel\", \"type\": \"string\", " +
+                    "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'BusinessModel')\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.IP\", \"type\": \"string\", " +
+                    "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'IP')\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.Email\", \"type\": \"string\", " +
+                    "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'Email')\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.BusinessModel\", \"type\": \"string\", " +
+                    "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'BusinessModel')\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.BillingAddress\", \"type\": \"string\", " +
+                    "\"field\": \"(\\\"Json\\\"-> 'payload' -> 'BillingAddress')\", " +
+                    "\"input\": \"radio\", \"value\": \"ASC\", \"operator\": \"order\"}, " +
+                    "{\"id\": \"Payload.BillingCountry\", \"type\": \"string\", \"field\": " +
+                    "\"(\\\"Json\\\"-> 'payload' -> 'BillingCountry')\", \"input\": \"radio\", " +
+                    "\"value\": \"ASC\", \"operator\": \"order\"}, {\"id\": \"CreatedDate\", " +
+                    "\"type\": \"string\", \"field\": \"\\\"Case\\\".\\\"CreatedDate\\\"\", " +
+                    "\"input\": \"radio\", \"value\": \"DESC\", \"operator\": \"order\"}], " +
+                    "\"valid\": true, \"condition\": \"AND\"}",
                 FilterTokens = "[0,0]",
                 Active = 1,
                 Version = 1,

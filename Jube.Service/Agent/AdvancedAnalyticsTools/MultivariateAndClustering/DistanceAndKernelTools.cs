@@ -239,22 +239,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 diagonal[i] = matrix[i][i];
             }
 
-            if (normalise)
+            if (!normalise)
             {
-                var raw = (double[])diagonal.Clone();
+                return new KernelMatrixResult(n, n, kernel.ToString(), matrix, diagonal);
+            }
 
-                for (var i = 0; i < n; i++)
-                {
-                    for (var j = 0; j < n; j++)
-                    {
-                        matrix[i][j] = matrix[i][j] / Math.Sqrt(raw[i] * raw[j]);
-                    }
-                }
+            var raw = (double[])diagonal.Clone();
 
-                for (var i = 0; i < n; i++)
+            for (var i = 0; i < n; i++)
+            {
+                for (var j = 0; j < n; j++)
                 {
-                    diagonal[i] = matrix[i][i];
+                    matrix[i][j] /= Math.Sqrt(raw[i] * raw[j]);
                 }
+            }
+
+            for (var i = 0; i < n; i++)
+            {
+                diagonal[i] = matrix[i][i];
             }
 
             return new KernelMatrixResult(n, n, kernel.ToString(), matrix, diagonal);
@@ -304,7 +306,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 }
             }
 
-            return new KernelMatrixResult(setA.Length, setB.Length, kernel.ToString(), matrix, Array.Empty<double>());
+            return new KernelMatrixResult(setA.Length, setB.Length, kernel.ToString(), matrix, []);
         }
 
         [AdvancedAnalyticsTool("CompareHistogramsBhattacharyya")]
@@ -438,13 +440,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 matches.Add(new StringMatch(i, candidates[i], distance, StringSimilarity(q, c, kind, distance)));
             }
 
-            return matches
-                .Select((m, order) => (m, order))
-                .OrderBy(t => t.m.Distance)
-                .ThenBy(t => t.order)
-                .Take(top)
-                .Select(t => t.m)
-                .ToArray();
+            return
+            [
+                .. matches
+                    .Select((m, order) => (m, order))
+                    .OrderBy(t => t.m.Distance)
+                    .ThenBy(t => t.order)
+                    .Take(top)
+                    .Select(t => t.m)
+            ];
         }
 
         [AdvancedAnalyticsTool("ComputeStringDistanceMatrix")]
@@ -528,7 +532,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     nameof(sequenceA));
             }
 
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             var a = sequenceA.Select(t => t == null ? string.Empty : ignoreCase ? t.ToLowerInvariant() : t).ToArray();
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             var b = sequenceB.Select(t => t == null ? string.Empty : ignoreCase ? t.ToLowerInvariant() : t).ToArray();
             var distance = new Levenshtein<string>().Distance(a, b);
             var longest = Math.Max(a.Length, b.Length);
@@ -567,7 +573,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             }
 
             var comparer = ignoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             var setA = new HashSet<string>(tokensA.Where(t => t != null), comparer);
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             var setB = new HashSet<string>(tokensB.Where(t => t != null), comparer);
             var universe = setA.Union(setB, comparer).ToArray();
 
@@ -612,12 +620,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             var total = Enumerable.Sum(histogram);
 
-            if (total <= 0)
-            {
-                throw new ArgumentException($"{name} must have at least one value above zero.", name);
-            }
-
-            return histogram.Select(v => v / total).ToArray();
+            return total <= 0
+                ? throw new ArgumentException($"{name} must have at least one value above zero.", name)
+                : [.. histogram.Select(v => v / total)];
         }
 
         private static void RequireString(string? value, string name)
@@ -644,7 +649,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     {
                         throw new ArgumentException(
                             $"Hamming distance needs strings of equal length but got {a.Length} and {b.Length}. Use Levenshtein for unequal lengths.",
-                            "kind");
+                            nameof(kind));
                     }
 
                     return new Hamming<char>().Distance(a.ToCharArray(), b.ToCharArray());
@@ -652,6 +657,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     var longest = Math.Max(a.Length, b.Length);
 
                     return longest == 0 ? 0.0 : new Levenshtein().Distance(a, b) / longest;
+                case StringDistanceKind.Levenshtein:
                 default:
                     return new Levenshtein().Distance(a, b);
             }

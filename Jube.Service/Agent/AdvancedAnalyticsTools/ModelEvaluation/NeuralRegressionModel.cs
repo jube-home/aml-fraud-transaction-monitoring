@@ -22,7 +22,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
     internal sealed class NeuralRegressionModel : IRegressionModel
     {
         private readonly int epochs;
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly int[] layers;
         private readonly double low;
         private readonly ActivationNetwork network;
@@ -62,12 +62,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public ModelDescription Describe(string[] names)
         {
-            var facts = new List<EvaluationNumber> { ModelText.Fact("EpochsRun", epochs) };
-            facts.AddRange(trace);
+            List<EvaluationNumber> facts = [ModelText.Fact("EpochsRun", epochs), .. trace];
 
             return new ModelDescription(
                 $"A multilayer perceptron with hidden layers {string.Join("-", layers)} trained by resilient backpropagation on standardised predictors and a target rescaled into the sigmoid range; predictions are mapped back to the original target scale.",
-                facts.ToArray(),
+                [.. facts],
                 [],
                 null,
                 []);
@@ -101,7 +100,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
             }
 
-            return new NeuralRegressionModel(network, low, span, layers, trace.ToArray(), c.Epochs);
+            return new NeuralRegressionModel(network, low, span, layers, [.. trace], c.Epochs);
         }
     }
 }

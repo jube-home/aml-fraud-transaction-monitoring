@@ -203,7 +203,8 @@ public sealed class AuthenticationNegotiateTests(DatabaseFixture fx) : Authentic
         var user = await AddUserAsync("NegHidden");
         (string, string)[] env = mode == "oauth" ? [OAuthOn, NegotiateOn] : [("NegotiateAuthentication", "False")];
 
-        AssertPlainOutcome(await GetAsync(IdentityFor(user.Name), default, env), AuthenticationOutcomeKind.NotFound);
+        AssertPlainOutcome(await GetAsync(IdentityFor(user.Name), CancellationToken.None, env),
+            AuthenticationOutcomeKind.NotFound);
         AssertPlainOutcome(await PostAsync(IdentityFor(user.Name), env), AuthenticationOutcomeKind.NotFound);
         (await HistoryAsync()).Should().BeEmpty();
     }

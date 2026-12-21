@@ -31,6 +31,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Repository.UserRegistryApiKey.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -88,7 +89,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             {
                 UserRegistryId = userRegistryId,
                 Name = name ?? $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
-                Description = description,
+                Description = description
             });
 
             createdApiKeyIds.Add(saved.Id);
@@ -136,7 +137,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = userRegistryId,
-                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
+                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40]
             }));
 
             (await dbContext.UserRegistryApiKey.AnyAsync(w => w.UserRegistryId == userRegistryId))
@@ -166,6 +167,25 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             saved.CreatedDate.Should().NotBeNull();
             saved.ApiKeyDisplay.Should().NotBeNullOrEmpty();
             saved.ApiKeyDisplay.Required().Length.Should().BeGreaterThan(8);
+        }
+
+        [Fact]
+        public async Task InsertWithoutAnApiHmacKeyIsRefusedWithItsReasonAndStoresNothingAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var userRegistryId = await GetOwnUserRegistryIdAsync(dbContext, fx.Seed.UserWithPermission);
+            var name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40];
+            var service = await UserRegistryApiKeyService.CreateAsync(dbContext, fx.Seed.UserWithPermission,
+                TestLog.NoOp,
+                localizers, new NullServiceChangeBus(),
+                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ApiHmacKey"] = "" }),
+                NullUserRegistryApiKeyCacheInvalidator.Instance, TestLog.NoOp);
+
+            var ex = await Assert.ThrowsAsync<KeyIntegrityException>(() => service.InsertAsync(new UserRegistryApiKeyDto
+                { UserRegistryId = userRegistryId, Name = name }));
+
+            ex.Message.Should().Contain("ApiHmacKey");
+            (await dbContext.UserRegistryApiKey.CountAsync(w => w.Name == name)).Should().Be(0);
         }
 
         [Fact]
@@ -209,7 +229,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = userRegistryId,
-                Name = null,
+                Name = null
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -225,7 +245,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = userRegistryId,
-                Name = new string('a', 257),
+                Name = new string('a', 257)
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -242,7 +262,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             {
                 UserRegistryId = userRegistryId,
                 Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
-                Description = new string('a', 1025),
+                Description = new string('a', 1025)
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -257,7 +277,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = 0,
-                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
+                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40]
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -272,7 +292,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = int.MaxValue,
-                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
+                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40]
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -288,7 +308,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = userRegistryIdB,
-                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
+                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40]
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -307,7 +327,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
                 UserRegistryId = userRegistryId,
                 Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
                 ApiKeyDisplay = "attacker-supplied",
-                CreatedDate = DateTimeOffset.UtcNow.AddYears(-5),
+                CreatedDate = DateTimeOffset.UtcNow.AddYears(-5)
             });
             createdApiKeyIds.Add(saved.Id);
 
@@ -343,7 +363,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = 0,
-                Name = null,
+                Name = null
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -509,7 +529,7 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var act = () => service.InsertAsync(new UserRegistryApiKeyDto
             {
                 UserRegistryId = userRegistryId,
-                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40],
+                Name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40]
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -569,10 +589,10 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var names = tools.Where(t => t.Name.StartsWith("UserRegistryApiKey"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "UserRegistryApiKeyListByUserRegistryId",
-                "UserRegistryApiKeyDelete",
-            ]);
+                "UserRegistryApiKeyDelete"
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

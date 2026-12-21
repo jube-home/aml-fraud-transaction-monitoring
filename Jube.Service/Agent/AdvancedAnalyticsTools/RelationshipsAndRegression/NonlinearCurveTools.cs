@@ -62,7 +62,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireLevel(confidenceLevel, nameof(confidenceLevel));
 
-            if (maximumIterations < 10 || maximumIterations > 100000)
+            if (maximumIterations is < 10 or > 100000)
             {
                 throw new ArgumentException("maximumIterations must be between 10 and 100000.",
                     nameof(maximumIterations));
@@ -71,7 +71,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var definition = CurveDefinition.For(family);
             RegressionInput.RequireSameLength(x, y, nameof(x), nameof(y));
 
-            var data = RegressionInput.Prepare(x.Select(v => new[] { v }).ToArray(), y, new[] { "x" }, null,
+            var data = RegressionInput.Prepare([.. x.Select(v => new[] { v })], y, ["x"], null,
                 dropIncompleteRows, 3, nameof(x), nameof(y));
 
             var xs = data.X.Select(r => r[0]).ToArray();
@@ -94,14 +94,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireSameLength(x, y, nameof(x), nameof(y));
 
-            var data = RegressionInput.Prepare(x.Select(v => new[] { v }).ToArray(), y, new[] { "x" }, null,
+            var data = RegressionInput.Prepare([.. x.Select(v => new[] { v })], y, ["x"], null,
                 dropIncompleteRows, 4, nameof(x), nameof(y));
 
             var xs = data.X.Select(r => r[0]).ToArray();
 
             var chosen = families == null || families.Length == 0
                 ? Enum.GetValues<NonlinearCurveFamily>()
-                : families.Distinct().ToArray();
+                : [.. families.Distinct()];
 
             var rows = new List<CurveFamilyComparisonRow>();
 
@@ -122,7 +122,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         ResidualStandardError = fit.ResidualStandardError,
                         Aic = fit.Aic,
                         Bic = fit.Bic,
-                        Parameters = fit.Parameters.Select(q => q.Estimate).ToArray(),
+                        Parameters = [.. fit.Parameters.Select(q => q.Estimate)],
                         ParameterNames = definition.Parameters
                     });
                 }
@@ -158,11 +158,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new CurveFamilyComparisonResult
             {
-                Families = ranked.Select((r, i) => r with
-                {
-                    Rank = r.Fitted && !double.IsNaN(r.Aic) ? i + 1 : 0,
-                    AkaikeWeight = weights.TryGetValue(r.Family, out var w) ? w / total : 0
-                }).ToArray(),
+                Families =
+                [
+                    .. ranked.Select((r, i) => r with
+                    {
+                        Rank = r.Fitted && !double.IsNaN(r.Aic) ? i + 1 : 0,
+                        AkaikeWeight = weights.TryGetValue(r.Family, out var w) ? w / total : 0
+                    })
+                ],
                 BestByAic = ok.OrderBy(r => r.Aic).First().Family,
                 BestByBic = ok.OrderBy(r => r.Bic).First().Family,
                 Observations = data.N

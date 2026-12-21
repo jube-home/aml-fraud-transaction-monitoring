@@ -31,9 +31,13 @@ namespace Jube.AskJooby.Security
         IChatClient innerClient,
         IAgentGuardRejectionLedger? guardRejectionLedger = null,
         bool isLandlord = false,
-        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null)
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null,
+        string? turnAsk = null,
+        bool screensReplyTopic = true,
+        IReadOnlySet<string>? unscreenedResultTools = null)
         : DelegatingChatClient(innerClient)
     {
+        public const string ReplyRefusalPrefix = "I'm not going to send that reply -- AgentGuard's";
         private const string CallPipelineName = "askjooby-tool-call-guard";
         private const string ResultPipelineName = "askjooby-tool-result-guard";
 
@@ -52,8 +56,7 @@ namespace Jube.AskJooby.Security
             new GuardrailPolicyBuilder(ResultPipelineName)
                 .GuardToolResults(new ToolResultGuardrailOptions
                 {
-                    Action = ToolResultAction.Block,
-                    SkippedTools = AgentGuardToolProvenance.SkippedResultTools()
+                    Action = ToolResultAction.Block
                 })
                 .Build(),
             NullLogger<GuardrailPipeline>.Instance,
@@ -63,7 +66,7 @@ namespace Jube.AskJooby.Security
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            var sent = messages as IList<ChatMessage> ?? messages.ToList();
+            var sent = messages as IList<ChatMessage> ?? [.. messages];
 
             var resultBlock = await CheckToolResultsAsync(sent, guardRejectionLedger, cancellationToken)
                 .ConfigureAwait(false);
@@ -85,8 +88,8 @@ namespace Jube.AskJooby.Security
                 return BlockedResponse(callBlock);
             }
 
-            var textBlock = await CheckOutputTextAsync(response.Text, guardRejectionLedger, isLandlord,
-                agentGuardRules, cancellationToken).ConfigureAwait(false);
+            var textBlock = await CheckOutputTextAsync(response.Text, QuestionOf(sent), cancellationToken)
+                .ConfigureAwait(false);
 
             return textBlock is null ? response : BlockedResponse(textBlock);
         }
@@ -95,7 +98,7 @@ namespace Jube.AskJooby.Security
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            var sent = messages as IList<ChatMessage> ?? messages.ToList();
+            var sent = messages as IList<ChatMessage> ?? [.. messages];
 
             var resultBlock = await CheckToolResultsAsync(sent, guardRejectionLedger, cancellationToken)
                 .ConfigureAwait(false);
@@ -125,8 +128,8 @@ namespace Jube.AskJooby.Security
 
             var combinedText = string.Concat(updates.Select(u => u.Text));
 
-            var textBlock = await CheckOutputTextAsync(combinedText, guardRejectionLedger, isLandlord,
-                agentGuardRules, cancellationToken).ConfigureAwait(false);
+            var textBlock = await CheckOutputTextAsync(combinedText, QuestionOf(sent), cancellationToken)
+                .ConfigureAwait(false);
 
             if (textBlock is not null)
             {
@@ -172,7 +175,7 @@ namespace Jube.AskJooby.Security
             return DescribeBlock("make that tool call", result);
         }
 
-        private static async Task<string?> CheckToolResultsAsync(
+        private async Task<string?> CheckToolResultsAsync(
             IList<ChatMessage> messages, IAgentGuardRejectionLedger? ledger, CancellationToken cancellationToken)
         {
             var allContent = messages.SelectMany(m => m.Contents).ToList();
@@ -181,6 +184,7 @@ namespace Jube.AskJooby.Security
                 .ToDictionary(call => call.CallId, call => call.Name);
 
             var results = allContent.OfType<FunctionResultContent>()
+                .Where(result => !IsUnscreened(result, toolNameByCallId))
                 .Select(result => ToToolResultEntry(result, toolNameByCallId))
                 .Where(entry => entry is not null)
                 .Select(entry => entry!)
@@ -213,16 +217,38 @@ namespace Jube.AskJooby.Security
             return DescribeBlock("act on that tool result", result);
         }
 
-        private static async Task<string?> CheckOutputTextAsync(
-            string? text, IAgentGuardRejectionLedger? ledger, bool isLandlord,
-            IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules, CancellationToken cancellationToken)
+        private bool IsUnscreened(
+            FunctionResultContent result, IReadOnlyDictionary<string, string> toolNameByCallId)
+        {
+            return unscreenedResultTools is not null
+                   && toolNameByCallId.TryGetValue(result.CallId, out var toolName)
+                   && unscreenedResultTools.Contains(toolName);
+        }
+
+        private static string? QuestionOf(IList<ChatMessage> sent)
+        {
+            for (var index = sent.Count - 1; index >= 0; index--)
+            {
+                if (sent[index].Role == ChatRole.User && !string.IsNullOrWhiteSpace(sent[index].Text))
+                {
+                    return sent[index].Text;
+                }
+            }
+
+            return null;
+        }
+
+        private async Task<string?> CheckOutputTextAsync(
+            string? text, string? lastUserMessage, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(text))
             {
                 return null;
             }
 
-            var finding = await AskJoobyInjectionGuard.CheckOutputAsync(text, isLandlord, agentGuardRules)
+            var finding = await AskJoobyInjectionGuard
+                .CheckOutputAsync(text, isLandlord, agentGuardRules,
+                    string.IsNullOrWhiteSpace(turnAsk) ? lastUserMessage : turnAsk, screensReplyTopic)
                 .ConfigureAwait(false);
 
             if (finding is null)
@@ -230,7 +256,7 @@ namespace Jube.AskJooby.Security
                 return null;
             }
 
-            await RecordRejectionAsync(ledger, finding, cancellationToken).ConfigureAwait(false);
+            await RecordRejectionAsync(guardRejectionLedger, finding, cancellationToken).ConfigureAwait(false);
 
             return DescribeOutputBlock(finding);
         }
@@ -270,7 +296,7 @@ namespace Jube.AskJooby.Security
             var ruleName = finding.RuleName ?? "agentguard-rule";
             var reason = finding.Reason ?? "it matched a topic-boundary or content-safety rule.";
 
-            return $"I'm not going to send that reply -- AgentGuard's '{ruleName}' rule caught it: {reason}";
+            return $"{ReplyRefusalPrefix} '{ruleName}' rule caught it: {reason}";
         }
 
         private static AgentToolCall ToAgentToolCall(FunctionCallContent call)
@@ -287,14 +313,12 @@ namespace Jube.AskJooby.Security
 
         private static string ArgumentToText(object? value)
         {
-            if (value is null)
+            switch (value)
             {
-                return string.Empty;
-            }
-
-            if (value is string text)
-            {
-                return text;
+                case null:
+                    return string.Empty;
+                case string text:
+                    return text;
             }
 
             try

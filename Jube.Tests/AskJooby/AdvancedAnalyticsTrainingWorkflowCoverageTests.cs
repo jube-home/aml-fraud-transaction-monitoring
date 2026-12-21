@@ -95,23 +95,18 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void EveryNodeIsOwnedByAnAgentThatActuallyHoldsTheToolsItNames()
         {
-            var broken = new List<string>();
-
-            foreach (var workflow in AdvancedAnalyticsTrainingWorkflows.All)
-            {
-                foreach (var node in workflow.Nodes)
+            var broken = AdvancedAnalyticsTrainingWorkflows.All
+                .SelectMany(workflow => workflow.Nodes.SelectMany(node =>
                 {
                     var held = AgentDefinitions.HierarchyToolNames.GetValueOrDefault(node.Agent, [])
                         .Concat(AdvancedAnalyticsTrainingAgentToolNames.All.GetValueOrDefault(node.Agent, []))
                         .Concat(AdvancedAnalyticsModelEvaluationAgentToolNames.All.GetValueOrDefault(node.Agent, []))
                         .ToHashSet(StringComparer.Ordinal);
 
-                    foreach (var tool in node.Tools.Where(tool => !held.Contains(tool)))
-                    {
-                        broken.Add($"{workflow.Id}/{node.Id} -> {node.Agent} lacks {tool}");
-                    }
-                }
-            }
+                    return node.Tools.Where(tool => !held.Contains(tool))
+                        .Select(tool => $"{workflow.Id}/{node.Id} -> {node.Agent} lacks {tool}");
+                }))
+                .ToList();
 
             broken.Should().BeEmpty("a step delegated to an agent that cannot perform it is refused on "
                                     + "arrival: " + string.Join("; ", broken));

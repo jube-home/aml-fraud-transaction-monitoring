@@ -127,7 +127,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (degreesOfFreedom < 1)
             {
-                throw new ArgumentOutOfRangeException("degreesOfFreedom");
+                throw new ArgumentOutOfRangeException(nameof(degreesOfFreedom));
             }
 
             DegreesOfFreedom = degreesOfFreedom;
@@ -182,12 +182,7 @@ namespace Accord.Statistics.Distributions.Univariate
                     return DegreesOfFreedom / (DegreesOfFreedom - 2);
                 }
 
-                if (DegreesOfFreedom > 1)
-                {
-                    return double.PositiveInfinity;
-                }
-
-                return double.NaN;
+                return DegreesOfFreedom > 1 ? double.PositiveInfinity : double.NaN;
             }
             set { } //Not Implemented.
         }
@@ -222,8 +217,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("T(x; df = {0})",
-                DegreesOfFreedom.ToString(format, formatProvider));
+            return $"T(x; df = {DegreesOfFreedom.ToString(format, formatProvider)})";
         }
 
         /// <summary>

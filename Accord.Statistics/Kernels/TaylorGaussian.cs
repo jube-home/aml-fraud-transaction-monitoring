@@ -71,7 +71,7 @@ namespace Accord.Statistics.Kernels
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value must be higher than zero.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value must be higher than zero.");
                 }
 
                 createCoefficients(value);
@@ -144,9 +144,9 @@ namespace Accord.Statistics.Kernels
                 foreach (var s in Combinatorics.Sequences(input.Length, k + 1))
                 {
                     var prod = 1.0;
-                    for (var i = 0; i < s.Length; i++)
+                    foreach (var t in s)
                     {
-                        prod *= input[s[i]];
+                        prod *= input[t];
                     }
 
                     features[index++] = alpha * prod;

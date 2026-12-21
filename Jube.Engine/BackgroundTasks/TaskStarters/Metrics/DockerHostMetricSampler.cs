@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Poco;
@@ -58,69 +59,19 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
         private static long? SumField(JToken array, string field)
         {
-            if (array is not JArray items)
-            {
-                return null;
-            }
-
-            long total = 0;
-
-            foreach (var item in items)
-            {
-                var value = (long?)item[field];
-
-                if (value.HasValue)
-                {
-                    total += value.Value;
-                }
-            }
-
-            return total;
+            return array is JArray items ? items.Sum(item => (long?)item[field]) : null;
         }
 
         private static long? SumField(JToken array, string parentField, string field)
         {
-            if (array is not JArray items)
-            {
-                return null;
-            }
-
-            long total = 0;
-
-            foreach (var item in items)
-            {
-                var value = (long?)item[parentField]?[field];
-
-                if (value.HasValue)
-                {
-                    total += value.Value;
-                }
-            }
-
-            return total;
+            return array is JArray items ? items.Sum(item => (long?)item[parentField]?[field]) : null;
         }
 
         private static long? SumReclaimableImages(JToken array)
         {
-            if (array is not JArray items)
-            {
-                return null;
-            }
-
-            long total = 0;
-
-            foreach (var item in items)
-            {
-                var containers = (long?)item["Containers"];
-                var size = (long?)item["Size"];
-
-                if (containers == 0 && size.HasValue)
-                {
-                    total += size.Value;
-                }
-            }
-
-            return total;
+            return array is JArray items
+                ? items.Where(item => (long?)item["Containers"] == 0).Sum(item => (long?)item["Size"])
+                : null;
         }
     }
 }

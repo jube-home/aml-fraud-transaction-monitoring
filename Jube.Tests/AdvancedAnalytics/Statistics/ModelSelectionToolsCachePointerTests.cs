@@ -23,6 +23,7 @@ using Jube.Service.Repository.AdvancedAnalyticsTrainingData.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public sealed class ModelSelectionToolsCachePointerTests
     {
         private static readonly string[] names = ModelEvaluationData.Names;

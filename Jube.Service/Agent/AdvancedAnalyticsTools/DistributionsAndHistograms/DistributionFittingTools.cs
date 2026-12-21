@@ -81,7 +81,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 scores.LowerTail,
                 scores.UpperTail,
                 scores.TwoSided,
-                DistributionGuard.N(valuesToScore.Select(outcome.Model.Pdf).ToArray()));
+                DistributionGuard.N([.. valuesToScore.Select(outcome.Model.Pdf)]));
         }
 
         [AdvancedAnalyticsTool("RankDistributionFits")]
@@ -118,7 +118,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             if (candidates is { Length: > 0 })
             {
-                entries = candidates.Distinct().Select(DistributionCatalogue.Get).ToList();
+                entries = [.. candidates.Distinct().Select(DistributionCatalogue.Get)];
 
                 if (entries.Select(e => e.Discrete).Distinct().Count() > 1)
                 {
@@ -131,11 +131,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
             else
             {
-                entries = DistributionCatalogue.All
-                    .Where(e => e.Fit != FitMode.None && e.Discrete == discrete &&
-                                e.Kind != DistributionKind.VonMises &&
-                                DistributionFitter.DataProblem(e, values) == null)
-                    .ToList();
+                entries =
+                [
+                    .. DistributionCatalogue.All
+                        .Where(e => e.Fit != FitMode.None && e.Discrete == discrete &&
+                                    e.Kind != DistributionKind.VonMises &&
+                                    DistributionFitter.DataProblem(e, values) == null)
+                ];
 
                 notes.Add(discrete
                     ? "Values were treated as counts, so only discrete distributions were tried."
@@ -173,8 +175,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             if (fitted.Count == 0)
             {
                 return new DistributionFitRanking(values.Length, rankBy.ToString(),
-                    Array.Empty<DistributionFitCandidate>(),
-                    failed.ToArray(), notes.ToArray());
+                    [],
+                    [.. failed], [.. notes]);
             }
 
             var n = values.Length;
@@ -182,42 +184,38 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var bic = fitted.Select(f => (double?)BicOf(f.Outcome, n)).ToArray();
 
             var aicRank =
-                FitScoring.Ranks(aic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null).ToArray());
+                FitScoring.Ranks([.. aic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null)]);
             var bicRank =
-                FitScoring.Ranks(bic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null).ToArray());
+                FitScoring.Ranks([.. bic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null)]);
 
-            var ksRank = FitScoring.Ranks(fitted.Select(f => f.Ks).ToArray());
-            var adRank = FitScoring.Ranks(fitted.Select(f => f.Ad).ToArray());
-            var chiRank = FitScoring.Ranks(fitted.Select(f => f.Chi).ToArray());
+            var ksRank = FitScoring.Ranks([.. fitted.Select(f => f.Ks)]);
+            var adRank = FitScoring.Ranks([.. fitted.Select(f => f.Ad)]);
+            var chiRank = FitScoring.Ranks([.. fitted.Select(f => f.Chi)]);
 
-            var averages = new double?[fitted.Count];
-
-            for (var i = 0; i < fitted.Count; i++)
-            {
-                averages[i] = (aicRank[i] + ksRank[i] + adRank[i] + chiRank[i]) / 4.0 + aic[i]!.Value * 1e-12;
-            }
+            double?[] averages =
+            [
+                .. Enumerable.Range(0, fitted.Count)
+                    .Select(i => (double?)((aicRank[i] + ksRank[i] + adRank[i] + chiRank[i]) / 4.0 +
+                                           aic[i]!.Value * 1e-12))
+            ];
 
             var averageRank = FitScoring.Ranks(averages);
 
             var keys = rankBy switch
             {
-                FitRankCriterion.Bic => bic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null).ToArray(),
-                FitRankCriterion.KolmogorovSmirnov => fitted.Select(f => f.Ks).ToArray(),
-                FitRankCriterion.AndersonDarling => fitted.Select(f => f.Ad).ToArray(),
-                FitRankCriterion.ChiSquare => fitted.Select(f => f.Chi).ToArray(),
+                FitRankCriterion.Bic => [.. bic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null)],
+                FitRankCriterion.KolmogorovSmirnov => [.. fitted.Select(f => f.Ks)],
+                FitRankCriterion.AndersonDarling => [.. fitted.Select(f => f.Ad)],
+                FitRankCriterion.ChiSquare => [.. fitted.Select(f => f.Chi)],
                 FitRankCriterion.AverageRank => averages,
-                _ => aic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null).ToArray()
+                _ => [.. aic.Select(v => v.HasValue && double.IsFinite(v.Value) ? v : null)]
             };
 
             var finalRank = FitScoring.Ranks(keys);
 
-            var rows = new List<DistributionFitCandidate>();
-
-            for (var i = 0; i < fitted.Count; i++)
-            {
-                var f = fitted[i];
-
-                rows.Add(new DistributionFitCandidate(
+            List<DistributionFitCandidate> rows =
+            [
+                .. fitted.Select((f, i) => new DistributionFitCandidate(
                     f.Outcome.Model.Entry.Name,
                     f.Outcome.Model.Discrete,
                     UnivariateDistributionTools.LabelsFor(f.Outcome.Model.Entry, f.Outcome.Parameters.Length),
@@ -236,8 +234,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     adRank[i],
                     chiRank[i],
                     averageRank[i],
-                    finalRank[i]));
-            }
+                    finalRank[i]))
+            ];
 
             if (fitted.Any(f => f.Ad == null) && !discrete)
             {
@@ -252,7 +250,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
 
             return new DistributionFitRanking(values.Length, rankBy.ToString(),
-                rows.OrderBy(r => r.Rank).ToArray(), failed.ToArray(), notes.ToArray());
+                [.. rows.OrderBy(r => r.Rank)], [.. failed], [.. notes]);
         }
 
         [AdvancedAnalyticsTool("QuantileQuantilePlotPoints")]
@@ -306,7 +304,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             DistributionGuard.Values(values, nameof(values), 3);
             Limit(values);
 
-            if (maxPoints < 10 || maxPoints > 20000)
+            if (maxPoints is < 10 or > 20000)
             {
                 throw new ArgumentException($"maxPoints must be between 10 and 20000, got {maxPoints}.",
                     nameof(maxPoints));
@@ -320,7 +318,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
                 if (entry.Parameters.Length == 0 && !entry.Variadic)
                 {
-                    model = UnivariateModel.Create(distribution, Array.Empty<double>());
+                    model = UnivariateModel.Create(distribution, []);
                 }
                 else
                 {
@@ -369,11 +367,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 model.Entry.Name,
                 plottingPosition.ToString(),
                 model.Parameters,
-                index.Select(i => sorted[i]).ToArray(),
-                index.Select(i => positions[i]).ToArray(),
-                DistributionGuard.N(index.Select(i => theoretical[i]).ToArray()),
-                DistributionGuard.N(index.Select(i => theoreticalProbabilities[i]).ToArray()),
-                DistributionGuard.N(index.Select(i => positions[i]).ToArray()),
+                [.. index.Select(i => sorted[i])],
+                [.. index.Select(i => positions[i])],
+                DistributionGuard.N([.. index.Select(i => theoretical[i])]),
+                DistributionGuard.N([.. index.Select(i => theoreticalProbabilities[i])]),
+                DistributionGuard.N([.. index.Select(i => positions[i])]),
                 DistributionGuard.N(correlation),
                 DistributionGuard.N(slope),
                 DistributionGuard.N(intercept));
@@ -383,7 +381,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             if (count <= maxPoints)
             {
-                return Enumerable.Range(0, count).ToArray();
+                return [.. Enumerable.Range(0, count)];
             }
 
             var result = new int[maxPoints];
@@ -416,47 +414,49 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             return o.Estimated.Count(e => e) * Math.Log(n) - 2.0 * o.LogLikelihood;
         }
 
-        private static double[]? BuildFixed(DistributionEntry entry, string[]? names, double[]? values)
+        private static double[]? BuildFixed(DistributionEntry entry, string[]? fixedParameterNames,
+            double[]? fixedParameterValues)
         {
-            if (names == null || names.Length == 0)
+            if (fixedParameterNames == null || fixedParameterNames.Length == 0)
             {
-                if (values is { Length: > 0 })
+                if (fixedParameterValues is { Length: > 0 })
                 {
                     throw new ArgumentException("fixedParameterValues was given without fixedParameterNames.",
-                        "fixedParameterNames");
+                        nameof(fixedParameterNames));
                 }
 
                 return null;
             }
 
-            if (values == null || values.Length != names.Length)
+            if (fixedParameterValues == null || fixedParameterValues.Length != fixedParameterNames.Length)
             {
                 throw new ArgumentException(
-                    $"fixedParameterValues must have one value per name in fixedParameterNames ({names.Length}).",
-                    "fixedParameterValues");
+                    $"fixedParameterValues must have one value per name in fixedParameterNames ({fixedParameterNames.Length}).",
+                    nameof(fixedParameterValues));
             }
 
             var result = Enumerable.Repeat(double.NaN, entry.Parameters.Length).ToArray();
 
-            for (var i = 0; i < names.Length; i++)
+            for (var i = 0; i < fixedParameterNames.Length; i++)
             {
                 var index = Array.FindIndex(entry.Parameters,
-                    p => string.Equals(p.Name, names[i], StringComparison.OrdinalIgnoreCase));
+                    p => string.Equals(p.Name, fixedParameterNames[i], StringComparison.OrdinalIgnoreCase));
 
                 if (index < 0)
                 {
                     throw new ArgumentException(
-                        $"'{names[i]}' is not a parameter of {entry.Name}. Its parameters are: {string.Join(", ", entry.Parameters.Select(p => p.Name))}.",
-                        "fixedParameterNames");
+                        $"'{fixedParameterNames[i]}' is not a parameter of {entry.Name}. Its parameters are: {string.Join(", ", entry.Parameters.Select(p => p.Name))}.",
+                        nameof(fixedParameterNames));
                 }
 
-                if (!double.IsFinite(values[i]))
+                if (!double.IsFinite(fixedParameterValues[i]))
                 {
-                    throw new ArgumentException($"The fixed value for {names[i]} must be a finite number.",
-                        "fixedParameterValues");
+                    throw new ArgumentException(
+                        $"The fixed value for {fixedParameterNames[i]} must be a finite number.",
+                        nameof(fixedParameterValues));
                 }
 
-                result[index] = values[i];
+                result[index] = fixedParameterValues[i];
             }
 
             return result;
@@ -506,7 +506,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 DistributionGuard.N(model.Variance),
                 DistributionGuard.N(model.Median),
                 ks,
-                notes.ToArray());
+                [.. notes]);
         }
     }
 }

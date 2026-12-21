@@ -20,6 +20,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.ArchiveWrites
@@ -62,7 +63,17 @@ namespace Jube.Test.ArchiveWrites
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await dbContext.ArchiveKey.Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid)
+            return await dbContext.ArchiveKey
+                .Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 0)
+                .OrderBy(k => k.Key).ToListAsync();
+        }
+
+        private async Task<List<ArchiveKey>> LogicallyDeletedKeysAsync(Guid guid)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await dbContext.ArchiveKey
+                .Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 1)
                 .OrderBy(k => k.Key).ToListAsync();
         }
 
@@ -138,7 +149,7 @@ namespace Jube.Test.ArchiveWrites
         }
 
         [Fact]
-        public async Task NewKeysAreAddedAndKeysNoLongerProducedAreRemovedWithTheirVersionsAsync()
+        public async Task NewKeysAreAddedAndKeysNoLongerProducedAreLogicallyDeletedAndKeepTheirVersionsAsync()
         {
             var guid = await ArchiveAsync(Key("A", "1"), Key("Gone", "x"));
             await ReplaceAsync(guid, Key("A", "1"), Key("Gone", "y"));
@@ -152,14 +163,35 @@ namespace Jube.Test.ArchiveWrites
                 .Equal(("A", "1", (byte?)1), ("New", "z", (byte?)2));
 
             keys.Single(k => k.Key == "New").Version.Should().Be(1);
-            (await KeyVersionsAsync(guid)).Should().BeEmpty();
+
+            var gone = (await LogicallyDeletedKeysAsync(guid)).Should().ContainSingle().Subject;
+            gone.Key.Should().Be("Gone");
+            gone.DeletedDate.Should().NotBeNull();
+            gone.DeletedUser.Should().Be("ArchiveKeyReplace");
+            (await KeyVersionsAsync(guid)).Should().ContainSingle().Which.ArchiveKeyId.Should().Be(gone.Id);
+        }
+
+        [Fact]
+        public async Task ARequestKeyThatReturnsAfterBeingDroppedIsRevivedInsteadOfCollidingAsync()
+        {
+            var guid = await ArchiveAsync(Key("A", "1"), Key("B", "2"));
+            await ReplaceAsync(guid, Key("A", "1"));
+            (await KeysAsync(guid)).Select(k => k.Key).Should().Equal("A");
+
+            await ReplaceAsync(guid, Key("A", "1"), Key("B", "3"));
+
+            var keys = await KeysAsync(guid);
+            keys.Select(k => (k.Key, k.KeyValueString)).Should().Equal(("A", "1"), ("B", "3"));
+            keys.Single(k => k.Key == "B").Version.Should().Be(2);
+            keys.Single(k => k.Key == "B").DeletedDate.Should().BeNull();
+            (await LogicallyDeletedKeysAsync(guid)).Should().BeEmpty();
         }
 
         [Fact]
         public async Task AnotherRecordsKeysAreNeverTouchedAsync()
         {
-            var guid = await ArchiveAsync(Key("A", "1"));
-            var other = await ArchiveAsync(Key("A", "1"), Key("B", "2"));
+            var guid = await ArchiveAsync(Key("A", "1", 2));
+            var other = await ArchiveAsync(Key("A", "1", 2), Key("B", "2", 2));
 
             await ReplaceAsync(guid);
 
@@ -198,6 +230,32 @@ namespace Jube.Test.ArchiveWrites
 
             versions.Select(v => (v.Version, v.ResponseElevation, v.EntityAnalysisModelsReprocessingRuleInstanceId))
                 .Should().Equal((null, 1d, null), (1, 5d, 42));
+
+            versions[0].LastRewrittenDate.Should()
+                .BeNull("the first version is the record as first processed, never rewritten");
+            versions[1].LastRewrittenDate.Should()
+                .NotBeNull("the second version is the record as the first rewrite left it");
+            updated.LastRewrittenDate.Should().BeOnOrAfter(versions[1].LastRewrittenDate!.Value);
+        }
+
+        [Fact]
+        public async Task ABatchVersionCarriesTheLastRewrittenDateOfTheRecordItSupersedesAsync()
+        {
+            var guid = await ArchiveAsync();
+            await using var dbContext = fx.GetDbContext();
+            var repository = new ArchiveRepository(dbContext);
+
+            await repository.UpdateBatchAsync([
+                new Archive { EntityAnalysisModelInstanceEntryGuid = guid, Json = "{\"n\":1}" }
+            ]);
+            await repository.UpdateBatchAsync([
+                new Archive { EntityAnalysisModelInstanceEntryGuid = guid, Json = "{\"n\":2}" }
+            ]);
+
+            var versions = await dbContext.ArchiveVersion.Where(v => v.EntityAnalysisModelInstanceEntryGuid == guid)
+                .OrderBy(v => v.Id).ToListAsync();
+
+            versions.Select(v => v.LastRewrittenDate.HasValue).Should().Equal(false, true);
         }
 
         [Fact]

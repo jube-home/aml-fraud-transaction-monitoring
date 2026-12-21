@@ -105,12 +105,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (eta <= 0)
             {
-                throw new ArgumentOutOfRangeException("eta", "The shape eta must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(eta), "The shape eta must be positive.");
             }
 
             if (b <= 0)
             {
-                throw new ArgumentOutOfRangeException("b", "The scale b must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(b), "The scale b must be positive.");
             }
 
             this.eta = eta;

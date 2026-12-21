@@ -27,17 +27,15 @@ namespace Jube.Analytics
 
             var groups = stratify
                 ? rows.GroupBy(i => labels[i]).OrderBy(g => g.Key).Select(g => g.ToArray()).ToList()
-                : [rows.ToArray()];
+                : [[.. rows]];
 
             var random = new Random(seed);
             var train = new List<int>();
             var validation = new List<int>();
             var test = new List<int>();
 
-            foreach (var group in groups)
+            foreach (var shuffled in groups.Select(group => group.ToArray()))
             {
-                var shuffled = group.ToArray();
-
                 for (var i = shuffled.Length - 1; i > 0; i--)
                 {
                     var j = random.Next(i + 1);
@@ -101,12 +99,10 @@ namespace Jube.Analytics
 
         private static void Validate(double train, double validation, double test)
         {
-            foreach (var fraction in new[] { train, validation, test })
+            if (new[] { train, validation, test }.Any(fraction =>
+                    double.IsNaN(fraction) || fraction < 0 || fraction > 1))
             {
-                if (double.IsNaN(fraction) || fraction < 0 || fraction > 1)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(train), "Fractions must be between 0 and 1.");
-                }
+                throw new ArgumentOutOfRangeException(nameof(train), "Fractions must be between 0 and 1.");
             }
 
             if (train + validation + test > 1 + 1e-9)

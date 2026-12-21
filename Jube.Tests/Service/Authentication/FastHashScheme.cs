@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Threading;
 using Jube.Service.Authentication.Interfaces;
 using AuthEngine = Jube.Service.Authentication.Authentication;
@@ -32,7 +31,7 @@ public sealed class FastHashScheme : IPasswordHashScheme
     {
         Interlocked.Increment(ref verifyCalls);
 
-        if (passwordHash == Stored(AuthEngine.DummyPassword, key ?? String.Empty))
+        if (passwordHash == Stored(AuthEngine.DummyPassword, key ?? string.Empty))
         {
             Interlocked.Increment(ref dummyVerifyCalls);
         }

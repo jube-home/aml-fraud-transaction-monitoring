@@ -22,7 +22,7 @@ namespace Jube.Service.Query.CaseJournal
             new()
             {
                 Schema = source.Schema,
-                Rows = source.Rows?.Select(row => row.ToDictionary(kv => kv.Key, kv => (object?)kv.Value)).ToList()
+                Rows = source.Rows?.Select(row => row.ToDictionary(kv => kv.Key, object? (kv) => kv.Value)).ToList()
             };
     }
 }

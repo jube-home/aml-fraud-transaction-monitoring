@@ -23,12 +23,7 @@ namespace Jube.Service.Extensions
             var text = FunctionToolInput.Text(options, nameof(options), 1000);
             var error = text.FuzzyOptionsError();
 
-            if (error.Length > 0)
-            {
-                throw new ArgumentException(error, nameof(options));
-            }
-
-            return text;
+            return error.Length > 0 ? throw new ArgumentException(error, nameof(options)) : text;
         }
     }
 }

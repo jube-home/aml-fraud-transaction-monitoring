@@ -314,8 +314,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             solver.Optimize();
             solver.TraceObjective();
 
-            Model.Weights = new[] { 1.0 };
-            Model.SupportVectors = new[] { Kernel.CreateVector(weights.First(weights.Length - 1)) };
+            Model.Weights = [1.0];
+            Model.SupportVectors = [Kernel.CreateVector(weights.First(weights.Length - 1))];
             Model.Threshold = weights[biasIndex];
             Model.IsProbabilistic = true;
         }

@@ -1,0 +1,186 @@
+# ZAP Automation Framework plan: the invoke pass, the endpoints the outside world sends transactions to. The
+# OpenAPI document names them but describes neither their path parameters nor their bodies, so an import sends
+# them nothing to attack; here each is sent as a real caller sends it (a transaction in JSON to the seeded JSON
+# model and in XML to the seeded XML model, the asynchronous and queued forms, the callback, a sanctions check, a
+# tag, the model recalls) and those requests are what the jube-deep policy then attacks, API key on every one.
+# The two synchronous transactions must be answered 200 before the attack starts, or the pass stops: an attack on
+# a request the application turns away proves nothing about the engine behind it.
+#
+# Run by scan.sh, which supplies the ${...} values and inserts policy.yaml.
+
+env:
+  contexts:
+    - name: jube
+      urls:
+        - "${ZAP_TARGET}"
+      includePaths:
+        - "${ZAP_TARGET}/.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    continueOnFailure: false
+    progressToStdout: true
+
+jobs:
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "Graal.js"
+      name: count-requests
+      source: /zap/wrk/scripts/count-requests.js
+
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 20
+      enableTags: false
+
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: The scan identity's API key on every request
+        matchType: req_header
+        matchString: X-API-KEY
+        matchRegex: false
+        replacementString: "${ZAP_API_KEY}"
+
+  - type: requestor
+    requests:
+      - name: A transaction in JSON, answered in the request
+        url: "${ZAP_TARGET}/api/Invoke/EntityAnalysisModel/${ZAP_JSON_MODEL}"
+        method: POST
+        headers:
+          - "Content-Type: application/json"
+        data: "{\"AccountId\":\"Test1\",\"TxnId\":\"0987654321\",\"TxnDateTime\":\"2018-08-19T21:41:37.330\",\"Currency\":\"826\",\"ResponseCode\":\"0\",\"CurrencyAmount\":\"123.45\",\"SettlementAmount\":\"100000\",\"AccountCurrency\":\"566\",\"IP\":\"8.8.8.8\",\"DeviceId\":\"OlaRoseGoldPhone6\",\"ChannelId\":\"1\",\"ServiceCode\":\"DID\",\"ToAccountId\":\"MTN\",\"Email\":\"please@hash.me\",\"BillingFirstName\":\"Robert\",\"BillingLastName\":\"Mugabe\",\"BillingCountry\":\"DE\",\"AmountEUR\":\"100.0000\",\"OrderId\":\"10607324128\"}"
+        responseCode: 200
+      - name: A transaction in XML
+        url: "${ZAP_TARGET}/api/Invoke/EntityAnalysisModel/${ZAP_XML_MODEL}"
+        method: POST
+        headers:
+          - "Content-Type: application/xml"
+        data: "<?xml version=\"1.0\" encoding=\"utf-8\"?><Transaction><AccountId>Test1</AccountId><TxnId>0987654321</TxnId><TxnDateTime>2018-08-19T21:41:37.247</TxnDateTime><Currency>826</Currency><ResponseCode>0</ResponseCode><CurrencyAmount>123.45</CurrencyAmount><SettlementAmount>100000</SettlementAmount><AccountCurrency>566</AccountCurrency><IP>8.8.8.8</IP><DeviceId>OlaRoseGoldPhone6</DeviceId><ChannelId>1</ChannelId><ServiceCode>DID</ServiceCode><ToAccountId>MTN</ToAccountId><Email>please@hash.me</Email><BillingFirstName>Robert</BillingFirstName><BillingLastName>Mugabe</BillingLastName><BillingCountry>DE</BillingCountry><AmountEUR>100.0000</AmountEUR><OrderId>10607324128</OrderId></Transaction>"
+        responseCode: 200
+      - name: A transaction in JSON, asynchronous
+        url: "${ZAP_TARGET}/api/Invoke/EntityAnalysisModel/${ZAP_JSON_MODEL}/true"
+        method: POST
+        headers:
+          - "Content-Type: application/json"
+        data: "{\"AccountId\":\"Test1\",\"TxnId\":\"0987654321\",\"TxnDateTime\":\"2018-08-19T21:41:37.330\",\"Currency\":\"826\",\"ResponseCode\":\"0\",\"CurrencyAmount\":\"123.45\",\"SettlementAmount\":\"100000\",\"AccountCurrency\":\"566\",\"IP\":\"8.8.8.8\",\"DeviceId\":\"OlaRoseGoldPhone6\",\"ChannelId\":\"1\",\"ServiceCode\":\"DID\",\"ToAccountId\":\"MTN\",\"Email\":\"please@hash.me\",\"BillingFirstName\":\"Robert\",\"BillingLastName\":\"Mugabe\",\"BillingCountry\":\"DE\",\"AmountEUR\":\"100.0000\",\"OrderId\":\"10607324128\"}"
+      - name: A transaction in JSON, queued
+        url: "${ZAP_TARGET}/api/Invoke/Queue/EntityAnalysisModel/${ZAP_JSON_MODEL}"
+        method: POST
+        headers:
+          - "Content-Type: application/json"
+        data: "{\"AccountId\":\"Test1\",\"TxnId\":\"0987654321\",\"TxnDateTime\":\"2018-08-19T21:41:37.330\",\"Currency\":\"826\",\"ResponseCode\":\"0\",\"CurrencyAmount\":\"123.45\",\"SettlementAmount\":\"100000\",\"AccountCurrency\":\"566\",\"IP\":\"8.8.8.8\",\"DeviceId\":\"OlaRoseGoldPhone6\",\"ChannelId\":\"1\",\"ServiceCode\":\"DID\",\"ToAccountId\":\"MTN\",\"Email\":\"please@hash.me\",\"BillingFirstName\":\"Robert\",\"BillingLastName\":\"Mugabe\",\"BillingCountry\":\"DE\",\"AmountEUR\":\"100.0000\",\"OrderId\":\"10607324128\"}"
+      - name: The callback of an asynchronous transaction
+        url: "${ZAP_TARGET}/api/Invoke/EntityAnalysisModel/Callback/${ZAP_JSON_MODEL}"
+        method: GET
+      - name: A sanctions check
+        url: "${ZAP_TARGET}/api/Invoke/Sanction?multiPartString=Robert%20Mugabe&distance=2"
+        method: GET
+      - name: A tag on an archived transaction
+        url: "${ZAP_TARGET}/api/Invoke/Archive/Tag"
+        method: PUT
+        headers:
+          - "Content-Type: application/json"
+        data: "{\"entityAnalysisModelInstanceEntryGuid\":\"${ZAP_JSON_MODEL}\",\"tag\":[\"Fraud\"]}"
+      - name: A recall of an exhaustive model
+        url: "${ZAP_TARGET}/api/Invoke/ExhaustiveSearchInstance/${ZAP_JSON_MODEL}"
+        method: POST
+        headers:
+          - "Content-Type: application/json"
+        data: "{\"AmountEUR\":100.0,\"CurrencyAmount\":123.45}"
+      - name: A batch recall of an exhaustive model
+        url: "${ZAP_TARGET}/api/Invoke/ExhaustiveSearchInstance/${ZAP_JSON_MODEL}/Batch"
+        method: POST
+        headers:
+          - "Content-Type: text/csv"
+        data: "AmountEUR,CurrencyAmount\n100.0,123.45\n"
+      - name: A recall of an advanced analytics model
+        url: "${ZAP_TARGET}/api/Invoke/AdvancedAnalytics/${ZAP_JSON_MODEL}"
+        method: POST
+        headers:
+          - "Content-Type: application/json"
+        data: "{\"AmountEUR\":100.0,\"CurrencyAmount\":123.45}"
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  # The transaction's fields, its XML elements and attributes, the path segments, and here the request headers too:
+  # this is the endpoint the outside world calls, and what it reads from a request is the platform's input.
+  - type: activeScan-config
+    parameters:
+      maxRuleDurationInMins: ${ZAP_RULE_MINUTES}
+      maxScanDurationInMins: ${ZAP_SCAN_MINUTES}
+      maxAlertsPerRule: 20
+      handleAntiCSRFTokens: false
+      injectPluginIdInHeader: true
+      threadPerHost: ${ZAP_THREADS}
+    inputVectors:
+      urlQueryStringAndDataDrivenNodes:
+        enabled: true
+        addParam: true
+        odata: false
+      postData:
+        enabled: true
+        multiPartFormData: true
+        xml: true
+        json:
+          enabled: true
+          scanNullValues: true
+        googleWebToolkit: false
+        directWebRemoting: false
+      urlPath: true
+      httpHeaders:
+        enabled: true
+        allRequests: true
+      cookieData:
+        enabled: false
+        encodeCookieValues: false
+      scripts: true
+
+  # policy.yaml
+
+  - type: activeScan
+    parameters:
+      context: jube
+      policy: jube-deep
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "Graal.js"
+      name: write-evidence
+      source: /zap/wrk/scripts/write-evidence.js
+
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: write-evidence
+
+  - type: report
+    parameters:
+      template: traditional-json-plus
+      reportDir: /zap/wrk
+      reportFile: report.json
+
+  - type: report
+    parameters:
+      template: traditional-html-plus
+      reportDir: /zap/wrk
+      reportFile: report.html
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md

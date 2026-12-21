@@ -19,27 +19,65 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class AskJoobyFileRepository(DbContext dbContext, int tenantRegistryId, string userName = null)
+    public class AskJoobyFileRepository(
+        DbContext dbContext,
+        int tenantRegistryId,
+        string userName = null,
+        bool restrictToOwner = false)
     {
+        private IQueryable<AskJoobyFile> Visible()
+        {
+            var query = dbContext.AskJoobyFile
+                .Where(w => w.AskJoobyConversation.TenantRegistryId == tenantRegistryId
+                            && (w.Deleted == 0 || w.Deleted == null));
+
+            if (!restrictToOwner)
+            {
+                return query;
+            }
+
+            var owner = (userName ?? string.Empty).ToLowerInvariant();
+
+            return query.Where(w => w.CreatedUser != null && w.CreatedUser.ToLower() == owner);
+        }
+
+        private IQueryable<AskJoobyFile> Attached()
+        {
+            return Visible().Where(w => w.ParentAskJoobyFileId == null);
+        }
+
         public Task<List<AskJoobyFile>> ListByConversationAsync(int askJoobyConversationId,
             CancellationToken token = default)
         {
-            return dbContext.AskJoobyFile
-                .Where(w => w.AskJoobyConversationId == askJoobyConversationId
-                            && w.AskJoobyConversation.TenantRegistryId == tenantRegistryId
-                            && (w.Deleted == 0 || w.Deleted == null))
+            return Attached()
+                .Where(w => w.AskJoobyConversationId == askJoobyConversationId)
                 .OrderBy(o => o.Id)
                 .ToListAsync(token);
         }
 
         public Task<AskJoobyFile> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.AskJoobyFile.FirstOrDefaultAsync(w =>
-                w.Id == id && w.AskJoobyConversation.TenantRegistryId == tenantRegistryId
-                           && (w.Deleted == 0 || w.Deleted == null), token);
+            return Attached().FirstOrDefaultAsync(w => w.Id == id, token);
+        }
+
+        public Task<List<AskJoobyFile>> ListChildrenAsync(int parentId, CancellationToken token = default)
+        {
+            return Visible()
+                .Where(w => w.ParentAskJoobyFileId == parentId)
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
+        public async Task<long> SumSizeByConversationAsync(int askJoobyConversationId,
+            CancellationToken token = default)
+        {
+            return await Visible()
+                .Where(w => w.AskJoobyConversationId == askJoobyConversationId)
+                .SumAsync(w => w.Size, token) ?? 0;
         }
 
         public Task<List<AskJoobyFile>> ListByMessageIdsAsync(IReadOnlyCollection<int> messageIds,
@@ -50,17 +88,19 @@ namespace Jube.Data.Repository
                 return Task.FromResult(new List<AskJoobyFile>());
             }
 
-            return dbContext.AskJoobyFile
-                .Where(w => w.AskJoobyMessageId.HasValue && messageIds.Contains(w.AskJoobyMessageId.Value)
-                                                         && (w.Deleted == 0 || w.Deleted == null))
+            return Attached()
+                .Where(w => w.AskJoobyMessageId.HasValue && messageIds.Contains(w.AskJoobyMessageId.Value))
                 .ToListAsync(token);
         }
 
         public Task AttachToMessageAsync(IReadOnlyCollection<int> fileIds, int askJoobyMessageId,
+            int? askJoobyConversationId = null,
             CancellationToken token = default)
         {
-            return dbContext.AskJoobyFile
-                .Where(w => fileIds.Contains(w.Id) && w.AskJoobyConversation.TenantRegistryId == tenantRegistryId)
+            return Attached()
+                .Where(w => fileIds.Contains(w.Id)
+                            && (askJoobyConversationId == null
+                                || w.AskJoobyConversationId == askJoobyConversationId))
                 .Set(s => s.AskJoobyMessageId, askJoobyMessageId)
                 .UpdateAsync(token);
         }
@@ -76,9 +116,8 @@ namespace Jube.Data.Repository
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
-            var records = await dbContext.AskJoobyFile
-                .Where(w => w.Id == id && w.AskJoobyConversation.TenantRegistryId == tenantRegistryId
-                                       && (w.Deleted == 0 || w.Deleted == null))
+            var records = await Attached()
+                .Where(w => w.Id == id)
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)
@@ -88,6 +127,13 @@ namespace Jube.Data.Repository
             {
                 throw new KeyNotFoundException();
             }
+
+            await Visible()
+                .Where(w => w.ParentAskJoobyFileId == id)
+                .Set(s => s.Deleted, Convert.ToByte(1))
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .UpdateAsync(token);
         }
     }
 }

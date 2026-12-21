@@ -21,6 +21,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         public const string PromoteModel = "Advanced Analytics Promote Model";
 
         public static readonly IReadOnlyList<string> All =
-            new[] { Analytics, Training, Recall, PromoteModel };
+            [Analytics, Training, Recall, PromoteModel];
     }
 }

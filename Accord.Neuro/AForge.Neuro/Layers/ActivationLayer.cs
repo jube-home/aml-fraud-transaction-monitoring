@@ -52,9 +52,9 @@ namespace Accord.Neuro
         /// </remarks>
         public void SetActivationFunction(IActivationFunction function)
         {
-            for (var i = 0; i < neurons.Length; i++)
+            foreach (var neuron in neurons)
             {
-                ((ActivationNeuron)neurons[i]).ActivationFunction = function;
+                ((ActivationNeuron)neuron).ActivationFunction = function;
             }
         }
     }

@@ -102,7 +102,7 @@ namespace Jube.Service.Query.Icons
         [Description("Lists the icon files available to the user interface, as the file names found in the " +
                      "icons directory of the web root, in directory enumeration order. Read-only.")]
         [ServiceOperation("IconsGet", OperationKind.Read, Idempotent = true)]
-        public Task<List<IconDto>> GetAsync(CancellationToken token = default)
+        public Task<List<IconsDto>> GetAsync(CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
 

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have permission to read the Archive Keys of this model.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Only the platform owner can do this with the Archive Keys.</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>The Archive Keys record was not found.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>The model was not found.</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>The Archive Keys can only be built again once they are indexed or have failed.</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>Not flagged as an Archive Key, or not yet seen by the engine.</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>Takes effect after approval and synchronisation on every engine node.</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>Queued: the Archive Keys will be built shortly.</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>The Archive Keys are being built: {0}%.</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>The Archive Keys build is continuing from where it stopped: {0}%.</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>The Archive Keys are built, completed {0}.</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>Building the Archive Keys failed. {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>No longer flagged as an Archive Key. Keys already built are kept.</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>A step took longer than the database allows. Request the build again to continue it.</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>The same key was found twice for one transaction.</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>The database ran out of resources such as disk space, memory or connections.</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>The build stopped on an unexpected database condition.</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>The kind of field is not one that has Archive Keys.</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>The guid of the field is required.</value>
+  </data>
+</root>

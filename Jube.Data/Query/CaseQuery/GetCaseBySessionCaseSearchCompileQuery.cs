@@ -39,7 +39,7 @@ namespace Jube.Data.Query.CaseQuery
         {
             this.dbContext = dbContext;
             userName = user;
-            this.reportConnectionString = reportConnectionString ?? dbContext.Connection.ConnectionString;
+            this.reportConnectionString = reportConnectionString ?? dbContext.ConnectionString;
             this.log = log;
             processCaseQuery = new ProcessCaseQuery(this.dbContext, userName);
         }
@@ -61,7 +61,7 @@ namespace Jube.Data.Query.CaseQuery
             var sw = new Stopwatch();
             sw.Start();
 
-            using var postgres = new Postgres(reportConnectionString, log);
+            using var postgres = new Postgres(reportConnectionString, log, consumer: "SessionCaseSearch");
 
             var caseId = await
                 postgres.ExecuteScalarIdAsync("select \"Case\".\"Id\""
@@ -81,7 +81,7 @@ namespace Jube.Data.Query.CaseQuery
                 {
                     SessionCaseSearchCompiledSqlId = modelCompiled.Id,
                     Records = 1,
-                    ResponseTime = sw.Elapsed.Milliseconds
+                    ResponseTime = (int)sw.ElapsedMilliseconds
                 };
 
                 await sessionCaseSearchCompiledSqlExecutionRepository.InsertAsync(modelInsertNotFound, token);
@@ -98,7 +98,7 @@ namespace Jube.Data.Query.CaseQuery
             {
                 SessionCaseSearchCompiledSqlId = modelCompiled.Id,
                 Records = 1,
-                ResponseTime = sw.Elapsed.Milliseconds
+                ResponseTime = (int)sw.ElapsedMilliseconds
             };
 
             await sessionCaseSearchCompiledSqlExecutionRepository.InsertAsync(modelInsertFound, token);

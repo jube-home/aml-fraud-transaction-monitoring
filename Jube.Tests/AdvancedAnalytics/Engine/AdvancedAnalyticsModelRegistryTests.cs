@@ -39,7 +39,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [Fact]
         public void AnUnknownKindIsRefusedWithAClearMessageNamingTheRegisteredKinds()
         {
-            var json =
+            const string json =
                 "{\"kind\":\"NoSuchFamily\",\"schemaVersion\":1,\"inputCount\":1,\"variablesInOrder\":[\"A\"],\"payload\":{},\"calibrator\":null}";
 
             var act = () => AdvancedAnalyticsModelRegistry.Build(json);
@@ -63,7 +63,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [Fact]
         public void AKnownKindWithACorruptPayloadIsRefused()
         {
-            var json =
+            const string json =
                 "{\"kind\":\"LogisticRegressionPipeline\",\"schemaVersion\":1,\"inputCount\":1,\"variablesInOrder\":[\"A\"],\"payload\":{\"weights\":1},\"calibrator\":null}";
 
             var act = () => AdvancedAnalyticsModelRegistry.Build(json);

@@ -212,7 +212,8 @@ namespace Jube.Test.Dictionary.Models
             left.GetHashCode().Should().Be(right.GetHashCode());
             left.Equals((object)right).Should().BeTrue();
             // ReSharper disable once SuspiciousTypeConversion.Global
-            left.Equals("not an internal value").Should().BeFalse();
+            object other = "not an internal value";
+            left.Equals(other).Should().BeFalse();
         }
 
         [Fact]

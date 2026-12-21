@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class DVineCopulaTests
     {
         private static double Correlation(double[] a, double[] b)
@@ -43,14 +44,6 @@ namespace Jube.Test.Analytics
         {
             var random = new Random(seed);
 
-            double Normal()
-            {
-                var u1 = 1d - random.NextDouble();
-                var u2 = random.NextDouble();
-
-                return Math.Sqrt(-2d * Math.Log(u1)) * Math.Cos(2d * Math.PI * u2);
-            }
-
             var x1 = new double[n];
             var x2 = new double[n];
             var x3 = new double[n];
@@ -63,6 +56,14 @@ namespace Jube.Test.Analytics
             }
 
             return [x1, x2, x3];
+
+            double Normal()
+            {
+                var u1 = 1d - random.NextDouble();
+                var u2 = random.NextDouble();
+
+                return Math.Sqrt(-2d * Math.Log(u1)) * Math.Cos(2d * Math.PI * u2);
+            }
         }
 
         private static double StandardDeviation(double[] values)
@@ -130,16 +131,8 @@ namespace Jube.Test.Analytics
         {
             var random = new Random(31);
 
-            double Normal()
-            {
-                var u1 = 1d - random.NextDouble();
-                var u2 = random.NextDouble();
-
-                return Math.Sqrt(-2d * Math.Log(u1)) * Math.Cos(2d * Math.PI * u2);
-            }
-
             const double rho = 0.65;
-            var n = 2000;
+            const int n = 2000;
             var x1 = new double[n];
             var x2 = new double[n];
 
@@ -156,6 +149,16 @@ namespace Jube.Test.Analytics
             var s2 = synthetic.Select(r => r[1]).ToArray();
 
             Correlation(s1, s2).Should().BeApproximately(rho, 0.08);
+
+            return;
+
+            double Normal()
+            {
+                var u1 = 1d - random.NextDouble();
+                var u2 = random.NextDouble();
+
+                return Math.Sqrt(-2d * Math.Log(u1)) * Math.Cos(2d * Math.PI * u2);
+            }
         }
     }
 }

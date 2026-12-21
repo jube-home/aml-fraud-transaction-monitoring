@@ -1,0 +1,22 @@
+{
+  "name": "Jube",
+  "uri": "http://jube.io/schema/process/1.0",
+  "prefix": "jube",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
+  "associations": [],
+  "types": [
+    {
+      "name": "Bound",
+      "extends": ["camunda:InputParameter", "camunda:OutputParameter"],
+      "properties": [
+        {
+          "name": "variable",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    }
+  ]
+}

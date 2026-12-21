@@ -40,7 +40,7 @@ namespace Jube.AskJooby.Tools.Export.Interfaces
             {
                 lock (gate)
                 {
-                    return files.ToArray();
+                    return [.. files];
                 }
             }
         }

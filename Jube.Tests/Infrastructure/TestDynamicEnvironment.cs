@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace Jube.Test.Infrastructure
@@ -22,14 +23,29 @@ namespace Jube.Test.Infrastructure
         private static readonly Lock gate = new();
         private static readonly string[] requiredKeys = ["ConnectionString", "JWTKey", "PasswordHashingKey"];
 
+        private static readonly IReadOnlyDictionary<string, string> hostDefaults = new Dictionary<string, string>
+        {
+            ["PlatformHoldPollMilliseconds"] = "0"
+        };
+
         public static Jube.DynamicEnvironment.DynamicEnvironment Create(
-            IReadOnlyDictionary<string, string>? overrides = null)
+            IReadOnlyDictionary<string, string>? overrides = null, bool applyHostDefaults = true)
         {
             lock (gate)
             {
-                var keys = overrides == null
-                    ? requiredKeys
-                    : [.. requiredKeys, .. overrides.Keys];
+                var merged = applyHostDefaults
+                    ? new Dictionary<string, string>(hostDefaults)
+                    : new Dictionary<string, string>();
+
+                if (overrides != null)
+                {
+                    foreach (var (key, value) in overrides)
+                    {
+                        merged[key] = value;
+                    }
+                }
+
+                var keys = requiredKeys.Concat(merged.Keys).Distinct().ToArray();
 
                 var originalValues = new string?[keys.Length];
 
@@ -37,7 +53,7 @@ namespace Jube.Test.Infrastructure
                 {
                     originalValues[i] = Environment.GetEnvironmentVariable(keys[i]);
 
-                    var value = overrides != null && overrides.TryGetValue(keys[i], out var overrideValue)
+                    var value = merged.TryGetValue(keys[i], out var overrideValue)
                         ? overrideValue
                         : $"unit-test-{keys[i]}";
 

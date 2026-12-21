@@ -18,12 +18,16 @@
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Models
 {
+    using MessagePack;
     using System;
 
+    [MessagePackObject]
     public class TagMessage
     {
-        public string[] Tag { get; init; }
-        public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
-        public string UserName { get; set; }
+        [Key(0)] public string[] Tag { get; init; }
+        [Key(1)] public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(2)] public string UserName { get; set; }
+        [Key(3)] public DateTime EnqueuedDate { get; set; }
+        [Key(4)] public DateTime? AttemptedDate { get; set; }
     }
 }

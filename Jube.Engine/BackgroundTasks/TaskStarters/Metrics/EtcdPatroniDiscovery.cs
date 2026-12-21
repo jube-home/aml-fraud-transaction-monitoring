@@ -21,20 +21,21 @@ using System.Threading.Tasks;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class EtcdPatroniDiscovery
+    public static class EtcdPatroniDiscovery
     {
         private const int DefaultMaxNodes = 5;
         private const int DefaultEtcdClientPort = 2379;
         private const int DefaultPatroniApiPort = 8008;
 
-        public Task<List<string>> DiscoverEtcdEndpointsAsync(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+        public static Task<List<string>> DiscoverEtcdEndpointsAsync(
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             CancellationToken token = default)
         {
             return DiscoverAsync(dynamicEnvironment, "EtcdEndpoints", "EtcdDiscoveryPrefix", "etcd",
                 "EtcdClientPort", DefaultEtcdClientPort, token);
         }
 
-        public Task<List<string>> DiscoverPatroniEndpointsAsync(
+        public static Task<List<string>> DiscoverPatroniEndpointsAsync(
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             CancellationToken token = default)
         {

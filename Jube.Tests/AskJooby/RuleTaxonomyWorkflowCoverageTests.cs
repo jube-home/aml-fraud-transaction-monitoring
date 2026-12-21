@@ -27,10 +27,10 @@ using Xunit;
 namespace Jube.Test.AskJooby
 {
     [Trait("Category", "Unit")]
-    public sealed class RuleTaxonomyWorkflowCoverageTests
+    public sealed partial class RuleTaxonomyWorkflowCoverageTests
     {
-        private static readonly Regex taxonomyRow =
-            new(@"^\|\s*(?<number>\d+)\s*\|\s*\*\*(?<title>[^*]+)\*\*\s*\|", RegexOptions.Compiled);
+        [GeneratedRegex(@"^\|\s*(?<number>\d+)\s*\|\s*\*\*(?<title>[^*]+)\*\*\s*\|")]
+        private static partial Regex TaxonomyRow();
 
         private static string TaxonomyPath =>
             Path.Combine(PenTestPaths.RepositoryRoot, "docs", "RuleTaxonomy", "index.md");
@@ -40,7 +40,7 @@ namespace Jube.Test.AskJooby
             return
             [
                 .. File.ReadLines(TaxonomyPath)
-                    .Select(line => taxonomyRow.Match(line))
+                    .Select(line => TaxonomyRow().Match(line))
                     .Where(match => match.Success)
                     .Select(match => (int.Parse(match.Groups["number"].Value),
                         match.Groups["title"].Value.Trim()))
@@ -193,21 +193,16 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void EveryNodeIsOwnedByAnAgentThatActuallyHoldsTheToolsItNames()
         {
-            var broken = new List<string>();
-
-            foreach (var workflow in RuleTaxonomyWorkflows.All)
-            {
-                foreach (var node in workflow.Nodes)
+            var broken = RuleTaxonomyWorkflows.All
+                .SelectMany(workflow => workflow.Nodes.SelectMany(node =>
                 {
                     var held = AgentDefinitions.HierarchyToolNames
                         .GetValueOrDefault(node.Agent, []).ToHashSet(StringComparer.Ordinal);
 
-                    foreach (var tool in node.Tools.Where(tool => !held.Contains(tool)))
-                    {
-                        broken.Add($"{workflow.Id}/{node.Id} -> {node.Agent} lacks {tool}");
-                    }
-                }
-            }
+                    return node.Tools.Where(tool => !held.Contains(tool))
+                        .Select(tool => $"{workflow.Id}/{node.Id} -> {node.Agent} lacks {tool}");
+                }))
+                .ToList();
 
             broken.Should().BeEmpty("a step delegated to an agent that cannot perform it is refused on "
                                     + "arrival: " + string.Join("; ", broken));

@@ -39,7 +39,9 @@ namespace Jube.AskJooby.Tools.DataCache
             "when the table was created) before PreviewDataRows or QueryCachedData, so you know what " +
             "column names and roughly what value shapes are actually available to filter on, and so " +
             "you can judge whether reading more of it is sensible or absurd before you ask for it.")]
+#pragma warning disable VSTHRD200
         public async Task<string> InspectDataSchema(
+#pragma warning restore VSTHRD200
             [Description("The data_pointer returned when the table was cached.")]
             string dataPointer)
         {
@@ -71,7 +73,9 @@ namespace Jube.AskJooby.Tools.DataCache
             "does not filter cleanly, but check the token cost InspectDataSchema reports first -- " +
             "walking a large table window by window will cost more than every row of it would, and a " +
             "tighter QueryCachedData filter or a narrower SQL query is nearly always the better move.")]
+#pragma warning disable VSTHRD200
         public async Task<string> PreviewDataRows(
+#pragma warning restore VSTHRD200
             [Description("The data_pointer returned when the table was cached.")]
             string dataPointer,
             [Description("How many rows to preview. Capped at 20.")]
@@ -117,7 +121,9 @@ namespace Jube.AskJooby.Tools.DataCache
             "Supported operators: = != > < >= <= and contains (substring match on a text column). " +
             "String values should be quoted; numbers should not. Column names must match " +
             "InspectDataSchema's output exactly.")]
+#pragma warning disable VSTHRD200
         public async Task<string> QueryCachedData(
+#pragma warning restore VSTHRD200
             [Description("The data_pointer returned when the table was cached.")]
             string dataPointer,
             [Description("The filter condition(s) -- see the tool description for the syntax.")]

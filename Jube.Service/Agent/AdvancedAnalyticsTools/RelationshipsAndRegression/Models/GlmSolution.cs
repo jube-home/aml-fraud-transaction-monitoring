@@ -20,10 +20,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 {
     internal sealed class GlmSolution
     {
-        public double[] Beta { get; init; } = Array.Empty<double>();
-        public double[][] Covariance { get; init; } = Array.Empty<double[]>();
-        public double[] Mean { get; init; } = Array.Empty<double>();
-        public double[] Eta { get; init; } = Array.Empty<double>();
+        public double[] Beta { get; init; } = [];
+        public double[][] Covariance { get; init; } = [];
+        public double[] Mean { get; init; } = [];
+        public double[] Eta { get; init; } = [];
         public double Deviance { get; init; }
         public double NullDeviance { get; init; }
         public double Pearson { get; init; }
@@ -34,8 +34,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public int N { get; init; }
         public int K { get; init; }
         public double LogLikelihood { get; init; }
-        public double[] DevianceResiduals { get; init; } = Array.Empty<double>();
-        public string[] Terms { get; init; } = Array.Empty<string>();
-        public List<string> Warnings { get; init; } = new();
+        public double[] DevianceResiduals { get; init; } = [];
+        public string[] Terms { get; init; } = [];
+        public List<string> Warnings { get; init; } = [];
     }
 }

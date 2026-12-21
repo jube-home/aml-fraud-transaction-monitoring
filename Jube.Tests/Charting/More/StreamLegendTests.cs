@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class StreamLegendTests
     {
         [Fact]
@@ -60,8 +61,8 @@ namespace Jube.Test.Charting.More
         public void StreamChartsDrawOneShapePerSeriesWithSlotMarks()
         {
             var svg = MoreSamples.Stream(false).Render();
-            Regex.Matches(svg, "<path class=\"st\"").Count.Should().Be(6);
-            Regex.Matches(svg, "class=\"mk s\\d\"").Count.Should().Be(6 * 48);
+            Regex.Count(svg, "<path class=\"st\"").Should().Be(6);
+            Regex.Count(svg, "class=\"mk s\\d\"").Should().Be(6 * 48);
             svg.Should().Contain("Share:").And.Contain("class=\"sbar\"");
             MoreAssert.IsSafe(svg);
         }

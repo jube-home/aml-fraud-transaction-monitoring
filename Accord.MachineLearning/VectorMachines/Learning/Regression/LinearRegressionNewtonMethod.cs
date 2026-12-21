@@ -213,9 +213,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             LinearNewtonMethod.Xv(Kernel, Inputs, biasIndex, w, z);
 
             double f = 0;
-            for (var i = 0; i < w.Length; i++)
+            foreach (var weight in w)
             {
-                f += w[i] * w[i];
+                f += weight * weight;
             }
 
             f /= 2;
@@ -335,8 +335,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
             // Create the machine
             Model.NumberOfInputs = weights.Length;
-            Model.SupportVectors = new[] { Kernel.CreateVector(weights) };
-            Model.Weights = new[] { 1.0 };
+            Model.SupportVectors = [Kernel.CreateVector(weights)];
+            Model.Weights = [1.0];
             Model.Threshold = bias;
         }
     }

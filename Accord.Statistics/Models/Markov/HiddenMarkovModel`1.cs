@@ -92,10 +92,7 @@ namespace Accord.Statistics.Models.Markov
         public HiddenMarkovModel(ITopology topology, TDistribution emissions)
             : base(topology)
         {
-            if (emissions == null)
-            {
-                throw new ArgumentNullException("emissions");
-            }
+            ArgumentNullException.ThrowIfNull(emissions);
 
             // Initialize B using the initial distribution
             Emissions = new TDistribution[States];
@@ -126,16 +123,13 @@ namespace Accord.Statistics.Models.Markov
         public HiddenMarkovModel(ITopology topology, TDistribution[] emissions)
             : base(topology)
         {
-            if (emissions == null)
-            {
-                throw new ArgumentNullException("emissions");
-            }
+            ArgumentNullException.ThrowIfNull(emissions);
 
             if (emissions.Length != States)
             {
                 throw new ArgumentException(
                     "The emission matrix should have the same number of rows as the number of states in the model.",
-                    "emissions");
+                    nameof(emissions));
             }
 
             Emissions = emissions;
@@ -225,15 +219,12 @@ namespace Accord.Statistics.Models.Markov
         /// <returns>The sequence of states that most likely produced the sequence.</returns>
         public int[] Decode(Array observations, out double logLikelihood)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             if (observations.Length == 0)
             {
                 logLikelihood = double.NegativeInfinity;
-                return new int[0];
+                return [];
             }
 
             // Argument check
@@ -246,7 +237,6 @@ namespace Accord.Statistics.Models.Markov
         {
             // Viterbi-forward algorithm.
             var T = x.Length;
-            var states = States;
             int maxState;
             double maxWeight;
             double weight;
@@ -254,12 +244,12 @@ namespace Accord.Statistics.Models.Markov
             var logPi = Probabilities;
             var logA = Transitions;
 
-            var s = new int[states, T];
-            var lnFwd = new double[states, T];
+            var s = new int[States, T];
+            var lnFwd = new double[States, T];
 
 
             // Base
-            for (var i = 0; i < states; i++)
+            for (var i = 0; i < States; i++)
             {
                 lnFwd[i, 0] = logPi[i] + Emissions[i].LogProbabilityFunction(x[0]);
             }
@@ -269,12 +259,12 @@ namespace Accord.Statistics.Models.Markov
             {
                 var observation = x[t];
 
-                for (var j = 0; j < states; j++)
+                for (var j = 0; j < States; j++)
                 {
                     maxState = 0;
                     maxWeight = lnFwd[0, t - 1] + logA[0, j];
 
-                    for (var i = 1; i < states; i++)
+                    for (var i = 1; i < States; i++)
                     {
                         weight = lnFwd[i, t - 1] + logA[i, j];
 
@@ -294,7 +284,7 @@ namespace Accord.Statistics.Models.Markov
             maxState = 0;
             maxWeight = lnFwd[0, T - 1];
 
-            for (var i = 1; i < states; i++)
+            for (var i = 1; i < States; i++)
             {
                 if (lnFwd[i, T - 1] > maxWeight)
                 {
@@ -347,17 +337,12 @@ namespace Accord.Statistics.Models.Markov
             // Reference: C. S. Foo, CS262 Winter 2007, Lecture 5, Stanford
             // http://ai.stanford.edu/~serafim/CS262_2007/notes/lecture5.pdf
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             var x = MarkovHelperMethods.checkAndConvert(observations, Dimension);
 
-            double logLikelihood;
-
             // Compute forward and backward probabilities
-            var lnFwd = ForwardBackwardAlgorithm.LogForward(this, x, out logLikelihood);
+            var lnFwd = ForwardBackwardAlgorithm.LogForward(this, x, out var logLikelihood);
             var lnBwd = ForwardBackwardAlgorithm.LogBackward(this, x);
 
             var probabilities = new double[observations.Length][];
@@ -432,10 +417,7 @@ namespace Accord.Statistics.Models.Markov
         /// </returns>
         public double Evaluate(Array observations)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             if (observations.Length == 0)
             {
@@ -447,10 +429,8 @@ namespace Accord.Statistics.Models.Markov
 
 
             // Forward algorithm
-            double logLikelihood;
-
             // Compute forward probabilities
-            ForwardBackwardAlgorithm.LogForward(this, x, out logLikelihood);
+            ForwardBackwardAlgorithm.LogForward(this, x, out var logLikelihood);
 
             // Return the sequence probability
             return logLikelihood;
@@ -468,15 +448,9 @@ namespace Accord.Statistics.Models.Markov
         /// </returns>
         public double Evaluate(Array observations, int[] path)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
-            if (path == null)
-            {
-                throw new ArgumentNullException("path");
-            }
+            ArgumentNullException.ThrowIfNull(path);
 
             if (observations.Length == 0)
             {
@@ -519,13 +493,10 @@ namespace Accord.Statistics.Models.Markov
         {
             if (!multivariate)
             {
-                throw new ArgumentException("Model is univariate.", "observations");
+                throw new ArgumentException("Model is univariate.", nameof(observations));
             }
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             return Predict(observations, out _);
         }
@@ -541,13 +512,10 @@ namespace Accord.Statistics.Models.Markov
         {
             if (multivariate)
             {
-                throw new ArgumentException("Model is multivariate.", "observations");
+                throw new ArgumentException("Model is multivariate.", nameof(observations));
             }
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
 
             return Predict(observations, out _);
@@ -569,13 +537,10 @@ namespace Accord.Statistics.Models.Markov
         {
             if (!multivariate)
             {
-                throw new ArgumentException("Model is univariate.", "observations");
+                throw new ArgumentException("Model is univariate.", nameof(observations));
             }
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
 
             // Compute the next observation (currently only one ahead is supported).
@@ -600,13 +565,10 @@ namespace Accord.Statistics.Models.Markov
         {
             if (multivariate)
             {
-                throw new ArgumentException("Model is multivariate.", "observations");
+                throw new ArgumentException("Model is multivariate.", nameof(observations));
             }
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
 
             // Convert to multivariate observations
@@ -641,7 +603,7 @@ namespace Accord.Statistics.Models.Markov
         {
             if (!multivariate)
             {
-                throw new ArgumentException("Model is univariate.", "observations");
+                throw new ArgumentException("Model is univariate.", nameof(observations));
             }
 
             // Compute the next observation (currently only one ahead is supported)
@@ -668,7 +630,7 @@ namespace Accord.Statistics.Models.Markov
         {
             if (!multivariate)
             {
-                throw new ArgumentException("Model is univariate.", "observations");
+                throw new ArgumentException("Model is univariate.", nameof(observations));
             }
 
             // Compute the next observation (currently only one ahead is supported)
@@ -694,7 +656,7 @@ namespace Accord.Statistics.Models.Markov
         {
             if (multivariate)
             {
-                throw new ArgumentException("Model is multivariate.", "observations");
+                throw new ArgumentException("Model is multivariate.", nameof(observations));
             }
 
             // Compute the next observation (as if it were multidimensional)
@@ -727,7 +689,7 @@ namespace Accord.Statistics.Models.Markov
         {
             if (multivariate)
             {
-                throw new ArgumentException("Model is multivariate.", "observations");
+                throw new ArgumentException("Model is multivariate.", nameof(observations));
             }
 
             // Compute the next observation (as if it were multidimensional)
@@ -754,7 +716,7 @@ namespace Accord.Statistics.Models.Markov
         {
             if (!multivariate)
             {
-                throw new ArgumentException("Model is univariate.", "observations");
+                throw new ArgumentException("Model is univariate.", nameof(observations));
             }
 
             // Compute the next observations
@@ -780,13 +742,10 @@ namespace Accord.Statistics.Models.Markov
         {
             if (multivariate)
             {
-                throw new ArgumentException("Model is multivariate.", "observations");
+                throw new ArgumentException("Model is multivariate.", nameof(observations));
             }
 
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
 
             // Convert to multivariate observations
@@ -823,8 +782,7 @@ namespace Accord.Statistics.Models.Markov
             logLikelihood = 0; // log(1)
             path = new int[samples];
 
-            var multivariate = Emissions as ISampleableDistribution<double[]>[];
-            if (multivariate != null)
+            if (Emissions is ISampleableDistribution<double[]>[] multivariate)
             {
                 var observations = new double[samples][];
 
@@ -852,8 +810,7 @@ namespace Accord.Statistics.Models.Markov
                 return observations;
             }
 
-            var univariate = Emissions as ISampleableDistribution<double>[];
-            if (univariate != null)
+            if (Emissions is ISampleableDistribution<double>[] univariate)
             {
                 var observations = new double[samples];
 
@@ -899,10 +856,8 @@ namespace Accord.Statistics.Models.Markov
         {
             // Matrix to store the probabilities in assuming the next
             // observations (prediction) will belong to each state.
-            double[][] weights;
-
             // Compute the next observation (currently only one ahead is supported).
-            var prediction = predict(observations, 1, out logLikelihood, out weights);
+            var prediction = predict(observations, 1, out logLikelihood, out var weights);
 
             // Create the mixture distribution defining the model likelihood in
             // assuming the next observation belongs will belong to each state.
@@ -924,10 +879,8 @@ namespace Accord.Statistics.Models.Markov
 
             // Matrix to store the probabilities in assuming the next
             // observations (prediction) will belong to each state.
-            double[][] weights;
-
             // Compute the next observation (currently only one ahead is supported).
-            var prediction = predict(obs, 1, out logLikelihood, out weights);
+            var prediction = predict(obs, 1, out logLikelihood, out var weights);
 
             // Create the mixture distribution defining the model likelihood in
             // assuming the next observation belongs will belong to each state.
@@ -943,16 +896,13 @@ namespace Accord.Statistics.Models.Markov
         private double[][] predict(double[][] observations, int next,
             out double logLikelihood, out double[][] lnFuture)
         {
-            var states = States;
-            var T = next;
-
             var lnA = Transitions;
 
             var prediction = new double[next][];
-            var expectation = new double[states][];
+            var expectation = new double[States][];
 
             // Compute expectations for each state
-            for (var i = 0; i < states; i++)
+            for (var i = 0; i < States; i++)
             {
                 expectation[i] = getMode(Emissions[i]);
             }
@@ -963,7 +913,7 @@ namespace Accord.Statistics.Models.Markov
 
             // Create a matrix to store the future probabilities for the prediction
             // sequence and copy the latest forward probabilities on its first row.
-            var lnFwd = new double[T + 1][];
+            var lnFwd = new double[next + 1][];
             for (var i = 0; i < lnFwd.Length; i++)
             {
                 lnFwd[i] = new double[States];
@@ -978,14 +928,14 @@ namespace Accord.Statistics.Models.Markov
 
 
             // 2. Induction
-            for (var t = 0; t < T; t++)
+            for (var t = 0; t < next; t++)
             {
                 var weights = lnFwd[t + 1];
 
                 for (var i = 0; i < weights.Length; i++)
                 {
                     var sum = double.NegativeInfinity;
-                    for (var j = 0; j < states; j++)
+                    for (var j = 0; j < States; j++)
                     {
                         sum = Special.LogSum(sum, lnFwd[t][j] + lnA[j, i]);
                     }
@@ -994,9 +944,9 @@ namespace Accord.Statistics.Models.Markov
                 }
 
                 var sumWeight = double.NegativeInfinity;
-                for (var i = 0; i < weights.Length; i++)
+                foreach (var weightValue in weights)
                 {
-                    sumWeight = Special.LogSum(sumWeight, weights[i]);
+                    sumWeight = Special.LogSum(sumWeight, weightValue);
                 }
 
                 for (var i = 0; i < weights.Length; i++)
@@ -1007,7 +957,7 @@ namespace Accord.Statistics.Models.Markov
                 // Select most probable value
                 var maxWeight = weights[0];
                 prediction[t] = expectation[0];
-                for (var i = 1; i < states; i++)
+                for (var i = 1; i < States; i++)
                 {
                     if (weights[i] > maxWeight)
                     {
@@ -1028,10 +978,9 @@ namespace Accord.Statistics.Models.Markov
 
         private static double[] getMode(TDistribution dist)
         {
-            var uni = dist as IUnivariateDistribution;
-            if (uni != null)
+            if (dist is IUnivariateDistribution uni)
             {
-                return new[] { uni.Mode };
+                return [uni.Mode];
             }
 
             var multi = dist as IMultivariateDistribution;
@@ -1047,7 +996,8 @@ namespace Accord.Statistics.Models.Markov
                     throw new ArgumentException("The hidden states vector must "
                                                 + "only contain values higher than or equal to 0 and less than " +
                                                 States
-                                                + ". The value at the position " + i + " is " + path[i] + ".", "path",
+                                                + ". The value at the position " + i + " is " + path[i] + ".",
+                        nameof(path),
                         ex);
                 }
             }

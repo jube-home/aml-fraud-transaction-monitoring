@@ -42,7 +42,7 @@ namespace Jube.Analytics.Datasets
                     column.Mean = a.Sum / a.Numbers;
                 }
 
-                column.Kind = a.Numbers == 0 && a.Texts == 0 ? DatasetColumnKinds.Empty
+                column.Kind = a is { Numbers: 0, Texts: 0 } ? DatasetColumnKinds.Empty
                     : a.Texts == 0 ? DatasetColumnKinds.Numeric
                     : a.Numbers == 0 ? DatasetColumnKinds.Text
                     : DatasetColumnKinds.Mixed;
@@ -52,15 +52,17 @@ namespace Jube.Analytics.Datasets
 
                 column.IsConstant = column.Kind == DatasetColumnKinds.Numeric && a.Numbers > 0 &&
                                     Math.Abs(a.Min - a.Max) < 0.0001;
-                column.Include = column.Kind == DatasetColumnKinds.Numeric && !column.IsConstant;
+                column.Include = column is { Kind: DatasetColumnKinds.Numeric, IsConstant: false };
 
                 if (a.RawDistinct.Count > 0)
                 {
-                    column.DistinctValues = a.RawDistinct
-                        .OrderByDescending(o => o.Value)
-                        .ThenBy(o => o.Key, StringComparer.Ordinal)
-                        .Select(s => new DatasetDistinctValue(s.Key, s.Value))
-                        .ToList();
+                    column.DistinctValues =
+                    [
+                        .. a.RawDistinct
+                            .OrderByDescending(o => o.Value)
+                            .ThenBy(o => o.Key, StringComparer.Ordinal)
+                            .Select(s => new DatasetDistinctValue(s.Key, s.Value))
+                    ];
                 }
 
                 if (column.Kind == DatasetColumnKinds.Empty)

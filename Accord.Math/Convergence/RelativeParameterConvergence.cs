@@ -134,9 +134,9 @@ namespace Accord.Math
         {
             get
             {
-                for (var i = 0; i < NewValues.Length; i++)
+                foreach (var newValue in NewValues)
                 {
-                    if (double.IsNaN(NewValues[i]) || double.IsInfinity(NewValues[i]))
+                    if (double.IsNaN(newValue) || double.IsInfinity(newValue))
                     {
                         return true;
                     }
@@ -157,7 +157,7 @@ namespace Accord.Math
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Tolerance should be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Tolerance should be positive.");
                 }
 
                 tolerance = value;
@@ -175,7 +175,7 @@ namespace Accord.Math
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The maximum number of iterations should be positive.");
                 }
 
@@ -226,9 +226,9 @@ namespace Accord.Math
                 }
 
                 // Check if we have reached an invalid or perfectly separable answer
-                for (var i = 0; i < NewValues.Length; i++)
+                foreach (var newValue in NewValues)
                 {
-                    if (double.IsNaN(NewValues[i]) || double.IsInfinity(NewValues[i]))
+                    if (double.IsNaN(newValue) || double.IsInfinity(newValue))
                     {
                         return true;
                     }

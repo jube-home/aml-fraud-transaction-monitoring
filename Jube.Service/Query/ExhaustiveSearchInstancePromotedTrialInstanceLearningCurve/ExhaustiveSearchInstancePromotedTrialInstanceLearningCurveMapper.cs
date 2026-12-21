@@ -28,6 +28,6 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceLearni
 
         public static List<ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveDto> ToDto(
             IEnumerable<ExhaustiveSearchInstancePromotedTrialInstance> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

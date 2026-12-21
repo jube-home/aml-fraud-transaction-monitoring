@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics.Categorical
 {
+    [Trait("Category", "Unit")]
     public class CategoricalNormaliserTests
     {
         [Theory]
@@ -80,7 +81,7 @@ namespace Jube.Test.Analytics.Categorical
                 "'; DROP TABLE Archive; --",
                 "<script>alert(1)</script>",
                 "\0\0\0",
-                "a\u0000b",
+                "a\0b",
                 string.Concat(Enumerable.Repeat("😀", 200))
             };
 
@@ -92,21 +93,23 @@ namespace Jube.Test.Analytics.Categorical
                 CategoricalNormaliser.Label(value).Length.Should()
                     .BeLessThanOrEqualTo(CategoricalNormaliser.MaxLabelLength);
 
-                if (key != null)
+                if (key == null)
                 {
-                    key.Should().NotContain("\0");
+                    continue;
+                }
 
-                    for (var i = 0; i < key.Length; i++)
+                key.Should().NotContain("\0");
+
+                for (var i = 0; i < key.Length; i++)
+                {
+                    if (char.IsHighSurrogate(key[i]))
                     {
-                        if (char.IsHighSurrogate(key[i]))
-                        {
-                            (i + 1 < key.Length && char.IsLowSurrogate(key[i + 1])).Should().BeTrue();
-                            i++;
-                        }
-                        else
-                        {
-                            char.IsLowSurrogate(key[i]).Should().BeFalse();
-                        }
+                        (i + 1 < key.Length && char.IsLowSurrogate(key[i + 1])).Should().BeTrue();
+                        i++;
+                    }
+                    else
+                    {
+                        char.IsLowSurrogate(key[i]).Should().BeFalse();
                     }
                 }
             }
@@ -147,7 +150,7 @@ namespace Jube.Test.Analytics.Categorical
         [Fact]
         public void Label_KeepsCaseButRemovesControlCharacters()
         {
-            CategoricalNormaliser.Label("  Great\u0000  Britain​ ").Should().Be("Great Britain");
+            CategoricalNormaliser.Label("  Great\0  Britain​ ").Should().Be("Great Britain");
         }
 
         [Fact]

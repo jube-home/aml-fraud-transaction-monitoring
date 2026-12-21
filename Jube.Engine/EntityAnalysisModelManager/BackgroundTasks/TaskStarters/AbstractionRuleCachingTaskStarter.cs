@@ -19,176 +19,205 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Jube.Data.Query.GetEntityAnalysisModelsSearchKeyCalculationInstancesLastSearchKeyDates;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class AbstractionRuleCachingTaskStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("AbstractionRuleCachingTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate
+                        .WaitAsync("AbstractionRuleCachingTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
+
                     try
                     {
-                        foreach (var (key, value) in
-                                 from modelEntityKvp in context.EntityAnalysisModels.ActiveEntityAnalysisModels
-                                 where modelEntityKvp.Value.Started
-                                 where AddSearchKeyCacheServerTime(modelEntityKvp.Value.Cache
-                                           .LastModelSearchKeyCacheWritten) <
-                                       DateTime.UtcNow
-                                 select modelEntityKvp)
                         {
-                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+                            using var run = job.Start();
 
-                            if (!value.Cache.HasCheckedDatabaseForLastSearchKeyCacheDates)
+                            try
                             {
-                                if (context.Services.Log.IsDebugEnabled)
+                                foreach (var (key, value) in
+                                         from modelEntityKvp in context.EntityAnalysisModels.ActiveEntityAnalysisModels
+                                         where modelEntityKvp.Value.Started
+                                         where AddSearchKeyCacheServerTime(modelEntityKvp.Value.Cache
+                                                   .LastModelSearchKeyCacheWritten) <
+                                               DateTime.UtcNow
+                                         select modelEntityKvp)
                                 {
-                                    context.Services.Log.Debug(
-                                        $"Entity Abstraction Rule Caching: The startup routine has not run for model {key} and the last dates will be fetched from the database.");
-                                }
+                                    context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
 
-                                var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                                    context.Services.DynamicEnvironment.AppSettings("ConnectionString"),
-                                    context.Services.Log);
-
-                                try
-                                {
-                                    var query =
-                                        new GetEntityAnalysisModelsSearchKeyCalculationInstancesLastSearchKeyDates(
-                                            dbContext);
-
-                                    if (context.Services.Log.IsDebugEnabled)
+                                    if (!value.Cache.HasCheckedDatabaseForLastSearchKeyCacheDates)
                                     {
-                                        context.Services.Log.Debug(
-                                            $"Entity Abstraction Rule Caching: Is about to lookup the last date the search keys were run for model {key}.");
-                                    }
-
-                                    var records = await query.ExecuteAsync(value.Instance.Guid,
-                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-
-                                    if (context.Services.Log.IsDebugEnabled)
-                                    {
-                                        context.Services.Log.Debug(
-                                            $"Entity Abstraction Rule Caching: Has executed {key} to look up search keys last executed date.");
-                                    }
-
-                                    foreach (var record in records)
-                                    {
-                                        context.Services.TaskCoordinator.CancellationToken
-                                            .ThrowIfCancellationRequested();
-
-                                        if (record.SearchKey != null)
+                                        if (context.Services.Log.IsDebugEnabled)
                                         {
-                                            if (record.DistinctFetchToDate.HasValue)
-                                            {
-                                                value.Dependencies.LastAbstractionRuleCache.Add(
-                                                    record.SearchKey ?? String.Empty, record.DistinctFetchToDate.Value);
-
-                                                if (context.Services.Log.IsDebugEnabled)
-                                                {
-                                                    context.Services.Log.Debug(
-                                                        $"Entity Abstraction Rule Caching: Search Key last date for {record.SearchKey} has been added with a Distinct_Fetch_To_Date of {record.DistinctFetchToDate.Value}.");
-                                                }
-                                            }
-                                            else
-                                            {
-                                                if (context.Services.Log.IsDebugEnabled)
-                                                {
-                                                    context.Services.Log.Debug(
-                                                        $"Entity Abstraction Rule Caching: Search Key last date for {record.SearchKey} is null and being stepped over during last distinct fetch dates.");
-                                                }
-                                            }
+                                            context.Services.Log.Debug(
+                                                $"Entity Abstraction Rule Caching: The startup routine has not run for model {key} and the last dates will be fetched from the database.");
                                         }
-                                        else
+
+                                        var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                            context.Services.DynamicEnvironment.AppSettings("ConnectionString"),
+                                            context.Services.Log);
+
+                                        try
                                         {
+                                            var query =
+                                                new
+                                                    GetEntityAnalysisModelsSearchKeyCalculationInstancesLastSearchKeyDates(
+                                                        dbContext);
+
                                             if (context.Services.Log.IsDebugEnabled)
                                             {
                                                 context.Services.Log.Debug(
-                                                    "Entity Abstraction Rule Caching: Search Key grouped null and is being stepped over during last distinct fetch dates.");
+                                                    $"Entity Abstraction Rule Caching: Is about to lookup the last date the search keys were run for model {key}.");
                                             }
+
+                                            var records = await query.ExecuteAsync(value.Instance.Guid,
+                                                    context.Services.TaskCoordinator.CancellationToken)
+                                                .ConfigureAwait(false);
+
+                                            if (context.Services.Log.IsDebugEnabled)
+                                            {
+                                                context.Services.Log.Debug(
+                                                    $"Entity Abstraction Rule Caching: Has executed {key} to look up search keys last executed date.");
+                                            }
+
+                                            foreach (var record in records)
+                                            {
+                                                context.Services.TaskCoordinator.CancellationToken
+                                                    .ThrowIfCancellationRequested();
+
+                                                if (record.SearchKey != null)
+                                                {
+                                                    if (record.DistinctFetchToDate.HasValue)
+                                                    {
+                                                        value.Dependencies.LastAbstractionRuleCache.Add(
+                                                            record.SearchKey ?? string.Empty,
+                                                            record.DistinctFetchToDate.Value);
+
+                                                        if (context.Services.Log.IsDebugEnabled)
+                                                        {
+                                                            context.Services.Log.Debug(
+                                                                $"Entity Abstraction Rule Caching: Search Key last date for {record.SearchKey} has been added with a Distinct_Fetch_To_Date of {record.DistinctFetchToDate.Value}.");
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        if (context.Services.Log.IsDebugEnabled)
+                                                        {
+                                                            context.Services.Log.Debug(
+                                                                $"Entity Abstraction Rule Caching: Search Key last date for {record.SearchKey} is null and being stepped over during last distinct fetch dates.");
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (context.Services.Log.IsDebugEnabled)
+                                                    {
+                                                        context.Services.Log.Debug(
+                                                            "Entity Abstraction Rule Caching: Search Key grouped null and is being stepped over during last distinct fetch dates.");
+                                                    }
+                                                }
+                                            }
+
+                                            try
+                                            {
+                                                await dbContext.CloseAsync().ConfigureAwait(false);
+                                            }
+                                            finally
+                                            {
+                                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                                            }
+
+                                            if (context.Services.Log.IsDebugEnabled)
+                                            {
+                                                context.Services.Log.Debug(
+                                                    $"Entity Abstraction Rule Caching: Has finished searching for last date the search keys were run for model {key}.");
+                                            }
+
+                                            value.Cache.HasCheckedDatabaseForLastSearchKeyCacheDates = true;
+                                        }
+                                        catch (OperationCanceledException)
+                                        {
+                                            try
+                                            {
+                                                await dbContext.CloseAsync().ConfigureAwait(false);
+                                            }
+                                            finally
+                                            {
+                                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                                            }
+
+                                            throw;
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            try
+                                            {
+                                                await dbContext.CloseAsync().ConfigureAwait(false);
+                                            }
+                                            finally
+                                            {
+                                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                                            }
+
+                                            run.Failed(ex);
+
+                                            context.Services.Log.Error(
+                                                $"Entity Abstraction Rule Caching: Error while fetching the last search key cache dates as {ex}.");
                                         }
                                     }
-
-                                    try
+                                    else
                                     {
-                                        await dbContext.CloseAsync().ConfigureAwait(false);
-                                    }
-                                    finally
-                                    {
-                                        await dbContext.DisposeAsync().ConfigureAwait(false);
+                                        if (context.Services.Log.IsDebugEnabled)
+                                        {
+                                            context.Services.Log.Debug(
+                                                $"Entity Abstraction Rule Caching: The startup of has run before for model {key} and the database is not being checked for the last date on search key cache.");
+                                        }
                                     }
 
                                     if (context.Services.Log.IsDebugEnabled)
                                     {
                                         context.Services.Log.Debug(
-                                            $"Entity Abstraction Rule Caching: Has finished searching for last date the search keys were run for model {key}.");
+                                            $"Entity Abstraction Rule Caching: Entity Model {key} is being started.");
                                     }
 
-                                    value.Cache.HasCheckedDatabaseForLastSearchKeyCacheDates = true;
-                                }
-                                catch (OperationCanceledException)
-                                {
-                                    try
-                                    {
-                                        await dbContext.CloseAsync().ConfigureAwait(false);
-                                    }
-                                    finally
-                                    {
-                                        await dbContext.DisposeAsync().ConfigureAwait(false);
-                                    }
+                                    await AbstractionRuleCaching.AbstractionRuleCaching.StartAsync(value,
+                                        context.Services.DynamicEnvironment,
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                                    throw;
-                                }
-                                catch (Exception ex)
-                                {
-                                    try
-                                    {
-                                        await dbContext.CloseAsync().ConfigureAwait(false);
-                                    }
-                                    finally
-                                    {
-                                        await dbContext.DisposeAsync().ConfigureAwait(false);
-                                    }
+                                    run.Items(1);
 
-                                    context.Services.Log.Error(
-                                        $"Entity Abstraction Rule Caching: Error while fetching the last search key cache dates as {ex}.");
+                                    if (context.Services.Log.IsDebugEnabled)
+                                    {
+                                        context.Services.Log.Debug(
+                                            $"Entity Abstraction Rule Caching: Entity Model {key} has finished.");
+                                    }
                                 }
                             }
-                            else
+                            catch (OperationCanceledException ex)
                             {
-                                if (context.Services.Log.IsDebugEnabled)
+                                context.Services.Log.Info(
+                                    $"Graceful Cancellation AbstractionRuleCachingAsync: has produced an error {ex}");
+                            }
+                            catch (Exception ex)
+                            {
+                                run.Failed(ex);
+                                context.Services.Log.Error($"AbstractionRuleCachingAsync: Error outside of loop {ex}");
+                            }
+                            finally
+                            {
+                                if (run.ItemCount == 0)
                                 {
-                                    context.Services.Log.Debug(
-                                        $"Entity Abstraction Rule Caching: The startup of has run before for model {key} and the database is not being checked for the last date on search key cache.");
+                                    run.Skipped();
                                 }
-                            }
-
-                            if (context.Services.Log.IsDebugEnabled)
-                            {
-                                context.Services.Log.Debug(
-                                    $"Entity Abstraction Rule Caching: Entity Model {key} is being started.");
-                            }
-
-                            await AbstractionRuleCaching.AbstractionRuleCaching.StartAsync(value,
-                                context.Services.DynamicEnvironment,
-                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-
-                            if (context.Services.Log.IsDebugEnabled)
-                            {
-                                context.Services.Log.Debug(
-                                    $"Entity Abstraction Rule Caching: Entity Model {key} has finished.");
                             }
                         }
-                    }
-                    catch (OperationCanceledException ex)
-                    {
-                        context.Services.Log.Info(
-                            $"Graceful Cancellation AbstractionRuleCachingAsync: has produced an error {ex}");
-                    }
-                    catch (Exception ex)
-                    {
-                        context.Services.Log.Error($"AbstractionRuleCachingAsync: Error outside of loop {ex}");
                     }
                     finally
                     {
@@ -208,13 +237,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             var value = context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalType") switch
             {
                 "n" => currentDate.AddMinutes(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 "h" => currentDate.AddHours(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 "d" => currentDate.AddDays(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 "m" => currentDate.AddMonths(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 _ => currentDate.AddHours(1)
             };
 

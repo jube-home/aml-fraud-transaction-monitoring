@@ -126,13 +126,8 @@ namespace Accord
             }
 
             // check stack size
-            if (arguments.Count != 1)
-            {
-                throw new ArgumentException("Incorrect expression.");
-            }
-
             // return the only value from stack
-            return arguments.Pop();
+            return arguments.Count != 1 ? throw new ArgumentException("Incorrect expression.") : arguments.Pop();
         }
     }
 }

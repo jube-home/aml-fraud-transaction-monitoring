@@ -134,7 +134,7 @@ namespace Accord.MachineLearning
         /// <returns>True if the model training has converged, false otherwise.</returns>
         public bool Compute()
         {
-            var lastError = double.PositiveInfinity;
+            const double lastError = double.PositiveInfinity;
 
             for (var i = 0; i < MaxIterations; i++)
             {

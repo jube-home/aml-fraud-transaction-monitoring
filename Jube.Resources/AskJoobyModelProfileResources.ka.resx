@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ ავტორიზებული არ ხართ.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>მოდელის პროფილების მართვა მხოლოდ ლენდლორდს (landlord) შეუძლია.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>მოდელის პროფილი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ProfileHasActiveRun" xml:space="preserve">
+    <value>მოდელის პროფილს მოლოდინში ან მიმდინარე შემოწმება ან ბენჩმარკი აქვს, ამიტომ მისი წაშლა შეუძლებელია.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>სახელი სავალდებულოა.</value>
+  </data>
+    <data name="NameTooLong" xml:space="preserve">
+    <value>სახელი არაუმეტეს 200 სიმბოლოსი უნდა იყოს.</value>
+  </data>
+    <data name="NameNotUnique" xml:space="preserve">
+    <value>ამ სახელით სხვა მოდელის პროფილი უკვე არსებობს.</value>
+  </data>
+    <data name="DescriptionTooLong" xml:space="preserve">
+    <value>აღწერა არაუმეტეს 2000 სიმბოლოსი უნდა იყოს.</value>
+  </data>
+    <data name="EndpointRequired" xml:space="preserve">
+    <value>ბოლო წერტილი სავალდებულოა.</value>
+  </data>
+    <data name="EndpointTooLong" xml:space="preserve">
+    <value>ბოლო წერტილი არაუმეტეს 500 სიმბოლოსი უნდა იყოს.</value>
+  </data>
+    <data name="EndpointNotAbsolute" xml:space="preserve">
+    <value>ბოლო წერტილი აბსოლუტური მისამართი უნდა იყოს.</value>
+  </data>
+    <data name="EndpointScheme" xml:space="preserve">
+    <value>ბოლო წერტილი http:// ან https://-ით უნდა იწყებოდეს.</value>
+  </data>
+    <data name="EndpointUserInfo" xml:space="preserve">
+    <value>ბოლო წერტილი არ უნდა შეიცავდეს მომხმარებლის სახელს ან პაროლს. გასაღები ცალკე დგინდება.</value>
+  </data>
+    <data name="EndpointQuery" xml:space="preserve">
+    <value>ბოლო წერტილი არ უნდა შეიცავდეს მოთხოვნას ან ფრაგმენტს.</value>
+  </data>
+    <data name="EndpointRoute" xml:space="preserve">
+    <value>ბოლო წერტილი ვერსიის სეგმენტზე უნდა მთავრდებოდეს, მაგალითად /v1, და არა მარშრუტზე, როგორიცაა /chat/completions ან /embeddings.</value>
+  </data>
+    <data name="ModelRequired" xml:space="preserve">
+    <value>მოდელის სახელი სავალდებულოა.</value>
+  </data>
+    <data name="ModelTooLong" xml:space="preserve">
+    <value>მოდელის სახელი არაუმეტეს 200 სიმბოლოსი უნდა იყოს.</value>
+  </data>
+    <data name="DialectOutOfRange" xml:space="preserve">
+    <value>აზროვნების დიალექტი 1-დან 6-მდე რიცხვი უნდა იყოს.</value>
+  </data>
+    <data name="TierOutOfRange" xml:space="preserve">
+    <value>მეხსიერების დონე 1-დან 6-მდე რიცხვი უნდა იყოს.</value>
+  </data>
+    <data name="EffortOutOfRange" xml:space="preserve">
+    <value>აზროვნების ძალისხმევა 0-დან 3-მდე რიცხვი უნდა იყოს.</value>
+  </data>
+    <data name="TemperatureOutOfRange" xml:space="preserve">
+    <value>ტემპერატურა 0-დან 2-მდე უნდა იყოს.</value>
+  </data>
+    <data name="MaxOutputTokensOutOfRange" xml:space="preserve">
+    <value>გამოტანის ტოკენების მაქსიმუმი 256-დან 200000-მდე უნდა იყოს.</value>
+  </data>
+    <data name="ContextWindowOutOfRange" xml:space="preserve">
+    <value>კონტექსტის ფანჯარა 1024-დან 2000000 ტოკენამდე უნდა იყოს.</value>
+  </data>
+    <data name="PriceNegative" xml:space="preserve">
+    <value>ფასი უარყოფითი არ შეიძლება იყოს.</value>
+  </data>
+    <data name="ParametersNegative" xml:space="preserve">
+    <value>პარამეტრების რაოდენობა უარყოფითი არ შეიძლება იყოს.</value>
+  </data>
+    <data name="BaselineAlreadySet" xml:space="preserve">
+    <value>სხვა მოდელის პროფილი უკვე საბაზისოა. ჯერ იქ მოხსენით.</value>
+  </data>
+    <data name="KeyRequired" xml:space="preserve">
+    <value>გასაღები სავალდებულოა.</value>
+  </data>
+    <data name="KeyTooLong" xml:space="preserve">
+    <value>გასაღები არაუმეტეს 500 სიმბოლოსი უნდა იყოს.</value>
+  </data>
+    <data name="KeyWhitespace" xml:space="preserve">
+    <value>გასაღები არ უნდა შეიცავდეს ცარიელ ადგილებს.</value>
+  </data>
+</root>

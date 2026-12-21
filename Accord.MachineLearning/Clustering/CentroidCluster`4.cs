@@ -111,14 +111,11 @@ namespace Accord.MachineLearning
                 get => centroids;
                 set
                 {
-                    if (value == null)
-                    {
-                        throw new ArgumentNullException("value");
-                    }
+                    ArgumentNullException.ThrowIfNull(value);
 
                     if (value.Length != Count)
                     {
-                        throw new ArgumentException("The number of centroids should be equal to K.", "value");
+                        throw new ArgumentException("The number of centroids should be equal to K.", nameof(value));
                     }
 
                     for (var i = 0; i < centroids.Length; i++)
@@ -145,10 +142,7 @@ namespace Accord.MachineLearning
             /// </returns>
             public double Distortion(TData[] data, int[] labels = null, double[] weights = null)
             {
-                if (labels == null)
-                {
-                    labels = Owner.Decide(data);
-                }
+                labels ??= Owner.Decide(data);
 
                 if (weights == null)
                 {
@@ -183,10 +177,7 @@ namespace Accord.MachineLearning
             /// <returns>A vector containing the distance between the input points and the clusters.</returns>
             public double[] Transform(TData[] points, int[] labels, double[] weights = null, double[] result = null)
             {
-                if (result == null)
-                {
-                    result = new double[points.Length];
-                }
+                result ??= new double[points.Length];
 
                 if (weights == null)
                 {

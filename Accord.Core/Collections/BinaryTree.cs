@@ -84,7 +84,7 @@ namespace Accord.Collections
                 yield break;
             }
 
-            var stack = new Stack<TNode>(new[] { Root });
+            var stack = new Stack<TNode>([Root]);
 
             while (stack.Count != 0)
             {

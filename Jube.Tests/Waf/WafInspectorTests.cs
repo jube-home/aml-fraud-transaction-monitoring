@@ -24,6 +24,7 @@ using Xunit;
 namespace Jube.Test.Waf
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class WafInspectorTests
     {
         private static Jube.DynamicEnvironment.DynamicEnvironment GenerousBudget()
@@ -57,7 +58,7 @@ namespace Jube.Test.Waf
             yield return ["OWASP-CMDI-SHELL", "value; cat /etc/passwd"];
             yield return ["OWASP-SSTI-BRACES", "${7*7}"];
             yield return ["OWASP-XXE-DOCTYPE", "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]>"];
-            yield return ["OWASP-NULLBYTE", "invoice.pdf\u0000.exe"];
+            yield return ["OWASP-NULLBYTE", "invoice.pdf\0.exe"];
         }
 
         public static IEnumerable<object[]> BenignPayloads()
@@ -171,7 +172,7 @@ namespace Jube.Test.Waf
                 ]);
 
             var inspector = new WafInspector(registry, GenerousBudget());
-            var attack = "<script>alert(1)</script>";
+            const string attack = "<script>alert(1)</script>";
 
             inspector.Inspect(Request("/api/Case",
                 new WafFieldValue("$.narrative", attack, WafTargetScope.Body))).Blocked.Should().BeFalse();

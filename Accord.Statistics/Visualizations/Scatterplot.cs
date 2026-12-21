@@ -170,7 +170,7 @@ namespace Accord.Statistics.Visualizations
 
             if (z == null)
             {
-                LabelValues = new int[] { };
+                LabelValues = [];
             }
             else
             {
@@ -198,10 +198,7 @@ namespace Accord.Statistics.Visualizations
         /// <param name="values">Array of values.</param>
         public void Compute(double[] values)
         {
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
+            ArgumentNullException.ThrowIfNull(values);
 
             var idx = Vector.Range(0.0, values.Length);
 
@@ -215,19 +212,13 @@ namespace Accord.Statistics.Visualizations
         /// <param name="y">Array of corresponding Y values.</param>
         public void Compute(double[] x, double[] y)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
-            if (y == null)
-            {
-                throw new ArgumentNullException("y");
-            }
+            ArgumentNullException.ThrowIfNull(y);
 
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y", "The x and y arrays should have the same length");
+                throw new DimensionMismatchException(nameof(y), "The x and y arrays should have the same length");
             }
 
             initialize(x, y, null);
@@ -241,29 +232,20 @@ namespace Accord.Statistics.Visualizations
         /// <param name="labels">Array of integer labels defining a class for each (x,y) pair.</param>
         public void Compute(double[] x, double[] y, int[] labels)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
-            if (y == null)
-            {
-                throw new ArgumentNullException("y");
-            }
+            ArgumentNullException.ThrowIfNull(y);
 
-            if (labels == null)
-            {
-                throw new ArgumentNullException("labels");
-            }
+            ArgumentNullException.ThrowIfNull(labels);
 
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y", "The x and y arrays should have the same length");
+                throw new DimensionMismatchException(nameof(y), "The x and y arrays should have the same length");
             }
 
             if (x.Length != labels.Length)
             {
-                throw new DimensionMismatchException("labels",
+                throw new DimensionMismatchException(nameof(labels),
                     "The labels array should have the same length as the data array.");
             }
 
@@ -276,16 +258,13 @@ namespace Accord.Statistics.Visualizations
         /// <param name="data">Array of { x,y } values.</param>
         public void Compute(double[][] data)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            for (var i = 0; i < data.Length; i++)
+            foreach (var row in data)
             {
-                if (data[i].Length != 2)
+                if (row.Length != 2)
                 {
-                    throw new DimensionMismatchException("data", "The matrix should have two columns.");
+                    throw new DimensionMismatchException(nameof(data), "The matrix should have two columns.");
                 }
             }
 
@@ -299,27 +278,21 @@ namespace Accord.Statistics.Visualizations
         /// <param name="labels">Array of integer labels defining a class for each (x,y) pair.</param>
         public void Compute(double[][] data, int[] labels)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (labels == null)
-            {
-                throw new ArgumentNullException("labels");
-            }
+            ArgumentNullException.ThrowIfNull(labels);
 
             if (data.Length != labels.Length)
             {
-                throw new DimensionMismatchException("labels",
+                throw new DimensionMismatchException(nameof(labels),
                     "The labels array should have the same length as the data array.");
             }
 
-            for (var i = 0; i < data.Length; i++)
+            foreach (var row in data)
             {
-                if (data[i].Length != 2)
+                if (row.Length != 2)
                 {
-                    throw new DimensionMismatchException("data", "The matrix should have two columns.");
+                    throw new DimensionMismatchException(nameof(data), "The matrix should have two columns.");
                 }
             }
 
@@ -332,14 +305,11 @@ namespace Accord.Statistics.Visualizations
         /// <param name="data">Array of { x,y } values.</param>
         public void Compute(double[,] data)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             if (data.GetLength(1) != 2)
             {
-                throw new DimensionMismatchException("data", "The matrix should have two columns.");
+                throw new DimensionMismatchException(nameof(data), "The matrix should have two columns.");
             }
 
             compute(data, null);
@@ -352,24 +322,18 @@ namespace Accord.Statistics.Visualizations
         /// <param name="labels">Array of integer labels defining a class for each (x,y) pair.</param>
         public void Compute(double[,] data, int[] labels)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (labels == null)
-            {
-                throw new ArgumentNullException("labels");
-            }
+            ArgumentNullException.ThrowIfNull(labels);
 
             if (data.GetLength(1) != 2)
             {
-                throw new DimensionMismatchException("data", "The matrix should have two columns.");
+                throw new DimensionMismatchException(nameof(data), "The matrix should have two columns.");
             }
 
             if (data.GetLength(0) != labels.Length)
             {
-                throw new DimensionMismatchException("labels",
+                throw new DimensionMismatchException(nameof(labels),
                     "The labels array should have the same length as the data array.");
             }
 

@@ -13,12 +13,19 @@
 
 using System.ComponentModel;
 using System.Text;
+using Jube.AskJooby.Security;
+using Jube.AskJooby.Security.Interfaces;
+using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.History.Interfaces;
 
 namespace Jube.AskJooby.Tools.History
 {
-    public sealed class ConversationHistoryTool(IConversationHistoryClient history)
+    public sealed class ConversationHistoryTool(
+        IConversationHistoryClient history,
+        IAgentGuardRejectionLedger? guardRejectionLedger = null,
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null)
     {
+        private const string ResultGuardPipelineName = "askjooby-hoofprints-withheld";
         private const int MaxAllowedResults = 8;
         private const int MaxCharactersPerEntry = 4000;
 
@@ -29,7 +36,9 @@ namespace Jube.AskJooby.Tools.History
             "conversations, or \"System\" to search every user's conversations tenant-wide. Useful when " +
             "the caller references something discussed before, or you suspect this exact question has " +
             "already been answered.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SearchHistory(
+#pragma warning restore VSTHRD200
             [Description("A natural-language description of what you're looking for.")]
             string query,
             [Description("\"User\" (only this caller's own past conversations) or \"System\" (every " +
@@ -42,14 +51,29 @@ namespace Jube.AskJooby.Tools.History
             CancellationToken token = default)
         {
             var effectiveTopK = maxResults.HasValue ? Math.Clamp(maxResults.Value, 1, MaxAllowedResults) : 5;
-            var hits = await history.SearchAsync(query, scope, effectiveTopK, token);
+            var found = await history.SearchAsync(query, scope, effectiveTopK, token);
 
-            if (hits.Count == 0)
+            if (found.Count == 0)
             {
                 return "No matching Hoofprints found.";
             }
 
+            var (hits, withheld) = await AskJoobyHitScreen.ScreenAsync(found, hit => $"{hit.Title}\n{hit.Content}",
+                ResultGuardPipelineName, "Hoofprint", "Hoofprints", guardRejectionLedger, agentGuardRules, token);
+
+            var withheldNote = AskJoobyHitScreen.WithheldNote(withheld, "Hoofprint", "Hoofprints");
+
+            if (hits.Count == 0)
+            {
+                return withheldNote + " No other matching Hoofprints found.";
+            }
+
             var builder = new StringBuilder();
+
+            if (withheldNote.Length > 0)
+            {
+                builder.AppendLine(withheldNote);
+            }
 
             foreach (var hit in hits)
             {

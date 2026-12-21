@@ -1,0 +1,14 @@
+# Origin AS numbers of the big providers, so a block of theirs with no published region can still be snapped to one of their data centres.
+# asn,provider,source. The provider is the name used in DataCentres.csv. A registry fact, not an opinion: the AS names say whose they are.
+asn,provider,source
+16509,AWS,RIR record: AMAZON-02
+14618,AWS,RIR record: AMAZON-AES
+38895,AWS,RIR record: AMAZON-02 (Asia Pacific)
+15169,Google Cloud,RIR record: GOOGLE
+396982,Google Cloud,RIR record: GOOGLE-CLOUD-PLATFORM
+36040,Google Cloud,RIR record: GOOGLE
+19527,Google Cloud,RIR record: GOOGLE-2
+8075,Microsoft Azure,RIR record: MICROSOFT-CORP-MSN-AS-BLOCK
+8068,Microsoft Azure,RIR record: MICROSOFT-CORP-MSN-AS-BLOCK
+8069,Microsoft Azure,RIR record: MICROSOFT-CORP-MSN-AS-BLOCK
+31898,Oracle Cloud,RIR record: ORACLE-BMC-31898

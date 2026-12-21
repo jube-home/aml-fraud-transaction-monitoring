@@ -18,11 +18,18 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models
 {
+    using MessagePack;
+    using System;
+
+    [MessagePackObject]
     public class Notification
     {
-        public string NotificationSubject { get; init; }
-        public string NotificationDestination { get; init; }
-        public string NotificationBody { get; init; }
-        public int NotificationTypeId { get; init; }
+        [Key(0)] public string NotificationSubject { get; init; }
+        [Key(1)] public string NotificationDestination { get; init; }
+        [Key(2)] public string NotificationBody { get; init; }
+        [Key(3)] public int NotificationTypeId { get; init; }
+        [Key(4)] public Guid? EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(5)] public int TenantRegistryId { get; init; }
+        [Key(6)] public Guid EntityAnalysisModelGuid { get; init; }
     }
 }

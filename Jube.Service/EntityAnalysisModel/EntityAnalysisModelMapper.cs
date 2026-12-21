@@ -12,6 +12,8 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Data.Query;
+using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModel;
 
 namespace Jube.Service.EntityAnalysisModel
@@ -29,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModel
                 {
                     Id = entityAnalysisModel.Id,
                     Name = entityAnalysisModel.Name,
+                    Description = entityAnalysisModel.Description,
                     Guid = entityAnalysisModel.Guid,
                     Active = entityAnalysisModel.Active == 1,
                     Locked = entityAnalysisModel.Locked == 1,
@@ -36,18 +39,22 @@ namespace Jube.Service.EntityAnalysisModel
                     EntryName = entityAnalysisModel.EntryName,
                     ReferenceDateXPath = entityAnalysisModel.ReferenceDateXPath,
                     ReferenceDateName = entityAnalysisModel.ReferenceDateName,
+                    EntryPayloadLocationTypeId = entityAnalysisModel.EntryPayloadLocationTypeId.GetValueOrDefault(1),
+                    ApprovalRequirements = ApprovalRequirementsOf(entityAnalysisModel.ApprovalRequirements),
                     ReferenceDatePayloadLocationTypeId =
                         entityAnalysisModel.ReferenceDatePayloadLocationTypeId.GetValueOrDefault(),
                     CacheFetchLimit = entityAnalysisModel.CacheFetchLimit.GetValueOrDefault(),
-                    CacheTtlInterval = entityAnalysisModel.CacheTtlInterval.GetValueOrDefault(),
+                    CacheTtlInterval = entityAnalysisModel.CacheTtlInterval.GetValueOrDefault('h'),
                     CacheTtlIntervalValue = entityAnalysisModel.CacheTtlIntervalValue.GetValueOrDefault(),
                     MaxResponseElevation = entityAnalysisModel.MaxResponseElevation.GetValueOrDefault(),
-                    MaxResponseElevationInterval = entityAnalysisModel.MaxResponseElevationInterval.GetValueOrDefault(),
+                    MaxResponseElevationInterval =
+                        entityAnalysisModel.MaxResponseElevationInterval.GetValueOrDefault('d'),
                     MaxResponseElevationValue = entityAnalysisModel.MaxResponseElevationValue.GetValueOrDefault(),
                     MaxResponseElevationThreshold =
                         entityAnalysisModel.MaxResponseElevationThreshold.GetValueOrDefault(),
                     EnableResponseElevationLimit = entityAnalysisModel.EnableResponseElevationLimit == 1,
-                    MaxActivationWatcherInterval = entityAnalysisModel.MaxActivationWatcherInterval.GetValueOrDefault(),
+                    MaxActivationWatcherInterval =
+                        entityAnalysisModel.MaxActivationWatcherInterval.GetValueOrDefault('d'),
                     MaxActivationWatcherValue = entityAnalysisModel.MaxActivationWatcherValue.GetValueOrDefault(),
                     MaxActivationWatcherThreshold =
                         entityAnalysisModel.MaxActivationWatcherThreshold.GetValueOrDefault(),
@@ -56,7 +63,6 @@ namespace Jube.Service.EntityAnalysisModel
                     EnableSanctionCache = entityAnalysisModel.EnableSanctionCache == 1,
                     EnableTtlCounter = entityAnalysisModel.EnableTtlCounter == 1,
                     EnableRdbmsArchive = entityAnalysisModel.EnableRdbmsArchive == 1,
-                    EnableActivationArchive = entityAnalysisModel.EnableActivationArchive == 1,
                     EnableActivationWatcher = entityAnalysisModel.EnableActivationWatcher == 1,
                     EnableImplicitAsync = entityAnalysisModel.EnableImplicitAsync == 1,
                     ImplicitAsyncTimeoutMilliseconds =
@@ -82,21 +88,26 @@ namespace Jube.Service.EntityAnalysisModel
 
         public static List<EntityAnalysisModelDto> ToDto(IEnumerable<ModelPoco>? source)
         {
-            return (source ?? Enumerable.Empty<ModelPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ModelPoco ToPoco(EntityAnalysisModelDto dto)
         {
             return new ModelPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 EntryXPath = dto.EntryXPath,
                 EntryName = dto.EntryName,
                 ReferenceDateXPath = dto.ReferenceDateXPath,
                 ReferenceDateName = dto.ReferenceDateName,
+                EntryPayloadLocationTypeId =
+                    dto.EntryPayloadLocationTypeId == 0 ? (byte)1 : dto.EntryPayloadLocationTypeId,
+                ApprovalRequirements = ApprovalRequirementsOf(dto.ApprovalRequirements),
                 ReferenceDatePayloadLocationTypeId = dto.ReferenceDatePayloadLocationTypeId,
                 CacheFetchLimit = dto.CacheFetchLimit,
                 CacheTtlInterval = dto.CacheTtlInterval,
@@ -116,7 +127,6 @@ namespace Jube.Service.EntityAnalysisModel
                 EnableSanctionCache = (byte)(dto.EnableSanctionCache ? 1 : 0),
                 EnableTtlCounter = (byte)(dto.EnableTtlCounter ? 1 : 0),
                 EnableRdbmsArchive = (byte)(dto.EnableRdbmsArchive ? 1 : 0),
-                EnableActivationArchive = (byte)(dto.EnableActivationArchive ? 1 : 0),
                 EnableActivationWatcher = (byte)(dto.EnableActivationWatcher ? 1 : 0),
                 EnableImplicitAsync = (byte)(dto.EnableImplicitAsync ? 1 : 0),
                 ImplicitAsyncTimeoutMilliseconds = dto.ImplicitAsyncTimeoutMilliseconds,
@@ -129,6 +139,29 @@ namespace Jube.Service.EntityAnalysisModel
                 EnableSampling = (byte)(dto.EnableSampling ? 1 : 0),
                 SamplePercentage = dto.SamplePercentage
             };
+        }
+
+        private static List<EntityAnalysisModelApprovalRequirementDto> ApprovalRequirementsOf(string? stored)
+        {
+            return
+            [
+                .. ApprovalRequirements.Parse(stored)
+                    .OrderBy(o => (int)o.Key)
+                    .Select(s => new EntityAnalysisModelApprovalRequirementDto
+                    {
+                        EntityApprovalKindId = (int)s.Key,
+                        RequiredApprovals = s.Value
+                    })
+            ];
+        }
+
+        private static string? ApprovalRequirementsOf(List<EntityAnalysisModelApprovalRequirementDto>? requirements)
+        {
+            return requirements is null
+                ? null
+                : ApprovalRequirements.Format(requirements
+                    .GroupBy(g => (EntityApprovalKind)g.EntityApprovalKindId)
+                    .ToDictionary(k => k.Key, v => v.Last().RequiredApprovals));
         }
 
         private static DateTimeOffset? ToOffset(DateTime? value)

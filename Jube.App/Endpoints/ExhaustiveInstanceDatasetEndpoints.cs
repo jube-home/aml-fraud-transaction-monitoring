@@ -20,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.ExhaustiveInstanceDataset;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints
     public static class ExhaustiveInstanceDatasetEndpoints
     {
         private const string CombinedBase = "/api/ExhaustiveInstanceDataset";
+        private const string UploadBase = "/api/ExhaustiveInstanceDatasetUpload";
         private const long EnvelopeAllowanceBytes = 1024 * 1024;
         private const int MaxNameFieldBytes = 2048;
         private const int MaxBoundaryLength = 200;
@@ -50,12 +52,30 @@ namespace Jube.App.Endpoints
         {
             endpoints.MapGroup(CombinedBase)
                 .RequireAuthorization()
+                .RequirePermission(ExhaustiveInstanceDatasetService.RequiredPermissions)
                 .WithTags("ExhaustiveInstanceDataset")
                 .MapGet("", (HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
                         IStringLocalizerFactory f, IServiceChangeBus b, CancellationToken t) =>
                     ListAsync(null, CombinedBase, c, l, e, f, b, t))
                 .Produces<List<ExhaustiveInstanceDatasetDto>>()
                 .WithName("ExhaustiveInstanceDatasetGetAll");
+
+            endpoints.MapGroup(UploadBase)
+                .RequireAuthorization()
+                .RequirePermission(ExhaustiveInstanceDatasetService.RequiredPermissions)
+                .WithTags("ExhaustiveInstanceDatasetUpload")
+                .MapGet("ByGuid/{guid:guid}", (Guid guid, HttpContext c, ILog l,
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
+                    RunAsync($"GET {UploadBase}/ByGuid/{guid}", c, l, e, f, b, async (service, token) =>
+                    {
+                        var upload = await service.GetUploadAsync(guid, token: token);
+
+                        return upload is null ? TypedResults.NotFound() : TypedResults.Ok(upload);
+                    }, t))
+                .Produces<ExhaustiveInstanceDatasetUploadDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ExhaustiveInstanceDatasetUploadGet");
 
             MapKind(endpoints, DatasetKind.Csv);
             MapKind(endpoints, DatasetKind.Json);
@@ -68,6 +88,7 @@ namespace Jube.App.Endpoints
 
             var group = endpoints.MapGroup(baseRoute)
                 .RequireAuthorization()
+                .RequirePermission(ExhaustiveInstanceDatasetService.RequiredPermissions)
                 .WithTags("ExhaustiveInstance" + name);
 
             group.MapGet("", (HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
@@ -78,8 +99,8 @@ namespace Jube.App.Endpoints
 
             group.MapGet("{id:int}", (int id, HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
                         IStringLocalizerFactory f, IServiceChangeBus b, CancellationToken t) =>
-                    RunAsync($"GET {baseRoute}/{id}", c, l, e, f, b, t,
-                        async (service, token) => TypedResults.Ok(await service.GetByIdAsync(kind, id, token))))
+                    RunAsync($"GET {baseRoute}/{id}", c, l, e, f, b,
+                        async (service, token) => TypedResults.Ok(await service.GetByIdAsync(kind, id, token)), t))
                 .Produces<ExhaustiveInstanceDatasetDto>()
                 .WithName("ExhaustiveInstance" + name + "GetById");
 
@@ -87,8 +108,9 @@ namespace Jube.App.Endpoints
                         IStringLocalizerFactory f, IServiceChangeBus b, CancellationToken t) =>
                     UploadAsync(kind, baseRoute, c, l, e, f, b, t))
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<ExhaustiveInstanceDatasetDto>()
+                .Produces<ExhaustiveInstanceDatasetUploadDto>((int)HttpStatusCode.Accepted)
                 .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.RequestEntityTooLarge)
                 .Produces((int)HttpStatusCode.UnsupportedMediaType)
                 .WithName("ExhaustiveInstance" + name + "Upload");
@@ -97,8 +119,8 @@ namespace Jube.App.Endpoints
                         HttpContext c, ILog l,
                         DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
                         CancellationToken t) =>
-                    RunAsync($"PUT {baseRoute}/Confirm", c, l, e, f, b, t,
-                        async (service, token) => TypedResults.Ok(await service.ConfirmAsync(kind, model, token))))
+                    RunAsync($"PUT {baseRoute}/Confirm", c, l, e, f, b,
+                        async (service, token) => TypedResults.Ok(await service.ConfirmAsync(kind, model, token)), t))
                 .Produces<ExhaustiveInstanceDatasetDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
@@ -107,12 +129,12 @@ namespace Jube.App.Endpoints
 
             group.MapDelete("{id:int}", (int id, HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
                         IStringLocalizerFactory f, IServiceChangeBus b, CancellationToken t) =>
-                    RunAsync($"DELETE {baseRoute}/{id}", c, l, e, f, b, t, async (service, token) =>
+                    RunAsync($"DELETE {baseRoute}/{id}", c, l, e, f, b, async (service, token) =>
                     {
                         await service.DeleteAsync(kind, id, token);
 
                         return TypedResults.Ok();
-                    }))
+                    }, t))
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -124,13 +146,13 @@ namespace Jube.App.Endpoints
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync($"GET {route}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, token, async (service, ct) => TypedResults.Ok(await service.GetAsync(kind, ct)));
+                serviceChangeBus, async (service, ct) => TypedResults.Ok(await service.GetAsync(kind, ct)), token);
         }
 
         private static async Task<IResult> RunAsync(string description, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, CancellationToken token,
-            Func<ExhaustiveInstanceDatasetService, CancellationToken, Task<IResult>> action)
+            IServiceChangeBus serviceChangeBus,
+            Func<ExhaustiveInstanceDatasetService, CancellationToken, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -154,15 +176,14 @@ namespace Jube.App.Endpoints
 
                 return TypedResults.Forbid();
             }
-            catch (DatasetRejectedException ex)
+            catch (UploadTooLargeException ex)
             {
-                var status = ex.Report.Errors.Exists(e => e.Code == "TooLarge")
-                    ? (int)HttpStatusCode.RequestEntityTooLarge
-                    : (int)HttpStatusCode.BadRequest;
-
-                return TypedResults.Json(
-                    new { code = ex.Code, errors = ex.Report.Errors, warnings = ex.Report.Warnings },
-                    statusCode: status);
+                return TypedResults.Json(new { code = ex.Code, message = ex.Message },
+                    statusCode: (int)HttpStatusCode.RequestEntityTooLarge);
+            }
+            catch (UploadQueueFullException ex)
+            {
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
             }
             catch (UploadRejectedException ex)
             {
@@ -258,8 +279,8 @@ namespace Jube.App.Endpoints
                 var label = request.Query["sourceLabel"].ToString();
 
                 return RunAsync(description, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                    serviceChangeBus, token, async (service, ct) => TypedResults.Ok(
-                        await service.UploadJsonAsync(name, label, request.ContentType, request.Body, ct)));
+                    serviceChangeBus, async (service, ct) => TypedResults.Accepted((string)null,
+                        await service.UploadJsonAsync(name, label, request.ContentType, request.Body, ct)), token);
             }
 
             var boundary = HeaderUtilities.RemoveQuotes(mediaType.Boundary).Value;
@@ -273,7 +294,7 @@ namespace Jube.App.Endpoints
             }
 
             return RunAsync(description, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, token, async (service, ct) =>
+                serviceChangeBus, async (service, ct) =>
                 {
                     var reader = new MultipartReader(boundary, request.Body)
                     {
@@ -309,7 +330,7 @@ namespace Jube.App.Endpoints
                             ? await service.UploadCsvAsync(name, fileName, section.ContentType, section.Body, ct)
                             : await service.UploadJsonFileAsync(name, fileName, section.ContentType, section.Body, ct);
 
-                        return TypedResults.Ok(result);
+                        return TypedResults.Accepted((string)null, result);
                     }
 
                     return TypedResults.BadRequest(new
@@ -317,7 +338,7 @@ namespace Jube.App.Endpoints
                         code = "UploadRejected",
                         message = kind == DatasetKind.Csv ? "A CSV file is required." : "A JSON file is required."
                     });
-                });
+                }, token);
         }
 
         private static async Task<string> ReadSmallTextAsync(Stream body, CancellationToken token)

@@ -146,18 +146,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 }
             }
 
-            double[] Fill(double[] row)
-            {
-                var filled = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return filled;
-            }
-
             var trainDesign = trainX.Select(Fill).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -267,7 +255,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         TreeAugmentedNaiveBayesWarningCodes.CalibratorNotIncreasing,
                         "The calibrator has a non-positive slope: on the validation split the model ranks cases the wrong way round."));
                 }
-                else if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                else if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(
                         TreeAugmentedNaiveBayesWarningCodes.CalibratorNotIncreasing,
@@ -377,6 +365,18 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Fill(double[] row)
+            {
+                var filled = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return filled;
+            }
         }
 
         private static TreeAugmentedNaiveBayesSplitMetrics Metrics(string split,
@@ -392,18 +392,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
-            double? auc = null, ap = null;
-
-            if (bothClasses)
-            {
-                auc = Number(BinaryMetrics.RocAuc(rawScores, labels));
-                ap = Number(BinaryMetrics.AveragePrecision(rawScores, labels));
-            }
+            var auc = bothClasses ? Number(BinaryMetrics.RocAuc(rawScores, labels)) : null;
+            var ap = bothClasses ? Number(BinaryMetrics.AveragePrecision(rawScores, labels)) : null;
 
             var confusion = BinaryMetrics.Confusion(probabilities, labels, threshold);
 
@@ -413,6 +403,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 Number(BinaryMetrics.ExpectedCalibrationError(probabilities, labels)), threshold,
                 confusion.TruePositives, confusion.FalsePositives, confusion.TrueNegatives, confusion.FalseNegatives,
                 Number(confusion.Precision), Number(confusion.Recall), Number(confusion.F1), Number(confusion.Mcc));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

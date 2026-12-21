@@ -24,6 +24,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class PipelineKindAdapterTests
     {
         private static JObject Envelope(string kind, JObject payload, params string[] names)
@@ -71,7 +72,7 @@ namespace Jube.Test.ModelDiagrams
             {
                 ["standardise"] = true,
                 ["clusters"] = new JArray([
-                    .. vectors.Select((v, i) => (object)new JObject
+                    .. vectors.Select(object (v, i) => new JObject
                     {
                         ["index"] = i, ["proportion"] = 1.0 / vectors.Length,
                         [key] = new JArray([.. v.Cast<object>()])
@@ -250,7 +251,7 @@ namespace Jube.Test.ModelDiagrams
         public void AMixtureWithMoreComponentsThanColoursDrawsTheHeaviestAndSaysSo()
         {
             var components = new JArray([
-                .. Enumerable.Range(0, 10).Select(k => (object)new JObject
+                .. Enumerable.Range(0, 10).Select(object (k) => new JObject
                 {
                     ["index"] = k, ["mixtureWeight"] = (k + 1) / 55.0, ["mean"] = new JArray((double)k),
                     ["covariance"] = Rows([1.0])
@@ -343,7 +344,7 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void ARandomForestDrawsItsFirstTreesAndTheShareOfSplitsOverAllOfThem()
         {
-            var trees = new JArray([.. Enumerable.Range(0, 9).Select(t => (object)Stump(t < 6 ? 0 : 1, t))]);
+            var trees = new JArray([.. Enumerable.Range(0, 9).Select(object (t) => Stump(t < 6 ? 0 : 1, t))]);
 
             var chart = Build<ForestOfTrees>(Envelope("RandomForestClassifierPipeline", new JObject
             {
@@ -360,6 +361,16 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void AdaBoostWeightsTheShareOfSplitsByEachTreesAlpha()
         {
+            var chart = Build<ForestOfTrees>(Envelope("AdaBoostClassifierPipeline", new JObject
+            {
+                ["trees"] = new JArray(Tree(0), Tree(1)), ["alphas"] = new JArray(3.0, 1.0)
+            }, "amount", "velocity"));
+
+            chart.Spec.Importances.Select(i => (i.Name, i.Value)).Should().Equal(("amount", 0.75), ("velocity", 0.25));
+            chart.Spec.ImportanceName.Should().Be("Alpha-weighted share of splits");
+
+            return;
+
             JObject Tree(int feature)
             {
                 return new JObject
@@ -369,14 +380,6 @@ namespace Jube.Test.ModelDiagrams
                     ["rightChild"] = new JArray(2, -1, -1), ["nodeVote"] = new JArray(0.5, 0.2, 0.7)
                 };
             }
-
-            var chart = Build<ForestOfTrees>(Envelope("AdaBoostClassifierPipeline", new JObject
-            {
-                ["trees"] = new JArray(Tree(0), Tree(1)), ["alphas"] = new JArray(3.0, 1.0)
-            }, "amount", "velocity"));
-
-            chart.Spec.Importances.Select(i => (i.Name, i.Value)).Should().Equal(("amount", 0.75), ("velocity", 0.25));
-            chart.Spec.ImportanceName.Should().Be("Alpha-weighted share of splits");
         }
 
         [Fact]

@@ -46,7 +46,7 @@ namespace Accord.Math.Optimization
     /// <seealso cref="TrustRegionNewtonMethod" />
     public class ResilientBackpropagation : BaseGradientOptimizationMethod, IGradientOptimizationMethod
     {
-        private readonly double initialStep = 0.0125;
+        private const double InitialStep = 0.0125;
         private RelativeConvergence convergence;
 
         private double etaMinus = 0.5;
@@ -109,9 +109,9 @@ namespace Accord.Math.Optimization
             get => etaMinus;
             set
             {
-                if (value <= 0 || value >= 1)
+                if (value is <= 0 or >= 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value should be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value should be between 0 and 1.");
                 }
 
                 etaMinus = value;
@@ -129,7 +129,7 @@ namespace Accord.Math.Optimization
             {
                 if (value <= 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value should be higher than 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value should be higher than 1.");
                 }
 
                 etaPlus = value;
@@ -176,7 +176,7 @@ namespace Accord.Math.Optimization
             weightsUpdates = new double[numberOfVariables];
 
             // Initialize steps
-            Reset(initialStep);
+            Reset(InitialStep);
         }
 
         /// <summary>
@@ -258,10 +258,7 @@ namespace Accord.Math.Optimization
         /// <param name="args">The ProgressChangedEventArgs instance containing the event data.</param>
         protected void OnProgressChanged(ProgressChangedEventArgs args)
         {
-            if (ProgressChanged != null)
-            {
-                ProgressChanged(this, args);
-            }
+            ProgressChanged?.Invoke(this, args);
         }
 
         /// <summary>

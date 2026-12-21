@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class LoadJsonExtractionTests
     {
         private static Dictionary<int, Variable> Variables(params string[] paths)
@@ -178,6 +179,17 @@ namespace Jube.Test.Exhaustive
             var act = () => Extraction.BuildRows(variables, ["{\"a\":1,\"b\":2}"]);
 
             act.Should().Throw<KeyNotFoundException>();
+        }
+
+        [Theory]
+        [InlineData("$.a[?(@.s =~ /^(a+)+$/)]")]
+        [InlineData("a[?(@.s =~ /^(a+)+$/)].s")]
+        public void ACatastrophicRegexFilterInAStoredPathIsCutShortAndReadsAsZero(string path)
+        {
+            const string json = "{\"a\":[{\"s\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX\"}]}";
+
+            Extraction.ExtractValue(JObject.Parse(json), path).Should().Be(0);
+            Extraction.BuildRows(Variables(path), [json])[0][0].Should().Be(0);
         }
 
         [Fact]

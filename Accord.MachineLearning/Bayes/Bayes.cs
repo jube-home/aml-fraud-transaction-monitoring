@@ -104,7 +104,7 @@ namespace Accord.MachineLearning.Bayes
             {
                 if (!value.DimensionEquals(distributions))
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 distributions = value;
@@ -121,7 +121,7 @@ namespace Accord.MachineLearning.Bayes
             {
                 if (!value.DimensionEquals(priors))
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 priors = value;
@@ -132,13 +132,13 @@ namespace Accord.MachineLearning.Bayes
         {
             if (classes < 2)
             {
-                throw new ArgumentOutOfRangeException("classes",
+                throw new ArgumentOutOfRangeException(nameof(classes),
                     "The number of classses should be higher than 1 (currently detected: {0}).".Format(classes));
             }
 
             if (inputs <= 0)
             {
-                throw new ArgumentOutOfRangeException("inputs",
+                throw new ArgumentOutOfRangeException(nameof(inputs),
                     "The number of inputs should be higher than 0 (currently detected: {0}).".Format(inputs));
             }
 

@@ -45,8 +45,8 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             return SupportSetProjection.Build(vectors, names,
                 [
-                    new ProjectedGroup("Class 0 support vectors", indexes.Where(i => coefficients[i] < 0).ToArray()),
-                    new ProjectedGroup("Class 1 support vectors", indexes.Where(i => coefficients[i] >= 0).ToArray())
+                    new ProjectedGroup("Class 0 support vectors", [.. indexes.Where(i => coefficients[i] < 0)]),
+                    new ProjectedGroup("Class 1 support vectors", [.. indexes.Where(i => coefficients[i] >= 0)])
                 ],
                 i => "Support vector " + (i + 1) + ", coefficient " + ModelJson.Format(coefficients[i]),
                 options, "Kernel support vector classifier",

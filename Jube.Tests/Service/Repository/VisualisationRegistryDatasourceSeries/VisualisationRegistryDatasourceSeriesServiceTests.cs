@@ -79,7 +79,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
-                ShowInDirectory = 0,
+                ContextKindId = 2
             }).ConfigureAwait(false);
 
             createdRegistryIds.Add(saved.Id);
@@ -99,7 +99,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
                 Active = 1,
                 Locked = 0,
                 Deleted = deleted,
-                Command = "select 1",
+                Command = "select 1"
             }).ConfigureAwait(false);
 
             createdDatasourceIds.Add(saved.Id);
@@ -114,7 +114,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
             {
                 VisualisationRegistryDatasourceId = visualisationRegistryDatasourceId,
                 Name = name,
-                DataTypeId = dataTypeId,
+                DataTypeId = dataTypeId
             }).ConfigureAwait(false);
 
             createdSeriesIds.Add(id);
@@ -172,7 +172,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
             var series = await service.GetByVisualisationRegistryDatasourceIdAsync(datasourceId);
 
             series.Should().HaveCount(2);
-            series.Select(s => s.Name).Should().BeEquivalentTo(["Frequency", "ActivationRuleName"]);
+            series.Select(s => s.Name).Should().BeEquivalentTo("Frequency", "ActivationRuleName");
             series.Single(s => s.Name == "Frequency").DataTypeId.Should().Be(2);
         }
 
@@ -284,9 +284,9 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
             var names = tools.Where(t => t.Name.StartsWith("VisualisationRegistryDatasourceSeries"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
-                "VisualisationRegistryDatasourceSeriesListByVisualisationRegistryDatasourceId",
-            ]);
+            names.Should().BeEquivalentTo(
+                "VisualisationRegistryDatasourceSeriesListByVisualisationRegistryDatasourceId"
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

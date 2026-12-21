@@ -16,85 +16,26 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using System;
     using System.Threading.Tasks;
     using Context;
-    using Data.Context;
-    using Data.Repository;
+    using Jube.Engine.Helpers;
+    using Jube.Engine.BackgroundTasks.TaskStarters.QueueWork;
 
     public class PersistToActivationWatcherPollingTaskStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("ActivationWatcherTask");
+
             try
             {
-                while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
-                {
-                    try
-                    {
-                        context.ConcurrentQueues.PersistToActivationWatcher.TryDequeue(out var payload);
+                var work = new ActivationWatcherQueueWork(context.Services.DynamicEnvironment,
+                    new RespMessageQueueDeadLetterWriter(context.Services.DynamicEnvironment,
+                        () => context.EntityAnalysisModels.QueueOwners, context.Services.Log,
+                        context.Services.RespMessageQueueConnection),
+                    context.Services.Log);
 
-                        if (payload != null)
-                        {
-                            try
-                            {
-                                if (context.Services.Log.IsInfoEnabled)
-                                {
-                                    context.Services.Log.Info(
-                                        "Database Activation Watcher Persist: a message has been received to be persisted to the Database database Activation Watcher.");
-                                }
-
-                                var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                                    context.Services.DynamicEnvironment.AppSettings("ConnectionString"),
-                                    context.Services.Log);
-
-                                var repository = new ActivationWatcherRepository(dbContext);
-
-                                try
-                                {
-                                    await repository
-                                        .InsertAsync(payload, context.Services.TaskCoordinator.CancellationToken)
-                                        .ConfigureAwait(false);
-                                }
-                                catch (Exception ex) when (ex is not OperationCanceledException)
-                                {
-                                    context.Services.Log.Error(ex.ToString());
-                                }
-                                finally
-                                {
-                                    try
-                                    {
-                                        await dbContext.CloseAsync().ConfigureAwait(false);
-                                    }
-                                    finally
-                                    {
-                                        await dbContext.DisposeAsync().ConfigureAwait(false);
-                                    }
-
-                                    if (context.Services.Log.IsInfoEnabled)
-                                    {
-                                        context.Services.Log.Info(
-                                            "Database Activation Watcher Persist: Closed and Disposed Connection.");
-                                    }
-                                }
-                            }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
-                            {
-                                context.Services.Log.Error(
-                                    $"Database Activation Watcher Persist: An error has occurred as {ex}.");
-                            }
-                        }
-                        else
-                        {
-                            await Task.Delay(100, context.Services.TaskCoordinator.CancellationToken)
-                                .ConfigureAwait(false);
-                        }
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        context.Services.Log.Error(
-                            $"Database Activation Watcher Persist: An error has occurred as {ex}.");
-                    }
-                }
-
-                context.ConcurrentQueues.PersistToActivationWatcher.Clear();
+                await RespMessageQueueJobRelay.RunAsync(context.ConcurrentQueues.PersistToActivationWatcher, 100, job,
+                    work.ProcessAsync, context.Services.DynamicEnvironment, "ActivationWatcherTask",
+                    context.Services.Log, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException ex)
             {

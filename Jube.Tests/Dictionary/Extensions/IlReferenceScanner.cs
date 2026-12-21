@@ -76,6 +76,7 @@ namespace Jube.Test.Dictionary.Extensions
 
                 var opCode = opCodesByValue[value];
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (opCode.OperandType)
                 {
                     case OperandType.InlineMethod:
@@ -118,6 +119,11 @@ namespace Jube.Test.Dictionary.Extensions
                     case OperandType.InlineR:
                         position += 8;
                         break;
+                    case OperandType.InlineBrTarget:
+                    case OperandType.InlineI:
+                    case OperandType.InlineSig:
+                    case OperandType.InlineString:
+                    case OperandType.ShortInlineR:
                     default:
                         position += 4;
                         break;

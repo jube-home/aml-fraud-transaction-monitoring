@@ -173,10 +173,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (mean == null)
-                {
-                    mean = System.Math.Exp(Location + Shape2 / 2.0);
-                }
+                mean ??= System.Math.Exp(Location + Shape2 / 2.0);
 
                 return mean.Value;
             }
@@ -195,10 +192,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (variance == null)
-                {
-                    variance = (System.Math.Exp(Shape2) - 1.0) * System.Math.Exp(2 * Location + Shape2);
-                }
+                variance ??= (System.Math.Exp(Shape2) - 1.0) * System.Math.Exp(2 * Location + Shape2);
 
                 return variance.Value;
             }
@@ -237,10 +231,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (entropy == null)
-                {
-                    entropy = 0.5 + 0.5 * System.Math.Log(2.0 * System.Math.PI * Shape2) + Location;
-                }
+                entropy ??= 0.5 + 0.5 * System.Math.Log(2.0 * System.Math.PI * Shape2) + Location;
 
                 return entropy.Value;
             }
@@ -280,11 +271,11 @@ namespace Accord.Statistics.Distributions.Univariate
             if (weights != null)
             {
 #if DEBUG
-                for (var i = 0; i < weights.Length; i++)
+                foreach (var weight in weights)
                 {
-                    if (double.IsNaN(weights[i]) || double.IsInfinity(weights[i]))
+                    if (double.IsNaN(weight) || double.IsInfinity(weight))
                     {
-                        throw new ArgumentException("Invalid numbers in the weight vector.", "weights");
+                        throw new ArgumentException("Invalid numbers in the weight vector.", nameof(weights));
                     }
                 }
 #endif
@@ -447,7 +438,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var normalOptions = options as NormalOptions;
             if (options != null && normalOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, normalOptions);

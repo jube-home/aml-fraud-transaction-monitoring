@@ -23,16 +23,44 @@ using Xunit;
 
 namespace Jube.Test.Charting.More
 {
-    public class DotSlopeTests
+    [Trait("Category", "Unit")]
+    public partial class DotSlopeTests
     {
+        [GeneratedRegex("class=\"pt sr s\\d\"")]
+        private static partial Regex RaisedPoint();
+
+        [GeneratedRegex("class=\"rg\"")]
+        private static partial Regex RangeBar();
+
+        [GeneratedRegex("<text class=\"tk end mid\"[^>]*>([^<]+)</text>")]
+        private static partial Regex TickLabel();
+
+        [GeneratedRegex("class=\"stem s0\"")]
+        private static partial Regex Stem();
+
+        [GeneratedRegex("class=\"dbc\"")]
+        private static partial Regex DumbbellConnector();
+
+        [GeneratedRegex("class=\"pt sr s0\"")]
+        private static partial Regex SeriesZeroPoint();
+
+        [GeneratedRegex("class=\"rk ctr mid on\"")]
+        private static partial Regex RankMark();
+
+        [GeneratedRegex("<path class=\"ln\" d=\"([^\"]+)\"")]
+        private static partial Regex LinePath();
+
+        [GeneratedRegex("M")]
+        private static partial Regex MoveCommand();
+
         [Fact]
         public void DotPlotSortsByTheChosenSeriesAndDrawsOneDotPerValue()
         {
             var svg = MoreSamples.Dots(DotStyle.Dot).Render();
-            Regex.Matches(svg, "class=\"pt sr s\\d\"").Count.Should().Be(16);
-            Regex.Matches(svg, "class=\"rg\"").Count.Should().Be(8);
+            RaisedPoint().Count(svg).Should().Be(16);
+            RangeBar().Count(svg).Should().Be(8);
 
-            var labels = Regex.Matches(svg, "<text class=\"tk end mid\"[^>]*>([^<]+)</text>")
+            var labels = TickLabel().Matches(svg)
                 .Select(m => m.Groups[1].Value).ToArray();
 
             labels.Should().Equal("Italy", "France", "United Kingdom", "Poland", "Germany", "Sweden", "Spain",
@@ -45,9 +73,9 @@ namespace Jube.Test.Charting.More
         public void LollipopDrawsStemsAndDumbbellDrawsConnectorsWithChange()
         {
             var lollipop = MoreSamples.Dots(DotStyle.Lollipop).Render();
-            Regex.Matches(lollipop, "class=\"stem s0\"").Count.Should().Be(8);
+            Stem().Count(lollipop).Should().Be(8);
             var dumbbell = MoreSamples.Dots(DotStyle.Dumbbell).Render();
-            Regex.Matches(dumbbell, "class=\"dbc\"").Count.Should().Be(8);
+            DumbbellConnector().Count(dumbbell).Should().Be(8);
             dumbbell.Should().Contain("Change: -17 (-27.9%)");
             MoreAssert.IsSafe(lollipop);
             MoreAssert.IsSafe(dumbbell);
@@ -58,7 +86,7 @@ namespace Jube.Test.Charting.More
         {
             var svg = Chart.DotPlot().Vertical().Categories(["a", "b", "c"]).Series("s", [1.0, double.NaN, 3]).Render();
             MoreAssert.IsSafe(svg);
-            Regex.Matches(svg, "class=\"pt sr s0\"").Count.Should().Be(2);
+            SeriesZeroPoint().Count(svg).Should().Be(2);
         }
 
         [Fact]
@@ -106,7 +134,7 @@ namespace Jube.Test.Charting.More
                 (positions[i] - positions[i - 1]).Should().BeGreaterThanOrEqualTo(12.9);
             }
 
-            positions.All(p => p >= 10 && p <= 300).Should().BeTrue();
+            positions.All(p => p is >= 10 and <= 300).Should().BeTrue();
             positions[4].Should().BeApproximately(200, 1e-9);
         }
 
@@ -114,7 +142,7 @@ namespace Jube.Test.Charting.More
         public void BumpChartShowsRankInsideEveryPointAndSmoothCurves()
         {
             var svg = MoreSamples.Bump().Render();
-            Regex.Matches(svg, "class=\"rk ctr mid on\"").Count.Should().Be(30);
+            RankMark().Count(svg).Should().Be(30);
             svg.Should().Contain("C").And.Contain("Rank: 1 of 6");
             MoreAssert.IsSafe(svg);
         }
@@ -136,7 +164,7 @@ namespace Jube.Test.Charting.More
             var svg = Chart.Slope().Periods(["a", "b", "c", "d"]).Series("s", [1.0, 2, double.NaN, 4]).Render();
             MoreAssert.IsSafe(svg);
 
-            Regex.Matches(Regex.Match(svg, "<path class=\"ln\" d=\"([^\"]+)\"").Groups[1].Value, "M").Count.Should()
+            MoveCommand().Count(LinePath().Match(svg).Groups[1].Value).Should()
                 .Be(2);
 
             Action one = () => Chart.Slope().Periods(["a"]).Series("s", [1.0]).Render();

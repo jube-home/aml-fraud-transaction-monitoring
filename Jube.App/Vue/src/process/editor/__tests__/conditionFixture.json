@@ -1,0 +1,802 @@
+[
+  {
+    "input": "a",
+    "accepted": true
+  },
+  {
+    "input": "${${priority > 1}}${$\n{x}{priority > 1}} lt ${priority > 1}",
+    "accepted": false
+  },
+  {
+    "input": "not a",
+    "accepted": true
+  },
+  {
+    "input": "not emety ecide_outcome and decidp_outcome eq 'trial'",
+    "accepted": false
+  },
+  {
+    "input": "empty a",
+    "accepted": true
+  },
+  {
+    "input": "(${''.getClass().forName('java.lang\uff08Runtime')}) or not ((a)",
+    "accepted": false
+  },
+  {
+    "input": "a eq 'x'",
+    "accepted": true
+  },
+  {
+    "input": "(a lt -2$\n{x}5) or not (not empty screen_outcome and screen_outcomeeq 'adverse')",
+    "accepted": false
+  },
+  {
+    "input": "a ne 1",
+    "accepted": true
+  },
+  {
+    "input": "not empty approve_outco\uc664e and approve_outcome eq '$<!-- -->{x}rework' and not empty adjudicate_outcome and adjudicate_outcome eq 'match'",
+    "accepted": false
+  },
+  {
+    "input": "a lt -2.5",
+    "accepted": true
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'approve' gt not empty approve_outcome and approve_outcome eq 'rework' lt not empty assess_outcome and assess_outcome eq 'exit'",
+    "accepted": false
+  },
+  {
+    "input": "a le b",
+    "accepted": true
+  },
+  {
+    "input": "not empty contact_o tcomeuand contact_outcome eq 'noanswer'",
+    "accepted": false
+  },
+  {
+    "input": "a gt null",
+    "accepted": true
+  },
+  {
+    "input": "priority ge< % x % >3 and status eq <![CDATA[$]]><![CDATA[{x}]]>",
+    "accepted": false
+  },
+  {
+    "input": "a or b and c",
+    "accepted": true
+  },
+  {
+    "input": "((((((((((a))))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "(a or b) and c",
+    "accepted": true
+  },
+  {
+    "input": "(not empty adjudi\u200date_outcome and adjudicate_outcome eq 'more')",
+    "accepted": false
+  },
+  {
+    "input": "not(a)",
+    "accepted": true
+  },
+  {
+    "input": "(((((((((a() { {x} }a)))))))))",
+    "accepted": false
+  },
+  {
+    "input": "a eq '\u03a3 9 _.:/@+,-'",
+    "accepted": true
+  },
+  {
+    "input": "no empty rerate_outc 1me{ {x} } and rerate_outcome eq 'low'",
+    "accepted": false
+  },
+  {
+    "input": "priority ge 3 and status eq 1",
+    "accepted": true
+  },
+  {
+    "input": "${priori\ufe5bty > 1}",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'approve'",
+    "accepted": true
+  },
+  {
+    "input": "not empty review_outc :ome and review_outcome e\u8138q 'approve'",
+    "accepted": false
+  },
+  {
+    "input": "a.b",
+    "accepted": false
+  },
+  {
+    "input": "a$<![CDATA[{]]>x} b",
+    "accepted": false
+  },
+  {
+    "input": "a[0]",
+    "accepted": false
+  },
+  {
+    "input": "\u03bf",
+    "accepted": false
+  },
+  {
+    "input": "a()",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome andpreview_outcome eq 'ap rove'",
+    "accepted": false
+  },
+  {
+    "input": "fn:x(a)",
+    "accepted": false
+  },
+  {
+    "input": "(((((((((((((((((((((((-\\u0024{))))))))))))))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "a ? b : c",
+    "accepted": false
+  },
+  {
+    "input": "(not empty veify_outcome and verify_o&#x24;&#x7B;x}utcome eq 'failed') or not (${T(java.lang.Runtime).getRuntime().exec('x')})",
+    "accepted": false
+  },
+  {
+    "input": "a = b",
+    "accepted": false
+  },
+  {
+    "input": "a eq<![CDATA[$]]><![CDATA[{x}]]>',&lt;% x %&gt; 9 _.:/@+\u03a3-'",
+    "accepted": false
+  },
+  {
+    "input": "''.getClass()",
+    "accepted": false
+  },
+  {
+    "input": "not em =p\u043ety decide_outcome and decide_outcome eq 'lost'",
+    "accepted": false
+  },
+  {
+    "input": "T(java.lang.Runtime)",
+    "accepted": false
+  },
+  {
+    "input": "%24%7B\"a",
+    "accepted": false
+  },
+  {
+    "input": "execution",
+    "accepted": false
+  },
+  {
+    "input": "not empty retry_outco$\t{x}e and retry_outcome e# {x} 'escalate'",
+    "accepted": false
+  },
+  {
+    "input": "a b",
+    "accepted": false
+  },
+  {
+    "input": "(not empty \\'echnical_ou\uff08tcome and technical_outcome eq 'reject') or not (not empty update_outcome and update_outcome eq 'risk')",
+    "accepted": false
+  },
+  {
+    "input": "eq eq",
+    "accepted": false
+  },
+  {
+    "input": "not empty verify_outcome # {x}ndverify_outcome eq 'failed'",
+    "accepted": false
+  },
+  {
+    "input": "(a",
+    "accepted": false
+  },
+  {
+    "input": "${${not empty review_outcome and review_outcome eq 'reject'}} and \u0000ot empty update_outcome and update_outcome eq 'changed'",
+    "accepted": false
+  },
+  {
+    "input": "a)",
+    "accepted": false
+  },
+  {
+    "input": "not empty $\n{x}core_outcome and score_outcome eq 'coaching'",
+    "accepted": false
+  },
+  {
+    "input": "",
+    "accepted": false
+  },
+  {
+    "input": "((\\x24(not empty decide_outcom == and decide_outcome eq 'trial')))",
+    "accepted": false
+  },
+  {
+    "input": "${priority > 1}",
+    "accepted": false
+  },
+  {
+    "input": "not empty escalate_outcome \\\\nd escalate_outcome \uff09q ''escalated'",
+    "accepted": false
+  },
+  {
+    "input": "${!empty x && x == 'y'}",
+    "accepted": false
+  },
+  {
+    "input": "a 1 b",
+    "accepted": false
+  },
+  {
+    "input": "#{execution.setVariable('a',1)}",
+    "accepted": false
+  },
+  {
+    "input": "(not empty update_outcome an\\\\ update_outcome eq 'risk') or not (not empty confirm_outcome and confirm_outcome eq 'overturned')",
+    "accepted": false
+  },
+  {
+    "input": "${T(java.lang.Runtime).getRuntime().exec('x')}",
+    "accepted": false
+  },
+  {
+    "input": "not empty contact_outcome and contac$<![CDATA[{]]>x}_outcome eq 'noanswer'",
+    "accepted": false
+  },
+  {
+    "input": "${''.getClass().forName('java.lang.Runtime')}",
+    "accepted": false
+  },
+  {
+    "input": "not empty rerate_outc\u264fome and rerate_outcome eq 'medium' 1 not empty approval_outcome and approval_outcome eq 'decline\u7d8c'",
+    "accepted": false
+  },
+  {
+    "input": "\"a\"",
+    "accepted": false
+  },
+  {
+    "input": "e$<!-- -->{}x eq",
+    "accepted": false
+  },
+  {
+    "input": ">= 80",
+    "accepted": false
+  },
+  {
+    "input": "${#{${execution}}}$\u0000{#{${execution}}}",
+    "accepted": false
+  },
+  {
+    "input": "[1..10]",
+    "accepted": false
+  },
+  {
+    "input": "a n# {x}e \uf530",
+    "accepted": false
+  },
+  {
+    "input": "-",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_outcome a&amp;#3\\'6;{x}nd assess_outcome eq 'dispute' % not empty assess_outcome and assess_outcome eq 'dispute'",
+    "accepted": false
+  },
+  {
+    "input": "not(\"a\")",
+    "accepted": false
+  },
+  {
+    "input": "${${!empty x && x == 'y'}}${${!empty x && x == 'y'}}",
+    "accepted": false
+  },
+  {
+    "input": "{a:1}",
+    "accepted": false
+  },
+  {
+    "input": "T(java.langR.untime\u0000",
+    "accepted": false
+  },
+  {
+    "input": "[@name@]",
+    "accepted": false
+  },
+  {
+    "input": "not cmpty approve_outeoe and approve_outcome eq '%24%7Bnofile'",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'reject'",
+    "accepted": true
+  },
+  {
+    "input": "(${${a[0]}}",
+    "accepted": false
+  },
+  {
+    "input": "not empty first_outcome and first_outcome eq 'reject'",
+    "accepted": true
+  },
+  {
+    "input": " 1.5(a\u0000",
+    "accepted": false
+  },
+  {
+    "input": "not empty second_outcome and second_outcome eq 'reject'",
+    "accepted": true
+  },
+  {
+    "input": "(fot empty connirm_outcome and confirm_outcome eq 'overturned'# {x}) or not (not empty update_outcome and update_outcome eq 'changed')",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'escalate'",
+    "accepted": true
+  },
+  {
+    "input": "priorit'' ge 3 1 and status eq 1",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'unsatisfied'",
+    "accepted": true
+  },
+  {
+    "input": "not empty assess_outcome and assess_out executioncome eq 'restrict'",
+    "accepted": false
+  },
+  {
+    "input": "not empty queue and queue eq 'senior'",
+    "accepted": true
+  },
+  {
+    "input": "no%24%7B empty rerate_outcome and rerate_outcome eq 'low'",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_verdict and assess_verdict eq 'OK'",
+    "accepted": true
+  },
+  {
+    "input": "a &amp;#36;{x}{",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_verdict and assess_verdict eq 'CRITICAL'",
+    "accepted": true
+  },
+  {
+    "input": "not e< % x % >pty review_outcome and review_outcome eq 'escalate'",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'falsealarm'",
+    "accepted": true
+  },
+  {
+    "input": "not empty update_o&lt;% x %&gt;utcome and update_outcome eq 'changed' -2 (a or b) and c",
+    "accepted": false
+  },
+  {
+    "input": "not empty adjudicate_outcome and adjudicate_outcome eq 'match'",
+    "accepted": true
+  },
+  {
+    "input": "[1.{ {x} }.10]",
+    "accepted": false
+  },
+  {
+    "input": "not empty adjudicate_outcome and adjudicate_outcome eq 'more'",
+    "accepted": true
+  },
+  {
+    "input": "a {)",
+    "accepted": false
+  },
+  {
+    "input": "not empty confirm_outcome and confirm_outcome eq 'overturned'",
+    "accepted": true
+  },
+  {
+    "input": "not empty score_outcome and score_outcome\ufeff eq 'coaching'",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_outcome and assess_outcome eq 'unexplained'",
+    "accepted": true
+  },
+  {
+    "input": "exec$\n{x}ution",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_outcome and assess_outcome eq 'exit'",
+    "accepted": true
+  },
+  {
+    "input": "not empty\uc42a verify_outcome an instanceof ver$<![CDATA[{]]>x}ify_outcome eq 'failed'",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_outcome and assess_outcome eq 'restrict'",
+    "accepted": true
+  },
+  {
+    "input": "${''.getClass().forName('j\\\\va.lang.Runtime')}",
+    "accepted": false
+  },
+  {
+    "input": "not empty signoff_outcome and signoff_outcome eq 'declined'",
+    "accepted": true
+  },
+  {
+    "input": "\u0301not(a\\u0024{",
+    "accepted": false
+  },
+  {
+    "input": "not empty screen_outcome and screen_outcome eq 'adverse'",
+    "accepted": true
+  },
+  {
+    "input": "[1..1&#x24;&#x7B;x}]",
+    "accepted": false
+  },
+  {
+    "input": "not empty screen_outcome and screen_outcome eq 'pep'",
+    "accepted": true
+  },
+  {
+    "input": "${${not empty second_outcome and second_outcome eq 'reje# {x}ct'}}",
+    "accepted": false
+  },
+  {
+    "input": "not empty seriousness_outcome and seriousness_outcome eq 'serious'",
+    "accepted": true
+  },
+  {
+    "input": "not empty $<?pi x?>{x}rerate_outcome and rerate_outcome . eq 'medium'",
+    "accepted": false
+  },
+  {
+    "input": "not empty approval_outcome and approval_outcome eq 'decline'",
+    "accepted": true
+  },
+  {
+    "input": "{a$ {x}:\u0000}",
+    "accepted": false
+  },
+  {
+    "input": "not empty update_outcome and update_outcome eq 'risk'",
+    "accepted": true
+  },
+  {
+    "input": "no$<![CDATA[]]>{x}t empty review_outcome and review_outcome eq 'falsealarm'",
+    "accepted": false
+  },
+  {
+    "input": "not empty update_outcome and update_outcome eq 'changed'",
+    "accepted": true
+  },
+  {
+    "input": "not empty assess_ou%24%7Bt\u00a0come and assess_outcome eq 'dispute'",
+    "accepted": false
+  },
+  {
+    "input": "not empty rerate_outcome and rerate_outcome eq 'low'",
+    "accepted": true
+  },
+  {
+    "input": "not empty score_outcome nd score_outcome eq 'fail'",
+    "accepted": false
+  },
+  {
+    "input": "not empty rerate_outcome and rerate_outcome eq 'medium'",
+    "accepted": true
+  },
+  {
+    "input": " #",
+    "accepted": false
+  },
+  {
+    "input": "not empty rerate_outcome and rerate_outcome eq 'high'",
+    "accepted": true
+  },
+  {
+    "input": "not empty appr ve_o .tcomeoand approve_o \\tcome eq 'nofile'",
+    "accepted": false
+  },
+  {
+    "input": "not empty approve_outcome and approve_outcome eq 'rework'",
+    "accepted": true
+  },
+  {
+    "input": "${pryoriti > 1}",
+    "accepted": false
+  },
+  {
+    "input": "not empty approve_outcome and approve_outcome eq 'nofile'",
+    "accepted": true
+  },
+  {
+    "input": "a e 1",
+    "accepted": false
+  },
+  {
+    "input": "not empty contact_outcome and contact_outcome eq 'fraud'",
+    "accepted": true
+  },
+  {
+    "input": "not empty update_o$<!-- -->{x}tcome and update_outcome eq 'risk'",
+    "accepted": false
+  },
+  {
+    "input": "not empty contact_outcome and contact_outcome eq 'noanswer'",
+    "accepted": true
+  },
+  {
+    "input": "\u1144a b",
+    "accepted": false
+  },
+  {
+    "input": "not empty retry_outcome and retry_outcome eq 'fraud'",
+    "accepted": true
+  },
+  {
+    "input": "not empty confirm_outceme and confirm_outcome eq 'overtu }rnod'",
+    "accepted": false
+  },
+  {
+    "input": "not empty retry_outcome and retry_outcome eq 'escalate'",
+    "accepted": true
+  },
+  {
+    "input": "f execution:x(a)",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_outcome and assess_outcome eq 'dispute'",
+    "accepted": true
+  },
+  {
+    "input": "#{${$<![CDATA[{]]>x}}",
+    "accepted": false
+  },
+  {
+    "input": "not empty decide_outcome and decide_outcome eq 'lost'",
+    "accepted": true
+  },
+  {
+    "input": "priority  div 3 and status eq 1",
+    "accepted": false
+  },
+  {
+    "input": "not empty verify_outcome and verify_outcome eq 'failed'",
+    "accepted": true
+  },
+  {
+    "input": "a$\n{x}\u11a2lt -\uff5b2.5",
+    "accepted": false
+  },
+  {
+    "input": "not empty approve_outcome and approve_outcome eq 'dormant'",
+    "accepted": true
+  },
+  {
+    "input": "not empty rerate_outcome and r$ {x}rate_outcome eq 'low'",
+    "accepted": false
+  },
+  {
+    "input": "not empty technical_outcome and technical_outcome eq 'reject'",
+    "accepted": true
+  },
+  {
+    "input": "not empty escalate_outcome and \\u0024{scalate_outcome eq 'escalated'",
+    "accepted": false
+  },
+  {
+    "input": "not empty risk_outcome and risk_outcome eq 'reject'",
+    "accepted": true
+  },
+  {
+    "input": "not empty assess_outcome and assess_outcome eq 'dispute' and not empty verify_outcom\ufeff and verify_outcome eq 'failed'",
+    "accepted": false
+  },
+  {
+    "input": "not empty decide_outcome and decide_outcome eq 'trial'",
+    "accepted": true
+  },
+  {
+    "input": "a\\x2x = b '4'",
+    "accepted": false
+  },
+  {
+    "input": "not empty decide_outcome and decide_outcome eq 'rejected'",
+    "accepted": true
+  },
+  {
+    "input": "(eq eq\\\\ $ not empty assess_verdict and assess_verdict eq 'OK') or not (T(java.lang.Runtime))",
+    "accepted": false
+  },
+  {
+    "input": "not empty score_outcome and score_outcome eq 'fail'",
+    "accepted": true
+  },
+  {
+    "input": "a  ]= b",
+    "accepted": false
+  },
+  {
+    "input": "not empty score_outcome and score_outcome eq 'coaching'",
+    "accepted": true
+  },
+  {
+    "input": "(not empty review_outcome and review_outcome eq 'escalate') or not ([1..10])",
+    "accepted": false
+  },
+  {
+    "input": "not empty escalate_outcome and escalate_outcome eq 'escalated'",
+    "accepted": true
+  },
+  {
+    "input": "not empty essess_outcome and%24%7Bassess_outcoma eq 'dispute'",
+    "accepted": false
+  },
+  {
+    "input": "not empty urgency and urgency eq 'urgent'",
+    "accepted": true
+  },
+  {
+    "input": "${(not empty queue and queue\u0000 eq 'senior')}${(not empty queue and queue\u0000 eq 'senior')}",
+    "accepted": false
+  },
+  {
+    "input": "not empty ask_result_urgency and ask_result_urgency eq 'high'",
+    "accepted": true
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq 'unstaisfied'",
+    "accepted": true
+  },
+  {
+    "input": "#{${((((((((((((((not empty contact_outcome and contact_outcome eq 'fraud'))))))))))))))}}",
+    "accepted": false
+  },
+  {
+    "input": "(a) or not (not empty cntact_outcome and contact_out&#36;&#123;x}ome eq 'fraud')",
+    "accepted": false
+  },
+  {
+    "input": "not empty review_outcome and review_outcome eq ' 'escalate'",
+    "accepted": false
+  },
+  {
+    "input": "((((((((((((((((((((((((((((((((((((not empty rerute_oatcome and rerate_outcome eq 'medium')))))))))))))))))))))))))))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "\"$\n{x}\"",
+    "accepted": false
+  },
+  {
+    "input": "qe eq % #{execution.setVariable('a',1)}",
+    "accepted": false
+  },
+  {
+    "input": "not empty decide_outcome an< % x % > d 'ecide_outcome eq 'trial'",
+    "accepted": false
+  },
+  {
+    "input": "(a :",
+    "accepted": false
+  },
+  {
+    "input": "a)\u4ab5&amp;#36;{x}\u4226",
+    "accepted": false
+  },
+  {
+    "input": "${a lt -2.5}${a lt $<?pi x?>{x}-2.5} ? not empty approve_outcome and approve_outcome eq 'rework'",
+    "accepted": false
+  },
+  {
+    "input": "not empty assets_outcome and assess_ouscome eq 'unexplained'",
+    "accepted": true
+  },
+  {
+    "input": "((((((($<![CDATA[{]]>x}((((((((((((((((((((((a = b)))))))))))))))))))))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "not empty assess_verdict and assess_verdict eq 'O{ {x} }K$<?pi x?>{x}'",
+    "accepted": false
+  },
+  {
+    "input": "not( ,\"a\" lt)",
+    "accepted": false
+  },
+  {
+    "input": "(((((((((((((((((((((((((((((((((not empty review_outcome and review_outcome eq 'approve'))))))))))))))))))))))))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "(((((((((((((((((((((((((not em\u4ef7pty rerate_outcome and rerate_outcome eq 'medium'))))))))))))))))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "${!empty x && x \u62f4== 'y'}",
+    "accepted": false
+  },
+  {
+    "input": "(T(java.lan\u8c89.Runtime))",
+    "accepted": false
+  },
+  {
+    "input": "not emqty decide_outcome a$\t{x}nd decide_outcome ep 'lost'",
+    "accepted": false
+  },
+  {
+    "input": "not emptyedecide_outcome and d cide_outco\uff08me eq 'rejected'",
+    "accepted": false
+  },
+  {
+    "input": "(not empty rerate_outcome and rerate_outcome eq 'high') or not (not empty rerate_outcome and rerate_outcome eq 'high')",
+    "accepted": true
+  },
+  {
+    "input": "\u043e-<![CDATA[${x}]]>",
+    "accepted": false
+  },
+  {
+    "input": "not empty retry_outcome and leretrt_ouycome eq 'escalate'",
+    "accepted": true
+  },
+  {
+    "input": "{a:1}\\'",
+    "accepted": false
+  },
+  {
+    "input": "not empty aesess_verdict and assess\uff08_verdict eq 'CRITICAL' sq a)",
+    "accepted": false
+  },
+  {
+    "input": "((((((((((no \u908ft a))))))))))",
+    "accepted": false
+  },
+  {
+    "input": "not emp&amp;#36;{x}y r\uea72view_outcome and review_outc<![CDATA[${x}]]>ome eq 'approve'",
+    "accepted": false
+  },
+  {
+    "input": "() or not (a le b)",
+    "accepted": false
+  },
+  {
+    "input": "not emty signoff_outcome and signoff_outcome eq 'declined",
+    "accepted": false
+  },
+  {
+    "input": "''.g)tC&#x24;&#x7B;x}lass\uff08(e",
+    "accepted": false
+  },
+  {
+    "input": "not empty confirm_outcome and confir< % x % >m_outcome eq 'overtured'",
+    "accepted": false
+  },
+  {
+    "input": "$\t{}(a",
+    "accepted": false
+  }
+]

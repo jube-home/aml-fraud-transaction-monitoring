@@ -43,7 +43,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             CalibrationMath.Clean(probabilities, labels, out var p, out var y, out var skipped);
 
-            if (bins < 1 || bins > MaximumBins)
+            if (bins is < 1 or > MaximumBins)
             {
                 throw new ArgumentException($"bins must be between 1 and {MaximumBins}.", nameof(bins));
             }
@@ -69,17 +69,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 {
                     if (buckets[b].Count > 0)
                     {
-                        rows.Add(Bin(buckets[b].ToArray(), p, y, b / (double)bins, (b + 1) / (double)bins,
+                        rows.Add(Bin([.. buckets[b]], p, y, b / (double)bins, (b + 1) / (double)bins,
                             confidenceLevel));
                     }
                 }
             }
             else
             {
-                foreach (var group in CalibrationMath.EqualCountGroups(p, bins))
-                {
-                    rows.Add(Bin(group, p, y, group.Min(i => p[i]), group.Max(i => p[i]), confidenceLevel));
-                }
+                rows.AddRange(CalibrationMath.EqualCountGroups(p, bins)
+                    .Select(group => Bin(group, p, y, group.Min(i => p[i]), group.Max(i => p[i]),
+                        confidenceLevel)));
             }
 
             var total = p.Length;
@@ -101,7 +100,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new CalibrationCurveResult
             {
-                Bins = rows.ToArray(),
+                Bins = [.. rows],
                 Total = total,
                 MeanPredicted = p.Average(),
                 ObservedRate = y.Average(),
@@ -130,7 +129,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             CalibrationMath.Clean(probabilities, labels, out var p, out var y, out var skipped);
 
-            if (bins < 1 || bins > MaximumBins)
+            if (bins is < 1 or > MaximumBins)
             {
                 throw new ArgumentException($"bins must be between 1 and {MaximumBins}.", nameof(bins));
             }
@@ -241,7 +240,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             CalibrationMath.Clean(probabilities, labels, out var p, out var y, out var skipped);
 
-            if (groups < 3 || groups > MaximumBins)
+            if (groups is < 3 or > MaximumBins)
             {
                 throw new ArgumentException($"groups must be between 3 and {MaximumBins}.", nameof(groups));
             }
@@ -283,7 +282,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new HosmerLemeshowResult
             {
-                Groups = rows.ToArray(),
+                Groups = [.. rows],
                 ChiSquare = chi,
                 DegreesOfFreedom = df,
                 PValue = pValue,
@@ -323,28 +322,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             var meanP = p.Average();
             var observed = y.Average();
-            string interpretation;
 
-            if (double.IsNaN(slope))
+            var interpretation = slope switch
             {
-                interpretation = "the recalibration could not be fitted";
-            }
-            else if (slope < 0.7)
-            {
-                interpretation = "predictions are far too extreme (over-confident)";
-            }
-            else if (slope > 1.3)
-            {
-                interpretation = "predictions are too timid (under-confident)";
-            }
-            else if (Math.Abs(intercept) > 0.3)
-            {
-                interpretation = "slope is acceptable but predictions are systematically biased (check the base rate)";
-            }
-            else
-            {
-                interpretation = "well calibrated";
-            }
+                double.NaN => "the recalibration could not be fitted",
+                < 0.7 => "predictions are far too extreme (over-confident)",
+                > 1.3 => "predictions are too timid (under-confident)",
+                _ when Math.Abs(intercept) > 0.3 =>
+                    "slope is acceptable but predictions are systematically biased (check the base rate)",
+                _ => "well calibrated"
+            };
 
             return new CalibrationSlopeInterceptResult
             {
@@ -462,9 +449,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 BrierScore = brierSum / used,
                 Accuracy = correct / (double)used,
                 Classes = classNames,
-                LogLossPerActualClass = perClassLoss
-                    .Select((v, c) => perClassCount[c] > 0 ? v / perClassCount[c] : double.NaN)
-                    .ToArray(),
+                LogLossPerActualClass =
+                [
+                    .. perClassLoss
+                        .Select((v, c) => perClassCount[c] > 0 ? v / perClassCount[c] : double.NaN)
+                ],
                 SupportPerClass = perClassCount,
                 Total = used,
                 SkippedRows = probabilities.Length - used

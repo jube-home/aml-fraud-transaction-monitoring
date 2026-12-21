@@ -21,12 +21,18 @@ using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 
 namespace Jube.Data.Repository
 {
     public class ApplicationLogEntryRepository(DbContext dbContext)
     {
+        public const int ListTextLimit = 4000;
+        public const int LoggerNameLimit = 1024;
+        public const int ThreadContextLimit = 255;
+        public const int MessageLimit = 4096;
+
         public Task BulkCopyAsync(List<ApplicationLogEntry> models, CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(models, token);
@@ -40,6 +46,13 @@ namespace Jube.Data.Repository
 
             return await ApplySort(query, sortField, sortDirection)
                 .Take(take)
+                .Select(s => new ApplicationLogEntry
+                {
+                    Id = s.Id, OccurredDate = s.OccurredDate, Level = s.Level, LoggerName = s.LoggerName,
+                    ThreadContext = s.ThreadContext, Message = Sql.Left(s.Message, ListTextLimit + 1),
+                    Exception = Sql.Left(s.Exception, ListTextLimit + 1), CreatedDate = s.CreatedDate,
+                    Instance = s.Instance
+                })
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
@@ -72,7 +85,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     w.Message.ToLower().Contains(lowerSearch) || w.LoggerName.ToLower().Contains(lowerSearch) ||
@@ -90,7 +103,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<ApplicationLogEntry> ApplySort(IQueryable<ApplicationLogEntry> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -102,7 +115,8 @@ namespace Jube.Data.Repository
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
                 "occurredDate" => query.OrderByField(o => o.OccurredDate, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

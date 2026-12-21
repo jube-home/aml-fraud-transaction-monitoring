@@ -1,17 +1,26 @@
+#!/usr/bin/env python3
+"""Provision the identities ZAP scans with, through the application's own API, signed in as the Administrator
+whose cookie authenticate.sh left in cookies.txt.
+
+  scan-credentials.py provision
+
+Writes scan-identity.json: the attacking identity (Administrator role, an API key and a password) and the
+restricted identity (a role with no permissions). Any failure is fatal: a scan with weaker credentials than it
+claims would report a pass over a surface it never reached.
+"""
+
 import json
 import os
 import re
 import secrets
 import sys
+import time
 import urllib.error
 import urllib.request
 
 BaseUrl = os.environ["BaseUrl"]
 
 IdentityFile = "scan-identity.json"
-ApiKeyRules = "zap-auth.conf"
-CookieRules = "zap-auth-cookie.conf"
-UiRules = "zap-ui.conf"
 
 
 def call(method, path, token=None, body=None):
@@ -73,39 +82,6 @@ def jwt_from_jar(path="cookies.txt"):
     return found.group(1)
 
 
-def write_rules(path, rules, exclusions=()):
-    with open(path, "w") as handle:
-        for index, (description, header, value) in enumerate(rules):
-            handle.write(f"replacer.full_list({index}).description={description}\n")
-            handle.write(f"replacer.full_list({index}).enabled=true\n")
-            handle.write(f"replacer.full_list({index}).matchtype=REQ_HEADER\n")
-            handle.write(f"replacer.full_list({index}).matchstr={header}\n")
-            handle.write(f"replacer.full_list({index}).regex=false\n")
-            handle.write(f"replacer.full_list({index}).replacement={value}\n")
-        for index, (name, pattern) in enumerate(exclusions):
-            key = f"network.globalExclusions.exclusions.exclusion({index})"
-            handle.write(f"{key}.name={name}\n")
-            handle.write(f"{key}.value={pattern}\n")
-            handle.write(f"{key}.enabled=true\n")
-    print(f"Replacer rules written to {path}:")
-    for index, (description, header, _) in enumerate(rules):
-        print(f"  ({index}) {description}: sets request header {header} to <redacted>")
-    for index, (name, pattern) in enumerate(exclusions):
-        print(f"  exclusion ({index}) {name}: {pattern}")
-
-
-def session_destroying_exclusions():
-    host = re.escape(BaseUrl)
-    return [
-        ("logout", f"^{host}/api/Authentication/Logout$"),
-        ("change-password", f"^{host}/api/Authentication/ChangePassword$"),
-        ("set-password", f"^{host}/api/UserRegistry/SetPassword$"),
-        ("revoke-tokens", f"^{host}/api/UserRegistry/RevokeTokens.*$"),
-        ("delete-user", f"^{host}/api/UserRegistry/[0-9]+$"),
-        ("delete-api-key", f"^{host}/api/UserRegistryApiKey/[0-9]+$"),
-    ]
-
-
 def sign_in(user_name, password, new_password=None):
     body = {"userName": user_name, "password": password}
     if new_password:
@@ -125,7 +101,7 @@ def mint_api_key(token, user_registry_id, user_name):
     created, _ = expect("POST", "/api/UserRegistryApiKey", token=token, body={
         "userRegistryId": user_registry_id,
         "name": "ZAP DAST",
-        "description": "Ephemeral key minted for the nightly ZAP API scan",
+        "description": "Ephemeral key minted for the ZAP scan",
     }, what="Minting the API key")
     api_key = created.get("apiKeyDisplay")
     if not api_key:
@@ -143,110 +119,141 @@ def find_user(token, user_name):
     return None
 
 
-def provision_scan_identity(administrator_token):
-    administrator = find_user(administrator_token, "Administrator")
-    if administrator is None:
-        raise RuntimeError("No Administrator row in /api/UserRegistry")
-
-    user_name = "zap-dast-" + secrets.token_hex(4)
+def create_user(administrator_token, user_name, role_guid):
     expect("POST", "/api/UserRegistry", token=administrator_token, body={
         "name": user_name,
-        "roleRegistryGuid": administrator["roleRegistryGuid"],
+        "roleRegistryGuid": role_guid,
         "email": f"{user_name}@dast.invalid",
         "active": True,
         "wirePasswordHash": False,
-    }, what=f"Creating the scan identity {user_name}")
+    }, what=f"Creating {user_name}")
 
     created = find_user(administrator_token, user_name)
     if created is None:
-        raise RuntimeError(f"The scan identity {user_name} was created but is not listed")
+        raise RuntimeError(f"{user_name} was created but is not listed")
 
     issued, _ = expect("POST", "/api/UserRegistry/SetPassword", token=administrator_token,
                        body={"id": created["id"], "wirePasswordHash": False},
-                       what="Issuing the scan identity a temporary password")
+                       what=f"Issuing {user_name} a temporary password")
     temporary = issued.get("password")
     if not temporary:
-        raise RuntimeError("No temporary password was issued for the scan identity")
+        raise RuntimeError(f"No temporary password was issued for {user_name}")
     mask(temporary)
 
     password = strong_password()
     mask(password)
     token = sign_in(user_name, temporary, password)
-
-    print(f"Provisioned scan identity {user_name} as UserRegistry id {created['id']}, "
-          f"sharing the Administrator role")
-    return user_name, password, created["id"], token
+    return created["id"], password, token
 
 
 def provision():
     administrator_token = jwt_from_jar()
     mask(administrator_token)
 
-    try:
-        user_name, password, user_registry_id, token = provision_scan_identity(administrator_token)
-    except (RuntimeError, urllib.error.URLError, KeyError) as error:
-        print(f"::warning::Could not provision a dedicated scan identity ({error}). Falling back to "
-              f"the seeded Administrator, which is UserRegistry id 1 and so is reachable by the "
-              f"default id ZAP generates for {{id}} in the administration pass; that pass may "
-              f"therefore curtail its own coverage.")
-        administrator = find_user(administrator_token, "Administrator")
-        if administrator is None:
-            raise RuntimeError("No Administrator row in /api/UserRegistry") from error
-        user_name, password, user_registry_id, token = None, None, administrator["id"], administrator_token
+    administrator = find_user(administrator_token, "Administrator")
+    if administrator is None:
+        raise RuntimeError("No Administrator row in /api/UserRegistry")
 
-    api_key = mint_api_key(token, user_registry_id, user_name or "Administrator")
-    write_rules(ApiKeyRules, [("jube-api-key", "X-API-KEY", api_key)])
+    administrator_me, _ = expect("GET", "/api/Me", token=administrator_token, what="Reading the Administrator")
+    administrator_tenant = administrator_me["tenantRegistryId"]
+    suffix = secrets.token_hex(4)
+
+    # The attacking identity: every permission, but not the seeded Administrator, whose UserRegistry id 1 is what
+    # the scanner tries first in every {id} and would delete or lock out.
+    # It has a role of its own beside the Administrator's: in the landlord tenant every role holds every
+    # permission, and a role nothing else uses is one the attack has no seeded example of to switch off.
+    scan_name = "zap-dast-" + suffix
+    scan_role, _ = expect("POST", "/api/RoleRegistry", token=administrator_token, body={
+        "name": scan_name,
+        "description": "The ZAP scan attacks as this role",
+        "active": True,
+    }, what="Creating the scan identity's role")
+    scan_id, scan_password, scan_token = create_user(administrator_token, scan_name, scan_role["guid"])
+    me, _ = expect("GET", "/api/Me", token=scan_token, what="Reading the scan identity")
+    if not me.get("landlord") or len(me.get("permissions", [])) < len(administrator_me["permissions"]):
+        raise RuntimeError("The scan identity holds fewer permissions than the Administrator")
+    api_key = mint_api_key(scan_token, scan_id, scan_name)
+
+    # A model answers only callers whose role is allocated to it, whatever else they may do; without this the
+    # invoke pass would attack a 403.
+    models, _ = expect("GET", "/api/EntityAnalysisModel", token=administrator_token, what="Listing the models")
+    for model in models:
+        expect("POST", "/api/EntityAnalysisModelRole", token=administrator_token,
+               body={"entityAnalysisModelGuid": model["guid"], "roleRegistryGuid": scan_role["guid"]},
+               what=f"Allocating the scan identity's role to the model {model['name']}")
+    # The engine learns of the allocation at its next synchronisation; wait until a transaction is answered.
+    probe = next(model for model in models if model.get("entryPayloadLocationTypeId") == 1)
+    for _ in range(60):
+        request = urllib.request.Request(
+            BaseUrl + "/api/Invoke/EntityAnalysisModel/" + probe["guid"], method="POST",
+            data=json.dumps({"AccountId": "zap-probe", "TxnId": "zap-probe",
+                             "TxnDateTime": "2018-08-19T21:41:37.330"}).encode(),
+            headers={"X-API-KEY": api_key, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request) as response:
+                if response.status == 200:
+                    break
+        except urllib.error.HTTPError:
+            pass
+        time.sleep(5)
+    else:
+        raise RuntimeError("The engine did not let the scan identity invoke a model within five minutes")
+    print(f"Provisioned {scan_name} (UserRegistry id {scan_id}) in a role of its own with "
+          f"{len(me['permissions'])} permissions")
+
+    # The restricted identity: a tenant of its own and a role holding no permission at all. Every user of the
+    # landlord tenant holds every permission whatever its role, so only a second tenant restricts anything. What
+    # this identity can reach beyond access-allowed.tsv is broken access control or a tenant boundary that leaks.
+    tenant, _ = expect("POST", "/api/TenantRegistry", token=administrator_token, body={
+        "name": "zap-dast-" + suffix,
+        "description": "The ZAP access pass signs in to this tenant",
+        "active": True,
+    }, what="Creating the restricted tenant")
+
+    def enter(tenant_registry_id):
+        expect("PUT", "/api/UserInTenant", token=administrator_token,
+               body={"user": "Administrator", "tenantRegistryId": tenant_registry_id},
+               what=f"Moving the Administrator to tenant {tenant_registry_id}")
+
+    restricted_name = "zap-dast-none-" + suffix
+    enter(tenant["id"])
+    try:
+        role, _ = expect("POST", "/api/RoleRegistry", token=administrator_token, body={
+            "name": restricted_name,
+            "description": "Holds no permission: the ZAP access pass signs in with it",
+            "active": True,
+        }, what="Creating the role without permissions")
+        restricted_id, restricted_password, restricted_token = create_user(administrator_token, restricted_name,
+                                                                           role["guid"])
+        restricted_key = mint_api_key(administrator_token, restricted_id, restricted_name)
+    finally:
+        enter(administrator_tenant)
+
+    me, _ = expect("GET", "/api/Me", token=restricted_token, what="Reading the restricted identity")
+    if me.get("permissions") or me.get("landlord") or me.get("tenantRegistryId") != tenant["id"]:
+        raise RuntimeError(f"The restricted identity is not restricted: {me}")
+    # The access pass presents the key, not a session: a state-changing request of a cookie session is refused
+    # for want of an antiforgery token before the permission is ever looked at, which would prove nothing.
+    with urllib.request.urlopen(urllib.request.Request(BaseUrl + "/api/Me",
+                                                       headers={"X-API-KEY": restricted_key})) as response:
+        by_key = json.load(response)
+    if by_key.get("permissions") or by_key.get("userName") != restricted_name:
+        raise RuntimeError(f"The restricted identity's API key is not that identity: {by_key}")
+    print(f"Provisioned {restricted_name} (UserRegistry id {restricted_id}) in tenant {tenant['id']}, in a role "
+          f"without permissions")
 
     with open(IdentityFile, "w") as handle:
-        json.dump({"userName": user_name, "password": password,
-                   "userRegistryId": user_registry_id}, handle)
-
-
-def cookie():
-    output = os.environ.get("GITHUB_OUTPUT")
-
-    def unavailable(reason):
-        print(f"::warning::{reason} The cookie pass over the authentication surface will be "
-              f"skipped, so the browser-facing CSRF path is not exercised by this run.")
-        if output:
-            with open(output, "a") as handle:
-                print("ready=false", file=handle)
-
-    try:
-        with open(IdentityFile) as handle:
-            identity = json.load(handle)
-    except (OSError, json.JSONDecodeError) as error:
-        return unavailable(f"The scan identity could not be read ({error}).")
-
-    if not identity.get("userName") or not identity.get("password"):
-        return unavailable("No dedicated scan identity was provisioned, so there is no password "
-                           "with which to mint a fresh session cookie.")
-
-    mask(identity["password"])
-
-    try:
-        token = sign_in(identity["userName"], identity["password"])
-    except (RuntimeError, urllib.error.URLError) as error:
-        return unavailable(f"The scan identity could not sign in again ({error}).")
-
-    cookie_rules = [
-        ("jube-session-cookie", "Cookie", "authentication-jwt=" + token),
-        ("jube-same-origin", "Origin", BaseUrl),
-    ]
-    write_rules(CookieRules, cookie_rules)
-    write_rules(UiRules, cookie_rules, session_destroying_exclusions())
-
-    if output:
-        with open(output, "a") as handle:
-            print("ready=true", file=handle)
+        json.dump({
+            "scan": {"userName": scan_name, "password": scan_password, "userRegistryId": scan_id,
+                     "roleName": scan_name, "roleGuid": scan_role["guid"], "apiKeyName": "ZAP DAST",
+                     "apiKey": api_key},
+            "restricted": {"userName": restricted_name, "password": restricted_password,
+                           "userRegistryId": restricted_id, "apiKey": restricted_key},
+        }, handle)
+    os.chmod(IdentityFile, 0o600)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: scan-credentials.py provision|cookie")
-    if sys.argv[1] == "provision":
-        provision()
-    elif sys.argv[1] == "cookie":
-        cookie()
-    else:
-        sys.exit("usage: scan-credentials.py provision|cookie")
+    if sys.argv[1:] != ["provision"]:
+        sys.exit("usage: scan-credentials.py provision")
+    provision()

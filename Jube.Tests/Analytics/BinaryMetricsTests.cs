@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class BinaryMetricsTests
     {
         private static readonly double[] s = FoundationFixtures.D1Scores;
@@ -290,19 +291,14 @@ namespace Jube.Test.Analytics
                 scores[i] = Math.Round(rng.Next() * 10 + labels[i], 1);
             }
 
-            double total = 0;
             var pos = Enumerable.Range(0, 300).Where(i => labels[i] == 1).ToArray();
             var neg = Enumerable.Range(0, 300).Where(i => labels[i] == 0).ToArray();
 
-            foreach (var p in pos)
-            {
-                foreach (var n in neg)
-                {
-                    total += scores[p] > scores[n] ? 1 : scores[p] == scores[n] ? 0.5 : 0;
-                }
-            }
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
+            var total = pos.SelectMany(_ => neg, (p, n) => scores[p] > scores[n] ? 1 : scores[p] == scores[n] ? 0.5 : 0)
+                .Sum();
 
-            BinaryMetrics.RocAuc(scores, labels).Should().BeApproximately(total / (pos.Length * neg.Length), 1e-12);
+            BinaryMetrics.RocAuc(scores, labels).Should().BeApproximately(total / ((double)pos.Length * neg.Length), 1e-12);
         }
     }
 }

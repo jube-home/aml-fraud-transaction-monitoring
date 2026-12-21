@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Anomaly.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class MahalanobisAnomalyExplainToAdaptationTests
     {
         private static MahalanobisAnomalyExplain Explain(bool calibrated = false)

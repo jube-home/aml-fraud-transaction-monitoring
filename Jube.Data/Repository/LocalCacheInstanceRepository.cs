@@ -31,7 +31,8 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public Task UpdateCountAndBytesAsync(long id, long count, long bytes, long heapSizeBytes, long totalCommittedBytes, CancellationToken token = default)
+        public Task UpdateCountAndBytesAsync(long id, long count, long bytes, long heapSizeBytes,
+            long totalCommittedBytes, CancellationToken token = default)
         {
             return dbContext.LocalCacheInstance
                 .Where(d => d.Id == id)
@@ -52,7 +53,8 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task FinishFillAsync(long id, int count, long bytes, long heapSizeBytes, long totalCommittedBytes, CancellationToken token = default)
+        public Task FinishFillAsync(long id, int count, long bytes, long heapSizeBytes, long totalCommittedBytes,
+            CancellationToken token = default)
         {
             return dbContext.LocalCacheInstance
                 .Where(d => d.Id == id)
@@ -66,7 +68,8 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task FinishFillAsync(long id, long fillBytes, long fillCount, long bytes, long count, long heapSizeBytes, long totalCommittedBytes, CancellationToken token = default)
+        public Task FinishFillAsync(long id, long fillBytes, long fillCount, long bytes, long count, long heapSizeBytes,
+            long totalCommittedBytes, CancellationToken token = default)
         {
             return dbContext.LocalCacheInstance
                 .Where(d => d.Id == id)
@@ -82,7 +85,8 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task UpdateFillAsync(long id, long fillBytes, long fillCount, int count, long bytes, long heapSizeBytes, long totalCommittedBytes, CancellationToken token = default)
+        public Task UpdateFillAsync(long id, long fillBytes, long fillCount, int count, long bytes, long heapSizeBytes,
+            long totalCommittedBytes, CancellationToken token = default)
         {
             return dbContext.LocalCacheInstance
                 .Where(d => d.Id == id)

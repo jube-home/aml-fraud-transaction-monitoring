@@ -176,10 +176,7 @@ namespace Accord.Math.Differentiation
             get => StepSizes.Max();
             set
             {
-                if (StepSizes == null)
-                {
-                    StepSizes = new double[NumberOfVariables];
-                }
+                StepSizes ??= new double[NumberOfVariables];
 
                 for (var i = 0; i < StepSizes.Length; i++)
                 {
@@ -207,7 +204,7 @@ namespace Accord.Math.Differentiation
                     throw new ArgumentException(
                         "The order must be less than the number of points being used for interpolation." +
                         " In order to use a higher order, please increase the number of interpolation points first.",
-                        "value");
+                        nameof(value));
                 }
 
                 derivativeOrder = value;
@@ -225,7 +222,7 @@ namespace Accord.Math.Differentiation
             {
                 if (value % 2 != 1)
                 {
-                    throw new ArgumentException("The number of points must be odd.", "value");
+                    throw new ArgumentException("The number of points must be odd.", nameof(value));
                 }
 
                 if (derivativeOrder >= value)
@@ -233,7 +230,7 @@ namespace Accord.Math.Differentiation
                     throw new ArgumentException(
                         "The number of points must be higher than the desired differentiation order." +
                         " In order to use less interpolation points, please decrease the differentiation order first.",
-                        "value");
+                        nameof(value));
                 }
 
                 coefficients = CreateCoefficients(value);
@@ -305,14 +302,11 @@ namespace Accord.Math.Differentiation
         /// <param name="result">The gradient of the function evaluated at point <c>x</c>.</param>
         public double[] Gradient(double[] x, double[] result)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length != NumberOfVariables)
             {
-                throw new ArgumentException("The number of dimensions does not match.", "x");
+                throw new ArgumentException("The number of dimensions does not match.", nameof(x));
             }
 
             if (Function == null)
@@ -322,7 +316,7 @@ namespace Accord.Math.Differentiation
 
             if (x.Length < result.Length)
             {
-                throw new DimensionMismatchException("result",
+                throw new DimensionMismatchException(nameof(result),
                     "Gradient vector must have at least the same size as x.");
             }
 
@@ -461,7 +455,7 @@ namespace Accord.Math.Differentiation
         {
             if (numberOfPoints % 2 != 1)
             {
-                throw new ArgumentException("The number of points must be odd.", "numberOfPoints");
+                throw new ArgumentException("The number of points must be odd.", nameof(numberOfPoints));
             }
 
             // Compute difference coefficient table

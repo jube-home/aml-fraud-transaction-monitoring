@@ -58,7 +58,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveNumericModeResult
     {
-        public double[] Modes { get; init; } = Array.Empty<double>();
+        public double[] Modes { get; init; } = [];
         public int Frequency { get; init; }
         public bool IsUnique { get; init; }
         public int Count { get; init; }
@@ -67,7 +67,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveCategoryModeResult
     {
-        public string[] Modes { get; init; } = Array.Empty<string>();
+        public string[] Modes { get; init; } = [];
         public int Frequency { get; init; }
         public bool IsUnique { get; init; }
         public int Count { get; init; }
@@ -76,15 +76,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveSeriesResult
     {
-        public double[] Values { get; init; } = Array.Empty<double>();
+        public double[] Values { get; init; } = [];
         public int Count { get; init; }
         public int MissingCount { get; init; }
     }
 
     public sealed record DescriptiveQuantileTable
     {
-        public double[] Probabilities { get; init; } = Array.Empty<double>();
-        public double[] Values { get; init; } = Array.Empty<double>();
+        public double[] Probabilities { get; init; } = [];
+        public double[] Values { get; init; } = [];
         public int Count { get; init; }
         public int MissingIgnored { get; init; }
     }
@@ -107,7 +107,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveRankResult
     {
-        public double[] Ranks { get; init; } = Array.Empty<double>();
+        public double[] Ranks { get; init; } = [];
         public bool HasTies { get; init; }
         public int TiedGroups { get; init; }
         public int Count { get; init; }
@@ -126,7 +126,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveFrequencyTableResult
     {
-        public DescriptiveFrequencyRow[] Rows { get; init; } = Array.Empty<DescriptiveFrequencyRow>();
+        public DescriptiveFrequencyRow[] Rows { get; init; } = [];
         public int Total { get; init; }
         public int Distinct { get; init; }
         public int MissingCount { get; init; }
@@ -170,7 +170,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
         public double Theil { get; init; }
         public double HerfindahlIndex { get; init; }
         public double CoefficientOfVariation { get; init; }
-        public DescriptiveLorenzPoint[] Lorenz { get; init; } = Array.Empty<DescriptiveLorenzPoint>();
+        public DescriptiveLorenzPoint[] Lorenz { get; init; } = [];
         public int Count { get; init; }
         public int MissingIgnored { get; init; }
     }
@@ -178,10 +178,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
     public sealed record DescriptiveOutlierResult
     {
         public string Method { get; init; } = string.Empty;
-        public bool[] IsOutlier { get; init; } = Array.Empty<bool>();
-        public int[] OutlierIndices { get; init; } = Array.Empty<int>();
-        public double[] OutlierValues { get; init; } = Array.Empty<double>();
-        public double[] Scores { get; init; } = Array.Empty<double>();
+        public bool[] IsOutlier { get; init; } = [];
+        public int[] OutlierIndices { get; init; } = [];
+        public double[] OutlierValues { get; init; } = [];
+        public double[] Scores { get; init; } = [];
         public double LowerBound { get; init; }
         public double UpperBound { get; init; }
         public double Centre { get; init; }
@@ -220,7 +220,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveTableSummaryResult
     {
-        public DescriptiveColumnSummary[] Columns { get; init; } = Array.Empty<DescriptiveColumnSummary>();
+        public DescriptiveColumnSummary[] Columns { get; init; } = [];
         public int RowCount { get; init; }
         public int ColumnCount { get; init; }
     }
@@ -228,8 +228,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
     public sealed record DescriptiveColumnDescription
     {
         public DescriptiveColumnSummary Summary { get; init; } = new();
-        public double[] Percentiles { get; init; } = Array.Empty<double>();
-        public double[] PercentileLevels { get; init; } = Array.Empty<double>();
+        public double[] Percentiles { get; init; } = [];
+        public double[] PercentileLevels { get; init; } = [];
         public double HarmonicMean { get; init; }
         public double TrimmedMean { get; init; }
         public double MeanAbsoluteDeviation { get; init; }
@@ -242,14 +242,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
         public double LowerInnerFence { get; init; }
         public double UpperInnerFence { get; init; }
         public double Gini { get; init; }
-        public DescriptiveFrequencyRow[] TopValues { get; init; } = Array.Empty<DescriptiveFrequencyRow>();
+        public DescriptiveFrequencyRow[] TopValues { get; init; } = [];
         public string ShapeReading { get; init; } = string.Empty;
     }
 
     public sealed record DescriptiveMatrixResult
     {
-        public string[] Names { get; init; } = Array.Empty<string>();
-        public double[][] Values { get; init; } = Array.Empty<double[]>();
+        public string[] Names { get; init; } = [];
+        public double[][] Values { get; init; } = [];
         public int RowsUsed { get; init; }
         public int RowsDropped { get; init; }
     }
@@ -264,7 +264,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveCorrelationPairsResult
     {
-        public DescriptiveCorrelationPair[] Pairs { get; init; } = Array.Empty<DescriptiveCorrelationPair>();
+        public DescriptiveCorrelationPair[] Pairs { get; init; } = [];
         public int RowsUsed { get; init; }
         public int RowsDropped { get; init; }
     }
@@ -280,18 +280,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveMissingProfileResult
     {
-        public DescriptiveColumnMissingness[] Columns { get; init; } = Array.Empty<DescriptiveColumnMissingness>();
+        public DescriptiveColumnMissingness[] Columns { get; init; } = [];
         public int RowCount { get; init; }
         public int CompleteRows { get; init; }
         public int RowsWithAnyMissing { get; init; }
-        public int[] MissingCountPerRowDistribution { get; init; } = Array.Empty<int>();
-        public int[] FirstIncompleteRowIndices { get; init; } = Array.Empty<int>();
+        public int[] MissingCountPerRowDistribution { get; init; } = [];
+        public int[] FirstIncompleteRowIndices { get; init; } = [];
     }
 
     public sealed record DescriptiveTableResult
     {
-        public string[] Names { get; init; } = Array.Empty<string>();
-        public double[][] Rows { get; init; } = Array.Empty<double[]>();
+        public string[] Names { get; init; } = [];
+        public double[][] Rows { get; init; } = [];
     }
 
     public sealed record DescriptiveGroupedSummaryRow
@@ -308,7 +308,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveGroupedSummaryResult
     {
-        public DescriptiveGroupedSummaryRow[] Groups { get; init; } = Array.Empty<DescriptiveGroupedSummaryRow>();
+        public DescriptiveGroupedSummaryRow[] Groups { get; init; } = [];
         public double PooledStandardDeviation { get; init; }
         public double GrandMean { get; init; }
         public int Count { get; init; }
@@ -320,14 +320,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
         public int Total { get; init; }
         public int Missing { get; init; }
         public int Distinct { get; init; }
-        public string[] Modes { get; init; } = Array.Empty<string>();
+        public string[] Modes { get; init; } = [];
         public int ModeFrequency { get; init; }
         public double ShannonEntropyBits { get; init; }
         public double NormalisedEntropy { get; init; }
         public double GiniImpurity { get; init; }
         public double HerfindahlIndex { get; init; }
         public int SingletonCount { get; init; }
-        public DescriptiveFrequencyRow[] TopValues { get; init; } = Array.Empty<DescriptiveFrequencyRow>();
+        public DescriptiveFrequencyRow[] TopValues { get; init; } = [];
     }
 
     public sealed record DescriptiveEntropyResult
@@ -357,7 +357,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveTransformResult
     {
-        public double[] Values { get; init; } = Array.Empty<double>();
+        public double[] Values { get; init; } = [];
         public double Centre { get; init; }
         public double Scale { get; init; }
         public int Count { get; init; }
@@ -366,12 +366,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
 
     public sealed record DescriptiveConcentrationResult
     {
-        public double[] Fractions { get; init; } = Array.Empty<double>();
-        public double[] Shares { get; init; } = Array.Empty<double>();
-        public int[] HoldersIncluded { get; init; } = Array.Empty<int>();
-        public double[] ShareTargets { get; init; } = Array.Empty<double>();
-        public int[] HoldersNeeded { get; init; } = Array.Empty<int>();
-        public double[] HolderFractionNeeded { get; init; } = Array.Empty<double>();
+        public double[] Fractions { get; init; } = [];
+        public double[] Shares { get; init; } = [];
+        public int[] HoldersIncluded { get; init; } = [];
+        public double[] ShareTargets { get; init; } = [];
+        public int[] HoldersNeeded { get; init; } = [];
+        public double[] HolderFractionNeeded { get; init; } = [];
         public double Total { get; init; }
         public int Count { get; init; }
         public int MissingIgnored { get; init; }
@@ -382,20 +382,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics.Models
         public DescriptiveTableSummaryResult Summary { get; init; } = new();
         public DescriptiveMissingProfileResult Missing { get; init; } = new();
 
-        public DescriptiveCorrelationPair[] StrongestCorrelations { get; init; } =
-            Array.Empty<DescriptiveCorrelationPair>();
+        public DescriptiveCorrelationPair[] StrongestCorrelations { get; init; } = [];
 
-        public string[] ConstantColumns { get; init; } = Array.Empty<string>();
-        public string[] SkewedColumns { get; init; } = Array.Empty<string>();
-        public string[] ColumnsWithOutliers { get; init; } = Array.Empty<string>();
-        public string[] ColumnsWithMissingValues { get; init; } = Array.Empty<string>();
+        public string[] ConstantColumns { get; init; } = [];
+        public string[] SkewedColumns { get; init; } = [];
+        public string[] ColumnsWithOutliers { get; init; } = [];
+        public string[] ColumnsWithMissingValues { get; init; } = [];
     }
 
     public sealed record DescriptiveColumnQuantilesResult
     {
-        public string[] ColumnNames { get; init; } = Array.Empty<string>();
-        public double[] Probabilities { get; init; } = Array.Empty<double>();
-        public double[][] Values { get; init; } = Array.Empty<double[]>();
-        public int[] Counts { get; init; } = Array.Empty<int>();
+        public string[] ColumnNames { get; init; } = [];
+        public double[] Probabilities { get; init; } = [];
+        public double[][] Values { get; init; } = [];
+        public int[] Counts { get; init; } = [];
     }
 }

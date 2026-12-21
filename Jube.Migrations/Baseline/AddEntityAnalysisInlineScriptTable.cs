@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429124922)]
-    public class AddEntityAnalysisInlineScriptTable : Migration
+    public class AddEntityAnalysisInlineScriptTable : AnnouncedMigration
     {
         public override void Up()
         {
@@ -44,7 +45,8 @@ namespace Jube.Migrations.Baseline
                        "   Public Sub New(Log As ILog)" + Environment.NewLine +
                        "       _log = Log" + Environment.NewLine +
                        "   End Sub" + Environment.NewLine + Environment.NewLine +
-                       "   Public Sub Execute(Data As Dictionary(Of String,Object), Log As ILog)" + Environment.NewLine +
+                       "   Public Sub Execute(Data As Dictionary(Of String,Object), Log As ILog)" +
+                       Environment.NewLine +
                        "       Data.Add(\"OTP\", RandomDigits(6))" + Environment.NewLine +
                        "   End Sub" + Environment.NewLine + Environment.NewLine +
                        "   Private Function RandomDigits(ByVal length As Integer) As String" + Environment.NewLine +

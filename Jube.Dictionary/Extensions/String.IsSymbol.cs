@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 namespace Jube.Dictionary.Extensions
 {
     using Boolean = bool;
@@ -8,7 +9,10 @@ namespace Jube.Dictionary.Extensions
 
     public static partial class Extensions
     {
-        public static Boolean IsSymbol(this String s, Int32 index)
+        [Description("Checks if a character at a position is a symbol.")]
+        public static Boolean IsSymbol(this String s,
+            [Description("The position of the character to evaluate.")]
+            Int32 index)
         {
             return char.IsSymbol(s, index);
         }

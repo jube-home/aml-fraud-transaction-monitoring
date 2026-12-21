@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Archive Keys के आँकड़े केवल प्लेटफ़ॉर्म स्वामी ही पढ़ सकता है।</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>Archive Keys पर इंडेक्स {0} अमान्य है या अभी बन रहा है, इसलिए खोज उसका उपयोग नहीं कर सकती।</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>Archive Keys का अद्वितीय इंडेक्स अनुपस्थित या अमान्य है, इसलिए दोहरी कुंजी को रोका नहीं जाता और इंजन धीमा मार्ग अपनाता है।</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>इंडेक्स {0} केवल सक्रिय कुंजियों तक सीमित नहीं है, इसलिए वह आवश्यकता से बड़ा है।</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>पुराना अद्वितीय इंडेक्स {0} उसे बदलने वाले इंडेक्स के साथ बना हुआ है और हर लेखन की लागत ही बढ़ाता है।</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>आँकड़े अंतिम बार रीसेट होने के बाद से इंडेक्स {0} को स्कैन नहीं किया गया है।</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>तालिका {0} के आँकड़े पुराने या अप्रचलित हैं, इसलिए यहाँ के अनुमान गलत हो सकते हैं।</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>तालिका {0} में बड़ी संख्या में मृत पंक्तियाँ हैं जो वैक्यूम की प्रतीक्षा में हैं।</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} फ़ील्ड अपनी Archive Keys बनाने में विफल रहे और उनका फिर से अनुरोध करना होगा।</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} फ़ील्ड {1} मिनट से अधिक समय से समन्वयन की प्रतीक्षा में हैं; संभव है किसी इंजन नोड ने अनुमोदित मॉडल लोड न किया हो।</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>जब तक यह मान्य नहीं होता, इसका उपयोग करने वाली खोजें तालिका का अधिक भाग पढ़ती हैं।</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>यदि कोई अपग्रेड या इंडेक्स निर्माण अभी चल रहा है तो उसके पूरा होने की प्रतीक्षा करें। अन्यथा डेटाबेस प्रशासक से इसे ऐसे तरीके से दोबारा बनाने को कहें जो तालिका में लिखने को न रोके।</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>डेटाबेस में ऐसा कुछ नहीं है जो एक लेनदेन के लिए एक ही कुंजी को दो बार लिखे जाने से रोके।</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>यह इंडेक्स अपग्रेड बनाता है। डेटाबेस प्रशासक से पता करने को कहें कि यह क्यों गायब या अमान्य है और अपग्रेड दोबारा चलाने को कहें।</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>यह सक्रिय कुंजियों के साथ हटाई गई कुंजियों को भी इंडेक्स करता है, इसलिए अधिक जगह लेता है और हर लेखन पर अधिक लागत होती है। खोजें अब भी काम करती हैं।</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>अपग्रेड इसके साथ उसी नाम का फ़िल्टर्ड इंडेक्स बनाता है जो _Partial पर समाप्त होता है। अपग्रेड दोबारा चलाएँ; कुछ भी अत्यावश्यक नहीं है।</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म अब इसे नहीं पढ़ता, पर डेटाबेस हर लेखन पर इसे अद्यतन करता रहता है।</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म कभी कोई इंडेक्स नहीं हटाता। डेटाबेस प्रशासक इसे सीधे डेटाबेस में हटा सकता है, ऐसे तरीके से जो तालिका में लिखने को न रोके।</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>इसके साथ का फ़िल्टर्ड इंडेक्स {1} उन्हीं खोजों का उत्तर कम पंक्तियों से देता है, इसलिए डेटाबेस उसे पढ़ता है। यह फिर भी जगह लेता है और हर लेखन पर अद्यतन होता है।</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म के काम करने के लिए कुछ करने की आवश्यकता नहीं है। प्लेटफ़ॉर्म कभी कोई इंडेक्स नहीं हटाता; डेटाबेस प्रशासक इसे सीधे डेटाबेस में हटा सकता है, ऐसे तरीके से जो तालिका में लिखने को न रोके।</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म यह इंडेक्स ऐसी खोज या विलोपन के लिए रखता है जो डेटाबेस के आँकड़े अंतिम बार रीसेट होने के बाद से नहीं हुई, जैसे क्योंकि अभी किसी आर्काइव कुंजी में उस प्रकार का मान नहीं है या आँकड़े हाल ही में रीसेट हुए।</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>कुछ नहीं। इंडेक्स रखें; ऐसी खोज होते ही इसका उपयोग होगा।</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म यह इंडेक्स नहीं बनाता, और आँकड़े अंतिम बार रीसेट होने के बाद से किसी ने इसे नहीं पढ़ा। यह जगह लेता है और हर लेखन पर अद्यतन होता है।</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>इसे बनाने वाले से पूछें कि क्या यह अब भी आवश्यक है।</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>इस पृष्ठ के आँकड़े और डेटाबेस की खोज योजना इन्हीं सांख्यिकी पर निर्भर हैं।</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>डेटाबेस इन्हें सामान्यतः स्वयं एकत्र करता है। यदि यह बना रहे तो डेटाबेस प्रशासक से तालिका पर ANALYZE चलाने और autovacuum चालू होने की जाँच करने को कहें।</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>मृत पंक्तियाँ साफ़ होने तक जगह लेती हैं और खोजों को धीमा करती हैं।</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>डेटाबेस सामान्यतः स्वयं सफ़ाई करता है। यदि हिस्सा ऊँचा बना रहे तो डेटाबेस प्रशासक से autovacuum जाँचने और तालिका पर VACUUM चलाने को कहें।</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>उन फ़ील्ड पर खोजें वे लेनदेन छोड़ देती हैं जो फ़ील्ड के आर्काइव कुंजी बनने से पहले आर्काइव हुए थे।</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>संबंधित हर मॉडल की आर्काइव कुंजियाँ खोलें, स्थिति को विफल पर सीमित करें, कारण पढ़ने के लिए फ़ील्ड खोलें, उसे ठीक करें और इतिहास दोबारा लिखना चुनें।</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>जब तक हर सक्रिय इंजन नोड स्वीकृत मॉडल नहीं ले लेता, फ़ील्ड का इतिहास नहीं लिखा जाता, इसलिए खोजें पुराने लेनदेन छोड़ देती हैं।</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>जाँचें कि हर इंजन नोड चल रहा है और उसने स्वीकृत मॉडल लोड कर लिया है। उसके बाद इतिहास स्वयं शुरू हो जाता है।</value>
+  </data>
+</root>

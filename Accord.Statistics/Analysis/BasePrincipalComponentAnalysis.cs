@@ -83,13 +83,13 @@ namespace Accord.Statistics.Analysis.Base
         /// </summary>
         public BasePrincipalComponentAnalysis()
         {
-            columnMeans = new double[0];
-            columnStdDev = new double[0];
+            columnMeans = [];
+            columnStdDev = [];
             eigenvectors = Jagged.Zeros(0, 0);
-            eigenvalues = new double[0];
-            singularValues = new double[0];
-            CumulativeProportions = new double[0];
-            ComponentProportions = new double[0];
+            eigenvalues = [];
+            singularValues = [];
+            CumulativeProportions = [];
+            ComponentProportions = [];
         }
 
         /// <summary>
@@ -150,7 +150,7 @@ namespace Accord.Statistics.Analysis.Base
             {
                 if (value < 0 || (MaximumNumberOfOutputs > 0 && value > MaximumNumberOfOutputs))
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "Number of outputs should be less than or equal the number of columns in the input data {0}."
                             .Format(MaximumNumberOfOutputs));
                 }
@@ -196,10 +196,7 @@ namespace Accord.Statistics.Analysis.Base
         {
             get
             {
-                if (source == null)
-                {
-                    source = array.ToMatrix();
-                }
+                source ??= array.ToMatrix();
 
                 return source;
             }
@@ -291,7 +288,7 @@ namespace Accord.Statistics.Analysis.Base
         {
             if (threshold < 0 || threshold > 1.0)
             {
-                throw new ArgumentException("Threshold should be a value between 0 and 1", "threshold");
+                throw new ArgumentException("Threshold should be a value between 0 and 1", nameof(threshold));
             }
 
             for (var i = 0; i < CumulativeProportions.Length; i++)
@@ -316,9 +313,9 @@ namespace Accord.Statistics.Analysis.Base
 
             // Calculate proportions
             var sum = 0.0;
-            for (var i = 0; i < eigenvalues.Length; i++)
+            foreach (var eigenvalue in eigenvalues)
             {
-                sum += System.Math.Abs(eigenvalues[i]);
+                sum += System.Math.Abs(eigenvalue);
             }
 
             sum = sum == 0 ? 0.0 : 1.0 / sum;
@@ -372,7 +369,7 @@ namespace Accord.Statistics.Analysis.Base
         /// </returns>
         public override double[] Transform(double[] input, double[] result)
         {
-            return Transform(new[] { input }, new[] { result })[0];
+            return Transform([input], [result])[0];
         }
 
         /// <summary>

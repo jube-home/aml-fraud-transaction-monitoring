@@ -23,21 +23,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
     {
         public static IRegressionModel Fit(RegressorConfig c, double[][] x, double[] y, RegressionFitContext ctx)
         {
-            switch (c.Family)
+            return c.Family switch
             {
-                case RegressionFamily.LinearRegression:
-                    return LinearFitter.Fit(c, x, y, ctx);
-                case RegressionFamily.DecisionTree:
-                case RegressionFamily.RandomForest:
-                case RegressionFamily.GradientBoosting:
-                    return TreeRegressionModel.Fit(c, x, y, ctx);
-                case RegressionFamily.KNearestNeighbours:
-                    return NearestNeighbourRegressionModel.Fit(c, x, y);
-                case RegressionFamily.KernelRidge:
-                    return KernelRidgeRegressionModel.Fit(c, x, y);
-                default:
-                    return NeuralRegressionModel.Fit(c, x, y, ctx);
-            }
+                RegressionFamily.LinearRegression => LinearFitter.Fit(c, x, y, ctx),
+                RegressionFamily.DecisionTree or RegressionFamily.RandomForest or RegressionFamily.GradientBoosting =>
+                    TreeRegressionModel.Fit(c, x, y, ctx),
+                RegressionFamily.KNearestNeighbours => NearestNeighbourRegressionModel.Fit(c, x, y),
+                RegressionFamily.KernelRidge => KernelRidgeRegressionModel.Fit(c, x, y),
+                _ => NeuralRegressionModel.Fit(c, x, y, ctx)
+            };
         }
 
         public static RegressionRun RunOne(RegressorConfig[] candidates, string[] candidateLabels, double[][] x,
@@ -87,19 +81,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 models[k] = Fit(candidates[k], trainT, trainY, context);
 
-                if (candidates.Length > 1)
+                if (candidates.Length <= 1)
                 {
-                    var trainRmse = RegressionMetrics.RootMeanSquaredError(trainY, models[k].Predict(trainT));
-
-                    var selection = hasValidation
-                        ? RegressionMetrics.RootMeanSquaredError(validationY, models[k].Predict(validationT))
-                        : trainRmse;
-
-                    scores[k] = double.IsFinite(selection) ? selection : double.PositiveInfinity;
-
-                    sweep.Add(new RegressionSweepRow(candidateLabels[k], ModelMath.Finite(trainRmse),
-                        hasValidation ? ModelMath.Finite(selection) : null, false));
+                    continue;
                 }
+
+                var trainRmse = RegressionMetrics.RootMeanSquaredError(trainY, models[k].Predict(trainT));
+
+                var selection = hasValidation
+                    ? RegressionMetrics.RootMeanSquaredError(validationY, models[k].Predict(validationT))
+                    : trainRmse;
+
+                scores[k] = double.IsFinite(selection) ? selection : double.PositiveInfinity;
+
+                sweep.Add(new RegressionSweepRow(candidateLabels[k], ModelMath.Finite(trainRmse),
+                    hasValidation ? ModelMath.Finite(selection) : null, false));
             }
 
             var chosenIndex = 0;
@@ -129,7 +125,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var trainMetrics = RegressionMetricsBuilder.Build(trainY, trainPredictions);
             var validationMetrics = RegressionMetricsBuilder.Build(validationY, validationPredictions);
             var testMetrics = RegressionMetricsBuilder.Build(testY, testPredictions);
-            var baseline = RegressionMetricsBuilder.Build(testY, testY.Select(_ => baselineValue).ToArray());
+            var baseline = RegressionMetricsBuilder.Build(testY, [.. testY.Select(_ => baselineValue)]);
 
             if (transform.ConstantColumns.Length > 0)
             {
@@ -168,7 +164,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Description = description,
                 Coefficients = chosen.Coefficients(names),
                 Warnings = warnings,
-                Sweep = sweep.ToArray()
+                Sweep = [.. sweep]
             };
         }
 
@@ -204,8 +200,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 var leftovers = Enumerable.Range(0, part.Length).Where(i => !assigned[i]);
 
-                result.Add(new DataSplitIndices(inner.Train.Concat(leftovers).Select(i => part[i]).ToArray(),
-                    inner.Validation.Select(i => part[i]).ToArray(), folds[f].Test));
+                result.Add(new DataSplitIndices([.. inner.Train.Concat(leftovers).Select(i => part[i])],
+                    [.. inner.Validation.Select(i => part[i])], folds[f].Test));
             }
 
             return result;
@@ -235,7 +231,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             foreach (var warning in runs.SelectMany(r => r.Warnings))
             {
-                if (!warnings.Any(w => w.Code == warning.Code))
+                if (warnings.All(w => w.Code != warning.Code))
                 {
                     warnings.Add(warning);
                 }
@@ -246,11 +242,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (cv)
             {
-                test = RegressionMetricsBuilder.Build(runs.SelectMany(r => r.TestTargets).ToArray(),
-                    runs.SelectMany(r => r.TestPredictions).ToArray());
+                test = RegressionMetricsBuilder.Build([.. runs.SelectMany(r => r.TestTargets)],
+                    [.. runs.SelectMany(r => r.TestPredictions)]);
 
                 var means = runs.SelectMany(r => r.TestTargets.Select(_ => r.TrainTargets.Average())).ToArray();
-                baseline = RegressionMetricsBuilder.Build(runs.SelectMany(r => r.TestTargets).ToArray(), means);
+                baseline = RegressionMetricsBuilder.Build([.. runs.SelectMany(r => r.TestTargets)], means);
             }
             else
             {
@@ -266,11 +262,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             if (cv)
             {
                 summary.Add(ModelMath.Summarise("RSquared",
-                    runs.Select(r => r.TestMetrics?.RSquared ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.RSquared ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("MeanAbsoluteError",
-                    runs.Select(r => r.TestMetrics?.MeanAbsoluteError ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.MeanAbsoluteError ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("RootMeanSquaredError",
-                    runs.Select(r => r.TestMetrics?.RootMeanSquaredError ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.RootMeanSquaredError ?? double.NaN)]));
             }
 
             var importance = options.ImportanceRepeats > 0 ? Importance(runs, x, y, names, options, token) : [];
@@ -278,15 +274,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (cv && runs.Any(r => r.Sweep.Length > 0))
             {
-                sweep = runs[0].Sweep.Select((s, k) => s with
-                {
-                    TrainScore = ModelMath.Finite(ModelMath.Mean(runs.Select(r => r.Sweep[k].TrainScore ?? double.NaN)
-                        .Where(double.IsFinite).ToList())),
-                    ValidationScore = ModelMath.Finite(ModelMath.Mean(runs
-                        .Select(r => r.Sweep[k].ValidationScore ?? double.NaN)
-                        .Where(double.IsFinite).ToList())),
-                    Selected = runs.Count(r => r.Sweep[k].Selected) > runs.Count / 2d
-                }).ToArray();
+                sweep =
+                [
+                    .. runs[0].Sweep.Select((s, k) => s with
+                    {
+                        TrainScore = ModelMath.Finite(ModelMath.Mean([
+                            .. runs.Select(r => r.Sweep[k].TrainScore ?? double.NaN)
+                                .Where(double.IsFinite)
+                        ])),
+                        ValidationScore = ModelMath.Finite(ModelMath.Mean([
+                            .. runs
+                                .Select(r => r.Sweep[k].ValidationScore ?? double.NaN)
+                                .Where(double.IsFinite)
+                        ])),
+                        Selected = runs.Count(r => r.Sweep[k].Selected) > runs.Count / 2d
+                    })
+                ];
             }
 
             var result = new RegressionEvaluationResult
@@ -308,12 +311,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Train = cv ? null : first.TrainMetrics,
                 BaselineTest = baseline,
                 Folds = folds,
-                FoldSummary = summary.ToArray(),
+                FoldSummary = [.. summary],
                 Coefficients = first.Coefficients,
                 Sweep = sweep,
                 Importance = importance,
                 Model = first.Description,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = string.Empty
             };
 
@@ -375,18 +378,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     $"Training R-squared {trainR2:0.###} is far above test R-squared {testR2:0.###}: the model is overfitting."));
             }
 
-            if (test.RSquared is < 0.02)
+            switch (test.RSquared)
             {
-                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.NoSignal,
-                    test.RSquared < 0
-                        ? "The model does worse than always predicting the training mean on the test split; the predictors carry no usable signal for this model."
-                        : "The test R-squared is close to zero: the predictors explain almost none of the variation in the target."));
-            }
+                case < 0.02:
+                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.NoSignal,
+                        test.RSquared < 0
+                            ? "The model does worse than always predicting the training mean on the test split; the predictors carry no usable signal for this model."
+                            : "The test R-squared is close to zero: the predictors explain almost none of the variation in the target."));
 
-            if (test.RSquared is >= 0.9999)
-            {
-                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.SuspiciouslyPerfect,
-                    "The test R-squared is almost 1; check whether a predictor is a copy or a transform of the target."));
+                    break;
+                case >= 0.9999:
+                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.SuspiciouslyPerfect,
+                        "The test R-squared is almost 1; check whether a predictor is a copy or a transform of the target."));
+
+                    break;
             }
 
             if (testTargets.Any(t => t == 0))
@@ -415,7 +420,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             return leftovers.Length == 0
                 ? split
-                : new DataSplitIndices(split.Train.Concat(leftovers).ToArray(), split.Validation, split.Test);
+                : new DataSplitIndices([.. split.Train.Concat(leftovers)], split.Validation, split.Test);
         }
 
         private static EvaluationImportanceRow[] Importance(IReadOnlyList<RegressionRun> runs, double[][] x, double[] y,

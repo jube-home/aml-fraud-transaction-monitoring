@@ -77,7 +77,8 @@ namespace Jube.Service.ModelDiagrams.Adapters
             var built = Diagram.Network()
                 .Input(names, standardise ? "Standardised inputs" : "Inputs")
                 .Layer(NetworkRole.Hidden, Enumerable.Range(1, hidden).Select(i => "h" + i),
-                    inputWeights.Select(r => (IReadOnlyList<double>)r).ToArray(), "Sigmoid", hiddenBiases, "Hidden")
+                    [.. inputWeights.Select<double[], IReadOnlyList<double>>(r => r)], "Sigmoid", hiddenBiases,
+                    "Hidden")
                 .Layer(NetworkRole.Output, ["y"], [outputWeights], "Sigmoid", [outputBias], "Output")
                 .Build();
 

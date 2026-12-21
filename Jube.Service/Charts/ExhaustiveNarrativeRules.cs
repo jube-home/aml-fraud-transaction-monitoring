@@ -130,7 +130,7 @@ namespace Jube.Service.Charts
         public static IReadOnlyList<string> Prescription(ExhaustiveNarrativeFacts facts)
         {
             var candidates = facts.Variables
-                .Where(v => v.PositiveMean.HasValue && v.NegativeMean.HasValue)
+                .Where(v => v is { PositiveMean: not null, NegativeMean: not null })
                 .Take(3)
                 .ToList();
 
@@ -139,25 +139,28 @@ namespace Jube.Service.Charts
                 return [];
             }
 
-            return candidates.Select(v =>
-            {
-                var positiveRange = v.PositiveMaximum!.Value - v.PositiveMinimum!.Value;
-                var negativeRange = v.NegativeMaximum!.Value - v.NegativeMinimum!.Value;
+            return
+            [
+                .. candidates.Select(v =>
+                {
+                    var positiveRange = v.PositiveMaximum!.Value - v.PositiveMinimum!.Value;
+                    var negativeRange = v.NegativeMaximum!.Value - v.NegativeMinimum!.Value;
 
-                var overlap = Math.Min(v.PositiveMaximum.Value, v.NegativeMaximum.Value) -
-                              Math.Max(v.PositiveMinimum.Value, v.NegativeMinimum.Value);
+                    var overlap = Math.Min(v.PositiveMaximum.Value, v.NegativeMaximum.Value) -
+                                  Math.Max(v.PositiveMinimum.Value, v.NegativeMinimum.Value);
 
-                var widest = Math.Max(positiveRange, negativeRange);
-                var strong = widest > 0 && overlap / widest < 0.3;
+                    var widest = Math.Max(positiveRange, negativeRange);
+                    var strong = widest > 0 && overlap / widest < 0.3;
 
-                return v.Name + ": simulated " + N(v.PositiveMinimum.Value) + " to " + N(v.PositiveMaximum.Value) +
-                       " for a positive outcome, " + N(v.NegativeMinimum.Value) + " to " +
-                       N(v.NegativeMaximum.Value) + " for a negative one — " +
-                       (strong
-                           ? "the two barely overlap, so this variable is a strong discriminator on its own"
-                           : "the ranges overlap substantially, so this variable only helps in combination " +
-                             "with others");
-            }).ToList();
+                    return v.Name + ": simulated " + N(v.PositiveMinimum.Value) + " to " + N(v.PositiveMaximum.Value) +
+                           " for a positive outcome, " + N(v.NegativeMinimum.Value) + " to " +
+                           N(v.NegativeMaximum.Value) + " for a negative one — " +
+                           (strong
+                               ? "the two barely overlap, so this variable is a strong discriminator on its own"
+                               : "the ranges overlap substantially, so this variable only helps in combination " +
+                                 "with others");
+                })
+            ];
         }
 
         public static IReadOnlyList<string> Confusion(ExhaustiveNarrativeFacts facts)
@@ -343,23 +346,16 @@ namespace Jube.Service.Charts
             }
 
             var top = l.DecileLifts[0];
-            string tail;
 
-            if (l.EffectiveDeciles >= 10)
+            var tail = l.EffectiveDeciles switch
             {
-                tail = " and stays above random across every decile, so the ranking stays informative all the " +
-                       "way down the list.";
-            }
-            else if (l.EffectiveDeciles <= 1)
-            {
-                tail = ", but drops to random or worse from the second decile onward — only the very top of the " +
-                       "ranking is worth acting on.";
-            }
-            else
-            {
-                tail = " and stays above random for the top " + l.EffectiveDeciles +
-                       " of 10 deciles before dropping toward random, so review is best concentrated there.";
-            }
+                >= 10 => " and stays above random across every decile, so the ranking stays informative all the " +
+                         "way down the list.",
+                <= 1 => ", but drops to random or worse from the second decile onward — only the very top of the " +
+                        "ranking is worth acting on.",
+                _ => " and stays above random for the top " + l.EffectiveDeciles +
+                     " of 10 deciles before dropping toward random, so review is best concentrated there."
+            };
 
             return ["Lift starts at " + N(top) + "× in the top decile" + tail];
         }

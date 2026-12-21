@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para aprovisionar o restablecer el contenido predeterminado de esta área.</value>
+  </data>
+    <data name="AreaInvalid" xml:space="preserve">
+    <value>La plataforma no ofrece esa área de contenido predeterminado.</value>
+  </data>
+    <data name="AlreadyProvisioned" xml:space="preserve">
+    <value>El contenido predeterminado de esta área ya se ha aprovisionado para este inquilino. Utilice el restablecimiento en su lugar.</value>
+  </data>
+    <data name="NotProvisioned" xml:space="preserve">
+    <value>El contenido predeterminado de esta área aún no se ha aprovisionado para este inquilino. Aprovisiónelo primero.</value>
+  </data>
+    <data name="RoleNotFound" xml:space="preserve">
+    <value>No se encontró su rol, por lo que no se le pudo conceder el contenido predeterminado.</value>
+  </data>
+    <data name="StateChanged" xml:space="preserve">
+    <value>El contenido predeterminado cambió mientras se realizaba el restablecimiento. Revise el nuevo estado e inténtelo de nuevo.</value>
+  </data>
+    <data name="GuardDenied" xml:space="preserve">
+    <value>El contenido predeterminado de esta área incluye permisos que usted no posee, por lo que no puede aprovisionarlo ni restablecerlo. Pida a un usuario que posea todos los permisos que lo haga.</value>
+  </data>
+    <data name="GenericFailure" xml:space="preserve">
+    <value>No se pudo aplicar el contenido predeterminado. No se ha modificado nada. El motivo ha quedado registrado.</value>
+  </data>
+</root>

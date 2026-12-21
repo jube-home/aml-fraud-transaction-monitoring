@@ -68,7 +68,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var k = Math.Max(1, Math.Min(c.K, x.Length - 1));
 
-            return new NearestNeighbourRegressionModel(KDTree.FromData(x.Select(r => (double[])r.Clone()).ToArray(), y),
+            return new NearestNeighbourRegressionModel(KDTree.FromData([.. x.Select(r => (double[])r.Clone())], y),
                 k);
         }
     }

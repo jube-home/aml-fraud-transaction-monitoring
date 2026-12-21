@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class DecisionTreeClassifierRecallTests
     {
         private static SliceDataset ClearlySeparableData(int n, int seed)
@@ -208,7 +209,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void AConstantColumnIsExcludedFromTheFitAndWarnedAbout()
         {
             var random = new Random(51);
-            var n = 500;
+            const int n = 500;
             var inputs = new double[n][];
             var labels = new int[n];
 

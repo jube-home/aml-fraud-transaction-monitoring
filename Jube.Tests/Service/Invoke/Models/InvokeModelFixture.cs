@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using LinqToDB;
@@ -30,11 +31,13 @@ namespace Jube.Test.Service.Invoke.Models
 
         protected override async Task BeforeEngineStartAsync()
         {
+            await StaleTestSanctions.RemoveAsync();
+
             await using var dbContext = database.GetDbContext();
 
             sourceId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.SanctionEntrySource
             {
-                Name = $"{DatabaseFixture.Prefix}InvokeSource{Guid.NewGuid():N}"[..40],
+                Name = $"{StaleTestSanctions.InvokeSourceName}{Guid.NewGuid():N}"[..40],
                 Severity = 2,
                 Delimiter = ',',
                 MultiPartStringIndex = "0",

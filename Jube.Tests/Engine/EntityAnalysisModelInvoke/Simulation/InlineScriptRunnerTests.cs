@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -24,6 +25,7 @@ using Xunit;
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class InlineScriptRunnerTests
     {
         private const string Header = """
@@ -41,7 +43,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
             var context = InvocationContextBuilder.Blank(1, fields, [], false, DateTime.UtcNow);
 
             InvocationContextBuilder.Overlay(context,
-                new Dictionary<string, string> { ["Payload.Amount"] = amount.ToString("R") });
+                new Dictionary<string, string>
+                    { ["Payload.Amount"] = amount.ToString("R", CultureInfo.CurrentCulture) });
 
             return RuleRunner.ToInputs(context, new Dictionary<string, List<string>>());
         }

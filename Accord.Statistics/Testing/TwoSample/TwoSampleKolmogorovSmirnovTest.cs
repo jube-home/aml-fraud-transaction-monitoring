@@ -203,7 +203,7 @@ namespace Accord.Statistics.Testing
             var n2 = sample2.Length;
 
             // Compute the effective number of parameters (degrees of freedom)
-            var n = n1 * n2 / (double)(n1 + n2);
+            var n = (double)n1 * n2 / (double)(n1 + n2);
 
             // Create the test statistic distribution with given d. f.
             StatisticDistribution = new KolmogorovSmirnovDistribution(n);

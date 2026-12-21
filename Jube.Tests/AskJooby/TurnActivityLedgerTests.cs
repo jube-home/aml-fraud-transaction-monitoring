@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using FluentAssertions;
 using Jube.AskJooby.Observability;
 using Xunit;
@@ -68,7 +67,7 @@ namespace Jube.Test.AskJooby
 
             turn.HasPlan.Should().BeFalse();
 
-            turn.RecordPlan("1. Find it -> researcher. Check: it is named.", new HashSet<string>());
+            PlanFixtures.WritePlan(turn, null, ("Find it", "researcher", null));
 
             turn.HasPlan.Should().BeTrue();
         }
@@ -89,7 +88,7 @@ namespace Jube.Test.AskJooby
         {
             var turn = new TurnActivityLedger();
 
-            turn.RecordStablePlan("model-risk", "1. Inspect -> advanced-analytics-model-inspector. Check: it is read.");
+            PlanFixtures.WritePlan(turn, "model-risk", ("Inspect", "advanced-analytics-model-inspector", null));
 
             turn.HasStablePlan("model-risk").Should().BeTrue();
             turn.HasStablePlan("case-analyst").Should().BeFalse();

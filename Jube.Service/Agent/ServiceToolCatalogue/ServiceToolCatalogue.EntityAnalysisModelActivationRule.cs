@@ -32,7 +32,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelActivationRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleFilter", OperationKind.Read, true, false,
-                    "Returns the Activation Rules matching query builder JSON, keyset-paged and capped.",
+                    "Returns the Activation Rules matching query builder JSON, keyset-paged and capped." +
+                    " Rules whose name starts with Example on the demonstration model are worked examples of the rule language; filter Description for the construct wanted.",
                     EntityAnalysisModelActivationRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleCount", OperationKind.Read, true, false,
@@ -50,6 +51,11 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId", OperationKind.Read, true,
                     false,
                     "Lists Activation Rules belonging to a given Model, scoped to the caller's tenant.",
+                    EntityAnalysisModelActivationRuleService.ReadPermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelActivationRuleProcesses", OperationKind.Read, true, false,
+                    "Lists the approved BPMN process definitions of the calling user's tenant, by definition key and " +
+                    "name, that an Activation Rule can start when it fires.",
                     EntityAnalysisModelActivationRuleService.ReadPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleCreate", OperationKind.Write, false, false,
@@ -90,6 +96,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleRetract", OperationKind.Write, false, false,
                     "Retracts a rejected Activation Rule, restoring it to its last approved version without a new approval cycle.",
+                    EntityAnalysisModelActivationRuleService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelActivationRuleSaveShadowVariant", OperationKind.Write, false, false,
+                    "Saves a chosen threshold variant of an Activation Rule as a new Shadow rule that goes through approval; calling twice creates two.",
                     EntityAnalysisModelActivationRuleService.WritePermissions)
             ]);
         }

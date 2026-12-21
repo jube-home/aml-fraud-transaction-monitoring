@@ -34,6 +34,7 @@ namespace Jube.Service.Query.CaseById
         private static readonly int[] permissions = [1];
         private readonly ILog auditLog;
         private readonly CaseEventRepository caseEventRepository;
+        private readonly DbContext dbContext;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly GetCaseByIdQuery query;
@@ -46,6 +47,7 @@ namespace Jube.Service.Query.CaseById
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IStringLocalizer strings)
         {
+            this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -106,12 +108,16 @@ namespace Jube.Service.Query.CaseById
         [Description("Gets one case by its integer Id, including its workflow status colours, the payload " +
                      "fields configured for the workflow and the visible activations. Only cases in the caller's " +
                      "tenant, whose workflow and status are both granted to one of the caller's roles, are " +
-                     "returned. Note that each successful call also records a 'case viewed' case event " +
-                     "(event type 4) against the case, as the case screen always has.")]
+                     "returned. Note that each successful call records a 'case viewed' case event " +
+                     "(event type 4) against the case; only an immediate repeat by the same user, or a refresh " +
+                     "of a case the caller has already viewed, records nothing.")]
         [ServiceOperation("CaseByIdGet", OperationKind.Read, Idempotent = true)]
         public async Task<CaseByIdDto> GetAsync(
             [Description("Integer Id of the case.")]
-            int id, CancellationToken token = default)
+            int id,
+            [Description("True only when reloading a case already on screen; the first view is still recorded.")]
+            bool refresh = false,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseById", "Get", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -137,13 +143,23 @@ namespace Jube.Service.Query.CaseById
                     throw new NotFoundException(strings[CaseByIdResources.NotFound]);
                 }
 
-                await caseEventRepository.InsertAsync(new CaseEvent
+                if (await CaseSearch.CaseViewEventGate.ShouldRecordAsync(dbContext, userName, queryResults.Id,
+                        CaseViewedEventTypeId, refresh, token).ConfigureAwait(false))
                 {
-                    CaseId = queryResults.Id,
-                    CaseEventTypeId = CaseViewedEventTypeId,
-                    CaseKey = queryResults.CaseKey,
-                    CaseKeyValue = queryResults.CaseKeyValue
-                }, token).ConfigureAwait(false);
+                    await caseEventRepository.InsertAsync(new CaseEvent
+                    {
+                        CaseId = queryResults.Id,
+                        CaseEventTypeId = CaseViewedEventTypeId,
+                        CaseKey = queryResults.CaseKey,
+                        CaseKeyValue = queryResults.CaseKeyValue
+                    }, token).ConfigureAwait(false);
+                }
+
+                if (!refresh)
+                {
+                    await CaseSearch.CaseViewRecorder.RecordAsync(dbContext, userName, queryResults.Id, token)
+                        .ConfigureAwait(false);
+                }
 
                 var dto = CaseByIdMapper.ToDto(queryResults);
                 op.Rows(1);

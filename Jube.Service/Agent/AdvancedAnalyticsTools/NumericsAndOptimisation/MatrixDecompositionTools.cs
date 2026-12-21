@@ -20,58 +20,58 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 {
     public sealed record NumericsLuResult
     {
-        public double[][] Lower { get; init; } = Array.Empty<double[]>();
-        public double[][] Upper { get; init; } = Array.Empty<double[]>();
-        public int[] PivotPermutation { get; init; } = Array.Empty<int>();
+        public double[][] Lower { get; init; } = [];
+        public double[][] Upper { get; init; } = [];
+        public int[] PivotPermutation { get; init; } = [];
         public bool IsNonsingular { get; init; }
         public double Determinant { get; init; }
     }
 
     public sealed record NumericsQrResult
     {
-        public double[][] Q { get; init; } = Array.Empty<double[]>();
-        public double[][] R { get; init; } = Array.Empty<double[]>();
+        public double[][] Q { get; init; } = [];
+        public double[][] R { get; init; } = [];
         public bool IsFullRank { get; init; }
     }
 
     public sealed record NumericsCholeskyResult
     {
         public bool IsPositiveDefinite { get; init; }
-        public double[][] Lower { get; init; } = Array.Empty<double[]>();
+        public double[][] Lower { get; init; } = [];
         public double Determinant { get; init; }
         public double LogDeterminant { get; init; }
     }
 
     public sealed record NumericsSvdResult
     {
-        public double[][] U { get; init; } = Array.Empty<double[]>();
-        public double[] SingularValues { get; init; } = Array.Empty<double>();
-        public double[][] V { get; init; } = Array.Empty<double[]>();
+        public double[][] U { get; init; } = [];
+        public double[] SingularValues { get; init; } = [];
+        public double[][] V { get; init; } = [];
         public int Rank { get; init; }
         public double ConditionNumber { get; init; }
     }
 
     public sealed record NumericsEigenResult
     {
-        public double[] RealEigenvalues { get; init; } = Array.Empty<double>();
-        public double[] ImaginaryEigenvalues { get; init; } = Array.Empty<double>();
-        public double[][] Eigenvectors { get; init; } = Array.Empty<double[]>();
+        public double[] RealEigenvalues { get; init; } = [];
+        public double[] ImaginaryEigenvalues { get; init; } = [];
+        public double[][] Eigenvectors { get; init; } = [];
         public bool HasComplexEigenvalues { get; init; }
     }
 
     public sealed record NumericsGeneralizedEigenResult
     {
-        public double[] RealEigenvalues { get; init; } = Array.Empty<double>();
-        public double[] ImaginaryEigenvalues { get; init; } = Array.Empty<double>();
-        public double[][] Eigenvectors { get; init; } = Array.Empty<double[]>();
+        public double[] RealEigenvalues { get; init; } = [];
+        public double[] ImaginaryEigenvalues { get; init; } = [];
+        public double[][] Eigenvectors { get; init; } = [];
         public bool IsSingular { get; init; }
         public bool IsDegenerate { get; init; }
     }
 
     public sealed record NumericsNonnegativeFactorsResult
     {
-        public double[][] W { get; init; } = Array.Empty<double[]>();
-        public double[][] H { get; init; } = Array.Empty<double[]>();
+        public double[][] W { get; init; } = [];
+        public double[][] H { get; init; } = [];
         public double ReconstructionError { get; init; }
     }
 

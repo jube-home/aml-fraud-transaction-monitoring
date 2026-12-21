@@ -26,7 +26,7 @@ namespace Jube.Service.Agent
             return new ValidationResultDto
             {
                 IsValid = result.IsValid,
-                Errors = result.Errors.Select(ToDto).ToList()
+                Errors = [.. result.Errors.Select(ToDto)]
             };
         }
 

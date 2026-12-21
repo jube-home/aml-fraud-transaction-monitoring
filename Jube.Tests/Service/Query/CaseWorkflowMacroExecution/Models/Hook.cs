@@ -15,28 +15,23 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 
 namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution.Models
 {
     internal sealed class Hook : IDisposable
     {
-        private readonly HttpListener listener = new();
+        private readonly HttpListener listener;
         public List<Received> Requests { get; } = [];
         public string BaseUrl { get; }
 
         public Hook()
         {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
+            listener = LoopbackHttpListener.Start(out var port);
             BaseUrl = $"http://127.0.0.1:{port}/";
-            listener.Prefixes.Add(BaseUrl);
-            listener.Start();
 
             _ = Task.Run(async () =>
             {

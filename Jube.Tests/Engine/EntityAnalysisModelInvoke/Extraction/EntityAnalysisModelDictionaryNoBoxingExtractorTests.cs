@@ -177,16 +177,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         [Fact]
-        public void ADateFieldMissingFromTheArchivedEntryUsesTheConfiguredDefaultAsADaysOffsetFromNow()
+        public void ADateFieldMissingFromTheArchivedEntryIsNotGivenADefaultDerivedFromNow()
         {
             var model = NewModel(XPath("ActionDate", 4, "7"));
-            var before = DateTime.UtcNow.AddDays(-7).AddSeconds(-5);
             var entry = NewEntry();
 
             var context = NewExtractor(model).CreateContext(entry, 0);
 
-            var value = context.EntityAnalysisModelInstanceEntryPayload.Payload["ActionDate"].AsDateTime();
-            value.Should().BeAfter(before).And.BeBefore(DateTime.UtcNow.AddDays(-7).AddSeconds(5));
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey("ActionDate").Should().BeFalse();
         }
 
         [Fact]

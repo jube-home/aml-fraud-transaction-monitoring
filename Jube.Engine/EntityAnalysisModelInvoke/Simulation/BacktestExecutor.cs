@@ -205,7 +205,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
 
         public static async Task<BacktestExecution> ExecuteAsync(DbContext dbContext, int tenantRegistryId,
             BacktestSpecification specification, int pageSize, Func<BacktestProgress, Task<bool>> onPage,
-            CancellationToken token = default, DbContext archive = null)
+            DbContext archive = null, CancellationToken token = default)
         {
             var (plan, errors) = await PrepareAsync(dbContext, tenantRegistryId, specification, token)
                 .ConfigureAwait(false);
@@ -267,10 +267,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
             return new BacktestExecution(backtest.Result, []);
         }
 
-        public static async Task<(BacktestExplanation Explanation, IReadOnlyList<BacktestError> Errors)>
-            ExplainAsync(DbContext dbContext, int tenantRegistryId, BacktestSpecification specification,
-                Guid entityAnalysisModelInstanceEntryGuid, CancellationToken token = default,
-                DbContext archive = null)
+        public static async Task<(BacktestExplanation Explanation, IReadOnlyList<BacktestError> Errors)> ExplainAsync(
+            DbContext dbContext, int tenantRegistryId, BacktestSpecification specification,
+            Guid entityAnalysisModelInstanceEntryGuid,
+            DbContext archive = null, CancellationToken token = default)
         {
             var (plan, errors) = await PrepareAsync(dbContext, tenantRegistryId, specification, token)
                 .ConfigureAwait(false);
@@ -369,9 +369,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
 
-            foreach (var tag in tagNames)
+            foreach (var id in tagNames.Select(tag => $"{RuleBacktest.TagNamespace}.{tag}"))
             {
-                var id = $"{RuleBacktest.TagNamespace}.{tag}";
                 fields[id] = new BuilderField(id, BuilderFieldType.Boolean);
             }
 

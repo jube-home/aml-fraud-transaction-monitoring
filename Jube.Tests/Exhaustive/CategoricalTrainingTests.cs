@@ -28,7 +28,7 @@ using Jube.Engine.Exhaustive.Utilities;
 using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using log4net;
 using Newtonsoft.Json.Linq;
@@ -49,12 +49,12 @@ namespace Jube.Test.Exhaustive
             "CASE WHEN g > 400 THEN (CASE WHEN g % 10 < 6 THEN 'NG' WHEN g % 10 < 8 THEN 'RO' ELSE 'GB' END) " +
             "ELSE (CASE WHEN g % 20 < 10 THEN 'GB' WHEN g % 20 < 16 THEN 'US' WHEN g % 20 < 19 THEN 'FR' ELSE 'NG' END) END AS c) s)";
 
-        private static readonly string rowExpression =
+        private const string RowExpression =
             "jsonb_build_object('payload', jsonb_build_object('Country', " + CountryExpression +
             ", 'Merchant', 'M' || g, 'Flag', CASE WHEN g > 400 THEN 1 ELSE 0 END), " +
             "'abstraction', jsonb_build_object('A', g % 13))";
 
-        private static readonly string filterJson =
+        private const string FilterJson =
             "{\"Id\":\"Payload.Flag\",\"Field\":\"Payload.Flag\",\"Type\":\"integer\",\"Operator\":\"greater_or_equal\",\"Value\":\"1\"}";
 
         private readonly LoadModelSeed seed = new(fx);
@@ -83,7 +83,7 @@ namespace Jube.Test.Exhaustive
                     new DataParameter("t", type), new DataParameter("m", modelId), new DataParameter("n", name));
             }
 
-            await seed.AddRowsAsync("Archive", modelId, 600, rowExpression);
+            await seed.AddRowsAsync("Archive", modelId, 600, RowExpression);
 
             return (modelId, tenantId);
         }
@@ -104,9 +104,9 @@ namespace Jube.Test.Exhaustive
 
             CategoricalPlan? plan = null;
 
-            var (variables, negatives) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]",
-                false, TestLog.NoOp, ConnectionString, CancellationToken.None, Options(), p => plan = p,
-                classJson);
+            var (variables, negatives) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, FilterJson, "[1]",
+                false, TestLog.NoOp, ConnectionString, Options(), p => plan = p,
+                classJson, CancellationToken.None);
 
             variables.Values.Select(v => v.Name).Should().Equal("Abstraction.A", "Payload.Country=NG",
                 "Payload.Country=US", "Payload.Country=FR", "Payload.Country=RO", "Payload.Country=[Missing]");
@@ -127,9 +127,12 @@ namespace Jube.Test.Exhaustive
             var (positives, labels) = await Extraction.GetClassDataAsync(db, modelId, FilterSql, "[1]", variables,
                 false, TestLog.NoOp, ConnectionString);
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             labels.Should().OnlyContain(l => l == 1);
             positives.Should().HaveCount(200);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             positives.Count(r => r[1] == 1).Should().BeGreaterThan(100);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             positives.Count(r => r[4] == 1).Should().BeGreaterThan(30);
         }
 
@@ -139,8 +142,8 @@ namespace Jube.Test.Exhaustive
             var (modelId, tenantId) = await SeedAsync();
             await using var db = fx.GetDbContext();
 
-            var (variables, _) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]", false,
-                TestLog.NoOp, ConnectionString, CancellationToken.None, Options());
+            var (variables, _) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, FilterJson, "[1]", false,
+                TestLog.NoOp, ConnectionString, Options(), token: CancellationToken.None);
 
             variables.Values.Select(v => v.Name).Should().NotContain("Payload.Country=RO");
         }
@@ -151,7 +154,7 @@ namespace Jube.Test.Exhaustive
             var (modelId, tenantId) = await SeedAsync();
             await using var db = fx.GetDbContext();
 
-            var (variables, rows) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]", false,
+            var (variables, rows) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, FilterJson, "[1]", false,
                 TestLog.NoOp, ConnectionString);
 
             variables.Values.Select(v => v.Name).Should().Equal("Abstraction.A");
@@ -171,8 +174,8 @@ namespace Jube.Test.Exhaustive
 
             CategoricalPlan? plan = null;
 
-            await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]", false, TestLog.NoOp,
-                ConnectionString, CancellationToken.None, Options(), p => plan = p);
+            await Extraction.GetSampleDataAsync(db, tenantId, modelId, FilterJson, "[1]", false, TestLog.NoOp,
+                ConnectionString, Options(), p => plan = p, token: CancellationToken.None);
 
             plan!.Report.Single(s => s.SourceName == "Payload.Country").Decision.Should()
                 .Be(CategoricalDecision.Categorical);
@@ -196,7 +199,7 @@ namespace Jube.Test.Exhaustive
                     StatusId = 0,
                     Anomaly = 0,
                     Filter = 1,
-                    FilterJson = filterJson,
+                    FilterJson = FilterJson,
                     FilterSql = FilterSql,
                     FilterTokens = "[1]",
                     CategoricalOptionsJson = Options().ToJson(),
@@ -212,7 +215,8 @@ namespace Jube.Test.Exhaustive
                 ["ExhaustiveTopologyExplorationEpochs"] = "2",
                 ["ExhaustiveTopologyFinalisationEpochs"] = "2",
                 ["ExhaustiveActivationFunctionExplorationEpochs"] = "3",
-                ["ExhaustiveSimulationsCount"] = "50"
+                ["ExhaustiveSimulationsCount"] = "50",
+                ["ExhaustiveChallengerModelBaseProbability"] = "0"
             });
 
             var training = new Training(LogManager.GetLogger(typeof(CategoricalTrainingTests)), environment,
@@ -227,13 +231,13 @@ namespace Jube.Test.Exhaustive
                 Id = instance.Id,
                 EntityAnalysisModelId = modelId,
                 TenantRegistryId = tenantId,
-                ChallengerModelBaseProbability = 0,
                 Anomaly = false,
                 Filter = true,
-                FilterJson = filterJson,
+                FilterJson = FilterJson,
                 FilterSql = FilterSql,
                 FilterTokens = "[1]",
-                CategoricalOptionsJson = Options().ToJson()
+                CategoricalOptionsJson = Options().ToJson(),
+                ChallengerModelBaseProbability = 0
             }, db, CancellationToken.None);
 
             completed.Should().BeTrue();
@@ -280,7 +284,7 @@ namespace Jube.Test.Exhaustive
 
             var model = SyncExhaustiveSearchInstancesExtensions.BuildExhaustiveModel(
                 await db.ExhaustiveSearchInstance.FirstAsync(w => w.Id == instance.Id),
-                trial,
+                new ExhaustiveSearchInstancePromotedTrialInstance { Json = trial.Json, KindId = trial.KindId },
                 rows, helper.DeserializeTopologyNetworkJsonSerializerSettings);
 
             model.NetworkVariablesInOrder.Should().HaveCount(rows.Count);

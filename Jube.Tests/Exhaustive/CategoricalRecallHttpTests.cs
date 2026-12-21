@@ -16,7 +16,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Accord.Neuro;
-using Jube.Engine.Exhaustive.Models;
 using Jube.Test.Analytics.Categorical;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Xunit;
@@ -50,55 +49,25 @@ namespace Jube.Test.Exhaustive
             return network;
         }
 
-        private static ExhaustiveSearchInstancePromotedTrialInstanceVariable[] Variables()
+        private static TrainedExhaustiveVariable[] Variables()
         {
             var encoder = CategoricalTestData.Country();
 
-            var variables = new[]
-            {
-                new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                    { Name = "Abstraction.A", NormalisationTypeId = 0 }
-            };
-
             return
             [
-                .. variables, .. encoder.Indicators.Select((indicator, index) =>
-                    new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                    {
-                        Name = indicator.Name,
-                        ProcessingTypeId = 1,
-                        NormalisationTypeId = 1,
-                        CategoricalEncoder = encoder,
-                        CategoricalIndicatorIndex = index
-                    })
+                new TrainedExhaustiveVariable("Abstraction.A"),
+                .. encoder.Indicators.Select((indicator, index) =>
+                    new TrainedExhaustiveVariable(indicator.Name, 0, 0, 1, 1, encoder, index))
             ];
         }
 
         private async Task<InvokeResponse> RecallAsync(string body)
         {
-            var engineModel = fixture.Engine.FindActiveModel(fixture.Shared.ModelGuid) ??
-                              throw new InvalidOperationException("The model is not synchronised.");
+            await using var instance = await TrainedExhaustiveInstance.CreateAsync(fixture,
+                new TrainedExhaustiveOptions("CategoricalRecallHttpExhaustive", Network(), Variables()));
 
-            var instance = new ExhaustiveSearchInstance
-            {
-                Name = "CategoricalRecallHttpExhaustive",
-                Id = -1,
-                Guid = Guid.NewGuid(),
-                TopologyNetwork = Network()
-            };
-            instance.NetworkVariablesInOrder.AddRange(Variables());
-
-            engineModel.Snapshot.ExhaustiveModels.Add(instance);
-
-            try
-            {
-                return await fixture.Api.SendAsync("POST", "/api/Invoke/ExhaustiveSearchInstance/" + instance.Guid,
-                    fixture.Shared.UserName, Encoding.UTF8.GetBytes(body), Json);
-            }
-            finally
-            {
-                engineModel.Snapshot.ExhaustiveModels.Remove(instance);
-            }
+            return await fixture.Api.SendAsync("POST", "/api/Invoke/ExhaustiveSearchInstance/" + instance.Guid,
+                fixture.Shared.UserName, Encoding.UTF8.GetBytes(body), Json);
         }
 
         [Theory]

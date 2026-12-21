@@ -14,62 +14,48 @@
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using Context;
-    using EntityAnalysisModelInvoke;
-    using EntityAnalysisModelInvoke.Exceptions;
+    using Data.Repository.Models;
+    using Helpers;
+    using QueueWork;
 
     public class AsyncHttpContextCorrelationStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("AsyncHttpContextCorrelationTask");
+
             try
             {
-                while (true)
-                {
-                    if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested && context.ConcurrentQueues.PendingEntityInvoke.IsEmpty)
-                    {
-                        context.Services.Log.Info("Async Http Context Correlation: Cancellation requested and queue is empty. Exiting.");
-                        break;
-                    }
+                var work = new AsyncInvokeQueueWork(QueueOwners,
+                    (tenantRegistryId, guid) => context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels
+                        .ActiveEntityAnalysisModels.Values.FirstOrDefault(model =>
+                            model.Started && model.Instance.Guid == guid &&
+                            model.Instance.TenantRegistryId == tenantRegistryId),
+                    new RespMessageQueueDeadLetterWriter(context.Services.DynamicEnvironment, QueueOwners,
+                        context.Services.Log, context.Services.RespMessageQueueConnection));
 
-                    if (context.ConcurrentQueues.PendingEntityInvoke.TryDequeue(out var callbackContext))
-                    {
-                        if (context.Services.Log.IsInfoEnabled)
-                        {
-                            context.Services.Log.Info(
-                                $"Async Http Context Correlation: Found Async with guid of {callbackContext.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid}. Is about to start.");
-                        }
-
-                        try
-                        {
-                            await EntityAnalysisModelInvoke.InvokeAsync(callbackContext).ConfigureAwait(false);
-
-                            if (context.Services.Log.IsInfoEnabled)
-                            {
-                                context.Services.Log.Info(
-                                    $"Async Http Context Correlation: Finished Async with guid of {callbackContext.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid}.");
-                            }
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException && ex is not ReferenceDateInFutureException)
-                        {
-                            context.Services.Log.Error($"Async Http Context Correlation: Error processing payload {ex}");
-                        }
-                    }
-                    else
-                    {
-                        await Task.Delay(100, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-                    }
-                }
+                await RespMessageQueueJobRelay.RunAsync(context.ConcurrentQueues.PendingEntityInvoke, 1, job,
+                    work.ProcessAsync, context.Services.DynamicEnvironment, "AsyncHttpContextCorrelationTask",
+                    context.Services.Log, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException ex)
             {
-                context.Services.Log.Info($"Graceful Cancellation AsyncHttpContextCorrelationAsync: has produced an error {ex}");
+                context.Services.Log.Info(
+                    $"Graceful Cancellation AsyncHttpContextCorrelationAsync: has produced an error {ex}");
             }
             catch (Exception ex)
             {
                 context.Services.Log.Error($"AsyncHttpContextCorrelationAsync: has produced an error {ex}");
             }
+        }
+
+        private IReadOnlyList<EntityAnalysisModelQueueOwner> QueueOwners()
+        {
+            return context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels.QueueOwners ?? [];
         }
     }
 }

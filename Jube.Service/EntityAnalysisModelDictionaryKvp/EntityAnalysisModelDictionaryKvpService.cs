@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelDictionaryKvp;
 using Jube.Dto.Filter;
@@ -28,6 +28,9 @@ using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using Jube.Service.UploadScan;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using Jube.Validations.EntityAnalysisModelDictionaryKvp;
 using FluentValidation.Results;
 using log4net;
@@ -54,13 +57,14 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         private readonly int tenantRegistryId;
         private readonly EntityAnalysisModelDictionaryCsvFileUploadRepository uploadRepository;
         private readonly string userName;
-        private readonly int approvalsRequired;
         private readonly EntityAnalysisModelDictionaryKvpDtoValidator validator;
+        private UploadScanGuard uploadScanGuard;
 
         private EntityAnalysisModelDictionaryKvpService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            int approvalsRequired, IStringLocalizer strings)
+            IStringLocalizer strings, IStringLocalizerFactory uploadScanLocalizers)
         {
+            uploadScanGuard = UploadScanGuard.Create(uploadScanLocalizers, log);
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -68,29 +72,35 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
-            this.approvalsRequired = approvalsRequired < 1 ? ApprovalsRequiredResolver.Default : approvalsRequired;
             repository = new EntityAnalysisModelDictionaryKvpRepository(dbContext, userName);
             dictionaryRepository = new EntityAnalysisModelDictionaryRepository(dbContext, userName);
             uploadRepository = new EntityAnalysisModelDictionaryCsvFileUploadRepository(dbContext, userName);
 
             validator = new EntityAnalysisModelDictionaryKvpDtoValidator(
-                new EntityAnalysisModelDictionaryRepository(dbContext, userName), repository,
-                this.approvalsRequired, strings);
+                new EntityAnalysisModelDictionaryRepository(dbContext, userName), repository, strings);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
+        internal EntityAnalysisModelDictionaryKvpService WithUploadScanGate(IUploadScanGate gate,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log, gate);
+
+            return this;
+        }
+
         public static Task<EntityAnalysisModelDictionaryKvpService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, int approvalsRequired, CancellationToken token = default)
+            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
         {
-            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, approvalsRequired,
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
         internal static async Task<EntityAnalysisModelDictionaryKvpService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, int approvalsRequired, ILog auditLog,
+            IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(EntityAnalysisModelDictionaryKvpResources));
@@ -125,7 +135,8 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                 .ConfigureAwait(false);
 
             return new EntityAnalysisModelDictionaryKvpService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, approvalsRequired, strings);
+                permissionValidation, log, auditLog, serviceChangeBus, strings,
+                stringLocalizerFactory);
         }
 
         [Description("Lists every Key Value Pair visible to the calling user's tenant. Unbounded -- intended for " +
@@ -186,7 +197,11 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         public async Task<List<EntityAnalysisModelDictionaryKvpDto>> GetByEntityAnalysisModelDictionaryIdAsync(
             [Description("Numeric identifier of the parent Dictionary.")]
             int entityAnalysisModelDictionaryId,
-            CancellationToken token = default, bool includeDeleted = false)
+            [Description("When true, also returns soft-deleted pairs, so a pending or rejected deletion stays " +
+                         "visible until a checker decides it; pairs past their Delete Expiry Date stay excluded. " +
+                         "Defaults to false.")]
+            bool includeDeleted = false,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelDictionaryKvp",
                 "ListByEntityAnalysisModelDictionaryId", userName, tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -202,8 +217,8 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                 EnsurePermitted("EntityAnalysisModelDictionaryKvp.ListByEntityAnalysisModelDictionaryId");
 
                 var dtos = EntityAnalysisModelDictionaryKvpMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(entityAnalysisModelDictionaryId, token,
-                        includeDeleted)
+                    .GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(entityAnalysisModelDictionaryId,
+                        includeDeleted, token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -586,7 +601,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         [Description("Registers a new Key Value Pair under a Dictionary in the caller's tenant. Not idempotent " +
                      "-- calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelDictionaryKvpCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<DictionaryKvpPoco> InsertAsync(
+        public async Task<EntityAnalysisModelDictionaryKvpDto> InsertAsync(
             [Description("The Key Value Pair to create.")]
             EntityAnalysisModelDictionaryKvpDto? model,
             CancellationToken token = default)
@@ -643,7 +658,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                     log.Info($"EntityAnalysisModelDictionaryKvp.Create: created Id={saved.Id} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelDictionaryKvpMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -721,7 +736,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         [Description("Updates an existing Key Value Pair in the caller's tenant, identified by its Id. " +
                      "Idempotent -- repeating the same update has no further effect beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelDictionaryKvpUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<DictionaryKvpPoco> UpdateAsync(
+        public async Task<EntityAnalysisModelDictionaryKvpDto> UpdateAsync(
             [Description("The Key Value Pair to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             EntityAnalysisModelDictionaryKvpDto? model,
@@ -793,7 +808,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                         $"EntityAnalysisModelDictionaryKvp.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelDictionaryKvpMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -810,6 +825,12 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -954,6 +975,11 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
 
                 foreach (var file in files)
                 {
+                    await EnsureScannedAsync(file, token).ConfigureAwait(false);
+                }
+
+                foreach (var file in files)
+                {
                     results.Add(await ImportCsvFileAsync(file, entityAnalysisModelDictionaryId, token)
                         .ConfigureAwait(false));
                 }
@@ -977,6 +1003,11 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
                 throw;
             }
             catch (NotFoundException)
@@ -1012,7 +1043,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                      "approval cycle without requiring an edit. Use after a rejection was explained and the " +
                      "maker still wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelDictionaryKvpResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<DictionaryKvpPoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelDictionaryKvpDto> ResubmitAsync(
             [Description("Numeric identifier of the Key Value Pair to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1054,7 +1085,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                         $"EntityAnalysisModelDictionaryKvp.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelDictionaryKvpMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1089,7 +1120,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelDictionaryKvpRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<DictionaryKvpPoco> RetractAsync(
+        public async Task<EntityAnalysisModelDictionaryKvpDto> RetractAsync(
             [Description("Numeric identifier of the Key Value Pair to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1131,7 +1162,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                         $"EntityAnalysisModelDictionaryKvp.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelDictionaryKvpMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1165,6 +1196,28 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private async Task EnsureScannedAsync(EntityAnalysisModelDictionaryKvpCsvUploadFileDto file,
+            CancellationToken token)
+        {
+            if (file.Content is null)
+            {
+                return;
+            }
+
+            var subject = new UploadScanSubject(UploadScanSource.DictionaryCsv, tenantRegistryId, userName,
+                file.FileName);
+            var (content, refusal) = await uploadScanGuard.InspectStreamAsync(subject, file.Content, token)
+                .ConfigureAwait(false);
+
+            file.Content = content;
+
+            if (refusal is not null)
+            {
+                throw new DtoValidationException(new ValidationResult(
+                    [new ValidationFailure("files", refusal.Message) { ErrorCode = refusal.Code }]));
+            }
         }
 
         private async Task<EntityAnalysisModelDictionaryKvpCsvUploadResultDto> ImportCsvFileAsync(
@@ -1205,38 +1258,39 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                                 ? ParseDeleteExpiryDate(splits[2])
                                 : null;
 
-                            if (existing == null && await repository.ExistsUnresolvedDeletionAsync(
-                                        entityAnalysisModelDictionaryId, 0, splits[0], approvalsRequired, token)
-                                    .ConfigureAwait(false))
+                            switch (existing)
                             {
-                                throw new InvalidOperationException(
-                                    "The dictionary key is awaiting approval of its deletion.");
-                            }
-
-                            if (existing == null)
-                            {
-                                await repository.InsertAsync(new DictionaryKvpPoco
+                                case null when await repository.ExistsUnresolvedDeletionAsync(
+                                        entityAnalysisModelDictionaryId, 0, splits[0], token)
+                                    .ConfigureAwait(false):
+                                    throw new InvalidOperationException(
+                                        "The dictionary key is awaiting approval of its deletion.");
+                                case null:
+                                    await repository.InsertAsync(new DictionaryKvpPoco
+                                    {
+                                        EntityAnalysisModelDictionaryId = entityAnalysisModelDictionaryId,
+                                        KvpKey = splits[0],
+                                        KvpValue = ParseFiniteValue(splits[1]),
+                                        DeleteExpiryDate = deleteExpiryDate
+                                    }, token).ConfigureAwait(false);
+                                    break;
+                                default:
                                 {
-                                    EntityAnalysisModelDictionaryId = entityAnalysisModelDictionaryId,
-                                    KvpKey = splits[0],
-                                    KvpValue = ParseFiniteValue(splits[1]),
-                                    DeleteExpiryDate = deleteExpiryDate
-                                }, token).ConfigureAwait(false);
-                            }
-                            else
-                            {
-                                var newValue = ParseFiniteValue(splits[1]);
-                                var newExpiryDate =
-                                    deleteExpiryDateSpecified ? deleteExpiryDate : existing.DeleteExpiryDate;
-                                var unchanged = existing.KvpValue.HasValue &&
-                                                Math.Abs(existing.KvpValue.Value - newValue) < 1e-9 &&
-                                                SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate);
+                                    var newValue = ParseFiniteValue(splits[1]);
+                                    var newExpiryDate =
+                                        deleteExpiryDateSpecified ? deleteExpiryDate : existing.DeleteExpiryDate;
+                                    var unchanged = existing.KvpValue.HasValue &&
+                                                    Math.Abs(existing.KvpValue.Value - newValue) < 1e-9 &&
+                                                    SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate);
 
-                                if (!unchanged)
-                                {
-                                    existing.KvpValue = newValue;
-                                    existing.DeleteExpiryDate = newExpiryDate;
-                                    await repository.UpdateAsync(existing, token).ConfigureAwait(false);
+                                    if (!unchanged)
+                                    {
+                                        existing.KvpValue = newValue;
+                                        existing.DeleteExpiryDate = newExpiryDate;
+                                        await repository.UpdateAsync(existing, token).ConfigureAwait(false);
+                                    }
+
+                                    break;
                                 }
                             }
                         }

@@ -20,15 +20,15 @@ namespace Jube.Cache.Observability
     public static class CacheDiagnostics
     {
         public const string Name = "Jube.Cache";
-        private static readonly AssemblyName Asm = typeof(CacheDiagnostics).Assembly.GetName();
-        private static readonly string Version = Asm.Version?.ToString() ?? "0.0.0";
-        private static readonly Meter Meter = new(Name, Version);
+        private static readonly AssemblyName asm = typeof(CacheDiagnostics).Assembly.GetName();
+        private static readonly string version = asm.Version?.ToString() ?? "0.0.0";
+        private static readonly Meter meter = new(Name, version);
 
-        private static readonly Counter<long> RedisCallCount =
-            Meter.CreateCounter<long>("jube.cache.redis.call.count", "{call}");
+        private static readonly Counter<long> respCallCount =
+            meter.CreateCounter<long>("jube.cache.resp.call.count", "{call}");
 
-        private static readonly Histogram<double> RedisCallDuration =
-            Meter.CreateHistogram<double>("jube.cache.redis.call.duration", "ms");
+        private static readonly Histogram<double> respCallDuration =
+            meter.CreateHistogram<double>("jube.cache.resp.call.duration", "ms");
 
         private static long inFlightCount;
         public static long InFlightCallCount => Interlocked.Read(ref inFlightCount);
@@ -89,8 +89,8 @@ namespace Jube.Cache.Observability
         private static void Record(string call, double elapsedMilliseconds)
         {
             var tags = new TagList { { "call", call } };
-            RedisCallCount.Add(1, tags);
-            RedisCallDuration.Record(elapsedMilliseconds, tags);
+            respCallCount.Add(1, tags);
+            respCallDuration.Record(elapsedMilliseconds, tags);
 
             CacheCallCounters.CacheCallCounters.Record(call, elapsedMilliseconds);
         }

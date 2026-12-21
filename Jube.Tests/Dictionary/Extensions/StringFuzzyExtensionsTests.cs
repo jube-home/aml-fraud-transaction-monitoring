@@ -260,7 +260,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void TheUserFacingExampleReadsNaturally()
         {
-            var name = "Jon Smith";
+            const string name = "Jon Smith";
 
             name.IsSomehowInList(names).Should().BeTrue();
         }

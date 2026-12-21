@@ -390,7 +390,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var misesOptions = options as VonMisesOptions;
             if (options != null && misesOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, misesOptions);
@@ -476,12 +476,12 @@ namespace Accord.Statistics.Distributions.Univariate
         /// <returns>The value of the von-Mises CDF at point <paramref name="x" />.</returns>
         public static double DistributionFunction(double x, double mu, double kappa)
         {
-            var a1 = 12.0;
-            var a2 = 0.8;
-            var a3 = 8.0;
-            var a4 = 1.0;
-            var c1 = 56.0;
-            var ck = 10.5;
+            const double a1 = 12.0;
+            const double a2 = 0.8;
+            const double a3 = 8.0;
+            const double a4 = 1.0;
+            const double c1 = 56.0;
+            const double ck = 10.5;
             double cdf;
 
             if (x - mu <= -System.Math.PI)
@@ -500,7 +500,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (u < 0.0)
             {
-                u = u + 2.0 * System.Math.PI;
+                u += 2.0 * System.Math.PI;
             }
 
             var y = u - System.Math.PI;
@@ -523,7 +523,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
                     for (var n = 2; n <= ip; n++)
                     {
-                        p = p - 1.0;
+                        p -= 1.0;
                         y = sn;
                         sn = sn * c - cn * s;
                         cn = cn * c + y * s;

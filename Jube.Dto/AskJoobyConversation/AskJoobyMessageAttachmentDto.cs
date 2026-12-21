@@ -16,11 +16,26 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using System.ComponentModel;
+using MessagePack;
+
 namespace Jube.Dto.AskJoobyConversation
 {
+    [Description("A file attached to, or produced by, one message of a conversation.")]
+    [MessagePackObject]
     public class AskJoobyMessageAttachmentDto
     {
+        [Description("The file's Id.")]
+        [Key(0)]
         public int Id { get; set; }
+
+        [Description("The file's name.")]
+        [Key(1)]
         public string Name { get; set; } = string.Empty;
+
+        [Description("What to draw it as: Text or Pdf for an uploaded document, Image for an uploaded image, " +
+                     "Export for a file Jooby produced.")]
+        [Key(2)]
+        public string Kind { get; set; } = "Text";
     }
 }

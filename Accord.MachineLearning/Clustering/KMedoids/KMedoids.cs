@@ -75,13 +75,10 @@ namespace Accord.MachineLearning
         {
             if (k <= 0)
             {
-                throw new ArgumentOutOfRangeException("k");
+                throw new ArgumentOutOfRangeException(nameof(k));
             }
 
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
             // Create the object-oriented structure to hold
             //  information about the k-Medoids' clusters.
@@ -172,10 +169,7 @@ namespace Accord.MachineLearning
         public KMedoidsClusterCollection<T> Learn(T[][] x, double[] weights = null)
         {
             // Initial argument checking
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length < K)
             {
@@ -226,13 +220,13 @@ namespace Accord.MachineLearning
             {
                 // Arrange point with minimal total cost as medoid.
                 var imin = -1;
-                var min = double.PositiveInfinity;
+                const double min = double.PositiveInfinity;
                 for (var i = 0; i < x.Length; i++)
                 {
                     var cost = 0.0;
-                    for (var j = 0; j < x.Length; j++)
+                    foreach (var point in x)
                     {
-                        cost += Distance.Distance(x[i], x[j]);
+                        cost += Distance.Distance(x[i], point);
                     }
 
                     if (cost < min)
@@ -288,12 +282,8 @@ namespace Accord.MachineLearning
             {
                 assignPointsToClusters(x, labels, currentMedoidIndicesArray, secondClusterDistance);
 
-                int minI;
-                int minH;
-                double minTih;
-
                 findBestSwap(x, labels, currentMedoidIndices, currentMedoidIndicesArray, secondClusterDistance,
-                    out minI, out minH, out minTih);
+                    out var minI, out var minH, out var minTih);
 
                 // Check exit criteria
                 if (minTih >= 0.0)

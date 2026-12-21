@@ -44,21 +44,6 @@ namespace Jube.Charting.Diagrams
             var confidence = Num.F(s.ConfidenceLevel * 100) + "%";
             var estimateHeader = name + (hasCi ? " (" + confidence + " CI)" : string.Empty);
 
-            string Fmt(CoefficientRow r)
-            {
-                return NumberFormat.Value(r.Estimate) + (r.Low.HasValue
-                    ? " [" + NumberFormat.Value(r.Low.Value) + ", " + NumberFormat.Value(r.High!.Value) + "]"
-                    : string.Empty);
-            }
-
-            string OrText(CoefficientRow r)
-            {
-                return NumberFormat.Value(Math.Exp(r.Estimate)) + (r.Low.HasValue
-                    ? " [" + NumberFormat.Value(Math.Exp(r.Low.Value)) + ", " +
-                      NumberFormat.Value(Math.Exp(r.High!.Value)) + "]"
-                    : string.Empty);
-            }
-
             var labelW = Math.Min(TextMetrics.MaxWidth(rows.Select(r => r.Name), 12), 220);
 
             var estimateW = Math.Max(TextMetrics.MaxWidth(rows.Select(Fmt), 11),
@@ -70,11 +55,11 @@ namespace Jube.Charting.Diagrams
                 ? Math.Max(TextMetrics.MaxWidth(rows.Select(OrText), 11), TextMetrics.Width("Odds ratio", 11, true)) + 8
                 : 0;
 
-            var columns = estimateW + pW + orW + 12 * (1 + (hasP ? 1 : 0) + (showOr ? 1 : 0));
+            var columns = estimateW + pW + orW + (double)12 * (1 + (hasP ? 1 : 0) + (showOr ? 1 : 0));
             var plotW = Math.Max(260, s.Options.Width - 2 * ChartCanvas.Pad - 8 - labelW - 12 - columns);
             var contentW = labelW + 12 + plotW + columns;
-            var header = 24.0;
-            var axisH = 44.0;
+            const double header = 24.0;
+            const double axisH = 44.0;
             var contentH = header + rows.Count * RowHeight + axisH;
             var notes = new List<string>();
 
@@ -125,7 +110,6 @@ namespace Jube.Charting.Diagrams
 
                 var ticks = AxisFactory.ToTicks(scale, tickValues, null);
                 scene.OpenGroup(fit.X0, fit.Y0);
-                var top = header;
 
                 w.Element("text", TextMetrics.Truncate(estimateHeader, plotW + estimateW, 11, true), ("class", "key"),
                     ("x", Num.F(x0 + plotW + 12)), ("y", "14"));
@@ -147,26 +131,26 @@ namespace Jube.Charting.Diagrams
 
                 foreach (var t in ticks.Where(t => double.IsFinite(t.Position)))
                 {
-                    w.Empty("line", ("class", "gl"), ("x1", Num.F(t.Position)), ("y1", Num.F(top)),
+                    w.Empty("line", ("class", "gl"), ("x1", Num.F(t.Position)), ("y1", Num.F(header)),
                         ("x2", Num.F(t.Position)),
-                        ("y2", Num.F(top + rows.Count * RowHeight)));
+                        ("y2", Num.F(header + rows.Count * RowHeight)));
                 }
 
                 for (var i = 0; i < rows.Count; i += 2)
                 {
-                    w.Empty("rect", ("class", "sh"), ("x", "0"), ("y", Num.F(top + i * RowHeight)),
+                    w.Empty("rect", ("class", "sh"), ("x", "0"), ("y", Num.F(header + i * RowHeight)),
                         ("width", Num.F(contentW)), ("height", Num.F(RowHeight)));
                 }
 
                 var refX = scale.Map(reference);
 
-                w.Empty("line", ("class", "ax dsh"), ("x1", Num.F(refX)), ("y1", Num.F(top)), ("x2", Num.F(refX)),
-                    ("y2", Num.F(top + rows.Count * RowHeight)));
+                w.Empty("line", ("class", "ax dsh"), ("x1", Num.F(refX)), ("y1", Num.F(header)), ("x2", Num.F(refX)),
+                    ("y2", Num.F(header + rows.Count * RowHeight)));
 
                 for (var i = 0; i < rows.Count; i++)
                 {
                     var r = rows[i];
-                    var y = top + i * RowHeight + RowHeight / 2;
+                    var y = header + i * RowHeight + RowHeight / 2;
                     var series = r.Positive ? 7 : 0;
 
                     var trows = new List<TipRow>
@@ -195,7 +179,7 @@ namespace Jube.Charting.Diagrams
                     var key = "r" + i;
                     scene.OpenMark(key, string.Join(", ", trows.Select(t => t.Text)), "rw s" + series);
 
-                    w.Empty("rect", ("class", "hl"), ("x", "0"), ("y", Num.F(top + i * RowHeight)),
+                    w.Empty("rect", ("class", "hl"), ("x", "0"), ("y", Num.F(header + i * RowHeight)),
                         ("width", Num.F(contentW)),
                         ("height", Num.F(RowHeight)));
 
@@ -244,7 +228,7 @@ namespace Jube.Charting.Diagrams
                     scene.EndMark(key, fit.X0 + px, fit.Y0 + y, trows);
                 }
 
-                var bottom = top + rows.Count * RowHeight;
+                var bottom = header + rows.Count * RowHeight;
 
                 w.Empty("line", ("class", "ax"), ("x1", Num.F(x0)), ("y1", Num.F(bottom)), ("x2", Num.F(x0 + plotW)),
                     ("y2", Num.F(bottom)));
@@ -281,32 +265,48 @@ namespace Jube.Charting.Diagrams
                         ("y", Num.F(fit.Y0 + contentH + 16)));
                 }
 
-                if (scene.Interactive)
+                if (!scene.Interactive)
                 {
-                    scene.Rules(DiagramRules.RowLink(scene.K));
-                    scene.Rules(DiagramRules.RowTransition(scene.K));
+                    return scene.End();
                 }
+
+                scene.Rules(DiagramRules.RowLink(scene.K));
+                scene.Rules(DiagramRules.RowTransition(scene.K));
 
                 return scene.End();
             });
+
+            string Fmt(CoefficientRow r)
+            {
+                return NumberFormat.Value(r.Estimate) + (r.Low.HasValue
+                    ? " [" + NumberFormat.Value(r.Low.Value) + ", " + NumberFormat.Value(r.High!.Value) + "]"
+                    : string.Empty);
+            }
+
+            string OrText(CoefficientRow r)
+            {
+                return NumberFormat.Value(Math.Exp(r.Estimate)) + (r.Low.HasValue
+                    ? " [" + NumberFormat.Value(Math.Exp(r.Low.Value)) + ", " +
+                      NumberFormat.Value(Math.Exp(r.High!.Value)) + "]"
+                    : string.Empty);
+            }
         }
 
         public IReadOnlyList<CoefficientRow> Rows(out int total)
         {
             var s = Spec;
 
-            if (s.Items.Count == 0)
+            switch (s.Items.Count)
             {
-                throw new ChartSpecificationException("A coefficient diagram needs at least one coefficient.");
+                case 0:
+                    throw new ChartSpecificationException("A coefficient diagram needs at least one coefficient.");
+                case > DiagramLimits.MaxCoefficientInput:
+                    throw new DiagramTooLargeException("coefficients", s.Items.Count,
+                        DiagramLimits.MaxCoefficientInput,
+                        "Select the most influential coefficients before drawing.");
             }
 
-            if (s.Items.Count > DiagramLimits.MaxCoefficientInput)
-            {
-                throw new DiagramTooLargeException("coefficients", s.Items.Count, DiagramLimits.MaxCoefficientInput,
-                    "Select the most influential coefficients before drawing.");
-            }
-
-            if (s.MaxRows < 1 || s.MaxRows > DiagramLimits.MaxCoefficientRows)
+            if (s.MaxRows is < 1 or > DiagramLimits.MaxCoefficientRows)
             {
                 throw new ChartSpecificationException("MaxRows must be between 1 and " +
                                                       DiagramLimits.MaxCoefficientRows +
@@ -368,7 +368,7 @@ namespace Jube.Charting.Diagrams
                         "A confidence interval must be finite, ordered and contain its estimate.");
                 }
 
-                if (item.PValue is { } p && !(p is >= 0 and <= 1))
+                if (item.PValue is { } and not (>= 0 and <= 1))
                 {
                     throw new ChartSpecificationException("P-values must be between 0 and 1.");
                 }
@@ -383,11 +383,6 @@ namespace Jube.Charting.Diagrams
 
             total = rows.Count;
 
-            double Magnitude(CoefficientRow r)
-            {
-                return s.LogScale ? Math.Abs(Math.Log(r.Estimate)) : Math.Abs(r.Estimate);
-            }
-
             var ordered = s.Sort switch
             {
                 CoefficientSort.Magnitude => rows.Select((r, i) => (r, i)).OrderByDescending(t => Magnitude(t.r))
@@ -400,6 +395,11 @@ namespace Jube.Charting.Diagrams
             };
 
             return [.. ordered.Take(s.MaxRows)];
+
+            double Magnitude(CoefficientRow r)
+            {
+                return s.LogScale ? Math.Abs(Math.Log(r.Estimate)) : Math.Abs(r.Estimate);
+            }
         }
 
         private const double RowHeight = 26;

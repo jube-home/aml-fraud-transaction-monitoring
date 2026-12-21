@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró el XPath del flujo de trabajo de casos.</value>
+  </data>
+    <data name="CaseWorkflowIdInvalid" xml:space="preserve">
+    <value>Se requiere un flujo de trabajo de casos principal válido.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>No se encontró en su inquilino el flujo de trabajo de casos al que se hace referencia.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="NameMaxLength" xml:space="preserve">
+    <value>El nombre no puede superar los {0} caracteres.</value>
+  </data>
+    <data name="NameAlreadyExists" xml:space="preserve">
+    <value>Este nombre ya existe.</value>
+  </data>
+    <data name="XPathRequired" xml:space="preserve">
+    <value>El campo es obligatorio.</value>
+  </data>
+    <data name="XPathMaxLength" xml:space="preserve">
+    <value>El campo no puede superar los {0} caracteres.</value>
+  </data>
+    <data name="ColorMaxLength" xml:space="preserve">
+    <value>El color no puede superar los {0} caracteres.</value>
+  </data>
+    <data name="BoldLineFormatForeColorRequired" xml:space="preserve">
+    <value>El color de texto del formato de línea en negrita es obligatorio cuando Línea en negrita coincidente está activado.</value>
+  </data>
+    <data name="BoldLineFormatBackColorRequired" xml:space="preserve">
+    <value>El color de fondo del formato de línea en negrita es obligatorio cuando Línea en negrita coincidente está activado.</value>
+  </data>
+    <data name="RegularExpressionRequired" xml:space="preserve">
+    <value>La expresión regular es obligatoria cuando Formato condicional está activado.</value>
+  </data>
+    <data name="RegularExpressionMaxLength" xml:space="preserve">
+    <value>La expresión regular no puede superar los {0} caracteres.</value>
+  </data>
+    <data name="ConditionalFormatForeColorRequired" xml:space="preserve">
+    <value>El color de texto del formato condicional es obligatorio cuando Formato condicional está activado.</value>
+  </data>
+    <data name="ConditionalFormatBackColorRequired" xml:space="preserve">
+    <value>El color de fondo del formato condicional es obligatorio cuando Formato condicional está activado.</value>
+  </data>
+    <data name="ColorInvalid" xml:space="preserve">
+    <value>El color debe ser un valor hexadecimal como #FF0000, un nombre de color o un valor rgb().</value>
+  </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>Se requiere un campo de origen: elija el campo del modelo que lee la extracción.</value>
+  </data>
+    <data name="SourceNotFound" xml:space="preserve">
+    <value>El campo de origen no es un campo del modelo del flujo de trabajo.</value>
+  </data>
+    <data name="RoleIdInvalid" xml:space="preserve">
+    <value>El rol del campo debe estar entre 0 y 6.</value>
+  </data>
+    <data name="RegularExpressionInvalid" xml:space="preserve">
+    <value>La expresión regular no es válida. No se admiten las referencias inversas ni las aserciones de búsqueda hacia delante o hacia atrás.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>El número de filas de la vista previa debe estar entre 1 y {0}.</value>
+  </data>
+    <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>No se reconoce el tipo de composición.</value>
+  </data>
+    <data name="CompositionRequired" xml:space="preserve">
+    <value>Una extracción compuesta necesita una composición.</value>
+  </data>
+    <data name="CompositionInvalid" xml:space="preserve">
+    <value>La composición no es un JSON válido con la estructura esperada.</value>
+  </data>
+    <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>El número de entradas no está permitido para este tipo de composición: Calcular admite una, Casos no admite ninguna y las demás admiten de 1 a 8.</value>
+  </data>
+    <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>El paso {0} no está permitido aquí, no se ajusta al tipo del valor o no tiene un operando utilizable (0 se refiere al número de pasos).</value>
+  </data>
+    <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>El caso {0} no tiene una condición utilizable (0 se refiere al número de casos).</value>
+  </data>
+    <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>El elemento {0} nombra un campo que no es un campo del modelo del flujo de trabajo.</value>
+  </data>
+    <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>Una etiqueta, un valor alternativo o un separador está vacío, es demasiado largo, contiene caracteres de control o no está permitido para este tipo (elemento {0}).</value>
+  </data>
+</root>

@@ -30,7 +30,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public double[] Score(double[][] rows)
         {
-            return rows.Select(r => model.LogLikelihood(r, 1) - model.LogLikelihood(r, 0)).ToArray();
+            return [.. rows.Select(r => model.LogLikelihood(r, 1) - model.LogLikelihood(r, 0))];
         }
 
         public ModelDescription Describe(string[] names)

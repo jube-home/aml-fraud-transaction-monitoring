@@ -78,14 +78,7 @@ namespace Jube.Charting.Text
 
         public static double MaxWidth(IEnumerable<string> texts, double fontSize, bool bold = false)
         {
-            var max = 0.0;
-
-            foreach (var t in texts)
-            {
-                max = Math.Max(max, Width(t, fontSize, bold));
-            }
-
-            return max;
+            return texts.Aggregate(0.0, (current, t) => Math.Max(current, Width(t, fontSize, bold)));
         }
 
         private static double ElementWidth(string element)
@@ -106,28 +99,23 @@ namespace Jube.Charting.Text
                 return 0;
             }
 
-            if (value is >= 0x1100 and <= 0x115F or >= 0x2E80 and <= 0xA4CF or >= 0xAC00 and <= 0xD7A3
-                or >= 0xF900 and <= 0xFAFF or >= 0xFE30 and <= 0xFE6F or >= 0xFF00 and <= 0xFF60)
+            return value switch
             {
-                return 1.0;
-            }
-
-            if (value is >= 0x0590 and <= 0x08FF)
-            {
-                return 0.6;
-            }
-
-            return c switch
-            {
-                ' ' => 0.28,
-                'i' or 'j' or 'l' or 'I' or '!' or '|' or '.' or ',' or ':' or ';' or '\'' or '`' => 0.26,
-                't' or 'f' or 'r' or '(' or ')' or '[' or ']' or '-' or '/' or '\\' => 0.34,
-                'm' or 'w' => 0.83,
-                'M' or 'W' or '@' or '%' => 0.9,
-                >= '0' and <= '9' => 0.56,
-                >= 'A' and <= 'Z' => 0.68,
-                >= 'a' and <= 'z' => 0.54,
-                _ => 0.6
+                >= 0x1100 and <= 0x115F or >= 0x2E80 and <= 0xA4CF or >= 0xAC00 and <= 0xD7A3
+                    or >= 0xF900 and <= 0xFAFF or >= 0xFE30 and <= 0xFE6F or >= 0xFF00 and <= 0xFF60 => 1.0,
+                >= 0x0590 and <= 0x08FF => 0.6,
+                _ => c switch
+                {
+                    ' ' => 0.28,
+                    'i' or 'j' or 'l' or 'I' or '!' or '|' or '.' or ',' or ':' or ';' or '\'' or '`' => 0.26,
+                    't' or 'f' or 'r' or '(' or ')' or '[' or ']' or '-' or '/' or '\\' => 0.34,
+                    'm' or 'w' => 0.83,
+                    'M' or 'W' or '@' or '%' => 0.9,
+                    >= '0' and <= '9' => 0.56,
+                    >= 'A' and <= 'Z' => 0.68,
+                    >= 'a' and <= 'z' => 0.54,
+                    _ => 0.6
+                }
             };
         }
     }

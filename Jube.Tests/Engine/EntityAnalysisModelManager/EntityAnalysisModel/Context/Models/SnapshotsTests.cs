@@ -120,7 +120,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
 
             using var scope = new AssertionScope();
             model.Snapshot.Generation.Should().Be(2);
-            model.Snapshot.Users.Should().BeEquivalentTo(["first"]);
+            model.Snapshot.Users.Should().BeEquivalentTo("first");
             model.Snapshot.ModelActivationRules.Should().HaveCount(1);
         }
 

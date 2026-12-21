@@ -205,18 +205,18 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (min > max)
             {
-                throw new ArgumentOutOfRangeException("max",
+                throw new ArgumentOutOfRangeException(nameof(max),
                     "The maximum value 'max' must be greater than the minimum value 'min'.");
             }
 
             if (alpha <= 0)
             {
-                throw new ArgumentOutOfRangeException("alpha", "The shape parameter alpha must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(alpha), "The shape parameter alpha must be positive.");
             }
 
             if (beta <= 0)
             {
-                throw new ArgumentOutOfRangeException("beta", "The shape parameter beta must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(beta), "The shape parameter beta must be positive.");
             }
 
             initialize(min, max, alpha, beta);
@@ -631,10 +631,10 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void initialize(double min, double max, double alpha, double beta)
         {
-            this.Alpha = alpha;
-            this.Beta = beta;
-            this.Min = min;
-            this.Max = max;
+            Alpha = alpha;
+            Beta = beta;
+            Min = min;
+            Max = max;
 
             constant = 1.0 / Math.Beta.Function(alpha, beta);
             entropy = null;
@@ -644,7 +644,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             var length = max - min;
             mean = (mean - min) / length;
-            var = var / (length * length);
+            var /= length * length;
 
             if (var >= mean * (1.0 - mean))
             {

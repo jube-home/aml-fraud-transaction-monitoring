@@ -31,16 +31,14 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 throw ModelJson.Inconsistent("there are no distributions to draw");
             }
 
-            foreach (var g in groups)
+            if (groups.Any(g => g.Means.Length != features.Count || g.Deviations.Length != features.Count ||
+                                g.Means.Any(m => !double.IsFinite(m)) ||
+                                g.Deviations.Any(d => !double.IsFinite(d) || d <= 0) ||
+                                !double.IsFinite(g.Weight) || g.Weight < 0))
             {
-                if (g.Means.Length != features.Count || g.Deviations.Length != features.Count ||
-                    g.Means.Any(m => !double.IsFinite(m)) || g.Deviations.Any(d => !double.IsFinite(d) || d <= 0) ||
-                    !double.IsFinite(g.Weight) || g.Weight < 0)
-                {
-                    throw ModelJson.Inconsistent(
-                        "every distribution needs a finite mean and a positive deviation for " +
-                        features.Count + " variables");
-                }
+                throw ModelJson.Inconsistent(
+                    "every distribution needs a finite mean and a positive deviation for " +
+                    features.Count + " variables");
             }
 
             options.RequireWithin((long)groups.Count * features.Count, "distributions");
@@ -71,17 +69,21 @@ namespace Jube.Service.ModelDiagrams.Adapters
                     var total = groups.Sum(g => g.Weight);
 
                     series.Add(new DistributionSeries("Mixture",
-                        xs, xs.Select(x => groups.Sum(g => (total > 0 ? g.Weight / total : 1.0 / groups.Count) *
-                                                           Density(x, g.Means[f], g.Deviations[f]))).ToArray()));
+                        xs, [
+                            .. xs.Select(x => groups.Sum(g => (total > 0 ? g.Weight / total : 1.0 / groups.Count) *
+                                                              Density(x, g.Means[f], g.Deviations[f])))
+                        ]));
 
                     series.AddRange(shown.Select(g => new DistributionSeries(g.Name, xs,
-                        xs.Select(x => (total > 0 ? g.Weight / total : 1.0 / groups.Count) *
-                                       Density(x, g.Means[f], g.Deviations[f])).ToArray())));
+                    [
+                        .. xs.Select(x => (total > 0 ? g.Weight / total : 1.0 / groups.Count) *
+                                          Density(x, g.Means[f], g.Deviations[f]))
+                    ])));
                 }
                 else
                 {
                     series.AddRange(shown.Select(g => new DistributionSeries(g.Name, xs,
-                        xs.Select(x => Density(x, g.Means[f], g.Deviations[f])).ToArray())));
+                        [.. xs.Select(x => Density(x, g.Means[f], g.Deviations[f]))])));
                 }
 
                 panels.Add(new DistributionPanel(features[f], series));
@@ -137,12 +139,9 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
         public static double[] Deviations(double[] variances, string what)
         {
-            if (variances.Any(v => !double.IsFinite(v) || v <= 0))
-            {
-                throw ModelJson.Inconsistent(what + " must be positive and finite");
-            }
-
-            return variances.Select(Math.Sqrt).ToArray();
+            return variances.Any(v => !double.IsFinite(v) || v <= 0)
+                ? throw ModelJson.Inconsistent(what + " must be positive and finite")
+                : [.. variances.Select(Math.Sqrt)];
         }
     }
 }

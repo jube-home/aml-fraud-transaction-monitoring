@@ -139,9 +139,9 @@ namespace Jube.Test.AskJooby
             var query = new SearchAskJoobyMemoryQuery(dbContext);
 
             await repository.InsertAsync(
-                "The Piecrust Redis extension supports hash expiry directly.", (byte)AskJoobyMemoryScope.System, null);
+                "The Piecrust RESP extension supports hash expiry directly.", (byte)AskJoobyMemoryScope.System, null);
 
-            var asDave = await query.ExecuteAsync("piecrust redis", string.Empty, tenantId, "dave", 10);
+            var asDave = await query.ExecuteAsync("piecrust resp", string.Empty, tenantId, "dave", 10);
 
             asDave.Should().ContainSingle(m => m.CreatedUser == "bob" && m.ScopeId == (byte)AskJoobyMemoryScope.System,
                 "System scope is deliberately shared tenant-wide, even to a user who created nothing");
@@ -294,6 +294,43 @@ namespace Jube.Test.AskJooby
 
             freshResult.Score.Should().BeGreaterThan(oldResult.Score,
                 "a 10-day-old memory should rank below an equally-matching fresh one under a 1-day half-life");
+        }
+
+        [Fact]
+        public async Task TheExpiryIsReadAsUtcWhateverTheTimeZoneOfTheDatabaseSessionAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var tenantId = await SeedTenantAsync(dbContext);
+            var repository = new AskJoobyMemoryRepository(dbContext, tenantId, "kirsten");
+            var query = new SearchAskJoobyMemoryQuery(dbContext);
+
+            const string sharedToken = "zzzzoneotter";
+
+            var stillLive = await repository.InsertAsync($"{sharedToken}: valid for another hour.",
+                (byte)AskJoobyMemoryScope.User, null, expiresAt: DateTime.UtcNow.AddHours(1));
+
+            var expired = await repository.InsertAsync($"{sharedToken}: expired an hour ago.",
+                (byte)AskJoobyMemoryScope.User, null, expiresAt: DateTime.UtcNow.AddHours(-1));
+
+            try
+            {
+                await dbContext.ExecuteAsync("SET TIME ZONE 'Asia/Kolkata'");
+                var east = await query.ExecuteAsync(sharedToken, string.Empty, tenantId, "kirsten", 10);
+
+                await dbContext.ExecuteAsync("SET TIME ZONE 'America/New_York'");
+                var west = await query.ExecuteAsync(sharedToken, string.Empty, tenantId, "kirsten", 10);
+
+                east.Should().Contain(m => m.Id == stillLive.Id,
+                    "a session ahead of UTC must not make a memory vanish before its expiry");
+                east.Should().NotContain(m => m.Id == expired.Id);
+                west.Should().Contain(m => m.Id == stillLive.Id);
+                west.Should().NotContain(m => m.Id == expired.Id,
+                    "a session behind UTC must not keep an expired memory alive");
+            }
+            finally
+            {
+                await dbContext.ExecuteAsync("RESET TIME ZONE");
+            }
         }
 
         private static Task<List<int>> BackdateAsync(DbContext dbContext, int id, DateTime createdDate)

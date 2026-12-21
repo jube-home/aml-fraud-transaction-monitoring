@@ -12,12 +12,13 @@
  */
 
 using System;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch6
 {
     [Migration(20250405191700)]
-    public class DatabaseMigration : Migration
+    public class DatabaseMigration : AnnouncedMigration
     {
         public override void Up()
         {

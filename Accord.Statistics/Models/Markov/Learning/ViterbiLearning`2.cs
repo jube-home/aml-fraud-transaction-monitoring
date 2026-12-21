@@ -158,9 +158,9 @@ namespace Accord.Statistics.Models.Markov.Learning
             var model = mle.Model;
 
             var logLikelihood = double.NegativeInfinity;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                logLikelihood = Special.LogSum(logLikelihood, model.LogLikelihood(observations[i]));
+                logLikelihood = Special.LogSum(logLikelihood, model.LogLikelihood(observation));
             }
 
             return logLikelihood;

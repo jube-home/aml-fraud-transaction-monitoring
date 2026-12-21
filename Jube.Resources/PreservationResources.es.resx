@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="NoFileSupplied" xml:space="preserve">
+    <value>No se proporcionó ningún archivo de conservación.</value>
+  </data>
+    <data name="InvalidPreservationFile" xml:space="preserve">
+    <value>No se pudo descifrar el archivo de conservación. Compruebe la contraseña y que el archivo sea una exportación de Jube. Un archivo exportado por una versión anterior de Jube no puede importarse.</value>
+  </data>
+    <data name="PasswordTooShort" xml:space="preserve">
+    <value>La contraseña debe tener al menos 12 caracteres.</value>
+  </data>
+    <data name="WarningNoApprovalHistory" xml:space="preserve">
+    <value>El paquete no incluye historial de aprobaciones, por lo que cada entidad importada quedará marcada como aprobada en su versión actual a su nombre.</value>
+  </data>
+    <data name="WarningNoRoles" xml:space="preserve">
+    <value>El paquete no incluye roles, por lo que se eliminarán los {0} roles del inquilino.</value>
+  </data>
+    <data name="WarningProductionData" xml:space="preserve">
+    <value>El paquete incluye datos que pueden ser voluminosos o sensibles: {0} valores de lista, {1} pares de diccionario y {2} filas de Exhaustive.</value>
+  </data>
+    <data name="WarningOlderFormat" xml:space="preserve">
+    <value>El paquete tiene la versión de formato {0}, anterior a la versión actual {1}.</value>
+  </data>
+    <data name="BlockerPrivilege" xml:space="preserve">
+    <value>El paquete o los roles actuales del inquilino incluyen permisos que usted no tiene, por lo que la importación se rechazaría. Solo un usuario que tenga todos esos permisos, o un arrendador, puede importar.</value>
+  </data>
+    <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <value>No se pudo crear la instantánea de seguridad previa a la importación, por lo que no se importó nada.</value>
+  </data>
+    <data name="DiffNeedsSnapshot" xml:space="preserve">
+    <value>Al menos uno de los lados de una comparación debe ser una instantánea.</value>
+  </data>
+    <data name="DiffSameSnapshot" xml:space="preserve">
+    <value>Una instantánea no puede compararse consigo misma.</value>
+  </data>
+    <data name="PackageTooLarge" xml:space="preserve">
+    <value>El paquete supera el tamaño que acepta este servidor.</value>
+  </data>
+    <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} versión(es) de proceso aprobada(s) se ejecutan como un usuario que no existe en este inquilino ({1}). Se importarán y desplegarán igualmente, pero sus instancias fallarán en la primera tarea de servicio hasta que ese usuario exista.</value>
+  </data>
+    <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>La definición de proceso {0} no superó la validación ({1}) y se omitirá. No se importa nada de ella.</value>
+  </data>
+    <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>La definición de proceso {0} no supera la validación ({1}), por lo que la importación se rechazaría. Corríjala en el origen o elija omitir las definiciones que no superen la validación.</value>
+  </data>
+    <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>El paquete fue rechazado porque la definición de proceso {0} no superó la validación ({1}). No se modificó nada. Corrija o elimine esa definición, o elija omitir las definiciones que no superen la validación, y vuelva a importar.</value>
+  </data>
+    <data name="ExportTooLarge" xml:space="preserve">
+    <value>El paquete ocuparía unos {0} MB, por encima del límite de exportación de {1} MB establecido para esta instalación. Desactive "{2}" y vuelva a exportar, o pida a un administrador que aumente PreservationExportMaxBytes.</value>
+  </data>
+    <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <value>El paquete ocuparía unos {0} MB, por encima del límite de exportación de {1} MB establecido para esta instalación. Pida a un administrador que aumente PreservationExportMaxBytes.</value>
+  </data>
+    <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <value>Detalle de entrenamiento de Exhaustive</value>
+  </data>
+    <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <value>Contenido de cargas de conjuntos de datos</value>
+  </data>
+    <data name="ExportOptionExhaustive" xml:space="preserve">
+    <value>Exhaustive</value>
+  </data>
+    <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <value>Advanced Analytics</value>
+  </data>
+    <data name="ExportOptionVisualisations" xml:space="preserve">
+    <value>Visualizaciones</value>
+  </data>
+    <data name="ExportOptionLists" xml:space="preserve">
+    <value>Listas</value>
+  </data>
+    <data name="ExportOptionDictionaries" xml:space="preserve">
+    <value>Diccionarios</value>
+  </data>
+    <data name="ExportOptionRoles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+    <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <value>Instancias de Exhaustive en cola o aún en entrenamiento: {0}. Un paquete las guarda tal como están ahora: una instancia en cola empieza a entrenarse en el entorno que la importa, y una instancia a medio entrenar se restaura a medio entrenar y no continúa por sí sola.</value>
+  </data>
+    <data name="WarningInstancesQueued" xml:space="preserve">
+    <value>Instancias de Exhaustive que estaban en cola cuando se creó el paquete: {0}. Se restauran en cola y empezarán a entrenarse en este entorno.</value>
+  </data>
+    <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <value>Instancias de Exhaustive que aún se estaban entrenando o deteniendo cuando se creó el paquete: {0}. Se restauran tal como estaban en el paquete y no continuarán por sí solas; deténgalas y vuelva a entrenarlas si necesita sus resultados.</value>
+  </data>
+    <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <value>Filas de conjuntos de datos de Exhaustive</value>
+  </data>
+    <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <value>La instantánea de seguridad de la configuración actual ocuparía unos {0} MB, por encima del límite de instantáneas de {1} MB establecido para esta instalación, por lo que no se modificó nada. Pida a un administrador que aumente PreservationSnapshotMaxBytes.</value>
+  </data>
+    <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <value>Descomprimido, el paquete ocuparía unos {0} MB, por encima de los {1} MB que acepta una importación en esta instalación. Desactive "{2}" y vuelva a exportar, o pida a un administrador que aumente PreservationImportMaxDecompressedBytes.</value>
+  </data>
+    <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <value>Descomprimido, el paquete ocuparía unos {0} MB, por encima de los {1} MB que acepta una importación en esta instalación. Pida a un administrador que aumente PreservationImportMaxDecompressedBytes.</value>
+  </data>
+    <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <value>El detalle de entrenamiento de Exhaustive, las filas de conjuntos de datos y el contenido de cargas de conjuntos de datos son demasiado grandes para compararlos fila a fila, por lo que quedan fuera de esta comparación en ambos lados. Todo lo demás se compara.</value>
+  </data>
+    <data name="OperationFailed" xml:space="preserve">
+    <value>No se pudo completar la operación.</value>
+  </data>
+    <data name="OperationStale" xml:space="preserve">
+    <value>El servidor que ejecutaba la operación se detuvo antes de que terminara. Compruebe si el cambio se aplicó antes de iniciarla de nuevo.</value>
+  </data>
+    <data name="OperationStartAgain" xml:space="preserve">
+    <value>La operación ya no pudo ejecutarse. Iníciela de nuevo e introduzca la contraseña.</value>
+  </data>
+    <data name="OperationQueueFull" xml:space="preserve">
+    <value>Ya hay demasiadas operaciones de conservación en espera o en ejecución. Espere a que termine una o cancele una.</value>
+  </data>
+    <data name="OperationFinished" xml:space="preserve">
+    <value>La operación ya ha terminado.</value>
+  </data>
+    <data name="OperationKeyUnavailable" xml:space="preserve">
+    <value>Esta instalación no tiene un secreto de servidor con el que proteger la clave del paquete, por lo que la operación no puede iniciarse.</value>
+  </data>
+    <data name="PackageQuotaFull" xml:space="preserve">
+    <value>Ya se conservan demasiados paquetes para este inquilino. Elimine uno o espere a que caduque alguno.</value>
+  </data>
+    <data name="PackageNotFound" xml:space="preserve">
+    <value>No se encontró el paquete. Es posible que se haya vaciado.</value>
+  </data>
+    <data name="PackageSequence" xml:space="preserve">
+    <value>El fragmento no es el que se esperaba a continuación.</value>
+  </data>
+    <data name="PackageChunkSize" xml:space="preserve">
+    <value>El fragmento no tiene el tamaño que espera el paquete.</value>
+  </data>
+    <data name="PackageChunkHash" xml:space="preserve">
+    <value>El fragmento no llegó intacto. Envíelo de nuevo.</value>
+  </data>
+    <data name="PackageWrongState" xml:space="preserve">
+    <value>El paquete no está en un estado que lo permita.</value>
+  </data>
+    <data name="PackageInUse" xml:space="preserve">
+    <value>El paquete lo está utilizando una operación en espera o en ejecución.</value>
+  </data>
+    <data name="PackageRejectedByScanner" xml:space="preserve">
+    <value>El análisis de malware rechazó un archivo del paquete. No se importó nada.</value>
+  </data>
+    <data name="PackageScanUnavailable" xml:space="preserve">
+    <value>No se pudo analizar el paquete, por lo que no se importó nada.</value>
+  </data>
+    <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>La definición de proceso {0} utiliza la forma de expresión anterior ({1}), que esta compilación no acepta, por lo que la importación se rechazaría. Guarde de nuevo la definición con las condiciones escritas en palabras o elija omitir las definiciones que no superen la validación.</value>
+  </data>
+    <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>El paquete fue rechazado porque la definición de proceso {0} utiliza la forma de expresión anterior ({1}), que esta compilación no acepta. No se modificó nada. Guarde de nuevo la definición con las condiciones escritas en palabras, o elija omitir las definiciones que no superen la validación, y vuelva a importar.</value>
+  </data>
+</root>

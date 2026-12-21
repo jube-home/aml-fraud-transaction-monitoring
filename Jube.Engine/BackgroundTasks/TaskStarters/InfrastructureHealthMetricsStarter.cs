@@ -19,7 +19,10 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.RespMessageQueue;
+using Jube.RespMessageQueue.Models;
 using Jube.Cache;
+using Jube.Cache.Orchestrator;
 using Jube.Cache.Observability.CacheCallCounters;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -27,6 +30,7 @@ using Jube.Data.Repository;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics.OpenTelemetry;
 using Jube.Engine.Observability;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -34,10 +38,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     {
         private const int SampleIntervalMilliseconds = 60000;
         private const int GroupTimeoutMilliseconds = 45000;
-        private readonly DotNetRuntimeMetricSampler dotNetRuntimeMetricSampler = new();
-        private readonly EtcdPatroniDiscovery etcdPatroniDiscovery = new();
-        private readonly RedisConnectionMultiplexerMetricSampler redisConnectionMultiplexerMetricSampler = new();
-        private readonly RedisSentinelStatusSampler redisSentinelStatusSampler = new();
         private EtcdMetricSampler etcdMetricSampler;
         private DockerContainerMetricSampler dockerContainerMetricSampler;
         private DockerEventSampler dockerEventSampler;
@@ -47,20 +47,25 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
         private PatroniMetricSampler patroniMetricSampler;
         private PostgresLogSampler postgresLogSampler;
         private PostgresMetricSampler postgresMetricSampler;
-        private RedisMetricSampler redisMetricSampler;
+        private RespMetricSampler respMetricSampler;
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("InfrastructureHealthMetricsTask");
+
             try
             {
                 postgresMetricSampler =
-                    new PostgresMetricSampler(context.Services.DynamicEnvironment.AppSettings("ConnectionString"));
+                    new PostgresMetricSampler(new ConnectionStringSource(() =>
+                        context.Services.DynamicEnvironment.AppSettings("ConnectionString")));
 
                 postgresLogSampler =
-                    new PostgresLogSampler(context.Services.DynamicEnvironment.AppSettings("ConnectionString"));
+                    new PostgresLogSampler(new ConnectionStringSource(() =>
+                        context.Services.DynamicEnvironment.AppSettings("ConnectionString")));
 
-                redisMetricSampler =
-                    new RedisMetricSampler(context.Services.DynamicEnvironment.AppSettings("RedisConnectionString"));
+                respMetricSampler =
+                    new RespMetricSampler(() =>
+                        context.Services.DynamicEnvironment.AppSettings("RespConnectionString"));
 
                 var etcdUsername = context.Services.DynamicEnvironment.AppSettings("EtcdClientUsername");
                 var etcdPassword = context.Services.DynamicEnvironment.AppSettings("EtcdClientPassword");
@@ -82,18 +87,32 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsTask",
+                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                    var run = job.Start();
+
                     try
                     {
                         await SampleAndFlushAsync(context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
+
+                        run.Dispose();
 
                         await Task.Delay(SampleIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
+                        run.Dispose();
+
                         context.Services.Log.Error(
                             $"InfrastructureHealthMetricsStarter: An error in infrastructure health metrics sampling has been observed as {ex}.");
+                    }
+                    finally
+                    {
+                        run.Dispose();
                     }
                 }
             }
@@ -105,6 +124,41 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             catch (Exception ex)
             {
                 context.Services.Log.Error($"InfrastructureHealthMetricsStarter: has produced an error {ex}");
+            }
+            finally
+            {
+                await DisposeSamplersAsync().ConfigureAwait(false);
+            }
+        }
+
+        private async Task DisposeSamplersAsync()
+        {
+            await TryDisposeAsync(postgresMetricSampler).ConfigureAwait(false);
+            await TryDisposeAsync(postgresLogSampler).ConfigureAwait(false);
+            await TryDisposeAsync(respMetricSampler).ConfigureAwait(false);
+            await TryDisposeAsync(etcdMetricSampler).ConfigureAwait(false);
+            await TryDisposeAsync(patroniMetricSampler).ConfigureAwait(false);
+            await TryDisposeAsync(dockerProxyClient).ConfigureAwait(false);
+        }
+
+        private async Task TryDisposeAsync(object disposable)
+        {
+            try
+            {
+                switch (disposable)
+                {
+                    case IAsyncDisposable asyncDisposable:
+                        await asyncDisposable.DisposeAsync().ConfigureAwait(false);
+                        break;
+                    case IDisposable syncDisposable:
+                        syncDisposable.Dispose();
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                context.Services.Log.Warn(
+                    $"InfrastructureHealthMetricsStarter: A sampler could not be disposed cleanly as {ex}.");
             }
         }
 
@@ -118,7 +172,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             EngineDiagnostics.TagCurrentCodeLocation(cycleActivity);
 
             var etcdEndpointsTask =
-                etcdPatroniDiscovery.DiscoverEtcdEndpointsAsync(context.Services.DynamicEnvironment, token);
+                EtcdPatroniDiscovery.DiscoverEtcdEndpointsAsync(context.Services.DynamicEnvironment, token);
 
             Task[] groups =
             [
@@ -137,23 +191,31 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 }, token),
                 RunGroupAsync(async (dbContext, groupToken) =>
                 {
-                    await FlushRedisMetricAsync(dbContext, instance, createdDate, groupToken).ConfigureAwait(false);
-                    await FlushRedisSlowOperationsAsync(dbContext, instance, createdDate, groupToken)
+                    await FlushRespMetricAsync(dbContext, instance, createdDate, groupToken).ConfigureAwait(false);
+                    await FlushRespSlowOperationsAsync(dbContext, instance, createdDate, groupToken)
                         .ConfigureAwait(false);
-                    await FlushRedisSentinelStatusAsync(dbContext, instance, createdDate, groupToken)
+                    await FlushRespSentinelStatusAsync(dbContext, instance, createdDate, groupToken)
                         .ConfigureAwait(false);
                 }, token),
                 RunGroupAsync((dbContext, groupToken) =>
-                    FlushRedisConnectionMultiplexerMetricAsync(dbContext, instance, createdDate, groupToken), token),
+                    FlushRespConnectionMultiplexerMetricAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
-                    FlushRedisConnectionEventsAsync(dbContext, instance, createdDate, groupToken), token),
+                    FlushRespConnectionEventsAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
-                    FlushRedisSentinelEventsAsync(dbContext, instance, createdDate, groupToken), token),
+                    FlushRespSentinelEventsAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
                     FlushModelInvokeWarningsAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
                         FlushCaseCreationStagePerformanceCountersAsync(dbContext, instance, createdDate, groupToken),
                     token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushBackgroundJobPerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushBackgroundQueuePerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushRespMessageQueuePerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushDynamicSqlPerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
                     FlushCaseCreationWarningsAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
@@ -161,7 +223,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 RunGroupAsync((dbContext, groupToken) =>
                     FlushCaptureQueueHealthAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
-                    FlushRedisCallCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                    FlushRespCallCountersAsync(dbContext, instance, createdDate, groupToken), token),
 #pragma warning disable VSTHRD003 // etcdEndpointsTask is deliberately started once above and shared by both groups
                 // ReSharper disable once VSTHRD003
                 RunGroupAsync((dbContext, groupToken) =>
@@ -202,7 +264,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 context.Services.Log.Error(
                     $"InfrastructureHealthMetricsStarter: A sampler group did not complete within " +
                     $"{GroupTimeoutMilliseconds}ms and was abandoned so the sampling cycle could proceed. " +
-                    "This usually means a dependency (Postgres, Redis, etcd or Patroni) is slow or unreachable.");
+                    "This usually means a dependency (Postgres, RESP, etcd or Patroni) is slow or unreachable.");
             }
             finally
             {
@@ -270,14 +332,28 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
+                var modelQueues = context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels;
+                var owners = modelQueues?.RespMessageQueueOwners ?? [];
+                var tenantOwners = modelQueues?.TenantRespMessageQueueOwners ?? [];
+
                 var model = new EntityAnalysisAsynchronousQueueBalance
                 {
-                    AsynchronousInvoke = context.ConcurrentQueues.PendingEntityInvoke.Count,
+                    AsynchronousInvoke = await DepthAsync(context.ConcurrentQueues.PendingEntityInvoke, owners, token)
+                        .ConfigureAwait(false),
                     AsynchronousCallback =
                         context.Services.CacheService.CacheCallbackPublishSubscribe.Callbacks.Count,
-                    CaseCreation = context.ConcurrentQueues.PendingCases.Count,
-                    Tagging = context.ConcurrentQueues.PendingTagging.Count,
-                    Notification = context.ConcurrentQueues.PendingNotifications.Count,
+                    AsynchronousCallbackTimeout = context.Services.CacheService.CacheCallbackPublishSubscribe
+                        .TakeExpiredCallbackCount(),
+                    CaseCreation = await DepthAsync(context.ConcurrentQueues.PendingCases, owners, token)
+                        .ConfigureAwait(false),
+                    Tagging = await DepthAsync(context.ConcurrentQueues.PendingTagging, tenantOwners, token)
+                        .ConfigureAwait(false),
+                    Notification = await DepthAsync(context.ConcurrentQueues.PendingNotifications, owners, token)
+                        .ConfigureAwait(false),
+                    Webhook = await DepthAsync(context.ConcurrentQueues.PendingWebhooks, owners, token)
+                        .ConfigureAwait(false),
+                    Process = await DepthAsync(context.ConcurrentQueues.PendingProcesses, owners, token)
+                        .ConfigureAwait(false),
                     CreatedDate = createdDate,
                     Instance = instance,
                     AsynchronousImplicitAsyncOverdue = context.Services.ImplicitAsyncInvocationTracker.PendingCount
@@ -296,6 +372,20 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
+        private static async Task<int> DepthAsync<T>(RespMessageQueue<T> queue,
+            IReadOnlyList<RespMessageQueueOwner> owners, CancellationToken token)
+        {
+            if (queue == null)
+            {
+                return 0;
+            }
+
+            var depths = await Task.WhenAll(owners.Select(owner => queue.CountAsync(owner, token)))
+                .ConfigureAwait(false);
+
+            return (int)Math.Min(int.MaxValue, depths.Sum());
+        }
+
         private async Task FlushDotNetRuntimeMetricAsync(DbContext dbContext, string instance, DateTime createdDate,
             CancellationToken token)
         {
@@ -303,7 +393,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
-                var metric = dotNetRuntimeMetricSampler.Sample();
+                var metric = DotNetRuntimeMetricSampler.Sample();
                 metric.Instance = instance;
                 metric.CreatedDate = createdDate;
 
@@ -442,14 +532,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
-        private async Task FlushRedisMetricAsync(DbContext dbContext, string instance, DateTime createdDate,
+        private async Task FlushRespMetricAsync(DbContext dbContext, string instance, DateTime createdDate,
             CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisMetric", instance);
+            using var scope = SamplerScope.Start("RespMetric", instance);
 
             try
             {
-                var metric = await redisMetricSampler.SampleAsync().ConfigureAwait(false);
+                var metric = await respMetricSampler.SampleAsync().ConfigureAwait(false);
 
                 if (metric == null)
                 {
@@ -461,7 +551,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 metric.Instance = instance;
                 metric.CreatedDate = createdDate;
 
-                var repository = new RedisMetricRepository(dbContext);
+                var repository = new RespMetricRepository(dbContext);
                 await repository.InsertAsync(metric, token).ConfigureAwait(false);
                 scope.Rows(1);
             }
@@ -470,18 +560,18 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error sampling Redis metrics has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error sampling RESP metrics has been observed as {ex}.");
             }
         }
 
-        private async Task FlushRedisSlowOperationsAsync(DbContext dbContext, string instance, DateTime createdDate,
+        private async Task FlushRespSlowOperationsAsync(DbContext dbContext, string instance, DateTime createdDate,
             CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisSlowOperation", instance);
+            using var scope = SamplerScope.Start("RespSlowOperation", instance);
 
             try
             {
-                var slowOperations = await redisMetricSampler.SampleSlowOperationsAsync().ConfigureAwait(false);
+                var slowOperations = await respMetricSampler.SampleSlowOperationsAsync().ConfigureAwait(false);
 
                 if (slowOperations.Count == 0)
                 {
@@ -490,7 +580,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var repository = new RedisSlowOperationRepository(dbContext);
+                var repository = new RespSlowOperationRepository(dbContext);
 
                 foreach (var slowOperation in slowOperations)
                 {
@@ -507,14 +597,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error sampling Redis slow operations has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error sampling RESP slow operations has been observed as {ex}.");
             }
         }
 
-        private async Task FlushRedisConnectionMultiplexerMetricAsync(DbContext dbContext, string instance,
+        private async Task FlushRespConnectionMultiplexerMetricAsync(DbContext dbContext, string instance,
             DateTime createdDate, CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisConnectionMultiplexerMetric", instance);
+            using var scope = SamplerScope.Start("RespConnectionMultiplexerMetric", instance);
 
             try
             {
@@ -527,13 +617,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var metric = redisConnectionMultiplexerMetricSampler.Sample(multiplexer,
+                var metric = RespConnectionMultiplexerMetricSampler.Sample(multiplexer,
                     context.Services.CacheService.ConnectionDiagnostics);
 
                 metric.Instance = instance;
                 metric.CreatedDate = createdDate;
 
-                var repository = new RedisConnectionMultiplexerMetricRepository(dbContext);
+                var repository = new RespConnectionMultiplexerMetricRepository(dbContext);
                 await repository.InsertAsync(metric, token).ConfigureAwait(false);
                 scope.Rows(1);
             }
@@ -542,14 +632,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error sampling the Redis connection multiplexer has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error sampling the RESP connection multiplexer has been observed as {ex}.");
             }
         }
 
-        private async Task FlushRedisSentinelStatusAsync(DbContext dbContext, string instance, DateTime createdDate,
+        private async Task FlushRespSentinelStatusAsync(DbContext dbContext, string instance, DateTime createdDate,
             CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisSentinelStatus", instance);
+            using var scope = SamplerScope.Start("RespSentinelStatus", instance);
 
             try
             {
@@ -562,10 +652,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var replicationLagByEndpoint = await redisMetricSampler.SampleReplicationLagAsync()
+                var replicationLagByEndpoint = await respMetricSampler.SampleReplicationLagAsync()
                     .ConfigureAwait(false);
 
-                var entries = await redisSentinelStatusSampler
+                var entries = await RespSentinelStatusSampler
                     .SampleAsync(cacheService.SentinelMultiplexer, cacheService.SentinelServiceName,
                         replicationLagByEndpoint)
                     .ConfigureAwait(false);
@@ -577,7 +667,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var repository = new RedisSentinelStatusRepository(dbContext);
+                var repository = new RespSentinelStatusRepository(dbContext);
 
                 foreach (var entry in entries)
                 {
@@ -594,18 +684,18 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error sampling Redis Sentinel status has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error sampling RESP Sentinel status has been observed as {ex}.");
             }
         }
 
-        private async Task FlushRedisSentinelEventsAsync(DbContext dbContext, string instance, DateTime createdDate,
+        private async Task FlushRespSentinelEventsAsync(DbContext dbContext, string instance, DateTime createdDate,
             CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisSentinelEvent", instance);
+            using var scope = SamplerScope.Start("RespSentinelEvent", instance);
 
             try
             {
-                var drained = RedisSentinelEventCapture.DrainAll();
+                var drained = RespSentinelEventCapture.DrainAll();
 
                 if (drained.Count == 0)
                 {
@@ -614,7 +704,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var models = drained.Select(record => new RedisSentinelEvent
+                var models = drained.Select(record => new RespSentinelEvent
                 {
                     OccurredDate = record.OccurredDate,
                     Channel = record.Channel,
@@ -623,7 +713,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     Instance = instance
                 }).ToList();
 
-                var repository = new RedisSentinelEventRepository(dbContext);
+                var repository = new RespSentinelEventRepository(dbContext);
                 await repository.BulkCopyAsync(models, token).ConfigureAwait(false);
                 scope.Rows(models.Count);
             }
@@ -632,7 +722,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error flushing captured Redis Sentinel events has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error flushing captured RESP Sentinel events has been observed as {ex}.");
             }
         }
 
@@ -747,6 +837,131 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
+        private async Task FlushBackgroundJobPerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("BackgroundJobPerformanceCounter", instance);
+
+            try
+            {
+                var rows = await JobAndSqlCounterFlush.FlushBackgroundJobsAsync(dbContext, instance, createdDate,
+                    context.Services.Log, context.Services.BackgroundJobs, token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing background job performance counters has been observed as {ex}.");
+            }
+        }
+
+        private async Task FlushBackgroundQueuePerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("BackgroundQueuePerformanceCounter", instance);
+
+            try
+            {
+                var rows = await BackgroundQueueFlush.FlushAsync(dbContext, instance, createdDate, context.Services.Log,
+                    context.Services.RabbitMqConnection, context.Services.BackgroundJobs.Queues,
+                    BackgroundQueueFlush.ParseDepthWarnThreshold(
+                        context.Services.DynamicEnvironment.AppSettings("BackgroundQueueDepthWarnThreshold")),
+                    token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing background queue performance counters has been observed as {ex}.");
+            }
+        }
+
+        private async Task FlushRespMessageQueuePerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("RespMessageQueuePerformanceCounter", instance);
+
+            try
+            {
+                var connection = context.Services.RespMessageQueueConnection;
+
+                if (connection == null)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                var rows = await RespMessageQueueFlush.FlushAsync(dbContext, instance, createdDate, connection,
+                    context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels.QueueOwners ?? [],
+                    token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing message queue performance counters has been observed as {ex}.");
+            }
+        }
+
+        private async Task FlushDynamicSqlPerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("DynamicSqlPerformanceCounter", instance);
+
+            try
+            {
+                var rows = await JobAndSqlCounterFlush.FlushDynamicSqlAsync(dbContext, instance, createdDate, token)
+                    .ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing dynamic SQL performance counters has been observed as {ex}.");
+            }
+        }
+
         private async Task FlushCaseCreationWarningsAsync(DbContext dbContext, string instance,
             DateTime createdDate, CancellationToken token)
         {
@@ -840,9 +1055,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             var modelInvokeWarningDropped = ModelInvokeWarningCapture.TakeDroppedCount();
             var caseCreationWarningDropped = CaseCreationWarningCapture.TakeDroppedCount();
             var archiverWarningDropped = ArchiverWarningCapture.TakeDroppedCount();
-            var redisSentinelEventDropped = RedisSentinelEventCapture.TakeDroppedCount();
-            var redisConnectionEventDropped = RedisConnectionEventCapture.TakeDroppedCount();
+            var respSentinelEventDropped = RespSentinelEventCapture.TakeDroppedCount();
+            var respConnectionEventDropped = RespConnectionEventCapture.TakeDroppedCount();
             var openTelemetryMetricDropped = OpenTelemetryMetricCapture.TakeDroppedNewSeriesCount();
+            var respOrchestratorEventDropped = RespOrchestratorEventCapture.TakeDroppedCount();
 
             try
             {
@@ -874,17 +1090,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     },
                     new()
                     {
-                        QueueId = (int)CaptureQueueType.RedisSentinelEvent,
-                        QueueDepth = RedisSentinelEventCapture.QueueDepth,
-                        DroppedCount = redisSentinelEventDropped,
+                        QueueId = (int)CaptureQueueType.RespSentinelEvent,
+                        QueueDepth = RespSentinelEventCapture.QueueDepth,
+                        DroppedCount = respSentinelEventDropped,
                         CreatedDate = createdDate,
                         Instance = instance
                     },
                     new()
                     {
-                        QueueId = (int)CaptureQueueType.RedisConnectionEvent,
-                        QueueDepth = RedisConnectionEventCapture.QueueDepth,
-                        DroppedCount = redisConnectionEventDropped,
+                        QueueId = (int)CaptureQueueType.RespConnectionEvent,
+                        QueueDepth = RespConnectionEventCapture.QueueDepth,
+                        DroppedCount = respConnectionEventDropped,
                         CreatedDate = createdDate,
                         Instance = instance
                     },
@@ -893,6 +1109,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         QueueId = (int)CaptureQueueType.OpenTelemetryMetric,
                         QueueDepth = OpenTelemetryMetricCapture.QueueDepth,
                         DroppedCount = openTelemetryMetricDropped,
+                        CreatedDate = createdDate,
+                        Instance = instance
+                    },
+                    new()
+                    {
+                        QueueId = (int)CaptureQueueType.RespOrchestratorEvent,
+                        QueueDepth = RespOrchestratorEventCapture.QueueDepth,
+                        DroppedCount = respOrchestratorEventDropped,
                         CreatedDate = createdDate,
                         Instance = instance
                     }
@@ -907,9 +1131,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 ModelInvokeWarningCapture.AddDroppedCount(modelInvokeWarningDropped);
                 CaseCreationWarningCapture.AddDroppedCount(caseCreationWarningDropped);
                 ArchiverWarningCapture.AddDroppedCount(archiverWarningDropped);
-                RedisSentinelEventCapture.AddDroppedCount(redisSentinelEventDropped);
-                RedisConnectionEventCapture.AddDroppedCount(redisConnectionEventDropped);
+                RespSentinelEventCapture.AddDroppedCount(respSentinelEventDropped);
+                RespConnectionEventCapture.AddDroppedCount(respConnectionEventDropped);
                 OpenTelemetryMetricCapture.AddDroppedNewSeriesCount(openTelemetryMetricDropped);
+                RespOrchestratorEventCapture.AddDroppedCount(respOrchestratorEventDropped);
 
                 scope.Error(ex);
 
@@ -918,14 +1143,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
-        private async Task FlushRedisConnectionEventsAsync(DbContext dbContext, string instance,
+        private async Task FlushRespConnectionEventsAsync(DbContext dbContext, string instance,
             DateTime createdDate, CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisConnectionEvent", instance);
+            using var scope = SamplerScope.Start("RespConnectionEvent", instance);
 
             try
             {
-                var drained = RedisConnectionEventCapture.DrainAll();
+                var drained = RespConnectionEventCapture.DrainAll();
 
                 if (drained.Count == 0)
                 {
@@ -934,7 +1159,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var models = drained.Select(record => new RedisConnectionEvent
+                var models = drained.Select(record => new RespConnectionEvent
                 {
                     OccurredDate = record.OccurredDate,
                     EventTypeId = (int)record.EventType,
@@ -951,7 +1176,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     TransactionsImpacted = record.TransactionsImpacted
                 }).ToList();
 
-                var repository = new RedisConnectionEventRepository(dbContext);
+                var repository = new RespConnectionEventRepository(dbContext);
                 await repository.BulkCopyAsync(models, token).ConfigureAwait(false);
                 scope.Rows(models.Count);
             }
@@ -960,14 +1185,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error flushing captured Redis connection events has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error flushing captured RESP connection events has been observed as {ex}.");
             }
         }
 
-        private async Task FlushRedisCallCountersAsync(DbContext dbContext, string instance, DateTime createdDate,
+        private async Task FlushRespCallCountersAsync(DbContext dbContext, string instance, DateTime createdDate,
             CancellationToken token)
         {
-            using var scope = SamplerScope.Start("RedisCallCounter", instance);
+            using var scope = SamplerScope.Start("RespCallCounter", instance);
 
             try
             {
@@ -980,7 +1205,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var models = snapshot.Select(entry => new RedisCallCounter
+                var models = snapshot.Select(entry => new RespCallCounter
                 {
                     Call = entry.Call,
                     Count = entry.Count,
@@ -991,7 +1216,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     Instance = instance
                 }).ToList();
 
-                var repository = new RedisCallCounterRepository(dbContext);
+                var repository = new RespCallCounterRepository(dbContext);
                 await repository.BulkCopyAsync(models, token).ConfigureAwait(false);
                 scope.Rows(models.Count);
             }
@@ -1000,7 +1225,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 scope.Error(ex);
 
                 context.Services.Log.Error(
-                    $"InfrastructureHealthMetricsStarter: An error flushing Redis call counters has been observed as {ex}.");
+                    $"InfrastructureHealthMetricsStarter: An error flushing RESP call counters has been observed as {ex}.");
             }
         }
 
@@ -1084,7 +1309,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
-                var endpoints = await etcdPatroniDiscovery
+                var endpoints = await EtcdPatroniDiscovery
                     .DiscoverPatroniEndpointsAsync(context.Services.DynamicEnvironment, token)
                     .ConfigureAwait(false);
 

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.PreservationSnapshot
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107470000)]
-    public class AddPreservationSnapshot : Migration
+    public class AddPreservationSnapshot : AnnouncedMigration
     {
         public override void Up()
         {

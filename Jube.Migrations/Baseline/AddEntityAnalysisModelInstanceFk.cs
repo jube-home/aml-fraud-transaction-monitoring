@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220430134300)]
-    public class AddEntityAnalysisModelInstanceFk : Migration
+    public class AddEntityAnalysisModelInstanceFk : AnnouncedMigration
     {
         public override void Up()
         {
@@ -29,7 +30,8 @@ namespace Jube.Migrations.Baseline
 
         public override void Down()
         {
-            Delete.ForeignKey().FromTable("EntityAnalysisModelInstance").ForeignColumn("EntityAnalysisModelInstanceGuid")
+            Delete.ForeignKey().FromTable("EntityAnalysisModelInstance")
+                .ForeignColumn("EntityAnalysisModelInstanceGuid")
                 .ToTable("EntityAnalysisInstance").PrimaryColumn("Guid");
 
             Delete.ForeignKey().FromTable("EntityAnalysisModelInstance").ForeignColumn("EntityAnalysisInstanceGuid")

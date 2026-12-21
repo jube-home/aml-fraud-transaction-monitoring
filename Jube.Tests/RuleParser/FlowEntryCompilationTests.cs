@@ -24,6 +24,7 @@ using Xunit;
 
 namespace Jube.Test.RuleParser
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     [Trait("Category", "Unit")]
     [Collection("EvalExpressionRegistry")]
     public sealed class FlowEntryCompilationTests
@@ -38,11 +39,13 @@ namespace Jube.Test.RuleParser
         private sealed record Values
         {
             public double Amount { get; init; } = 150;
-            public int Count { get; init; } = 7;
+            public int Count => 7;
             public bool Flag { get; init; } = true;
-            public DateTime Date { get; init; } = new(2024, 3, 15, 10, 0, 0, DateTimeKind.Utc);
+            public DateTime Date { get; } = new(2024, 3, 15, 10, 0, 0, DateTimeKind.Utc);
             public string? Narrative { get; init; } = "Jon Smith";
-            public string? Name { get; init; } = "  ABC ";
+
+            // ReSharper disable once ReturnTypeCanBeNotNullable
+            public string? Name => "  ABC ";
             public string? Text { get; init; } = "42";
         }
 
@@ -99,7 +102,8 @@ namespace Jube.Test.RuleParser
             };
 
             var references = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location) &&
+                            a.GetName().Name?.EndsWith(".resources", StringComparison.Ordinal) != true)
                 .Select(a => a.Location)
                 .ToArray();
 
@@ -147,6 +151,7 @@ namespace Jube.Test.RuleParser
                 case "KVP":
                     return Numbers("CountryRisk", 4);
                 case "Activation":
+                case "ThresholdBreach":
                     return new List<string>();
                 case "List":
                 {
@@ -588,7 +593,8 @@ namespace Jube.Test.RuleParser
                 : parser.WrapActivationRule(rule, true);
 
             var references = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location) &&
+                            a.GetName().Name?.EndsWith(".resources", StringComparison.Ordinal) != true)
                 .Select(a => a.Location)
                 .ToArray();
 
@@ -599,3 +605,4 @@ namespace Jube.Test.RuleParser
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

@@ -71,13 +71,13 @@ namespace Accord.MachineLearning.Clustering
             private readonly double[][] dY;
             private readonly double eta = 200.0;
             private readonly bool exact;
-            private readonly double final_momentum = 0.8;
+            private const double final_momentum = 0.8;
             private readonly double[][] gains;
-            private readonly int max_iter = 1000;
-            private readonly int mom_switch_iter = 250;
+            private const int max_iter = 1000;
+            private const int mom_switch_iter = 250;
             private readonly int no_dims;
             private readonly double perplexity;
-            private readonly int stop_lying_iter = 250;
+            private const int stop_lying_iter = 250;
             private readonly double theta;
             private readonly double[][] uY;
 
@@ -194,11 +194,11 @@ namespace Accord.MachineLearning.Clustering
             public void InitializeSolution()
             {
                 // Initialize solution (randomly)
-                for (var i = 0; i < Y.Length; i++)
+                foreach (var row in Y)
                 {
-                    for (var j = 0; j < Y[i].Length; j++)
+                    for (var j = 0; j < row.Length; j++)
                     {
-                        Y[i][j] = randn() * 0.0001;
+                        row[j] = randn() * 0.0001;
                     }
                 }
             }
@@ -208,13 +208,13 @@ namespace Accord.MachineLearning.Clustering
                 // Perform main training loop
                 if (exact)
                 {
-                    Debug.Write(string.Format("Input similarities computed in {0} seconds!", end));
+                    Debug.Write($"Input similarities computed in {end} seconds!");
                     Debug.Write("Learning embedding...");
                 }
                 else
                 {
-                    Debug.Write(string.Format("Input similarities computed in {0} seconds (sparsity = {1})!", end,
-                        row_P[N] / (N * (double)N)));
+                    Debug.Write(
+                        $"Input similarities computed in {end} seconds (sparsity = {row_P[N] / (N * (double)N)})!");
                     Debug.Write("Learning embedding...");
                 }
 
@@ -275,13 +275,13 @@ namespace Accord.MachineLearning.Clustering
                     }
                 }
 
-                for (var i = 0; i < gains.Length; i++)
+                foreach (var gain in gains)
                 {
-                    for (var j = 0; j < gains[i].Length; j++)
+                    for (var j = 0; j < gain.Length; j++)
                     {
-                        if (gains[i][j] < 0.01)
+                        if (gain[j] < 0.01)
                         {
-                            gains[i][j] = 0.01;
+                            gain[j] = 0.01;
                         }
                     }
                 }
@@ -302,7 +302,7 @@ namespace Accord.MachineLearning.Clustering
                 {
                     for (var j = 0; j < Y[i].Length; j++)
                     {
-                        Y[i][j] = Y[i][j] + uY[i][j];
+                        Y[i][j] += uY[i][j];
                     }
                 }
             }

@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionCurveTests
     {
         private static readonly double[] puromycinConcentration =
@@ -159,7 +160,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var x = puromycinConcentration;
             var y = puromycinRate;
-            var mm = NonlinearCurveFamily.MichaelisMenten;
+            const NonlinearCurveFamily mm = NonlinearCurveFamily.MichaelisMenten;
 
             RelationshipsFixtures.Rejects(() => tools.FitNonlinearCurve(x, [.. y.Take(3)], mm), "y");
             RelationshipsFixtures.Rejects(() => tools.FitNonlinearCurve(x, y, (NonlinearCurveFamily)99), "family");

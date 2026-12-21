@@ -32,6 +32,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
                         visualisationRegistryParameter.VisualisationRegistryId.GetValueOrDefault(),
                     Guid = visualisationRegistryParameter.Guid,
                     Name = visualisationRegistryParameter.Name,
+                    Description = visualisationRegistryParameter.Description,
                     Active = visualisationRegistryParameter.Active == 1,
                     Locked = visualisationRegistryParameter.Locked == 1,
                     DataTypeId = visualisationRegistryParameter.DataTypeId.GetValueOrDefault(),
@@ -50,16 +51,18 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         public static List<VisualisationRegistryParameterDto> ToDto(
             IEnumerable<VisualisationRegistryParameterPoco>? source)
         {
-            return (source ?? Enumerable.Empty<VisualisationRegistryParameterPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static VisualisationRegistryParameterPoco ToPoco(VisualisationRegistryParameterDto dto)
         {
             return new VisualisationRegistryParameterPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 VisualisationRegistryId = dto.VisualisationRegistryId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 DataTypeId = (byte)dto.DataTypeId,

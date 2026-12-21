@@ -72,7 +72,7 @@ namespace Accord.Statistics.Testing
             {
                 Trace.WriteLine(string.Format(
                     "Unsupported distribution in AndersonDarling: {0}. P-values will not be computed, but test statistic may be useful.",
-                    hypothesizedDistribution, hypothesizedDistribution.GetType()));
+                    hypothesizedDistribution));
             }
 
             // Create a copy of the samples to prevent altering the
@@ -107,12 +107,7 @@ namespace Accord.Statistics.Testing
         /// <returns>The p-value for the given statistic.</returns>
         public override double StatisticToPValue(double x)
         {
-            if (StatisticDistribution == null)
-            {
-                return double.NaN;
-            }
-
-            return StatisticDistribution.ComplementaryDistributionFunction(x);
+            return StatisticDistribution?.ComplementaryDistributionFunction(x) ?? double.NaN;
         }
 
         /// <summary>

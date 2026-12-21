@@ -24,9 +24,12 @@ namespace Jube.Data.Query.Models
     {
         public string Name { get; set; }
 
+        public int EntityAnalysisModelId { get; set; }
         public Guid EntityAnalysisModelGuid { get; set; }
         public bool HasOverride { get; set; }
         public byte OverrideKind { get; set; }
+        public int OverrideId { get; set; }
+        public bool PendingRemoval { get; set; }
         public DateTimeOffset? DeleteExpiryDate { get; set; }
     }
 }

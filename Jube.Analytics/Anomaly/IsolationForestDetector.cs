@@ -25,17 +25,12 @@ namespace Jube.Analytics.Anomaly
 
         public static double AveragePathLength(double n)
         {
-            if (n <= 1d)
+            return n switch
             {
-                return 0d;
-            }
-
-            if (n <= 2d)
-            {
-                return 1d;
-            }
-
-            return 2d * (Math.Log(n - 1d) + 0.5772156649015329) - 2d * (n - 1d) / n;
+                <= 1d => 0d,
+                <= 2d => 1d,
+                _ => 2d * (Math.Log(n - 1d) + 0.5772156649015329) - 2d * (n - 1d) / n
+            };
         }
 
         protected override void FitCore(double[][] data, int seed, CancellationToken token)
@@ -68,6 +63,7 @@ namespace Jube.Analytics.Anomaly
         {
             var total = 0d;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var tree in forest)
             {
                 total += tree.PathLength(row);
@@ -182,8 +178,8 @@ namespace Jube.Analytics.Anomaly
 
                     feature[node] = f;
                     split[node] = cut;
-                    left[node] = Grow(data, l.ToArray(), depth + 1, limit, rng);
-                    right[node] = Grow(data, rr.ToArray(), depth + 1, limit, rng);
+                    left[node] = Grow(data, [.. l], depth + 1, limit, rng);
+                    right[node] = Grow(data, [.. rr], depth + 1, limit, rng);
 
                     return node;
                 }

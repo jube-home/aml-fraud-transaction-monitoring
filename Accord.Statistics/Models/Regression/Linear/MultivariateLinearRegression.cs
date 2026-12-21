@@ -183,7 +183,7 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
             var cols = inputs[0].Length; // inputs
@@ -331,9 +331,10 @@ namespace Accord.Statistics.Models.Regression.Linear
         public double[] CoefficientOfDetermination(double[][] inputs, double[][] outputs, bool adjust,
             double[] weights = null)
         {
-            var rsquared = new RSquaredLoss(NumberOfInputs, outputs);
-
-            rsquared.Adjust = adjust;
+            var rsquared = new RSquaredLoss(NumberOfInputs, outputs)
+            {
+                Adjust = adjust
+            };
 
             if (weights != null)
             {
@@ -404,9 +405,11 @@ namespace Accord.Statistics.Models.Regression.Linear
         [Obsolete("Please use the parameterless constructor and set Weights and Intercept directly.")]
         public static MultivariateLinearRegression FromCoefficients(double[][] coefficients, double[] intercept)
         {
-            var regression = new MultivariateLinearRegression(coefficients.Length, coefficients[0].Length);
-            regression.Weights = coefficients;
-            regression.intercepts = intercept;
+            var regression = new MultivariateLinearRegression(coefficients.Length, coefficients[0].Length)
+            {
+                Weights = coefficients,
+                intercepts = intercept
+            };
             return regression;
         }
 

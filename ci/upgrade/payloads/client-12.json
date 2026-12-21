@@ -1,0 +1,18 @@
+{
+ "AccountId": "ACC-GMAIL",
+ "TxnId": "ZZT0012",
+ "TxnDateTime": "2026-12-01T10:12:00",
+ "Amount": "700",
+ "card": {
+  "bin": "400012"
+ },
+ "Email": "someone@gmail.com",
+ "MerchantId": "M-100",
+ "Country": "GB",
+ "Latitude": "51.5",
+ "Longitude": "-0.12",
+ "IP": "10.0.0.12",
+ "DeviceId": "DEV-ACC-GMAIL",
+ "FirstName": "Alex",
+ "LastName": "Client12"
+}

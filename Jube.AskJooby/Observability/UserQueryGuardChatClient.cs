@@ -43,19 +43,19 @@ namespace Jube.AskJooby.Observability
 
         private static IReadOnlyList<ChatMessage> Guard(IEnumerable<ChatMessage> messages)
         {
-            var list = messages as IReadOnlyList<ChatMessage> ?? messages.ToList();
+            var list = messages as IReadOnlyList<ChatMessage> ?? [.. messages];
             var hasUserContent = list.Any(m => m.Role == ChatRole.User && !string.IsNullOrWhiteSpace(m.Text));
 
-            if (!hasUserContent)
+            if (hasUserContent)
             {
-                var roles = string.Join(", ", list.Select(m => $"{m.Role}({m.Text.Length} chars)"));
-
-                throw new InvalidOperationException(
-                    "AskJooby: about to send a chat request with no non-empty user message -- the " +
-                    $"inference endpoint always rejects this. Messages were: [{roles}].");
+                return list;
             }
 
-            return list;
+            var roles = string.Join(", ", list.Select(m => $"{m.Role}({m.Text.Length} chars)"));
+
+            throw new InvalidOperationException(
+                "AskJooby: about to send a chat request with no non-empty user message -- the " +
+                $"inference endpoint always rejects this. Messages were: [{roles}].");
         }
     }
 }

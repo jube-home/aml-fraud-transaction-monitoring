@@ -110,9 +110,9 @@ namespace Accord.Statistics.Distributions.Univariate
         /// <param name="probabilityOfSuccess">The success probability.</param>
         public GeometricDistribution([Unit] double probabilityOfSuccess)
         {
-            if (probabilityOfSuccess < 0 || probabilityOfSuccess > 1)
+            if (probabilityOfSuccess is < 0 or > 1)
             {
-                throw new ArgumentOutOfRangeException("probabilityOfSuccess",
+                throw new ArgumentOutOfRangeException(nameof(probabilityOfSuccess),
                     "A probability must be between 0 and 1.");
             }
 
@@ -338,7 +338,7 @@ namespace Accord.Statistics.Distributions.Univariate
         protected override int InnerInverseDistributionFunction(double p)
         {
             var num = Special.Log1m(p);
-            var den = Special.Log1m(this.ProbabilityOfSuccess);
+            var den = Special.Log1m(ProbabilityOfSuccess);
             var ratio = num / den;
             return (int)System.Math.Ceiling(ratio) - 1;
         }

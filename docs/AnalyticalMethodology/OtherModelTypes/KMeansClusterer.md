@@ -50,7 +50,7 @@ Console output:
 ## Code audit
 
 `AdvancedAnalyticsKMeansClustererTrainingService.SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsKMeansClustererTrainingService.cs:83-132`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsKMeansClustererTrainingService.cs:83-132`)
 only validates the request and queues an `AdvancedAnalyticsTrainingRun` row; the actual fit is
 `KMeansClustererTrainer.Train`/`TrainWithSplit`
 (`Jube.Engine/AdvancedAnalytics/Clustering/KMeansClustererTrainer.cs`), whose `Trainer` delegate the training service

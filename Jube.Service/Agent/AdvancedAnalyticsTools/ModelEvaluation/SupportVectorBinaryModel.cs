@@ -35,7 +35,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public double[] Score(double[][] rows)
         {
-            return rows.Select(score).ToArray();
+            return [.. rows.Select(score)];
         }
 
         public ModelDescription Describe(string[] names)
@@ -59,7 +59,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     var linear = new LinearDualCoordinateDescent { Complexity = c.Complexity, Token = ctx.Token };
                     var machine = linear.Learn(x, labels, w);
 
-                    return new SupportVectorBinaryModel(row => machine.Score(row), machine.SupportVectors?.Length ?? 0,
+                    return new SupportVectorBinaryModel(machine.Score, machine.SupportVectors?.Length ?? 0,
                         "linear");
                 }
 
@@ -82,7 +82,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 var model = smo.Learn(x, labels, w);
 
-                return new SupportVectorBinaryModel(row => model.Score(row), model.SupportVectors?.Length ?? 0,
+                return new SupportVectorBinaryModel(model.Score, model.SupportVectors?.Length ?? 0,
                     c.Kernel.ToString().ToLowerInvariant() + " kernel");
             });
         }

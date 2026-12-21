@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code;
 using Jube.Dto.Authentication;
+using Jube.Resources;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Authentication;
@@ -29,6 +30,9 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Validations.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
@@ -85,17 +89,19 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
     }
 
     [Fact]
-    public async Task ExactlyTheFiveLegacyRoutesAndLogout_AreMapped_WithTheirVerbsAsync()
+    public async Task ExactlyTheLegacyRoutesLogoutAndTheTwoSingleSignOnRoutesAreMappedWithTheirVerbsAsync()
     {
         var host = await HostAsync();
 
         var table = host.Endpoints.Select(e => (e.RoutePattern.RawText,
-            Verbs: String.Join(",", e.Metadata.GetMetadata<HttpMethodMetadata>().Required().HttpMethods))).ToList();
+            Verbs: string.Join(",", e.Metadata.GetMetadata<HttpMethodMetadata>().Required().HttpMethods))).ToList();
 
         table.Should().BeEquivalentTo([
             ("/api/Authentication/WirePasswordHash", "POST"), ("/api/Authentication/ByNegotiate", "GET"),
             ("/api/Authentication/ByNegotiateMfa", "POST"), ("/api/Authentication/ByUserNamePassword", "POST"),
-            ("/api/Authentication/ChangePassword", "POST"), ("/api/Authentication/Logout", "POST")
+            ("/api/Authentication/ChangePassword", "POST"), ("/api/Authentication/Logout", "POST"),
+            ("/api/Authentication/Methods", "GET"), ("/api/Authentication/OAuth", "GET"),
+            ("/api/Authentication/TotpEnrolment", "POST"), ("/api/Authentication/TotpEnrolmentConfirm", "POST")
         ]);
     }
 
@@ -103,6 +109,9 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
     [InlineData("/api/Authentication/WirePasswordHash", true)]
     [InlineData("/api/Authentication/ByUserNamePassword", true)]
     [InlineData("/api/Authentication/Logout", true)]
+    [InlineData("/api/Authentication/Methods", true)]
+    [InlineData("/api/Authentication/OAuth", true)]
+    [InlineData("/api/Authentication/TotpEnrolmentConfirm", true)]
     [InlineData("/api/Authentication/ByNegotiate", false)]
     [InlineData("/api/Authentication/ByNegotiateMfa", false)]
     [InlineData("/api/Authentication/ChangePassword", false)]
@@ -411,7 +420,7 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
         var response = await LoginAsync(host, user.Name, "wrong-password");
 
         response.Status.Should().Be(403);
-        response.Body.Should().BeEmpty();
+        response.Body.Should().Contain("\"status\":403").And.NotContain(user.Name).And.NotContain("detail");
     }
 
     [Fact]
@@ -476,8 +485,10 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
             System.Text.Json.JsonSerializer.Serialize(new { userName = dto.UserName, password = dto.Password }));
 
         var legacy = JObject.Parse(JsonConvert.SerializeObject(
-            await new AuthenticationRequestDtoValidator(
-                TestDynamicEnvironment.Create()).ValidateAsync(dto), legacyNewtonsoft));
+            await new AuthenticationRequestDtoValidator(TestDynamicEnvironment.Create(),
+                new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                    NullLoggerFactory.Instance).Create(typeof(AuthenticationResources))).ValidateAsync(dto),
+            legacyNewtonsoft));
 
         response.Status.Should().Be(400);
         var actual = JObject.Parse(response.Body);
@@ -508,6 +519,80 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
 
         actual["expiration"].Required().Value<DateTime>().ToUniversalTime()
             .Should().BeCloseTo(DateTime.UtcNow.AddMinutes(15), TimeSpan.FromSeconds(30));
+    }
+
+    [Fact]
+    public async Task MethodsReportsNoSingleSignOnByDefaultAsync()
+    {
+        var host = await HostAsync();
+
+        var response = await host.SendAsync("GET", "/api/Authentication/Methods");
+
+        response.Status.Should().Be(200);
+        JsonDocument.Parse(response.Body).RootElement.GetProperty("negotiate").GetBoolean().Should().BeFalse();
+        JsonDocument.Parse(response.Body).RootElement.GetProperty("oauth").GetBoolean().Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("negotiate")]
+    [InlineData("oauth")]
+    public async Task MethodsReportsTheSchemeThatIsOnAndNeedsNoSessionAsync(string scheme)
+    {
+        var host = await HostAsync(env: [scheme == "oauth" ? OAuthOn : NegotiateOn]);
+
+        var response = await host.SendAsync("GET", "/api/Authentication/Methods");
+
+        response.Status.Should().Be(200);
+
+        var root = JsonDocument.Parse(response.Body).RootElement;
+
+        root.GetProperty("negotiate").GetBoolean().Should().Be(scheme == "negotiate");
+        root.GetProperty("oauth").GetBoolean().Should().Be(scheme == "oauth");
+    }
+
+    [Fact]
+    public async Task MethodsServesNoPasswordPublicKeyWhenPasswordEncryptionIsOffAsync()
+    {
+        var host = await HostAsync(env: [("PasswordAsymmetricEncryptionPublicKey", "cHVibGlj")]);
+
+        var response = await host.SendAsync("GET", "/api/Authentication/Methods");
+
+        response.Status.Should().Be(200);
+        JsonDocument.Parse(response.Body).RootElement.GetProperty("passwordPublicKey").ValueKind
+            .Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task MethodsServesThePublicKeyAndNeedsNoSessionWhenPasswordEncryptionIsOnAsync()
+    {
+        var host = await HostAsync(env:
+        [
+            ("PasswordAsymmetricEncryption", "True"), ("PasswordAsymmetricEncryptionPublicKey", "cHVibGlj"),
+            ("PasswordAsymmetricEncryptionPrivateKey", "cHJpdmF0ZQ==")
+        ]);
+
+        var response = await host.SendAsync("GET", "/api/Authentication/Methods");
+
+        response.Status.Should().Be(200);
+        response.Body.Should().NotContain("cHJpdmF0ZQ");
+        JsonDocument.Parse(response.Body).RootElement.GetProperty("passwordPublicKey").GetString()
+            .Should().Be("cHVibGlj");
+    }
+
+    [Fact]
+    public async Task OAuthChallengeIsNotFoundWhenOAuthIsOffAsync()
+    {
+        var host = await HostAsync();
+
+        (await host.SendAsync("GET", "/api/Authentication/OAuth?redirectUrl=%2Fask-jooby")).Status.Should().Be(404);
+    }
+
+    [Fact]
+    public async Task OAuthChallengeRefusesWhenOAuthAndNegotiateAreBothOnAsync()
+    {
+        var host = await HostAsync(env: [OAuthOn, NegotiateOn]);
+
+        (await host.SendAsync("GET", "/api/Authentication/OAuth")).Status.Should().Be(409);
     }
 
     [Theory]
@@ -698,7 +783,7 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
     {
         var generic = new[]
         {
-            "{", "not json", "[]", "\"text\"", "12", "true", "{\"userName\":\"a\",}", "\u0000", "  ",
+            "{", "not json", "[]", "\"text\"", "12", "true", "{\"userName\":\"a\",}", "\0", "  ",
             "{\"userName\":\"unterminated"
         };
 

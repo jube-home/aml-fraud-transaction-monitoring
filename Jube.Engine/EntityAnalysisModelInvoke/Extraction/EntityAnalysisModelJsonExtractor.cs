@@ -15,18 +15,18 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Text;
 using Jube.Cryptography;
 using Jube.Data.Poco;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Extensions.YourNamespace.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Helpers;
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Interfaces;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using System.Linq;
 using log4net;
-using Newtonsoft.Json.Linq;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
@@ -47,13 +47,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 availableModels.ToDictionary(kv => kv.Key, kv => kv.Value.Snapshot);
 
         public Context.Context CreateContext(
-            MemoryStream inputStream)
+            MemoryStream inputStream, Guid entityAnalysisModelInstanceEntryGuid = default,
+            DateTime? receivedReferenceDate = null)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
 
             var entityAnalysisModelInstanceEntryPayload =
-                EntityAnalysisModelInstanceEntryPayloadHelpers.Create(entityAnalysisModel, Guid.Empty, snapshot);
+                EntityAnalysisModelInstanceEntryPayloadHelpers.Create(entityAnalysisModel,
+                    entityAnalysisModelInstanceEntryGuid, snapshot);
 
             entityAnalysisModelInstanceEntryPayload.Payload =
                 new DictionaryNoBoxing<string>(snapshot.PayloadInitialSize);
@@ -61,22 +63,26 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             var reportDatabaseValues = new List<ArchiveKey>();
             entityAnalysisModelInstanceEntryPayload.ArchiveKeys = reportDatabaseValues;
 
-            entityAnalysisModelInstanceEntryPayload.JObject = ParseJson(inputStream, entityAnalysisModel,
+            var requestJson = ParseJson(inputStream, entityAnalysisModel,
                 entityAnalysisModelInstanceEntryPayload);
 
-            var (entryId, referenceDate) = ExtractEntryAndReferenceDate(entityAnalysisModelInstanceEntryPayload.JObject,
-                entityAnalysisModel, entityAnalysisModelInstanceEntryPayload.Payload);
+            requestJson.AttachDocument(entityAnalysisModelInstanceEntryPayload);
+
+            var (entryId, referenceDate) = ExtractEntryAndReferenceDate(requestJson,
+                entityAnalysisModel, entityAnalysisModelInstanceEntryPayload.Payload, receivedReferenceDate);
 
             entityAnalysisModelInstanceEntryPayload.EntityInstanceEntryId = entryId;
             entityAnalysisModelInstanceEntryPayload.ReferenceDate = referenceDate;
 
-            ProcessRequestXPaths(entityAnalysisModelInstanceEntryPayload.JObject,
+            ProcessRequestXPaths(requestJson,
                 entityAnalysisModelInstanceEntryPayload, entityAnalysisModelInstanceEntryPayload.Payload,
-                reportDatabaseValues, false);
+                reportDatabaseValues);
+
+            AllocationMeter.Begin();
 
             return new Context.Context
             {
-                StartBytesUsed = GC.GetAllocatedBytesForCurrentThread(),
+                StartBytesUsed = AllocationMeter.AllocatedBytes(),
                 EntityAnalysisModel = entityAnalysisModel,
                 Snapshot = snapshot,
                 AvailableEntityAnalysisModels = availableModels,
@@ -90,7 +96,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             };
         }
 
-        private JObject ParseJson(MemoryStream inputStream, EntityAnalysisModel model,
+        private IRequestFieldAccessor ParseJson(MemoryStream inputStream, EntityAnalysisModel model,
             EntityAnalysisModelInstanceEntryPayload payload)
         {
             if (inputStream.Length == 0)
@@ -98,48 +104,51 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 log.Info(
                     $"Json to Context Extractor: GUID payload {payload.EntityAnalysisModelInstanceEntryGuid} model id is {model.Instance.Id} has zero content length.");
 
-                return null;
+                return RequestAccessorFactory.Create(model, snapshot, inputStream);
             }
 
             inputStream.Position = 0;
-            var json = RequestFieldExtraction.Parse(new StreamReader(inputStream, Encoding.UTF8));
+            var json = RequestAccessorFactory.Create(model, snapshot, inputStream);
 
             log.Info(
-                $"Json to Context Extractor: GUID payload {payload.EntityAnalysisModelInstanceEntryGuid} model id is {model.Instance.Id} JSON parsed successfully.");
+                $"Json to Context Extractor: GUID payload {payload.EntityAnalysisModelInstanceEntryGuid} model id is {model.Instance.Id} {model.Flags.PayloadFormat.ToString().ToUpperInvariant()} parsed successfully.");
 
             return json;
         }
 
         private (string entryId, DateTime referenceDate) ExtractEntryAndReferenceDate(
-            JObject json,
+            IRequestFieldAccessor json,
             EntityAnalysisModel model,
-            DictionaryNoBoxing<string> payload)
+            DictionaryNoBoxing<string> payload,
+            DateTime? receivedReferenceDate)
         {
             var modelEntryValue = "";
             var referenceDateValue = DateTime.UtcNow;
-            JToken jToken;
 
             try
             {
-                jToken = json?.SelectToken(model.References.EntryXPath);
+                var entryValue = json.SelectToString(model.References.EntryXPath);
 
-                if (jToken != null)
+                if (entryValue != null)
                 {
-                    modelEntryValue = jToken.ToString();
+                    modelEntryValue = entryValue;
                 }
 
                 log.Info(
-                    $"Json to Context Extractor: Entity {model.Instance.Id}: extracted entry via {model.References.EntryXPath} value {modelEntryValue}");
+                    $"Json to Context Extractor: Entity {model.Instance.Id}: extracted entry via {model.References.EntryXPath}");
             }
             catch (Exception ex)
             {
-                log.Error(
-                    $"Json to Context Extractor: Could not extract entry path {model.References.EntryXPath}: {ex.Message}");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(
+                        $"Json to Context Extractor: Could not extract entry path {model.References.EntryXPath}: {ex.GetType().Name}");
+                }
             }
 
             try
             {
-                referenceDateValue = RequestFieldExtraction.ReferenceDate(json,
+                referenceDateValue = json.ReferenceDate(
                     model.References.ReferenceDatePayloadLocationTypeId, model.References.ReferenceDateXpath,
                     AssumeLocalDates(), DateTime.UtcNow);
 
@@ -148,8 +157,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             }
             catch (Exception ex)
             {
-                log.Error($"Json to Context Extractor: Could not extract reference date: {ex.Message}");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"Json to Context Extractor: Could not extract reference date: {ex.GetType().Name}");
+                }
             }
+
+            referenceDateValue = receivedReferenceDate ?? referenceDateValue;
 
             payload.TryAdd(model.References.ReferenceDateName, referenceDateValue);
             payload.TryAdd(model.References.EntryName, modelEntryValue);
@@ -158,11 +172,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         private void ProcessRequestXPaths(
-            JObject json,
+            IRequestFieldAccessor json,
             EntityAnalysisModelInstanceEntryPayload entityInstanceEntryPayloadStore,
             DictionaryNoBoxing<string> payload,
-            List<ArchiveKey> reportDatabaseValues,
-            bool isReprocess)
+            List<ArchiveKey> reportDatabaseValues)
         {
             if (snapshot?.EntityAnalysisModelRequestXPaths == null)
             {
@@ -196,15 +209,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                             $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} evaluating {xPath.Name} with path {xPath.XPath}.");
                     }
 
-                    var selection = RequestFieldExtraction.Select(json, xPath.XPath, xPath.DefaultValue);
-                    var value = selection.Value;
-                    var defaultFallback = selection.DefaultFallback;
+                    if (TryProcessDirectTypedInsertion(json, entityInstanceEntryPayloadStore, xPath, payload,
+                            reportDatabaseValues))
+                    {
+                        continue;
+                    }
 
-                    if (selection.Error != null && log.IsInfoEnabled)
+                    var (value, defaultFallback, error) = json.Select(xPath.XPath, xPath.DefaultValue);
+
+                    if (error != null && log.IsInfoEnabled)
                     {
                         log.Info(defaultFallback
-                            ? $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {selection.Error.Message}. Using default {xPath.DefaultValue}."
-                            : $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {selection.Error.Message}. Default value is null and will be skipped.");
+                            ? $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {error.Message}. Using default {xPath.DefaultValue}."
+                            : $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {error.Message}. Default value is null and will be skipped.");
                     }
 
                     if (value == null)
@@ -217,8 +234,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         value,
                         defaultFallback,
                         payload,
-                        reportDatabaseValues,
-                        isReprocess);
+                        reportDatabaseValues);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -234,14 +250,111 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 .Equals("True", StringComparison.CurrentCultureIgnoreCase);
         }
 
+        private bool TryProcessDirectTypedInsertion(
+            IRequestFieldAccessor json,
+            EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
+            EntityAnalysisModelRequestXPath xPath,
+            DictionaryNoBoxing<string> payload,
+            List<ArchiveKey> reportDatabaseValues)
+        {
+            try
+            {
+                switch (xPath.DataTypeId)
+                {
+                    case 2:
+                        if (!json.TryGetInt32(xPath.XPath, out var intVal))
+                        {
+                            return false;
+                        }
+
+                        payload.TryAdd(xPath.Name, intVal);
+
+                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
+                            valueInt: intVal);
+
+                        if (log.IsInfoEnabled)
+                        {
+                            LogDirectTypedInsertion(entityAnalysisModelInstanceEntryPayload, xPath, "integer");
+                        }
+
+                        return true;
+                    case 5:
+                        if (!json.TryGetBoolean(xPath.XPath, out var boolVal))
+                        {
+                            return false;
+                        }
+
+                        payload.TryAdd(xPath.Name, boolVal);
+
+                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
+                            valueBool: boolVal);
+
+                        if (log.IsInfoEnabled)
+                        {
+                            LogDirectTypedInsertion(entityAnalysisModelInstanceEntryPayload, xPath, "boolean");
+                        }
+
+                        return true;
+                    case 3:
+                    case 6:
+                    case 7:
+                        if (!json.TryGetDouble(xPath.XPath, out var dblVal))
+                        {
+                            return false;
+                        }
+
+                        payload.TryAdd(xPath.Name, dblVal);
+
+                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
+                            valueFloat: dblVal);
+
+                        if (log.IsInfoEnabled)
+                        {
+                            LogDirectTypedInsertion(entityAnalysisModelInstanceEntryPayload, xPath, "double");
+                        }
+
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                json.TrySelectToString(xPath.XPath, out var value);
+
+                if (log.IsInfoEnabled)
+                {
+                    log.Info(
+                        $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} error parsing {xPath.Name}. Defaulting to string insert.");
+                }
+
+                payload.TryAdd(xPath.Name, value);
+
+                return true;
+            }
+        }
+
+        private void LogDirectTypedInsertion(
+            EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
+            EntityAnalysisModelRequestXPath xPath,
+            string kind)
+        {
+            if (!log.IsDebugEnabled)
+            {
+                return;
+            }
+
+            log.Debug(
+                $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} processed field {xPath.Name} of type {xPath.DataTypeId} as {kind}.");
+        }
+
         private void ProcessTypedInsertion(
             EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
             EntityAnalysisModelRequestXPath xPath,
             string value,
             bool defaultFallback,
             DictionaryNoBoxing<string> payload,
-            List<ArchiveKey> reportDatabaseValues,
-            bool isReprocess)
+            List<ArchiveKey> reportDatabaseValues)
         {
             try
             {
@@ -261,11 +374,29 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                             entityAnalysisModelInstanceEntryPayload, log,
                             xPath.Name);
 
-                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload, value,
-                            isReprocess: isReprocess);
+                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload, value);
 
-                        log.Info(
-                            $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as string {(defaultFallback ? "is default" : string.Empty)}.");
+                        if (log.IsInfoEnabled)
+                        {
+                            log.Info(
+                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as string {(defaultFallback ? "is default" : string.Empty)}.");
+                        }
+
+                        break;
+                    case 8:
+                        payload.TryAdd(xPath.Name, value);
+
+                        entityAnalysisModel.ResolveDictionaryValueForField(snapshot,
+                            entityAnalysisModelInstanceEntryPayload, log,
+                            xPath.Name);
+
+                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload, value);
+
+                        if (log.IsInfoEnabled)
+                        {
+                            log.Info(
+                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as IP {(defaultFallback ? "is default" : string.Empty)}.");
+                        }
 
                         break;
                     case 2:
@@ -276,15 +407,21 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                             payload.TryAdd(xPath.Name, intVal);
 
                             reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
-                                valueInt: intVal, isReprocess: isReprocess);
+                                valueInt: intVal);
 
-                            log.Info(
-                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as integer {(defaultFallback ? "is default" : string.Empty)}.");
+                            if (log.IsInfoEnabled)
+                            {
+                                log.Info(
+                                    $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as integer {(defaultFallback ? "is default" : string.Empty)}.");
+                            }
                         }
                         else
                         {
-                            log.Info(
-                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as null integer {(defaultFallback ? "is default" : string.Empty)}.");
+                            if (log.IsInfoEnabled)
+                            {
+                                log.Info(
+                                    $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as null integer {(defaultFallback ? "is default" : string.Empty)}.");
+                            }
                         }
 
                         break;
@@ -295,10 +432,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         payload.TryAdd(xPath.Name, dateValue);
 
                         reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
-                            valueDate: dateValue, isReprocess: isReprocess);
+                            valueDate: dateValue);
 
-                        log.Info(
-                            $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as datetime {(defaultFallback ? "is default" : string.Empty)}.");
+                        if (log.IsInfoEnabled)
+                        {
+                            log.Info(
+                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as datetime {(defaultFallback ? "is default" : string.Empty)}.");
+                        }
 
                         break;
                     case 5:
@@ -309,10 +449,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         payload.TryAdd(xPath.Name, boolVal);
 
                         reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
-                            valueBool: boolVal, isReprocess: isReprocess);
+                            valueBool: boolVal);
 
-                        log.Info(
-                            $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as boolean {(defaultFallback ? "is default" : string.Empty)}.");
+                        if (log.IsInfoEnabled)
+                        {
+                            log.Info(
+                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as boolean {(defaultFallback ? "is default" : string.Empty)}.");
+                        }
 
                         break;
                     case 6:
@@ -325,15 +468,21 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                             payload.TryAdd(xPath.Name, dblVal);
 
                             reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload,
-                                valueFloat: dblVal, isReprocess: isReprocess);
+                                valueFloat: dblVal);
 
-                            log.Info(
-                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as double {(defaultFallback ? "is default" : string.Empty)}.");
+                            if (log.IsInfoEnabled)
+                            {
+                                log.Info(
+                                    $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as double {(defaultFallback ? "is default" : string.Empty)}.");
+                            }
                         }
                         else
                         {
-                            log.Info(
-                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as null double {(defaultFallback ? "is default" : string.Empty)}.");
+                            if (log.IsInfoEnabled)
+                            {
+                                log.Info(
+                                    $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as null double {(defaultFallback ? "is default" : string.Empty)}.");
+                            }
                         }
 
                         break;
@@ -341,11 +490,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                     default:
                         payload.TryAdd(xPath.Name, value);
 
-                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload, value,
-                            isReprocess: isReprocess);
+                        reportDatabaseValues.AddArchiveKey(xPath, entityAnalysisModelInstanceEntryPayload, value);
 
-                        log.Info(
-                            $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} value {value} as string {(defaultFallback ? "is default" : string.Empty)}.");
+                        if (log.IsInfoEnabled)
+                        {
+                            log.Info(
+                                $"Json to Context Extractor: GUID payload {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} as string {(defaultFallback ? "is default" : string.Empty)}.");
+                        }
 
                         break;
                 }
@@ -353,7 +504,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 if (log.IsInfoEnabled)
                 {
                     log.Info(
-                        $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} processed field {xPath.Name} of type {xPath.DataTypeId} with value {value}");
+                        $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} processed field {xPath.Name} of type {xPath.DataTypeId}");
                 }
             }
             catch (Exception ex)
@@ -361,7 +512,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 if (log.IsInfoEnabled)
                 {
                     log.Info(
-                        $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} error parsing {xPath.Name}: {ex.Message}. Defaulting to string insert.");
+                        $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} error parsing {xPath.Name}. Defaulting to string insert.");
                 }
 
                 payload.TryAdd(xPath.Name, value);

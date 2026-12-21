@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
@@ -23,6 +24,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class FacetChartTests
     {
         private static readonly double[] xs = [1, 2, 3, 4, 5];
@@ -31,7 +33,7 @@ namespace Jube.Test.Charting.More
         public void EveryPanelIsANestedChartWithItsOwnHoverAndUniqueIds()
         {
             var svg = MoreSamples.Facets().Render();
-            Regex.Matches(svg, "<svg x=").Count.Should().Be(4);
+            Regex.Count(svg, "<svg x=").Should().Be(4);
             var ids = Regex.Matches(svg, "<title id=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
             ids.Should().OnlyHaveUniqueItems();
             svg.Should().Contain("Card").And.Contain("Online").And.Contain(":hover");
@@ -41,6 +43,17 @@ namespace Jube.Test.Charting.More
         [Fact]
         public void SharedScalesGiveEveryPanelTheSameAxisAndFreeScalesDoNot()
         {
+            var shared = Chart.Facets().Columns(2).SharedScales(false).LinePanel("a", xs, [1.0, 2, 3, 4, 5])
+                .LinePanel("b", xs, [100.0, 200, 300, 400, 500]).Render();
+
+            var free = Chart.Facets().Columns(2).LinePanel("a", xs, [1.0, 2, 3, 4, 5])
+                .LinePanel("b", xs, [100.0, 200, 300, 400, 500]).Render();
+
+            Panels(shared).Distinct().Should().HaveCount(1);
+            Panels(free).Distinct().Should().HaveCount(2);
+
+            return;
+
             string Ticks(string svg)
             {
                 return string.Join("|",
@@ -52,15 +65,6 @@ namespace Jube.Test.Charting.More
             {
                 return [.. Regex.Split(svg, "<svg x=").Skip(1).Select(Ticks)];
             }
-
-            var shared = Chart.Facets().Columns(2).SharedScales(false).LinePanel("a", xs, [1.0, 2, 3, 4, 5])
-                .LinePanel("b", xs, [100.0, 200, 300, 400, 500]).Render();
-
-            var free = Chart.Facets().Columns(2).LinePanel("a", xs, [1.0, 2, 3, 4, 5])
-                .LinePanel("b", xs, [100.0, 200, 300, 400, 500]).Render();
-
-            Panels(shared).Distinct().Should().HaveCount(1);
-            Panels(free).Distinct().Should().HaveCount(2);
         }
 
         [Fact]
@@ -74,7 +78,8 @@ namespace Jube.Test.Charting.More
             }
 
             var svg = builder.Render();
-            var height = double.Parse(Regex.Match(svg, "viewBox=\"0 0 640 ([0-9.]+)\"").Groups[1].Value);
+            var height = double.Parse(Regex.Match(svg, "viewBox=\"0 0 640 ([0-9.]+)\"").Groups[1].Value,
+                CultureInfo.InvariantCulture);
             height.Should().BeGreaterThan(400);
             MoreAssert.IsSafe(svg);
         }
@@ -86,7 +91,7 @@ namespace Jube.Test.Charting.More
                 .ScatterPanel("s", xs, xs).Panel("custom",
                     c => Chart.Area().WithOptions(c.Options).Series("x", [1.0, 2, 3]).Build()).Render();
 
-            Regex.Matches(svg, "<svg x=").Count.Should().Be(4);
+            Regex.Count(svg, "<svg x=").Should().Be(4);
             MoreAssert.IsSafe(svg);
         }
 
@@ -119,13 +124,13 @@ namespace Jube.Test.Charting.More
         [Fact]
         public void OutputSizeCapStopsRunawayFacets()
         {
-            var xs = Enumerable.Range(0, 700).Select(i => (double)i).ToArray();
-            var ys = xs.Select(x => Math.Sin(x / 9)).ToArray();
+            var longXs = Enumerable.Range(0, 700).Select(i => (double)i).ToArray();
+            var ys = longXs.Select(x => Math.Sin(x / 9)).ToArray();
             var builder = Chart.Facets().Columns(4);
 
             for (var i = 0; i < 24; i++)
             {
-                builder.ScatterPanel("p" + i, xs, ys);
+                builder.ScatterPanel("p" + i, longXs, ys);
             }
 
             Action act = () => builder.Render();

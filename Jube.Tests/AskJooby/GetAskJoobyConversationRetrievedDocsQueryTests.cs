@@ -45,6 +45,7 @@ namespace Jube.Test.AskJooby
             if (createdConversationIds.Count > 0)
             {
                 await dbContext.AskJoobyToolCall
+                    // ReSharper disable once AccessToDisposedClosure
                     .Where(w => dbContext.AskJoobyRun
                         .Any(r => r.Id == w.AskJoobyRunId &&
                                   createdConversationIds.Contains(r.AskJoobyConversationId!.Value)))

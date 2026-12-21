@@ -22,5 +22,6 @@ namespace Jube.Engine.AdvancedAnalytics.Training.Models
     {
         public double[][] Inputs { get; init; } = [];
         public int[] Labels { get; init; } = [];
+        public double? PopulationRate { get; init; }
     }
 }

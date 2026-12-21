@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास इस क्षेत्र की डिफ़ॉल्ट सामग्री उपलब्ध कराने या रीसेट करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="AreaInvalid" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म डिफ़ॉल्ट सामग्री का यह क्षेत्र उपलब्ध नहीं कराता।</value>
+  </data>
+    <data name="AlreadyProvisioned" xml:space="preserve">
+    <value>इस क्षेत्र की डिफ़ॉल्ट सामग्री इस टेनेंट के लिए पहले ही उपलब्ध कराई जा चुकी है। इसके बजाय रीसेट का उपयोग करें।</value>
+  </data>
+    <data name="NotProvisioned" xml:space="preserve">
+    <value>इस क्षेत्र की डिफ़ॉल्ट सामग्री इस टेनेंट के लिए अभी उपलब्ध नहीं कराई गई है। पहले इसे उपलब्ध कराएँ।</value>
+  </data>
+    <data name="RoleNotFound" xml:space="preserve">
+    <value>आपकी भूमिका नहीं मिली, इसलिए डिफ़ॉल्ट सामग्री उसे प्रदान नहीं की जा सकी।</value>
+  </data>
+    <data name="StateChanged" xml:space="preserve">
+    <value>रीसेट करते समय डिफ़ॉल्ट सामग्री बदल गई। नई स्थिति देखें और फिर से प्रयास करें।</value>
+  </data>
+    <data name="GuardDenied" xml:space="preserve">
+    <value>इस क्षेत्र की डिफ़ॉल्ट सामग्री में ऐसी अनुमतियाँ हैं जो आपके पास स्वयं नहीं हैं, इसलिए आप इसे उपलब्ध नहीं करा सकते या रीसेट नहीं कर सकते। ऐसे उपयोगकर्ता से कराएँ जिसके पास सभी अनुमतियाँ हों।</value>
+  </data>
+    <data name="GenericFailure" xml:space="preserve">
+    <value>डिफ़ॉल्ट सामग्री लागू नहीं की जा सकी। कुछ भी नहीं बदला गया। कारण लॉग में दर्ज है।</value>
+  </data>
+</root>

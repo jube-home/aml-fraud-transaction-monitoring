@@ -104,7 +104,7 @@ namespace Accord.Math.Random
 
         public static int? ThreadSeed
         {
-            get => threadSeed;
+            get => ThreadOverridden ? threadSeed : null;
             set
             {
                 threadSeed = value;
@@ -180,7 +180,13 @@ namespace Accord.Math.Random
         /// </remarks>
         public static int? Seed
         {
-            get => sourceSeed;
+            get
+            {
+                lock (sourceRandomLock)
+                {
+                    return sourceSeed;
+                }
+            }
             set
             {
                 lock (sourceRandomLock)
@@ -212,6 +218,7 @@ namespace Accord.Math.Random
                         }
 
                         threadRandom = null;
+                        ThreadOverridden = false;
                         Thread.Sleep(100); // Make sure the tick count has incremented before returning
                     }
                 }

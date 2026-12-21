@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class ExhaustiveSearchInstancePrescriptionHistogramRepository(DbContext dbContext)
@@ -39,17 +40,6 @@ namespace Jube.Data.Repository
                 .Where(w => w.ExhaustiveSearchInstancePromotedTrialInstanceVariableId ==
                             exhaustiveSearchInstancePromotedTrialInstanceVariableId)
                 .OrderBy(o => o.Id).ToListAsync(token).ConfigureAwait(false);
-        }
-
-        public Task DeleteByTenantRegistryIdOutsideOfInstanceAsync(int tenantRegistryIdOutsideOfInstance,
-            CancellationToken token = default)
-        {
-            return dbContext.ExhaustiveSearchInstancePrescriptionHistogram
-                .Where(d => d.ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                                .ExhaustiveSearchInstanceTrialInstanceVariable.ExhaustiveSearchInstanceTrialInstance
-                                .ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId ==
-                            tenantRegistryIdOutsideOfInstance)
-                .DeleteAsync(token);
         }
     }
 }

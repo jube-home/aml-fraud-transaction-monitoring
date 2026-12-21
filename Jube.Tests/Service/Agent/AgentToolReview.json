@@ -1,0 +1,1626 @@
+{
+  "action-and-display-role-grants": {
+    "outcome": "tools added",
+    "questions": [
+      "Which roles can use the Escalate action on the card fraud workflow?",
+      "Also let the Supervisors role see the Customer Profile display.",
+      "And who can see that display now?"
+    ]
+  },
+  "activation-watcher-and-archive": {
+    "outcome": "tools added",
+    "questions": [
+      "Which activations reached the watcher yesterday for Payments?",
+      "Which activation rule is sending most of those?",
+      "Tag the worst one as Fraud; is that tag allowed?"
+    ]
+  },
+  "advanced-analytics-instance-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create an instance called FraudTrial and allocate it to our card model.",
+      "Now move it to the payments model instead.",
+      "Is FraudScore scoring live, and on which model? Then switch its response payload on."
+    ]
+  },
+  "advanced-analytics-instance-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which instances do we have and which are allocated?",
+      "Which model is that one allocated to, by name?",
+      "Is anything allocated to the card model?"
+    ]
+  },
+  "advanced-analytics-instance-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would an instance named FraudTrial be accepted?",
+      "Would renaming instance CardRisk to FraudTrial pass?",
+      "And with response payload switched on?"
+    ]
+  },
+  "advanced-analytics-model-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Promote the best version under the CardRisk instance.",
+      "What did it replace, and was the comparison fair?",
+      "Roll CardRisk back to the previous version."
+    ]
+  },
+  "advanced-analytics-model-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What models has the CardRisk instance trained, and which version is live?",
+      "How does the latest version compare with the live one?",
+      "Is there enough evidence to promote it?"
+    ]
+  },
+  "advanced-analytics-training-data": {
+    "outcome": "tools added",
+    "questions": [
+      "Prepare training data from the card model's archive, class from the Fraud tag.",
+      "Which predictors look leaky? Drop them and split it.",
+      "How many positives does the payments model archive hold?"
+    ]
+  },
+  "application-and-container-logs": {
+    "outcome": "tools added",
+    "questions": [
+      "What errors did the application log between 09:00 and 10:00 today?",
+      "What did the postgres container write to stderr in that window?",
+      "Follow-up: did any container restart or get OOM-killed around then?"
+    ]
+  },
+  "ask-jooby-model-benchmark": {
+    "outcome": "fine as is",
+    "questions": [
+      "Can this candidate model run Ask Jooby?",
+      "Benchmark it and compare with the current model.",
+      "Follow-up: which asks did it fail and what tools did it call?"
+    ]
+  },
+  "ask-jooby-observability": {
+    "outcome": "fine as is",
+    "questions": [
+      "Which conversations last week mentioned sanctions?",
+      "Show the transcript of the second one.",
+      "Follow-up: what SQL did that user's questions run, and was any slow or refused?"
+    ]
+  },
+  "authoring-aids-and-model-role-grants": {
+    "outcome": "tools added",
+    "questions": [
+      "Does this activation rule parse against the Card model?",
+      "Which words and functions can I use in it?",
+      "Follow-up: grant the Analyst role access to that model."
+    ]
+  },
+  "case-agent-replay": {
+    "outcome": "tools added",
+    "questions": [
+      "Replay triage over last month's closed cases for the card fraud workflow.",
+      "Which cases did it miss?",
+      "What did case 412 actually look like, so I can set the disposition?"
+    ]
+  },
+  "case-assessments-and-links": {
+    "outcome": "tools added",
+    "questions": [
+      "Have we seen anything like the open case on account Test1?",
+      "Link it to the closest match.",
+      "What is that other case about, before I record my assessment as High?"
+    ]
+  },
+  "case-checklists": {
+    "outcome": "tools added",
+    "questions": [
+      "What is left to do on the case for account Test1?",
+      "Why can't I tick 'Contact customer'?",
+      "Tick the rest and tell me if it can now be closed."
+    ]
+  },
+  "case-holds": {
+    "outcome": "tools added",
+    "questions": [
+      "Is a payment held on the case for account Test1?",
+      "What raised that case, and is release safe?",
+      "Release it, customer confirmed by phone."
+    ]
+  },
+  "case-journal-and-events": {
+    "outcome": "tools added",
+    "questions": [
+      "Summarise the history of the account on case 123.",
+      "Which of those transactions stand out, and what happened to the case?",
+      "Tag all of last week's as Fraud."
+    ]
+  },
+  "case-journal-replay": {
+    "outcome": "tools added",
+    "questions": [
+      "Did the card on case 123 move impossibly fast?",
+      "Which rules fired on that fastest hop?",
+      "Save that as a replay on the case."
+    ]
+  },
+  "case-lookup-and-notes": {
+    "outcome": "tools added",
+    "questions": [
+      "What has been noted on case 123?",
+      "Add a high-priority 'Customer contacted' note.",
+      "Tag yesterday's two large transactions as Fraud and pin them."
+    ]
+  },
+  "case-network": {
+    "outcome": "tools added",
+    "questions": [
+      "Who is connected to the account on case 123?",
+      "Where did the money go from there?",
+      "Freeze that view into the case."
+    ]
+  },
+  "case-record-and-files": {
+    "outcome": "tools added",
+    "questions": [
+      "Show the case for account Test1 and its files.",
+      "Move it to the MLRO status.",
+      "Now mark my last note as a finding and close it."
+    ]
+  },
+  "case-reporting": {
+    "outcome": "tools added",
+    "questions": [
+      "Is there a suspicious activity report on case 123?",
+      "Start one and draft the grounds from the case.",
+      "Validate it and send it for approval."
+    ]
+  },
+  "case-supervision": {
+    "outcome": "tools added",
+    "questions": [
+      "Who is overloaded on the card fraud workflow?",
+      "Which locks are stale?",
+      "Reassign all of Sam's open cases to Alex."
+    ]
+  },
+  "case-suppression-requests": {
+    "outcome": "tools added",
+    "questions": [
+      "Stop the velocity rule firing on this card, from case 123.",
+      "Which models and rules can that cover?",
+      "Request it for 14 days."
+    ]
+  },
+  "case-workflow-action-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Which actions does the fraud workflow offer?",
+      "Add an Escalation action to it that emails the MLRO with the amount.",
+      "Follow-up: Undo the change I made to that email yesterday."
+    ]
+  },
+  "case-workflow-action-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which actions does the fraud workflow offer?",
+      "What does Escalation send, and where?",
+      "Follow-up: When was it last changed, and what was it before?"
+    ]
+  },
+  "case-workflow-action-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would an Escalation action save on the fraud workflow?",
+      "Does its SQL run against case 12?",
+      "Follow-up: Is the existing Call Customer action still valid?"
+    ]
+  },
+  "case-workflow-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a Card Fraud workflow on the card model.",
+      "Show the Account Network graph and a visualisation on it.",
+      "Follow-up: Put it back how it was yesterday."
+    ]
+  },
+  "case-workflow-checklist-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a triage checklist to First Line Review on fraud.",
+      "What checklists does that status already carry?",
+      "Follow-up: Move the new one above the others."
+    ]
+  },
+  "case-workflow-checklist-item-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add \"Contact the customer\" to Initial Triage on fraud.",
+      "Only show it when the amount is over 1,000.",
+      "Follow-up: Try that condition on case 12."
+    ]
+  },
+  "case-workflow-display-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Make a display on fraud showing amount and country prominently.",
+      "Can its SQL count prior cases? Try it on case 12.",
+      "Follow-up: Revert the template to the previous version."
+    ]
+  },
+  "case-workflow-display-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which displays does the fraud workflow have?",
+      "What does the Amount display show?",
+      "Follow-up: Who last changed it, and what changed?"
+    ]
+  },
+  "case-workflow-display-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would this display template save on fraud?",
+      "Does its SQL run against case 12?",
+      "Follow-up: Is the existing Amount display still valid?"
+    ]
+  },
+  "case-workflow-filter-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Make a fraud queue of open cases over 1,000, oldest first.",
+      "Restrict it to the First Line status.",
+      "Follow-up: Undo that last change."
+    ]
+  },
+  "case-workflow-filter-inspector-1": {
+    "outcome": "tools added",
+    "questions": [
+      "Which queues does the fraud workflow offer?",
+      "What does All Open filter on?",
+      "Follow-up: Has it changed recently?"
+    ]
+  },
+  "case-workflow-filter-inspector-2": {
+    "outcome": "tools added",
+    "questions": [
+      "Show me the filter with this Guid.",
+      "Which workflow is it on?",
+      "Follow-up: What about the All Open filter on fraud?"
+    ]
+  },
+  "case-workflow-filter-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would this filter JSON save on fraud?",
+      "Is the amount field name right?",
+      "Follow-up: Is the existing All Open filter still valid?"
+    ]
+  },
+  "case-workflow-form-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a SAR form to the AML workflow capturing amount and reason.",
+      "Prefill the customer name from the payload, via SQL if needed.",
+      "Follow-up: Undo my last template change."
+    ]
+  },
+  "case-workflow-form-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which forms does AML have?",
+      "What fields does the SAR form capture?",
+      "Follow-up: What rules must a submission pass?"
+    ]
+  },
+  "case-workflow-form-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would this SAR form template save on AML?",
+      "Does its SQL run against case 12?",
+      "Follow-up: Is the existing SAR form still valid?"
+    ]
+  },
+  "case-workflow-form-validator-author": {
+    "outcome": "tools added",
+    "questions": [
+      "On the SAR form, stop the last transaction date preceding the first.",
+      "Also require the account to be in the known-accounts list.",
+      "Follow-up: Test it with last date before first."
+    ]
+  },
+  "case-workflow-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What is in the fraud workflow?",
+      "Which statuses and actions does it offer?",
+      "Follow-up: And which model is it on, with which queues and forms?"
+    ]
+  },
+  "case-workflow-macro-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a button on fraud that emails the relationship manager.",
+      "Include account id and amount in the message.",
+      "Follow-up: Restore yesterday's wording."
+    ]
+  },
+  "case-workflow-macro-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which macros does fraud have?",
+      "What does ExampleMacro send?",
+      "Follow-up: When did it last change?"
+    ]
+  },
+  "case-workflow-macro-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would this macro save on fraud?",
+      "Does its SQL run against case 12?",
+      "Follow-up: Is the existing ExampleMacro still valid?"
+    ]
+  },
+  "case-workflow-priority": {
+    "outcome": "fine as is",
+    "questions": [
+      "What priorities can a note carry?",
+      "What is the id for High?",
+      "Follow-up: Do they differ on the AML workflow?"
+    ]
+  },
+  "case-workflow-status-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a DAMLCO escalation status to AML.",
+      "What must be ticked there?",
+      "Follow-up: Undo the colour change I made."
+    ]
+  },
+  "case-workflow-status-inspector-1": {
+    "outcome": "tools added",
+    "questions": [
+      "Which statuses does AML have?",
+      "What must be ticked in First Line Review?",
+      "Follow-up: When was that status last changed?"
+    ]
+  },
+  "case-workflow-status-inspector-2": {
+    "outcome": "tools added",
+    "questions": [
+      "Show me the status with this Guid.",
+      "Which workflow is it on?",
+      "Follow-up: And the AMLCO status on AML?"
+    ]
+  },
+  "case-workflow-status-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a DAMLCO status save on AML?",
+      "Does its SQL run against case 12?",
+      "Follow-up: Is the existing AMLCO status still valid?"
+    ]
+  },
+  "case-workflow-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a Card Fraud workflow save on the card model?",
+      "Is that name already taken?",
+      "Follow-up: Is the existing AML workflow still valid?"
+    ]
+  },
+  "case-workflow-x-path-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Show account balance in the fraud journal.",
+      "Colour it red when high; preview what it extracts.",
+      "Follow-up: Undo that colouring."
+    ]
+  },
+  "case-workflow-x-path-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which columns does the fraud journal show?",
+      "What does AmountUSD extract?",
+      "Follow-up: Who last changed it?"
+    ]
+  },
+  "case-workflow-x-path-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would an AccountBalance extraction save on fraud?",
+      "What would it extract from recent events?",
+      "Follow-up: Is the existing AmountUSD entry still valid?"
+    ]
+  },
+  "completions": {
+    "outcome": "tools added",
+    "questions": [
+      "Which fields can I filter on in the card fraud workflow?",
+      "And for the Card Fraud model itself?",
+      "Which operators work on the amount field?"
+    ]
+  },
+  "containers-load-balancer-and-overlay-network": {
+    "outcome": "tools added",
+    "questions": [
+      "Is every container healthy right now?",
+      "Why is one HAProxy backend down?",
+      "Follow-up: what did that container log before it died?"
+    ]
+  },
+  "engine-queue-and-throughput-counters": {
+    "outcome": "tools added",
+    "questions": [
+      "Is any queue backing up for the Payments model?",
+      "Which datasources are slow in the execution log today?",
+      "And did TTL counter removal for that model keep up?"
+    ]
+  },
+  "entity-analysis-model-abstraction-calculation-author": {
+    "outcome": "tools added",
+    "questions": [
+      "On the Fraud model, add a ratio of declined to total spend over a day.",
+      "What does it give for yesterday's transaction for account Test1?",
+      "Now guard the divide by zero; does anything already use this calculation?"
+    ]
+  },
+  "entity-analysis-model-abstraction-calculation-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which calculations does the Fraud model have?",
+      "What does DeclineRatio compute?",
+      "Which rules use it?"
+    ]
+  },
+  "entity-analysis-model-abstraction-calculation-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Does this ratio code compile for the Fraud model?",
+      "What does it return when declined spend is 500 and total 1000?",
+      "Now run the saved DeclineRatio on this request JSON."
+    ]
+  },
+  "entity-analysis-model-abstraction-rule-approvals": {
+    "outcome": "tools added",
+    "questions": [
+      "Resubmit the rejected 24h spend rule on the Fraud model.",
+      "Which of its rules are currently rejected?",
+      "Retract that one instead; what version comes back?"
+    ]
+  },
+  "entity-analysis-model-abstraction-rule-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Count declines per IP in the last hour on the Fraud model.",
+      "What would that have been for yesterday's transaction from 8.8.8.8?",
+      "Change it to sum amount per account; what depends on it?"
+    ]
+  },
+  "entity-analysis-model-abstraction-rule-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "List the velocity rules on the Fraud model.",
+      "What does VolumeByAccount aggregate and over what window?",
+      "Which activation rules would break without it?"
+    ]
+  },
+  "entity-analysis-model-abstraction-rule-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Does this rule text match a declined transaction on the Fraud model?",
+      "Turn this builder condition into rule text.",
+      "What aggregate would the saved rule give that archived transaction?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-approvals": {
+    "outcome": "tools added",
+    "questions": [
+      "Resubmit my rejected high-value rule on the Fraud model.",
+      "Which activation rules there were rejected?",
+      "Retract it; what will it revert to?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a rule declining over 5000 EUR and opening a case in the Fraud workflow.",
+      "Also increment the DeclineCount TTL counter and start the review process.",
+      "Would it have fired on yesterday's large transaction?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which rules on the Fraud model raise a case?",
+      "What does ImpossibleTravel read?",
+      "Is anything chained off it?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-override-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Suppress ImpossibleTravel for account ACC-441 on the Fraud model until Friday.",
+      "Is that rule already overridden for them?",
+      "Switch it to Force instead."
+    ]
+  },
+  "entity-analysis-model-activation-rule-override-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which rule overrides exist on the Fraud model?",
+      "Is ImpossibleTravel suppressed for ACC-441?",
+      "Which rules could be overridden for them?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-override-query": {
+    "outcome": "tools added",
+    "questions": [
+      "Is any rule overridden for IP 8.8.8.8 on the Fraud model?",
+      "Which keys can I check?",
+      "And for account ACC-441?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-override-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a suppress override for ACC-441 on ImpossibleTravel validate?",
+      "Does that rule allow override?",
+      "Is there already one for that value?"
+    ]
+  },
+  "entity-analysis-model-activation-rule-shadow-variant": {
+    "outcome": "tools added",
+    "questions": [
+      "Save HighValue on the Fraud model with threshold 7000 as a shadow rule.",
+      "What threshold would give better precision?",
+      "Save that one."
+    ]
+  },
+  "entity-analysis-model-activation-rule-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would this rule fire on this request JSON for the Fraud model?",
+      "Now with Abstraction.CountLastHour at 6?",
+      "Test the saved HighValue rule the same way."
+    ]
+  },
+  "entity-analysis-model-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a model for card payments keyed on TxnId.",
+      "Why is my change to the Fraud model not live yet?",
+      "Is it healthy, and what would deleting it affect?"
+    ]
+  },
+  "entity-analysis-model-backtest-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Backtest HighValue on the Fraud model over 30 days against Tag.Fraud.",
+      "Try it only on transactions over 100 USD.",
+      "Now do the same for the gateway rule."
+    ]
+  },
+  "entity-analysis-model-backtest-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What backtests has HighValue had on the Fraud model?",
+      "What was the last one's precision?",
+      "Quickly rerun it over the last 7 days."
+    ]
+  },
+  "entity-analysis-model-backtest-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Why did HighValue not fire on this transaction in the backtest?",
+      "Which thresholds of 3000, 5000, 7000 give best F1?",
+      "Explain one of the false positives."
+    ]
+  },
+  "entity-analysis-model-dictionary-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a country risk dictionary on the Fraud model keyed on BillingCountry.",
+      "Which fields could key it?",
+      "Rename it; which rules would break?"
+    ]
+  },
+  "entity-analysis-model-dictionary-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What dictionaries does the Fraud model have?",
+      "Which field keys CountryRisk?",
+      "Which rules use it?"
+    ]
+  },
+  "entity-analysis-model-dictionary-kvp-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Set DE to 0.7 in CountryRisk on the Fraud model.",
+      "Load these pairs from CSV too.",
+      "Which dictionaries could I add to?"
+    ]
+  },
+  "entity-analysis-model-dictionary-kvp-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What is the risk value for DE in CountryRisk on the Fraud model?",
+      "How many pairs are there?",
+      "Which have expiry dates?"
+    ]
+  },
+  "entity-analysis-model-dictionary-kvp-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would adding DE=0.7 to CountryRisk validate?",
+      "Is DE already there?",
+      "What about NG with an expiry?"
+    ]
+  },
+  "entity-analysis-model-dictionary-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a dictionary CountryRisk keyed on BillingCountry validate?",
+      "Is the name taken on that model?",
+      "Is BillingCountry a real field?"
+    ]
+  },
+  "entity-analysis-model-gateway-rule-approvals": {
+    "outcome": "tools added",
+    "questions": [
+      "Resubmit the rejected gateway rule on the Fraud model.",
+      "Which ones were rejected?",
+      "Retract it; what will it revert to?"
+    ]
+  },
+  "entity-analysis-model-gateway-rule-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Only process transactions over 0 EUR on the Fraud model.",
+      "Also use the CountryRisk dictionary.",
+      "Would yesterday's zero-value transaction have passed?"
+    ]
+  },
+  "entity-analysis-model-gateway-rule-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What gateway rules filter the Fraud model?",
+      "What is the sample rate and counter?",
+      "Are any inactive?"
+    ]
+  },
+  "entity-analysis-model-gateway-rule-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would this request JSON pass the Fraud gateway?",
+      "Build the rule for amount over 10.",
+      "Now test the saved rule on an archived transaction."
+    ]
+  },
+  "entity-analysis-model-http-adaptation-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add our Python scorer to the Fraud model at /score.",
+      "Give it a lower priority than the existing one.",
+      "Which rules use its score if I change it?"
+    ]
+  },
+  "entity-analysis-model-http-adaptation-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which HTTP adaptations does the Fraud model call?",
+      "What endpoint and priority has MLScore?",
+      "Which rules use it?"
+    ]
+  },
+  "entity-analysis-model-http-adaptation-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would an adaptation named MLScore at /score validate?",
+      "Is that name already used on the model?",
+      "Check the existing one with a new endpoint."
+    ]
+  },
+  "entity-analysis-model-inline-function-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add FullName joining billing first and last names on the Fraud model.",
+      "What does it return for yesterday's transaction?",
+      "Trim it too; where is it used?"
+    ]
+  },
+  "entity-analysis-model-inline-function-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What inline functions are on the Fraud model?",
+      "What does JoinedName return?",
+      "Which sanctions or rules use it?"
+    ]
+  },
+  "entity-analysis-model-inline-function-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Does this concatenation compile for the Fraud model?",
+      "Run it on this request JSON.",
+      "Now run the saved JoinedName function."
+    ]
+  },
+  "entity-analysis-model-inline-script-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Register the OTP script on the Fraud model.",
+      "Which scripts are available?",
+      "Run it on yesterday's transaction; what fields does it add?"
+    ]
+  },
+  "entity-analysis-model-inline-script-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which inline scripts are registered on the Fraud model?",
+      "Which catalogue script is that?",
+      "Which rules use its output?"
+    ]
+  },
+  "entity-analysis-model-inline-script-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Run the OTP script on this request JSON for the Fraud model.",
+      "What properties did it add?",
+      "Would registering another script validate?"
+    ]
+  },
+  "entity-analysis-model-inspector": {
+    "outcome": "fine as is",
+    "questions": [
+      "Which models do we have and which are active?",
+      "Show the settings of the card payments model.",
+      "What changed in its last version?"
+    ]
+  },
+  "entity-analysis-model-list-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a list of blocked countries on the card payments model.",
+      "Is the HighRiskMCC list used by any rule?",
+      "Then delete it if nothing uses it."
+    ]
+  },
+  "entity-analysis-model-list-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What lists does the card payments model have?",
+      "Which rules use the BlockedCountries list?",
+      "Who last changed it?"
+    ]
+  },
+  "entity-analysis-model-list-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a list called BlockedCountries validate on the card model?",
+      "What if the name has spaces?",
+      "Would it clash with an existing list there?"
+    ]
+  },
+  "entity-analysis-model-list-value-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add NG to the BlockedCountries list on the card model.",
+      "Is GB already on it?",
+      "Give that entry an expiry of 31 March."
+    ]
+  },
+  "entity-analysis-model-list-value-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What is on the BlockedCountries list?",
+      "Which entries expire this month?",
+      "Who added NG?"
+    ]
+  },
+  "entity-analysis-model-list-value-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would adding NG to BlockedCountries validate?",
+      "And an entry with a past expiry date?",
+      "What about the same value on the VIP list?"
+    ]
+  },
+  "entity-analysis-model-override-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Suppress rules for account ACC-441 on the card model until Friday.",
+      "Which fields can I override on?",
+      "Now extend that override by a week."
+    ]
+  },
+  "entity-analysis-model-override-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What overrides are on the card payments model?",
+      "Which of them never expire?",
+      "Who last changed the one for ACC-441?"
+    ]
+  },
+  "entity-analysis-model-override-query": {
+    "outcome": "tools added",
+    "questions": [
+      "Is IP 8.8.8.8 overridden on any model?",
+      "Which override keys does the card model have?",
+      "List the values held against AccountId there."
+    ]
+  },
+  "entity-analysis-model-override-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would an override on AccountId ACC-441 validate for the card model?",
+      "And on MerchantId?",
+      "What if the expiry is yesterday?"
+    ]
+  },
+  "entity-analysis-model-release-hook-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a release hook to the card model calling our payments URL.",
+      "Choose it only when SourceSystem is FasterPayments.",
+      "Now add a refuse URL to it."
+    ]
+  },
+  "entity-analysis-model-reprocessing-rule-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Write a reprocessing filter for AmountEUR over 500 on the card model.",
+      "Which fields can I use in it?",
+      "Would it match yesterday's transaction 123?"
+    ]
+  },
+  "entity-analysis-model-reprocessing-rule-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What reprocessing filters does the card model have?",
+      "What does the high value one match?",
+      "What sample and window does it use?"
+    ]
+  },
+  "entity-analysis-model-reprocessing-rule-instance-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Reprocess the last month using the HighValue filter.",
+      "How far has it got?",
+      "Rerun it for the uncompleted part."
+    ]
+  },
+  "entity-analysis-model-reprocessing-rule-instance-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which reprocessing runs are still going?",
+      "How many records did the HighValue run match?",
+      "Why did the last one fail?"
+    ]
+  },
+  "entity-analysis-model-reprocessing-rule-instance-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a run of the HighValue filter validate now?",
+      "With a 90 day window?",
+      "And while another run is active?"
+    ]
+  },
+  "entity-analysis-model-reprocessing-rule-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Does AmountEUR > 500 parse on the card model?",
+      "Run it against transaction 123.",
+      "Now test our saved HighValue filter the same way."
+    ]
+  },
+  "entity-analysis-model-request-x-path-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a MerchantId field to the card model from $.merchant.id.",
+      "Make it a search key.",
+      "Can I delete the old MccCode field, or is it used?"
+    ]
+  },
+  "entity-analysis-model-request-x-path-inspector-1": {
+    "outcome": "tools added",
+    "questions": [
+      "What fields does the card model take?",
+      "Which rules use AmountEUR?",
+      "When was it last changed?"
+    ]
+  },
+  "entity-analysis-model-request-x-path-inspector-2": {
+    "outcome": "tools added",
+    "questions": [
+      "Which fields are override keys?",
+      "What numeric fields does the card model have?",
+      "And its string fields?"
+    ]
+  },
+  "entity-analysis-model-request-x-path-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would field MerchantId with path $.merchant.id validate on the card model?",
+      "And as a duplicate name?",
+      "What if it is a date type search key?"
+    ]
+  },
+  "entity-analysis-model-response-elevation-range-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a decline band from 8 to 10 on the card model.",
+      "Does it overlap existing bands?",
+      "Make 5 to 7 a hold for two hours."
+    ]
+  },
+  "entity-analysis-model-response-elevation-range-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What elevation bands does the card model have?",
+      "Which ones hold payments?",
+      "Who last changed the decline band?"
+    ]
+  },
+  "entity-analysis-model-response-elevation-range-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a band from 8 to 10 validate on the card model?",
+      "And with minimum above maximum?",
+      "And a hold with no period?"
+    ]
+  },
+  "entity-analysis-model-sanction-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Screen the beneficiary name on the card model for sanctions.",
+      "Which fields can I screen?",
+      "Loosen it to a distance of 2."
+    ]
+  },
+  "entity-analysis-model-sanction-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What sanction checks does the card model run?",
+      "Which rules use the beneficiary check?",
+      "What distance does it allow?"
+    ]
+  },
+  "entity-analysis-model-sanction-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a check on BeneficiaryName validate on the card model?",
+      "What about on AccountId?",
+      "And with distance 9?"
+    ]
+  },
+  "entity-analysis-model-synchronisation-schedule": {
+    "outcome": "tools added",
+    "questions": [
+      "Synchronise the card payments model now.",
+      "Has every node picked it up?",
+      "Schedule all models for tonight."
+    ]
+  },
+  "entity-analysis-model-tag-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a ConfirmedFraud tag to the card model.",
+      "What tags does it already have?",
+      "Rename that tag to Fraud."
+    ]
+  },
+  "entity-analysis-model-tag-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What tags are on the card model?",
+      "Which are inactive?",
+      "Who added ConfirmedFraud?"
+    ]
+  },
+  "entity-analysis-model-tag-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a tag called Fraud validate on the card model?",
+      "Is it a duplicate?",
+      "And on the AML model?"
+    ]
+  },
+  "entity-analysis-model-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a new model called Card Payments validate?",
+      "Would changing its entry XPath on the existing one validate?",
+      "And with a duplicate name?"
+    ]
+  },
+  "entity-analysis-model-time-window": {
+    "outcome": "tools added",
+    "questions": [
+      "What window does the 1 day velocity abstraction rule cover right now?",
+      "And for reference date 1 March?",
+      "What about the TTL counter HighValue?"
+    ]
+  },
+  "entity-analysis-model-ttl-counter-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a counter of high value payments per account over one day.",
+      "Sum the amount instead of counting.",
+      "Which rules increment the HighValue counter?"
+    ]
+  },
+  "entity-analysis-model-ttl-counter-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What TTL counters does the card model have?",
+      "Which rules increment or read HighValue?",
+      "What is its interval?"
+    ]
+  },
+  "entity-analysis-model-ttl-counter-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a one day counter on AccountId validate on the card model?",
+      "And summing AmountEUR?",
+      "What about on an integer field?"
+    ]
+  },
+  "entity-analysis-observability": {
+    "outcome": "tools added",
+    "questions": [
+      "Which fields can be search keys on the card model?",
+      "Which are numeric?",
+      "What inline scripts are registered?"
+    ]
+  },
+  "entity-risk-and-sanction-exemptions": {
+    "outcome": "tools added",
+    "questions": [
+      "Rate account ACC-441 as high risk.",
+      "Exempt John Smith from that OFAC SDN entry.",
+      "Which ratings are due for review?"
+    ]
+  },
+  "erasure-requests": {
+    "outcome": "fine as is",
+    "questions": [
+      "How many transactions would erasing AccountId ACC-915 meet, and can it go ahead?",
+      "Request the erasure for reference DSR-12.",
+      "Follow-up: was it approved, refused, or still pending?"
+    ]
+  },
+  "etcd-and-patroni-cluster-state": {
+    "outcome": "tools added",
+    "questions": [
+      "Who is the Postgres leader and is etcd healthy?",
+      "Why did a failover happen overnight?",
+      "Follow-up: how far behind is the standby now, and what did Patroni log?"
+    ]
+  },
+  "exhaustive-promotion-curves-and-history": {
+    "outcome": "tools added",
+    "questions": [
+      "Show the ROC curve for FraudScore.",
+      "Has it improved since the last promotion?",
+      "Which variables drive the promoted model most?"
+    ]
+  },
+  "exhaustive-search-instance-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Train an adaptation on the card model, class where Tag.Fraud is Yes.",
+      "Also include the payload amount field in the filter.",
+      "Stop that run and set its monitoring threshold to 0.7."
+    ]
+  },
+  "exhaustive-search-instance-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which adaptations exist on the card model?",
+      "What status and score is FraudScore at?",
+      "Who last changed it, and what was different?"
+    ]
+  },
+  "exhaustive-search-instance-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a FraudScore2 adaptation on the card model validate?",
+      "Is this filter on Tag.Fraud acceptable?",
+      "Would the same name clash on the payments model?"
+    ]
+  },
+  "exhaustive-trials-and-confusion": {
+    "outcome": "tools added",
+    "questions": [
+      "Show the confusion matrix for FraudScore.",
+      "Why were the other trials worse?",
+      "Make the previous promoted model the live one."
+    ]
+  },
+  "exhaustive-variable-statistics": {
+    "outcome": "tools added",
+    "questions": [
+      "Show variable statistics for FraudScore.",
+      "Which variables is the amount count correlated with?",
+      "Which have the biggest difference between positive and negative class?"
+    ]
+  },
+  "filter-and-form-role-grants": {
+    "outcome": "tools added",
+    "questions": [
+      "Which roles can use the SAR form on card fraud?",
+      "Grant Investigators the High Value filter.",
+      "Remove their access to the form."
+    ]
+  },
+  "first-responder": {
+    "outcome": "fine as is",
+    "questions": [
+      "Is anything wrong with the platform now?",
+      "Run the report for last night.",
+      "Follow-up: raise the threshold of the noisy check, noting why."
+    ]
+  },
+  "form-entries-and-macro-executions": {
+    "outcome": "tools added",
+    "questions": [
+      "What forms were submitted on case 123?",
+      "Fill in the customer contact form for it.",
+      "Now run the Block Card macro."
+    ]
+  },
+  "graph-edge-author": {
+    "outcome": "tools added",
+    "questions": [
+      "What edges does the AML graph registry define?",
+      "Add a device edge for the Payments model to it.",
+      "Which fields may From use, and is it valid?"
+    ]
+  },
+  "graph-patterns": {
+    "outcome": "tools added",
+    "questions": [
+      "Which cycles were detected this week?",
+      "Why is one member marked as a hub, and which cases touch it?",
+      "Mark the pattern Cased against case 1042."
+    ]
+  },
+  "graph-recall-author": {
+    "outcome": "tools added",
+    "questions": [
+      "What does Payments recall from the graph?",
+      "Add a Payee recall on ToAccountId using the AML registry.",
+      "Which node key does that registry file it under?"
+    ]
+  },
+  "graph-registry-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Which graph registries exist and what edges has each?",
+      "Grant the Analyst role access to the AML one.",
+      "Who else already has access?"
+    ]
+  },
+  "inbound-queue-admin": {
+    "outcome": "tools added",
+    "questions": [
+      "How deep is the inbound queue and what died?",
+      "Which model do the dead rows belong to?",
+      "Requeue only the Payments ones."
+    ]
+  },
+  "invoke-path-performance-and-warnings": {
+    "outcome": "tools added",
+    "questions": [
+      "Why are Payments invocations slow this morning?",
+      "Show the warnings for that model.",
+      "Is warn threshold logging even on for it?"
+    ]
+  },
+  "macro-and-workflow-role-grants": {
+    "outcome": "tools added",
+    "questions": [
+      "Who can access the card fraud workflow?",
+      "Give Night Shift access to it.",
+      "Can they also run the Block Card macro?"
+    ]
+  },
+  "model-governance": {
+    "outcome": "tools added",
+    "questions": [
+      "Which models are overdue for review?",
+      "Has Payments drifted, and on which activation rule?",
+      "What does that rule actually test?"
+    ]
+  },
+  "model-integrity-and-sampling": {
+    "outcome": "tools added",
+    "questions": [
+      "Is the Payments model healthy?",
+      "What would the 24h sum abstraction be for this transaction?",
+      "And the card TTL counter for it?"
+    ]
+  },
+  "model-invocation-context-and-dependencies": {
+    "outcome": "tools added",
+    "questions": [
+      "Build the context for this archived Payments transaction.",
+      "What uses the HighRisk list?",
+      "Can I delete it, then?"
+    ]
+  },
+  "open-telemetry-exclude": {
+    "outcome": "tools added",
+    "questions": [
+      "Which instruments are excluded from export?",
+      "Stop exporting the noisiest instrument.",
+      "Follow-up: what is its exact name and how much is it recording?"
+    ]
+  },
+  "payment-holds": {
+    "outcome": "tools added",
+    "questions": [
+      "What is overdue on hold for Payments?",
+      "Which range held it and which hook releases it?",
+      "Request release of the oldest one."
+    ]
+  },
+  "permission-specification": {
+    "outcome": "tools added",
+    "questions": [
+      "What does permission 36 allow?",
+      "Which permissions relate to erasure?",
+      "Follow-up: which roles hold that permission?"
+    ]
+  },
+  "postgres-observability": {
+    "outcome": "fine as is",
+    "questions": [
+      "Which queries are consuming most time?",
+      "Is anything blocked on a lock right now?",
+      "Follow-up: did the Archive Keys build for AccountId finish, and if not rerun it?"
+    ]
+  },
+  "preservation-summary": {
+    "outcome": "fine as is",
+    "questions": [
+      "What would an export of this tenant carry?",
+      "Which sections are largest?",
+      "Follow-up: does it include case workflows and users?"
+    ]
+  },
+  "process-configuration": {
+    "outcome": "tools added",
+    "questions": [
+      "Which processes are offered on the Close form of the Fraud workflow?",
+      "Add a hook so case creation starts the triage process.",
+      "Follow-up: dry run the latest version of that process first."
+    ]
+  },
+  "process-design": {
+    "outcome": "tools added",
+    "questions": [
+      "Attach the approval process to the Escalate status of the Fraud workflow.",
+      "Which events already start processes on that workflow?",
+      "Follow-up: submit the latest draft of that process for approval."
+    ]
+  },
+  "process-map": {
+    "outcome": "tools added",
+    "questions": [
+      "What starts processes on the Fraud workflow?",
+      "How many instances are running for it?",
+      "Follow-up: is case 1042 waiting on me?"
+    ]
+  },
+  "process-observer": {
+    "outcome": "tools added",
+    "questions": [
+      "Why is case 1042's process stuck?",
+      "Is the engine backlog or dead-letter queue growing?",
+      "Follow-up: backtest the newest version of that process on the Fraud workflow."
+    ]
+  },
+  "process-operations": {
+    "outcome": "tools added",
+    "questions": [
+      "Which approved processes can I run, and which hooks does the Fraud workflow have?",
+      "Start the triage process for case 1042.",
+      "Follow-up: withdraw my waiting close request on it."
+    ]
+  },
+  "process-recovery": {
+    "outcome": "tools added",
+    "questions": [
+      "Cancel the runaway instance for case 1042.",
+      "Retry the instance with an incident.",
+      "Follow-up: requeue the dead outbox event for that case."
+    ]
+  },
+  "resp-high-availability": {
+    "outcome": "tools added",
+    "questions": [
+      "Which node is the RESP primary and is there quorum?",
+      "Why did it fail over at 02:00?",
+      "Follow-up: did the application's connections drop, and what did the server log?"
+    ]
+  },
+  "resp-observability": {
+    "outcome": "fine as is",
+    "questions": [
+      "Are there slow RESP operations?",
+      "Which calls have grown today?",
+      "Follow-up: did cache pruning remove anything in that window?"
+    ]
+  },
+  "role-registry-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a Fraud Analyst role.",
+      "Who holds the old Analyst role?",
+      "Follow-up: delete it if nobody does."
+    ]
+  },
+  "role-registry-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What can the Analyst role do?",
+      "Who holds it?",
+      "Follow-up: who last changed the role?"
+    ]
+  },
+  "role-registry-permission-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Grant permission 36 to the Fraud Analyst role.",
+      "What does that role already hold?",
+      "Follow-up: remove its Erasure permission."
+    ]
+  },
+  "role-registry-permission-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which permissions does the Analyst role hold?",
+      "Which roles can approve erasures?",
+      "Follow-up: who changed that grant and when?"
+    ]
+  },
+  "role-registry-permission-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would granting permission 36 to Analyst be valid?",
+      "Would a duplicate grant be rejected?",
+      "Follow-up: check the same for Administrator."
+    ]
+  },
+  "role-registry-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a role named Analyst be valid?",
+      "Would renaming the Fraud role to Analyst pass?",
+      "Follow-up: what failed, and would a new name fix it?"
+    ]
+  },
+  "sanctions-entry-source": {
+    "outcome": "fine as is",
+    "questions": [
+      "Which sanctions sources are configured?",
+      "Did the last OFAC load succeed?",
+      "How many rows were rejected, and why?"
+    ]
+  },
+  "session-case-observability": {
+    "outcome": "tools added",
+    "questions": [
+      "How many urgent cases are on card fraud?",
+      "Show the highest-risk ten through the High Value filter.",
+      "How did time to first look change this month?"
+    ]
+  },
+  "status-and-xpath-role-grants": {
+    "outcome": "tools added",
+    "questions": [
+      "Which roles can use the MLRO status?",
+      "Grant Investigators the Account Number XPath field.",
+      "Who else can see that field?"
+    ]
+  },
+  "svirfd-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Which Svirfd entries does Payments have?",
+      "Add one for the ClientIP field.",
+      "Test it against 8.8.8.8."
+    ]
+  },
+  "svirfd-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which models use Svirfd intelligence?",
+      "Who last changed the Payments entry?",
+      "Is Svirfd actually enabled?"
+    ]
+  },
+  "telemetry-log-counters-and-runtime-metrics": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a counter for timeout log lines.",
+      "Is memory or GC growing on any node?",
+      "Follow-up: has my counter fired, and what lines match the regex?"
+    ]
+  },
+  "telemetry-metrics-and-otlp-dispatch": {
+    "outcome": "tools added",
+    "questions": [
+      "Are OTLP exports succeeding?",
+      "What is the value of the invoke counter?",
+      "Follow-up: why is one metric missing from my collector?"
+    ]
+  },
+  "tenant-registry-author": {
+    "outcome": "fine as is",
+    "questions": [
+      "Create a tenant for the new subsidiary.",
+      "Deactivate the test tenant.",
+      "Follow-up: show its settings after the change."
+    ]
+  },
+  "tenant-registry-inspector": {
+    "outcome": "fine as is",
+    "questions": [
+      "Which tenants exist and are active?",
+      "Show the settings of tenant 2.",
+      "Follow-up: who changed it last and what changed?"
+    ]
+  },
+  "tenant-registry-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would a tenant named Acme be valid?",
+      "Would changing tenant 2's adaptation URL pass?",
+      "Follow-up: what failed and why?"
+    ]
+  },
+  "tree-children-inspector-1": {
+    "outcome": "tools added",
+    "questions": [
+      "What request XPaths and tags does the card model have?",
+      "Which datasources and parameters are on the Fraud dashboard?",
+      "Which users and permissions does the Analyst role have?"
+    ]
+  },
+  "tree-children-inspector-2": {
+    "outcome": "tools added",
+    "questions": [
+      "What abstraction rules are under the card model?",
+      "And its gateway rules and case workflows?",
+      "Does the payments model have any exhaustive or HTTP adaptations?"
+    ]
+  },
+  "tree-children-inspector-3": {
+    "outcome": "tools added",
+    "questions": [
+      "Which activation rules does the card model have, in priority order?",
+      "What lists and dictionaries does it use?",
+      "Which XPaths does the Fraud case workflow show?"
+    ]
+  },
+  "tree-children-inspector-4": {
+    "outcome": "tools added",
+    "questions": [
+      "What statuses does the Fraud case workflow have?",
+      "And its forms and actions?",
+      "Which macros and filters are on the AML workflow?"
+    ]
+  },
+  "user-observability": {
+    "outcome": "tools added",
+    "questions": [
+      "Who failed to sign in today?",
+      "Which API keys does the service account svc-scoring hold? Revoke the old one.",
+      "Follow-up: switch me to the Acme tenant."
+    ]
+  },
+  "user-registry-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Create a user jsmith in the Analyst role.",
+      "Who else holds that role?",
+      "Follow-up: move jsmith to Supervisor."
+    ]
+  },
+  "user-registry-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which role is jsmith in?",
+      "List users in the Administrator role.",
+      "Follow-up: when was jsmith's record last changed?"
+    ]
+  },
+  "user-registry-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Would creating jsmith as Analyst be valid?",
+      "Is that email acceptable?",
+      "Follow-up: would moving an existing user to Supervisor pass?"
+    ]
+  },
+  "visualisation-registry-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Which dashboards are in the directory?",
+      "What tiles and roles does the Fraud one have?",
+      "Is it safe to delete?"
+    ]
+  },
+  "visualisation-registry-datasource-author": {
+    "outcome": "tools added",
+    "questions": [
+      "Add a chart of alerts per day to the Fraud dashboard.",
+      "Filter it by the DateFrom parameter.",
+      "Is the SQL permitted and which chart kind fits?"
+    ]
+  },
+  "visualisation-registry-datasource-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What datasources are on the Fraud dashboard?",
+      "What SQL does the volume tile run?",
+      "Which parameters does it expect?"
+    ]
+  },
+  "visualisation-registry-datasource-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Test the SQL of the volume tile on Fraud dashboard.",
+      "What columns would it return?",
+      "Try it with DateFrom set to last week."
+    ]
+  },
+  "visualisation-registry-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "Which dashboards can I see?",
+      "What is on the Fraud one and what inputs does it take?",
+      "Which roles can open it?"
+    ]
+  },
+  "visualisation-registry-parameter-author": {
+    "outcome": "tools added",
+    "questions": [
+      "What parameters does the Fraud dashboard have?",
+      "Add a DateFrom parameter.",
+      "Which datasources use the old Days one?"
+    ]
+  },
+  "visualisation-registry-parameter-inspector": {
+    "outcome": "tools added",
+    "questions": [
+      "What inputs does the Fraud dashboard ask for?",
+      "What is the default for Days?",
+      "Who changed it last?"
+    ]
+  },
+  "visualisation-registry-parameter-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Is a required integer Days default 'abc' valid on Fraud dashboard?",
+      "Does that name clash with an existing one?",
+      "Fix the default and recheck."
+    ]
+  },
+  "visualisation-registry-test-bench": {
+    "outcome": "tools added",
+    "questions": [
+      "Is a dashboard named Fraud Overview valid?",
+      "Check my existing AML dashboard too.",
+      "What if I turn on Show in Directory?"
+    ]
+  },
+  "visualisation-role-grants-and-execution": {
+    "outcome": "tools added",
+    "questions": [
+      "Give Analysts access to the Fraud dashboard.",
+      "Run its volume tile.",
+      "Run it again for the last 7 days."
+    ]
+  }
+}

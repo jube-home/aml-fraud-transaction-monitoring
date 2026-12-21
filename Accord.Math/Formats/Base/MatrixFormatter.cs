@@ -61,12 +61,9 @@ namespace Accord.Math
         /// </returns>
         public string Format(string format, object arg, IFormatProvider formatProvider)
         {
-            var provider = formatProvider as IMatrixFormatProvider;
-            var obj = arg as Array;
-
             // Check if the user has provided the correct format provider
             // for a matrix or if the argument is indeed an array (matrix)
-            if (provider != null && obj != null)
+            if (formatProvider is IMatrixFormatProvider provider && arg is Array obj)
             {
                 return Format(format, obj, provider);
             }
@@ -89,10 +86,9 @@ namespace Accord.Math
             }
 
             // Try to parse the format options passed through the "format" argument
-            string newline, elementFormat;
-            if (!parseOptions(format, out newline, out elementFormat))
+            if (!parseOptions(format, out var newline, out var elementFormat))
             {
-                throw new FormatException(string.Format("The format of '{0}' is invalid.", format));
+                throw new FormatException($"The format of '{format}' is invalid.");
             }
 
             var culture = formatProvider.InnerProvider;
@@ -119,9 +115,8 @@ namespace Accord.Math
                 if (matrix.Rank == 1)
                 {
                     var obj = matrix.GetValue(i);
-                    var row = obj as Array;
 
-                    if (row == null)
+                    if (obj is not Array row)
                     {
                         sb.Append(handleOtherFormats(elementFormat, obj, culture));
                     }
@@ -277,8 +272,7 @@ namespace Accord.Math
         {
             try
             {
-                var obj = arg as IFormattable;
-                if (obj != null)
+                if (arg is IFormattable obj)
                 {
                     return obj.ToString(format, culture);
                 }
@@ -290,7 +284,7 @@ namespace Accord.Math
             }
             catch (FormatException e)
             {
-                throw new FormatException(string.Format("The format of '{0}' is invalid.", format), e);
+                throw new FormatException($"The format of '{format}' is invalid.", e);
             }
 
             return string.Empty;
@@ -306,14 +300,14 @@ namespace Accord.Math
         public static double[][] ParseJagged(string str, IMatrixFormatProvider provider)
         {
             // remove excess spaces
-            str = Regex.Replace(str.Replace('\t', ' '), @" +", " ");
+            str = Regex.Replace(str.Replace('\t', ' '), " +", " ");
 
             // First remove starting and trailing tokens
             str = str.Remove(0, provider.ParseMatrixStart.Length);
             str = str.Remove(str.Length - provider.ParseMatrixEnd.Length, provider.ParseMatrixEnd.Length);
 
             // Now split rows
-            var strRows = str.Split(new[] { provider.ParseRowDelimiter },
+            var strRows = str.Split([provider.ParseRowDelimiter],
                 StringSplitOptions.RemoveEmptyEntries);
             var rows = new List<double[]>();
 
@@ -333,7 +327,7 @@ namespace Accord.Math
                 }
 
                 // Now split rows values
-                var strCols = row.Split(new[] { provider.ParseColDelimiter },
+                var strCols = row.Split([provider.ParseColDelimiter],
                     StringSplitOptions.RemoveEmptyEntries);
                 var values = new List<double>();
 
@@ -356,10 +350,10 @@ namespace Accord.Math
                     values.Add(double.Parse(col, provider.InnerProvider));
                 }
 
-                rows.Add(values.ToArray());
+                rows.Add([.. values]);
             }
 
-            return rows.ToArray();
+            return [.. rows];
         }
 
         /// <summary>

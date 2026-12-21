@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -351,7 +352,7 @@ namespace Jube.Test.Service.EntityAnalysisModelTaskPerformanceCounter
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -360,14 +361,13 @@ namespace Jube.Test.Service.EntityAnalysisModelTaskPerformanceCounter
             await CreateCounterAsync(dbContext, modelGuid, TaskDirection.Read, TaskType.TtlCountersAsync, 2000, 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "totalMicroseconds", sortDirection: "banana");
+            var act = () => service.ListAsync(sortField: "totalMicroseconds", sortDirection: "banana");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine.Select(r => r.TotalMicroseconds).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -376,11 +376,9 @@ namespace Jube.Test.Service.EntityAnalysisModelTaskPerformanceCounter
             await CreateCounterAsync(dbContext, modelGuid, TaskDirection.Read, TaskType.TtlCountersAsync, 2000, 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "notARealColumn");
+            var act = () => service.ListAsync(sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine[0].TaskName.Should().Be("TtlCountersAsync");
-            mine[1].TaskName.Should().Be("SanctionsAsync");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -425,7 +423,7 @@ namespace Jube.Test.Service.EntityAnalysisModelTaskPerformanceCounter
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

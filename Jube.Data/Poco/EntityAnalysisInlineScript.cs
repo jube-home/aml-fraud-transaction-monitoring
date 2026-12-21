@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,20 +20,62 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "A reusable inline script, written in Visual Basic .NET or C# and compiled by Roslyn, that models may attach. The compiled flag and any compilation error are recorded here; the attachment to a model is EntityAnalysisModelInlineScript.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisInlineScript")]
     public class EntityAnalysisInlineScript
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Code { get; set; }
-        [Column] [Nullable] [Key(2)] public string Dependency { get; set; }
-        [Column] [Nullable] [Key(3)] public string Name { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(5)] public byte? LanguageId { get; set; }
-        [Column] [Nullable] [Key(6)] public byte? Compiled { get; set; }
-        [Column] [Nullable] [Key(7)] public string CompileError { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Code { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Dependency { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string Name { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Language the script in Code is compiled as by Roslyn. 1=Visual Basic .NET, 2=C#. Only 2 selects C#, so any other value, NULL included, is compiled as Visual Basic .NET.")]
+        [Key(5)]
+        public byte? LanguageId { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(6)]
+        public byte? Compiled { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(7)]
+        public string CompileError { get; set; }
     }
 }

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن لإدارة طلبات المحو.</value>
+  </data>
+    <data name="KeyNameRequired" xml:space="preserve">
+    <value>اسم المفتاح مطلوب.</value>
+  </data>
+    <data name="KeyNameMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز اسم المفتاح {0} حرفًا.</value>
+  </data>
+    <data name="KeyValueRequired" xml:space="preserve">
+    <value>قيمة المفتاح مطلوبة.</value>
+  </data>
+    <data name="KeyValueMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز قيمة المفتاح {0} حرفًا.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>السبب مطلوب.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز السبب {0} حرفًا.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>السبب مطلوب لرفض طلب المحو.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز الملاحظة {0} حرفًا.</value>
+  </data>
+    <data name="RequestNotFound" xml:space="preserve">
+    <value>لم يتم العثور على طلب المحو.</value>
+  </data>
+    <data name="RequestAlreadyOpen" xml:space="preserve">
+    <value>يوجد بالفعل طلب محو مفتوح لهذا الشخص.</value>
+  </data>
+    <data name="RequestNotPending" xml:space="preserve">
+    <value>لا يمكن البت إلا في طلب قيد الانتظار.</value>
+  </data>
+    <data name="RetractByAnotherUser" xml:space="preserve">
+    <value>لا يمكن سحب الطلب إلا من قبل الشخص الذي قدمه.</value>
+  </data>
+    <data name="DecideOwnRequest" xml:space="preserve">
+    <value>لا يمكن أن يبت في الطلب الشخص الذي قدمه.</value>
+  </data>
+</root>

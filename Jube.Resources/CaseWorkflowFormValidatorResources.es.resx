@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="SqlPermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para redactar validadores SQL.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró el validador.</value>
+  </data>
+    <data name="CaseWorkflowFormGuidRequired" xml:space="preserve">
+    <value>El formulario es obligatorio.</value>
+  </data>
+    <data name="CaseWorkflowFormNotFound" xml:space="preserve">
+    <value>No se encontró el formulario.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="NameTooLong" xml:space="preserve">
+    <value>El nombre tiene más de 100 caracteres.</value>
+  </data>
+    <data name="FieldNameRequired" xml:space="preserve">
+    <value>El nombre del campo es obligatorio.</value>
+  </data>
+    <data name="FieldNameInvalid" xml:space="preserve">
+    <value>El nombre del campo debe empezar por una letra y utilizar solo letras, dígitos y guiones bajos.</value>
+  </data>
+    <data name="FieldNotInForm" xml:space="preserve">
+    <value>La plantilla del formulario no tiene ningún campo con ese nombre.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>El tipo de regla no es uno de los tipos ofrecidos.</value>
+  </data>
+    <data name="ArgumentRequired" xml:space="preserve">
+    <value>Este tipo de regla necesita un valor en {0}.</value>
+  </data>
+    <data name="ArgumentNumber" xml:space="preserve">
+    <value>{0} debe ser un número.</value>
+  </data>
+    <data name="ArgumentWholeNumber" xml:space="preserve">
+    <value>{0} debe ser un número entero igual o superior a cero.</value>
+  </data>
+    <data name="ArgumentRange" xml:space="preserve">
+    <value>El mínimo es mayor que el máximo.</value>
+  </data>
+    <data name="ArgumentOneNeeded" xml:space="preserve">
+    <value>Indique un mínimo, un máximo o ambos.</value>
+  </data>
+    <data name="ArgumentRelation" xml:space="preserve">
+    <value>La relación debe ser una de eq, ne, lt, le, gt o ge.</value>
+  </data>
+    <data name="PatternInvalid" xml:space="preserve">
+    <value>El patrón no es una expresión regular válida.</value>
+  </data>
+    <data name="ArgumentTooLong" xml:space="preserve">
+    <value>{0} supera el límite de {1} caracteres.</value>
+  </data>
+    <data name="OtherFieldNotInForm" xml:space="preserve">
+    <value>La plantilla del formulario no tiene ningún campo llamado {0}.</value>
+  </data>
+    <data name="KindNotForField" xml:space="preserve">
+    <value>Ese tipo de regla no se aplica al tipo de ese campo.</value>
+  </data>
+    <data name="ListNotFound" xml:space="preserve">
+    <value>El modelo no tiene ninguna lista con ese nombre.</value>
+  </data>
+    <data name="DictionaryNotFound" xml:space="preserve">
+    <value>El modelo no tiene ningún diccionario con ese nombre.</value>
+  </data>
+    <data name="SqlRequired" xml:space="preserve">
+    <value>El SQL es obligatorio para este tipo de regla.</value>
+  </data>
+    <data name="SqlTooLong" xml:space="preserve">
+    <value>El SQL supera los 8000 caracteres.</value>
+  </data>
+    <data name="SqlRejected" xml:space="preserve">
+    <value>El SQL fue rechazado: {0}</value>
+  </data>
+    <data name="SqlParameterUnknown" xml:space="preserve">
+    <value>El SQL utiliza el parámetro @{0}, que no es un parámetro integrado ni un campo del formulario.</value>
+  </data>
+    <data name="MessageTooLong" xml:space="preserve">
+    <value>El mensaje supera los 500 caracteres.</value>
+  </data>
+    <data name="TemplateInvalid" xml:space="preserve">
+    <value>La plantilla del formulario no compila: {0}</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres como máximo.</value>
+  </data>
+</root>

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -18,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.Data.Context;
+using Jube.Dto.Authentication;
 using Jube.Dto.Repository.UserRegistry;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.UserRegistry;
@@ -39,15 +42,21 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(UserRegistryService.RequiredPermissions)
                 .WithTags("UserRegistry");
 
             group.MapGet("", GetAsync)
                 .Produces<List<UserRegistryDto>>()
                 .WithName("UserRegistryGetAll");
 
-            group.MapGet("ByEntityAnalysisModelGuid/{roleRegistryGuid:guid}", GetByRoleRegistryGuidAsync)
+            group.MapGet("ByRoleRegistryGuid/{roleRegistryGuid:guid}", GetByRoleRegistryGuidAsync)
                 .Produces<List<UserRegistryDto>>()
                 .WithName("UserRegistryGetByRoleRegistryGuid");
+
+            group.MapGet("ByEntityAnalysisModelGuid/{roleRegistryGuid:guid}", GetByRoleRegistryGuidAsync)
+                .Produces<List<UserRegistryDto>>()
+                .ExcludeFromDescription()
+                .WithName("UserRegistryGetByEntityAnalysisModelGuid");
 
             group.MapGet("{id:int}", GetByIdAsync)
                 .Produces<UserRegistryDto>()
@@ -65,6 +74,11 @@ namespace Jube.App.Endpoints.Repository
             group.MapPost("RevokeTokens/{id:int}", RevokeTokensAsync)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("UserRegistryRevokeTokens");
+
+            group.MapPost("ResetTotp/{id:int}", ResetTotpAsync)
+                .Produces<TotpEnrolmentCodeDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("UserRegistryResetTotp");
 
             group.MapPut("", UpdateAsync)
                 .Produces((int)HttpStatusCode.OK)
@@ -146,7 +160,7 @@ namespace Jube.App.Endpoints.Repository
 
             if (log.IsDebugEnabled)
             {
-                log.Debug($"GET {Base}/ByEntityAnalysisModelGuid/{roleRegistryGuid}: entry user={user}");
+                log.Debug($"GET {Base}/ByRoleRegistryGuid/{roleRegistryGuid}: entry user={user}");
             }
 
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -166,7 +180,7 @@ namespace Jube.App.Endpoints.Repository
                 if (log.IsWarnEnabled)
                 {
                     log.Warn(
-                        $"GET {Base}/ByEntityAnalysisModelGuid/{roleRegistryGuid}: 403 (not authenticated) user={user}");
+                        $"GET {Base}/ByRoleRegistryGuid/{roleRegistryGuid}: 403 (not authenticated) user={user}");
                 }
 
                 return TypedResults.Forbid();
@@ -175,7 +189,7 @@ namespace Jube.App.Endpoints.Repository
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/ByEntityAnalysisModelGuid/{roleRegistryGuid}: 403 user={user}");
+                    log.Warn($"GET {Base}/ByRoleRegistryGuid/{roleRegistryGuid}: 403 user={user}");
                 }
 
                 return TypedResults.Forbid();
@@ -184,14 +198,14 @@ namespace Jube.App.Endpoints.Repository
             {
                 if (log.IsDebugEnabled)
                 {
-                    log.Debug($"GET {Base}/ByEntityAnalysisModelGuid/{roleRegistryGuid}: client cancelled user={user}");
+                    log.Debug($"GET {Base}/ByRoleRegistryGuid/{roleRegistryGuid}: client cancelled user={user}");
                 }
 
                 throw;
             }
             catch (Exception e)
             {
-                log.Error($"GET {Base}/ByEntityAnalysisModelGuid/{roleRegistryGuid}: 500 user={user}", e);
+                log.Error($"GET {Base}/ByRoleRegistryGuid/{roleRegistryGuid}: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -278,7 +292,7 @@ namespace Jube.App.Endpoints.Repository
 
                 var result = await service.InsertAsync(model, token);
 
-                return TypedResults.Ok(UserRegistryService.ToDto(result));
+                return TypedResults.Ok(result);
             }
             catch (NotAuthenticatedException)
             {
@@ -416,7 +430,7 @@ namespace Jube.App.Endpoints.Repository
 
                 var result = await service.UpdateAsync(model, token);
 
-                return TypedResults.Ok(UserRegistryService.ToDto(result));
+                return TypedResults.Ok(result);
             }
             catch (NotAuthenticatedException)
             {
@@ -454,6 +468,21 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
             }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)
@@ -466,6 +495,54 @@ namespace Jube.App.Endpoints.Repository
             catch (Exception e)
             {
                 log.Error($"PUT {Base}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> ResetTotpAsync(
+            int id, HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await UserRegistryService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus, dynamicEnvironment, token);
+
+                var enrolmentCode = await service.ResetTotpAsync(id, token);
+
+                return TypedResults.Ok(enrolmentCode);
+            }
+            catch (NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/ResetTotp/{id}: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.NotFound();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/ResetTotp/{id}: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }

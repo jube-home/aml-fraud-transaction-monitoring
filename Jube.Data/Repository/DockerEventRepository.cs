@@ -20,7 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
-using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 
 namespace Jube.Data.Repository
@@ -72,7 +72,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.EventType != null && w.EventType.ToLower().Contains(lowerSearch)) ||
@@ -91,7 +91,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<DockerEvent> ApplySort(
             IQueryable<DockerEvent> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -103,7 +103,8 @@ namespace Jube.Data.Repository
                 "scope" => query.OrderByField(o => o.Scope, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

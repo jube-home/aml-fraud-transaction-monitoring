@@ -35,7 +35,9 @@ namespace Jube.AskJooby.Tools.Export
             "the cache. You don't get the file's contents back and can't render it yourself -- once this " +
             "returns, just tell the caller it's ready; the download appears on your reply automatically " +
             "when you finish.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ExportCachedTableToCsv(
+#pragma warning restore VSTHRD200
             [Description("The data_pointer returned when the table was cached.")]
             string dataPointer,
             [Description(

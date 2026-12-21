@@ -65,12 +65,9 @@ namespace Jube.Service.Extensions.FinancialIdentifiers
         {
             var digit = FunctionToolInput.Required(digits, nameof(digits), 64).LuhnCheckDigit();
 
-            if (digit < 0)
-            {
-                throw new ArgumentException("digits must contain only 0-9 and spaces.", nameof(digits));
-            }
-
-            return digit;
+            return digit < 0
+                ? throw new ArgumentException("digits must contain only 0-9 and spaces.", nameof(digits))
+                : digit;
         }
 
         [FunctionTool("IsCardExpiryValid")]

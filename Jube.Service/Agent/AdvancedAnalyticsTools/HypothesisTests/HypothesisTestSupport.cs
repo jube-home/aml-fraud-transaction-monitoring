@@ -44,7 +44,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
         internal static void RequireProbability(double value, string parameterName, bool inclusive = false)
         {
-            var valid = !double.IsNaN(value) && (inclusive ? value >= 0 && value <= 1 : value > 0 && value < 1);
+            var valid = !double.IsNaN(value) && (inclusive ? value is >= 0 and <= 1 : value is > 0 and < 1);
 
             if (!valid)
             {
@@ -129,6 +129,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
         {
             var first = values[0];
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (values.All(v => v == first))
             {
                 throw new ArgumentException(
@@ -157,9 +158,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                     parameterName);
             }
 
-            for (var i = 0; i < groups.Length; i++)
+            foreach (var group in groups)
             {
-                RequireValues(groups[i], parameterName, minimumPerGroup);
+                RequireValues(group, parameterName, minimumPerGroup);
             }
         }
 
@@ -202,16 +203,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             var total = table.Sum(r => r!.Sum(c => (long)c));
 
-            if (total == 0)
+            switch (total)
             {
-                throw new ArgumentException("The table contains no observations; every count is zero.", parameterName);
-            }
-
-            if (total > int.MaxValue)
-            {
-                throw new ArgumentException(
-                    "The counts total more than 2 billion, which the test cannot represent. Divide the counts by a common factor.",
-                    parameterName);
+                case 0:
+                    throw new ArgumentException("The table contains no observations; every count is zero.",
+                        parameterName);
+                case > int.MaxValue:
+                    throw new ArgumentException(
+                        "The counts total more than 2 billion, which the test cannot represent. Divide the counts by a common factor.",
+                        parameterName);
             }
         }
 
@@ -363,7 +363,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 Tail = tail,
                 Alpha = alpha,
                 RejectNull = rejected,
-                Warnings = warnings?.ToArray() ?? Array.Empty<string>(),
+                Warnings = warnings?.ToArray() ?? [],
                 Interpretation = sentence
             };
         }
@@ -426,6 +426,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                             .InverseDistributionFunction(1 - tailArea);
 
                     break;
+                case HypothesisProportionIntervalMethod.Wilson:
                 default:
                     var centre = (p + z * z / (2 * n)) / (1 + z * z / n);
                     var half = z * Math.Sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n);
@@ -453,22 +454,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
         {
             var size = Math.Abs(effect);
 
-            if (double.IsNaN(size))
+            return size switch
             {
-                return "undefined";
-            }
-
-            if (size < 0.2)
-            {
-                return "negligible";
-            }
-
-            if (size < 0.5)
-            {
-                return "small";
-            }
-
-            return size < 0.8 ? "medium" : "large";
+                double.NaN => "undefined",
+                < 0.2 => "negligible",
+                < 0.5 => "small",
+                < 0.8 => "medium",
+                _ => "large"
+            };
         }
     }
 }

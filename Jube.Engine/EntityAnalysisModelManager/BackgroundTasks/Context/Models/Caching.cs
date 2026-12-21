@@ -20,21 +20,20 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
 {
     using System.Collections.Concurrent;
     using System.Reflection;
+    using GraphRecall;
     using Jube.Engine.Models;
     using SanctionEntry = Sanctions.Models.SanctionEntry;
 
     public class Caching
     {
-        public ConcurrentDictionary<int, SanctionEntry> SanctionsEntries { get; set; } =
-            new ConcurrentDictionary<int, SanctionEntry>();
+        public ConcurrentDictionary<int, SanctionEntry> SanctionsEntries { get; set; } = new();
 
-        public ConcurrentDictionary<string, byte> SanctionsStopTokens { get; set; } =
-            new ConcurrentDictionary<string, byte>();
+        public ConcurrentDictionary<string, byte> SanctionsStopTokens { get; set; } = new();
 
-        public ConcurrentDictionary<string, Assembly> HashCacheAssembly { get; set; } =
-            new ConcurrentDictionary<string, Assembly>();
+        public GraphRecallCache GraphRecall { get; set; } = new();
 
-        public ConcurrentDictionary<string, HashCacheAssemblyPayload> HashCacheAssemblyMetadata { get; set; } =
-            new ConcurrentDictionary<string, HashCacheAssemblyPayload>();
+        public ConcurrentDictionary<string, Assembly> HashCacheAssembly { get; set; } = new();
+
+        public ConcurrentDictionary<string, HashCacheAssemblyPayload> HashCacheAssemblyMetadata { get; set; } = new();
     }
 }

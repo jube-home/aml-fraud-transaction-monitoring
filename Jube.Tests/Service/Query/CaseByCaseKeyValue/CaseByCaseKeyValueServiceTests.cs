@@ -31,6 +31,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Query.CaseByCaseKeyValue.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -43,8 +44,8 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
     [Collection("Database")]
     public sealed class CaseByCaseKeyValueServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdCaseIds = [];
@@ -88,7 +89,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
-        private Task<Guid> RoleGuidOfAsync(DbContext dbContext, string userName) =>
+        private static Task<Guid> RoleGuidOfAsync(DbContext dbContext, string userName) =>
             dbContext.UserRegistry.Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
 
         private async Task<Fixture> CreateCaseAsync(DbContext dbContext, string ownerUser,
@@ -103,7 +104,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(saved.Id);
 
@@ -118,7 +119,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -131,7 +132,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidOfAsync(dbContext, user),
                     CreatedUser = ownerUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = workflowRoleDeleted,
+                    Deleted = workflowRoleDeleted
                 });
             }
 
@@ -150,7 +151,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 ForeColor = "#112233",
                 BackColor = "#445566",
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -163,7 +164,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidOfAsync(dbContext, user),
                     CreatedUser = ownerUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = statusRoleDeleted,
+                    Deleted = statusRoleDeleted
                 });
             }
 
@@ -190,7 +191,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 ClosedDate = DateTime.UtcNow.AddMinutes(-3),
                 LastClosedStatus = 3,
                 ClosedStatusMigrationDate = DateTime.UtcNow.AddMinutes(-1),
-                CreatedDate = DateTime.UtcNow.AddHours(-1),
+                CreatedDate = DateTime.UtcNow.AddHours(-1)
             }).ConfigureAwait(false);
             createdCaseIds.Add(caseId);
 

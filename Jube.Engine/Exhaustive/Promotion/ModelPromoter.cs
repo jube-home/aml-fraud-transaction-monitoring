@@ -89,21 +89,20 @@ namespace Jube.Engine.Exhaustive.Promotion
             ExhaustiveSearchInstanceTrialInstance exhaustiveSearchInstanceTrialInstance,
             CancellationToken token = default)
         {
-            foreach (var point in Performance.RocPoints(performance.Scores, outputsTesting))
+            foreach (var exhaustiveSearchInstancePromotedTrialInstanceRoc in Performance
+                         .RocPoints(performance.Scores, outputsTesting)
+                         .Select(point => new ExhaustiveSearchInstancePromotedTrialInstanceRoc
+                         {
+                             ExhaustiveSearchInstanceTrialInstanceId =
+                                 exhaustiveSearchInstanceTrialInstance.Id,
+                             Score = point.Score,
+                             FalsePositive = point.Fp,
+                             FalseNegative = point.Fn,
+                             TruePositive = point.Tp,
+                             TrueNegative = point.Tn,
+                             Threshold = point.Threshold
+                         }))
             {
-                var exhaustiveSearchInstancePromotedTrialInstanceRoc =
-                    new ExhaustiveSearchInstancePromotedTrialInstanceRoc
-                    {
-                        ExhaustiveSearchInstanceTrialInstanceId =
-                            exhaustiveSearchInstanceTrialInstance.Id,
-                        Score = point.Score,
-                        FalsePositive = point.Fp,
-                        FalseNegative = point.Fn,
-                        TruePositive = point.Tp,
-                        TrueNegative = point.Tn,
-                        Threshold = point.Threshold
-                    };
-
                 await recorder.InsertRocAsync(exhaustiveSearchInstancePromotedTrialInstanceRoc, token)
                     .ConfigureAwait(false);
             }
@@ -165,8 +164,8 @@ namespace Jube.Engine.Exhaustive.Promotion
         internal Task<ExhaustiveSearchInstancePromotedTrialInstance> PromoteTopologyNetworkAsync(
             Network topologyNetwork, int topologyComplexity,
             ExhaustiveSearchInstanceTrialInstance exhaustiveSearchInstanceTrialInstance,
-            CancellationToken token = default,
-            Outcome calibration = null)
+            Outcome calibration = null,
+            CancellationToken token = default)
         {
             var json = SerializeTopologyNetwork(topologyNetwork);
 
@@ -292,7 +291,7 @@ namespace Jube.Engine.Exhaustive.Promotion
                 dataTesting, outputsTesting, requestedCalibrationMethod);
 
             await PromoteTopologyNetworkAsync(topologyNetwork, topologyComplexity,
-                exhaustiveSearchInstanceTrialInstance, token, calibration).ConfigureAwait(false);
+                exhaustiveSearchInstanceTrialInstance, calibration, token).ConfigureAwait(false);
 
             if (log.IsInfoEnabled)
             {

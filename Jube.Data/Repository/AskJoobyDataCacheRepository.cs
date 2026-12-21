@@ -38,7 +38,7 @@ namespace Jube.Data.Repository
                                                   FROM "AskJoobyDataCache"
                                                   WHERE "PointerKey" = @pointerKey
                                                     AND "TenantRegistryId" = @tenantRegistryId
-                                                    AND ("ExpiresAt" IS NULL OR "ExpiresAt" > now())
+                                                    AND ("ExpiresAt" IS NULL OR "ExpiresAt" > (now() at time zone 'utc'))
                                                   """;
 
         private const string ListByConversationSql = """

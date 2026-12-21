@@ -73,14 +73,7 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
             for (var c = 0; c < components.Length; c++)
             {
                 var vector = components[c];
-                var sum = 0d;
-
-                for (var j = 0; j < prepared.Length; j++)
-                {
-                    sum += vector[j] * prepared[j];
-                }
-
-                scores[c] = sum;
+                scores[c] = prepared.Select((value, j) => vector[j] * value).Sum();
             }
 
             return scores;

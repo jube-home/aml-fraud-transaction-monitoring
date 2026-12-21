@@ -21,7 +21,8 @@ namespace Jube.Data.Repository
 
     public class VisualisationRegistryDatasourceExecutionLogParameterRepository(DbContext dbContext)
     {
-        public async Task InsertAsync(VisualisationRegistryDatasourceExecutionLogParameter model, CancellationToken token = default)
+        public async Task InsertAsync(VisualisationRegistryDatasourceExecutionLogParameter model,
+            CancellationToken token = default)
         {
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
         }

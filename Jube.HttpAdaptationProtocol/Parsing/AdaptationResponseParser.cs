@@ -13,23 +13,31 @@
 
 namespace Jube.HttpAdaptationProtocol.Parsing
 {
-    using System;
     using System.Globalization;
     using log4net;
     using Newtonsoft.Json;
 
     public static class AdaptationResponseParser
     {
-        private static readonly JsonSerializerSettings ResponseSerializerSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings responseSerializerSettings = new()
         {
             MissingMemberHandling = MissingMemberHandling.Ignore
         };
+
+        private const int MaximumLoggedBodyCharacters = 200;
+
+        private static string Truncate(string rawBody)
+        {
+            return rawBody.Length <= MaximumLoggedBodyCharacters
+                ? rawBody
+                : rawBody[..MaximumLoggedBodyCharacters];
+        }
 
         public static Adaptation ParseAdaptationResponse(this string rawBody, ILog log)
         {
             var trimmed = rawBody?.Trim();
 
-            if (String.IsNullOrEmpty(trimmed))
+            if (string.IsNullOrEmpty(trimmed))
             {
                 return new Adaptation
                 {
@@ -47,10 +55,10 @@ namespace Jube.HttpAdaptationProtocol.Parsing
 
             try
             {
-                var adaptation = JsonConvert.DeserializeObject<Adaptation>(trimmed, ResponseSerializerSettings)
+                var adaptation = JsonConvert.DeserializeObject<Adaptation>(trimmed, responseSerializerSettings)
                                  ?? new Adaptation();
 
-                if (!String.IsNullOrEmpty(adaptation.Error) && adaptation.Value is not null)
+                if (!string.IsNullOrEmpty(adaptation.Error) && adaptation.Value is not null)
                 {
                     adaptation = adaptation with
                     {
@@ -65,12 +73,13 @@ namespace Jube.HttpAdaptationProtocol.Parsing
                 if (log.IsWarnEnabled)
                 {
                     log.Warn(
-                        $"Http Adaptation: response body could not be parsed as either a bare number or a v1.1 Adaptation object ({ex.Message}). Body: {rawBody}");
+                        $"Http Adaptation: response body could not be parsed as either a bare number or a v1.1 Adaptation object ({ex.Message}). Body (first {MaximumLoggedBodyCharacters} characters): {Truncate(rawBody)}");
                 }
 
                 return new Adaptation
                 {
-                    Error = "The HTTP Adaptation endpoint returned a response body that could not be parsed as a bare number or a protocol Adaptation object."
+                    Error =
+                        "The HTTP Adaptation endpoint returned a response body that could not be parsed as a bare number or a protocol Adaptation object."
                 };
             }
         }
@@ -84,7 +93,7 @@ namespace Jube.HttpAdaptationProtocol.Parsing
                 candidate = candidate[1..^1].Trim();
             }
 
-            return Double.TryParse(candidate, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+            return double.TryParse(candidate, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
         }
     }
 }

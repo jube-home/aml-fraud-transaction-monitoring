@@ -20,6 +20,8 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.DynamicEnvironment.Logging;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -29,22 +31,35 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("ApplicationLogEntryTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    try
-                    {
-                        await FlushAsync(context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate
+                        .WaitAsync("ApplicationLogEntryTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
 
-                        await Task.Delay(FlushIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
-                            .ConfigureAwait(false);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        context.Services.Log.Error(
-                            $"ApplicationLogEntryStarter: An error in application log entry flushing has been observed as {ex}.");
+                        using var run = job.Start();
+
+                        try
+                        {
+                            await FlushAsync(run, context.Services.TaskCoordinator.CancellationToken)
+                                .ConfigureAwait(false);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+
+                            context.Services.Log.Error(
+                                $"ApplicationLogEntryStarter: An error in application log entry flushing has been observed as {ex}.");
+                        }
                     }
+
+                    await Task.Delay(FlushIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)
@@ -56,14 +71,54 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Error($"ApplicationLogEntryStarter: has produced an error {ex}");
             }
+            finally
+            {
+                await FinalFlushAsync(job).ConfigureAwait(false);
+            }
         }
 
-        private async Task FlushAsync(CancellationToken token)
+        internal static readonly TimeSpan finalFlushTimeout = TimeSpan.FromSeconds(10);
+
+        private async Task FinalFlushAsync(BackgroundJob job)
+        {
+            if (PlatformHoldShutdown.SkipsStoreWork("ApplicationLogEntryTask", context.Services.Log.Info))
+            {
+                return;
+            }
+
+            try
+            {
+                using var finalRun = job.Start();
+                using var bound = new CancellationTokenSource(finalFlushTimeout);
+
+                await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout, CancellationToken.None)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                context.Services.Log.Error(
+                    $"ApplicationLogEntryStarter: The final flush on stopping has failed as {ex}.");
+            }
+        }
+
+        internal static string Fit(string value, int limit)
+        {
+            if (value == null || value.Length <= limit)
+            {
+                return value;
+            }
+
+            return value[..(char.IsHighSurrogate(value[limit - 1]) ? limit - 1 : limit)];
+        }
+
+        private async Task FlushAsync(BackgroundJobRun run, CancellationToken token)
         {
             var drained = ApplicationLogCapture.DrainAll();
 
             if (drained.Count == 0)
             {
+                run.Skipped();
+
                 if (context.Services.Log.IsDebugEnabled)
                 {
                     context.Services.Log.Debug("ApplicationLogEntryStarter: No captured log entries to flush.");
@@ -79,17 +134,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 OccurredDate = record.OccurredDate,
                 Level = record.Level,
-                LoggerName = record.LoggerName,
-                ThreadContext = record.ThreadContext,
-                Message = record.Message,
+                LoggerName = Fit(record.LoggerName, ApplicationLogEntryRepository.LoggerNameLimit),
+                ThreadContext = Fit(record.ThreadContext, ApplicationLogEntryRepository.ThreadContextLimit),
+                Message = Fit(record.Message, ApplicationLogEntryRepository.MessageLimit),
                 Exception = record.Exception,
                 CreatedDate = createdDate,
                 Instance = instance
             }).ToList();
 
-            foreach (var model in models)
+            foreach (var record in drained)
             {
-                context.Services.LogCounterRuleCache?.CheckAndIncrement(model.Message);
+                context.Services.LogCounterRuleCache?.CheckAndIncrement(record.Message);
             }
 
             var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -99,6 +154,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 var repository = new ApplicationLogEntryRepository(dbContext);
                 await repository.BulkCopyAsync(models, token).ConfigureAwait(false);
+                run.Items(models.Count);
 
                 if (context.Services.Log.IsDebugEnabled)
                 {

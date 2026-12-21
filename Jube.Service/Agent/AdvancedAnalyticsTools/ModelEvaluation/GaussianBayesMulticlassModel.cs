@@ -51,7 +51,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
 
                 var max = logs.Max();
-                result[i] = MulticlassMath.Normalise(logs.Select(l => Math.Exp(l - max)).ToArray());
+                result[i] = MulticlassMath.Normalise([.. logs.Select(l => Math.Exp(l - max))]);
             }
 
             return result;
@@ -75,14 +75,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 [ModelText.Fact("Classes", logPriors.Length)],
                 [],
                 null,
-                ModelText.Rank(names, total > 0 ? separation.Select(s => s / total).ToArray() : separation));
+                ModelText.Rank(names, total > 0 ? [.. separation.Select(s => s / total)] : separation));
         }
 
         public static GaussianBayesMulticlassModel Fit(MulticlassConfig c, double[][] x, int[] y, double[]? w,
             int classes)
         {
             var p = x[0].Length;
-            var weights = w ?? Enumerable.Repeat(1d, x.Length).ToArray();
+            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
             var totals = new double[classes];
             var means = Enumerable.Range(0, classes).Select(_ => new double[p]).ToArray();
             var variances = Enumerable.Range(0, classes).Select(_ => new double[p]).ToArray();
@@ -134,7 +134,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
             }
 
-            return new GaussianBayesMulticlassModel(means, variances, totals.Select(t => Math.Log(t / sum)).ToArray());
+            return new GaussianBayesMulticlassModel(means, variances, [.. totals.Select(t => Math.Log(t / sum))]);
         }
     }
 }

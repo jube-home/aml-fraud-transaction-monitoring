@@ -227,7 +227,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         where TInput : ICloneable
 #endif
     {
-        private readonly int max_iter = 1000;
+        private const int MaxIter = 1000;
 
         private double[] beta;
         private double bias;
@@ -277,7 +277,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 eps = value;
@@ -324,15 +324,15 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 upper_bound = C;
             }
 
-            var solver = new DualRegressionSolver(Kernel, w, x, y, beta, random, Token, max_iter, p, eps, lambda,
+            var solver = new DualRegressionSolver(Kernel, w, x, y, beta, random, Token, MaxIter, p, eps, lambda,
                 upper_bound);
 
             solver.Initialize();
             solver.Optimize();
             solver.TraceObjective();
 
-            Model.SupportVectors = new[] { Kernel.CreateVector(w) };
-            Model.Weights = new[] { 1.0 };
+            Model.SupportVectors = [Kernel.CreateVector(w)];
+            Model.Weights = [1.0];
             Model.Threshold = bias;
         }
     }

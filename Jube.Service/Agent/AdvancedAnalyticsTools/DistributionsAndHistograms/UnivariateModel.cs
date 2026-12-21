@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Buffers;
 using Accord.Statistics.Distributions;
 using Accord.Statistics.Distributions.Univariate;
 using Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms.Models;
@@ -19,6 +20,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 {
     internal sealed class UnivariateModel
     {
+        private static readonly SearchValues<char> lineBreaks = SearchValues.Create("\r\n");
+
         private readonly IUnivariateDistribution distribution;
 
         private UnivariateModel(DistributionEntry entry, double[] parameters, object instance)
@@ -72,7 +75,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         public static double[] ValidateParameters(DistributionEntry entry, double[]? parameters, string parameterName)
         {
-            parameters ??= Array.Empty<double>();
+            parameters ??= [];
 
             if (entry.Variadic)
             {
@@ -112,7 +115,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     case ParameterDomain.Positive when value <= 0:
                         throw new ArgumentException(
                             $"{entry.Name} parameter {label} must be greater than 0, got {value}.", parameterName);
-                    case ParameterDomain.UnitInterval when value < 0 || value > 1:
+                    case ParameterDomain.UnitInterval when value is < 0 or > 1:
                         throw new ArgumentException(
                             $"{entry.Name} parameter {label} must be between 0 and 1, got {value}.", parameterName);
                     case ParameterDomain.Integer when Math.Abs(value - Math.Round(value)) > 1e-9:
@@ -127,25 +130,27 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                         throw new ArgumentException(
                             $"{entry.Name} parameter {label} must be a whole number of at least 0, got {value}.",
                             parameterName);
+                    case ParameterDomain.Real:
+                    default:
+                        break;
                 }
             }
 
-            if (entry.Variadic)
+            if (!entry.Variadic)
             {
-                if (parameters.Any(p => p < 0))
-                {
-                    throw new ArgumentException("Every probability must be 0 or more.", parameterName);
-                }
-
-                var sum = parameters.Sum();
-
-                if (Math.Abs(sum - 1.0) > 1e-6)
-                {
-                    throw new ArgumentException($"The probabilities must sum to 1 but sum to {sum}.", parameterName);
-                }
+                return parameters;
             }
 
-            return parameters;
+            if (parameters.Any(p => p < 0))
+            {
+                throw new ArgumentException("Every probability must be 0 or more.", parameterName);
+            }
+
+            var sum = parameters.Sum();
+
+            return Math.Abs(sum - 1.0) > 1e-6
+                ? throw new ArgumentException($"The probabilities must sum to 1 but sum to {sum}.", parameterName)
+                : parameters;
         }
 
         public static UnivariateModel Create(DistributionKind kind, double[]? parameters,
@@ -177,7 +182,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         private static string FirstLine(string message)
         {
-            var index = message.IndexOfAny(new[] { '\r', '\n' });
+            var index = message.AsSpan().IndexOfAny(lineBreaks);
             var line = index >= 0 ? message[..index] : message;
 
             return line.EndsWith('.') ? line : line + ".";
@@ -209,17 +214,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 return double.NaN;
             }
 
-            if (Discrete)
+            if (!Discrete)
             {
-                if (double.IsInfinity(x) || Math.Abs(x - Math.Round(x)) > 1e-9)
-                {
-                    return 0.0;
-                }
-
-                return Safe(() => distribution.ProbabilityFunction(Math.Round(x)));
+                return Safe(() => distribution.ProbabilityFunction(x));
             }
 
-            return Safe(() => distribution.ProbabilityFunction(x));
+            if (double.IsInfinity(x) || Math.Abs(x - Math.Round(x)) > 1e-9)
+            {
+                return 0.0;
+            }
+
+            return Safe(() => distribution.ProbabilityFunction(Math.Round(x)));
         }
 
         public double LogPdf(double x)
@@ -229,37 +234,31 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 return double.NaN;
             }
 
-            if (Discrete)
+            if (!Discrete)
             {
-                if (double.IsInfinity(x) || Math.Abs(x - Math.Round(x)) > 1e-9)
-                {
-                    return double.NegativeInfinity;
-                }
-
-                return Safe(() => distribution.LogProbabilityFunction(Math.Round(x)));
+                return Safe(() => distribution.LogProbabilityFunction(x));
             }
 
-            return Safe(() => distribution.LogProbabilityFunction(x));
+            if (double.IsInfinity(x) || Math.Abs(x - Math.Round(x)) > 1e-9)
+            {
+                return double.NegativeInfinity;
+            }
+
+            return Safe(() => distribution.LogProbabilityFunction(Math.Round(x)));
         }
 
         public double Cdf(double x)
         {
-            if (double.IsNaN(x))
-            {
-                return double.NaN;
-            }
-
-            return Safe(() => distribution.DistributionFunction(Discrete ? Floor(x) : x));
+            return double.IsNaN(x)
+                ? double.NaN
+                : Safe(() => distribution.DistributionFunction(Discrete ? Floor(x) : x));
         }
 
         public double Ccdf(double x)
         {
-            if (double.IsNaN(x))
-            {
-                return double.NaN;
-            }
-
-            return Safe(() => distribution.ComplementaryDistributionFunction(Discrete ? Floor(x) : x));
+            return double.IsNaN(x)
+                ? double.NaN
+                : Safe(() => distribution.ComplementaryDistributionFunction(Discrete ? Floor(x) : x));
         }
 
         public double Quantile(double p)
@@ -274,22 +273,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         public double Hazard(double x)
         {
-            if (double.IsNaN(x))
-            {
-                return double.NaN;
-            }
-
-            return Safe(() => distribution.HazardFunction(Discrete ? Floor(x) : x));
+            return double.IsNaN(x) ? double.NaN : Safe(() => distribution.HazardFunction(Discrete ? Floor(x) : x));
         }
 
         public double CumulativeHazard(double x)
         {
-            if (double.IsNaN(x))
-            {
-                return double.NaN;
-            }
-
-            return Safe(() => distribution.CumulativeHazardFunction(Discrete ? Floor(x) : x));
+            return double.IsNaN(x)
+                ? double.NaN
+                : Safe(() => distribution.CumulativeHazardFunction(Discrete ? Floor(x) : x));
         }
 
         public double Between(double a, double b)
@@ -328,9 +319,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             var sum = 0.0;
 
-            for (var i = 0; i < data.Count; i++)
+            foreach (var datum in data)
             {
-                var l = LogPdf(data[i]);
+                var l = LogPdf(datum);
 
                 if (double.IsNaN(l))
                 {

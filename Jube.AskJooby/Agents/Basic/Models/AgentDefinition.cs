@@ -28,5 +28,6 @@ namespace Jube.AskJooby.Agents.Basic.Models
         bool RequiresPreservationSnapshot = false,
         string? DisplayName = null,
         bool RequiresLandlord = false,
-        string? CompletionWord = null);
+        string? CompletionWord = null,
+        bool ScreensReplyTopic = true);
 }

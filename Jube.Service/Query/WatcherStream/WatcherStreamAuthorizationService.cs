@@ -34,6 +34,29 @@ namespace Jube.Service.Query.WatcherStream
         public string UserName { get; }
         public int TenantRegistryId { get; }
 
+        public static IReadOnlyList<int> StreamPermissions => permissions;
+
+        public static async Task<bool> StillAuthorisedAsync(DbContext dbContext, string? userName,
+            int tenantRegistryId, ILog log, IStringLocalizerFactory stringLocalizerFactory,
+            CancellationToken token = default)
+        {
+            try
+            {
+                var current = await CreateAsync(dbContext, userName, log, stringLocalizerFactory, token)
+                    .ConfigureAwait(false);
+
+                return current.TenantRegistryId == tenantRegistryId;
+            }
+            catch (NotAuthenticatedException)
+            {
+                return false;
+            }
+            catch (ForbiddenException)
+            {
+                return false;
+            }
+        }
+
         public static async Task<WatcherStreamAuthorizationService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
             CancellationToken token = default)
@@ -66,18 +89,18 @@ namespace Jube.Service.Query.WatcherStream
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (!permissionValidation.Validate(permissions))
+            if (permissionValidation.Validate(permissions))
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn(
-                        $"WatcherStream.Create: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
-                }
-
-                throw new ForbiddenException(strings[WatcherStreamResources.PermissionDenied], permissions);
+                return new WatcherStreamAuthorizationService(userName, resolvedTenantRegistryId.Value);
             }
 
-            return new WatcherStreamAuthorizationService(userName, resolvedTenantRegistryId.Value);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn(
+                    $"WatcherStream.Create: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[WatcherStreamResources.PermissionDenied], permissions);
         }
     }
 }

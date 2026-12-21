@@ -1,0 +1,4 @@
+src/generated/
+src/ruleBuilder/__tests__/doT.vendored.cjs
+src/ruleBuilder/__tests__/operatorAgreement.generated.json
+src/ruleBuilder/__tests__/operatorCatalogue.snapshot.json

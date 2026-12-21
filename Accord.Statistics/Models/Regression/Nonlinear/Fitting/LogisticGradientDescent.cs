@@ -195,7 +195,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (regression == null)
@@ -270,7 +270,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
                 }
 
                 // Return the maximum parameter change
-                this.Previous = previous;
+                Previous = previous;
                 for (var i = 0; i < previous.Length; i++)
                 {
                     deltas[i] = System.Math.Abs(regression.GetCoefficient(i) - previous[i]) /
@@ -330,7 +330,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (outputs[0].Length != 1)
             {
-                throw new ArgumentException("Function must have a single output.", "outputs");
+                throw new ArgumentException("Function must have a single output.", nameof(outputs));
             }
 
             var output = new double[outputs.Length];
@@ -350,7 +350,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             var old = convergence.Iterations;
             convergence.Iterations = 1;
-            Learn(new[] { input }, new[] { output });
+            Learn([input], [output]);
             convergence.Iterations = old;
             return deltas.Max();
         }

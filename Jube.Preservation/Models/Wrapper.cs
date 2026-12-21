@@ -26,5 +26,7 @@ namespace Jube.Preservation.Models
         [Key(0)] public int Version { get; set; }
         [Key(2)] public Guid Guid { get; set; }
         [Key(3)] public Payload? Payload { get; set; }
+        [Key(4)] public PackageOptions? Options { get; set; }
+        [Key(5)] public List<InFlightInstance>? TrainingInstances { get; set; }
     }
 }

@@ -44,7 +44,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireLevel(confidenceLevel, nameof(confidenceLevel));
 
-            if (!Enum.IsDefined(typeof(StepwiseDirection), direction))
+            if (!Enum.IsDefined(direction))
             {
                 throw new ArgumentException("Unknown direction. Use Forward, Backward or Both.", nameof(direction));
             }
@@ -56,7 +56,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     nameof(criterion));
             }
 
-            if (!(entryPValue > 0 && entryPValue < 1) || !(exitPValue > 0 && exitPValue <= 1) ||
+            if (entryPValue is not (> 0 and < 1) || exitPValue is not (> 0 and <= 1) ||
                 exitPValue < entryPValue)
             {
                 throw new ArgumentException(
@@ -123,7 +123,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     Variable = data.Names[move.Value.Variable],
                     CriterionValue = move.Value.Value,
                     PValue = movedP,
-                    ModelAfterStep = current.OrderBy(v => v).Select(v => data.Names[v]).ToArray()
+                    ModelAfterStep = [.. current.OrderBy(v => v).Select(v => data.Names[v])]
                 });
             }
 
@@ -133,11 +133,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new StepwiseRegressionResult
             {
-                SelectedVariables = ordered.Select(v => data.Names[v]).ToArray(),
-                RemovedVariables = Enumerable.Range(0, data.P).Where(v => !ordered.Contains(v))
-                    .Select(v => data.Names[v]).ToArray(),
-                Steps = steps.ToArray(),
-                FinalModel = LinearReporting.Summarise(finalFit, ordered.Select(v => data.Names[v]).ToArray(),
+                SelectedVariables = [.. ordered.Select(v => data.Names[v])],
+                RemovedVariables =
+                [
+                    .. Enumerable.Range(0, data.P).Where(v => !ordered.Contains(v))
+                        .Select(v => data.Names[v])
+                ],
+                Steps = [.. steps],
+                FinalModel = LinearReporting.Summarise(finalFit, [.. ordered.Select(v => data.Names[v])],
                     finalRows,
                     confidenceLevel, false, data.Dropped),
                 Criterion = criterion.ToString()
@@ -163,14 +166,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             int topModels = 10,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (!Enum.IsDefined(typeof(ModelSelectionCriterion), criterion) ||
+            if (!Enum.IsDefined(criterion) ||
                 criterion == ModelSelectionCriterion.PValue)
             {
                 throw new ArgumentException("Use Aic, Bic, AdjustedRSquared or MallowsCp as the criterion.",
                     nameof(criterion));
             }
 
-            if (topModels < 1 || topModels > 100)
+            if (topModels is < 1 or > 100)
             {
                 throw new ArgumentException("topModels must be between 1 and 100.", nameof(topModels));
             }
@@ -191,7 +194,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             }
 
             var cap = maximumSubsetSize == 0 ? data.P : maximumSubsetSize;
-            var full = SubsetFitting.TryFit(data, Enumerable.Range(0, data.P).ToList());
+            var full = SubsetFitting.TryFit(data, [.. Enumerable.Range(0, data.P)]);
 
             if (full == null)
             {
@@ -223,7 +226,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
                 scores.Add(new SubsetModelScore
                 {
-                    Variables = subset.Select(j => data.Names[j]).ToArray(),
+                    Variables = [.. subset.Select(j => data.Names[j])],
                     Size = subset.Count,
                     RSquared = fit.RSquared,
                     AdjustedRSquared = fit.AdjustedRSquared,
@@ -240,6 +243,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     nameof(inputs));
             }
 
+            var ranked = scores.OrderBy(Key).ToList();
+
+            return new BestSubsetResult
+            {
+                TopModels = [.. ranked.Take(topModels)],
+                BestPerSize =
+                [
+                    .. scores.GroupBy(s => s.Size).OrderBy(g => g.Key).Select(g => g.OrderBy(Key).First())
+                ],
+                ModelsEvaluated = scores.Count,
+                ModelsSkippedAsCollinear = skipped,
+                Criterion = criterion.ToString()
+            };
+
             double Key(SubsetModelScore s)
             {
                 return criterion switch
@@ -250,18 +267,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     _ => s.MallowsCp
                 };
             }
-
-            var ranked = scores.OrderBy(Key).ToList();
-
-            return new BestSubsetResult
-            {
-                TopModels = ranked.Take(topModels).ToArray(),
-                BestPerSize = scores.GroupBy(s => s.Size).OrderBy(g => g.Key).Select(g => g.OrderBy(Key).First())
-                    .ToArray(),
-                ModelsEvaluated = scores.Count,
-                ModelsSkippedAsCollinear = skipped,
-                Criterion = criterion.ToString()
-            };
         }
 
         [AdvancedAnalyticsTool("CompareModelsByInformationCriteria")]
@@ -332,19 +337,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new InformationCriterionComparison
             {
-                Models = modelNames.Select((n, i) => new InformationCriterionRow
-                {
-                    Model = n,
-                    LogLikelihood = logLikelihoods[i],
-                    Parameters = parameterCounts[i],
-                    Aic = aic[i],
-                    Aicc = aicc[i],
-                    Bic = bic[i],
-                    DeltaAic = aic[i] - bestAic,
-                    DeltaBic = bic[i] - bestBic,
-                    AkaikeWeight = akaike[i] / akaikeSum,
-                    BicWeight = bayes[i] / bayesSum
-                }).ToArray(),
+                Models =
+                [
+                    .. modelNames.Select((n, i) => new InformationCriterionRow
+                    {
+                        Model = n,
+                        LogLikelihood = logLikelihoods[i],
+                        Parameters = parameterCounts[i],
+                        Aic = aic[i],
+                        Aicc = aicc[i],
+                        Bic = bic[i],
+                        DeltaAic = aic[i] - bestAic,
+                        DeltaBic = bic[i] - bestBic,
+                        AkaikeWeight = akaike[i] / akaikeSum,
+                        BicWeight = bayes[i] / bayesSum
+                    })
+                ],
                 BestByAic = modelNames[Array.IndexOf(aic, bestAic)],
                 BestByBic = modelNames[Array.IndexOf(bic, bestBic)],
                 Observations = observations
@@ -373,18 +381,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 }
             }
 
-            if (direction != StepwiseDirection.Forward)
+            if (direction == StepwiseDirection.Forward)
             {
-                foreach (var v in current)
-                {
-                    var trial = current.Where(j => j != v).OrderBy(j => j).ToList();
-                    var fit = SubsetFitting.TryFit(data, trial);
+                return best;
+            }
 
-                    if (fit != null && SubsetFitting.Score(fit, criterion) < baseline - 1e-9 &&
-                        (best == null || SubsetFitting.Score(fit, criterion) < best.Value.Value))
-                    {
-                        best = ("Remove", v, fit, SubsetFitting.Score(fit, criterion));
-                    }
+            foreach (var v in current)
+            {
+                var trial = current.Where(j => j != v).OrderBy(j => j).ToList();
+                var fit = SubsetFitting.TryFit(data, trial);
+
+                if (fit != null && SubsetFitting.Score(fit, criterion) < baseline - 1e-9 &&
+                    (best == null || SubsetFitting.Score(fit, criterion) < best.Value.Value))
+                {
+                    best = ("Remove", v, fit, SubsetFitting.Score(fit, criterion));
                 }
             }
 
@@ -423,33 +433,39 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 }
             }
 
-            if (direction != StepwiseDirection.Forward && current.Count > 0)
+            if (direction == StepwiseDirection.Forward || current.Count <= 0)
             {
-                var ordered = current.OrderBy(j => j).ToList();
-                var worst = -1;
-                var worstP = exit;
+                return null;
+            }
 
-                for (var i = 0; i < ordered.Count; i++)
+            var ordered = current.OrderBy(j => j).ToList();
+            var worst = -1;
+            var worstP = exit;
+
+            for (var i = 0; i < ordered.Count; i++)
+            {
+                var p = SubsetFitting.SlopePValue(currentFit, i + 1);
+
+                if (!(p > worstP))
                 {
-                    var p = SubsetFitting.SlopePValue(currentFit, i + 1);
-
-                    if (p > worstP)
-                    {
-                        worstP = p;
-                        worst = ordered[i];
-                    }
+                    continue;
                 }
 
-                if (worst >= 0)
-                {
-                    var trial = ordered.Where(j => j != worst).ToList();
-                    var fit = SubsetFitting.TryFit(data, trial);
+                worstP = p;
+                worst = ordered[i];
+            }
 
-                    if (fit != null)
-                    {
-                        return ("Remove", worst, fit, worstP);
-                    }
-                }
+            if (worst < 0)
+            {
+                return null;
+            }
+
+            var removeTrial = ordered.Where(j => j != worst).ToList();
+            var removeFit = SubsetFitting.TryFit(data, removeTrial);
+
+            if (removeFit != null)
+            {
+                return ("Remove", worst, removeFit, worstP);
             }
 
             return null;

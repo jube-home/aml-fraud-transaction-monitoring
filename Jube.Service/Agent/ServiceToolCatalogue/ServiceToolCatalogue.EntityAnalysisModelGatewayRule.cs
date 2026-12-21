@@ -32,7 +32,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelGatewayRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelGatewayRuleFilter", OperationKind.Read, true, false,
-                    "Returns the Gateway Rules matching query builder JSON, keyset-paged and capped.",
+                    "Returns the Gateway Rules matching query builder JSON, keyset-paged and capped." +
+                    " Rules whose name starts with Example on the demonstration model are worked examples of the rule language; filter Description for the construct wanted.",
                     EntityAnalysisModelGatewayRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelGatewayRuleCount", OperationKind.Read, true, false,

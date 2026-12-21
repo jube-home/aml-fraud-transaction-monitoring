@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using Poco;
     using Dto.Payload;
 
@@ -31,9 +30,9 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
         {
             var query = BuildFilteredQuery(from, to, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap);
+                .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToListAsync(token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var caseCreation = rows.Select(s => (double)s.CaseCreation.GetValueOrDefault())
                 .ToArray();
@@ -44,6 +43,21 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
             var notification = rows.Select(s => (double)s.Notification.GetValueOrDefault())
                 .ToArray();
 
+            var webhook = rows.Select(s => (double)s.Webhook.GetValueOrDefault())
+                .ToArray();
+
+            var process = rows.Select(s => (double)s.Process.GetValueOrDefault())
+                .ToArray();
+
+            var asynchronousInvoke = rows.Select(s => (double)s.AsynchronousInvoke.GetValueOrDefault())
+                .ToArray();
+
+            var callback = rows.Select(s => (double)s.AsynchronousCallback.GetValueOrDefault())
+                .ToArray();
+
+            var implicitAsyncOverdue = rows.Select(s => (double)s.AsynchronousImplicitAsyncOverdue.GetValueOrDefault())
+                .ToArray();
+
             var asynchronousEntityInvoke = rows.Select(_ => 0d).ToArray();
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
@@ -51,7 +65,12 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
                 ["caseCreation"] = caseCreation,
                 ["tagging"] = tagging,
                 ["notification"] = notification,
-                ["asynchronousEntityInvoke"] = asynchronousEntityInvoke
+                ["webhook"] = webhook,
+                ["process"] = process,
+                ["asynchronousEntityInvoke"] = asynchronousEntityInvoke,
+                ["asynchronousInvoke"] = asynchronousInvoke,
+                ["callback"] = callback,
+                ["implicitAsyncOverdue"] = implicitAsyncOverdue
             });
         }
 

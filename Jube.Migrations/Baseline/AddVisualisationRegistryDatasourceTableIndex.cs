@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429125025)]
-    public class AddVisualisationRegistryDatasourceTableIndex : Migration
+    public class AddVisualisationRegistryDatasourceTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -124,98 +125,6 @@ namespace Jube.Migrations.Baseline
                                     "        field: \"Frequency\"," + Environment.NewLine +
                                     "        categoryField: \"ActivationRuleName\"," + Environment.NewLine +
                                     "        name: \"Frequency\"" + Environment.NewLine +
-                                    "    }]," + Environment.NewLine +
-                                    "    valueAxis: {" + Environment.NewLine +
-                                    "        max: 140000," + Environment.NewLine +
-                                    "        line: {" + Environment.NewLine +
-                                    "            visible: false" + Environment.NewLine +
-                                    "        }," + Environment.NewLine +
-                                    "        minorGridLines: {" + Environment.NewLine +
-                                    "            visible: true" + Environment.NewLine +
-                                    "        }," + Environment.NewLine +
-                                    "        labels: {" + Environment.NewLine +
-                                    "            rotation: \"auto\"" + Environment.NewLine +
-                                    "        }" + Environment.NewLine +
-                                    "    }," + Environment.NewLine +
-                                    "    tooltip: {" + Environment.NewLine +
-                                    "        visible: true," + Environment.NewLine +
-                                    "        template: \"#= series.name #: #= value #\"" + Environment.NewLine +
-                                    "    }" + Environment.NewLine +
-                                    "})" + Environment.NewLine
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasource").Row(new
-            {
-                VisualisationRegistryId = 2,
-                Name = "ExamplePie",
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                VisualisationTypeId = 1,
-                Command = "select " + Environment.NewLine +
-                          "\"MCC\"," + Environment.NewLine +
-                          "\"Frequency\"," + Environment.NewLine +
-                          "\"Sum\" " + Environment.NewLine +
-                          "from \"ExampleCustomerCaseManagement\" " + Environment.NewLine +
-                          "where \"AccountId\" = @AccountId " + Environment.NewLine +
-                          "order by \"Frequency\" desc",
-                Priority = 1,
-                IncludeGrid = 0,
-                IncludeDisplay = 1,
-                ColumnSpan = 3,
-                RowSpan = 2,
-                VisualisationText = "({" + Environment.NewLine +
-                                    "    legend: {" + Environment.NewLine +
-                                    "        position: \"bottom\"" + Environment.NewLine +
-                                    "    }," + Environment.NewLine +
-                                    "    series: [{" + Environment.NewLine +
-                                    "        type: \"pie\"," + Environment.NewLine +
-                                    "        field: \"Frequency\"," + Environment.NewLine +
-                                    "        categoryField: \"MCC\"" + Environment.NewLine +
-                                    "    }]," + Environment.NewLine +
-                                    "    seriesColors: [\"#03a9f4\", \"#ff9800\", \"#fad84a\", \"#4caf50\"]," +
-                                    Environment.NewLine +
-                                    "    tooltip: {" + Environment.NewLine +
-                                    "        visible: true," + Environment.NewLine +
-                                    "        template: \"${ category } - ${ value }%\"" + Environment.NewLine +
-                                    "    }" + Environment.NewLine +
-                                    "})" + Environment.NewLine
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasource").Row(new
-            {
-                VisualisationRegistryId = 2,
-                Name = "ExampleBar",
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                VisualisationTypeId = 1,
-                Command = "select " + Environment.NewLine +
-                          "\"MCC\"," + Environment.NewLine +
-                          "\"Frequency\"," + Environment.NewLine +
-                          "\"Sum\" " + Environment.NewLine +
-                          "from \"ExampleCustomerCaseManagement\" " + Environment.NewLine +
-                          "where \"AccountId\" = @AccountId " + Environment.NewLine +
-                          "order by \"Frequency\" desc",
-                Priority = 2,
-                IncludeGrid = 0,
-                IncludeDisplay = 1,
-                ColumnSpan = 3,
-                RowSpan = 2,
-                VisualisationText = "({" + Environment.NewLine +
-                                    "    legend: {" + Environment.NewLine +
-                                    "        visible: false" + Environment.NewLine +
-                                    "    }," + Environment.NewLine +
-                                    "    seriesDefaults: {" + Environment.NewLine +
-                                    "        type: \"bar\"" + Environment.NewLine +
-                                    "    }," + Environment.NewLine +
-                                    "    series: [" + Environment.NewLine +
-                                    "        {" + Environment.NewLine +
-                                    "        field: \"Sum\"," + Environment.NewLine +
-                                    "        categoryField: \"MCC\"," + Environment.NewLine +
-                                    "        name: \"Sum\"" + Environment.NewLine +
                                     "    }]," + Environment.NewLine +
                                     "    valueAxis: {" + Environment.NewLine +
                                     "        max: 140000," + Environment.NewLine +

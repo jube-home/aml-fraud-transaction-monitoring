@@ -71,9 +71,9 @@ namespace Accord.Math
             for (var j = 0; j < a[0].Length; j++)
             {
                 double sum = 0;
-                for (var i = 0; i < a.Length; i++)
+                foreach (var row in a)
                 {
-                    sum += System.Math.Abs(a[i][j]);
+                    sum += System.Math.Abs(row[j]);
                 }
 
                 if (sum > max)

@@ -111,12 +111,7 @@ namespace Accord.Math
             get
             {
                 var j = Array.IndexOf(Indices, i);
-                if (j >= 0)
-                {
-                    return Values[j];
-                }
-
-                return default;
+                return j >= 0 ? Values[j] : default;
             }
             set
             {

@@ -14,6 +14,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints
 {
@@ -23,6 +24,8 @@ namespace Jube.App.Endpoints
         {
             endpoints.MapGet("/api/Session/Extend", Results.NoContent)
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
+                .Produces(StatusCodes.Status204NoContent)
                 .WithName("SessionExtend")
                 .WithTags("Session");
         }

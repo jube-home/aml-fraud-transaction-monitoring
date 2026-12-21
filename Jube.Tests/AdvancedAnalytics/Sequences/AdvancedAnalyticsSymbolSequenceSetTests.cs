@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using FluentAssertions;
 using Jube.Engine.AdvancedAnalytics.Sequences;
 using Jube.Engine.AdvancedAnalytics.Serialisation.Exceptions;
@@ -20,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Sequences
 {
+    [Trait("Category", "Unit")]
     public class AdvancedAnalyticsSymbolSequenceSetTests
     {
         [Fact]

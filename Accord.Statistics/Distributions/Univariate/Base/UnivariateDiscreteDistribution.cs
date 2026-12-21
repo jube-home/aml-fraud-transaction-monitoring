@@ -138,10 +138,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (!stdDev.HasValue)
-                {
-                    stdDev = System.Math.Sqrt(Variance);
-                }
+                stdDev ??= System.Math.Sqrt(Variance);
 
                 return stdDev.Value;
             }
@@ -408,10 +405,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (median == null)
-                {
-                    median = InverseDistributionFunction(0.5);
-                }
+                median ??= InverseDistributionFunction(0.5);
 
 #if DEBUG
                 double expected = BaseInverseDistributionFunction(0.5);
@@ -459,7 +453,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 throw new InvalidOperationException("CDF computation generated NaN values.");
             }
 
-            if (result < 0 || result > 1)
+            if (result is < 0 or > 1)
             {
                 throw new InvalidOperationException("CDF computation generated values out of the [0,1] range.");
             }
@@ -488,14 +482,14 @@ namespace Accord.Statistics.Distributions.Univariate
 #endif
             double p)
         {
-            if (p < 0.0 || p > 1.0)
+            if (p is < 0.0 or > 1.0)
             {
-                throw new ArgumentOutOfRangeException("p", "Value must be between 0 and 1.");
+                throw new ArgumentOutOfRangeException(nameof(p), "Value must be between 0 and 1.");
             }
 
             if (double.IsNaN(p))
             {
-                throw new ArgumentOutOfRangeException("p", "Value is Not-a-Number (NaN).");
+                throw new ArgumentOutOfRangeException(nameof(p), "Value is Not-a-Number (NaN).");
             }
 
             if (p == 0)
@@ -561,7 +555,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 throw new InvalidOperationException("CCDF computation generated NaN values.");
             }
 
-            if (result < 0 || result > 1)
+            if (result is < 0 or > 1)
             {
                 throw new InvalidOperationException("CCDF computation generated values out of the [0,1] range.");
             }
@@ -632,20 +626,15 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </value>
         public virtual IntRange GetRange(double percentile)
         {
-            if (percentile <= 0 || percentile > 1)
+            if (percentile is <= 0 or > 1)
             {
-                throw new ArgumentOutOfRangeException("percentile", "The percentile must be between 0 and 1.");
+                throw new ArgumentOutOfRangeException(nameof(percentile), "The percentile must be between 0 and 1.");
             }
 
             var a = InverseDistributionFunction(1.0 - percentile);
             var b = InverseDistributionFunction(percentile);
 
-            if (b > a)
-            {
-                return new IntRange(a, b);
-            }
-
-            return new IntRange(b, a);
+            return b > a ? new IntRange(a, b) : new IntRange(b, a);
         }
 
         /// <summary>
@@ -734,7 +723,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (a >= b)
             {
-                throw new ArgumentOutOfRangeException("b",
+                throw new ArgumentOutOfRangeException(nameof(b),
                     "The start of the interval a must be smaller than b.");
             }
 
@@ -828,7 +817,7 @@ namespace Accord.Statistics.Distributions.Univariate
                         {
                             while (f > p)
                             {
-                                lower = lower - 2 * lower;
+                                lower -= 2 * lower;
                                 f = DistributionFunction(lower);
                             }
                         }
@@ -836,7 +825,7 @@ namespace Accord.Statistics.Distributions.Univariate
                         {
                             while (f < p)
                             {
-                                lower = lower - 2 * lower;
+                                lower -= 2 * lower;
                                 f = DistributionFunction(lower);
                             }
                         }
@@ -1387,12 +1376,9 @@ namespace Accord.Statistics.Distributions.Univariate
                 return DistributionFunction(int.MinValue);
             }
 
-            if (double.IsPositiveInfinity(x[0]))
-            {
-                return DistributionFunction(int.MaxValue);
-            }
-
-            return DistributionFunction((int)x[0]);
+            return double.IsPositiveInfinity(x[0])
+                ? DistributionFunction(int.MaxValue)
+                : DistributionFunction((int)x[0]);
         }
 
         double IUnivariateDistribution.DistributionFunction(double x)
@@ -1402,12 +1388,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 return DistributionFunction(int.MinValue);
             }
 
-            if (double.IsPositiveInfinity(x))
-            {
-                return DistributionFunction(int.MaxValue);
-            }
-
-            return DistributionFunction((int)x);
+            return double.IsPositiveInfinity(x) ? DistributionFunction(int.MaxValue) : DistributionFunction((int)x);
         }
 
         double IUnivariateDistribution.DistributionFunction(double a, double b)
@@ -1455,12 +1436,9 @@ namespace Accord.Statistics.Distributions.Univariate
                 return ComplementaryDistributionFunction(int.MinValue);
             }
 
-            if (double.IsPositiveInfinity(x[0]))
-            {
-                return ComplementaryDistributionFunction(int.MaxValue);
-            }
-
-            return ComplementaryDistributionFunction((int)x[0]);
+            return double.IsPositiveInfinity(x[0])
+                ? ComplementaryDistributionFunction(int.MaxValue)
+                : ComplementaryDistributionFunction((int)x[0]);
         }
 
         double IDistribution.ProbabilityFunction(double[] x)
@@ -1470,12 +1448,9 @@ namespace Accord.Statistics.Distributions.Univariate
                 return ProbabilityMassFunction(int.MinValue);
             }
 
-            if (double.IsPositiveInfinity(x[0]))
-            {
-                return ProbabilityMassFunction(int.MaxValue);
-            }
-
-            return ProbabilityMassFunction((int)x[0]);
+            return double.IsPositiveInfinity(x[0])
+                ? ProbabilityMassFunction(int.MaxValue)
+                : ProbabilityMassFunction((int)x[0]);
         }
 
         double IDistribution.LogProbabilityFunction(double[] x)
@@ -1535,70 +1510,62 @@ namespace Accord.Statistics.Distributions.Univariate
 
         void IDistribution.Fit(Array observations, double[] weights, IFittingOptions options)
         {
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate, weights, options);
                 return;
             }
 
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 var concat = multivariate.Concatenate();
                 Fit(concat, weights, options);
                 return;
             }
 
-            var iunivariate = observations as int[];
-            if (iunivariate != null)
+            if (observations is int[] iunivariate)
             {
                 Fit(iunivariate, weights, options);
                 return;
             }
 
-            var imultivariate = observations as int[][];
-            if (imultivariate != null)
+            if (observations is int[][] imultivariate)
             {
                 var concat = imultivariate.Concatenate();
                 Fit(concat, weights, options);
                 return;
             }
 
-            throw new ArgumentException("Invalid input type.", "observations");
+            throw new ArgumentException("Invalid input type.", nameof(observations));
         }
 
         void IDistribution.Fit(Array observations, int[] weights, IFittingOptions options)
         {
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate, weights, options);
                 return;
             }
 
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate.Concatenate(), weights, options);
                 return;
             }
 
-            var iunivariate = observations as int[];
-            if (iunivariate != null)
+            if (observations is int[] iunivariate)
             {
                 Fit(iunivariate, weights, options);
                 return;
             }
 
-            var imultivariate = observations as int[][];
-            if (imultivariate != null)
+            if (observations is int[][] imultivariate)
             {
                 Fit(imultivariate.Concatenate(), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Invalid input type.", "observations");
+            throw new ArgumentException("Invalid input type.", nameof(observations));
         }
 
         #endregion

@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRulesWithSearchKeys;
@@ -37,8 +38,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
         {
             var window = TimeWindow.Calculate(TimeWindowKind.TtlCounter, interval, value, reference);
 
-            window.From.Should().Be(DateTime.Parse(from, null, System.Globalization.DateTimeStyles.AdjustToUniversal |
-                                                               System.Globalization.DateTimeStyles.AssumeUniversal));
+            window.From.Should().Be(DateTime.Parse(from, CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal));
 
             window.From.Should().Be(TtlCounterExtensions.ApplyTtlCounterInterval(reference, interval, value));
             window.To.Should().Be(reference);

@@ -111,7 +111,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </summary>
         protected MultivariateDiscreteDistribution(int dimension)
         {
-            this.Dimension = dimension;
+            Dimension = dimension;
         }
 
         /// <summary>
@@ -210,10 +210,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double DistributionFunction(int[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerDistributionFunction(x);
         }
@@ -234,10 +231,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double ComplementaryDistributionFunction(int[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerComplementaryDistributionFunction(x);
         }
@@ -293,7 +287,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random observations drawn from this distribution.</returns>
         public double[] Generate(double[] result, Random source)
         {
-            return Generate(1, new[] { result }, source)[0];
+            return Generate(1, [result], source)[0];
         }
 
         double[] IRandomNumberGenerator<double[]>.Generate()
@@ -381,10 +375,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random vector of observations drawn from this distribution.</returns>
         public virtual int[][] Generate(int samples, int[][] result, Random source)
         {
-            if (generator == null)
-            {
-                generator = MetropolisHasting.Discrete(Dimension, this);
-            }
+            generator ??= MetropolisHasting.Discrete(Dimension, this);
 
             if (generator.RandomSource != source)
             {
@@ -409,7 +400,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random observations drawn from this distribution.</returns>
         public int[] Generate(int[] result, Random source)
         {
-            return Generate(1, new[] { result }, source)[0];
+            return Generate(1, [result], source)[0];
         }
 
         /// <summary>
@@ -453,10 +444,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double ProbabilityMassFunction(int[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerProbabilityMassFunction(x);
         }
@@ -506,10 +494,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double LogProbabilityMassFunction(int[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerLogProbabilityMassFunction(x);
         }
@@ -847,40 +832,36 @@ namespace Accord.Statistics.Distributions.Multivariate
 
         void IDistribution.Fit(Array observations, double[] weights, IFittingOptions options)
         {
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate, weights, options);
                 return;
             }
 
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate.Split(Dimension), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Unsupported parameter type.", "observations");
+            throw new ArgumentException("Unsupported parameter type.", nameof(observations));
         }
 
         void IDistribution.Fit(Array observations, int[] weights, IFittingOptions options)
         {
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate, weights, options);
                 return;
             }
 
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate.Split(Dimension), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Unsupported parameter type.", "observations");
+            throw new ArgumentException("Unsupported parameter type.", nameof(observations));
         }
 
         #endregion

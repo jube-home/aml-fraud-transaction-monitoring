@@ -18,13 +18,12 @@
 
 namespace Jube.App.Middlewares.Models
 {
-    using System;
     using Microsoft.AspNetCore.Authentication;
 
     public class HybridAuthOptions : AuthenticationSchemeOptions
     {
-        public string JwtKey { get; set; } = String.Empty;
-        public string JwtValidIssuer { get; set; } = String.Empty;
-        public string JwtValidAudience { get; set; } = String.Empty;
+        public string JwtKey { get; set; } = string.Empty;
+        public string JwtValidIssuer { get; set; } = string.Empty;
+        public string JwtValidAudience { get; set; } = string.Empty;
     }
 }

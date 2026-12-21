@@ -56,10 +56,8 @@ namespace Accord.MachineLearning.DecisionTrees
 
                     if (inputs[i][j] < min || inputs[i][j] > max)
                     {
-                        throw new ArgumentOutOfRangeException("inputs",
-                            string.Format(
-                                "The input vector at index {0} contains an invalid entry ({1}) at column {2}. The tree expected this value to be between [{3}, {4}].",
-                                i, inputs[i][j], j, min, max));
+                        throw new ArgumentOutOfRangeException(nameof(inputs),
+                            $"The input vector at index {i} contains an invalid entry ({inputs[i][j]}) at column {j}. The tree expected this value to be between [{min}, {max}].");
                     }
                 }
             }
@@ -83,10 +81,8 @@ namespace Accord.MachineLearning.DecisionTrees
 
                     if (inputs[i][j] < min || inputs[i][j] > max)
                     {
-                        throw new ArgumentOutOfRangeException("inputs",
-                            string.Format(
-                                "The input vector at index {0} contains an invalid entry ({1}) at column {2}. The tree expected this value to be between [{3}, {4}].",
-                                i, inputs[i][j], j, min, max));
+                        throw new ArgumentOutOfRangeException(nameof(inputs),
+                            $"The input vector at index {i} contains an invalid entry ({inputs[i][j]}) at column {j}. The tree expected this value to be between [{min}, {max}].");
                     }
                 }
             }
@@ -94,25 +90,19 @@ namespace Accord.MachineLearning.DecisionTrees
 
         private static void checkArgs(DecisionTree tree, Array[] inputs, int[] outputs, double[] weights = null)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
-                throw new DimensionMismatchException("outputs",
+                throw new DimensionMismatchException(nameof(outputs),
                     "The number of input vectors and output labels does not match.");
             }
 
             if (inputs.Length == 0)
             {
-                throw new ArgumentOutOfRangeException("inputs",
+                throw new ArgumentOutOfRangeException(nameof(inputs),
                     "Training algorithm needs at least one training vector.");
             }
 
@@ -120,7 +110,7 @@ namespace Accord.MachineLearning.DecisionTrees
             {
                 if (inputs.Length != weights.Length)
                 {
-                    throw new ArgumentOutOfRangeException("weights",
+                    throw new ArgumentOutOfRangeException(nameof(weights),
                         "The number of input vectors and weights does not match.");
                 }
             }
@@ -129,15 +119,14 @@ namespace Accord.MachineLearning.DecisionTrees
             {
                 if (inputs[i] == null)
                 {
-                    throw new ArgumentNullException("inputs",
+                    throw new ArgumentNullException(nameof(inputs),
                         "The input vector at index " + i + " is null.");
                 }
 
                 if (inputs[i].Length != tree.NumberOfInputs)
                 {
-                    throw new DimensionMismatchException("inputs",
-                        string.Format("The input vector at index {0} has {1} dimensions but the tree expects {2}.",
-                            i, inputs[i].Length, tree.NumberOfInputs));
+                    throw new DimensionMismatchException(nameof(inputs),
+                        $"The input vector at index {i} has {inputs[i].Length} dimensions but the tree expects {tree.NumberOfInputs}.");
                 }
             }
 
@@ -145,10 +134,8 @@ namespace Accord.MachineLearning.DecisionTrees
             {
                 if (outputs[i] < 0 || outputs[i] >= tree.NumberOfOutputs)
                 {
-                    throw new ArgumentOutOfRangeException("outputs",
-                        string.Format(
-                            "The output label {0} at index {1} should be >= 0 and < {2} (the number of output classes expected by the tree).",
-                            i, outputs[i], tree.NumberOfOutputs));
+                    throw new ArgumentOutOfRangeException(nameof(outputs),
+                        $"The output label {i} at index {outputs[i]} should be >= 0 and < {tree.NumberOfOutputs} (the number of output classes expected by the tree).");
                 }
             }
         }

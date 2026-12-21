@@ -16,10 +16,12 @@ namespace Jube.Resources
     public sealed class RoleRegistryResources
     {
         public const string PermissionDenied = nameof(PermissionDenied);
+        public const string InsufficientPrivilege = nameof(InsufficientPrivilege);
         public const string NotAuthenticated = nameof(NotAuthenticated);
         public const string NotFound = nameof(NotFound);
         public const string NameRequired = nameof(NameRequired);
         public const string NameMaxLength = nameof(NameMaxLength);
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

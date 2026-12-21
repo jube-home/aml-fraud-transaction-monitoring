@@ -76,9 +76,7 @@ namespace Jube.Engine.Exhaustive.Optimisation
 
                 if (trialVariables.Count < minVariableCount)
                 {
-                    int randomTrialVariableCount;
-
-                    (trialVariables, randomTrialVariableCount) = await EstablishRandomTrialVariablesAsync(
+                    (trialVariables, var randomTrialVariableCount) = await EstablishRandomTrialVariablesAsync(
                             exhaustiveSearchInstanceTrialInstance, minVariableCount, maxVariableCount, token)
                         .ConfigureAwait(false);
 

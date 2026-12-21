@@ -226,8 +226,7 @@ namespace Accord.MachineLearning
 
 
             // Select the minimum error
-            int best;
-            errors.Min(out best);
+            errors.Min(out var best);
 
             // Return the best model found.
             return new GridSearchResult<TModel>(grid.Length,
@@ -268,17 +267,17 @@ namespace Accord.MachineLearning
 
             if (parameters.Length != size || models.Length != size || errors.Length != size)
             {
-                throw new DimensionMismatchException("size", "All array parameters must have the same length.");
+                throw new DimensionMismatchException(nameof(size), "All array parameters must have the same length.");
             }
 
             if (0 > index || index >= size)
             {
-                throw new ArgumentOutOfRangeException("index", "Index must be higher than 0 and less than size.");
+                throw new ArgumentOutOfRangeException(nameof(index), "Index must be higher than 0 and less than size.");
             }
 
-            this.Parameters = parameters;
-            this.Models = models;
-            this.Errors = errors;
+            Parameters = parameters;
+            Models = models;
+            Errors = errors;
             Index = index;
         }
 

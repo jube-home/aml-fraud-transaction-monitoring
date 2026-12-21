@@ -37,7 +37,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class ExhaustivePerformanceChartServiceTests(DatabaseFixture fx) : IAsyncLifetime
+    public sealed partial class ExhaustivePerformanceChartServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
@@ -47,7 +47,6 @@ namespace Jube.Test.Service.ExhaustiveCharts
         private readonly List<int> modelIds = [];
         private readonly List<int> predictedActualIds = [];
         private readonly List<int> promotedIds = [];
-        private readonly List<int> rocIds = [];
         private readonly List<int> searchIds = [];
         private readonly List<int> trialIds = [];
 
@@ -62,8 +61,6 @@ namespace Jube.Test.Service.ExhaustiveCharts
 
             await dbContext.GetTable<ExhaustiveSearchInstancePromotedTrialInstancePredictedActual>()
                 .Where(w => predictedActualIds.Contains(w.Id)).DeleteAsync();
-            await dbContext.GetTable<ExhaustiveSearchInstancePromotedTrialInstanceRoc>()
-                .Where(w => rocIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<ExhaustiveSearchInstancePromotedTrialInstance>()
                 .Where(w => promotedIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<ExhaustiveSearchInstanceTrialInstance>()
@@ -148,26 +145,6 @@ namespace Jube.Test.Service.ExhaustiveCharts
             return trial.Id;
         }
 
-        private async Task SeedRocAsync(DbContext dbContext, int trialId,
-            params (double score, int tp, int tn, int fp, int fn)[] points)
-        {
-            foreach (var (score, tp, tn, fp, fn) in points)
-            {
-                rocIds.Add(await dbContext.InsertWithInt32IdentityAsync(
-                    new ExhaustiveSearchInstancePromotedTrialInstanceRoc
-                    {
-                        ExhaustiveSearchInstanceTrialInstanceId = trialId,
-                        Score = score,
-                        TruePositive = tp,
-                        TrueNegative = tn,
-                        FalsePositive = fp,
-                        FalseNegative = fn,
-                        Threshold = score,
-                        Deleted = 0
-                    }));
-            }
-        }
-
         private async Task SeedPredictedActualAsync(DbContext dbContext, int trialId,
             params (double predicted, double actual)[] rows)
         {
@@ -198,7 +175,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             svg.Should().NotContainEquivalentOf("<script");
             svg.Should().NotContainEquivalentOf("javascript:");
             svg.Should().NotContainEquivalentOf("foreignObject");
-            Regex.IsMatch(svg, @"\son[a-z]+\s*=", RegexOptions.IgnoreCase).Should().BeFalse();
+            InlineEventHandler().IsMatch(svg).Should().BeFalse();
             svg.Should().NotContain("<style");
             svg.Should().NotContain("style=");
             document.DocumentElement!.GetAttribute("class").Split(' ').Should().Contain("jc");
@@ -223,7 +200,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             TextOf(svg).Should().Contain(t => t.Contains(ExhaustiveChartRenderer.EmptyMessage));
         }
 
-        private Task<ExhaustivePerformanceChartService> PerformanceAsync(DbContext dbContext, string? user)
+        private static Task<ExhaustivePerformanceChartService> PerformanceAsync(DbContext dbContext, string? user)
         {
             return ExhaustivePerformanceChartService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
@@ -432,5 +409,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
             text.Should().Contain(t => t.StartsWith("4 test rows, 2 positive class"));
             text.Should().Contain("1.000");
         }
+
+        [GeneratedRegex(@"\son[a-z]+\s*=", RegexOptions.IgnoreCase)]
+        private static partial Regex InlineEventHandler();
     }
 }

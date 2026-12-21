@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Security.Models;
 using Microsoft.Extensions.AI;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -23,6 +24,8 @@ namespace Jube.AskJooby.Agents.Basic.Models
     public sealed record AgentToolDefinition(
         AIFunction Function,
         IReadOnlyList<int> RequiredPermissions,
+        ToolResultProvenance ResultProvenance,
         bool RequiresSnapshot = false,
-        bool RequiresLandlord = false);
+        bool RequiresLandlord = false,
+        bool SkipsApproval = false);
 }

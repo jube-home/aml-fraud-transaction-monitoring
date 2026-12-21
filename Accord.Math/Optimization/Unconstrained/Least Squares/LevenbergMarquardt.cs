@@ -62,7 +62,7 @@ namespace Accord.Math.Optimization
     public class LevenbergMarquardt : BaseLeastSquaresMethod, ILeastSquaresMethod, IConvergenceLearning
     {
         private const double lambdaMax = 1e25;
-        private readonly int outputCount = 1;
+        private const int OutputCount = 1;
 
         private JaggedCholeskyDecomposition decomposition;
         private double[] deltas;
@@ -186,7 +186,7 @@ namespace Accord.Math.Optimization
 
             var blockSize = inputs.Length / Blocks;
             var finalBlock = inputs.Length % Blocks;
-            var jacobianSize = blockSize * outputCount;
+            var jacobianSize = blockSize * OutputCount;
 
             // Re-allocate the partial Jacobian matrix only if needed
             if (jacobian[0] == null || jacobian[0].Length < jacobianSize)

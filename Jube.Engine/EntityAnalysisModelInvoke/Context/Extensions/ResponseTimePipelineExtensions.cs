@@ -14,6 +14,7 @@
 using System;
 using System.Diagnostics;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.ResponseTime;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -21,7 +22,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
     {
         public static readonly string[] StageSequence =
         [
-            "Parse", "CheckIntegrityAndUpsert", "InlineFunctions", "InlineScripts", "Gateway", "CacheDbStorage",
+            "Parse", "Idempotency", "CheckIntegrityAndUpsert", "InlineFunctions", "InlineScripts", "Gateway",
+            "CacheDbStorage",
             "JoinReadTasks", "AbstractionRulesWithoutSearchKeys", "AbstractionCalculations", "ExhaustiveAdaptation",
             "AdvancedAnalyticsAdaptation", "HttpAdaptation", "Activation", "JoinWriteTasks", "WriteResponse",
             "BuildArchivePayload"
@@ -36,7 +38,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             var elapsedMicroseconds = (long)(context.Stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
             var durationMicroseconds = elapsedMicroseconds - context.LastResponseTimeElapsedMicroseconds;
-            var currentAllocatedBytes = GC.GetAllocatedBytesForCurrentThread();
+            var currentAllocatedBytes = AllocationMeter.AllocatedBytes();
 
             var previousAllocatedBytes =
                 context.LastResponseTimeAllocatedBytes ?? context.StartBytesUsed ?? currentAllocatedBytes;

@@ -52,11 +52,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             var thresholdMicroseconds =
                 (flags.LogsWarnThresholdMilliseconds ?? DefaultWarnThresholdMilliseconds) * 1000L;
 
-            var capturedByInfoSampling = wantsInfoSampling;
             long sinceLastEntryMicroseconds;
             bool capturedByWarnThreshold;
 
-            if (capturedByInfoSampling)
+            if (wantsInfoSampling)
             {
                 var previousElapsedMicroseconds =
                     Interlocked.Exchange(ref context.LastLogEntryElapsedMicroseconds, elapsedMicroseconds);
@@ -79,7 +78,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 capturedByWarnThreshold = false;
             }
 
-            var wantsPayloadCapture = capturedByInfoSampling || capturedByWarnThreshold;
+            var wantsPayloadCapture = wantsInfoSampling || capturedByWarnThreshold;
 
             if (!wantsLog4Net && !wantsPayloadCapture)
             {
@@ -94,43 +93,47 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     $"Entity Invoke: GUID {context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {context.EntityAnalysisModel.Instance.Id} {messageText}");
             }
 
-            if (wantsPayloadCapture)
+            if (!wantsPayloadCapture)
             {
-                var log = context.EntityAnalysisModelInstanceEntryPayload.Logs ??=
-                    new InvocationLog { AnchorDate = context.EntityAnalysisModelInstanceEntryPayload.CreatedDate };
-
-                log.AddEntry(new InvocationLogEntry
-                {
-                    ElapsedMicroseconds = elapsedMicroseconds,
-                    SinceLastEntryMicroseconds = sinceLastEntryMicroseconds,
-                    CapturedByInfoSampling = capturedByInfoSampling,
-                    CapturedByWarnThreshold = capturedByWarnThreshold,
-                    ThreadId = Environment.CurrentManagedThreadId,
-                    Message = messageText
-                });
-
-                var modelTag = new KeyValuePair<string, object>("model", context.EntityAnalysisModel.Instance.Name);
-
-                if (capturedByInfoSampling)
-                {
-                    EngineDiagnostics.LogsInfoSampledCount.Add(1, modelTag);
-                }
-
-                if (capturedByWarnThreshold)
-                {
-                    EngineDiagnostics.LogsWarnThresholdExceeded.Add(1, modelTag);
-
-                    ModelInvokeWarningCapture.Enqueue(new ModelInvokeWarningCaptureRecord(
-                        DateTime.UtcNow,
-                        context.EntityAnalysisModel.Instance.Guid,
-                        context.EntityAnalysisModel.Instance.Name,
-                        context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                        messageText,
-                        elapsedMicroseconds,
-                        sinceLastEntryMicroseconds,
-                        Environment.CurrentManagedThreadId));
-                }
+                return;
             }
+
+            var log = context.EntityAnalysisModelInstanceEntryPayload.Logs ??=
+                new InvocationLog { AnchorDate = context.EntityAnalysisModelInstanceEntryPayload.CreatedDate };
+
+            log.AddEntry(new InvocationLogEntry
+            {
+                ElapsedMicroseconds = elapsedMicroseconds,
+                SinceLastEntryMicroseconds = sinceLastEntryMicroseconds,
+                CapturedByInfoSampling = wantsInfoSampling,
+                CapturedByWarnThreshold = capturedByWarnThreshold,
+                ThreadId = Environment.CurrentManagedThreadId,
+                Message = messageText
+            });
+
+            var modelTag = new KeyValuePair<string, object>("model", context.EntityAnalysisModel.Instance.Name);
+
+            if (wantsInfoSampling)
+            {
+                EngineDiagnostics.LogsInfoSampledCount.Add(1, modelTag);
+            }
+
+            if (!capturedByWarnThreshold)
+            {
+                return;
+            }
+
+            EngineDiagnostics.LogsWarnThresholdExceeded.Add(1, modelTag);
+
+            ModelInvokeWarningCapture.Enqueue(new ModelInvokeWarningCaptureRecord(
+                DateTime.UtcNow,
+                context.EntityAnalysisModel.Instance.Guid,
+                context.EntityAnalysisModel.Instance.Name,
+                context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
+                messageText,
+                elapsedMicroseconds,
+                sinceLastEntryMicroseconds,
+                Environment.CurrentManagedThreadId));
         }
 
         private const int DefaultWarnThresholdMilliseconds = 250;
@@ -151,12 +154,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 }
 
                 if (Interlocked.CompareExchange(ref context.LastLogEntryElapsedMicroseconds, elapsedMicroseconds,
-                        previous) == previous)
+                        previous) != previous)
                 {
-                    sinceLastEntryMicroseconds = gap;
-
-                    return true;
+                    continue;
                 }
+
+                sinceLastEntryMicroseconds = gap;
+
+                return true;
             }
         }
     }

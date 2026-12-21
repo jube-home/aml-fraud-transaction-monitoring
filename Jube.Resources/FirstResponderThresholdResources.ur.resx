@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>فرسٹ ریسپانڈر کی حدیں تبدیل کرنے کے لیے آپ کا سائن ان ہونا ضروری ہے۔</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>صرف لینڈ لارڈ فرسٹ ریسپانڈر کی حدیں دیکھ یا تبدیل کر سکتا ہے۔</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>اس کلید کے ساتھ فرسٹ ریسپانڈر کی کوئی جانچ موجود نہیں ہے۔</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>جانچ پہلے ہی اپنی طے شدہ حد استعمال کر رہی ہے، اس لیے ری سیٹ کرنے کو کچھ نہیں ہے۔</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>آپ کے کھولنے کے بعد کسی اور نے یہ حد تبدیل کر دی ہے۔ اسے دوبارہ لوڈ کریں اور اپنی تبدیلی پھر سے کریں۔</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>وہ ورژن بتائیں جس کی حد بحال کی جانی ہے۔</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>اس حد کا ایسا کوئی ورژن موجود نہیں ہے۔</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>اس ورژن نے جانچ کو اس کی طے شدہ حالت پر ری سیٹ کیا تھا، اس لیے بحال کرنے کو کوئی حد نہیں ہے۔ اس کے بجائے "ری سیٹ کریں" استعمال کریں۔</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>نوٹ {0} حروف سے زیادہ طویل نہیں ہونا چاہیے۔</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>حد ایک محدود عدد ہونی چاہیے۔</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>حد کم از کم {0} ہونی چاہیے۔</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>حد {0} سے زیادہ نہیں ہونی چاہیے۔</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>اس جانچ کی حد مقرر ہے۔ اسے صرف بند یا چالو کیا جا سکتا ہے۔</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>یہ تبدیلی جانچ کو بالکل اس کی طے شدہ حالت پر چھوڑ دیتی ہے۔ اوور رائیڈ ہٹانے کے لیے اس کے بجائے "ری سیٹ کریں" استعمال کریں۔</value>
+    </data>
+</root>

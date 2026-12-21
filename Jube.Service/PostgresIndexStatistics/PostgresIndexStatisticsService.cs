@@ -112,9 +112,10 @@ namespace Jube.Service.PostgresIndexStatistics
         [ServiceOperation("PostgresIndexStatisticsList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<PostgresIndexStatisticsDto>> ListAsync(
             [Description(
-                "Column to sort by (e.g. 'indexScans', 'indexSizeBytes', 'tableName'); unrecognised or omitted leaves the query's own order.")]
+                "Column to sort by (e.g. 'indexScans', 'indexSizeBytes', 'tableName'); omitted leaves the query's own order, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -143,10 +144,10 @@ namespace Jube.Service.PostgresIndexStatistics
 
                 var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
                 {
-                    ["indexScans"] = dtos.Select(s => (double)s.IndexScans).ToArray(),
-                    ["indexTuplesRead"] = dtos.Select(s => (double)s.IndexTuplesRead).ToArray(),
-                    ["indexTuplesFetched"] = dtos.Select(s => (double)s.IndexTuplesFetched).ToArray(),
-                    ["indexSizeBytes"] = dtos.Select(s => (double)s.IndexSizeBytes).ToArray()
+                    ["indexScans"] = [.. dtos.Select(s => (double)s.IndexScans)],
+                    ["indexTuplesRead"] = [.. dtos.Select(s => (double)s.IndexTuplesRead)],
+                    ["indexTuplesFetched"] = [.. dtos.Select(s => (double)s.IndexTuplesFetched)],
+                    ["indexSizeBytes"] = [.. dtos.Select(s => (double)s.IndexSizeBytes)]
                 });
 
                 op.Rows(dtos.Count);
@@ -185,12 +186,12 @@ namespace Jube.Service.PostgresIndexStatistics
         private static List<PostgresIndexStatisticsDto> ApplySort(List<PostgresIndexStatisticsDto> dtos,
             string? sortField, string? sortDirection)
         {
+            var descending = DynamicOrdering.IsDescending(sortDirection);
+
             if (string.IsNullOrWhiteSpace(sortField))
             {
                 return dtos;
             }
-
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
 
             IEnumerable<PostgresIndexStatisticsDto> sorted = sortField switch
             {
@@ -204,10 +205,10 @@ namespace Jube.Service.PostgresIndexStatistics
                 "isUnique" => OrderBy(dtos, d => d.IsUnique, descending),
                 "isPrimary" => OrderBy(dtos, d => d.IsPrimary, descending),
                 "isUnused" => OrderBy(dtos, d => d.IsUnused, descending),
-                _ => dtos
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresIndexStatisticsDto> OrderBy<TKey>(

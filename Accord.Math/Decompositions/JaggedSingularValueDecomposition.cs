@@ -168,7 +168,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             double[][] a;
@@ -176,21 +176,21 @@ namespace Accord.Math.Decompositions
 
             if (m == 0)
             {
-                throw new ArgumentException("Matrix does not have any rows.", "value");
+                throw new ArgumentException("Matrix does not have any rows.", nameof(value));
             }
 
             n = value[0].Length; // cols
 
             if (n == 0)
             {
-                throw new ArgumentException("Matrix does not have any columns.", "value");
+                throw new ArgumentException("Matrix does not have any columns.", nameof(value));
             }
 
             for (var i = 0; i < value.Length; i++)
             {
                 if (value[i].Length != n)
                 {
-                    throw new ArgumentException("Matrix has rows of different sizes.", "value");
+                    throw new ArgumentException("Matrix has rows of different sizes.", nameof(value));
                 }
             }
 
@@ -298,7 +298,7 @@ namespace Accord.Math.Decompositions
 
                 for (var j = k + 1; j < n; j++)
                 {
-                    if ((k < nct) && (Diagonal[k] != 0))
+                    if (k < nct && Diagonal[k] != 0)
                     {
                         // Apply the transformation.
                         double t = 0;
@@ -359,7 +359,7 @@ namespace Accord.Math.Decompositions
                     }
 
                     e[k] = -e[k];
-                    if ((k + 1 < m) && (e[k] != 0))
+                    if (k + 1 < m && e[k] != 0)
                     {
                         // Apply the transformation.
                         for (var i = k + 1; i < work.Length; i++)
@@ -422,9 +422,9 @@ namespace Accord.Math.Decompositions
             {
                 for (var j = nct; j < nu; j++)
                 {
-                    for (var i = 0; i < LeftSingularVectors.Length; i++)
+                    foreach (var row in LeftSingularVectors)
                     {
-                        LeftSingularVectors[i][j] = 0;
+                        row[j] = 0;
                     }
 
                     LeftSingularVectors[j][j] = 1;
@@ -463,9 +463,9 @@ namespace Accord.Math.Decompositions
                     }
                     else
                     {
-                        for (var i = 0; i < LeftSingularVectors.Length; i++)
+                        foreach (var row in LeftSingularVectors)
                         {
-                            LeftSingularVectors[i][k] = 0;
+                            row[k] = 0;
                         }
 
                         LeftSingularVectors[k][k] = 1;
@@ -479,7 +479,7 @@ namespace Accord.Math.Decompositions
             {
                 for (var k = n - 1; k >= 0; k--)
                 {
-                    if ((k < nrt) && (e[k] != 0))
+                    if (k < nrt && e[k] != 0)
                     {
                         // TODO: The following is a pseudo correction to make SVD
                         //  work on matrices with n > m (less rows than columns).
@@ -508,9 +508,9 @@ namespace Accord.Math.Decompositions
                         }
                     }
 
-                    for (var i = 0; i < RightSingularVectors.Length; i++)
+                    foreach (var row in RightSingularVectors)
                     {
-                        RightSingularVectors[i][k] = 0;
+                        row[k] = 0;
                     }
 
                     RightSingularVectors[k][k] = 1;
@@ -521,7 +521,7 @@ namespace Accord.Math.Decompositions
 
             var pp = p - 1;
             var iter = 0;
-            var eps = Constants.DoubleEpsilon;
+            const double eps = Constants.DoubleEpsilon;
             while (p > 0)
             {
                 int k, kase;
@@ -619,12 +619,12 @@ namespace Accord.Math.Decompositions
 
                             if (wantv)
                             {
-                                for (var i = 0; i < RightSingularVectors.Length; i++)
+                                foreach (var row in RightSingularVectors)
                                 {
-                                    t = cs * RightSingularVectors[i][j] + sn * RightSingularVectors[i][p - 1];
-                                    RightSingularVectors[i][p - 1] = -sn * RightSingularVectors[i][j] +
-                                                                     cs * RightSingularVectors[i][p - 1];
-                                    RightSingularVectors[i][j] = t;
+                                    t = cs * row[j] + sn * row[p - 1];
+                                    row[p - 1] = -sn * row[j] +
+                                                 cs * row[p - 1];
+                                    row[j] = t;
                                 }
                             }
                         }
@@ -647,12 +647,12 @@ namespace Accord.Math.Decompositions
                             e[j] = cs * e[j];
                             if (wantu)
                             {
-                                for (var i = 0; i < LeftSingularVectors.Length; i++)
+                                foreach (var row in LeftSingularVectors)
                                 {
-                                    t = cs * LeftSingularVectors[i][j] + sn * LeftSingularVectors[i][k - 1];
-                                    LeftSingularVectors[i][k - 1] = -sn * LeftSingularVectors[i][j] +
-                                                                    cs * LeftSingularVectors[i][k - 1];
-                                    LeftSingularVectors[i][j] = t;
+                                    t = cs * row[j] + sn * row[k - 1];
+                                    row[k - 1] = -sn * row[j] +
+                                                 cs * row[k - 1];
+                                    row[j] = t;
                                 }
                             }
                         }
@@ -711,12 +711,12 @@ namespace Accord.Math.Decompositions
 
                             if (wantv)
                             {
-                                for (var i = 0; i < RightSingularVectors.Length; i++)
+                                foreach (var row in RightSingularVectors)
                                 {
-                                    t = cs * RightSingularVectors[i][j] + sn * RightSingularVectors[i][j + 1];
-                                    RightSingularVectors[i][j + 1] = -sn * RightSingularVectors[i][j] +
-                                                                     cs * RightSingularVectors[i][j + 1];
-                                    RightSingularVectors[i][j] = t;
+                                    t = cs * row[j] + sn * row[j + 1];
+                                    row[j + 1] = -sn * row[j] +
+                                                 cs * row[j + 1];
+                                    row[j] = t;
                                 }
                             }
 
@@ -731,12 +731,12 @@ namespace Accord.Math.Decompositions
 
                             if (wantu && j < m - 1)
                             {
-                                for (var i = 0; i < LeftSingularVectors.Length; i++)
+                                foreach (var row in LeftSingularVectors)
                                 {
-                                    t = cs * LeftSingularVectors[i][j] + sn * LeftSingularVectors[i][j + 1];
-                                    LeftSingularVectors[i][j + 1] = -sn * LeftSingularVectors[i][j] +
-                                                                    cs * LeftSingularVectors[i][j + 1];
-                                    LeftSingularVectors[i][j] = t;
+                                    t = cs * row[j] + sn * row[j + 1];
+                                    row[j + 1] = -sn * row[j] +
+                                                 cs * row[j + 1];
+                                    row[j] = t;
                                 }
                             }
                         }
@@ -786,11 +786,11 @@ namespace Accord.Math.Decompositions
 
                             if (wantu && k < m - 1)
                             {
-                                for (var i = 0; i < LeftSingularVectors.Length; i++)
+                                foreach (var row in LeftSingularVectors)
                                 {
-                                    t = LeftSingularVectors[i][k + 1];
-                                    LeftSingularVectors[i][k + 1] = LeftSingularVectors[i][k];
-                                    LeftSingularVectors[i][k] = t;
+                                    t = row[k + 1];
+                                    row[k + 1] = row[k];
+                                    row[k] = t;
                                 }
                             }
 
@@ -1073,10 +1073,7 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>L * U * X = B</c>.</returns>
         public double[][] SolveForDiagonal(double[] diagonal)
         {
-            if (diagonal == null)
-            {
-                throw new ArgumentNullException("diagonal");
-            }
+            ArgumentNullException.ThrowIfNull(diagonal);
 
             return Solve(Jagged.Diagonal(diagonal));
         }

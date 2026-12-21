@@ -13,10 +13,10 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
@@ -28,7 +28,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             {
                 context.Services.Parser.EntityAnalysisModelsSanctions = [];
 
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
@@ -47,7 +47,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     if (context.Services.Log.IsDebugEnabled)
@@ -99,7 +98,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             else
                             {
                                 entityAnalysisModelSanctions.Name =
-                                    record.Name.Replace(" ", "_");
+                                    TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -256,6 +255,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 }
                             }
 
+                            entityAnalysisModelSanctions.MatchAlgorithmId = record.MatchAlgorithmId ?? 1;
+                            entityAnalysisModelSanctions.MinimumSimilarity = record.MinimumSimilarity ?? 0.9;
+                            entityAnalysisModelSanctions.Transliterate = record.Transliterate == 1;
+
                             if (record.CacheInterval == null)
                             {
                                 entityAnalysisModelSanctions.CacheInterval = 'd';
@@ -280,7 +283,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             if (record.MultipartStringDataName != null)
                             {
                                 entityAnalysisModelSanctions.MultipartStringDataName =
-                                    record.MultipartStringDataName.Replace(" ", "_");
+                                    TokenName.Escape(record.MultipartStringDataName);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -297,8 +300,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model {key} and Sanctions {entityAnalysisModelSanctions.EntityAnalysisModelSanctionsId} has been added to a shadow list of Sanctions.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsSanctions.TryAdd(entityAnalysisModelSanctions
-                                .Name);
+                            context.Services.Parser.EntityAnalysisModelsSanctions.AddIfMissing(
+                                entityAnalysisModelSanctions
+                                    .Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {

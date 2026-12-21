@@ -29,7 +29,7 @@ namespace Jube.Service.Authentication
 
             var now = clock.GetUtcNow().UtcDateTime;
 
-            return now - existing.StartUtc <= window && existing.Count > maxAttemptsPerWindow;
+            return now - existing.StartUtc <= window && existing.Count >= maxAttemptsPerWindow;
         }
 
         public void RecordFailedAttempt(string? remoteIp, TimeSpan window, TimeProvider clock)

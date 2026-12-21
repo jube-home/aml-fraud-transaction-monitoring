@@ -95,7 +95,7 @@ namespace Accord.Math.Optimization
 
                 if (g.Length != n)
                 {
-                    throw new DimensionMismatchException("gradient",
+                    throw new DimensionMismatchException(nameof(gradient),
                         "The length of the gradient vector must match the number of variables in the objective function.");
                 }
             }
@@ -121,11 +121,7 @@ namespace Accord.Math.Optimization
             Expression<Func<double[], bool>> constraint,
             Func<double[], double[]> gradient = null)
         {
-            Func<double[], double> function;
-            ConstraintType shouldBe;
-            double value;
-
-            parse(constraint, out function, out shouldBe, out value);
+            parse(constraint, out var function, out var shouldBe, out var value);
 
             Create(objective.NumberOfVariables, function, shouldBe, value, gradient, DEFAULT_TOL);
         }
@@ -149,11 +145,7 @@ namespace Accord.Math.Optimization
             Expression<Func<double[], bool>> constraint,
             Func<double[], double[]> gradient = null)
         {
-            Func<double[], double> function;
-            ConstraintType shouldBe;
-            double value;
-
-            parse(constraint, out function, out shouldBe, out value);
+            parse(constraint, out var function, out var shouldBe, out var value);
 
             Create(numberOfVariables, function, shouldBe, value, gradient, DEFAULT_TOL);
         }
@@ -296,7 +288,7 @@ namespace Accord.Math.Optimization
                     return string.Format(formatProvider, "g(x) >= {0} (± {1})", v, t);
 
                 case ConstraintType.LesserThanOrEqualTo:
-                    return string.Format("g(x) <= {0} (± {1})", v, t);
+                    return $"g(x) <= {v} (± {t})";
             }
 
             return "g(x)";
@@ -316,7 +308,7 @@ namespace Accord.Math.Optimization
 
                 if (g.Length != numberOfVariables)
                 {
-                    throw new DimensionMismatchException("gradient",
+                    throw new DimensionMismatchException(nameof(gradient),
                         "The length of the gradient vector must match the number of variables in the objective function.");
                 }
             }
@@ -364,8 +356,7 @@ namespace Accord.Math.Optimization
             value = double.NaN;
             var rightSideParsed = false;
 
-            var right = expression.Right as ConstantExpression;
-            if (right != null)
+            if (expression.Right is ConstantExpression right)
             {
                 // Right side is a constant
                 value = (double)right.Value;
@@ -374,8 +365,7 @@ namespace Accord.Math.Optimization
             else
             {
                 // Right side is not a constant, try to determine what it is
-                var variableRight = expression.Right as MemberExpression;
-                if (variableRight != null)
+                if (expression.Right is MemberExpression variableRight)
                 {
                     // Right side is a member variable: a field, a property or something else
                     var field = variableRight.Member as FieldInfo;

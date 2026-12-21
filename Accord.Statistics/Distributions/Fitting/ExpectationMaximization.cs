@@ -121,7 +121,6 @@ namespace Accord.Statistics.Distributions.Fitting
         {
             // Estimation parameters
 
-            var coefficients = Coefficients;
             var components = Distributions;
 
             double weightSum = 1;
@@ -143,7 +142,7 @@ namespace Accord.Statistics.Distributions.Fitting
             }
 
             // Clone the current distribution values
-            var pi = (double[])coefficients.Clone();
+            var pi = (double[])Coefficients.Clone();
             var pdf = new IFittableDistribution<TObservation>[components.Length];
 
             for (var i = 0; i < components.Length; i++)

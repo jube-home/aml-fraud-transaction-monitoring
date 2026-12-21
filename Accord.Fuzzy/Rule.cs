@@ -130,7 +130,7 @@ namespace Accord.Fuzzy
         private readonly string rule;
 
         // the unary operators that the rule parser supports
-        private readonly string[] unaryOperators = new[] { "NOT;VERY" };
+        private readonly string[] unaryOperators = ["NOT;VERY"];
 
         // name of the rule 
 
@@ -159,10 +159,10 @@ namespace Accord.Fuzzy
         public Rule(Database fuzzyDatabase, string name, string rule, INorm normOperator, ICoNorm coNormOperator)
         {
             // the list with the RPN expression
-            rpnTokenList = new List<object>();
+            rpnTokenList = [];
 
             // setting attributes
-            this.Name = name;
+            Name = name;
             this.rule = rule;
             database = fuzzyDatabase;
             this.normOperator = normOperator;
@@ -291,15 +291,15 @@ namespace Accord.Fuzzy
             LinguisticVariable lingVar = null;
 
             // verifying each token
-            for (var i = 0; i < tokensList.Length; i++)
+            foreach (var t in tokensList)
             {
                 // removing spaces
-                var token = tokensList[i].Trim();
+                var token = t.Trim();
                 // getting upper case
                 var upToken = token.ToUpper();
 
                 // ignoring these tokens
-                if (upToken == "" || upToken == "IF")
+                if (upToken is "" or "IF")
                 {
                     continue;
                 }

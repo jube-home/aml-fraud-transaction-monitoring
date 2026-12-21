@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -16,6 +16,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Archiver;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -34,24 +35,27 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             context.TraceLog($"a payload has been created for archive.");
 
-            if (context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+            switch (context.Effects.IsReplay)
             {
-                await ArchiverProcessing.CaseCreationAndArchiveStorageAsync(
-                        context.EntityAnalysisModelInstanceEntryPayload,
-                        context.EntityAnalysisModel,
-                        context.EntityAnalysisModel.JsonSerializationHelper,
-                        null, null, context.Environment, context.EntityAnalysisModel.Services.CacheService, context.Log)
-                    .ConfigureAwait(false);
+                case true when !context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule:
+                    context.EntityAnalysisModelInstanceEntryPayload.ReprocessingArchiveBatch?.LeaveUntouched();
 
-                context.TraceLog(
-                    $"a payload has been added for archive synchronously as it is set for reprocessing.");
-            }
-            else
-            {
-                context.EntityAnalysisModel.ConcurrentQueues.PersistToDatabaseAsync.Enqueue(
-                    context.EntityAnalysisModelInstanceEntryPayload);
+                    context.TraceLog(
+                        $"is reprocessing and matched no Gateway Rule, so the archived record is left exactly as it was.");
 
-                context.TraceLog($"a payload has been added for archive asynchronously.");
+                    break;
+                case true:
+                    await ArchiverProcessing.ReplayCaseCreationAndArchiveStorageAsync(
+                            context.EntityAnalysisModelInstanceEntryPayload,
+                            context.EntityAnalysisModel,
+                            context.EntityAnalysisModel.JsonSerializationHelper,
+                            context.Environment, context.Log)
+                        .ConfigureAwait(false);
+
+                    context.TraceLog(
+                        $"a payload has been added for archive synchronously as it is set for reprocessing.");
+
+                    break;
             }
 
             stopwatch.Stop();
@@ -76,7 +80,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             if (context.StartBytesUsed.HasValue)
             {
-                var currentBytes = GC.GetAllocatedBytesForCurrentThread();
+                var currentBytes = AllocationMeter.AllocatedBytes();
 
                 context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Memory =
                     currentBytes - context.StartBytesUsed.Value;

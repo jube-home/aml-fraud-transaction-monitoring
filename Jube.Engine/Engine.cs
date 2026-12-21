@@ -23,10 +23,14 @@ using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.Engine.Exhaustive;
 using Jube.Engine.Helpers;
 using Jube.Engine.Observability;
+using Jube.Engine.Retention;
 using Jube.TaskCancellation.Interfaces;
 using log4net;
 using RabbitMQ.Client;
 using Jube.Analytics;
+using Jube.RespMessageQueue;
+using Jube.Svirfd;
+using Jube.Svirfd.Interfaces;
 
 namespace Jube.Engine
 {
@@ -37,12 +41,13 @@ namespace Jube.Engine
         ILog log,
         IConnection rabbitMqConnection,
         CacheService cacheService,
+        RespMessageQueueConnection respMessageQueueConnection,
         JsonSerializationHelper jsonSerializationHelper,
         ITaskCoordinator taskCoordinator,
         IImplicitAsyncInvocationTracker implicitAsyncInvocationTracker,
-        string reportConnectionString = null,
         OpenTelemetryExcludeCache openTelemetryExcludeCache = null,
-        LogCounterRuleCache logCounterRuleCache = null)
+        LogCounterRuleCache logCounterRuleCache = null,
+        ISvirfdLookup svirfdLookup = null)
     {
         public readonly Context Context = new()
         {
@@ -53,11 +58,12 @@ namespace Jube.Engine
                 Log = log,
                 RabbitMqConnection = rabbitMqConnection,
                 CacheService = cacheService,
+                RespMessageQueueConnection = respMessageQueueConnection,
                 TaskCoordinator = taskCoordinator,
                 ImplicitAsyncInvocationTracker = implicitAsyncInvocationTracker,
-                ReportConnectionString = reportConnectionString,
                 OpenTelemetryExcludeCache = openTelemetryExcludeCache,
-                LogCounterRuleCache = logCounterRuleCache
+                LogCounterRuleCache = logCounterRuleCache,
+                Svirfd = svirfdLookup ?? new SvirfdNullLookup()
             }
         };
 
@@ -69,6 +75,7 @@ namespace Jube.Engine
                     .ConfigureAwait(false);
 
                 await StartSanctionsTaskAsync().ConfigureAwait(false);
+                StartGraphRecallTask();
                 await StartEntityModelServerAsync().ConfigureAwait(false);
 
                 await Task.WhenAll(
@@ -80,19 +87,33 @@ namespace Jube.Engine
                 {
                     StartAmqp();
                     StartNotificationsViaAmqp();
+                    StartWebhooksViaAmqp();
+                    StartProcessesViaAmqp();
                 }
                 else
                 {
                     StartNotificationsViaConcurrentQueue();
+                    StartWebhooksViaConcurrentQueue();
+                    StartProcessesViaConcurrentQueue();
                 }
 
+                StartInboundQueue();
+
                 StartCaseAutomationServer();
+                StartCaseRiskWorker();
+                StartCaseChecklistSlaSweepWorker();
+                StartCaseServiceLevelSweepWorker();
+                StartRetentionPurgeWorker();
+                StartErasureExecutionWorker();
+                StartCaseDigestWorker();
+                StartCaseEscalationWorker();
                 StartAsyncEntityThreadsInLoop();
                 StartManageCounters();
                 StartApplicationLogEntry();
                 StartInfrastructureHealthMetrics();
                 StartInfrastructureHealthMetricsPurge();
                 StartTaggingStorage();
+                StartHoldLegStorage();
                 StartExhaustiveTrainingServer();
                 StartAdvancedAnalyticsTrainingServer();
                 StartCaseCreation();
@@ -177,14 +198,22 @@ namespace Jube.Engine
             }
         }
 
-        private void StartAmqp()
+        private void StartInboundQueue()
         {
-            if (!Context.Services.DynamicEnvironment.AppSettings("EnableCallback")
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableInboundQueue")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
+            var starter = new InboundQueueTaskStarter(Context);
+
+            Context.Tasks.InboundQueueTask =
+                Context.Services.TaskCoordinator.RunAsync("InboundQueueTask", _ => starter.StartAsync());
+        }
+
+        private void StartAmqp()
+        {
             var amqpTaskStarter = new AmqpTaskStarter(Context);
 
             Context.Tasks.AmqpTask =
@@ -193,7 +222,7 @@ namespace Jube.Engine
 
         private void StartNotificationsViaAmqp()
         {
-            if (!Context.Services.DynamicEnvironment.AppSettings("EnableCallback")
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableNotification")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -203,6 +232,34 @@ namespace Jube.Engine
 
             Context.Tasks.NotificationsViaAmqp = Context.Services.TaskCoordinator.RunAsync("NotificationsViaAmqpTask",
                 _ => notificationsViaAmqpStarter.StartAsync());
+        }
+
+        private void StartProcessesViaAmqp()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableProcess")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var processesViaAmqpStarter = new ProcessesViaAmqpStarter(Context);
+
+            Context.Tasks.ProcessesViaAmqp = Context.Services.TaskCoordinator.RunAsync("ProcessesViaAmqpTask",
+                _ => processesViaAmqpStarter.StartAsync());
+        }
+
+        private void StartWebhooksViaAmqp()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableNotification")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var webhooksViaAmqpStarter = new WebhooksViaAmqpStarter(Context);
+
+            Context.Tasks.WebhooksViaAmqp = Context.Services.TaskCoordinator.RunAsync("WebhooksViaAmqpTask",
+                _ => webhooksViaAmqpStarter.StartAsync());
         }
 
         private Task StartSanctionsTaskAsync()
@@ -231,6 +288,30 @@ namespace Jube.Engine
             return Task.CompletedTask;
         }
 
+        private void StartGraphRecallTask()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableGraphRecall")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Start: Starting Graph Recall routine.");
+            }
+
+            var graphRecallTaskStarter = new GraphRecallTaskStarter(Context);
+
+            Context.Tasks.GraphRecallTask = Context.Services.TaskCoordinator.RunAsync("GraphRecallTask",
+                _ => graphRecallTaskStarter.StartAsync());
+
+            if (Context.Services.Log.IsInfoEnabled)
+            {
+                Context.Services.Log.Info("Start: Starting Graph Recall routine.");
+            }
+        }
+
         private void StartExhaustiveTrainingServer()
         {
             if (!Context.Services.DynamicEnvironment.AppSettings("EnableExhaustiveTraining")
@@ -245,10 +326,10 @@ namespace Jube.Engine
             }
 
             var exhaustiveTrainingStarter = new Training(Context.Services.Log, Context.Services.DynamicEnvironment,
-                Context.JsonSerializationHelper);
+                Context.JsonSerializationHelper, Context.Services.BackgroundJobs);
 
             Context.Tasks.ExhaustiveTrainingTask = Context.Services.TaskCoordinator.RunAsync("ExhaustiveTrainingTask",
-                token => exhaustiveTrainingStarter.StartAsync(token));
+                exhaustiveTrainingStarter.StartAsync);
 
             if (Context.Services.Log.IsInfoEnabled)
             {
@@ -272,12 +353,12 @@ namespace Jube.Engine
                 Context.Services.Log.Debug("Start: Starting Advanced Analytics Training Server.");
             }
 
-            var connectionString = Context.Services.DynamicEnvironment.AppSettings("ConnectionString");
-
             var advancedAnalyticsTrainingWorker = new AdvancedAnalyticsTrainingWorker(Context.Services.Log,
                 AdvancedAnalyticsTrainingSettings.Current,
-                () => DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
-                    Context.Services.Log));
+                () => DataConnectionDbContext.GetResilientDbContextDataConnection(
+                    Context.Services.DynamicEnvironment.AppSettings("ConnectionString"),
+                    Context.Services.Log),
+                backgroundJobs: Context.Services.BackgroundJobs);
 
             Context.Tasks.AdvancedAnalyticsTrainingTask = Context.Services.TaskCoordinator.RunAsync(
                 "AdvancedAnalyticsTrainingTask", advancedAnalyticsTrainingWorker.StartAsync);
@@ -286,6 +367,14 @@ namespace Jube.Engine
             {
                 Context.Services.Log.Info("Start: Starting Advanced Analytics Training Server.");
             }
+        }
+
+        private void StartHoldLegStorage()
+        {
+            var holdLegStarter = new HoldLegStarter(Context);
+
+            Context.Tasks.HoldLegTask =
+                Context.Services.TaskCoordinator.RunAsync("HoldLegTask", _ => holdLegStarter.StartAsync());
         }
 
         private void StartTaggingStorage()
@@ -429,6 +518,164 @@ namespace Jube.Engine
             }
         }
 
+        private void StartCaseEscalationWorker()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableCaseEscalation")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Case Escalation Thread.");
+            }
+
+            var caseEscalationStarter = new CaseEscalationStarter(Context);
+
+            Context.Tasks.CaseEscalationTask = Context.Services.TaskCoordinator.RunAsync("CaseEscalationTask",
+                _ => caseEscalationStarter.StartAsync());
+        }
+
+        private void StartCaseRiskWorker()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableCaseRisk")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Case Risk Thread.");
+            }
+
+            var caseRiskStarter = new CaseRiskStarter(Context);
+
+            Context.Tasks.CaseRiskTask =
+                Context.Services.TaskCoordinator.RunAsync("CaseRiskTask", _ => caseRiskStarter.StartAsync());
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Started the Case Risk Thread.");
+            }
+        }
+
+        private void StartCaseChecklistSlaSweepWorker()
+        {
+            if (!CaseChecklistSlaSweepStarter.IsEnabled(Context.Services.DynamicEnvironment))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Case Checklist SLA Sweep Thread.");
+            }
+
+            var caseChecklistSlaSweepStarter = new CaseChecklistSlaSweepStarter(Context);
+
+            Context.Tasks.CaseChecklistSlaSweepTask = Context.Services.TaskCoordinator.RunAsync(
+                "CaseChecklistSlaSweepTask", _ => caseChecklistSlaSweepStarter.StartAsync());
+        }
+
+        private void StartCaseServiceLevelSweepWorker()
+        {
+            if (!CaseServiceLevelSweepStarter.IsEnabled(Context.Services.DynamicEnvironment))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Case Service Level Sweep Thread.");
+            }
+
+            var caseServiceLevelSweepStarter = new CaseServiceLevelSweepStarter(Context);
+
+            Context.Tasks.CaseServiceLevelSweepTask = Context.Services.TaskCoordinator.RunAsync(
+                "CaseServiceLevelSweepTask", _ => caseServiceLevelSweepStarter.StartAsync());
+        }
+
+        private void StartCaseDigestWorker()
+        {
+            if (!CaseDigestStarter.IsEnabled(Context.Services.DynamicEnvironment))
+            {
+                return;
+            }
+
+            var caseDigestStarter = new CaseDigestStarter(Context);
+
+            Context.Tasks.CaseDigestTask = Context.Services.TaskCoordinator.RunAsync("CaseDigestTask",
+                _ => caseDigestStarter.StartAsync());
+        }
+
+        private void StartErasureExecutionWorker()
+        {
+            if (!ErasureExecutionStarter.IsEnabled(Context.Services.DynamicEnvironment))
+            {
+                return;
+            }
+
+            var erasureExecutionStarter = new ErasureExecutionStarter(Context);
+
+            Context.Tasks.ErasureExecutionTask = Context.Services.TaskCoordinator.RunAsync("ErasureExecutionTask",
+                _ => erasureExecutionStarter.StartAsync());
+        }
+
+        private void StartRetentionPurgeWorker()
+        {
+            CacheHashRetentionAdvisory.WarnWhenApplicable(Context.Services.DynamicEnvironment, Context.Services.Log);
+
+            if (!RetentionPurgeStarter.IsEnabled(Context.Services.DynamicEnvironment))
+            {
+                return;
+            }
+
+            var retentionPurgeStarter = new RetentionPurgeStarter(Context);
+
+            Context.Tasks.RetentionPurgeTask = Context.Services.TaskCoordinator.RunAsync("RetentionPurgeTask",
+                _ => retentionPurgeStarter.StartAsync());
+        }
+
+        private void StartWebhooksViaConcurrentQueue()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableNotification")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Webhooks Thread.");
+            }
+
+            var webhooksViaConcurrentQueueStarter = new WebhooksViaConcurrentQueueStarter(Context);
+
+            Context.Tasks.WebhooksViaConcurrentQueueTask = Context.Services.TaskCoordinator.RunAsync(
+                "WebhookRelayFromConcurrentQueueTask", _ => webhooksViaConcurrentQueueStarter.StartAsync());
+        }
+
+        private void StartProcessesViaConcurrentQueue()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableProcess")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Processes Thread.");
+            }
+
+            var processesViaConcurrentQueueStarter = new ProcessesViaConcurrentQueueStarter(Context);
+
+            Context.Tasks.ProcessesViaConcurrentQueueTask = Context.Services.TaskCoordinator.RunAsync(
+                "ProcessRelayFromConcurrentQueueTask", _ => processesViaConcurrentQueueStarter.StartAsync());
+        }
+
         private void StartNotificationsViaConcurrentQueue()
         {
             if (!Context.Services.DynamicEnvironment.AppSettings("EnableNotification")
@@ -474,6 +721,8 @@ namespace Jube.Engine
 
             Context.Tasks.EntityAnalysisModelManager =
                 new EntityAnalysisModelManager.EntityAnalysisModelManager(Context);
+
+            Context.Services.BackgroundJobs.Register("EntityAnalysisModelManagerTask", oneShot: true);
 
             Context.Tasks.EntityAnalysisModelManagerTask = Context.Services.TaskCoordinator.RunAsync(
                 "EntityAnalysisModelManagerTask", _ => Context.Tasks.EntityAnalysisModelManager.StartAsync());

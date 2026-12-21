@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -39,6 +40,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelSample");
 
             group.MapPost("", ExecuteAsync)
+                .RequirePermission(EntityAnalysisModelSampleService.RequiredPermissions)
                 .Produces<byte[]>((int)HttpStatusCode.OK, "text/csv")
                 .WithName("EntityAnalysisModelSampleExecute");
         }

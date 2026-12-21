@@ -19,7 +19,7 @@ using Jube.Service.Exceptions.Query.ServiceChangeStream;
 using Jube.Service.Query.ServiceChangeStream;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;

@@ -84,12 +84,7 @@ namespace Accord.Neuro
         /// <remarks>The method calculates function derivative at point <paramref name="x" />.</remarks>
         public double Derivative(double x)
         {
-            if (x > 0)
-            {
-                return 1;
-            }
-
-            return 0;
+            return x > 0 ? 1 : 0;
         }
 
         /// <summary>
@@ -116,12 +111,7 @@ namespace Accord.Neuro
         /// </remarks>
         public double Derivative2(double y)
         {
-            if (y > 0)
-            {
-                return 1;
-            }
-
-            return 0;
+            return y > 0 ? 1 : 0;
         }
     }
 }

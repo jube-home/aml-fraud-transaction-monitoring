@@ -19,12 +19,14 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cache.Observability.CacheCallCounters;
-using Jube.Cache.Redis.Models;
+using Jube.Cache.Resp.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.TtlCounterAdministration;
 using Jube.Extensions;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -37,40 +39,62 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("TtlCounterAdministrationTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate
+                        .WaitAsync("TtlCounterAdministrationTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
+
                     try
                     {
-                        var activeModelsForLoopWithoutEnumError =
-                            context.EntityAnalysisModels.ActiveEntityAnalysisModels.ToList();
-
-                        foreach (var (key, value) in
-                                 from modelEntityKvp in activeModelsForLoopWithoutEnumError
-                                 where modelEntityKvp.Value.Started
-                                 select modelEntityKvp)
                         {
-                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+                            using var run = job.Start();
 
-                            if (context.Services.Log.IsDebugEnabled)
+                            try
                             {
-                                context.Services.Log.Debug(
-                                    $"Entity TTL Counter Administration: Entity Model {key} is being started.");
+                                var activeModelsForLoopWithoutEnumError =
+                                    context.EntityAnalysisModels.ActiveEntityAnalysisModels.ToList();
+
+                                foreach (var (key, value) in
+                                         from modelEntityKvp in activeModelsForLoopWithoutEnumError
+                                         where modelEntityKvp.Value.Started
+                                         select modelEntityKvp)
+                                {
+                                    context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+
+                                    if (context.Services.Log.IsDebugEnabled)
+                                    {
+                                        context.Services.Log.Debug(
+                                            $"Entity TTL Counter Administration: Entity Model {key} is being started.");
+                                    }
+
+                                    await ProcessAsync(context, value, run).ConfigureAwait(false);
+                                    run.Items(1);
+
+                                    if (context.Services.Log.IsDebugEnabled)
+                                    {
+                                        context.Services.Log.Debug(
+                                            $"Entity TTL Counter Administration: Entity Model {key} has finished will wait for {context.Services.DynamicEnvironment.AppSettings("WaitTtlCounterDecrement")} milliseconds.");
+                                    }
+                                }
                             }
-
-                            await ProcessAsync(context, value).ConfigureAwait(false);
-
-                            if (context.Services.Log.IsDebugEnabled)
+                            catch (Exception ex) when (ex is not OperationCanceledException)
                             {
-                                context.Services.Log.Debug(
-                                    $"Entity TTL Counter Administration: Entity Model {key} has finished will wait for {context.Services.DynamicEnvironment.AppSettings("WaitTtlCounterDecrement")} milliseconds.");
+                                run.Failed(ex);
+                                context.Services.Log.Error(ex.ToString());
+                            }
+                            finally
+                            {
+                                if (run.ItemCount == 0)
+                                {
+                                    run.Skipped();
+                                }
                             }
                         }
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        context.Services.Log.Error(ex.ToString());
                     }
                     finally
                     {
@@ -91,7 +115,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             }
         }
 
-        internal static async Task ProcessAsync(Context.Context context, EntityAnalysisModel entityAnalysisModel)
+        internal static async Task ProcessAsync(Context.Context context, EntityAnalysisModel entityAnalysisModel,
+            BackgroundJobRun run = null)
         {
             try
             {
@@ -141,7 +166,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                     ttlCounterWithinLoop,
                                     adjustedTtlCounterDate, ttlCounterEntryDeleteLimit).ConfigureAwait(false);
 
-                            if (!expiredTtlCounterEntries.Any())
+                            if (expiredTtlCounterEntries.Count == 0)
                             {
                                 continue;
                             }
@@ -192,11 +217,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                     tasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                                         TaskType.ProcessTtlCounterDeprecation, () =>
                                             ProcessTtlCounterDeprecationWithConcurrencyLimitAsync(concurrencyLimiter,
-                                                context.Services.TaskCoordinator.CancellationToken, entityAnalysisModel,
+                                                entityAnalysisModel,
                                                 ttlCounterAdministrationCacheService, ttlCounterWithinLoop,
                                                 expiredTtlCounterEntry,
                                                 cacheTtlCounterEntryRemovalBatchEntryList,
-                                                cacheTtlCounterEntryRemovalBatch)));
+                                                cacheTtlCounterEntryRemovalBatch,
+                                                context.Services.TaskCoordinator.CancellationToken)));
                                 }
 
                                 await Task.WhenAll(tasks).ConfigureAwait(false);
@@ -224,6 +250,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             }
                             catch (Exception ex)
                             {
+                                run?.Failed(ex);
                                 entityAnalysisModel.Services.Log.Error(
                                     $"TTL Counter Administration: has started for {entityAnalysisModel.Instance.Id}.  Has created an error {ex}.");
                             }
@@ -250,6 +277,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run?.Failed(ex);
                         entityAnalysisModel.Services.Log.Error(
                             $"TTL Counter Administration: has produced an error for {ttlCounterWithinLoop.Name} and Data Name {ttlCounterWithinLoop.TtlCounterDataName} as {ex}.");
                     }
@@ -257,6 +285,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                run?.Failed(ex);
                 entityAnalysisModel.Services.Log.Error($"TTL Counter Administration: has produced an error as {ex}");
             }
             finally
@@ -270,11 +299,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
         }
 
         internal static async Task ProcessTtlCounterDeprecationWithConcurrencyLimitAsync(
-            SemaphoreSlim concurrencyLimiter, CancellationToken token, EntityAnalysisModel entityAnalysisModel,
+            SemaphoreSlim concurrencyLimiter, EntityAnalysisModel entityAnalysisModel,
             TtlCounterAdministrationCacheService ttlCounterAdministrationCacheService,
             EntityAnalysisModelTtlCounter ttlCounterWithinLoop, ExpiredTtlCounterEntry expiredTtlCounterEntry,
             ConcurrentBag<CacheTtlCounterEntryRemovalBatchEntry> cacheTtlCounterEntryRemovalBatchEntryList,
-            CacheTtlCounterEntryRemovalBatch cacheTtlCounterEntryRemovalBatch)
+            CacheTtlCounterEntryRemovalBatch cacheTtlCounterEntryRemovalBatch, CancellationToken token)
         {
             var waitStopwatch = Stopwatch.StartNew();
             await concurrencyLimiter.WaitAsync(token).ConfigureAwait(false);

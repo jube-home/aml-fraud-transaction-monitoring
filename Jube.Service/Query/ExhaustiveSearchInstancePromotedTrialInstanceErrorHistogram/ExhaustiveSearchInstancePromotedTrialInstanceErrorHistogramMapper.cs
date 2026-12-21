@@ -21,10 +21,12 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceErrorH
             IEnumerable<global::Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramQuery.
                     GetExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramQueryDto>
                 source) =>
-            source.Select(bin => new ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramDto
+        [
+            .. source.Select(bin => new ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramDto
             {
                 Bin = FiniteNumber.Of(bin.Bin),
                 Frequency = bin.Frequency
-            }).ToList();
+            })
+        ];
     }
 }

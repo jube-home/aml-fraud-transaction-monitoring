@@ -119,7 +119,7 @@ namespace Accord.Statistics.Testing
         {
             if (sample1.Length != sample2.Length)
             {
-                throw new DimensionMismatchException("sample2", "Paired samples must have the same size.");
+                throw new DimensionMismatchException(nameof(sample2), "Paired samples must have the same size.");
             }
 
             var n = sample1.Length;

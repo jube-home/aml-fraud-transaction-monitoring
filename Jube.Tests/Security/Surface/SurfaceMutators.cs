@@ -28,7 +28,7 @@ public static class SurfaceMutators
         "' UNION SELECT NULL,NULL,NULL--", "' AND (SELECT 1 FROM pg_sleep(10))--", "${7*7}", "{{7*7}}",
         "<script>alert(1)</script>", "../../etc/passwd", "%s%s%s%n", "a\r\nSet-Cookie: injected=1",
         "*)(uid=*))(|(uid=*", "' or 1=1 or ''='", "{\"$ne\":null}", "\\u0000", "‮admin", "ａｄｍｉｎ",
-        "admin\u0000", "$(id)", "`id`", "|| id", "'; COPY (SELECT '') TO PROGRAM 'id';--"
+        "admin\0", "$(id)", "`id`", "|| id", "'; COPY (SELECT '') TO PROGRAM 'id';--"
     ];
 
     public static IEnumerable<string> Variants(string seed)

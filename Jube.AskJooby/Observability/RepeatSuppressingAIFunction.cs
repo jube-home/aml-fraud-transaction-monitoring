@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Jube.AskJooby.Observability.Interfaces;
 using Microsoft.Extensions.AI;
@@ -19,6 +20,14 @@ namespace Jube.AskJooby.Observability
 {
     public sealed class RepeatSuppressingAiFunction(AIFunction inner, IRepeatedToolLedger ledger) : AIFunction
     {
+        public const int FullDeliveries = 2;
+
+        public const string RepeatNotice =
+            "Not run: you have already made this exact call twice and both results are above. Do not " +
+            "make it again. Answer now from what you have, and say plainly what you could not confirm.";
+
+        private readonly ConcurrentDictionary<string, int> deliveries = new(StringComparer.Ordinal);
+
         public override string Name => inner.Name;
         public override string Description => inner.Description;
         public override JsonElement JsonSchema => inner.JsonSchema;
@@ -44,9 +53,11 @@ namespace Jube.AskJooby.Observability
                 return await inner.InvokeAsync(arguments, cancellationToken);
             }
 
+            var delivery = deliveries.AddOrUpdate(signature, 1, static (_, count) => count + 1);
+
             if (ledger.TryRecall(Name, signature, out var previous))
             {
-                return previous;
+                return delivery > FullDeliveries ? RepeatNotice : previous;
             }
 
             var result = await inner.InvokeAsync(arguments, cancellationToken);

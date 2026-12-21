@@ -4,6 +4,9 @@ services:
     image: ${ETCD_IMAGE}
     environment:
       - ETCDCTL_API=3
+      - ETCD_QUOTA_BACKEND_BYTES=8589934592
+      - ETCD_AUTO_COMPACTION_MODE=periodic
+      - ETCD_AUTO_COMPACTION_RETENTION=1h
     secrets:
       - ETCD_ROOT_PASSWORD
       - PATRONI_ETCD3_PASSWORD
@@ -50,6 +53,9 @@ services:
     image: ${ETCD_IMAGE}
     environment:
       - ETCDCTL_API=3
+      - ETCD_QUOTA_BACKEND_BYTES=8589934592
+      - ETCD_AUTO_COMPACTION_MODE=periodic
+      - ETCD_AUTO_COMPACTION_RETENTION=1h
     secrets:
       - ETCD_ROOT_PASSWORD
       - PATRONI_ETCD3_PASSWORD
@@ -86,6 +92,9 @@ services:
     image: ${ETCD_IMAGE}
     environment:
       - ETCDCTL_API=3
+      - ETCD_QUOTA_BACKEND_BYTES=8589934592
+      - ETCD_AUTO_COMPACTION_MODE=periodic
+      - ETCD_AUTO_COMPACTION_RETENTION=1h
     secrets:
       - ETCD_ROOT_PASSWORD
       - PATRONI_ETCD3_PASSWORD
@@ -122,6 +131,9 @@ services:
     image: ${ETCD_IMAGE}
     environment:
       - ETCDCTL_API=3
+      - ETCD_QUOTA_BACKEND_BYTES=8589934592
+      - ETCD_AUTO_COMPACTION_MODE=periodic
+      - ETCD_AUTO_COMPACTION_RETENTION=1h
     secrets:
       - ETCD_ROOT_PASSWORD
       - PATRONI_ETCD3_PASSWORD
@@ -158,6 +170,9 @@ services:
     image: ${ETCD_IMAGE}
     environment:
       - ETCDCTL_API=3
+      - ETCD_QUOTA_BACKEND_BYTES=8589934592
+      - ETCD_AUTO_COMPACTION_MODE=periodic
+      - ETCD_AUTO_COMPACTION_RETENTION=1h
     secrets:
       - ETCD_ROOT_PASSWORD
       - PATRONI_ETCD3_PASSWORD
@@ -201,6 +216,7 @@ services:
       - JUBE_APP_PASSWORD
       - JUBE_REPORTING_PASSWORD
       - JUBE_MIGRATION_PASSWORD
+      - FLUXNOVA_DB_PASSWORD
     env_file:
       - .env
     hostname: patroni1
@@ -219,6 +235,17 @@ services:
       - patroni1_tmp:/var/lib/postgresql/tmp
     tmpfs:
       - /var/spool/pgbackrest
+    # Declared here as well as in patroni/Dockerfile so a stack redeploy alone fixes a member stuck in a
+    # restart loop, without rebuilding the image. /liveness reports only that Patroni's own loop is running, so
+    # a member replaying archived WAL (PostgreSQL rejecting connections) is not marked unhealthy and killed.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8008/liveness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30m
+    # Gives PostgreSQL time to shut down cleanly instead of being killed after Swarm's 10 second default.
+    stop_grace_period: 5m
     networks:
       jube-cluster:
         aliases:
@@ -260,6 +287,17 @@ services:
       - patroni2_tmp:/var/lib/postgresql/tmp
     tmpfs:
       - /var/spool/pgbackrest
+    # Declared here as well as in patroni/Dockerfile so a stack redeploy alone fixes a member stuck in a
+    # restart loop, without rebuilding the image. /liveness reports only that Patroni's own loop is running, so
+    # a member replaying archived WAL (PostgreSQL rejecting connections) is not marked unhealthy and killed.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8008/liveness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30m
+    # Gives PostgreSQL time to shut down cleanly instead of being killed after Swarm's 10 second default.
+    stop_grace_period: 5m
     networks:
       jube-cluster:
         aliases:
@@ -300,6 +338,17 @@ services:
       - patroni3_tmp:/var/lib/postgresql/tmp
     tmpfs:
       - /var/spool/pgbackrest
+    # Declared here as well as in patroni/Dockerfile so a stack redeploy alone fixes a member stuck in a
+    # restart loop, without rebuilding the image. /liveness reports only that Patroni's own loop is running, so
+    # a member replaying archived WAL (PostgreSQL rejecting connections) is not marked unhealthy and killed.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8008/liveness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30m
+    # Gives PostgreSQL time to shut down cleanly instead of being killed after Swarm's 10 second default.
+    stop_grace_period: 5m
     networks:
       jube-cluster:
         aliases:
@@ -340,6 +389,17 @@ services:
       - patroni4_tmp:/var/lib/postgresql/tmp
     tmpfs:
       - /var/spool/pgbackrest
+    # Declared here as well as in patroni/Dockerfile so a stack redeploy alone fixes a member stuck in a
+    # restart loop, without rebuilding the image. /liveness reports only that Patroni's own loop is running, so
+    # a member replaying archived WAL (PostgreSQL rejecting connections) is not marked unhealthy and killed.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8008/liveness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30m
+    # Gives PostgreSQL time to shut down cleanly instead of being killed after Swarm's 10 second default.
+    stop_grace_period: 5m
     networks:
       jube-cluster:
         aliases:
@@ -378,9 +438,9 @@ services:
         aliases:
           - haproxy
     deploy:
-#      placement:
-#        constraints:
-#          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
+      #      placement:
+      #        constraints:
+      #          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
       mode: global
       restart_policy:
         condition: on-failure
@@ -390,7 +450,7 @@ services:
     image: redis:7-alpine
     hostname: redis-master
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     # Every node defers to Sentinel on startup rather than hardcoding itself as master: this queries each
     # Sentinel in turn for who it currently considers master, and only falls back to the static topology below
     # (this node seeds as a plain master) if no Sentinel can be reached or has an opinion yet - true only on a
@@ -402,7 +462,7 @@ services:
       - sh
       - -c
       - |
-        PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        PASS=$$(cat /run/secrets/RESP_PASSWORD)
         MASTER_HOST=""
         for S in sentinel1 sentinel2 sentinel3 sentinel4 sentinel5; do
           MASTER_HOST=$$(redis-cli -h "$$S" -p 26379 --connect-timeout 2 SENTINEL get-master-addr-by-name redis-master 2>/dev/null | sed -n 1p)
@@ -410,12 +470,14 @@ services:
         done
         if [ -n "$$MASTER_HOST" ] && [ "$$MASTER_HOST" != "redis-master" ]; then
           exec redis-server /redis.conf \
+            --maxmemory ${RESP_MEMORY:-8g} \
             --requirepass "$$PASS" \
             --masterauth "$$PASS" \
             --replicaof "$$MASTER_HOST" 6379 \
             --replica-announce-ip redis-master
         else
           exec redis-server /redis.conf \
+            --maxmemory ${RESP_MEMORY:-8g} \
             --requirepass "$$PASS" \
             --masterauth "$$PASS" \
             --replica-announce-ip redis-master
@@ -450,14 +512,14 @@ services:
     image: redis:7-alpine
     hostname: redis-replica1
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     # Same Sentinel-first startup logic as redis-master above, minus the plain-master fallback branch - this
     # node always ends up as a replica of whoever Sentinel currently considers master.
     command:
       - sh
       - -c
       - |
-        PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        PASS=$$(cat /run/secrets/RESP_PASSWORD)
         MASTER_HOST=""
         for S in sentinel1 sentinel2 sentinel3 sentinel4 sentinel5; do
           MASTER_HOST=$$(redis-cli -h "$$S" -p 26379 --connect-timeout 2 SENTINEL get-master-addr-by-name redis-master 2>/dev/null | sed -n 1p)
@@ -465,6 +527,7 @@ services:
         done
         [ -z "$$MASTER_HOST" ] && MASTER_HOST=redis-master
         exec redis-server /redis.conf \
+          --maxmemory ${RESP_MEMORY:-8g} \
           --replicaof "$$MASTER_HOST" 6379 \
           --requirepass "$$PASS" \
           --masterauth "$$PASS" \
@@ -493,12 +556,12 @@ services:
     image: redis:7-alpine
     hostname: redis-replica2
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        PASS=$$(cat /run/secrets/RESP_PASSWORD)
         MASTER_HOST=""
         for S in sentinel1 sentinel2 sentinel3 sentinel4 sentinel5; do
           MASTER_HOST=$$(redis-cli -h "$$S" -p 26379 --connect-timeout 2 SENTINEL get-master-addr-by-name redis-master 2>/dev/null | sed -n 1p)
@@ -506,6 +569,7 @@ services:
         done
         [ -z "$$MASTER_HOST" ] && MASTER_HOST=redis-master
         exec redis-server /redis.conf \
+          --maxmemory ${RESP_MEMORY:-8g} \
           --replicaof "$$MASTER_HOST" 6379 \
           --requirepass "$$PASS" \
           --masterauth "$$PASS" \
@@ -533,12 +597,12 @@ services:
     image: redis:7-alpine
     hostname: redis-replica3
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        PASS=$$(cat /run/secrets/RESP_PASSWORD)
         MASTER_HOST=""
         for S in sentinel1 sentinel2 sentinel3 sentinel4 sentinel5; do
           MASTER_HOST=$$(redis-cli -h "$$S" -p 26379 --connect-timeout 2 SENTINEL get-master-addr-by-name redis-master 2>/dev/null | sed -n 1p)
@@ -546,6 +610,7 @@ services:
         done
         [ -z "$$MASTER_HOST" ] && MASTER_HOST=redis-master
         exec redis-server /redis.conf \
+          --maxmemory ${RESP_MEMORY:-8g} \
           --replicaof "$$MASTER_HOST" 6379 \
           --requirepass "$$PASS" \
           --masterauth "$$PASS" \
@@ -575,12 +640,12 @@ services:
     # Five Sentinels, deliberately odd for the same quorum/majority-vote reasoning as etcd's five nodes (see
     # etcd1 above) - avoids a tied vote during a partition when deciding whether to fail over redis-master.
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        REDIS_PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        REDIS_PASS=$$(cat /run/secrets/RESP_PASSWORD)
         cp /etc/sentinel-template/sentinel.conf /tmp/sentinel.conf
         sed -i "s/__REDIS_PASSWORD__/$$REDIS_PASS/g" /tmp/sentinel.conf
         exec redis-sentinel /tmp/sentinel.conf
@@ -605,12 +670,12 @@ services:
     image: redis:7-alpine
     hostname: sentinel2
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        REDIS_PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        REDIS_PASS=$$(cat /run/secrets/RESP_PASSWORD)
         cp /etc/sentinel-template/sentinel.conf /tmp/sentinel.conf
         sed -i "s/__REDIS_PASSWORD__/$$REDIS_PASS/g" /tmp/sentinel.conf
         exec redis-sentinel /tmp/sentinel.conf
@@ -635,12 +700,12 @@ services:
     image: redis:7-alpine
     hostname: sentinel3
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        REDIS_PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        REDIS_PASS=$$(cat /run/secrets/RESP_PASSWORD)
         cp /etc/sentinel-template/sentinel.conf /tmp/sentinel.conf
         sed -i "s/__REDIS_PASSWORD__/$$REDIS_PASS/g" /tmp/sentinel.conf
         exec redis-sentinel /tmp/sentinel.conf
@@ -665,12 +730,12 @@ services:
     image: redis:7-alpine
     hostname: sentinel4
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        REDIS_PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        REDIS_PASS=$$(cat /run/secrets/RESP_PASSWORD)
         cp /etc/sentinel-template/sentinel.conf /tmp/sentinel.conf
         sed -i "s/__REDIS_PASSWORD__/$$REDIS_PASS/g" /tmp/sentinel.conf
         exec redis-sentinel /tmp/sentinel.conf
@@ -695,12 +760,12 @@ services:
     image: redis:7-alpine
     hostname: sentinel5
     secrets:
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
     command:
       - sh
       - -c
       - |
-        REDIS_PASS=$$(cat /run/secrets/REDIS_PASSWORD)
+        REDIS_PASS=$$(cat /run/secrets/RESP_PASSWORD)
         cp /etc/sentinel-template/sentinel.conf /tmp/sentinel.conf
         sed -i "s/__REDIS_PASSWORD__/$$REDIS_PASS/g" /tmp/sentinel.conf
         exec redis-sentinel /tmp/sentinel.conf
@@ -720,9 +785,10 @@ services:
         delay: 15s
         max_attempts: 5
         window: 180s
-        
+  
   jube-ui:
     image: ${JUBE_IMAGE}
+    stop_grace_period: 60s
     secrets:
       - ASK_JOOBY_API_KEY
       - JUBE_APP_PASSWORD
@@ -730,15 +796,18 @@ services:
       - JUBE_MIGRATION_PASSWORD
       - JWT_KEY
       - PASSWORD_HASHING_KEY
-      - REDIS_PASSWORD
+      - CASE_SIMILARITY_HASHING_KEY
+      - RESP_PASSWORD
       - API_HMAC_KEY
       - PASSWORD_ASYMMETRIC_ENCRYPTION_PRIVATE_KEY
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
-      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - AllowedHosts=CHANGE-ME.yourcorp.com;localhost;127.0.0.1;[::1]
+      - EnableMockEndpoints=False
+      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       # Port 5433, not 5432 - HAProxy's postgres_replicas backend (see haproxy.cfg), routing reporting/read
       # queries to a Patroni replica instead of the primary.
-      - ReportConnectionString=Host=haproxy;Port=5433;Database=postgres;Username=jube_reporting;Password=[@JUBE_REPORTING_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - ReportConnectionString=Host=haproxy;Port=5433;Database=postgres;Search Path=jube,public;Username=jube_reporting;Password=[@JUBE_REPORTING_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       - EnableSandbox=False
       - JWTKey=[@JWT_KEY@]
       - ApiHmacKey=[@API_HMAC_KEY@]
@@ -749,39 +818,41 @@ services:
       # of provisioning a secret for it. Required whenever PasswordAsymmetricEncryption=True: Jube refuses
       # to start with RSA password encryption enabled and either key missing.
       - PasswordAsymmetricEncryptionPublicKey=CHANGE-ME-paste-public-key-printed-by-secrets-init.sh
-      - RedisConnectionString=sentinel1:26379,sentinel2:26379,sentinel3:26379,sentinel4:26379,sentinel5:26379,serviceName=redis-master,password=[@REDIS_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60
-      # Only used because RedisConnectionString sets serviceName= above (Sentinel mode). Independent of that
+      - RespConnectionString=sentinel1:26379,sentinel2:26379,sentinel3:26379,sentinel4:26379,sentinel5:26379,serviceName=redis-master,password=[@RESP_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60
+      # Only used because RespConnectionString sets serviceName= above (Sentinel mode). Independent of that
       # string's own connectTimeout/syncTimeout - this bounds the Sentinel-discovery hop specifically, so a
       # slow/unreachable Sentinel quorum fails fast and hands back to the reconnect backoff quickly, without
       # borrowing the WAN-tolerant timeout the data connection to the resolved primary needs. See
       # CacheService.ConnectViaSentinelWithSplitTimeouts.
-      - RedisSentinelConnectTimeout=2000
-      - RedisSentinelSyncTimeout=2000
-      - RedisSentinelConnectRetry=1
+      - RespSentinelConnectTimeout=2000
+      - RespSentinelSyncTimeout=2000
+      - RespSentinelConnectRetry=1
       # ExponentialRetry(base, max) for SE.Redis's background reconnect attempts after the physical connection
       # drops - how fast it retries, not how long an in-flight command waits. SE.Redis doesn't expose the growth
       # rate itself (it's a fixed ~2x-per-attempt curve internally) - the only levers are the floor and the
       # ceiling, so lowered from 100/3000 to keep retries frequent on a brittle WAN link instead of settling into
       # a multi-second gap between attempts once the curve saturates.
-      - RedisReconnectRetryBaseDelay=50
-      - RedisReconnectRetryMaxDelay=500
+      - RespReconnectRetryBaseDelay=50
+      - RespReconnectRetryMaxDelay=500
       # True: commands issued while disconnected fail immediately once the connection is known unhealthy, instead
       # of queuing until they hit their own syncTimeout above - the mechanism that used to hold transactions for a
       # long period during a genuine network break. Chosen over the (default False) queue-and-wait behaviour for
       # the same brittle-WAN reasoning as the retry cadence above - fail fast and let the caller's own retry/
       # fallback handle it, rather than blocking on a connection that may not come back soon.
-      - RedisBacklogFailFast=True
+      - RespBacklogFailFast=True
       - EnableExhaustiveTraining=False
       - Landlord=False
       - EnableReprocessing=False
       - EnableAskJooby=${EnableAskJooby}
       - AskJoobyApiKey=[@ASK_JOOBY_API_KEY@]
       - EnableSanctionLoader=False
+      - EnableRagCorpusSync=False
       - CachePruneServer=False
       - EnableTtlCounter=False
       - EnableSearchKeyCache=False
       - EnableCasesAutomation=False
       - PasswordHashingKey=[@PASSWORD_HASHING_KEY@]
+      - CaseSimilarityHashingKey=[@CASE_SIMILARITY_HASHING_KEY@]
       - EnableMigration=False
       # jube-ui never runs the rules engine or entity model - it's the presentation layer only, so unlike
       # jube-api/jube-jobs below it also has no ElementSymmetricEncryptionKey secret/env var: that key only
@@ -792,8 +863,8 @@ services:
       - LocalCache=False
       - LocalCacheBytes=0
       - LocalCacheFill=False
-      - RedisPublishSubscribeEvents=False
-      - RedisBackplane=True
+      - RespPublishSubscribeEvents=False
+      - RespBackplane=True
       - EnablePublicInvokeController=False
       - Log4NetLogLevel=INFO
       - DOTNET_GC_SERVER=1
@@ -821,10 +892,10 @@ services:
       - ./krb5/krb5.conf:/etc/krb5.conf:ro
       - ./krb5/jube.keytab:/etc/krb5.keytab:ro
     deploy:
-#      placement:
-#        max_replicas_per_node: 1
-#        constraints:
-#          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
+      #      placement:
+      #        max_replicas_per_node: 1
+      #        constraints:
+      #          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
       # replicas: 0 here (and on jube-api) deliberately - both are scaled up manually only after jube-jobs has
       # run its database migration (EnableMigration=True there, see jube-jobs below), so a fresh deployment
       # can never race the application tier against an unmigrated schema.
@@ -848,6 +919,7 @@ services:
   
   jube-api:
     image: ${JUBE_IMAGE}
+    stop_grace_period: 60s
     secrets:
       - ASK_JOOBY_API_KEY
       - JUBE_APP_PASSWORD
@@ -855,13 +927,16 @@ services:
       - JUBE_MIGRATION_PASSWORD
       - JWT_KEY
       - PASSWORD_HASHING_KEY
-      - REDIS_PASSWORD
+      - CASE_SIMILARITY_HASHING_KEY
+      - RESP_PASSWORD
       - API_HMAC_KEY
       - ENCRYPTION_KEY
       - PASSWORD_ASYMMETRIC_ENCRYPTION_PRIVATE_KEY
       - PATRONI_ETCD3_PASSWORD
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
+      - AllowedHosts=CHANGE-ME.yourcorp.com;localhost;127.0.0.1;[::1]
+      - EnableMockEndpoints=False
       # Reuses the same scoped credential Patroni authenticates to etcd with (see etcd1's secrets
       # above). Needed on every service running the engine (EnableEngine=True below), since that is
       # what polls etcd member/health status and Patroni's DCS history key for the Infrastructure
@@ -870,10 +945,10 @@ services:
       # record nothing.
       - EtcdClientUsername=patroni
       - EtcdClientPassword=[@PATRONI_ETCD3_PASSWORD@]
-      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       # Port 5433, not 5432 - HAProxy's postgres_replicas backend (see haproxy.cfg), routing reporting/read
       # queries to a Patroni replica instead of the primary.
-      - ReportConnectionString=Host=haproxy;Port=5433;Database=postgres;Username=jube_reporting;Password=[@JUBE_REPORTING_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - ReportConnectionString=Host=haproxy;Port=5433;Database=postgres;Search Path=jube,public;Username=jube_reporting;Password=[@JUBE_REPORTING_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       - EnableSandbox=False
       - JWTKey=[@JWT_KEY@]
       - ApiHmacKey=[@API_HMAC_KEY@]
@@ -885,45 +960,47 @@ services:
       # of provisioning a secret for it. Required whenever PasswordAsymmetricEncryption=True: Jube refuses
       # to start with RSA password encryption enabled and either key missing.
       - PasswordAsymmetricEncryptionPublicKey=CHANGE-ME-paste-public-key-printed-by-secrets-init.sh
-      - RedisConnectionString=sentinel1:26379,sentinel2:26379,sentinel3:26379,sentinel4:26379,sentinel5:26379,serviceName=redis-master,password=[@REDIS_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60
-      # Only used because RedisConnectionString sets serviceName= above (Sentinel mode). Independent of that
+      - RespConnectionString=sentinel1:26379,sentinel2:26379,sentinel3:26379,sentinel4:26379,sentinel5:26379,serviceName=redis-master,password=[@RESP_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60
+      # Only used because RespConnectionString sets serviceName= above (Sentinel mode). Independent of that
       # string's own connectTimeout/syncTimeout - this bounds the Sentinel-discovery hop specifically, so a
       # slow/unreachable Sentinel quorum fails fast and hands back to the reconnect backoff quickly, without
       # borrowing the WAN-tolerant timeout the data connection to the resolved primary needs. See
       # CacheService.ConnectViaSentinelWithSplitTimeouts.
-      - RedisSentinelConnectTimeout=2000
-      - RedisSentinelSyncTimeout=2000
-      - RedisSentinelConnectRetry=1
+      - RespSentinelConnectTimeout=2000
+      - RespSentinelSyncTimeout=2000
+      - RespSentinelConnectRetry=1
       # ExponentialRetry(base, max) for SE.Redis's background reconnect attempts after the physical connection
       # drops - how fast it retries, not how long an in-flight command waits. SE.Redis doesn't expose the growth
       # rate itself (it's a fixed ~2x-per-attempt curve internally) - the only levers are the floor and the
       # ceiling, so lowered from 100/3000 to keep retries frequent on a brittle WAN link instead of settling into
       # a multi-second gap between attempts once the curve saturates.
-      - RedisReconnectRetryBaseDelay=50
-      - RedisReconnectRetryMaxDelay=500
+      - RespReconnectRetryBaseDelay=50
+      - RespReconnectRetryMaxDelay=500
       # True: commands issued while disconnected fail immediately once the connection is known unhealthy, instead
       # of queuing until they hit their own syncTimeout above - the mechanism that used to hold transactions for a
       # long period during a genuine network break. Chosen over the (default False) queue-and-wait behaviour for
       # the same brittle-WAN reasoning as the retry cadence above - fail fast and let the caller's own retry/
       # fallback handle it, rather than blocking on a connection that may not come back soon.
-      - RedisBacklogFailFast=True
+      - RespBacklogFailFast=True
       - EnableExhaustiveTraining=False
       - Landlord=True
       - EnableReprocessing=False
       - EnableAskJooby=${EnableAskJooby}
       - AskJoobyApiKey=[@ASK_JOOBY_API_KEY@]
       - EnableSanctionLoader=False
+      - EnableRagCorpusSync=False
       - CachePruneServer=False
       - EnableTtlCounter=False
       - EnableSearchKeyCache=False
       - EnableCasesAutomation=False
       - PasswordHashingKey=[@PASSWORD_HASHING_KEY@]
+      - CaseSimilarityHashingKey=[@CASE_SIMILARITY_HASHING_KEY@]
       - EnableMigration=False
       - EnableEngine=True
       - LocalCache=True
       - LocalCacheBytes=4294967296
       - LocalCacheFill=False
-      - RedisPublishSubscribeEvents=True
+      - RespPublishSubscribeEvents=True
       - EnableEntityModel=True
       - EnablePublicInvokeController=True
       # Points AskJooby's sandboxed-R-script tool (RunScript, gated separately by EnableAskJoobyR plus the
@@ -956,14 +1033,15 @@ services:
       jube-cluster:
         aliases:
           - jube-api
+      rsandbox: { }
     volumes:
       - ./krb5/krb5.conf:/etc/krb5.conf:ro
       - ./krb5/jube.keytab:/etc/krb5.keytab:ro
     deploy:
-#      placement:
-#        max_replicas_per_node: 1
-#        constraints:
-#          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
+      #      placement:
+      #        max_replicas_per_node: 1
+      #        constraints:
+      #          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
       # Same replicas: 0 / manual-scale-up-after-migration reasoning as jube-ui above.
       replicas: 0
       endpoint_mode: dnsrr
@@ -986,6 +1064,7 @@ services:
 
   jube-jobs:
     image: ${JUBE_IMAGE}
+    stop_grace_period: 60s
     secrets:
       - ASK_JOOBY_API_KEY
       - JUBE_APP_PASSWORD
@@ -994,52 +1073,54 @@ services:
       - JUBE_PURGE_PASSWORD
       - JWT_KEY
       - PASSWORD_HASHING_KEY
-      - REDIS_PASSWORD
+      - RESP_PASSWORD
       - ENCRYPTION_KEY
+      - CASE_SIMILARITY_HASHING_KEY
       - PATRONI_ETCD3_PASSWORD
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
+      - EnableMockEndpoints=False
       # Reuses the same scoped credential Patroni authenticates to etcd with (see etcd1's secrets
       # above), polling member/health status and Patroni's DCS history key for the Infrastructure
       # Health Metrics pages - the same pair jube-api above needs, and for the same reason.
       - EtcdClientUsername=patroni
       - EtcdClientPassword=[@PATRONI_ETCD3_PASSWORD@]
-      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
-      - ReportConnectionString=Host=haproxy;Port=5433;Database=postgres;Username=jube_reporting;Password=[@JUBE_REPORTING_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
-      - MigrationConnectionString=Host=haproxy;Port=5432;Database=postgres;Username=jube_migration;Password=[@JUBE_MIGRATION_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - ReportConnectionString=Host=haproxy;Port=5433;Database=postgres;Search Path=jube,public;Username=jube_reporting;Password=[@JUBE_REPORTING_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - MigrationConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_migration;Password=[@JUBE_MIGRATION_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       # jube_purge only has SELECT/DELETE on the fixed set of infrastructure-health-metric tables that
       # InfrastructureHealthMetricsPurgeStarter chunk-deletes from (see database.sh) - jube_app itself has
       # no DELETE grant at all, which is what turned a routine purge cycle into the permission-denied/
       # connection-leak pair this was added to fix. Falls back to ConnectionString (PurgeConnectionString
       # unset) so this isn't a breaking change for a cluster that hasn't provisioned jube_purge yet.
-      - PurgeConnectionString=Host=haproxy;Port=5432;Database=postgres;Username=jube_purge;Password=[@JUBE_PURGE_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
+      - PurgeConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_purge;Password=[@JUBE_PURGE_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       # Explicit off switch (default True) - set False until jube_purge has actually been provisioned and
       # granted via database.sh, otherwise the purge cycle keeps hitting 42501 permission-denied against
       # jube_app and leaking a connection on every failed DeleteAsync. Flip back to True once the grant
       # script above has run and PurgeConnectionString resolves.
       - EnableInfrastructureHealthMetricsPurge=False
-      - RedisConnectionString=sentinel1:26379,sentinel2:26379,sentinel3:26379,sentinel4:26379,sentinel5:26379,serviceName=redis-master,password=[@REDIS_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60
-      # Only used because RedisConnectionString sets serviceName= above (Sentinel mode). Independent of that
+      - RespConnectionString=sentinel1:26379,sentinel2:26379,sentinel3:26379,sentinel4:26379,sentinel5:26379,serviceName=redis-master,password=[@RESP_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60
+      # Only used because RespConnectionString sets serviceName= above (Sentinel mode). Independent of that
       # string's own connectTimeout/syncTimeout - this bounds the Sentinel-discovery hop specifically, so a
       # slow/unreachable Sentinel quorum fails fast and hands back to the reconnect backoff quickly, without
       # borrowing the WAN-tolerant timeout the data connection to the resolved primary needs. See
       # CacheService.ConnectViaSentinelWithSplitTimeouts.
-      - RedisSentinelConnectTimeout=2000
-      - RedisSentinelSyncTimeout=2000
-      - RedisSentinelConnectRetry=1
+      - RespSentinelConnectTimeout=2000
+      - RespSentinelSyncTimeout=2000
+      - RespSentinelConnectRetry=1
       # ExponentialRetry(base, max) for SE.Redis's background reconnect attempts after the physical connection
       # drops - how fast it retries, not how long an in-flight command waits. SE.Redis doesn't expose the growth
       # rate itself (it's a fixed ~2x-per-attempt curve internally) - the only levers are the floor and the
       # ceiling, so lowered from 100/3000 to keep retries frequent on a brittle WAN link instead of settling into
       # a multi-second gap between attempts once the curve saturates.
-      - RedisReconnectRetryBaseDelay=50
-      - RedisReconnectRetryMaxDelay=500
+      - RespReconnectRetryBaseDelay=50
+      - RespReconnectRetryMaxDelay=500
       # True: commands issued while disconnected fail immediately once the connection is known unhealthy, instead
       # of queuing until they hit their own syncTimeout above - the mechanism that used to hold transactions for a
       # long period during a genuine network break. Chosen over the (default False) queue-and-wait behaviour for
       # the same brittle-WAN reasoning as the retry cadence above - fail fast and let the caller's own retry/
       # fallback handle it, rather than blocking on a connection that may not come back soon.
-      - RedisBacklogFailFast=True
+      - RespBacklogFailFast=True
       - JWTKey=[@JWT_KEY@]
       - ElementSymmetricEncryptionKey=[@ENCRYPTION_KEY@]
       # jube-jobs is the only service with these background-processing flags (plus EnableMigration below) set
@@ -1053,12 +1134,13 @@ services:
       - EnableAskJooby=${EnableAskJooby}
       - AskJoobyApiKey=[@ASK_JOOBY_API_KEY@]
       - EnableSanctionLoader=True
+      - EnableRagCorpusSync=True
       - CachePruneServer=True
       - EnableTtlCounter=True
       - EnableSearchKeyCache=True
       - EnableCasesAutomation=True
+      - CaseSimilarityHashingKey=[@CASE_SIMILARITY_HASHING_KEY@]
       - StreamingActivationWatcher=False
-      - EnableCallback=True
       - PasswordHashingKey=[@PASSWORD_HASHING_KEY@]
       - EnableMigration=True
       - EnableEngine=True
@@ -1067,7 +1149,7 @@ services:
       - LocalCache=False
       - LocalCacheBytes=0
       - LocalCacheFill=False
-      - RedisPublishSubscribeEvents=False
+      - RespPublishSubscribeEvents=False
       - Log4NetLogLevel=INFO
       - DOTNET_GC_SERVER=1
       - SecretsPath=/run/secrets/
@@ -1081,9 +1163,9 @@ services:
         aliases:
           - jube-jobs
     deploy:
-#      placement:
-#        constraints:
-#          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
+      #      placement:
+      #        constraints:
+      #          - node.labels.zone != $CRITICAL_HOST_TIEBREAKER
       replicas: 0
       restart_policy:
         condition: on-failure
@@ -1107,7 +1189,7 @@ services:
       - JUBE_R_HOST=0.0.0.0
       - JUBE_R_PORT=8080
     networks:
-      jube-cluster:
+      rsandbox:
         aliases:
           - jube-r
     deploy:
@@ -1142,7 +1224,7 @@ services:
       - JUBE_APP_PASSWORD
     environment:
       - SecretsPath=/run/secrets/
-      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=5;
+      - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=5;
       - DockerSocketPath=/var/run/docker.sock
       - SampleIntervalSeconds=60
       # Scraped once per sample cycle into HAProxyServerStatus (see Jube.Monitoring/HAProxyServerStatusSampler.cs).
@@ -1213,21 +1295,21 @@ volumes:
   patroni2_data:
     external: true
   patroni2_tmp:
-    external: true    
+    external: true
   patroni2_runtime:
     external: true
   patroni3_data:
     external: true
   patroni3_tmp:
-    external: true    
+    external: true
   patroni3_runtime:
-    external: true    
+    external: true
   patroni4_data:
     external: true
   patroni4_tmp:
-    external: true    
+    external: true
   patroni4_runtime:
-    external: true    
+    external: true
   redis-replica1-data:
     external: true
   redis-replica2-data:
@@ -1254,7 +1336,9 @@ secrets:
     external: true
   JUBE_PURGE_PASSWORD:
     external: true
-  REDIS_PASSWORD:
+  FLUXNOVA_DB_PASSWORD:
+    external: true
+  RESP_PASSWORD:
     external: true
   JWT_KEY:
     external: true
@@ -1263,6 +1347,8 @@ secrets:
   API_HMAC_KEY:
     external: true
   ENCRYPTION_KEY:
+    external: true
+  CASE_SIMILARITY_HASHING_KEY:
     external: true
   ASK_JOOBY_API_KEY:
     external: true
@@ -1278,3 +1364,8 @@ networks:
     ipam:
       config:
         - subnet: 10.0.1.0/24
+  rsandbox:
+    driver: overlay
+    driver_opts:
+      encrypted: "true"
+    internal: true

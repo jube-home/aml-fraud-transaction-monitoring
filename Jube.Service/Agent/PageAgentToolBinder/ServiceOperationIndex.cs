@@ -35,7 +35,7 @@ namespace Jube.Service.Agent.PageAgentToolBinder
             return binding;
         }
 
-        private static IReadOnlyDictionary<string, ServiceOperationBinding> Build()
+        private static Dictionary<string, ServiceOperationBinding> Build()
         {
             var bindings = new Dictionary<string, ServiceOperationBinding>(StringComparer.Ordinal);
 

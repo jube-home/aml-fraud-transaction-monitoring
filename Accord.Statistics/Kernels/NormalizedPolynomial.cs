@@ -77,7 +77,7 @@ namespace Accord.Statistics.Kernels
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Degree must be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Degree must be positive.");
                 }
 
                 degree = value;

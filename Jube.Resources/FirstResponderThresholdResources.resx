@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>You must be signed in to change first responder thresholds.</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>Only a landlord can view or change first responder thresholds.</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>There is no first responder check with that key.</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>The check already uses its default threshold, so there is nothing to reset.</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>Someone else has changed this threshold since you opened it. Reload it and make your change again.</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>Give the version whose threshold should be restored.</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>There is no such version of this threshold.</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>That version reset the check to its default, so there is no threshold to restore. Use Reset instead.</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>The note must be no longer than {0} characters.</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>The threshold must be a finite number.</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>The threshold must be at least {0}.</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>The threshold must be no more than {0}.</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>The threshold of this check is fixed. It can only be switched off or on.</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>The change leaves the check exactly as its default. Use Reset to remove the override instead.</value>
+    </data>
+</root>

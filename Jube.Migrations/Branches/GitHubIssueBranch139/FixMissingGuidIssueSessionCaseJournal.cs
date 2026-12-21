@@ -13,12 +13,12 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20261306095500)]
-    public class FixMissingGuidIssueSessionCaseJournal : Migration
+    public class FixMissingGuidIssueSessionCaseJournal : AnnouncedMigration
     {
-
         public override void Up()
         {
             UpdateDataInSessionCaseJournal();
@@ -26,7 +26,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
 
         public override void Down()
         {
-
         }
 
         private void UpdateDataInSessionCaseJournal()

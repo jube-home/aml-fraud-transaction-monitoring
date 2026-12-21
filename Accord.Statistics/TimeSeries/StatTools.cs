@@ -60,11 +60,11 @@ namespace Accord.Statistics.TimeSeries
 
             if (nTime <= 1)
             {
-                return new double[] { };
+                return [];
             }
 
             // padding the length to be the power of 2 to facilitate FFT speed.
-            var newLength = Convert.ToInt32(System.Math.Pow(2, System.Math.Ceiling(System.Math.Log(2 * nTime - 1, 2))));
+            var newLength = Convert.ToInt32(System.Math.Pow(2, System.Math.Ceiling(System.Math.Log((double)2 * nTime - 1, 2))));
 
             // define and calculate FFT
             var VecMean = vector.Mean();

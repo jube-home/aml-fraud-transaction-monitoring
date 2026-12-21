@@ -18,7 +18,8 @@ cross-references that work rather than repeating it.
 A defensible AML monitoring programme has to be clear, up front, about the minimum data estate its methodology actually
 needs. The foundational requirement is the record of transactions itself: properly engineered, it is a sufficient basis
 for both rule-based and probabilistic controls, because it carries the behavioural and financial detail, and the
-temporal granularity, that every feature in this guide is ultimately built from. In this guide's own terms, that record is what
+temporal granularity, that every feature in this guide is ultimately built from. In this guide's own terms, that record
+is what
 [Abstraction](AbstractionHarmonised.md) calls **Payload** — the raw per-transaction record from which every Abstraction
 Rule and Abstraction Calculation derives a variable (`AbstractionHarmonised.md`'s vocabulary section and its worked
 procedures both work directly against Payload fields).
@@ -71,20 +72,21 @@ The KPIs below are the quantitative measures for evaluating rule and model perfo
 `AdvancedAnalyticsTools` tool already computes a KPI, it is named here and verified against the actual source; where
 nothing computes it yet, that is stated plainly instead of implying a tool exists.
 
-| KPI | Definition | Purpose | Computed today by |
-|---|---|---|---|
-| False Positive Rate (FPR) | Share of legitimate transactions flagged as suspicious | Monitors operational efficiency; controls unnecessary customer friction | `ClassifierMath.Metrics`'s `FalsePositiveRate`, returned by `ConfusionMatrixTools`' `CalculateBinaryClassificationMetricsFromCounts` / `FromLabels` / `AtThreshold` tools (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`) |
-| Detection Rate / True Positive Rate (TPR) | Share of fraudulent transactions correctly flagged | Measures fraud/AML detection effectiveness; supports compliance objectives | The same `ConfusionMatrixTools` metrics object's `Recall` (with a Wilson interval); also swept across cut-offs by `ScoreRankingTools`' `ComputeThresholdSweep` |
-| Precision / Positive Predictive Value (PPV) | Share of flagged transactions that are truly fraudulent | Balances efficiency and accuracy; informs investigation-team resourcing | `ConfusionMatrixTools`' `Precision` (Wilson interval), and `ScoreRankingTools`' `SelectThresholdForTargetPrecision` / `SelectThresholdMaximisingFBeta` for choosing a cut-off against it |
-| Rule Coverage / Feature Coverage | Proportion of transaction types and portfolio segments monitored by rules/models | Ensures comprehensive risk coverage and regulatory defensibility | No dedicated coverage-accounting tool exists; `RateAndInformationValueTools`' `TabulateEventRateBySegment` and `TabulateAlertHitRatesBySegment` give the per-segment event and alert-hit rates a coverage review would be built on, but assembling those into a coverage statement is a manual exercise today |
-| Model Calibration Metrics | Comparison of predicted vs. actual outcomes (expected vs. observed probability of fraud) | Ensures probabilistic predictions are accurate and interpretable; supports auditability | `ProbabilityCalibrationTools`' `ComputeCalibrationCurve`, `FitCalibrationSlopeAndIntercept`, `TestHosmerLemeshowCalibration` and `CalculateBrierScoreDecomposition`; Exhaustive's own calibrated recall (Platt, isotonic or beta, `docs/AnalyticalMethodology/Reference/ExhaustiveCalibration.md`) is the production path this feeds |
-| Case / Operational Metrics | Volume of flagged transactions, time-to-review, analyst workload | Tracks operational impact of rules and models; helps maintain sustainable workflows | `RateAndInformationValueTools`' `TabulateAlertHitRatesBySegment` gives flagged-volume and hit-rate by segment; analyst time-to-review and workload are case-management operational data with no `AdvancedAnalyticsTools` equivalent, since that is workflow telemetry rather than a statistical computation |
-| Cost Curves / ROC Analysis | ROC curves, cost-benefit curves for thresholds | Supports optimisation of thresholds and trade-offs between detection and false positives | `ScoreRankingTools`' `ComputeRocCurve`, `ComputePrecisionRecallCurve` and `ComputeThresholdSweep`; `SelectThresholdMinimisingCost` for an explicit cost-weighted cut-off; Exhaustive's own ROC-point threshold sweep is documented at `docs/AnalyticalMethodology/Reference/MethodologySpec.md` §7.3 |
-| Continuous Improvement Metrics | Improvements in detection or reduction in false positives over time | Demonstrates ongoing governance, learning and adaptive methodology | No single tool tracks a KPI's trend release-over-release; `RateAndInformationValueTools`' `CalculatePopulationStabilityIndexFromCounts` / `ForNumericValues` / `ForCategories` give the drift half of that comparison (see [Stability and population drift analysis](#stability-and-population-drift-analysis)), but trending a KPI like FPR across model versions over time is not itself computed anywhere yet |
+| KPI                                         | Definition                                                                               | Purpose                                                                                  | Computed today by                                                                                                                                                                                                                                                                                                                                                                                                |
+|---------------------------------------------|------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| False Positive Rate (FPR)                   | Share of legitimate transactions flagged as suspicious                                   | Monitors operational efficiency; controls unnecessary customer friction                  | `ClassifierMath.Metrics`'s `FalsePositiveRate`, returned by `ConfusionMatrixTools`' `CalculateBinaryClassificationMetricsFromCounts` / `FromLabels` / `AtThreshold` tools (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`)                                                                                                                                                                   |
+| Detection Rate / True Positive Rate (TPR)   | Share of fraudulent transactions correctly flagged                                       | Measures fraud/AML detection effectiveness; supports compliance objectives               | The same `ConfusionMatrixTools` metrics object's `Recall` (with a Wilson interval); also swept across cut-offs by `ScoreRankingTools`' `ComputeThresholdSweep`                                                                                                                                                                                                                                                   |
+| Precision / Positive Predictive Value (PPV) | Share of flagged transactions that are truly fraudulent                                  | Balances efficiency and accuracy; informs investigation-team resourcing                  | `ConfusionMatrixTools`' `Precision` (Wilson interval), and `ScoreRankingTools`' `SelectThresholdForTargetPrecision` / `SelectThresholdMaximisingFBeta` for choosing a cut-off against it                                                                                                                                                                                                                         |
+| Rule Coverage / Feature Coverage            | Proportion of transaction types and portfolio segments monitored by rules/models         | Ensures comprehensive risk coverage and regulatory defensibility                         | No dedicated coverage-accounting tool exists; `RateAndInformationValueTools`' `TabulateEventRateBySegment` and `TabulateAlertHitRatesBySegment` give the per-segment event and alert-hit rates a coverage review would be built on, but assembling those into a coverage statement is a manual exercise today                                                                                                    |
+| Model Calibration Metrics                   | Comparison of predicted vs. actual outcomes (expected vs. observed probability of fraud) | Ensures probabilistic predictions are accurate and interpretable; supports auditability  | `ProbabilityCalibrationTools`' `ComputeCalibrationCurve`, `FitCalibrationSlopeAndIntercept`, `TestHosmerLemeshowCalibration` and `CalculateBrierScoreDecomposition`; Exhaustive's own calibrated recall (Platt, isotonic or beta, `docs/AnalyticalMethodology/Reference/ExhaustiveCalibration.md`) is the production path this feeds                                                                             |
+| Case / Operational Metrics                  | Volume of flagged transactions, time-to-review, analyst workload                         | Tracks operational impact of rules and models; helps maintain sustainable workflows      | `RateAndInformationValueTools`' `TabulateAlertHitRatesBySegment` gives flagged-volume and hit-rate by segment; analyst time-to-review and workload are case-management operational data with no `AdvancedAnalyticsTools` equivalent, since that is workflow telemetry rather than a statistical computation                                                                                                      |
+| Cost Curves / ROC Analysis                  | ROC curves, cost-benefit curves for thresholds                                           | Supports optimisation of thresholds and trade-offs between detection and false positives | `ScoreRankingTools`' `ComputeRocCurve`, `ComputePrecisionRecallCurve` and `ComputeThresholdSweep`; `SelectThresholdMinimisingCost` for an explicit cost-weighted cut-off; Exhaustive's own ROC-point threshold sweep is documented at `docs/AnalyticalMethodology/Reference/MethodologySpec.md` §7.3                                                                                                             |
+| Continuous Improvement Metrics              | Improvements in detection or reduction in false positives over time                      | Demonstrates ongoing governance, learning and adaptive methodology                       | No single tool tracks a KPI's trend release-over-release; `RateAndInformationValueTools`' `CalculatePopulationStabilityIndexFromCounts` / `ForNumericValues` / `ForCategories` give the drift half of that comparison (see [Stability and population drift analysis](#stability-and-population-drift-analysis)), but trending a KPI like FPR across model versions over time is not itself computed anywhere yet |
 
 These KPIs should be tracked per channel and transaction type, to account for portfolio heterogeneity, and reviewed
 periodically with compliance, audit and risk stakeholders — `TabulateEventRateBySegment`
-and `TabulateAlertHitRatesBySegment` (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival.RateAndInformationValueTools`)
+and `TabulateAlertHitRatesBySegment`
+(`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival.RateAndInformationValueTools`)
 are the real tools that segment KPI computation by an arbitrary label such as channel or country, so that a per-segment
 KPI table is a real, callable result rather than a hand-rolled query.
 
@@ -98,16 +100,19 @@ material rather than new prose, except where noted.
 - **Feature engineering.** Deriving candidate features from the transaction record — velocity, amount distributions,
   ratios, historical patterns and behavioural signals — is exactly [Abstraction](AbstractionHarmonised.md)'s subject,
   and the list of transform types (logs, ratios, binary flags, standardisation) is catalogued in full,
-  including which `AdvancedAnalytics` tool implements each one, in [Variable Transformations](VariableTransformations.md).
+  including which `AdvancedAnalytics` tool implements each one,
+  in [Variable Transformations](VariableTransformations.md).
 - **Exploratory data analysis.** Univariate distribution, outlier and anomaly examination, and bivariate/multivariate
   relationship analysis, is [Summary Statistics](SummaryStatistics.md)'s subject (histograms, quartiles, box plots,
   variance, z-scores, skewness and kurtosis).
 - **Label analysis and feature selection.** Where labels exist, they inform feature importance directly (see the KPI
-  table above and `ScoreRankingTools`' threshold-selection tools); `RateAndInformationValueTools`' `CalculateInformationValueByCategory`
+  table above and `ScoreRankingTools`' threshold-selection tools); `RateAndInformationValueTools`'
+  `CalculateInformationValueByCategory`
   and `CalculateInformationValueByBins` (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`) compute
   weight-of-evidence information value per candidate feature, which is the real, callable form of using labelled data
   to inform feature importance. Where labels are weak or absent, unsupervised and Bayesian
-  inference stands in, as described under [Label availability and the standard/fallback split](#label-availability-and-the-standardfallback-split)
+  inference stands in, as described
+  under [Label availability and the standard/fallback split](#label-availability-and-the-standardfallback-split)
   above.
 - **Modelling framework.** Bayesian networks are the primary probabilistic framework for anomaly detection and
   prescriptive analytics under weak labels, refined by supervised models once reliable labels exist. The
@@ -144,7 +149,8 @@ structural breaks are transformed, segmented or excluded, using the same transfo
 
 The statistical half of that goodness-of-fit judgement — beyond visual inspection — has real, callable tools in
 `Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.RankAndDistributionTestTools`
-(`docs/AnalyticalMethodology/Reference/HypothesisTestsToolLayer.md`): `ShapiroWilkNormalityTest`, `AndersonDarlingNormalityTest`,
+(`docs/AnalyticalMethodology/Reference/HypothesisTestsToolLayer.md`): `ShapiroWilkNormalityTest`,
+`AndersonDarlingNormalityTest`,
 `LillieforsNormalityTest` and `JarqueBeraNormalityTest` for normality, `ChiSquareDistributionFitTest` for a general
 distributional fit, and `KolmogorovSmirnovOneSampleTest` for a fit against an arbitrary reference distribution.
 
@@ -155,7 +161,8 @@ exist, assessed at portfolio, segment and channel level. `ProbabilityCalibration
 (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`) is the real tool group for this:
 `ComputeCalibrationCurve` bins predicted probability against observed event rate with intervals,
 `FitCalibrationSlopeAndIntercept` reports calibration-in-the-large and slope/intercept, `TestHosmerLemeshowCalibration`
-gives a goodness-of-fit test for calibration specifically, and `CalculateBrierScoreDecomposition` / `CalculateProbabilityScoringRules`
+gives a goodness-of-fit test for calibration specifically, and `CalculateBrierScoreDecomposition` /
+`CalculateProbabilityScoringRules`
 give scoring-rule-based calibration measures. Exhaustive already runs this in production: every Exhaustive model is
 calibrated (Platt, isotonic or beta, selectable per instance) rather than shipping a raw uncalibrated score, documented
 in full at `docs/AnalyticalMethodology/Reference/ExhaustiveCalibration.md`.
@@ -171,7 +178,8 @@ Bayesian-network fallback path.
 Where labels exist, standard discriminatory measures apply: ROC curves and AUC, precision/recall, and KS-style class
 separation. All three are real, callable tools on `ScoreRankingTools`
 (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`): `ComputeRocCurve` and
-`ComparePairedRocAucDelong` (a statistical test for whether two models' AUCs genuinely differ), `ComputePrecisionRecallCurve`,
+`ComparePairedRocAucDelong` (a statistical test for whether two models' AUCs genuinely differ),
+`ComputePrecisionRecallCurve`,
 and `ComputeKolmogorovSmirnovSeparation` for the KS statistic between the score distributions of the two outcome
 classes. `ModelSelectionTools`' `CompareModels` (with an `EvaluationFamily` selection) cross-validates a candidate
 classifier — Tree-Augmented Naive Bayes included — against up to eleven other families on identical folds, which is the
@@ -187,8 +195,10 @@ score itself rather than on an input feature.
 
 Models and features are tested for temporal stability: feature distribution drift, changes in score distributions, and
 volume/composition shifts in high-risk flags. This is a real, callable tool group:
-`RateAndInformationValueTools`' `CalculatePopulationStabilityIndexFromCounts`, `CalculatePopulationStabilityIndexForNumericValues`
-and `CalculatePopulationStabilityIndexForCategories` (`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`)
+`RateAndInformationValueTools`' `CalculatePopulationStabilityIndexFromCounts`,
+`CalculatePopulationStabilityIndexForNumericValues`
+and `CalculatePopulationStabilityIndexForCategories`
+(`Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival`)
 compute the population stability index (PSI) between a baseline and a current population, for pre-binned counts,
 numeric values or categorical labels respectively. Consistent with the caution that PSI/CSI should be used carefully,
 with emphasis on interpretation rather than mechanical thresholds, given fraud's genuinely adversarial
@@ -203,12 +213,14 @@ Sensitivity analysis assesses model robustness: the impact of threshold shifts o
 under elevated transaction volumes or changed customer behaviour; and the impact of removing or perturbing key
 features. The threshold-shift half is `ScoreRankingTools`' `ComputeThresholdSweep`, which reports the confusion-matrix
 metrics — including FPR and TPR — at a sweep of cut-offs in one call. The feature-perturbation half is
-`ModelSelectionTools`' `ComputePermutationImportance` and `ComputePartialDependence` (with `ComputeRegressionPermutationImportance`
+`ModelSelectionTools`' `ComputePermutationImportance` and `ComputePartialDependence` (with
+`ComputeRegressionPermutationImportance`
 / `ComputeRegressionPartialDependence` on `RegressionEvaluationTools` for regression targets): permutation importance
 measures the performance drop when a feature's values are shuffled, which is a direct, real measure of "impact of
 removing or perturbing key features," and partial dependence shows how a prediction moves as one feature is varied
 with the rest held fixed. Exhaustive has its own long-standing form of this — backward elimination by sensitivity,
-documented at `docs/AnalyticalMethodology/Reference/MethodologySpec.md` §5.3–§5.4, and Monte Carlo sensitivity simulation, §6.6,
+documented at `docs/AnalyticalMethodology/Reference/MethodologySpec.md` §5.3–§5.4, and Monte Carlo sensitivity
+simulation, §6.6,
 cross-referenced from [Prescriptive Analytics](PrescriptiveAnalytics/index.md). Volume-and-behaviour stress testing
 (what changes under an elevated-volume or shifted-population scenario) has no dedicated tool: it is a scenario exercise
 built by feeding a simulated or resampled population — for instance, from Monte Carlo simulation
@@ -223,7 +235,8 @@ defensibility, management confidence and change-approval decisions. This is the 
 with **no equivalent at all today**, dedicated or otherwise: there is no walk-forward, out-of-time or temporal
 holdout evaluation tool anywhere in `AdvancedAnalyticsTools`, and no back-testing job pattern comparable to the R
 script execution job pattern that carries the Bayesian-network fallback methodology (`Jube.R` /
-`RScriptTools`, see [R Server](RServer/index.md)). The nearest available building blocks — `CompareModels`' identical-fold
+`RScriptTools`, see [R Server](RServer/index.md)). The nearest available building blocks — `CompareModels`'
+identical-fold
 cross-validation, and the population-stability tools above, applied to a manually assembled prior-period-versus-current
 split — could be composed into a back-test today, but nothing packages that composition as a single callable operation.
 This is recorded here as a genuine gap rather than implied to exist.
@@ -234,13 +247,13 @@ All validation activity above is expected to produce a documented artefact, and 
 formal sign-off from designated stakeholders provides governance, accountability and regulatory defensibility before
 deployment. These checkpoints describe organisational process rather than a technique this guide could re-run:
 
-| Stage | Sign-off |
-|---|---|
-| Feature specification and analytical dataset creation | Risk and Compliance confirm the selected features are appropriate, relevant and sufficient for the intended monitoring objective |
-| Modelling framework and threshold definition | Data Science Lead, Risk and Compliance review the probabilistic model structure, its assumptions, and the threshold rationale |
-| Rule derivation and deployment | Operations, Risk and Compliance confirm rules derived from model outputs are operationally aligned with risk appetite and implementable within vendor systems |
-| Validation, sensitivity analysis and KPI assessment | Audit and Compliance confirm model performance, rule calibration and KPI tracking meet regulatory and internal standards |
-| Ongoing review and continuous improvement | Periodic governance review approves updates to models, thresholds or rules as new data, labels or operational insight become available |
+| Stage                                                 | Sign-off                                                                                                                                                      |
+|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Feature specification and analytical dataset creation | Risk and Compliance confirm the selected features are appropriate, relevant and sufficient for the intended monitoring objective                              |
+| Modelling framework and threshold definition          | Data Science Lead, Risk and Compliance review the probabilistic model structure, its assumptions, and the threshold rationale                                 |
+| Rule derivation and deployment                        | Operations, Risk and Compliance confirm rules derived from model outputs are operationally aligned with risk appetite and implementable within vendor systems |
+| Validation, sensitivity analysis and KPI assessment   | Audit and Compliance confirm model performance, rule calibration and KPI tracking meet regulatory and internal standards                                      |
+| Ongoing review and continuous improvement             | Periodic governance review approves updates to models, thresholds or rules as new data, labels or operational insight become available                        |
 
 Every sign-off is expected to be documented, time-stamped and retained as part of the audit trail, so that every
 decision remains transparent, defensible and fully traceable — the same standard

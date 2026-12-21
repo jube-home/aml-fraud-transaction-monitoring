@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Jube.App.Endpoints.Query.Models;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -32,6 +33,7 @@ namespace Jube.App.Endpoints.Query
         {
             endpoints.MapGet(Base, Get)
                 .AllowAnonymous()
+                .AllowDuringPlatformHold()
                 .WithTags("Ready")
                 .Produces(StatusCodes.Status200OK)
                 .Produces(StatusCodes.Status503ServiceUnavailable)

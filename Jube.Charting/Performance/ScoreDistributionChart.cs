@@ -82,7 +82,7 @@ namespace Jube.Charting.Performance
                     ? d.Positives + " " + s.PositiveName + " and " + d.Negatives + " " + s.NegativeName +
                       " observations, each class shown as its own share of the bins."
                     : string.Empty,
-                XFormat = v => NumberFormat.Value(v),
+                XFormat = NumberFormat.Value,
                 YFormat = v => NumberFormat.Percent(v, 0)
             }, id));
         }
@@ -92,7 +92,7 @@ namespace Jube.Charting.Performance
             return total > 0 ? counts.Max() / total : 0;
         }
 
-        private PointSeries Steps(string name, double[] edges, double[] counts, double total)
+        private static PointSeries Steps(string name, double[] edges, double[] counts, double total)
         {
             var points = new List<DataPoint>();
 

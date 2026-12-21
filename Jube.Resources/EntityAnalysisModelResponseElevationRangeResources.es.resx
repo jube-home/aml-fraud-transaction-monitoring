@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="EntityAnalysisModelIdInvalid" xml:space="preserve">
+    <value>Se requiere un Modelo válido.</value>
+  </data>
+    <data name="NameMaxLength" xml:space="preserve">
+    <value>El nombre debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="NameAlreadyExists" xml:space="preserve">
+    <value>Este nombre ya existe.</value>
+  </data>
+    <data name="MinimumRange" xml:space="preserve">
+    <value>El primer nivel no puede ser negativo.</value>
+  </data>
+    <data name="MaximumRange" xml:space="preserve">
+    <value>El último nivel no puede ser inferior al primer nivel.</value>
+  </data>
+    <data name="RangeOverlaps" xml:space="preserve">
+    <value>Este rango se solapa con el rango denominado {0}.</value>
+  </data>
+    <data name="DeclineAndHold" xml:space="preserve">
+    <value>Un rango no puede denegar y retener a la vez; una denegación nunca retiene.</value>
+  </data>
+    <data name="ColourInvalid" xml:space="preserve">
+    <value>El color debe ser un valor hexadecimal como #A1B2C3.</value>
+  </data>
+    <data name="ContentMaxLength" xml:space="preserve">
+    <value>El contenido debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="RedirectMaxLength" xml:space="preserve">
+    <value>La redirección debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="HttpEndpointRequired" xml:space="preserve">
+    <value>La URL del webhook es obligatoria cuando el webhook está activado.</value>
+  </data>
+    <data name="HttpEndpointInvalid" xml:space="preserve">
+    <value>El webhook debe ser una URL http o https absoluta cuyo esquema, host y puerto estén escritos literalmente, con tokens únicamente en la ruta y en la consulta.</value>
+  </data>
+    <data name="HttpEndpointMaxLength" xml:space="preserve">
+    <value>La URL del webhook debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="HttpEndpointHostBlocked" xml:space="preserve">
+    <value>La política de hosts de salida bloquea la dirección del webhook: designa una dirección de bucle invertido, de enlace local, de metadatos, privada, compartida, local única o reservada, localhost, o un esquema distinto de http o https. Indique un receptor interno de confianza en JUBE_HOOK_ALLOWED_HOSTS o JUBE_HOOK_ALLOWED_CIDRS.</value>
+  </data>
+    <data name="HttpEndpointTypeIdInvalid" xml:space="preserve">
+    <value>El método del webhook debe ser POST o GET.</value>
+  </data>
+    <data name="HttpEndpointHeaderRequired" xml:space="preserve">
+    <value>El nombre de la cabecera de credencial es obligatorio cuando se indica una variable de credencial.</value>
+  </data>
+    <data name="HttpEndpointHeaderInvalid" xml:space="preserve">
+    <value>El nombre de la cabecera de credencial debe ser un nombre de cabecera simple y no uno reservado.</value>
+  </data>
+    <data name="HttpEndpointCredentialRequired" xml:space="preserve">
+    <value>La variable de credencial es obligatoria cuando se indica un nombre de cabecera de credencial.</value>
+  </data>
+    <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
+    <value>La variable de credencial debe ser un nombre de variable de entorno que empiece por JUBE_HOOK_T, el número del inquilino y un guion bajo, seguido de letras mayúsculas, dígitos o guiones bajos.</value>
+  </data>
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <value>El canal de notificación debe ser Correo electrónico o SMS.</value>
+  </data>
+    <data name="NotificationDestinationRequired" xml:space="preserve">
+    <value>El destino es obligatorio cuando la notificación está activada.</value>
+  </data>
+    <data name="NotificationDestinationMaxLength" xml:space="preserve">
+    <value>El destino debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="NotificationSubjectMaxLength" xml:space="preserve">
+    <value>El asunto debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="NotificationBodyMaxLength" xml:space="preserve">
+    <value>El cuerpo debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <value>El periodo de retención debe estar entre 1 y {0} horas, o quedar vacío.</value>
+  </data>
+</root>

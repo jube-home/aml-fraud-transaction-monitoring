@@ -172,12 +172,9 @@ namespace Accord.Statistics.Distributions.Multivariate
         public MultivariateMixture(params T[] components)
             : base(components[0].Dimension)
         {
-            if (components == null)
-            {
-                throw new ArgumentNullException("components");
-            }
+            ArgumentNullException.ThrowIfNull(components);
 
-            this.Components = components;
+            Components = components;
 
             Coefficients = new double[components.Length];
             for (var i = 0; i < Coefficients.Length; i++)
@@ -202,26 +199,20 @@ namespace Accord.Statistics.Distributions.Multivariate
         public MultivariateMixture(double[] coefficients, params T[] components)
             : base(components[0].Dimension)
         {
-            if (components == null)
-            {
-                throw new ArgumentNullException("components");
-            }
+            ArgumentNullException.ThrowIfNull(components);
 
-            if (coefficients == null)
-            {
-                throw new ArgumentNullException("coefficients");
-            }
+            ArgumentNullException.ThrowIfNull(coefficients);
 
             if (coefficients.Length != components.Length)
             {
                 throw new ArgumentException(
                     "The coefficient and component arrays should have the same length.",
-                    "components");
+                    nameof(components));
             }
 
 
-            this.Components = components;
-            this.Coefficients = coefficients;
+            Components = components;
+            Coefficients = coefficients;
 
             cache = new IDistribution<double[]>[coefficients.Length];
             for (var i = 0; i < cache.Length; i++)
@@ -270,9 +261,9 @@ namespace Accord.Statistics.Distributions.Multivariate
                     {
                         for (var j = 0; j < Dimension; j++)
                         {
-                            for (var k = 0; k < Components.Length; k++)
+                            foreach (var component in Components)
                             {
-                                EVar[i, j] += Components[k].Covariance[i, j];
+                                EVar[i, j] += component.Covariance[i, j];
                             }
 
                             EVar[i, j] /= Components.Length;
@@ -303,10 +294,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             get
             {
-                if (variance == null)
-                {
-                    variance = Covariance.Diagonal();
-                }
+                variance ??= Covariance.Diagonal();
 
                 return variance;
             }
@@ -358,10 +346,7 @@ namespace Accord.Statistics.Distributions.Multivariate
                 em.Compute(observations);
 
 #pragma warning disable 612, 618
-                if (options != null)
-                {
-                    options.Iterations = em.Convergence.CurrentIteration;
-                }
+                options?.Iterations = em.Convergence.CurrentIteration;
 #pragma warning restore 612, 618
             }
             else
@@ -379,10 +364,7 @@ namespace Accord.Statistics.Distributions.Multivariate
                 em.Compute(observations, weights);
 
 #pragma warning disable 612, 618
-                if (options != null)
-                {
-                    options.Iterations = em.Convergence.CurrentIteration;
-                }
+                options?.Iterations = em.Convergence.CurrentIteration;
 #pragma warning restore 612, 618
             }
 
@@ -613,7 +595,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             var mixOptions = options as MixtureOptions;
             if (options != null && mixOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, mixOptions);
@@ -701,9 +683,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             {
                 sb.AppendFormat("{0}*", Coefficients[i].ToString(format, formatProvider));
 
-                var fmt = Components[i] as IFormattable;
-
-                if (fmt != null)
+                if (Components[i] is IFormattable fmt)
                 {
                     sb.AppendFormat(fmt.ToString(format, formatProvider));
                 }

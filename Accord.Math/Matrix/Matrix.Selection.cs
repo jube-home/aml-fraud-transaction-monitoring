@@ -47,15 +47,9 @@ namespace Accord.Math
         /// <param name="columnIndexes">Array of column indices. Pass null to select all indices.</param>
         public static T[,] Remove<T>(this T[,] data, int[] rowIndexes, int[] columnIndexes)
         {
-            if (rowIndexes == null)
-            {
-                rowIndexes = new int[0];
-            }
+            rowIndexes ??= [];
 
-            if (columnIndexes == null)
-            {
-                columnIndexes = new int[0];
-            }
+            columnIndexes ??= [];
 
 
             var srcRows = data.GetLength(0);
@@ -107,7 +101,7 @@ namespace Accord.Math
                 }
             }
 
-            return result.ToArray();
+            return [.. result];
         }
 
         /// <summary>
@@ -173,7 +167,7 @@ namespace Accord.Math
             var sets = new HashSet<T>[cols];
             for (var i = 0; i < sets.Length; i++)
             {
-                sets[i] = new HashSet<T>();
+                sets[i] = [];
             }
 
             for (var i = 0; i < rows; i++)
@@ -187,7 +181,7 @@ namespace Accord.Math
             var result = new T[cols][];
             for (var i = 0; i < result.Length; i++)
             {
-                result[i] = sets[i].ToArray();
+                result[i] = [.. sets[i]];
             }
 
             return result;
@@ -210,7 +204,7 @@ namespace Accord.Math
 
             for (var i = 0; i < sets.Length; i++)
             {
-                sets[i] = new HashSet<T>();
+                sets[i] = [];
             }
 
             for (var i = 0; i < rows; i++)
@@ -224,7 +218,7 @@ namespace Accord.Math
             var result = new T[cols][];
             for (var i = 0; i < result.Length; i++)
             {
-                result[i] = sets[i].ToArray();
+                result[i] = [.. sets[i]];
             }
 
             return result;
@@ -239,7 +233,7 @@ namespace Accord.Math
         {
             var set = new HashSet<T>(values);
 
-            return set.ToArray();
+            return [.. set];
         }
 
         /// <summary>
@@ -261,7 +255,7 @@ namespace Accord.Math
                 set.Remove(null);
             }
 
-            return set.ToArray();
+            return [.. set];
         }
 
         /// <summary>
@@ -277,7 +271,7 @@ namespace Accord.Math
 
             var set = new HashSet<T>(values, comparer);
 
-            return set.ToArray();
+            return [.. set];
         }
 
         /// <summary>
@@ -442,13 +436,13 @@ namespace Accord.Math
         {
             if (count < 0)
             {
-                throw new ArgumentOutOfRangeException("count",
+                throw new ArgumentOutOfRangeException(nameof(count),
                     "The number of elements to be selected must be positive.");
             }
 
             if (count == 0)
             {
-                return new int[0];
+                return [];
             }
 
             var work = inPlace ? values : (T[])values.Clone();
@@ -470,13 +464,13 @@ namespace Accord.Math
         {
             if (count < 0)
             {
-                throw new ArgumentOutOfRangeException("count",
+                throw new ArgumentOutOfRangeException(nameof(count),
                     "The number of elements to be selected must be positive.");
             }
 
             if (count == 0)
             {
-                return new int[0];
+                return [];
             }
 
             var work = inPlace ? values : (T[])values.Clone();
@@ -545,10 +539,7 @@ namespace Accord.Math
             var cols = m.Columns();
             var depth = m.Depth();
 
-            if (result == null)
-            {
-                result = new T[rows, cols];
-            }
+            result ??= new T[rows, cols];
 
             index = Matrix.index(index, depth);
             for (var i = 0; i < rows; i++)
@@ -567,10 +558,7 @@ namespace Accord.Math
         /// </summary>
         public static T[] GetColumn<T>(this T[,] m, int index, T[] result = null)
         {
-            if (result == null)
-            {
-                result = new T[m.Rows()];
-            }
+            result ??= new T[m.Rows()];
 
             index = Matrix.index(index, m.Columns());
             for (var i = 0; i < result.Length; i++)
@@ -586,10 +574,7 @@ namespace Accord.Math
         /// </summary>
         public static T[] GetColumn<T>(this T[][] m, int index, T[] result = null)
         {
-            if (result == null)
-            {
-                result = new T[m.Length];
-            }
+            result ??= new T[m.Length];
 
             index = Matrix.index(index, m.Columns());
             for (var i = 0; i < result.Length; i++)
@@ -613,17 +598,11 @@ namespace Accord.Math
         /// </summary>
         public static T[][] GetColumns<T>(this T[][] m, int[] index, T[][] result = null)
         {
-            if (result == null)
-            {
-                result = new T[m.Length][];
-            }
+            result ??= new T[m.Length][];
 
             for (var i = 0; i < result.Length; i++)
             {
-                if (result[i] == null)
-                {
-                    result[i] = new T[index.Length];
-                }
+                result[i] ??= new T[index.Length];
 
                 for (var j = 0; j < index.Length; j++)
                 {
@@ -655,10 +634,7 @@ namespace Accord.Math
         /// </summary>
         public static T[] GetRow<T>(this T[,] m, int index, T[] result = null)
         {
-            if (result == null)
-            {
-                result = new T[m.GetLength(1)];
-            }
+            result ??= new T[m.GetLength(1)];
 
             index = Matrix.index(index, m.Rows());
             for (var i = 0; i < result.Length; i++)
@@ -716,10 +692,7 @@ namespace Accord.Math
         {
             var rows = m.GetLength(0);
 
-            if (result == null)
-            {
-                result = new T[rows, index.Length];
-            }
+            result ??= new T[rows, index.Length];
 
             for (var i = 0; i < rows; i++)
             {
@@ -766,9 +739,9 @@ namespace Accord.Math
         public static T[][] SetColumn<T>(this T[][] m, int index, T value)
         {
             index = Matrix.index(index, m.Columns());
-            for (var i = 0; i < m.Length; i++)
+            foreach (var row in m)
             {
-                m[i][index] = value;
+                row[index] = value;
             }
 
             return m;
@@ -964,15 +937,9 @@ namespace Accord.Math
         /// </summary>
         public static T[,] InsertColumn<T, TSource>(this T[,] matrix, TSource[] column, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
-            if (column == null)
-            {
-                throw new ArgumentNullException("column");
-            }
+            ArgumentNullException.ThrowIfNull(column);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -1009,10 +976,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] InsertColumn<T, TSource>(this T[,] matrix, TSource value, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -1047,15 +1011,9 @@ namespace Accord.Math
         /// </summary>
         public static T[][] InsertColumn<T, TSource>(this T[][] matrix, TSource[] column, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
-            if (column == null)
-            {
-                throw new ArgumentNullException("column");
-            }
+            ArgumentNullException.ThrowIfNull(column);
 
             var rows = matrix.Length;
             var cols = matrix[0].Length;
@@ -1096,10 +1054,7 @@ namespace Accord.Math
         /// </summary>
         public static T[][] InsertColumn<T, TSource>(this T[][] matrix, TSource value, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.Length;
             var cols = matrix[0].Length;
@@ -1138,10 +1093,7 @@ namespace Accord.Math
         /// </summary>
         public static T[][] InsertRow<T, TSource>(this T[][] matrix, TSource value, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.Length;
             var cols = matrix[0].Length;
@@ -1180,15 +1132,9 @@ namespace Accord.Math
         /// </summary>
         public static T[,] InsertRow<T, TSource>(this T[,] matrix, TSource[] row, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
-            if (row == null)
-            {
-                throw new ArgumentNullException("row");
-            }
+            ArgumentNullException.ThrowIfNull(row);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -1225,10 +1171,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] InsertRow<T, TSource>(this T[,] matrix, TSource value, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -1263,15 +1206,9 @@ namespace Accord.Math
         /// </summary>
         public static T[][] InsertRow<T, TSource>(this T[][] matrix, TSource[] row, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
-            if (row == null)
-            {
-                throw new ArgumentNullException("row");
-            }
+            ArgumentNullException.ThrowIfNull(row);
 
             var rows = matrix.Length;
             var cols = matrix[0].Length;
@@ -1312,10 +1249,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] RemoveRow<T>(this T[,] matrix, int index)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -1344,10 +1278,7 @@ namespace Accord.Math
         /// </summary>
         public static T[] RemoveAt<T>(this T[] array, int index)
         {
-            if (array == null)
-            {
-                throw new ArgumentNullException("array");
-            }
+            ArgumentNullException.ThrowIfNull(array);
 
             var r = new T[array.Length - 1];
             for (var i = 0; i < index; i++)
@@ -1376,9 +1307,9 @@ namespace Accord.Math
         public static int Count<T>(this T[] data, Func<T, bool> func)
         {
             var count = 0;
-            for (var i = 0; i < data.Length; i++)
+            foreach (var item in data)
             {
-                if (func(data[i]))
+                if (func(item))
                 {
                     count++;
                 }
@@ -1448,7 +1379,7 @@ namespace Accord.Math
                 }
             }
 
-            return idx.ToArray();
+            return [.. idx];
         }
 
         /// <summary>
@@ -1470,14 +1401,14 @@ namespace Accord.Math
                 {
                     if (firstOnly)
                     {
-                        return new[] { i };
+                        return [i];
                     }
 
                     idx.Add(i);
                 }
             }
 
-            return idx.ToArray();
+            return [.. idx];
         }
 
         /// <summary>
@@ -1512,15 +1443,15 @@ namespace Accord.Math
                     {
                         if (firstOnly)
                         {
-                            return new[] { new[] { i, j } };
+                            return [[i, j]];
                         }
 
-                        idx.Add(new[] { i, j });
+                        idx.Add([i, j]);
                     }
                 }
             }
 
-            return idx.ToArray();
+            return [.. idx];
         }
 
         #endregion

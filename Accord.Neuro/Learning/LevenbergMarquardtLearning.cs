@@ -368,7 +368,7 @@ namespace Accord.Neuro.Learning
             {
                 if (lambda <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value must be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value must be positive.");
                 }
 
                 lambda = value;
@@ -855,12 +855,12 @@ namespace Accord.Neuro.Learning
         {
             var sum = 0;
 
-            for (var i = 0; i < network.Layers.Length; i++)
+            foreach (var layer in network.Layers)
             {
-                for (var j = 0; j < network.Layers[i].Neurons.Length; j++)
+                foreach (var neuron in layer.Neurons)
                 {
                     // number of weights plus the bias value
-                    sum += network.Layers[i].Neurons[j].InputsCount + 1;
+                    sum += neuron.InputsCount + 1;
                 }
             }
 

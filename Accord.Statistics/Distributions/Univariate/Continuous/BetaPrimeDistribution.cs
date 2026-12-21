@@ -106,17 +106,17 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (alpha <= 0)
             {
-                throw new ArgumentOutOfRangeException("alpha", "The shape parameter alpha must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(alpha), "The shape parameter alpha must be positive.");
             }
 
             if (beta < 0)
             {
-                throw new ArgumentOutOfRangeException("beta", "The shape parameter beta must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(beta), "The shape parameter beta must be positive.");
             }
 
 
-            this.Alpha = alpha;
-            this.Beta = beta;
+            Alpha = alpha;
+            Beta = beta;
         }
 
         /// <summary>
@@ -186,12 +186,7 @@ namespace Accord.Statistics.Distributions.Univariate
                     return num / den;
                 }
 
-                if (Beta > 1.0)
-                {
-                    return double.PositiveInfinity;
-                }
-
-                return double.NaN;
+                return Beta > 1.0 ? double.PositiveInfinity : double.NaN;
             }
             set => throw new NotImplementedException();
         }

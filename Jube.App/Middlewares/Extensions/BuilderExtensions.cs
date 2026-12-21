@@ -17,19 +17,22 @@ namespace Jube.App.Middlewares.Extensions
 
     public static class BuilderExtensions
     {
-        public static IApplicationBuilder UseConditionalConnectionCloseWhenStopping(this IApplicationBuilder builder)
+        extension(IApplicationBuilder builder)
         {
-            return builder.UseMiddleware<ConditionalConnectionCloseMiddleware>();
-        }
+            public IApplicationBuilder UseConditionalConnectionCloseWhenStopping()
+            {
+                return builder.UseMiddleware<ConditionalConnectionCloseMiddleware>();
+            }
 
-        public static IApplicationBuilder RequestTrackingMiddleware(this IApplicationBuilder builder)
-        {
-            return builder.UseMiddleware<RequestTrackingMiddleware>();
-        }
+            public IApplicationBuilder RequestTrackingMiddleware()
+            {
+                return builder.UseMiddleware<RequestTrackingMiddleware>();
+            }
 
-        public static IApplicationBuilder UseResponseHttpHeadersMiddleware(this IApplicationBuilder app)
-        {
-            return app.UseMiddleware<ResponseHttpHeadersMiddleware>();
+            public IApplicationBuilder UseResponseHttpHeadersMiddleware()
+            {
+                return builder.UseMiddleware<ResponseHttpHeadersMiddleware>();
+            }
         }
     }
 }

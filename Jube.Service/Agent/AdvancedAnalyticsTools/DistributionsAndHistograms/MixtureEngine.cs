@@ -131,7 +131,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
         }
 
-        public static MixtureFit Fit(DistributionEntry entry, double[] data, int k, int seed, int maxIterations,
+        public static MixtureFit Fit(DistributionEntry entry, double[] data, int components, int seed,
+            int maxIterations,
             double tolerance, int restarts)
         {
             MixtureFit? best = null;
@@ -142,9 +143,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 try
                 {
-                    var models = InitialComponents(entry, data, k, restart, random);
+                    var models = InitialComponents(entry, data, components, restart, random);
                     var pdf = models.Select(m => (IFittableDistribution<double>)m.Raw).ToArray();
-                    var coefficients = Enumerable.Repeat(1.0 / k, k).ToArray();
+                    var coefficients = Enumerable.Repeat(1.0 / components, components).ToArray();
 
                     var em = new ExpectationMaximization<double>(coefficients, pdf)
                     {
@@ -195,34 +196,37 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"The mixture could not be fitted{(last != null ? ": " + last.Message : ".")} Try fewer components, more values or a different seed.",
-                    "components");
+                    nameof(components));
             }
 
-            var order = Enumerable.Range(0, k).OrderBy(i => best.Parameters[i][0]).ToArray();
+            var order = Enumerable.Range(0, components).OrderBy(i => best.Parameters[i][0]).ToArray();
 
             return best with
             {
-                Weights = order.Select(i => best.Weights[i]).ToArray(),
-                Parameters = order.Select(i => best.Parameters[i]).ToArray()
+                Weights = [.. order.Select(i => best.Weights[i])],
+                Parameters = [.. order.Select(i => best.Parameters[i])]
             };
         }
 
         public static int[] Assign(double[][] responsibilities)
         {
-            return responsibilities.Select(r =>
-            {
-                var index = 0;
-
-                for (var j = 1; j < r.Length; j++)
+            return
+            [
+                .. responsibilities.Select(r =>
                 {
-                    if (r[j] > r[index])
-                    {
-                        index = j;
-                    }
-                }
+                    var index = 0;
 
-                return index;
-            }).ToArray();
+                    for (var j = 1; j < r.Length; j++)
+                    {
+                        if (r[j] > r[index])
+                        {
+                            index = j;
+                        }
+                    }
+
+                    return index;
+                })
+            ];
         }
     }
 }

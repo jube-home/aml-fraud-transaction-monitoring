@@ -45,6 +45,6 @@ namespace Jube.Service.Query.CaseByCaseKeyValue
         };
 
         public static List<CaseByCaseKeyValueDto> ToDto(IEnumerable<QueryDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

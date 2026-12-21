@@ -282,7 +282,7 @@ namespace Accord.Statistics.Models.Regression.Linear
         [Obsolete("Please use Transform instead.")]
         double[] ILinearRegression.Compute(double[] inputs)
         {
-            return new[] { Compute(inputs) };
+            return [Compute(inputs)];
         }
 #pragma warning restore 612, 618
 
@@ -302,7 +302,7 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
 #pragma warning disable 612, 618
@@ -322,7 +322,7 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
 #pragma warning disable 612, 618
@@ -348,13 +348,11 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
-            double[,] design;
-
 #pragma warning disable 612, 618
-            var error = regress(inputs, outputs, out design, robust);
+            var error = regress(inputs, outputs, out var design, robust);
 #pragma warning restore 612, 618
 
             var cov = design.TransposeAndDot(design);
@@ -371,7 +369,7 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
             var rows = inputs.Length; // number of instance points
@@ -478,9 +476,10 @@ namespace Accord.Statistics.Models.Regression.Linear
         public double CoefficientOfDetermination(double[][] inputs, double[] outputs, bool adjust = false,
             double[] weights = null)
         {
-            var rsquared = new RSquaredLoss(NumberOfInputs, outputs);
-
-            rsquared.Adjust = adjust;
+            var rsquared = new RSquaredLoss(NumberOfInputs, outputs)
+            {
+                Adjust = adjust
+            };
 
             if (weights != null)
             {
@@ -685,8 +684,10 @@ namespace Accord.Statistics.Models.Regression.Linear
         [Obsolete("Please use the parameterless constructor and set Weights and Intercept directly.")]
         public static MultipleLinearRegression FromCoefficients(double[] coefficients, bool intercept)
         {
-            var regression = new MultipleLinearRegression(coefficients.Length, intercept);
-            regression.coefficients = coefficients;
+            var regression = new MultipleLinearRegression(coefficients.Length, intercept)
+            {
+                coefficients = coefficients
+            };
             return regression;
         }
 

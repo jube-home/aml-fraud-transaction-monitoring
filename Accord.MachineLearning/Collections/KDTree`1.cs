@@ -237,24 +237,18 @@ namespace Accord.Collections
         internal static KDTreeNode<T> CreateRoot(double[][] points, T[] values, bool inPlace, out int leaves)
         {
             // Initial argument checks for creating the tree
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
+            ArgumentNullException.ThrowIfNull(points);
 
             if (values != null && points.Length != values.Length)
             {
-                throw new DimensionMismatchException("values");
+                throw new DimensionMismatchException(nameof(values));
             }
 
             if (!inPlace)
             {
                 points = (double[][])points.Clone();
 
-                if (values != null)
-                {
-                    values = (T[])values.Clone();
-                }
+                values = (T[])values?.Clone();
             }
 
             leaves = 0;
@@ -288,7 +282,6 @@ namespace Accord.Collections
             var half = start + length / 2;
 
             // Start and end of the left branch
-            var leftStart = start;
             var leftLength = half - start;
 
             // Start and end of the right branch
@@ -302,7 +295,7 @@ namespace Accord.Collections
             depth++;
 
             // Continue with the recursion, passing the appropriate left and right array sections
-            var left = create(points, values, depth, k, leftStart, leftLength, comparer, ref leaves);
+            var left = create(points, values, depth, k, start, leftLength, comparer, ref leaves);
             var right = create(points, values, depth, k, rightStart, rightLength, comparer, ref leaves);
 
             if (left == null && right == null)

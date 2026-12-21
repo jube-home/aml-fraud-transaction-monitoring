@@ -26,6 +26,7 @@ namespace Jube.Service.Repository.TenantRegistry
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 CreatedDate = ToOffset(rulePoco.CreatedDate),
@@ -33,19 +34,35 @@ namespace Jube.Service.Repository.TenantRegistry
                 UpdatedUser = rulePoco.UpdatedUser,
                 UpdatedDate = ToOffset(rulePoco.UpdatedDate),
                 Version = rulePoco.Version.GetValueOrDefault(),
+                HttpAdaptationUrl = rulePoco.HttpAdaptationUrl,
+                HttpAdaptationTimeoutMilliseconds = rulePoco.HttpAdaptationTimeoutMilliseconds.GetValueOrDefault(),
+                HttpAdaptationValidateSsl = rulePoco.HttpAdaptationValidateSsl != 0,
+                SvirfdRemoteLookupsEnabled = rulePoco.SvirfdRemoteLookupsEnabled != 0,
+                ProcessTaskEmailModeId = rulePoco.ProcessTaskEmailModeId.GetValueOrDefault(),
+                ProcessTaskEmailLanguageId = rulePoco.ProcessTaskEmailLanguageId.GetValueOrDefault(),
                 DeletedUser = rulePoco.DeletedUser,
                 DeletedDate = ToOffset(rulePoco.DeletedDate)
             };
 
         public static List<TenantRegistryDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(TenantRegistryDto dto) => new()
         {
+            Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
             Active = (byte)(dto.Active ? 1 : 0),
-            Locked = (byte)(dto.Locked ? 1 : 0)
+            Locked = (byte)(dto.Locked ? 1 : 0),
+            HttpAdaptationUrl = string.IsNullOrWhiteSpace(dto.HttpAdaptationUrl) ? null : dto.HttpAdaptationUrl.Trim(),
+            HttpAdaptationTimeoutMilliseconds = dto.HttpAdaptationTimeoutMilliseconds == 0
+                ? null
+                : dto.HttpAdaptationTimeoutMilliseconds,
+            HttpAdaptationValidateSsl = (byte)(dto.HttpAdaptationValidateSsl ? 1 : 0),
+            SvirfdRemoteLookupsEnabled = (byte)(dto.SvirfdRemoteLookupsEnabled ? 1 : 0),
+            ProcessTaskEmailModeId = (byte)dto.ProcessTaskEmailModeId,
+            ProcessTaskEmailLanguageId = (byte)dto.ProcessTaskEmailLanguageId
         };
 
         private static DateTimeOffset? ToOffset(DateTime? value) =>

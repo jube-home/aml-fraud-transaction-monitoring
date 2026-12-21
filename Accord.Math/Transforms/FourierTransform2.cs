@@ -167,10 +167,10 @@ namespace Accord.Math.Transforms
             if (direction == FourierTransform.Direction.Forward)
             {
                 // process rows
-                for (var i = 0; i < data.Length; i++)
+                foreach (var row in data)
                 {
                     // transform it
-                    DFT(data[i], FourierTransform.Direction.Forward);
+                    DFT(row, FourierTransform.Direction.Forward);
                 }
 
                 // process columns
@@ -216,10 +216,10 @@ namespace Accord.Math.Transforms
                 }
 
                 // process rows
-                for (var i = 0; i < data.Length; i++)
+                foreach (var row in data)
                 {
                     // transform it
-                    DFT(data[i], FourierTransform.Direction.Backward);
+                    DFT(row, FourierTransform.Direction.Backward);
                 }
             }
         }
@@ -315,10 +315,10 @@ namespace Accord.Math.Transforms
             var m = data[0].Length;
 
             // process rows
-            for (var i = 0; i < data.Length; i++)
+            foreach (var row in data)
             {
                 // transform it
-                FFT(data[i], direction);
+                FFT(row, direction);
             }
 
             // process columns
@@ -749,10 +749,7 @@ namespace Accord.Math.Transforms
         /// </summary>
         public static double[] GetMagnitudeSpectrum(Complex[] fft)
         {
-            if (fft == null)
-            {
-                throw new ArgumentNullException("fft");
-            }
+            ArgumentNullException.ThrowIfNull(fft);
 
             // assumes fft is symmetric
 
@@ -778,10 +775,7 @@ namespace Accord.Math.Transforms
         /// </summary>
         public static double[] GetPowerSpectrum(Complex[] fft)
         {
-            if (fft == null)
-            {
-                throw new ArgumentNullException("fft");
-            }
+            ArgumentNullException.ThrowIfNull(fft);
 
             var n = (int)System.Math.Ceiling((fft.Length + 1) / 2.0);
 
@@ -805,10 +799,7 @@ namespace Accord.Math.Transforms
         /// </summary>
         public static double[] GetPhaseSpectrum(Complex[] fft)
         {
-            if (fft == null)
-            {
-                throw new ArgumentNullException("fft");
-            }
+            ArgumentNullException.ThrowIfNull(fft);
 
             var n = (int)System.Math.Ceiling((fft.Length + 1) / 2.0);
 
@@ -832,7 +823,7 @@ namespace Accord.Math.Transforms
             var freq = new double[numUniquePts];
             for (var i = 0; i < numUniquePts; i++)
             {
-                freq[i] = i * sampleRate / (double)length;
+                freq[i] = (double)i * sampleRate / (double)length;
             }
 
             return freq;
@@ -851,10 +842,7 @@ namespace Accord.Math.Transforms
         /// </summary>
         public static double[] GetPowerCepstrum(Complex[] signal)
         {
-            if (signal == null)
-            {
-                throw new ArgumentNullException("signal");
-            }
+            ArgumentNullException.ThrowIfNull(signal);
 
             FourierTransform.FFT(signal, FourierTransform.Direction.Backward);
 

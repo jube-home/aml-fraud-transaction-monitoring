@@ -99,7 +99,7 @@ namespace Jube.Service.Charts
 
             return new ExhaustiveNarrativeDto
             {
-                Holistic = ExhaustiveNarrativeRules.Holistic(facts).ToList(),
+                Holistic = [.. ExhaustiveNarrativeRules.Holistic(facts)],
                 Groups = groups
             };
         }
@@ -109,7 +109,7 @@ namespace Jube.Service.Charts
         {
             if (value.Count > 0)
             {
-                groups[key] = value.ToList();
+                groups[key] = [.. value];
             }
         }
     }

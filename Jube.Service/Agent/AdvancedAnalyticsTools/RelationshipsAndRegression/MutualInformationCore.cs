@@ -25,12 +25,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             var n = x.Length;
 
-            if (bins != 0 && (bins < 2 || bins > 200))
+            if (bins != 0 && bins is < 2 or > 200)
             {
                 throw new ArgumentException("bins must be 0 (automatic) or between 2 and 200.", nameof(bins));
             }
 
-            if (!Enum.IsDefined(typeof(MutualInformationBinning), binning))
+            if (!Enum.IsDefined(binning))
             {
                 throw new ArgumentException("Unknown binning. Use EqualWidth or EqualFrequency.", nameof(binning));
             }
@@ -56,7 +56,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var hy = nzy.Entropy();
             var hxy = nzj.Entropy();
             var mi = Math.Max(0, hx + hy - hxy);
-            var g = 2 * n * mi;
+            var g = (double)2 * n * mi;
             var df = (nzx.Length - 1d) * (nzy.Length - 1d);
             var reported = mi;
 

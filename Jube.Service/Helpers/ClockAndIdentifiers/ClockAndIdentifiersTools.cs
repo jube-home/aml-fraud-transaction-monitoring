@@ -69,12 +69,14 @@ namespace Jube.Service.Helpers.ClockAndIdentifiers
         {
             var text = FunctionToolInput.Text(filter, nameof(filter), 64).Trim();
 
-            return TimeZoneInfo.GetSystemTimeZones()
-                .Select(zone => zone.Id)
-                .Where(id => id.Contains(text, StringComparison.OrdinalIgnoreCase))
-                .Order(StringComparer.Ordinal)
-                .Take(100)
-                .ToArray();
+            return
+            [
+                .. TimeZoneInfo.GetSystemTimeZones()
+                    .Select(zone => zone.Id)
+                    .Where(id => id.Contains(text, StringComparison.OrdinalIgnoreCase))
+                    .Order(StringComparer.Ordinal)
+                    .Take(100)
+            ];
         }
 
         [FunctionTool("NewRandomUuid")]
@@ -82,7 +84,7 @@ namespace Jube.Service.Helpers.ClockAndIdentifiers
             "One or more new random (version 4) UUIDs in canonical lowercase form, for correlation ids or test data. Up to 100 at once.")]
         public string[] NewRandomUuid([Description("How many UUIDs to create, 1 to 100.")] int count = 1)
         {
-            return Enumerable.Range(0, Count(count)).Select(_ => Guid.NewGuid().ToString()).ToArray();
+            return [.. Enumerable.Range(0, Count(count)).Select(_ => Guid.NewGuid().ToString())];
         }
 
         [FunctionTool("NewTimeOrderedUuid")]
@@ -92,7 +94,7 @@ namespace Jube.Service.Helpers.ClockAndIdentifiers
         {
             var now = timeProvider.GetUtcNow();
 
-            return Enumerable.Range(0, Count(count)).Select(_ => Guid.CreateVersion7(now).ToString()).ToArray();
+            return [.. Enumerable.Range(0, Count(count)).Select(_ => Guid.CreateVersion7(now).ToString())];
         }
 
         [FunctionTool("UuidVersion7Timestamp")]
@@ -107,7 +109,7 @@ namespace Jube.Service.Helpers.ClockAndIdentifiers
                 throw new ArgumentException("The value is not a version 7 UUID.", nameof(uuid));
             }
 
-            var hex = value.Replace("-", "").Substring(0, 12);
+            var hex = value.Replace("-", "")[..12];
 
             return DateTime.UnixEpoch.AddMilliseconds(Convert.ToInt64(hex, 16));
         }
@@ -128,12 +130,9 @@ namespace Jube.Service.Helpers.ClockAndIdentifiers
 
         private static int Count(int count)
         {
-            if (count is < 1 or > 100)
-            {
-                throw new ArgumentException("count must be from 1 to 100.", nameof(count));
-            }
-
-            return count;
+            return count is < 1 or > 100
+                ? throw new ArgumentException("count must be from 1 to 100.", nameof(count))
+                : count;
         }
     }
 }

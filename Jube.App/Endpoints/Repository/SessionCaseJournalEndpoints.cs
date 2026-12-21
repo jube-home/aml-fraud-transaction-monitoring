@@ -15,6 +15,7 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.SessionCaseJournal;
 using Jube.Service.Exceptions.Repository.SessionCaseJournal;
@@ -37,11 +38,11 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(SessionCaseJournalService.RequiredPermissions)
                 .WithTags("SessionCaseJournal");
 
             group.MapGet("ByCasesWorkflowGuid/{guid:guid}", GetByCaseWorkflowGuidAsync)
                 .Produces<SessionCaseJournalDto>()
-                .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("SessionCaseJournalGetByCaseWorkflowGuid");
@@ -75,7 +76,7 @@ namespace Jube.App.Endpoints.Repository
                 var dto = await service.GetByCaseWorkflowGuidAsync(guid, token);
 
                 return dto is null
-                    ? TypedResults.StatusCode((int)HttpStatusCode.NoContent)
+                    ? TypedResults.NotFound()
                     : TypedResults.Ok(dto);
             }
             catch (NotAuthenticatedException)

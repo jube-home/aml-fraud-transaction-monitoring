@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास ऐसा करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="StateInvalid" xml:space="preserve">
+    <value>स्थिति 1 से 6 तक होनी चाहिए।</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>प्रकार 1 से 8 तक होना चाहिए।</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>निर्णय अनुरोध {0} मौजूद नहीं है।</value>
+  </data>
+    <data name="PayloadJsonLength" xml:space="preserve">
+    <value>पेलोड 1 से {0} वर्णों का JSON होना चाहिए।</value>
+  </data>
+    <data name="PayloadJsonNotObject" xml:space="preserve">
+    <value>पेलोड एक JSON ऑब्जेक्ट होना चाहिए।</value>
+  </data>
+    <data name="PayloadJsonInvalid" xml:space="preserve">
+    <value>पेलोड मान्य JSON नहीं है।</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>ऐसा कोई केस नहीं है जिस पर आप कार्रवाई कर सकें।</value>
+  </data>
+    <data name="CaseLocked" xml:space="preserve">
+    <value>केस किसी अन्य उपयोगकर्ता द्वारा लॉक किया गया है।</value>
+  </data>
+    <data name="AlreadyPending" xml:space="preserve">
+    <value>इस केस पर इस प्रकार का अनुरोध पहले से लंबित है।</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>कारण अधिकतम {0} वर्णों का होना चाहिए।</value>
+  </data>
+    <data name="WithdrawNotPermitted" xml:space="preserve">
+    <value>केवल वही व्यक्ति जिसने निर्णय मांगा था, या प्रक्रिया घटनाओं का प्रशासक, इसे वापस ले सकता है।</value>
+  </data>
+    <data name="NotPending" xml:space="preserve">
+    <value>अनुरोध अब लंबित नहीं है, इसलिए इसे वापस नहीं लिया जा सकता।</value>
+  </data>
+</root>

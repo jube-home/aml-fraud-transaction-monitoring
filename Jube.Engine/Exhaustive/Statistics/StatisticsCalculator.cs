@@ -80,23 +80,25 @@ namespace Jube.Engine.Exhaustive.Statistics
                 }
 
 
-                if (target == StatisticsTarget.Population)
+                switch (target)
                 {
-                    await new PopulationStatisticsWriter(log).WriteAsync(exhaustiveSearchInstanceId, i, variables,
-                        modelExhaustiveSearchInstanceVariableClassification, histogram, repositoryVariables,
-                        repositoryHistogram, token).ConfigureAwait(false);
-                }
-                else if (target == StatisticsTarget.Classification)
-                {
-                    await new ClassificationStatisticsWriter(log).WriteAsync(exhaustiveSearchInstanceId, i, variables,
-                        modelExhaustiveSearchInstanceVariableClassification, histogram, repositoryVariables,
-                        repositoryHistogram, token).ConfigureAwait(false);
-                }
-                else
-                {
-                    await new AnomalyStatisticsWriter(log).WriteAsync(exhaustiveSearchInstanceId, i, variables,
-                        modelExhaustiveSearchInstanceVariableClassification, histogram, repositoryVariables,
-                        repositoryHistogram, token).ConfigureAwait(false);
+                    case StatisticsTarget.Population:
+                        await new PopulationStatisticsWriter(log).WriteAsync(exhaustiveSearchInstanceId, i, variables,
+                            modelExhaustiveSearchInstanceVariableClassification, histogram, repositoryVariables,
+                            repositoryHistogram, token).ConfigureAwait(false);
+                        break;
+                    case StatisticsTarget.Classification:
+                        await new ClassificationStatisticsWriter(log).WriteAsync(exhaustiveSearchInstanceId, i,
+                            variables,
+                            modelExhaustiveSearchInstanceVariableClassification, histogram, repositoryVariables,
+                            repositoryHistogram, token).ConfigureAwait(false);
+                        break;
+                    case StatisticsTarget.Anomaly:
+                    default:
+                        await new AnomalyStatisticsWriter(log).WriteAsync(exhaustiveSearchInstanceId, i, variables,
+                            modelExhaustiveSearchInstanceVariableClassification, histogram, repositoryVariables,
+                            repositoryHistogram, token).ConfigureAwait(false);
+                        break;
                 }
             }
         }

@@ -44,8 +44,7 @@ namespace Accord.Math
         public static Tuple<int, int> ArgMax<T>(this T[,] matrix)
             where T : IComparable<T>
         {
-            Tuple<int, int> index;
-            Max(matrix, out index);
+            Max(matrix, out var index);
             return index;
         }
 
@@ -80,8 +79,7 @@ namespace Accord.Math
         public static Tuple<int, int> ArgMin<T>(this T[,] matrix)
             where T : IComparable<T>
         {
-            Tuple<int, int> index;
-            Min(matrix, out index);
+            Min(matrix, out var index);
             return index;
         }
 
@@ -429,8 +427,7 @@ namespace Accord.Math
         /// <exception cref="ArgumentException">Raised if the array is empty.</exception>
         public static IntRange GetRange(this int[] values)
         {
-            int min, max;
-            GetRange(values, out min, out max);
+            GetRange(values, out var min, out var max);
             return new IntRange(min, max);
         }
 
@@ -441,8 +438,7 @@ namespace Accord.Math
         /// <exception cref="ArgumentException">Raised if the array is empty.</exception>
         public static DoubleRange GetRange(this double[] values)
         {
-            double min, max;
-            GetRange(values, out min, out max);
+            GetRange(values, out var min, out var max);
             return new DoubleRange(min, max);
         }
 
@@ -453,8 +449,7 @@ namespace Accord.Math
         /// <exception cref="ArgumentException">Raised if the array is empty.</exception>
         public static IntRange GetRange(this int[,] values)
         {
-            int min, max;
-            GetRange(values, out min, out max);
+            GetRange(values, out var min, out var max);
             return new IntRange(min, max);
         }
 
@@ -465,8 +460,7 @@ namespace Accord.Math
         /// <exception cref="ArgumentException">Raised if the array is empty.</exception>
         public static DoubleRange GetRange(this double[,] values)
         {
-            double min, max;
-            GetRange(values, out min, out max);
+            GetRange(values, out var min, out var max);
             return new DoubleRange(min, max);
         }
 

@@ -44,8 +44,6 @@ public sealed class LoginSourceIpThrottleTests
             throttle.IsExceeded("203.0.113.5", 20, TimeSpan.FromSeconds(60), clock).Should().BeFalse();
             throttle.RecordFailedAttempt("203.0.113.5", TimeSpan.FromSeconds(60), clock);
         }
-
-        throttle.IsExceeded("203.0.113.5", 20, TimeSpan.FromSeconds(60), clock).Should().BeFalse();
     }
 
     [Fact]
@@ -54,7 +52,7 @@ public sealed class LoginSourceIpThrottleTests
         var throttle = new LoginSourceIpThrottle();
         var clock = new FakeClock(DateTimeOffset.UtcNow);
 
-        for (var i = 0; i < 21; i++)
+        for (var i = 0; i < 20; i++)
         {
             throttle.RecordFailedAttempt("203.0.113.6", TimeSpan.FromSeconds(60), clock);
         }
@@ -68,7 +66,7 @@ public sealed class LoginSourceIpThrottleTests
         var throttle = new LoginSourceIpThrottle();
         var clock = new FakeClock(DateTimeOffset.UtcNow);
 
-        for (var i = 0; i < 21; i++)
+        for (var i = 0; i < 20; i++)
         {
             throttle.RecordFailedAttempt("203.0.113.7", TimeSpan.FromSeconds(60), clock);
         }
@@ -83,7 +81,7 @@ public sealed class LoginSourceIpThrottleTests
         var throttle = new LoginSourceIpThrottle();
         var clock = new FakeClock(DateTimeOffset.UtcNow);
 
-        for (var i = 0; i < 21; i++)
+        for (var i = 0; i < 20; i++)
         {
             throttle.RecordFailedAttempt("203.0.113.9", TimeSpan.FromSeconds(60), clock);
         }

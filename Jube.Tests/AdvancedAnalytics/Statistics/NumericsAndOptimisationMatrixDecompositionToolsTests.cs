@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationMatrixDecompositionToolsTests
     {
         private static readonly double[][] threeByTwo = [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]];
@@ -157,6 +158,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 var image = algebra.MatrixVectorMultiply(a, vector).Values;
 
                 NumericsTestSupport.VectorShouldMatch(image,
+                    // ReSharper disable once AccessToModifiedClosure
                     [.. vector.Select(v => v * descending.RealEigenvalues[k])], 1e-9);
 
                 Math.Sqrt(vector.Sum(v => v * v)).Should().BeApproximately(1.0, 1e-9);

@@ -128,18 +128,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 }
             }
 
-            double[] Fill(double[] row)
-            {
-                var filled = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return filled;
-            }
-
             var trainFilled = trainX.Select(Fill).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -164,11 +152,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             var pipeline = new DecisionTreeRegressorPipeline(fill, [.. isLeaf], [.. attributeIndex],
                 [.. threshold], [.. leftChild], [.. rightChild], [.. nodeValue]);
-
-            double[] Predict(double[][] rows)
-            {
-                return [.. rows.Select(pipeline.LeafValue)];
-            }
 
             var trainPredicted = Predict(trainFilled);
             var validationFilled = validationX.Select(Fill).ToArray();
@@ -256,6 +239,23 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Fill(double[] row)
+            {
+                var filled = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return filled;
+            }
+
+            double[] Predict(double[][] rows)
+            {
+                return [.. rows.Select(pipeline.LeafValue)];
+            }
         }
 
         private static void BuildNode(double[][] filledRows, double[] outputs, int[] rows, int depth,
@@ -272,23 +272,12 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             leftChild.Add(-1);
             rightChild.Add(-1);
 
-            var sum = 0d;
-
-            foreach (var r in rows)
-            {
-                sum += outputs[r];
-            }
+            var sum = rows.Sum(r => outputs[r]);
 
             var mean = sum / rows.Length;
             nodeValue.Add(mean);
 
-            var sse = 0d;
-
-            foreach (var r in rows)
-            {
-                var d = outputs[r] - mean;
-                sse += d * d;
-            }
+            var sse = rows.Select(r => outputs[r] - mean).Sum(d => d * d);
 
             if (depth >= maxDepth || rows.Length < 2 * minimumLeafSize || sse <= 1e-9)
             {
@@ -329,14 +318,16 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     var gain = leftSum * leftSum / leftCount + rightSum * rightSum / rightCount
                                - sum * sum / rows.Length;
 
-                    if (gain > bestGain)
+                    if (!(gain > bestGain))
                     {
-                        bestGain = gain;
-                        bestVariable = variable;
-                        bestThreshold = (filledRows[ordered[k]][variable] + filledRows[ordered[k + 1]][variable]) / 2d;
-                        bestLeft = ordered[..leftCount];
-                        bestRight = ordered[leftCount..];
+                        continue;
                     }
+
+                    bestGain = gain;
+                    bestVariable = variable;
+                    bestThreshold = (filledRows[ordered[k]][variable] + filledRows[ordered[k + 1]][variable]) / 2d;
+                    bestLeft = ordered[..leftCount];
+                    bestRight = ordered[leftCount..];
                 }
             }
 
@@ -367,14 +358,14 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
         private static int Depth(bool[] isLeaf, int[] leftChild, int[] rightChild)
         {
+            return Walk(0, 0);
+
             int Walk(int node, int depth)
             {
                 return isLeaf[node]
                     ? depth
                     : Math.Max(Walk(leftChild[node], depth + 1), Walk(rightChild[node], depth + 1));
             }
-
-            return Walk(0, 0);
         }
 
         private static DecisionTreeRegressorVariableImportance[] Importances(double[] gainByVariable,

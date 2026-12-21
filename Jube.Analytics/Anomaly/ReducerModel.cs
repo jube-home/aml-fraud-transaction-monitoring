@@ -81,11 +81,14 @@ namespace Jube.Analytics.Anomaly
 
             for (var p = 0; p < projection.Length; p++)
             {
+                var vector = projection[p];
+
                 var sum = 0d;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var c = 0; c < scaled.Length; c++)
                 {
-                    sum += (scaled[c] - projectionMean[c]) * projection[p][c];
+                    sum += (scaled[c] - projectionMean[c]) * vector[c];
                 }
 
                 result[p] = sum;
@@ -96,7 +99,7 @@ namespace Jube.Analytics.Anomaly
 
         public double[][] Transform(double[][] rows)
         {
-            return rows.Select(Transform).ToArray();
+            return [.. rows.Select(Transform)];
         }
     }
 }

@@ -164,9 +164,9 @@ namespace Accord.Math
         public static int[][] TruthTable(this int[] symbols)
         {
             var size = 1;
-            for (var i = 0; i < symbols.Length; i++)
+            foreach (var symbol in symbols)
             {
-                size *= symbols[i];
+                size *= symbol;
             }
 
             var sequences = new int[size][];
@@ -342,9 +342,9 @@ namespace Accord.Math
         {
             var current = new int[symbols.Length];
 
-            for (var i = 0; i < symbols.Length; i++)
+            foreach (var symbol in symbols)
             {
-                if (symbols[i] == 0)
+                if (symbol == 0)
                 {
                     yield break;
                 }
@@ -456,7 +456,7 @@ namespace Accord.Math
 
             if (k == 0)
             {
-                yield return new T[0];
+                yield return [];
                 yield break;
             }
 

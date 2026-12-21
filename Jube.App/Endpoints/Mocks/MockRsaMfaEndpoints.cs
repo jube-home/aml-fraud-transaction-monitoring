@@ -29,7 +29,7 @@ namespace Jube.App.Endpoints.Mocks
 {
     public static class MockRsaMfaEndpoints
     {
-        private static readonly JsonSerializerSettings apiSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings apiSettings = new()
         {
             ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() }
         };
@@ -71,7 +71,7 @@ namespace Jube.App.Endpoints.Mocks
                 return Json(StatusCodes.Status401Unauthorized, new { error = "Invalid client-key." });
             }
 
-            if (String.IsNullOrEmpty(request.ContentType) ||
+            if (string.IsNullOrEmpty(request.ContentType) ||
                 !request.ContentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
             {
                 return Json(StatusCodes.Status415UnsupportedMediaType, new
@@ -80,9 +80,9 @@ namespace Jube.App.Endpoints.Mocks
                 });
             }
 
-            var otp = requestDto?.SubjectCredentials.FirstOrDefault()
+            var otp = requestDto?.SubjectCredentials?.FirstOrDefault()
                 ?.CollectedInputs
-                .FirstOrDefault()
+                ?.FirstOrDefault()
                 ?.Value;
 
             var success = otp == "12345678";

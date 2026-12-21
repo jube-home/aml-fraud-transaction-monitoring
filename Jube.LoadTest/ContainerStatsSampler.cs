@@ -18,9 +18,11 @@ namespace Jube.LoadTest
     using System.Text.RegularExpressions;
     using Models;
 
-    public sealed class ContainerStatsSampler
+    public sealed partial class ContainerStatsSampler
     {
-        private static readonly Regex MemUnitRegex = new Regex(@"^([\d.]+)\s*([A-Za-z]+)$", RegexOptions.Compiled);
+        [GeneratedRegex(@"^([\d.]+)\s*([A-Za-z]+)$")]
+        private static partial Regex MemUnitRegex();
+
         private readonly Dictionary<string, List<Regex>> rolePatterns;
         private readonly IReadOnlyList<ContainerRole> roles;
 
@@ -80,7 +82,7 @@ namespace Jube.LoadTest
         {
             var trimmed = cpuPerc.TrimEnd('%').Trim();
 
-            return Double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            return double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
                 ? value
                 : 0;
         }
@@ -88,10 +90,10 @@ namespace Jube.LoadTest
         private static double ParseMemUsageToMiB(string memUsage)
         {
             var usedPart = memUsage.Split('/')[0].Trim();
-            var match = MemUnitRegex.Match(usedPart);
+            var match = MemUnitRegex().Match(usedPart);
 
             if (!match.Success ||
-                !Double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture,
+                !double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture,
                     out var value))
             {
                 return 0;
@@ -136,21 +138,13 @@ namespace Jube.LoadTest
                     $"docker stats exited with code {process.ExitCode}: {standardError.Trim()}");
             }
 
-            var results = new List<(string, string, string)>();
-
-            foreach (var line in standardOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var columns = line.Split('\t');
-
-                if (columns.Length != 3)
-                {
-                    continue;
-                }
-
-                results.Add((columns[0].Trim(), columns[1].Trim(), columns[2].Trim()));
-            }
-
-            return results;
+            return
+            [
+                .. standardOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(line => line.Split('\t'))
+                    .Where(columns => columns.Length == 3)
+                    .Select(columns => (columns[0].Trim(), columns[1].Trim(), columns[2].Trim()))
+            ];
         }
     }
 }

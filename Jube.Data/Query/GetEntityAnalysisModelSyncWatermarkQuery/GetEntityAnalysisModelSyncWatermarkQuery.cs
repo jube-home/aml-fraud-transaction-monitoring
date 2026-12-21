@@ -18,7 +18,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery.Models;
     using Jube.Data.Query.Models;
 
@@ -30,7 +30,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
             var now = DateTime.UtcNow;
 
             var approval = await dbContext.EntityApproval
-                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .GroupBy(_ => 1)
                 .Select(g => new Aggregate
                 {

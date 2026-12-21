@@ -22,6 +22,7 @@ namespace Jube.AskJooby.Agents
             Func<CancellationToken, IAsyncEnumerable<AgentStreamItem>> source,
             TimeSpan idleTimeout,
             Action? onIdle = null,
+            TimeProvider? timeProvider = null,
             [EnumeratorCancellation] CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(source);
@@ -47,7 +48,7 @@ namespace Jube.AskJooby.Agents
                     pending = enumerator.MoveNextAsync().AsTask();
 
                     using var delayCts = CancellationTokenSource.CreateLinkedTokenSource(token);
-                    var delay = Task.Delay(idleTimeout, delayCts.Token);
+                    var delay = Task.Delay(idleTimeout, timeProvider ?? TimeProvider.System, delayCts.Token);
                     var first = await Task.WhenAny(pending, delay).ConfigureAwait(false);
 
                     if (!ReferenceEquals(first, pending))

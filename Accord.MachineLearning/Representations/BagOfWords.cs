@@ -79,10 +79,7 @@ namespace Accord.MachineLearning
         [Obsolete("Please use the default constructor and pass the texts to the Learn() method.")]
         public BagOfWords(params string[][] texts)
         {
-            if (texts == null)
-            {
-                throw new ArgumentNullException("texts");
-            }
+            ArgumentNullException.ThrowIfNull(texts);
 
             initialize(texts);
         }
@@ -94,12 +91,9 @@ namespace Accord.MachineLearning
         [Obsolete("Please use the default constructor and pass the texts to the Learn() method.")]
         public BagOfWords(params string[] texts)
         {
-            if (texts == null)
-            {
-                throw new ArgumentNullException("texts");
-            }
+            ArgumentNullException.ThrowIfNull(texts);
 
-            initialize(new[] { texts });
+            initialize([texts]);
         }
 
         /// <summary>
@@ -335,19 +329,16 @@ namespace Accord.MachineLearning
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
-            if (texts == null)
-            {
-                throw new ArgumentNullException("texts");
-            }
+            ArgumentNullException.ThrowIfNull(texts);
 
             for (var i = 0; i < texts.Length; i++)
             {
                 if (texts[i] == null)
                 {
-                    throw new ArgumentNullException("texts",
+                    throw new ArgumentNullException(nameof(texts),
                         "Text " + i + "cannot be null.");
                 }
 
@@ -355,7 +346,7 @@ namespace Accord.MachineLearning
                 {
                     if (texts[i][j] == null)
                     {
-                        throw new ArgumentNullException("texts",
+                        throw new ArgumentNullException(nameof(texts),
                             "Token at text " + i + ", position " + i + " cannot be null.");
                     }
                 }
@@ -403,8 +394,7 @@ namespace Accord.MachineLearning
             // Detect all feature words
             foreach (var word in input)
             {
-                int j;
-                if (!stringToCode.TryGetValue(word, out j))
+                if (!stringToCode.TryGetValue(word, out var j))
                 {
                     continue;
                 }
@@ -438,8 +428,7 @@ namespace Accord.MachineLearning
             // Detect all feature words
             foreach (var word in input)
             {
-                int j;
-                if (!stringToCode.TryGetValue(word, out j))
+                if (!stringToCode.TryGetValue(word, out var j))
                 {
                     continue;
                 }
@@ -487,8 +476,7 @@ namespace Accord.MachineLearning
             // Detect all feature words
             foreach (var word in input)
             {
-                int j;
-                if (!stringToCode.TryGetValue(word, out j))
+                if (!stringToCode.TryGetValue(word, out var j))
                 {
                     continue;
                 }

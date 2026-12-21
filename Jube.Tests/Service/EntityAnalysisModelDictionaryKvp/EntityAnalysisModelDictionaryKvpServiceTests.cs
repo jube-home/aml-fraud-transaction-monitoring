@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Query;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -36,6 +37,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -108,11 +110,11 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
 
         private static Task<EntityAnalysisModelDictionaryKvpService> BuildServiceAsync(
             DbContext dbContext, string? userName, ILog? log = null, ILog? auditLog = null,
-            IServiceChangeBus? serviceChangeBus = null, int approvalsRequired = 1)
+            IServiceChangeBus? serviceChangeBus = null)
         {
             return EntityAnalysisModelDictionaryKvpService.CreateAsync(
                 dbContext, userName, log ?? TestLog.NoOp, localizers, serviceChangeBus ?? new NullServiceChangeBus(),
-                approvalsRequired, auditLog ?? TestLog.NoOp);
+                auditLog ?? TestLog.NoOp);
         }
 
         private async Task<int> CreateParentDictionaryAsync(DbContext dbContext, string createdUser)
@@ -315,7 +317,7 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
 
             var ex = await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
                 EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, userName, log, localizers,
-                    new NullServiceChangeBus(), 1, TestLog.NoOp));
+                    new NullServiceChangeBus(), TestLog.NoOp));
 
             ex.Code.Should().Be("NotAuthenticated");
             log.Entries.Should().Contain(e => e.Level == "WARN");
@@ -539,7 +541,7 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
             var savedB = await service.InsertAsync(NewDto(dictionaryId, UniqueKey("ExistingB")));
             createdIds.Add(savedB.Id);
 
-            var dto = NewDto(dictionaryId, savedA.KvpKey);
+            var dto = NewDto(dictionaryId, savedA.KvpKey!);
             dto.Id = savedB.Id;
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(dto));
@@ -556,15 +558,16 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
             var saved = await service.InsertAsync(NewDto(dictionaryId, UniqueKey("SelfUpdate")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(dictionaryId, saved.KvpKey, 2000);
+            var dto = NewDto(dictionaryId, saved.KvpKey!, 2000);
             dto.Id = saved.Id;
 
             var updated = await service.UpdateAsync(dto);
             updated.Version.Should().Be(2);
         }
 
-        private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext, string checkerUserName) =>
-            EntityApprovalService.CreateAsync(dbContext, checkerUserName, TestLog.NoOp, 1);
+        private static Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext, string checkerUserName) =>
+            EntityApprovalService.CreateAsync(dbContext, checkerUserName, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new NullServiceChangeBus());
 
         [Fact]
         public async Task ReAddingTheSameKeyAfterItsDeletionIsApprovedIsAllowedAsync()
@@ -678,7 +681,6 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
             var dto = NewDto(dictionaryId, saved.KvpKey!);
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -788,8 +790,11 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelDictionaryKvp>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -873,7 +878,9 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelDictionaryKvp>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 

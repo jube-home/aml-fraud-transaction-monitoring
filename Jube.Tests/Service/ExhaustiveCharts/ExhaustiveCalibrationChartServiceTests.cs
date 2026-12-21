@@ -192,7 +192,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             ];
         }
 
-        private Task<ExhaustiveCalibrationChartService> ServiceAsync(DbContext dbContext, string? user)
+        private static Task<ExhaustiveCalibrationChartService> ServiceAsync(DbContext dbContext, string? user)
         {
             return ExhaustiveCalibrationChartService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
@@ -315,7 +315,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             historical.Should().NotContain(t => t.Contains("calibrated"));
         }
 
-        private async Task<string> PerformanceAsync(DbContext dbContext, string user, int searchId,
+        private static async Task<string> PerformanceAsync(DbContext dbContext, string user, int searchId,
             ExhaustivePerformanceChart chart)
         {
             var service = await ExhaustivePerformanceChartService.CreateAsync(dbContext, user, TestLog.NoOp,

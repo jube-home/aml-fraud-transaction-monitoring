@@ -48,7 +48,7 @@ namespace Accord.Collections
         /// <param name="dimensions">The number of dimensions in the tree.</param>
         public KDTreeBase(int dimensions)
         {
-            this.Dimensions = dimensions;
+            Dimensions = dimensions;
         }
 
         /// <summary>
@@ -83,8 +83,8 @@ namespace Accord.Collections
             : this(dimension)
         {
             this.Root = Root;
-            this.Count = count;
-            this.Leaves = leaves;
+            Count = count;
+            Leaves = leaves;
         }
 
         /// <summary>
@@ -420,10 +420,7 @@ namespace Accord.Collections
         protected static TNode CreateRoot(double[][] points, bool inPlace, out int leaves)
         {
             // Initial argument checks for creating the tree
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
+            ArgumentNullException.ThrowIfNull(points);
 
             if (!inPlace)
             {
@@ -461,7 +458,6 @@ namespace Accord.Collections
             var half = start + length / 2;
 
             // Start and end of the left branch
-            var leftStart = start;
             var leftLength = half - start;
 
             // Start and end of the right branch
@@ -474,7 +470,7 @@ namespace Accord.Collections
             depth++;
 
             // Continue with the recursion, passing the appropriate left and right array sections
-            var left = create(points, depth, k, leftStart, leftLength, comparer, ref leaves);
+            var left = create(points, depth, k, start, leftLength, comparer, ref leaves);
             var right = create(points, depth, k, rightStart, rightLength, comparer, ref leaves);
 
             if (left == null && right == null)

@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20221015100000)]
-    public class ExampleGeoCodedTableIndex : Migration
+    public class ExampleGeoCodedTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

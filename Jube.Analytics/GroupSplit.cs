@@ -21,10 +21,7 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(groups);
 
-            if (folds < 2)
-            {
-                throw new ArgumentOutOfRangeException(nameof(folds));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(folds, 2);
 
             var members = Members(groups, seed);
 
@@ -59,13 +56,16 @@ namespace Jube.Analytics
 
             var all = Enumerable.Range(0, groups.Length).ToArray();
 
-            return assignment.Select(test =>
-            {
-                var testSet = test.OrderBy(i => i).ToArray();
-                var held = new HashSet<int>(testSet);
+            return
+            [
+                .. assignment.Select(test =>
+                {
+                    var testSet = test.OrderBy(i => i).ToArray();
+                    var held = new HashSet<int>(testSet);
 
-                return new SplitFold(all.Where(i => !held.Contains(i)).ToArray(), testSet);
-            }).ToArray();
+                    return new SplitFold([.. all.Where(i => !held.Contains(i))], testSet);
+                })
+            ];
         }
 
         public static DataSplitIndices Split<T>(T[] groups, double trainFraction, double validationFraction,
@@ -110,19 +110,21 @@ namespace Jube.Analytics
 
                     var deficit = (targets[s] - sizes[s]) / targets[s];
 
-                    if (deficit > bestDeficit)
+                    if (!(deficit > bestDeficit))
                     {
-                        bestDeficit = deficit;
-                        best = s;
+                        continue;
                     }
+
+                    bestDeficit = deficit;
+                    best = s;
                 }
 
                 sets[best].AddRange(group);
                 sizes[best] += group.Length;
             }
 
-            return new DataSplitIndices(sets[0].OrderBy(i => i).ToArray(), sets[1].OrderBy(i => i).ToArray(),
-                sets[2].OrderBy(i => i).ToArray());
+            return new DataSplitIndices([.. sets[0].OrderBy(i => i)], [.. sets[1].OrderBy(i => i)],
+                [.. sets[2].OrderBy(i => i)]);
         }
 
         private static List<int[]> Members<T>(T[] groups, int seed) where T : notnull
@@ -151,7 +153,7 @@ namespace Jube.Analytics
                 (order[i], order[j]) = (order[j], order[i]);
             }
 
-            return order.Select(g => byGroup[g].ToArray()).ToList();
+            return [.. order.Select(g => byGroup[g].ToArray())];
         }
     }
 }

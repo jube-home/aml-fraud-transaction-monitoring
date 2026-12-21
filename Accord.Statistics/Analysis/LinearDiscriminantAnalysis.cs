@@ -209,7 +209,7 @@ namespace Accord.Statistics.Analysis
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             Init(x, y);
@@ -438,8 +438,8 @@ namespace Accord.Statistics.Analysis
         internal DiscriminantAnalysisClass(BaseDiscriminantAnalysis analysis, int index, int classNumber)
         {
             this.analysis = analysis;
-            this.Index = index;
-            this.Number = classNumber;
+            Index = index;
+            Number = classNumber;
         }
 
         /// <summary>
@@ -528,7 +528,7 @@ namespace Accord.Statistics.Analysis
         internal Discriminant(BaseDiscriminantAnalysis analysis, int index)
         {
             this.analysis = analysis;
-            this.Index = index;
+            Index = index;
         }
 
         /// <summary>

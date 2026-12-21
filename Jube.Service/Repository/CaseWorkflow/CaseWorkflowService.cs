@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -69,6 +71,7 @@ namespace Jube.Service.Repository.CaseWorkflow
         }
 
         public static IReadOnlyList<int> ActiveOnlyPermissions => activeOnlyPermissions;
+        public static IReadOnlyList<int> ListByModelPermissions => listByModelPermissions;
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static Task<CaseWorkflowService> CreateAsync(DbContext dbContext, string? userName, ILog log,
@@ -630,6 +633,7 @@ namespace Jube.Service.Repository.CaseWorkflow
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflow.Insert", permissions);
+                AdoptLegacyDurations(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -702,6 +706,11 @@ namespace Jube.Service.Repository.CaseWorkflow
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflow.Validate", permissions);
+
+                if (model.Id == 0)
+                {
+                    AdoptLegacyDurations(model);
+                }
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -793,6 +802,12 @@ namespace Jube.Service.Repository.CaseWorkflow
 
                 throw new NotFoundException(strings[CaseWorkflowResources.NotFound]);
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -897,6 +912,47 @@ namespace Jube.Service.Repository.CaseWorkflow
             }
 
             throw new ForbiddenException(strings[CaseWorkflowResources.PermissionDenied], specs);
+        }
+
+        private static void AdoptLegacyDurations(CaseWorkflowDto model)
+        {
+            if (model.FirstViewTargetValue is null && IntervalDuration.FromMinutes(model.FirstViewTargetMinutes) is
+                    { } firstViewTarget)
+            {
+                model.FirstViewTargetInterval = firstViewTarget.Interval;
+                model.FirstViewTargetValue = firstViewTarget.Value;
+            }
+
+            if (model.OwnershipTargetValue is null && IntervalDuration.FromMinutes(model.OwnershipTargetMinutes) is
+                    { } ownershipTarget)
+            {
+                model.OwnershipTargetInterval = ownershipTarget.Interval;
+                model.OwnershipTargetValue = ownershipTarget.Value;
+            }
+
+            if (model.ResolutionTargetValue is null && IntervalDuration.FromMinutes(model.ResolutionTargetMinutes) is
+                    { } resolutionTarget)
+            {
+                model.ResolutionTargetInterval = resolutionTarget.Interval;
+                model.ResolutionTargetValue = resolutionTarget.Value;
+            }
+
+            if (model.RiskDeadlineLaneValue is null && IntervalDuration.FromDays(model.RiskDeadlineLaneDays) is
+                    { } riskDeadlineLane)
+            {
+                model.RiskDeadlineLaneInterval = riskDeadlineLane.Interval;
+                model.RiskDeadlineLaneValue = riskDeadlineLane.Value;
+            }
+
+            if (model.RiskKeyHistoryHalfLifeValue is not null
+                || IntervalDuration.FromFractionalDays(model.RiskKeyHistoryHalfLifeDays)
+                    is not { } riskKeyHistoryHalfLife)
+            {
+                return;
+            }
+
+            model.RiskKeyHistoryHalfLifeInterval = riskKeyHistoryHalfLife.Interval;
+            model.RiskKeyHistoryHalfLifeValue = riskKeyHistoryHalfLife.Value;
         }
     }
 }

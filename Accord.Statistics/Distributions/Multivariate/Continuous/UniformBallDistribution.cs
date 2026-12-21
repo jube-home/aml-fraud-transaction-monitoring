@@ -65,7 +65,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             : base(mean.Length)
         {
             center = mean;
-            this.Radius = radius;
+            Radius = radius;
 
             double n = mean.Length;
             var num = System.Math.Pow(System.Math.PI, n / 2.0);
@@ -126,14 +126,14 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             var normal = new double[Dimension + 2];
 
-            for (var i = 0; i < result.Length; i++)
+            foreach (var row in result)
             {
                 // Generate n + 2 independent normal distributed values
                 NormalDistribution.Random(normal.Length, normal, source);
                 normal.Normalize(true); // make unit norm
                 for (var j = 0; j < Dimension; j++) // take n dimensions
                 {
-                    result[i][j] = normal[j] * Radius + center[j];
+                    row[j] = normal[j] * Radius + center[j];
                 }
             }
 

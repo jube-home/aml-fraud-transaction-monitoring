@@ -73,7 +73,7 @@ namespace Accord.Statistics.Models.Markov
         /// <param name="models">The models specializing in each of the classes of the classification problem.</param>
         protected BaseHiddenMarkovClassifier(TModel[] models)
         {
-            this.Models = models;
+            Models = models;
 
             Priors = new double[models.Length];
             for (var i = 0; i < Priors.Length; i++)
@@ -240,8 +240,7 @@ namespace Accord.Statistics.Models.Markov
         /// </returns>
         protected int Compute(Array sequence, out double[] responsibilities)
         {
-            double maxValue, thresholdValue;
-            var imax = compute(sequence, out responsibilities, out thresholdValue, out maxValue);
+            var imax = compute(sequence, out responsibilities, out var thresholdValue, out var maxValue);
 
             // Convert to probabilities
             for (var i = 0; i < responsibilities.Length; i++)
@@ -301,10 +300,8 @@ namespace Accord.Statistics.Models.Markov
                 lnsum = Special.LogSum(lnsum, rejection);
             }
 
-            int imax;
-
             // Get the index of the most likely model
-            maxValue = logLikelihoods.Max(out imax);
+            maxValue = logLikelihoods.Max(out var imax);
 
             // Normalize if different from zero
             if (lnsum != double.NegativeInfinity)

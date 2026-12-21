@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class ExhaustiveRecallTests
     {
         private static readonly List<ExhaustiveSearchInstancePromotedTrialInstanceVariable> variables =
@@ -71,6 +72,76 @@ namespace Jube.Test.Exhaustive
             var body = JObject.Parse("{\"abstraction.a\": 14}");
 
             ExhaustiveExtensions.BuildScoreInputs(variables, body)[0].Should().Be(0);
+        }
+
+        [Fact]
+        public void BuildScoreInputsExtremeContinuousValueIsClampedToTheConfiguredBoundBothDirections()
+        {
+            var body = JObject.Parse("{\"Abstraction.A\": 110, \"Abstraction.C\": 5}");
+
+            var inputs = ExhaustiveExtensions.BuildScoreInputs(variables, body);
+
+            inputs[0].Should().Be(5);
+        }
+
+        [Fact]
+        public void BuildScoreInputsExtremeNegativeContinuousValueIsClampedToTheConfiguredBound()
+        {
+            var body = JObject.Parse("{\"Abstraction.A\": -90, \"Abstraction.C\": 5}");
+
+            var inputs = ExhaustiveExtensions.BuildScoreInputs(variables, body);
+
+            inputs[0].Should().Be(-5);
+        }
+
+        [Fact]
+        public void ZScoreExtremeValueIsClampedToTheConfiguredBoundInBothDirections()
+        {
+            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
+                { Mean = 10, Sd = 2, NormalisationTypeId = 2 };
+
+            variable.ZScore(10 + 2 * 50).Should().Be(5);
+            variable.ZScore(10 - 2 * 50).Should().Be(-5);
+        }
+
+        [Fact]
+        public void ZScoreValueExactlyAtTheBoundIsUnaffected()
+        {
+            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
+                { Mean = 10, Sd = 2, NormalisationTypeId = 2 };
+
+            variable.ZScore(10 + 2 * 5).Should().Be(5);
+            variable.ZScore(10 - 2 * 5).Should().Be(-5);
+        }
+
+        [Fact]
+        public void ZScoreValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore()
+        {
+            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
+                { Mean = 10, Sd = 2, NormalisationTypeId = 2 };
+
+            variable.ZScore(10 + 2 * 4.9).Should().Be(4.9);
+        }
+
+        [Theory]
+        [InlineData((byte)0)]
+        [InlineData((byte)1)]
+        public void ZScoreNonStandardisedVariableIsNeverClampedEvenWhenLarge(byte normalisationTypeId)
+        {
+            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
+                { Mean = 0, Sd = 1, NormalisationTypeId = normalisationTypeId };
+
+            variable.ZScore(999).Should().Be(999);
+        }
+
+        [Fact]
+        public void ZScoreUsesTheVariablesConfiguredClipBoundNotAHardcodedFive()
+        {
+            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
+                { Mean = 10, Sd = 2, NormalisationTypeId = 2, ZScoreClipBound = 3 };
+
+            variable.ZScore(10 + 2 * 50).Should().Be(3);
+            variable.ZScore(10 - 2 * 50).Should().Be(-3);
         }
     }
 }

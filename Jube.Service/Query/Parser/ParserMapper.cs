@@ -17,15 +17,22 @@ namespace Jube.Service.Query.Parser
 {
     internal static class ParserMapper
     {
-        internal static List<ParseRuleErrorSpanDto> ToDto(IEnumerable<global::Jube.Parser.Models.ErrorSpan> errorSpans)
+        internal static List<ParserParseRuleErrorSpanDto> ToDto(
+            IEnumerable<global::Jube.Parser.Models.ErrorSpan> errorSpans)
         {
-            return errorSpans.Select(s => new ParseRuleErrorSpanDto
-            {
-                Start = s.Start,
-                Length = s.Length,
-                Message = s.Message,
-                Line = s.Line
-            }).ToList();
+            return
+            [
+                .. errorSpans.Select(s => new ParserParseRuleErrorSpanDto
+                {
+                    Start = s.Start,
+                    Length = s.Length,
+                    Message = s.Message,
+                    Line = s.Line,
+                    Column = s.Column,
+                    EndColumn = s.EndColumn,
+                    Code = s.Code
+                })
+            ];
         }
     }
 }

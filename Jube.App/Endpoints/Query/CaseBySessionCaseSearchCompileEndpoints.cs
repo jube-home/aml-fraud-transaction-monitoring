@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -39,6 +40,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseBySessionCaseSearchCompile");
 
             group.MapGet("{guid:Guid}", GetAsync)
+                .RequirePermission(CaseBySessionCaseSearchCompileService.RequiredPermissions)
                 .Produces<CaseBySessionCaseSearchCompileDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)

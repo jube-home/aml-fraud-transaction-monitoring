@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.Backtest
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107420000)]
-    public class RenameEntityAnalysisModelBacktestRunToInstance : Migration
+    public class RenameEntityAnalysisModelBacktestRunToInstance : AnnouncedMigration
     {
         public override void Up()
         {
@@ -25,13 +26,13 @@ namespace Jube.Migrations.Branches.Backtest
                         DECLARE
                             item record;
                         BEGIN
-                            IF to_regclass('public."EntityAnalysisModelBacktestRun"') IS NOT NULL
-                               AND to_regclass('public."EntityAnalysisModelBacktestInstance"') IS NULL THEN
+                            IF to_regclass('"EntityAnalysisModelBacktestRun"') IS NOT NULL
+                               AND to_regclass('"EntityAnalysisModelBacktestInstance"') IS NULL THEN
                                 ALTER TABLE "EntityAnalysisModelBacktestRun" RENAME TO "EntityAnalysisModelBacktestInstance";
 
                                 FOR item IN
                                     SELECT indexname FROM pg_indexes
-                                    WHERE schemaname = 'public'
+                                    WHERE schemaname = current_schema()
                                       AND tablename = 'EntityAnalysisModelBacktestInstance'
                                       AND indexname LIKE '%BacktestRun%'
                                 LOOP
@@ -41,7 +42,7 @@ namespace Jube.Migrations.Branches.Backtest
 
                                 FOR item IN
                                     SELECT sequencename FROM pg_sequences
-                                    WHERE schemaname = 'public'
+                                    WHERE schemaname = current_schema()
                                       AND sequencename LIKE 'EntityAnalysisModelBacktestRun%'
                                 LOOP
                                     EXECUTE format('ALTER SEQUENCE %I RENAME TO %I', item.sequencename,

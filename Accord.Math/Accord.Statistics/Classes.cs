@@ -93,19 +93,19 @@ namespace Accord.Statistics
             var groups = new List<int>();
             var groupings = new List<int[]>();
 
-            for (var i = 0; i < data.Length; i++)
+            foreach (var row in data)
             {
-                var group = data[i][groupIndex];
+                var group = row[groupIndex];
                 if (!groups.Contains(group))
                 {
                     groups.Add(group);
 
                     int positives = 0, negatives = 0;
-                    for (var j = 0; j < data.Length; j++)
+                    foreach (var other in data)
                     {
-                        if (data[j][groupIndex] == group)
+                        if (other[groupIndex] == group)
                         {
-                            if (data[j][yesNoIndex] == 0)
+                            if (other[yesNoIndex] == 0)
                             {
                                 negatives++;
                             }
@@ -116,11 +116,11 @@ namespace Accord.Statistics
                         }
                     }
 
-                    groupings.Add(new[] { group, positives, negatives });
+                    groupings.Add([group, positives, negatives]);
                 }
             }
 
-            return groupings.ToArray();
+            return [.. groupings];
         }
 
         /// <summary>
@@ -163,7 +163,7 @@ namespace Accord.Statistics
         {
             if (values.Length != labels.Length)
             {
-                throw new DimensionMismatchException("labels");
+                throw new DimensionMismatchException(nameof(labels));
             }
 
             var result = new T[groups][];
@@ -180,7 +180,7 @@ namespace Accord.Statistics
                     }
                 }
 
-                result[i] = group.ToArray();
+                result[i] = [.. group];
             }
 
             return result;
@@ -203,13 +203,13 @@ namespace Accord.Statistics
         {
             if (data.Length != positives.Length)
             {
-                throw new DimensionMismatchException("positives",
+                throw new DimensionMismatchException(nameof(positives),
                     "The array of positive labels must have the same length as the data.");
             }
 
             if (positives.Length != negatives.Length)
             {
-                throw new DimensionMismatchException("negatives",
+                throw new DimensionMismatchException(nameof(negatives),
                     "The array of negative labels must have the same length as the data.");
             }
 
@@ -219,16 +219,16 @@ namespace Accord.Statistics
             {
                 for (var j = 0; j < positives[i]; j++)
                 {
-                    rows.Add(new[] { data[i], 1 });
+                    rows.Add([data[i], 1]);
                 }
 
                 for (var j = 0; j < negatives[i]; j++)
                 {
-                    rows.Add(new[] { data[i], 0 });
+                    rows.Add([data[i], 0]);
                 }
             }
 
-            return rows.ToArray();
+            return [.. rows];
         }
 
         /// <summary>
@@ -252,20 +252,20 @@ namespace Accord.Statistics
         {
             var rows = new List<int[]>();
 
-            for (var i = 0; i < data.Length; i++)
+            foreach (var row in data)
             {
-                for (var j = 0; j < data[i][positiveColumn]; j++)
+                for (var j = 0; j < row[positiveColumn]; j++)
                 {
-                    rows.Add(new[] { data[i][labelColumn], 1 });
+                    rows.Add([row[labelColumn], 1]);
                 }
 
-                for (var j = 0; j < data[i][negativeColumn]; j++)
+                for (var j = 0; j < row[negativeColumn]; j++)
                 {
-                    rows.Add(new[] { data[i][labelColumn], 0 });
+                    rows.Add([row[labelColumn], 0]);
                 }
             }
 
-            return rows.ToArray();
+            return [.. rows];
         }
 
         /// <summary>
@@ -331,7 +331,7 @@ namespace Accord.Statistics
         /// </example>
         public static int[] Random(int samples, double proportion)
         {
-            return Random(samples, new[] { proportion, 1.0 - proportion });
+            return Random(samples, [proportion, 1.0 - proportion]);
         }
 
         /// <summary>
@@ -365,7 +365,7 @@ namespace Accord.Statistics
             var buckets = new List<Tuple<int, int>>[classes];
             for (var i = 0; i < buckets.Length; i++)
             {
-                buckets[i] = new List<Tuple<int, int>>();
+                buckets[i] = [];
             }
 
             for (var i = 0; i < labels.Length; i++)
@@ -381,7 +381,7 @@ namespace Accord.Statistics
             var partitions = new List<Tuple<int, int>>[categories];
             for (var i = 0; i < partitions.Length; i++)
             {
-                partitions[i] = new List<Tuple<int, int>>();
+                partitions[i] = [];
             }
 
             // We are going to take samples from the buckets and assign to 
@@ -420,9 +420,9 @@ namespace Accord.Statistics
                 }
             } while (!allEmpty);
 
-            for (var i = 0; i < partitions.Length; i++)
+            foreach (var partition in partitions)
             {
-                partitions[i].Shuffle();
+                partition.Shuffle();
             }
 
             var splittings = new int[labels.Length];
@@ -451,7 +451,7 @@ namespace Accord.Statistics
         {
             if (labels.DistinctCount() != 2)
             {
-                throw new ArgumentException("Only two classes are supported.", "labels");
+                throw new ArgumentException("Only two classes are supported.", nameof(labels));
             }
 
             var negative = labels.Min();
@@ -482,9 +482,9 @@ namespace Accord.Statistics
             testing.AddRange(positiveIndices);
 
             var indices = new int[labels.Length];
-            for (var i = 0; i < testing.Count; i++)
+            foreach (var t in testing)
             {
-                indices[testing[i]] = 1;
+                indices[t] = 1;
             }
 
             return indices;
@@ -512,9 +512,9 @@ namespace Accord.Statistics
         public static double GetRatio(this bool[] y, out int positives, out int negatives)
         {
             positives = 0;
-            for (var i = 0; i < y.Length; i++)
+            foreach (var item in y)
             {
-                if (y[i])
+                if (item)
                 {
                     positives++;
                 }
@@ -752,9 +752,9 @@ namespace Accord.Statistics
         /// </summary>
         public static bool IsZeroOne(this int[] p)
         {
-            for (var i = 0; i < p.Length; i++)
+            foreach (var item in p)
             {
-                if (p[i] != 0 && p[i] != +1)
+                if (item != 0 && item != +1)
                 {
                     return false;
                 }
@@ -768,9 +768,9 @@ namespace Accord.Statistics
         /// </summary>
         public static bool IsMinusOnePlusOne(this int[] p)
         {
-            for (var i = 0; i < p.Length; i++)
+            foreach (var item in p)
             {
-                if (p[i] != -1 && p[i] != +1)
+                if (item != -1 && item != +1)
                 {
                     return false;
                 }
@@ -829,12 +829,12 @@ namespace Accord.Statistics
                 return true;
             }
 
-            if (label == 0 || label == -1)
+            if (label is 0 or -1)
             {
                 return false;
             }
 
-            throw new ArgumentOutOfRangeException("label", "Label must be 1, 0 or -1");
+            throw new ArgumentOutOfRangeException(nameof(label), "Label must be 1, 0 or -1");
         }
 
         /// <summary>

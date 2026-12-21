@@ -19,6 +19,12 @@ namespace Jube.Analytics.Anomaly
 {
     public sealed record AnomalyReport
     {
+        private static readonly JsonSerializerOptions readOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter() }
+        };
+
         private static readonly JsonSerializerOptions writeOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -58,11 +64,7 @@ namespace Jube.Analytics.Anomaly
 
             try
             {
-                return JsonSerializer.Deserialize<AnomalyReport>(json, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true,
-                    Converters = { new JsonStringEnumConverter() }
-                });
+                return JsonSerializer.Deserialize<AnomalyReport>(json, readOptions);
             }
             catch (JsonException)
             {

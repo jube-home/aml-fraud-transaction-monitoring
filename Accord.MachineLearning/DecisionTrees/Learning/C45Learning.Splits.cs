@@ -91,8 +91,8 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
                 {
                     //in this case the we have no samples for this category
                     //but we still want to be able to make a decision, so we will give the best of the current node as output
-                    outputSubset = new[] { outputs.WeightedMode(weights) };
-                    weightSubset = new double[] { 1 }; //does not matter
+                    outputSubset = [outputs.WeightedMode(weights)];
+                    weightSubset = [1]; //does not matter
                 }
 
                 split(children[i], inputSubset, outputSubset, weightSubset, height + 1); // recursion
@@ -128,7 +128,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
                     // or it is less.
 
                     DecisionNode[] children =
-                    {
+                    [
                         new(Model)
                         {
                             Parent = root, Value = maxGainThreshold,
@@ -140,7 +140,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
                             Parent = root, Value = maxGainThreshold,
                             Comparison = ComparisonKind.GreaterThan
                         }
-                    };
+                    ];
 
                     // Create a branch for lower values
                     inputSubset = inputs.Get(partitionBelowThreshold);

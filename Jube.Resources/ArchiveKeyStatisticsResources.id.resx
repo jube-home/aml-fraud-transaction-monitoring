@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Hanya pemilik platform yang dapat membaca statistik Archive Keys.</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>Indeks {0} pada Archive Keys tidak valid atau masih dibangun, sehingga pencarian tidak dapat menggunakannya.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>Indeks unik Archive Keys hilang atau tidak valid, sehingga kunci ganda tidak dicegah dan mesin menempuh jalur yang lebih lambat.</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>Indeks {0} tidak dibatasi pada kunci aktif, sehingga lebih besar dari yang diperlukan.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>Indeks unik lama {0} masih ada di samping penggantinya dan hanya menambah biaya setiap penulisan.</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>Indeks {0} belum dipindai sejak statistik terakhir direset.</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>Statistik tabel {0} sudah lama atau usang, sehingga estimasi di sini mungkin keliru.</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>Tabel {0} memiliki proporsi baris mati yang tinggi yang menunggu vacuum.</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} bidang gagal membangun Archive Keys dan perlu diminta lagi.</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} bidang telah menunggu sinkronisasi lebih dari {1} menit; mungkin ada node mesin yang belum memuat model yang disetujui.</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>Pencarian yang akan memakainya membaca lebih banyak bagian tabel sampai indeks ini valid.</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>Jika pemutakhiran atau pembuatan indeks masih berjalan, tunggu sampai selesai. Jika tidak, minta administrator basis data membangunnya ulang dengan cara yang tidak memblokir penulisan ke tabel.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>Tidak ada yang di basis data mencegah kunci yang sama ditulis dua kali untuk satu transaksi.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>Pemutakhiran membuat indeks ini. Minta administrator basis data mencari tahu mengapa indeks ini hilang atau tidak valid dan menjalankan pemutakhiran lagi.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>Indeks ini mencakup kunci yang sudah dihentikan maupun yang aktif, sehingga memakan lebih banyak ruang dan lebih mahal pada setiap penulisan. Pencarian tetap berfungsi.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>Pemutakhiran membuat indeks tersaring di sampingnya dengan nama sama berakhiran _Partial. Jalankan pemutakhiran lagi; tidak mendesak.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>Platform tidak lagi membacanya, tetapi basis data tetap memeliharanya pada setiap penulisan.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>Platform tidak pernah menghapus indeks. Administrator basis data dapat menghapusnya langsung di basis data, dengan cara yang tidak memblokir penulisan ke tabel.</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>Indeks tersaring {1} di sampingnya menjawab pencarian yang sama dari lebih sedikit baris, sehingga basis data membaca indeks itu. Indeks ini tetap memakan ruang dan dipelihara pada setiap penulisan.</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>Tidak ada yang perlu dilakukan agar platform berfungsi. Platform tidak pernah menghapus indeks; administrator basis data dapat menghapus indeks ini langsung di basis data, dengan cara yang tidak memblokir penulisan ke tabel.</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>Platform menyimpan indeks ini untuk jenis pencarian atau penghapusan yang belum terjadi sejak statistik basis data terakhir direset, misalnya karena belum ada kunci arsip yang menyimpan nilai bertipe itu atau statistik baru saja direset.</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>Tidak ada. Pertahankan indeks ini; indeks dipakai begitu pencarian tersebut dilakukan.</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>Platform tidak membuat indeks ini, dan tidak ada yang membacanya sejak statistik basis data terakhir direset. Indeks ini memakan ruang dan dipelihara pada setiap penulisan.</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>Tanyakan kepada pembuatnya apakah masih diperlukan.</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>Angka di halaman ini dan cara basis data merencanakan pencarian bergantung pada statistik ini.</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>Basis data biasanya mengumpulkannya sendiri. Jika ini berlanjut, minta administrator basis data menjalankan ANALYZE pada tabel dan memeriksa bahwa autovacuum aktif.</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>Baris mati memakan ruang dan memperlambat pencarian sampai dibersihkan.</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>Basis data biasanya membersihkannya sendiri. Jika porsinya tetap tinggi, minta administrator basis data memeriksa autovacuum dan menjalankan VACUUM pada tabel.</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>Pencarian pada bidang tersebut melewatkan transaksi yang diarsipkan sebelum bidang itu menjadi kunci arsip.</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>Buka kunci arsip setiap model terkait, saring status ke yang gagal, buka bidangnya untuk membaca alasannya, perbaiki, lalu pilih tulis riwayat lagi.</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>Riwayat suatu bidang belum ditulis sampai setiap simpul mesin yang aktif memuat model yang disetujui, sehingga pencarian melewatkan transaksi lama.</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>Periksa bahwa setiap simpul mesin berjalan dan telah memuat model yang disetujui. Riwayat akan dimulai sendiri setelahnya.</value>
+  </data>
+</root>

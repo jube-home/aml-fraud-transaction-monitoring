@@ -25,9 +25,12 @@ namespace Jube.Service.Agent.PageAgentToolBinder
         IStringLocalizerFactory stringLocalizerFactory,
         IServiceChangeBus serviceChangeBus,
         IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator = null,
-        DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null) : IServiceProvider
+        DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+        Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null) : IServiceProvider
     {
+        private static readonly Svirfd.SvirfdNullLookup nullSvirfdLookup = new();
         private JsonSerializationHelper? jsonSerializationHelper;
+        private Cryptography.Interfaces.IModelProfileKeyStore? modelProfileKeyStore;
 
         public object? GetService(Type serviceType)
         {
@@ -56,9 +59,36 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 return dynamicEnvironment;
             }
 
+            if (serviceType == typeof(Svirfd.Interfaces.ISvirfdLookup))
+            {
+                return svirfdLookup ?? nullSvirfdLookup;
+            }
+
             if (serviceType == typeof(JsonSerializationHelper))
             {
                 return jsonSerializationHelper ??= new JsonSerializationHelper();
+            }
+
+            if (serviceType == typeof(Jube.Process.Abstractions.Interfaces.IProcessEngine))
+            {
+                return Process.ProcessServiceRegistry.Engine;
+            }
+
+            if (serviceType == typeof(Jube.Process.Abstractions.Interfaces.IProcessTenantMapper))
+            {
+                return Process.ProcessServiceRegistry.TenantMapper;
+            }
+
+            if (serviceType == typeof(Jube.Process.Abstractions.Interfaces.IProcessDefinitionGuard))
+            {
+                return Process.ProcessServiceRegistry.Guard;
+            }
+
+            if (serviceType == typeof(Cryptography.Interfaces.IModelProfileKeyStore)
+                && dynamicEnvironment is not null)
+            {
+                return modelProfileKeyStore ??=
+                    new Cryptography.ModelProfileKeyStore(() => dynamicEnvironment.AppSettings("JWTKey"));
             }
 
             if (serviceType == typeof(RServerClient) && dynamicEnvironment is not null)

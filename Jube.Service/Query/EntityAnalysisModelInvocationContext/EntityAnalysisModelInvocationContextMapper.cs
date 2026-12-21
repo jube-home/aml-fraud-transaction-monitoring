@@ -19,35 +19,42 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
 {
     internal static class EntityAnalysisModelInvocationContextMapper
     {
-        internal static InvocationContextDto ToDto(InvocationContext context, IEnumerable<string>? errors = null)
+        internal static EntityAnalysisModelInvocationContextDto ToDto(InvocationContext context,
+            IEnumerable<string>? errors = null)
         {
-            return new InvocationContextDto
+            return new EntityAnalysisModelInvocationContextDto
             {
                 EntityAnalysisModelId = context.EntityAnalysisModelId,
                 Source = context.Source.ToString(),
                 ReferenceDate = context.ReferenceDate,
                 EntryId = context.EntryId,
                 EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryGuid,
-                Values = context.Values.Values.Select(v => new InvocationContextValueDto
-                {
-                    Name = v.Field.Name,
-                    Group = v.Field.Group,
-                    DataType = v.Field.DataType,
-                    Value = InvocationContextBuilder.FormatValue(v.Value),
-                    Origin = v.Origin.ToString(),
-                    Note = v.Note
-                }).ToList(),
-                Stages = context.Stages.Select(s => new InvocationContextStageDto
-                {
-                    Stage = s.Stage,
-                    Status = s.Status.ToString(),
-                    Note = s.Note
-                }).ToList(),
+                Values =
+                [
+                    .. context.Values.Values.Select(v => new EntityAnalysisModelInvocationContextValueDto
+                    {
+                        Name = v.Field.Name,
+                        Group = v.Field.Group,
+                        DataType = v.Field.DataType,
+                        Value = InvocationContextBuilder.FormatValue(v.Value),
+                        Origin = v.Origin.ToString(),
+                        Note = v.Note
+                    })
+                ],
+                Stages =
+                [
+                    .. context.Stages.Select(s => new EntityAnalysisModelInvocationContextStageDto
+                    {
+                        Stage = s.Stage,
+                        Status = s.Status.ToString(),
+                        Note = s.Note
+                    })
+                ],
                 Errors = errors?.ToList() ?? []
             };
         }
 
-        internal static InvocationContext ToContext(InvocationContextDto dto)
+        internal static InvocationContext ToContext(EntityAnalysisModelInvocationContextDto dto)
         {
             var context = new InvocationContext
             {

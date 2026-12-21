@@ -21,15 +21,9 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(times);
 
-            if (folds < 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(folds));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(folds, 1);
 
-            if (gap < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(gap));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegative(gap);
 
             if (times.Any(double.IsNaN))
             {
@@ -57,10 +51,10 @@ namespace Jube.Analytics
                 }
 
                 result.Add(
-                    new SplitFold(order.Take(trainEnd).ToArray(), order.Skip(testStart).Take(testSize).ToArray()));
+                    new SplitFold([.. order.Take(trainEnd)], [.. order.Skip(testStart).Take(testSize)]));
             }
 
-            return result.ToArray();
+            return [.. result];
         }
     }
 }

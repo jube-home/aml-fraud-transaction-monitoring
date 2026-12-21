@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>Du har inte behörighet att utföra den här åtgärden.</value>
+    </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>Du måste vara inloggad i en tenant för att utföra den här åtgärden.</value>
+    </data>
+    <data name="NoFileSupplied" xml:space="preserve">
+        <value>Ingen bevarandefil angavs.</value>
+    </data>
+    <data name="InvalidPreservationFile" xml:space="preserve">
+        <value>Bevarandefilen kunde inte dekrypteras. Kontrollera lösenordet och att filen är en Jube-export. En fil som exporterats av en tidigare version av Jube kan inte importeras.</value>
+    </data>
+    <data name="PasswordTooShort" xml:space="preserve">
+        <value>Lösenordet måste vara minst 12 tecken.</value>
+    </data>
+    <data name="WarningNoApprovalHistory" xml:space="preserve">
+        <value>Paketet innehåller ingen godkännandehistorik, så varje importerad entitet stämplas som godkänd i sin nuvarande version i ditt namn.</value>
+    </data>
+    <data name="WarningNoRoles" xml:space="preserve">
+        <value>Paketet innehåller inga roller, så alla {0} av tenantens roller tas bort.</value>
+    </data>
+    <data name="WarningProductionData" xml:space="preserve">
+        <value>Paketet innehåller data som kan vara stora eller känsliga: {0} listvärden, {1} ordlistepar och {2} Exhaustive-rader.</value>
+    </data>
+    <data name="WarningOlderFormat" xml:space="preserve">
+        <value>Paketet har formatversion {0}, som är äldre än den nuvarande versionen {1}.</value>
+    </data>
+    <data name="BlockerPrivilege" xml:space="preserve">
+        <value>Paketet eller tenantens nuvarande roller innehåller behörigheter som du inte har, så importen skulle avvisas. Endast en användare som har alla dessa behörigheter, eller en landlord, kan importera.</value>
+    </data>
+    <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <value>Säkerhetsögonblicksbilden som tas före en import kunde inte skapas, så ingenting importerades.</value>
+  </data>
+    <data name="DiffNeedsSnapshot" xml:space="preserve">
+        <value>Minst en sida i en jämförelse måste vara en ögonblicksbild.</value>
+    </data>
+    <data name="DiffSameSnapshot" xml:space="preserve">
+        <value>En ögonblicksbild kan inte jämföras med sig själv.</value>
+    </data>
+    <data name="PackageTooLarge" xml:space="preserve">
+    <value>Paketet är större än vad den här servern accepterar.</value>
+  </data>
+    <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} godkända processversioner körs som en användare som inte finns i den här tenanten ({1}). De importeras och distribueras ändå, men deras instanser misslyckas vid den första tjänsteuppgiften tills användaren finns.</value>
+  </data>
+    <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>Processdefinitionen {0} klarade inte valideringen ({1}) och hoppas över. Ingenting av den importeras.</value>
+  </data>
+    <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>Processdefinitionen {0} klarar inte valideringen ({1}), så importen skulle avvisas. Rätta den i källan eller välj att hoppa över definitioner som inte klarar valideringen.</value>
+  </data>
+    <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>Paketet avvisades eftersom processdefinitionen {0} inte klarade valideringen ({1}). Ingenting ändrades. Rätta eller ta bort definitionen, eller välj att hoppa över definitioner som inte klarar valideringen, och importera igen.</value>
+  </data>
+    <data name="ExportTooLarge" xml:space="preserve">
+    <value>Paketet skulle bli cirka {0} MB, över exportgränsen på {1} MB som är satt för den här installationen. Stäng av "{2}" och exportera igen, eller be en administratör höja PreservationExportMaxBytes.</value>
+  </data>
+    <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <value>Paketet skulle bli cirka {0} MB, över exportgränsen på {1} MB som är satt för den här installationen. Be en administratör höja PreservationExportMaxBytes.</value>
+  </data>
+    <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <value>Träningsdetaljer i Exhaustive</value>
+  </data>
+    <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <value>Innehåll i uppladdade datamängder</value>
+  </data>
+    <data name="ExportOptionExhaustive" xml:space="preserve">
+    <value>Exhaustive</value>
+  </data>
+    <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <value>Avancerad analys</value>
+  </data>
+    <data name="ExportOptionVisualisations" xml:space="preserve">
+    <value>Visualiseringar</value>
+  </data>
+    <data name="ExportOptionLists" xml:space="preserve">
+    <value>Listor</value>
+  </data>
+    <data name="ExportOptionDictionaries" xml:space="preserve">
+    <value>Ordlistor</value>
+  </data>
+    <data name="ExportOptionRoles" xml:space="preserve">
+    <value>Roller</value>
+  </data>
+    <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <value>Exhaustive-instanser som står i kö eller fortfarande tränar: {0}. Ett paket håller dem som de är nu: en instans i kö börjar träna i miljön som importerar den, och en instans mitt i träningen återställs mitt i och fortsätter inte av sig själv.</value>
+  </data>
+    <data name="WarningInstancesQueued" xml:space="preserve">
+    <value>Exhaustive-instanser som stod i kö när paketet skapades: {0}. De återställs i kö och börjar träna i den här miljön.</value>
+  </data>
+    <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <value>Exhaustive-instanser som fortfarande tränade eller stoppades när paketet skapades: {0}. De återställs som de var i paketet och fortsätter inte av sig själva; stoppa och träna dem igen om deras resultat behövs.</value>
+  </data>
+    <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <value>Rader i Exhaustive-datamängder</value>
+  </data>
+    <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <value>Säkerhetsögonblicksbilden av den nuvarande konfigurationen skulle bli cirka {0} MB, över gränsen på {1} MB för ögonblicksbilder i den här installationen, så ingenting ändrades. Be en administratör att höja PreservationSnapshotMaxBytes.</value>
+  </data>
+    <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <value>Uppackat skulle paketet bli cirka {0} MB, över de {1} MB som en import tar emot i den här installationen. Stäng av "{2}" och exportera igen, eller be en administratör att höja PreservationImportMaxDecompressedBytes.</value>
+  </data>
+    <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <value>Uppackat skulle paketet bli cirka {0} MB, över de {1} MB som en import tar emot i den här installationen. Be en administratör att höja PreservationImportMaxDecompressedBytes.</value>
+  </data>
+    <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <value>Träningsdetaljerna för Exhaustive, datamängdernas rader och innehållet i deras uppladdningar är för stora för att jämföras rad för rad och utelämnas därför ur jämförelsen på båda sidor. Allt annat jämförs.</value>
+  </data>
+    <data name="OperationFailed" xml:space="preserve">
+    <value>Åtgärden kunde inte slutföras.</value>
+  </data>
+    <data name="OperationStale" xml:space="preserve">
+    <value>Servern som körde åtgärden stannade innan den var klar. Kontrollera om ändringen genomfördes innan du startar den igen.</value>
+  </data>
+    <data name="OperationStartAgain" xml:space="preserve">
+    <value>Åtgärden kunde inte längre köras. Starta den igen och ange lösenordet.</value>
+  </data>
+    <data name="OperationQueueFull" xml:space="preserve">
+    <value>För många bevarandeåtgärder väntar eller körs redan. Vänta tills någon blir klar eller avbryt en.</value>
+  </data>
+    <data name="OperationFinished" xml:space="preserve">
+    <value>Åtgärden är redan avslutad.</value>
+  </data>
+    <data name="OperationKeyUnavailable" xml:space="preserve">
+    <value>Installationen saknar en serverhemlighet att skydda paketnyckeln med, så åtgärden kan inte startas.</value>
+  </data>
+    <data name="PackageQuotaFull" xml:space="preserve">
+    <value>För många paket lagras redan för den här klienten. Ta bort ett eller vänta tills något löper ut.</value>
+  </data>
+    <data name="PackageNotFound" xml:space="preserve">
+    <value>Paketet hittades inte. Det kan ha tömts.</value>
+  </data>
+    <data name="PackageSequence" xml:space="preserve">
+    <value>Delen är inte den som väntas härnäst.</value>
+  </data>
+    <data name="PackageChunkSize" xml:space="preserve">
+    <value>Delens storlek är inte den paketet väntar sig.</value>
+  </data>
+    <data name="PackageChunkHash" xml:space="preserve">
+    <value>Delen kom inte fram oskadd. Skicka den igen.</value>
+  </data>
+    <data name="PackageWrongState" xml:space="preserve">
+    <value>Paketets tillstånd tillåter inte detta.</value>
+  </data>
+    <data name="PackageInUse" xml:space="preserve">
+    <value>Paketet används av en åtgärd som väntar eller körs.</value>
+  </data>
+    <data name="PackageRejectedByScanner" xml:space="preserve">
+    <value>En fil i paketet avvisades av skadlig kod-genomsökningen. Ingenting importerades.</value>
+  </data>
+    <data name="PackageScanUnavailable" xml:space="preserve">
+    <value>Paketet kunde inte genomsökas, så ingenting importerades.</value>
+  </data>
+    <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>Processdefinitionen {0} använder den tidigare uttrycksformen ({1}), som den här versionen inte godtar, så importen skulle avvisas. Spara definitionen igen med villkor skrivna i ord, eller välj att hoppa över definitioner som inte klarar valideringen.</value>
+  </data>
+    <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>Paketet avvisades eftersom processdefinitionen {0} använder den tidigare uttrycksformen ({1}), som den här versionen inte godtar. Ingenting ändrades. Spara definitionen igen med villkor skrivna i ord, eller välj att hoppa över definitioner som inte klarar valideringen, och importera igen.</value>
+  </data>
+</root>

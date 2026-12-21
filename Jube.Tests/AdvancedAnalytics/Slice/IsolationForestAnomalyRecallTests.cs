@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class IsolationForestAnomalyRecallTests
     {
         private static readonly string[] names = ["x0", "x1"];

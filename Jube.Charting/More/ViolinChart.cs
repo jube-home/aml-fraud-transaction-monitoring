@@ -122,14 +122,6 @@ namespace Jube.Charting.More
                 }
             }
 
-            (double X, double Y) P(int i, double v, double offset)
-            {
-                var c = band.Center(i);
-                var pv = value.Map(v);
-
-                return s.Horizontal ? (pv, c + offset) : (c + offset, pv);
-            }
-
             var half = band.Bandwidth / 2;
 
             for (var i = 0; i < groups.Count; i++)
@@ -208,6 +200,14 @@ namespace Jube.Charting.More
             canvas.AxisTitles();
 
             return canvas.End();
+
+            (double X, double Y) P(int i, double v, double offset)
+            {
+                var c = band.Center(i);
+                var pv = value.Map(v);
+
+                return s.Horizontal ? (pv, c + offset) : (c + offset, pv);
+            }
         }
     }
 }

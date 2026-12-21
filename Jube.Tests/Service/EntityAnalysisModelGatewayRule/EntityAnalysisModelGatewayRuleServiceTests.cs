@@ -37,6 +37,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -209,7 +210,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("Update")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             dto.Priority = 5;
 
@@ -263,7 +264,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
 
             await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByIdAsync(seedRow.Id));
 
-            var updateDto = NewDto(modelId, seedRow.Name);
+            var updateDto = NewDto(modelId, seedRow.Name!);
             updateDto.Id = seedRow.Id;
             await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(seedRow.Id));
@@ -327,7 +328,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var byId = await otherTenant.GetByIdAsync(saved.Id);
             byId.Should().BeNull();
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.DeleteAsync(saved.Id));
@@ -584,10 +585,9 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("TamperUpdate")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -609,7 +609,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
                 .Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
         }
@@ -625,7 +625,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
 
             await service.DeleteAsync(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             await service.UpdateAsync(dto);
 
@@ -724,8 +724,11 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -770,7 +773,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGatewayRule,
                 saved.Id, 1, tenantRegistryId);
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             updateDto.Priority = 5;
             await service.UpdateAsync(updateDto);
@@ -793,7 +796,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             rejectionRow.ReturnedUser.Should().Be(fx.Seed.UserWithPermission);
             rejectionRow.ReturnKindId.Should().Be((int)EntityApprovalReturnKind.Retracted);
 
-            await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version.GetValueOrDefault(),
+            await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version,
                 1);
         }
 
@@ -816,10 +819,12 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
 
-            await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version.GetValueOrDefault(),
+            await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version,
                 1);
         }
 
@@ -839,7 +844,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGatewayRule,
                 saved.Id, 2, tenantRegistryId);
 
-            var reviveDto = NewDto(modelId, saved.Name);
+            var reviveDto = NewDto(modelId, saved.Name!);
             reviveDto.Id = saved.Id;
             await service.UpdateAsync(reviveDto);
 
@@ -849,11 +854,13 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(4);
-            retracted.Deleted.GetValueOrDefault().Should().Be(1,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                1,
                 "the last approved baseline was itself a delete, so retracting the rejected revive must restore " +
                 "that deleted state rather than refusing with 'no approved version to retract to'");
 
-            await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version.GetValueOrDefault(),
+            await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version,
                 2);
         }
 
@@ -923,7 +930,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGatewayRule,
                 saved.Id, 1, tenantRegistryId);
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             updateDto.Priority = 5;
             await service.UpdateAsync(updateDto);
@@ -964,24 +971,6 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
         }
 
         [Fact]
-        public async Task ResponsePayloadIsNeverPersistedAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var dto = NewDto(modelId, UniqueName("ResponsePayload"));
-            dto.ResponsePayload = true;
-
-            var saved = await service.InsertAsync(dto);
-            createdIds.Add(saved.Id);
-
-            var fetched = await service.GetByIdAsync(saved.Id);
-
-            fetched!.ResponsePayload.Should().BeFalse(
-                "ResponsePayload has no backing column on the Poco -- pre-existing quirk carried through verbatim");
-        }
-
-        [Fact]
         public async Task UpdateOverwritesCounterFieldsWithSuppliedValuesAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -994,7 +983,7 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
             var saved = await service.InsertAsync(insertDto);
             createdIds.Add(saved.Id);
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
 
             var updated = await service.UpdateAsync(updateDto);
@@ -1237,6 +1226,58 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Theory]
+        [InlineData(1, "BuilderRuleScript")]
+        [InlineData(2, "CoderRuleScript")]
+        public async Task SavingAHostileRuleScriptIsRefusedAndNothingIsStoredAsync(int ruleScriptTypeId,
+            string propertyName)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var name = UniqueName("Hostile");
+            var dto = NewDto(modelId, name);
+            dto.RuleScriptTypeId = ruleScriptTypeId;
+            dto.BuilderRuleScript = "Return System.Diagnostics.Process.Start(\"id\") Is Nothing";
+            dto.CoderRuleScript = dto.BuilderRuleScript;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "RuleScriptInvalid" &&
+                                                   e.PropertyName == propertyName);
+
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>().CountAsync(w => w.Name == name))
+                .Should().Be(0);
+        }
+
+        [Fact]
+        public async Task UpdatingARuleToAHostileScriptIsRefusedAndTheStoredScriptIsUnchangedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var saved = await service.InsertAsync(NewDto(modelId, UniqueName("HostileUpdate")));
+            createdIds.Add(saved.Id);
+
+            var dto = NewDto(modelId, saved.Name!);
+            dto.Id = saved.Id;
+            dto.RuleScriptTypeId = 2;
+            dto.CoderRuleScript = "Return System.Diagnostics.Process.Start(\"id\") Is Nothing";
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(dto));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "RuleScriptInvalid" &&
+                                                   e.PropertyName == "CoderRuleScript");
+
+            var stored = await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
+                .FirstAsync(w => w.Id == saved.Id);
+
+            stored.Version.Should().Be(1);
+            stored.RuleScriptTypeId.Should().Be(1);
+            stored.CoderRuleScript.Should().Be("Return True");
         }
     }
 }

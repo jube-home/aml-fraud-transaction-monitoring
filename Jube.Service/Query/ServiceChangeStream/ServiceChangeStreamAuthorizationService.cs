@@ -50,17 +50,17 @@ namespace Jube.Service.Query.ServiceChangeStream
             var resolvedTenantRegistryId = await UserInTenantRepository
                 .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            if (resolvedTenantRegistryId is null)
+            if (resolvedTenantRegistryId is not null)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"ServiceChangeStream.Create: user '{userName}' resolves to no tenant; refusing.");
-                }
-
-                throw new NotAuthenticatedException(strings[ServiceChangeStreamResources.NotAuthenticated]);
+                return new ServiceChangeStreamAuthorizationService(userName, resolvedTenantRegistryId.Value);
             }
 
-            return new ServiceChangeStreamAuthorizationService(userName, resolvedTenantRegistryId.Value);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"ServiceChangeStream.Create: user '{userName}' resolves to no tenant; refusing.");
+            }
+
+            throw new NotAuthenticatedException(strings[ServiceChangeStreamResources.NotAuthenticated]);
         }
     }
 }

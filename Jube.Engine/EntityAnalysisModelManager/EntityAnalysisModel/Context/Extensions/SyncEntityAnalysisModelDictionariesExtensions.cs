@@ -13,10 +13,10 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
@@ -47,8 +47,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var recordsDictionary = await repositoryDictionary.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-                        key, context.ApprovalsRequired,
-                        context.Services.CancellationToken).ConfigureAwait(false);
+                        key, context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowKvpDictionary = new Dictionary<int, EntityAnalysisModelDictionary>();
 
@@ -79,7 +78,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             if (recordDictionary.DataName != null)
                             {
-                                kvpDictionary.DataName = recordDictionary.DataName.Replace(" ", "_");
+                                kvpDictionary.DataName = TokenName.Escape(recordDictionary.DataName);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -114,7 +113,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 continue;
                             }
 
-                            kvpDictionary.Name = recordDictionary.Name.Replace(" ", "_");
+                            kvpDictionary.Name = TokenName.Escape(recordDictionary.Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {
@@ -130,7 +129,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model  {key} and Dictionary {recordDictionary.Id} added {kvpDictionary.Name} to shadow copy of dictionary.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsDictionaries.TryAdd(recordDictionary.Name);
+                            context.Services.Parser.EntityAnalysisModelsDictionaries
+                                .AddIfMissing(recordDictionary.Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {
@@ -159,7 +159,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         }
 
                         var recordsDictionaryKvp = await repositoryDictionaryKvp
-                            .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(i, context.ApprovalsRequired,
+                            .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(i,
                                 context.Services.CancellationToken).ConfigureAwait(false);
 
                         if (context.Services.Log.IsDebugEnabled)

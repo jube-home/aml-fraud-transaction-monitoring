@@ -42,81 +42,81 @@ namespace Jube.Charting.Ticks
 
             var result = new List<(double, string)>();
             var bestSecond = secondSteps.OrderBy(s => Math.Abs(Math.Log(s / ideal))).First();
-            var monthSeconds = 2_629_800.0;
-            var yearSeconds = 31_557_600.0;
+            const double monthSeconds = 2_629_800.0;
+            const double yearSeconds = 31_557_600.0;
 
-            var candidates = new List<(double Seconds, int Kind, int Step)>
+            List<(double Seconds, int Kind, int Step)> candidates =
+            [
+                (bestSecond, 0, (int)bestSecond),
+                .. monthSteps.Select(m => (m * monthSeconds, 1, m)),
+                .. yearSteps.Select(y => (y * yearSeconds, 2, y))
+            ];
+
+            var (_, kind, step) = candidates.OrderBy(c => Math.Abs(Math.Log(c.Seconds / ideal))).First();
+
+            switch (kind)
             {
-                (bestSecond, 0, (int)bestSecond)
-            };
-
-            foreach (var m in monthSteps)
-            {
-                candidates.Add((m * monthSeconds, 1, m));
-            }
-
-            foreach (var y in yearSteps)
-            {
-                candidates.Add((y * yearSeconds, 2, y));
-            }
-
-            var choice = candidates.OrderBy(c => Math.Abs(Math.Log(c.Seconds / ideal))).First();
-
-            if (choice.Kind == 0)
-            {
-                var step = choice.Step;
-                var format = step < 60 ? "HH:mm:ss" : step < 86400 ? "HH:mm" : "MMM d";
-                var start = Math.Ceiling(lo / step) * step;
-
-                for (var t = start; t <= hi + 1e-6 && result.Count < 200; t += step)
+                case 0:
                 {
-                    result.Add((t, TimeScale.FromSeconds(t).ToString(format, CultureInfo.InvariantCulture)));
+                    var format = step < 60 ? "HH:mm:ss" : step < 86400 ? "HH:mm" : "MMM d";
+                    var start = Math.Ceiling(lo / step) * step;
+
+                    for (var t = start; t <= hi + 1e-6 && result.Count < 200; t += step)
+                    {
+                        result.Add((t, TimeScale.FromSeconds(t).ToString(format, CultureInfo.InvariantCulture)));
+                    }
+
+                    break;
                 }
-            }
-            else if (choice.Kind == 1)
-            {
-                var current = TimeScale.FromSeconds(lo);
-                var monthIndex = current.Year * 12 + current.Month - 1;
-                monthIndex = (int)Math.Ceiling(monthIndex / (double)choice.Step) * choice.Step;
-
-                for (var i = 0; i < 200; i++, monthIndex += choice.Step)
+                case 1:
                 {
-                    var date = new DateTime(monthIndex / 12, monthIndex % 12 + 1, 1, 0, 0, 0, DateTimeKind.Utc);
-                    var seconds = TimeScale.ToSeconds(date);
+                    var current = TimeScale.FromSeconds(lo);
+                    var monthIndex = current.Year * 12 + current.Month - 1;
+                    monthIndex = (int)Math.Ceiling(monthIndex / (double)step) * step;
 
-                    if (seconds < lo)
+                    for (var i = 0; i < 200; i++, monthIndex += step)
                     {
-                        continue;
+                        var date = new DateTime(monthIndex / 12, monthIndex % 12 + 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                        var seconds = TimeScale.ToSeconds(date);
+
+                        if (seconds < lo)
+                        {
+                            continue;
+                        }
+
+                        if (seconds > hi)
+                        {
+                            break;
+                        }
+
+                        result.Add((seconds, date.ToString("MMM yyyy", CultureInfo.InvariantCulture)));
                     }
 
-                    if (seconds > hi)
-                    {
-                        break;
-                    }
-
-                    result.Add((seconds, date.ToString("MMM yyyy", CultureInfo.InvariantCulture)));
+                    break;
                 }
-            }
-            else
-            {
-                var year = (int)Math.Ceiling(TimeScale.FromSeconds(lo).Year / (double)choice.Step) * choice.Step;
-
-                for (var i = 0; i < 200 && year < 9999; i++, year += choice.Step)
+                default:
                 {
-                    var date = new DateTime(Math.Max(year, 1), 1, 1, 0, 0, 0, DateTimeKind.Utc);
-                    var seconds = TimeScale.ToSeconds(date);
+                    var year = (int)Math.Ceiling(TimeScale.FromSeconds(lo).Year / (double)step) * step;
 
-                    if (seconds < lo)
+                    for (var i = 0; i < 200 && year < 9999; i++, year += step)
                     {
-                        continue;
+                        var date = new DateTime(Math.Max(year, 1), 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                        var seconds = TimeScale.ToSeconds(date);
+
+                        if (seconds < lo)
+                        {
+                            continue;
+                        }
+
+                        if (seconds > hi)
+                        {
+                            break;
+                        }
+
+                        result.Add((seconds, date.ToString("yyyy", CultureInfo.InvariantCulture)));
                     }
 
-                    if (seconds > hi)
-                    {
-                        break;
-                    }
-
-                    result.Add((seconds, date.ToString("yyyy", CultureInfo.InvariantCulture)));
+                    break;
                 }
             }
 

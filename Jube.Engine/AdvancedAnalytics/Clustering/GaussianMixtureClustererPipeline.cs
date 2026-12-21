@@ -96,12 +96,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 return [.. Enumerable.Repeat(1d / jointLog.Length, jointLog.Length)];
             }
 
-            var sumExp = 0d;
-
-            for (var c = 0; c < jointLog.Length; c++)
-            {
-                sumExp += Math.Exp(jointLog[c] - max);
-            }
+            var sumExp = jointLog.Sum(t => Math.Exp(t - max));
 
             var posteriors = new double[jointLog.Length];
 

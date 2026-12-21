@@ -12,6 +12,7 @@
  */
 
 using FluentValidation;
+using Jube.Case.Outbound;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowMacro;
 using Jube.Resources;
@@ -22,7 +23,8 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
     public sealed class CaseWorkflowMacroDtoValidator : AbstractValidator<CaseWorkflowMacroDto>
     {
         private const int MaxNameLength = 256;
-        private const int MaxDescriptionLength = 1024;
+        private const int MaxDescriptionLength = 500;
+        private const int MaxMessageLength = 300;
         private const string ImageLocationPattern = @"^(?!.*\.\.)[A-Za-z0-9_.\- ]{0,256}$";
         private static readonly int[] httpEndpointTypeIds = [1, 2];
         private static readonly int[] notificationTypeIds = [1, 2];
@@ -64,11 +66,6 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
                     string.Format(localiser[CaseWorkflowMacroResources.DescriptionMaxLength], MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
-            RuleFor(p => p.Javascript)
-                .NotEmpty()
-                .WithMessage(_ => localiser[CaseWorkflowMacroResources.JavascriptRequired])
-                .WithErrorCode("JavascriptNotEmpty");
-
             RuleFor(p => p.HttpEndpointTypeId)
                 .InclusiveBetween(0, byte.MaxValue)
                 .WithMessage(_ => localiser[CaseWorkflowMacroResources.HttpEndpointTypeIdInvalid])
@@ -79,6 +76,13 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
                 .When(w => w.EnableHttpEndpoint)
                 .WithMessage(_ => localiser[CaseWorkflowMacroResources.HttpEndpointTypeIdInvalid])
                 .WithErrorCode("HttpEndpointTypeIdInvalid");
+
+            RuleFor(p => p.HttpEndpoint)
+                .Must(PayloadEndpointCall.IsWellFormedTemplate)
+                .WithMessage(_ => localiser[CaseWorkflowMacroResources.HttpEndpointInvalid])
+                .WithErrorCode("HttpEndpointInvalid")
+                .When(w => w.EnableHttpEndpoint && !string.IsNullOrWhiteSpace(w.HttpEndpoint)
+                                                && w.HttpEndpoint.Length <= 2048);
 
             RuleFor(p => p.HttpEndpoint)
                 .NotEmpty()
@@ -102,6 +106,18 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
                 .When(w => w.EnableNotification)
                 .WithMessage(_ => localiser[CaseWorkflowMacroResources.NotificationDestinationRequired])
                 .WithErrorCode("NotificationDestinationNotEmpty");
+
+            RuleFor(p => p.SuccessMessage)
+                .MaximumLength(MaxMessageLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowMacroResources.SuccessMessageMaxLength], MaxMessageLength))
+                .WithErrorCode("SuccessMessageMaximumLength");
+
+            RuleFor(p => p.FailureMessage)
+                .MaximumLength(MaxMessageLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowMacroResources.FailureMessageMaxLength], MaxMessageLength))
+                .WithErrorCode("FailureMessageMaximumLength");
 
             RuleFor(p => p.ImageLocation)
                 .Matches(ImageLocationPattern)

@@ -63,7 +63,7 @@ namespace Accord.Fuzzy
         /// <param name="function">Membership function that will define the shape of the fuzzy set. </param>
         public FuzzySet(string name, IMembershipFunction function)
         {
-            this.Name = name;
+            Name = name;
             this.function = function;
         }
 

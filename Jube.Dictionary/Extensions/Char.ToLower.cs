@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 using System.Globalization;
 
 namespace Jube.Dictionary.Extensions
@@ -10,11 +11,15 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Char c)
         {
-            public Char ToLower(CultureInfo culture)
+            [Description("Converts the character to lowercase using specified culture rules.")]
+            public Char ToLower(
+                [Description("An object that supplies culture-specific casing rules.")]
+                CultureInfo culture)
             {
                 return char.ToLower(c, culture);
             }
 
+            [Description("Converts the character to lowercase.")]
             public Char ToLower()
             {
                 return char.ToLower(c);

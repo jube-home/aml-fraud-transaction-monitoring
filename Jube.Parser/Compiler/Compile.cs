@@ -44,7 +44,7 @@ namespace Jube.Parser.Compiler
 
         public string ErrorsSummary
         {
-            get { return Errors == null ? null : String.Join(Environment.NewLine, Errors.Select(e => e.GetMessage())); }
+            get { return Errors == null ? null : string.Join(Environment.NewLine, Errors.Select(e => e.GetMessage())); }
         }
 
         public void CompileCode(string code, ILog log, string[] refs, Language language, bool load = true)
@@ -53,43 +53,50 @@ namespace Jube.Parser.Compiler
 
             if (log.IsInfoEnabled)
             {
-                log.Info("Roslyn Compilation in VB.net: Is about to compile the code " + code +
-                         " with the assembly GUID of " + assemblyGuid + ".");
+                log.Info("Roslyn Compilation in VB.net: Is about to compile " + (code?.Length ?? 0) +
+                         " characters of code with the assembly GUID of " + assemblyGuid + ".");
             }
 
             var peStream = new MemoryStream();
             EmitResult result = null;
 
-            if (language == Language.Vb)
+            switch (language)
             {
-                var compilation = VisualBasicCompilationConfig(code, log, refs, assemblyGuid);
-
-                if (log.IsInfoEnabled)
+                case Language.Vb:
                 {
-                    log.Info(
-                        "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    var compilation = VisualBasicCompilationConfig(code, log, refs, assemblyGuid);
+
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    }
+
+                    result = compilation.Emit(peStream);
+                    break;
                 }
-
-                result = compilation.Emit(peStream);
-            }
-            else if (language == Language.CSharp)
-            {
-                var compilation = CSharpCompilationConfig(code, log, refs, assemblyGuid);
-
-                if (log.IsInfoEnabled)
+                case Language.CSharp:
                 {
-                    log.Info(
-                        "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    var compilation = CSharpCompilationConfig(code, log, refs, assemblyGuid);
+
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    }
+
+                    result = compilation.Emit(peStream);
+                    break;
                 }
-
-                result = compilation.Emit(peStream);
-            }
-            else
-            {
-                if (log.IsInfoEnabled)
+                default:
                 {
-                    log.Info(
-                        "Roslyn Compilation in VB.net: Invalid language.");
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            "Roslyn Compilation in VB.net: Invalid language.");
+                    }
+
+                    break;
                 }
             }
 
@@ -104,7 +111,7 @@ namespace Jube.Parser.Compiler
                 var failures = result.Diagnostics.Where(diagnostic =>
                     diagnostic.IsWarningAsError || diagnostic.Severity == DiagnosticSeverity.Error);
 
-                IEnumerable<Diagnostic> diagnostics = failures as Diagnostic[] ?? failures.ToArray();
+                IEnumerable<Diagnostic> diagnostics = failures as Diagnostic[] ?? [.. failures];
                 Errors = diagnostics;
                 Success = false;
             }
@@ -130,18 +137,18 @@ namespace Jube.Parser.Compiler
             return referenceCache.GetOrAdd(path, p => MetadataReference.CreateFromFile(p));
         }
 
-        private void CaptureBinary(Stream peStream)
+        private void CaptureBinary(MemoryStream peStream)
         {
             peStream.Position = 0;
             CompiledAssemblyBytes = peStream.Length;
-            CompiledAssemblyBinary = ((MemoryStream)peStream).ToArray();
+            CompiledAssemblyBinary = peStream.ToArray();
         }
 
-        private void HandleCompile(ILog log, Stream peStream)
+        private void HandleCompile(ILog log, MemoryStream peStream)
         {
             peStream.Position = 0;
             CompiledAssemblyBytes = peStream.Length;
-            CompiledAssemblyBinary = ((MemoryStream)peStream).ToArray();
+            CompiledAssemblyBinary = peStream.ToArray();
 
             if (log.IsInfoEnabled)
             {
@@ -166,7 +173,7 @@ namespace Jube.Parser.Compiler
             }
         }
 
-        private static Compilation VisualBasicCompilationConfig(string code, ILog log,
+        private static VisualBasicCompilation VisualBasicCompilationConfig(string code, ILog log,
             IReadOnlyList<string> refs,
             string assemblyGuid)
         {
@@ -184,7 +191,7 @@ namespace Jube.Parser.Compiler
             return compilation;
         }
 
-        private static Compilation CSharpCompilationConfig(string code, ILog log,
+        private static CSharpCompilation CSharpCompilationConfig(string code, ILog log,
             IReadOnlyList<string> refs,
             string assemblyGuid)
         {
@@ -205,7 +212,7 @@ namespace Jube.Parser.Compiler
 
         private static MetadataReference[] MetadataReferences(ILog log, IReadOnlyList<string> refs)
         {
-            var references = new MetadataReference[refs.Count + 3];
+            var references = new MetadataReference[refs.Count + 4];
             int i;
 
             for (i = 0; i < refs.Count; i++)
@@ -223,6 +230,7 @@ namespace Jube.Parser.Compiler
             references[i] = CachedReference(typeof(object).Assembly.Location); //Dummy
             references[i + 1] = CachedReference(Path.Join(directoryForDll, "System.Runtime.dll")); //Dummy
             references[i + 2] = CachedReference(Path.Join(directoryForDll, "netstandard.dll")); //Dummy
+            references[i + 3] = CachedReference(Path.Join(directoryForDll, "System.Linq.dll"));
 
             if (log.IsInfoEnabled)
             {

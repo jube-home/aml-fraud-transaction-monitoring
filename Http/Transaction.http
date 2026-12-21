@@ -1,18 +1,18 @@
-POST http://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc
+POST http://localhost:5001/api/invoke/EntityAnalysisModel/c71087f7-106d-44a5-9103-b667f0390399
 Content-Type: application/json
-X-API-KEY: 1MBVPVfY74WOoMY6JBFHCHdJ3HgG0zX7DHSArbOQr4A2H8x60TPeuwvXK24fwz4f1AdcdKyr1vNlRteP5GuDa4R64MGV 
+X-API-KEY: {{apiKey}}
 
 {
-  "AccountId": "Test5",
-  "TxnId": "09876543222",
-  "TxnDateTime": "2001-08-01T00:57:39.248",
-  "Currency": "AED",
+  "AccountId": "Test1",
+  "TxnId": "0987654321",
+  "TxnDateTime": "2018-08-19T21:41:37.330",
+  "Currency": "826",
   "ResponseCode": "0",
   "CurrencyAmount": "123.45",
   "SettlementAmount": "100000",
   "AccountCurrency": "566",
-  "IP": "123.456.789.123",
-  "DeviceId": "OlaRoseGoldPhone5",
+  "IP": "8.8.8.8",
+  "DeviceId": "OlaRoseGoldPhone6",
   "ChannelId": "1",
   "AppVersionCode": "12.34",
   "ServiceCode": "DID",
@@ -48,7 +48,7 @@ X-API-KEY: 1MBVPVfY74WOoMY6JBFHCHdJ3HgG0zX7DHSArbOQr4A2H8x60TPeuwvXK24fwz4f1Adcd
   "Email": "please@hash.me",
   "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
   "AcquirerBankName": "Caixa",
-  "ActionDate": "2025-09-01T21:41:37.248",
+  "ActionDate": "2019-04-17 01:18:15Z",
   "APMAccountId": "",
   "BankId": "57",
   "BillingAddress": "Address Line 1",
@@ -68,6 +68,20 @@ X-API-KEY: 1MBVPVfY74WOoMY6JBFHCHdJ3HgG0zX7DHSArbOQr4A2H8x60TPeuwvXK24fwz4f1Adcd
   "IsRebill": "False",
   "OrderId": "10607324128",
   "TransactionTypeId": "1000",
-  "TransactionResultId": "1006",
-  "Test": "12345"
+  "TransactionResultId": "1006"
+}
+
+### Held payment on the demonstration model: the rule HoldDemonstrationPayments holds channel HoldMock
+
+POST http://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc
+Content-Type: application/json
+X-API-KEY: {{apiKey}}
+
+{
+  "AccountId": "Hold-{{$uuid}}",
+  "TxnId": "Hold-{{$uuid}}",
+  "TxnDateTime": "{{$isoTimestamp}}",
+  "ChannelId": "HoldMock",
+  "AmountEUR": "100.00",
+  "CurrencyAmount": "100.00"
 }

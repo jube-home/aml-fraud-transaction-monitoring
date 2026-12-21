@@ -13,17 +13,48 @@
 
 namespace Jube.App.Middlewares
 {
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
+    using Models;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Routing;
 
     public class RequestTrackingMiddleware(RequestDelegate next)
     {
         private static int activeRequests;
+        private static int holdRelevantRequests;
+        private static long requestNumber;
+
+        private static readonly ConcurrentDictionary<long, (string Method, Endpoint Endpoint, PathString Path)>
+            inFlight = new();
+
+        public static int ActiveRequests => Volatile.Read(ref activeRequests);
+
+        public static int HoldRelevantRequests => Volatile.Read(ref holdRelevantRequests);
+
+        public static IReadOnlyList<string> InFlight()
+        {
+            return [.. inFlight.Values.Select(s => Describe(s.Method, s.Endpoint, s.Path))];
+        }
 
         public async Task InvokeAsync(HttpContext context)
         {
             Interlocked.Increment(ref activeRequests);
+
+            var number = Interlocked.Increment(ref requestNumber);
+            inFlight[number] = (context.Request.Method, context.GetEndpoint(), context.Request.Path);
+
+            var holdRelevant = context.Request.Path.StartsWithSegments("/api")
+                               && context.GetEndpoint()?.Metadata
+                                   .GetMetadata<AllowDuringPlatformHoldMetadata>() is null;
+
+            if (holdRelevant)
+            {
+                Interlocked.Increment(ref holdRelevantRequests);
+            }
 
             try
             {
@@ -31,7 +62,13 @@ namespace Jube.App.Middlewares
             }
             finally
             {
+                inFlight.TryRemove(number, out _);
                 Interlocked.Decrement(ref activeRequests);
+
+                if (holdRelevant)
+                {
+                    Interlocked.Decrement(ref holdRelevantRequests);
+                }
             }
         }
 
@@ -41,6 +78,14 @@ namespace Jube.App.Middlewares
             {
                 await Task.Delay(100, cancellationToken).ConfigureAwait(false);
             }
+        }
+
+        private static string Describe(string method, Endpoint endpoint, PathString path)
+        {
+            var route = (endpoint as RouteEndpoint)?.RoutePattern.RawText ??
+                        new string((path.Value ?? string.Empty).Where(w => !char.IsControl(w)).ToArray());
+
+            return $"{method} {route}";
         }
     }
 }

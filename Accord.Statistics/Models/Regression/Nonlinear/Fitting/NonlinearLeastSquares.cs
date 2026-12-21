@@ -93,19 +93,14 @@ namespace Accord.Statistics.Models.Regression.Fitting
         /// </param>
         public NonlinearLeastSquares(NonlinearRegression regression, ILeastSquaresMethod algorithm)
         {
-            if (regression == null)
-            {
-                throw new ArgumentNullException("regression");
-            }
+            ArgumentNullException.ThrowIfNull(regression);
 
-            if (algorithm == null)
-            {
-                throw new ArgumentNullException("algorithm");
-            }
+            ArgumentNullException.ThrowIfNull(algorithm);
 
             if (regression.Gradient == null)
             {
-                throw new ArgumentException("The regression must have a gradient function defined.", "regression");
+                throw new ArgumentException("The regression must have a gradient function defined.",
+                    nameof(regression));
             }
 
             this.regression = regression;
@@ -170,9 +165,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         [Obsolete("Please use the Learn() method instead.")]
         public double Run(double[][] inputs, double[] outputs)
         {
-            var c = Algorithm as IConvergenceLearning;
-
-            if (c != null)
+            if (Algorithm is IConvergenceLearning c)
             {
                 c.MaxIterations = 1;
                 c.Tolerance = 0;
@@ -202,7 +195,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (NumberOfParameters == 0)
@@ -228,10 +221,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
                 }
             }
 
-            if (Algorithm == null)
-            {
-                Algorithm = new LevenbergMarquardt(NumberOfParameters);
-            }
+            Algorithm ??= new LevenbergMarquardt(NumberOfParameters);
 
             Algorithm.NumberOfVariables = NumberOfParameters;
             Algorithm.Solution = regression.Coefficients;
@@ -338,7 +328,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
             // error with power of 2 and sum them up
             for (var idx = 0; idx < points; idx++)
             {
-                error = error + System.Math.Pow(Function.Invoke(parameter, input[idx]) - output[idx], 2);
+                error += System.Math.Pow(Function.Invoke(parameter, input[idx]) - output[idx], 2);
             }
 
             return error;

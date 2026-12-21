@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>يجب تسجيل الدخول لتغيير حدود المستجيب الأول.</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>يمكن لمالك المنصة فقط عرض حدود المستجيب الأول أو تغييرها.</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>لا يوجد فحص للمستجيب الأول بهذا المفتاح.</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>يستخدم الفحص حده الافتراضي بالفعل، لذا لا يوجد ما يُعاد تعيينه.</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>غيّر شخص آخر هذا الحد منذ أن فتحته. أعد تحميله وأجرِ تغييرك مرة أخرى.</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>حدد الإصدار الذي يجب استعادة حده.</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>لا يوجد إصدار كهذا لهذا الحد.</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>أعاد ذلك الإصدار الفحص إلى قيمته الافتراضية، لذا لا يوجد حد لاستعادته. استخدم «إعادة تعيين» بدلاً من ذلك.</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>يجب ألا تزيد الملاحظة على {0} حرفًا.</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>يجب أن يكون الحد رقمًا محدودًا.</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>يجب ألا يقل الحد عن {0}.</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>يجب ألا يزيد الحد على {0}.</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>حد هذا الفحص ثابت. لا يمكن إلا إيقافه أو تشغيله.</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>التغيير يترك الفحص مطابقًا تمامًا لقيمته الافتراضية. استخدم «إعادة تعيين» لإزالة التجاوز بدلاً من ذلك.</value>
+    </data>
+</root>

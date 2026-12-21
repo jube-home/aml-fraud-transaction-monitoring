@@ -189,10 +189,11 @@ namespace Jube.Analytics.Categorical
             return new CategoricalFieldState
             {
                 SourceName = SourceName,
-                Levels = Levels
-                    .Select(s => (CategoricalLevelState?)new CategoricalLevelState
+                Levels =
+                [
+                    .. Levels.Select(s => new CategoricalLevelState
                         { Key = s.Key, Label = s.Label, Count = s.Count })
-                    .ToList(),
+                ],
                 HasOther = HasOther,
                 PooledCount = PooledCount,
                 HasMissing = HasMissing,

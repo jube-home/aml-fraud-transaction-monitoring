@@ -23,5 +23,7 @@ namespace Jube.Resources
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
         public const string EntityAnalysisInlineScriptIdRequired = nameof(EntityAnalysisInlineScriptIdRequired);
         public const string EntityAnalysisInlineScriptIdInvalid = nameof(EntityAnalysisInlineScriptIdInvalid);
+        public const string InlineScriptPropertyNameNotToken = nameof(InlineScriptPropertyNameNotToken);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

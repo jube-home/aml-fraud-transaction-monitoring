@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107180000)]
-    public class AddEntityAnalysisModelActivationRuleCounterHistoryTable : Migration
+    public class AddEntityAnalysisModelActivationRuleCounterHistoryTable : AnnouncedMigration
     {
         public override void Up()
         {
@@ -27,7 +28,8 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
                 .WithColumn("ActivationCounter").AsInt64().Nullable()
                 .WithColumn("CreatedDate").AsDateTime2().Nullable();
 
-            Create.ForeignKey().FromTable("EntityAnalysisModelActivationRuleCounterHistory").ForeignColumn("EntityAnalysisModelActivationRuleId")
+            Create.ForeignKey().FromTable("EntityAnalysisModelActivationRuleCounterHistory")
+                .ForeignColumn("EntityAnalysisModelActivationRuleId")
                 .ToTable("EntityAnalysisModelActivationRule").PrimaryColumn("Id");
 
             Create.Index().OnTable("EntityAnalysisModelActivationRuleCounterHistory")

@@ -139,9 +139,9 @@ namespace Accord.Math
                 var zero = default(T);
 
                 var nonZeros = 0;
-                for (var i = 0; i < dense.Length; i++)
+                foreach (var t in dense)
                 {
-                    if (!zero.Equals(dense[i]))
+                    if (!zero.Equals(t))
                     {
                         nonZeros++;
                     }
@@ -194,9 +194,9 @@ namespace Accord.Math
             where T : IEquatable<T>
         {
             var max = 0;
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var input in inputs)
             {
-                var c = inputs[i].Length;
+                var c = input.Length;
                 if (c > max)
                 {
                     max = c;

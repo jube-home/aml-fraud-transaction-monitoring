@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.AskJooby
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107520001)]
-    public class AddAskJoobyMessageIsNudge : Migration
+    public class AddAskJoobyMessageIsNudge : AnnouncedMigration
     {
         public override void Up()
         {
@@ -24,7 +25,7 @@ namespace Jube.Migrations.Branches.AskJooby
                 .AddColumn("IsNudge").AsBoolean().Nullable();
 
             Execute.Sql("""
-                        COMMENT ON COLUMN public."AskJoobyMessage"."IsNudge" IS
+                        COMMENT ON COLUMN "AskJoobyMessage"."IsNudge" IS
                         'True when this User message was sent while Jooby was already replying to this conversation -- persisted exactly like any other message. NULL for every other message.';
                         """);
         }

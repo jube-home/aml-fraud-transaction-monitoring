@@ -19,7 +19,7 @@ namespace Jube.Service.Query.TreeChildren
     {
         private static string Colour(bool active) => active ? "green" : "red";
 
-        internal static EntityAnalysisModelTreeChildDto ToModelChild(int key, string? name, int? active,
+        internal static TreeChildrenEntityAnalysisModelDto ToModelChild(int key, string? name, int? active,
             int? entityAnalysisModelId, bool deleted = false) => new()
         {
             Color = Colour(active == 1),
@@ -29,7 +29,7 @@ namespace Jube.Service.Query.TreeChildren
             Deleted = deleted
         };
 
-        internal static EntityAnalysisModelTreeChildDto ToModelGuidChild(int key, string? name, int? active,
+        internal static TreeChildrenEntityAnalysisModelDto ToModelGuidChild(int key, string? name, int? active,
             Guid? entityAnalysisModelGuid, bool deleted = false) => new()
         {
             Color = Colour(active == 1),
@@ -39,7 +39,7 @@ namespace Jube.Service.Query.TreeChildren
             Deleted = deleted
         };
 
-        internal static VisualisationRegistryTreeChildDto ToVisualisationRegistryChild(int key, string? name,
+        internal static TreeChildrenVisualisationRegistryDto ToVisualisationRegistryChild(int key, string? name,
             int? active, int? visualisationRegistryId) => new()
         {
             Color = Colour(active == 1),
@@ -48,10 +48,10 @@ namespace Jube.Service.Query.TreeChildren
             VisualisationRegistryId = visualisationRegistryId ?? 0
         };
 
-        internal static RoleRegistryTreeChildDto ToRoleRegistryChild(int key, string? name, int? active,
+        internal static TreeChildrenRoleRegistryDto ToRoleRegistryChild(int key, string? name, int? active,
             Guid roleRegistryGuid) => ToRoleRegistryChild(key, name, active == 1, roleRegistryGuid);
 
-        internal static RoleRegistryTreeChildDto ToRoleRegistryChild(int key, string? name, bool active,
+        internal static TreeChildrenRoleRegistryDto ToRoleRegistryChild(int key, string? name, bool active,
             Guid roleRegistryGuid) => new()
         {
             Color = Colour(active),
@@ -60,7 +60,7 @@ namespace Jube.Service.Query.TreeChildren
             RoleRegistryGuid = roleRegistryGuid
         };
 
-        internal static CasesWorkflowTreeChildDto ToCasesWorkflowChild(int key, string? name, int? active,
+        internal static TreeChildrenCasesWorkflowDto ToCasesWorkflowChild(int key, string? name, int? active,
             int? caseWorkflowId) => new()
         {
             Color = Colour(active == 1),

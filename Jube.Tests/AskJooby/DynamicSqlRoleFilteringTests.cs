@@ -21,6 +21,7 @@ using Jube.Service.DynamicSql;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.AskJooby
@@ -163,6 +164,19 @@ namespace Jube.Test.AskJooby
                 "tenant membership alone must not be enough once a model DOES have a role assigned " +
                 "-- the ungranted user has no role granting access to this specific model, only to " +
                 "the tenant itself");
+        }
+
+        [Fact]
+        public async Task ACostlyFullTableScanIsNotRunAsync()
+        {
+            var connectionString = Environment.GetEnvironmentVariable("JubeTestConnectionString")!;
+            await using var dbContext = fx.GetDbContext();
+            var client = new AskJoobySqlQueryClient(connectionString, dbContext, TestLog.NoOp, "Administrator",
+                _ => true, maximumFullScanCost: 0.0001);
+
+            var call = async () => await client.ExecuteAsync("SELECT * FROM \"Archive\"");
+
+            await call.Should().ThrowAsync<InvalidOperationException>().WithMessage("*reads every row*");
         }
 
         [Fact]

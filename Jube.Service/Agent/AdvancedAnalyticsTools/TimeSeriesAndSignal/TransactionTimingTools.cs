@@ -34,7 +34,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
         private static DateTime FromEpoch(double epochSeconds, string name, int index)
         {
-            if (epochSeconds < -62135596800.0 || epochSeconds > 253402300799.0)
+            if (epochSeconds is < -62135596800.0 or > 253402300799.0)
             {
                 throw new ArgumentException(
                     $"{name} position {index} ({epochSeconds}) is outside the supported date range (years 1 to 9999). Timestamps must be epoch seconds, not milliseconds.",
@@ -93,9 +93,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var v = TimeSeriesGuard.Finite(epochSeconds, nameof(epochSeconds), 1);
 
-            return v.Select((s, i) =>
-                FromEpoch(s, nameof(epochSeconds), i)
-                    .ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'", CultureInfo.InvariantCulture)).ToArray();
+            return
+            [
+                .. v.Select((s, i) =>
+                    FromEpoch(s, nameof(epochSeconds), i)
+                        .ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'", CultureInfo.InvariantCulture))
+            ];
         }
 
         [AdvancedAnalyticsTool("TimestampCalendarFeatures")]
@@ -110,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var v = TimeSeriesGuard.Finite(epochSeconds, nameof(epochSeconds), 1);
 
-            if (utcOffsetMinutes < -1080 || utcOffsetMinutes > 1080)
+            if (utcOffsetMinutes is < -1080 or > 1080)
             {
                 throw new ArgumentException(
                     $"utcOffsetMinutes must be between -1080 and 1080 but was {utcOffsetMinutes}.",
@@ -121,15 +124,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 .ToArray();
 
             return new CalendarFeaturesResult(
-                local.Select(d => d.Hour).ToArray(),
-                local.Select(d => d.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)d.DayOfWeek).ToArray(),
-                local.Select(d => d.Day).ToArray(),
-                local.Select(d => d.Month).ToArray(),
-                local.Select(d => d.Year).ToArray(),
-                local.Select(d => d.DayOfYear).ToArray(),
-                local.Select(d => d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday)
-                    .ToArray(),
-                local.Select(d => d.TimeOfDay.TotalSeconds).ToArray());
+                [.. local.Select(d => d.Hour)],
+                [.. local.Select(d => d.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)d.DayOfWeek)],
+                [.. local.Select(d => d.Day)],
+                [.. local.Select(d => d.Month)],
+                [.. local.Select(d => d.Year)],
+                [.. local.Select(d => d.DayOfYear)],
+                [.. local.Select(d => d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)],
+                [.. local.Select(d => d.TimeOfDay.TotalSeconds)]);
         }
 
         [AdvancedAnalyticsTool("InterArrivalTimeStatistics")]
@@ -227,7 +229,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 throw new ArgumentException("originEpochSeconds must be a finite number.", nameof(originEpochSeconds));
             }
 
-            var hasValues = values != null && values.Length > 0;
+            var hasValues = values is { Length: > 0 };
 
             if (hasValues)
             {
@@ -256,24 +258,26 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var b = (int)(indices[i] - first);
                 counts[b]++;
 
-                if (hasValues)
+                if (!hasValues)
                 {
-                    var value = values![i];
-                    sums[b] += value;
-                    minimums[b] = Math.Min(minimums[b], value);
-                    maximums[b] = Math.Max(maximums[b], value);
+                    continue;
                 }
+
+                var value = values![i];
+                sums[b] += value;
+                minimums[b] = Math.Min(minimums[b], value);
+                maximums[b] = Math.Max(maximums[b], value);
             }
 
             var keep = Enumerable.Range(0, count).Where(b => includeEmptyBuckets || counts[b] > 0).ToArray();
 
             return new BucketAggregationResult(
-                keep.Select(b => originEpochSeconds + (first + b) * bucketSeconds).ToArray(),
-                keep.Select(b => counts[b]).ToArray(),
-                keep.Select(b => hasValues ? sums[b] : double.NaN).ToArray(),
-                keep.Select(b => hasValues && counts[b] > 0 ? sums[b] / counts[b] : double.NaN).ToArray(),
-                keep.Select(b => hasValues && counts[b] > 0 ? minimums[b] : double.NaN).ToArray(),
-                keep.Select(b => hasValues && counts[b] > 0 ? maximums[b] : double.NaN).ToArray(),
+                [.. keep.Select(b => originEpochSeconds + (first + b) * bucketSeconds)],
+                [.. keep.Select(b => counts[b])],
+                [.. keep.Select(b => hasValues ? sums[b] : double.NaN)],
+                [.. keep.Select(b => hasValues && counts[b] > 0 ? sums[b] / counts[b] : double.NaN)],
+                [.. keep.Select(b => hasValues && counts[b] > 0 ? minimums[b] : double.NaN)],
+                [.. keep.Select(b => hasValues && counts[b] > 0 ? maximums[b] : double.NaN)],
                 bucketSeconds,
                 counts.Count(c => c == 0));
         }
@@ -296,7 +300,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var t = TimeSeriesGuard.Epoch(epochSeconds, nameof(epochSeconds), 1);
             TimeSeriesGuard.Positive(windowSeconds, nameof(windowSeconds));
-            var hasValues = values != null && values.Length > 0;
+            var hasValues = values is { Length: > 0 };
 
             if (hasValues)
             {
@@ -343,7 +347,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 previous[i] = i == 0 ? double.NaN : t[i] - t[i - 1];
             }
 
-            return new TrailingVelocityResult(counts, sums, counts.Select(c => c * 3600.0 / windowSeconds).ToArray(),
+            return new TrailingVelocityResult(counts, sums, [.. counts.Select(c => c * 3600.0 / windowSeconds)],
                 previous, windowSeconds);
         }
 
@@ -370,7 +374,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 throw new ArgumentException("Every window in windowsSeconds must be above 0.", nameof(windowsSeconds));
             }
 
-            var hasValues = values != null && values.Length > 0;
+            var hasValues = values is { Length: > 0 };
 
             if (hasValues)
             {
@@ -393,20 +397,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 foreach (var i in upTo)
                 {
-                    if (t[i] > asOf - w[k])
+                    if (!(t[i] > asOf - w[k]))
                     {
-                        counts[k]++;
+                        continue;
+                    }
 
-                        if (hasValues)
-                        {
-                            sums[k] += values![i];
-                        }
+                    counts[k]++;
+
+                    if (hasValues)
+                    {
+                        sums[k] += values![i];
                     }
                 }
             }
 
             return new VelocitySnapshotResult(asOf, w, counts, sums,
-                counts.Select((c, k) => c * 3600.0 / w[k]).ToArray(),
+                [.. counts.Select((c, k) => c * 3600.0 / w[k])],
                 upTo.Length == 0 ? double.NaN : asOf - t[upTo[^1]], upTo.Length);
         }
 
@@ -480,12 +486,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 windowCount[i] = j - i + 1;
 
-                if (windowCount[i] >= minEvents)
+                if (windowCount[i] < minEvents)
                 {
-                    for (var k = i; k <= j; k++)
-                    {
-                        marked[k] = true;
-                    }
+                    continue;
+                }
+
+                for (var k = i; k <= j; k++)
+                {
+                    marked[k] = true;
                 }
             }
 
@@ -525,7 +533,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 idx++;
             }
 
-            return new BurstDetectionResult(bursts.ToArray(), rate, windowSeconds, minEvents);
+            return new BurstDetectionResult([.. bursts], rate, windowSeconds, minEvents);
         }
 
         [AdvancedAnalyticsTool("SessionizeEvents")]
@@ -546,23 +554,25 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 1; i <= t.Length; i++)
             {
-                if (i == t.Length || t[i] - t[i - 1] > timeoutSeconds)
+                if (i != t.Length && !(t[i] - t[i - 1] > timeoutSeconds))
                 {
-                    var id = sessions.Count;
-
-                    sessions.Add(new SessionSummary(id, start, i - 1, i - start, t[start], t[i - 1],
-                        t[i - 1] - t[start]));
-
-                    for (var k = start; k < i; k++)
-                    {
-                        ids[k] = id;
-                    }
-
-                    start = i;
+                    continue;
                 }
+
+                var id = sessions.Count;
+
+                sessions.Add(new SessionSummary(id, start, i - 1, i - start, t[start], t[i - 1],
+                    t[i - 1] - t[start]));
+
+                for (var k = start; k < i; k++)
+                {
+                    ids[k] = id;
+                }
+
+                start = i;
             }
 
-            return new SessionizeResult(ids, sessions.ToArray(), timeoutSeconds);
+            return new SessionizeResult(ids, [.. sessions], timeoutSeconds);
         }
 
         [AdvancedAnalyticsTool("CalendarCycleProfile")]
@@ -580,38 +590,31 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var t = TimeSeriesGuard.Finite(epochSeconds, nameof(epochSeconds), 1);
 
-            if (utcOffsetMinutes < -1080 || utcOffsetMinutes > 1080)
+            if (utcOffsetMinutes is < -1080 or > 1080)
             {
                 throw new ArgumentException(
                     $"utcOffsetMinutes must be between -1080 and 1080 but was {utcOffsetMinutes}.",
                     nameof(utcOffsetMinutes));
             }
 
-            string[] labels;
-
-            switch (cycle)
+            string[] labels = cycle switch
             {
-                case CalendarCycle.HourOfDay:
-                    labels = Enumerable.Range(0, 24).Select(h => h.ToString("00", CultureInfo.InvariantCulture))
-                        .ToArray();
-
-                    break;
-                case CalendarCycle.DayOfWeek:
-                    labels = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
-                    break;
-                case CalendarCycle.DayOfMonth:
-                    labels = Enumerable.Range(1, 31).Select(d => d.ToString(CultureInfo.InvariantCulture)).ToArray();
-                    break;
-                default:
-                    labels = new[]
-                    {
-                        "January", "February", "March", "April", "May", "June", "July", "August", "September",
-                        "October",
-                        "November", "December"
-                    };
-
-                    break;
-            }
+                CalendarCycle.HourOfDay =>
+                [
+                    .. Enumerable.Range(0, 24).Select(h => h.ToString("00", CultureInfo.InvariantCulture))
+                ],
+                CalendarCycle.DayOfWeek =>
+                    ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                CalendarCycle.DayOfMonth =>
+                [
+                    .. Enumerable.Range(1, 31).Select(d => d.ToString(CultureInfo.InvariantCulture))
+                ],
+                _ =>
+                [
+                    "January", "February", "March", "April", "May", "June", "July", "August", "September",
+                    "October", "November", "December"
+                ]
+            };
 
             var counts = new int[labels.Length];
 

@@ -186,7 +186,7 @@ namespace Accord.Math.Optimization
             {
                 throw new ArgumentException("The inner unconstrained optimization algorithm and the "
                                             + "objective function should have the same number of variables.",
-                    "function");
+                    nameof(function));
             }
 
             init(function, constraints, innerSolver);
@@ -273,7 +273,7 @@ namespace Accord.Math.Optimization
             {
                 if (function.NumberOfVariables != NumberOfVariables)
                 {
-                    throw new ArgumentOutOfRangeException("function",
+                    throw new ArgumentOutOfRangeException(nameof(function),
                         "Incorrect number of variables in the objective function. " +
                         "The number of variables must match the number of variables set in the solver.");
                 }
@@ -282,16 +282,13 @@ namespace Accord.Math.Optimization
                 Gradient = function.Gradient;
             }
 
-            if (innerSolver == null)
+            innerSolver ??= new BroydenFletcherGoldfarbShanno(NumberOfVariables)
             {
-                innerSolver = new BroydenFletcherGoldfarbShanno(NumberOfVariables)
-                {
-                    LineSearch = LineSearch.BacktrackingArmijo,
-                    Corrections = 10,
-                    Epsilon = 1e-10,
-                    MaxIterations = 100000
-                };
-            }
+                LineSearch = LineSearch.BacktrackingArmijo,
+                Corrections = 10,
+                Epsilon = 1e-10,
+                MaxIterations = 100000
+            };
 
             var equality = new List<IConstraint>();
             var lesserThan = new List<IConstraint>();
@@ -311,13 +308,13 @@ namespace Accord.Math.Optimization
                         lesserThan.Add(c); break;
 
                     default:
-                        throw new ArgumentException("Unknown constraint type.", "constraints");
+                        throw new ArgumentException("Unknown constraint type.", nameof(constraints));
                 }
             }
 
-            lesserThanConstraints = lesserThan.ToArray();
-            greaterThanConstraints = greaterThan.ToArray();
-            equalityConstraints = equality.ToArray();
+            lesserThanConstraints = [.. lesserThan];
+            greaterThanConstraints = [.. greaterThan];
+            equalityConstraints = [.. equality];
 
             lambda = new double[equalityConstraints.Length];
             mu = new double[lesserThanConstraints.Length];
@@ -342,19 +339,19 @@ namespace Accord.Math.Optimization
             var rho2 = rho / 2.0;
 
             // For each equality constraint
-            for (var i = 0; i < equalityConstraints.Length; i++)
+            foreach (var constraint in equalityConstraints)
             {
-                var actual = equalityConstraints[i].Function(x);
-                var c = actual - equalityConstraints[i].Value;
+                var actual = constraint.Function(x);
+                var c = actual - constraint.Value;
 
                 phi += rho2 * c * c; // - lambda[i] * c;
             }
 
             // For each "lesser than" inequality constraint
-            for (var i = 0; i < lesserThanConstraints.Length; i++)
+            foreach (var constraint in lesserThanConstraints)
             {
-                var actual = lesserThanConstraints[i].Function(x);
-                var c = actual - lesserThanConstraints[i].Value;
+                var actual = constraint.Function(x);
+                var c = actual - constraint.Value;
 
                 if (c > 0)
                 {
@@ -363,10 +360,10 @@ namespace Accord.Math.Optimization
             }
 
             // For each "greater than" inequality constraint
-            for (var i = 0; i < greaterThanConstraints.Length; i++)
+            foreach (var constraint in greaterThanConstraints)
             {
-                var actual = greaterThanConstraints[i].Function(x);
-                var c = greaterThanConstraints[i].Value - actual;
+                var actual = constraint.Function(x);
+                var c = constraint.Value - actual;
 
                 if (c > 0)
                 {
@@ -392,11 +389,11 @@ namespace Accord.Math.Optimization
             }
 
             // For each equality constraint
-            for (var i = 0; i < equalityConstraints.Length; i++)
+            foreach (var constraint in equalityConstraints)
             {
-                var actual = equalityConstraints[i].Function(x);
-                var c = actual - equalityConstraints[i].Value;
-                var cg = equalityConstraints[i].Gradient(x);
+                var actual = constraint.Function(x);
+                var c = actual - constraint.Value;
+                var cg = constraint.Gradient(x);
 
                 for (var j = 0; j < cg.Length; j++)
                 {
@@ -405,11 +402,11 @@ namespace Accord.Math.Optimization
             }
 
             // For each "lesser than" inequality constraint
-            for (var i = 0; i < lesserThanConstraints.Length; i++)
+            foreach (var constraint in lesserThanConstraints)
             {
-                var actual = lesserThanConstraints[i].Function(x);
-                var c = actual - lesserThanConstraints[i].Value;
-                var cg = lesserThanConstraints[i].Gradient(x);
+                var actual = constraint.Function(x);
+                var c = actual - constraint.Value;
+                var cg = constraint.Gradient(x);
 
                 if (c > 0)
                 {
@@ -422,11 +419,11 @@ namespace Accord.Math.Optimization
             }
 
             // For each "greater-than" inequality constraint
-            for (var i = 0; i < greaterThanConstraints.Length; i++)
+            foreach (var constraint in greaterThanConstraints)
             {
-                var actual = greaterThanConstraints[i].Function(x);
-                var c = greaterThanConstraints[i].Value - actual;
-                var cg = greaterThanConstraints[i].Gradient(x);
+                var actual = constraint.Function(x);
+                var c = constraint.Value - actual;
+                var cg = constraint.Gradient(x);
 
                 if (c > 0)
                 {
@@ -459,11 +456,9 @@ namespace Accord.Math.Optimization
             var minPenalty = double.PositiveInfinity;
             var minValue = double.PositiveInfinity;
 
-            double penalty;
-
             var minFeasible = false;
             var noProgressCounter = 0;
-            var maxCount = 100;
+            const int maxCount = 100;
             Iterations = 0;
             Evaluations = 0;
 
@@ -497,9 +492,8 @@ namespace Accord.Math.Optimization
                 // Evaluate function
                 Evaluations++;
                 var currentValue = Optimizer.Function(currentSolution);
-                bool feasible;
 
-                UpdateMultipliers(currentSolution, out ICM, out penalty, out feasible);
+                UpdateMultipliers(currentSolution, out ICM, out var penalty, out var feasible);
 
                 // Update rho
                 if (ICM > tau * prevICM)

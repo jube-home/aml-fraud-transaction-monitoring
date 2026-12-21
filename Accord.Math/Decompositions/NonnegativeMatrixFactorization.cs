@@ -124,7 +124,7 @@ namespace Accord.Math.Decompositions
 
             // a small epsilon is added to the
             //  denominator to avoid overflow.
-            var eps = 10e-9;
+            const double eps = 10e-9;
 
 
             for (var t = 0; t < maxiter; t++)

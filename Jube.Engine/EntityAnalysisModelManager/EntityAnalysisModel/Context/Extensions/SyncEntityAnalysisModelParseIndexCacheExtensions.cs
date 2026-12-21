@@ -15,6 +15,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using Data.Repository;
 
@@ -24,7 +25,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
         {
             try
             {
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
@@ -36,22 +37,21 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                     var parseIndexCache = new Dictionary<int, string>();
 
-                    foreach (var xpath in context.Snapshots.Builder(key, value).EntityAnalysisModelRequestXPaths)
+                    foreach (var xpath in context.Snapshots.Builder(key, value).EntityAnalysisModelRequestXPaths
+                                 .Where(xpath => xpath.Cache))
                     {
-                        if (!xpath.Cache)
-                        {
-                            continue;
-                        }
-
                         parseIndexCache[xpath.CacheIndexId] = xpath.Name;
                     }
 
                     foreach (var script in context.Snapshots.Builder(key, value).EntityAnalysisModelInlineScripts)
-                    foreach (var (attributeName, attribute) in script.EntityAnalysisModelInlineScriptPropertyAttributes)
                     {
-                        if (attribute.CacheIndexId is not null)
+                        foreach (var (attributeName, attribute) in script
+                                     .EntityAnalysisModelInlineScriptPropertyAttributes)
                         {
-                            parseIndexCache.TryAdd(attribute.CacheIndexId.Value, attributeName);
+                            if (attribute.CacheIndexId is not null)
+                            {
+                                parseIndexCache.TryAdd(attribute.CacheIndexId.Value, attributeName);
+                            }
                         }
                     }
 

@@ -127,10 +127,7 @@ namespace Accord.Math.Optimization
                 fx = fn(start);
             }
 
-            if (progress != null)
-            {
-                progress(null, new OptimizationProgressEventArgs(0, 0, null, 0, start, 0, fx, 0, false));
-            }
+            progress?.Invoke(null, new OptimizationProgressEventArgs(0, 0, null, 0, start, 0, fx, 0, false));
 
             //lbfgs_free(x);
             return (int)ret;
@@ -141,19 +138,16 @@ namespace Accord.Math.Optimization
             lbfgs_progress_t target = (instance, x, g, fx, xnorm, gnorm, step, n, k, ls
             ) =>
             {
-                if (progress != null)
-                {
-                    progress(null,
-                        new OptimizationProgressEventArgs(0, 0,
-                            (double[])g.Clone(),
-                            gnorm,
-                            (double[])x.Clone(),
-                            xnorm,
-                            fx, step, false)
-                        {
-                            Tag = Tuple.Create(n, k, ls)
-                        });
-                }
+                progress?.Invoke(null,
+                    new OptimizationProgressEventArgs(0, 0,
+                        (double[])g.Clone(),
+                        gnorm,
+                        (double[])x.Clone(),
+                        xnorm,
+                        fx, step, false)
+                    {
+                        Tag = Tuple.Create(n, k, ls)
+                    });
 
                 return 0;
             };
@@ -295,7 +289,6 @@ namespace Accord.Math.Optimization
             Code ret;
             int i;
             Code ls;
-            double step;
 
             /* ant parameters and their default values. */
             var param = _param != null ? _param : _defparam;
@@ -304,17 +297,18 @@ namespace Accord.Math.Optimization
             double[] pg = null;
             double[] pf = null;
             iteration_data_t it;
-            double ys, yy;
-            double xnorm, gnorm, beta;
+            double xnorm, gnorm;
             var fx = 0.0;
             line_search_proc linesearch;
 
             /* ruct a callback data. */
-            var cd = new callback_data_t();
-            cd.n = n;
-            cd.instance = instance;
-            cd.proc_evaluate = proc_evaluate;
-            cd.proc_progress = proc_progress;
+            var cd = new callback_data_t
+            {
+                n = n,
+                instance = instance,
+                proc_evaluate = proc_evaluate,
+                proc_progress = proc_progress
+            };
 
 
             if (param.max_step < param.min_step)
@@ -328,8 +322,7 @@ namespace Accord.Math.Optimization
             }
 
 
-            if (param.linesearch == LineSearch.RegularWolfe ||
-                param.linesearch == LineSearch.StrongWolfe)
+            if (param.linesearch is LineSearch.RegularWolfe or LineSearch.StrongWolfe)
             {
                 if (param.wolfe <= param.ftol || 1.0 <= param.wolfe)
                 {
@@ -448,10 +441,7 @@ namespace Accord.Math.Optimization
             }
 
             /* Store the initial value of the objective function. */
-            if (pf != null)
-            {
-                pf[0] = fx;
-            }
+            pf?[0] = fx;
 
             /*
                 Compute the direction;
@@ -493,7 +483,7 @@ namespace Accord.Math.Optimization
             /* Compute the initial step:
                 step = 1.0 / System.Math.Sqrt(vecdot(d, d, n))
              */
-            vec2norminv(out step, d, n);
+            vec2norminv(out var step, d, n);
 
             var k = 1;
             var end = 0;
@@ -619,8 +609,8 @@ namespace Accord.Math.Optimization
                         yy = y^t \cdot y.
                     Notice that yy is used for scaling the hessian matrix H_0 (Cholesky factor).
                  */
-                vecdot(out ys, it.y, it.s, n);
-                vecdot(out yy, it.y, it.y, n);
+                vecdot(out var ys, it.y, it.s, n);
+                vecdot(out var yy, it.y, it.y, n);
                 it.ys = ys;
 
                 /*
@@ -664,7 +654,7 @@ namespace Accord.Math.Optimization
                 {
                     it = lm[j];
                     /* \beta_{j} = \rho_{j} y^t_{j} \cdot \gamma_{i}. */
-                    vecdot(out beta, it.y, d, n);
+                    vecdot(out var beta, it.y, d, n);
                     beta /= it.ys;
                     /* \gamma_{i+1} = \gamma_{i} + (\alpha_{j} - \beta_{j}) s_{j}. */
                     vecadd(d, it.s, it.alpha - beta, n);
@@ -713,9 +703,8 @@ namespace Accord.Math.Optimization
         )
         {
             var count = 0;
-            double width, dg;
-            double dginit;
-            double dec = 0.5, inc = 2.1;
+            double width;
+            const double dec = 0.5, inc = 2.1;
 
             /* Check the input parameters for errors. */
             if (stp <= 0.0)
@@ -724,7 +713,7 @@ namespace Accord.Math.Optimization
             }
 
             /* Compute the initial gradient in the search direction. */
-            vecdot(out dginit, g, s, n);
+            vecdot(out var dginit, g, s, n);
 
             /* Make sure that s points to a descent direction. */
             if (0 < dginit)
@@ -760,7 +749,7 @@ namespace Accord.Math.Optimization
                     }
 
                     /* Check the Wolfe condition. */
-                    vecdot(out dg, g, s, n);
+                    vecdot(out var dg, g, s, n);
                     if (dg < param.wolfe * dginit)
                     {
                         width = inc;
@@ -823,7 +812,7 @@ namespace Accord.Math.Optimization
         )
         {
             int i, count = 0;
-            var width = 0.5;
+            const double width = 0.5;
             var finit = f;
 
             /* Check the input parameters for errors. */
@@ -906,9 +895,7 @@ namespace Accord.Math.Optimization
         {
             var count = 0;
             Code uinfo = 0;
-            double dg;
             double sty, fy, dgy;
-            double dginit;
             double stmin, stmax;
 
             /* Check the input parameters for errors. */
@@ -918,7 +905,7 @@ namespace Accord.Math.Optimization
             }
 
             /* Compute the initial gradient in the search direction. */
-            vecdot(out dginit, g, s, n);
+            vecdot(out var dginit, g, s, n);
 
             /* Make sure that s points to a descent direction. */
             if (0 < dginit)
@@ -995,7 +982,7 @@ namespace Accord.Math.Optimization
 
                 /* Evaluate the function and gradient values. */
                 f = cd.proc_evaluate(cd.instance, x, g, cd.n, stp);
-                vecdot(out dg, g, s, n);
+                vecdot(out var dg, g, s, n);
 
                 var ftest1 = finit + stp * dgtest;
                 ++count;

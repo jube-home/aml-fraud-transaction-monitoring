@@ -60,7 +60,7 @@ namespace Accord.Math.Random
             }
 
             rand = new UniformOneGenerator(seed);
-            this.Rate = rate;
+            Rate = rate;
         }
 
         /// <summary>

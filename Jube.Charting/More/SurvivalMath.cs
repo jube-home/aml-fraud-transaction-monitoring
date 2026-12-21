@@ -26,7 +26,7 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("Survival times and event flags must have the same length.");
             }
 
-            if (!(confidence is > 0 and < 1))
+            if (confidence is not (> 0 and < 1))
             {
                 throw new ChartSpecificationException("The confidence level must be strictly between 0 and 1.");
             }
@@ -36,15 +36,17 @@ namespace Jube.Charting.More
 
             for (var i = 0; i < times.Count; i++)
             {
-                if (double.IsFinite(times[i]))
+                if (!double.IsFinite(times[i]))
                 {
-                    if (times[i] < 0)
-                    {
-                        throw new ChartSpecificationException("Survival times must not be negative.");
-                    }
-
-                    pairs.Add((times[i], events[i]));
+                    continue;
                 }
+
+                if (times[i] < 0)
+                {
+                    throw new ChartSpecificationException("Survival times must not be negative.");
+                }
+
+                pairs.Add((times[i], events[i]));
             }
 
             pairs.Sort((a, b) => a.Time.CompareTo(b.Time));
@@ -126,6 +128,7 @@ namespace Jube.Charting.More
                     return (Math.Max(0, s - z * se), Math.Min(1, s + z * se), se);
                 case ConfidenceMethod.Log:
                     return (Math.Max(0, s * Math.Exp(-z * seLog)), Math.Min(1, s * Math.Exp(z * seLog)), se);
+                case ConfidenceMethod.LogLog:
                 default:
                     if (s >= 1)
                     {
@@ -154,20 +157,23 @@ namespace Jube.Charting.More
 
             for (var g = 0; g < k; g++)
             {
-                if (times[g].Count != events[g].Count)
+                var gTimes = times[g];
+                var gEvents = events[g];
+
+                if (gTimes.Count != gEvents.Count)
                 {
                     throw new ChartSpecificationException("Survival times and event flags must have the same length.");
                 }
 
-                var pairs = Enumerable.Range(0, times[g].Count).Where(i => double.IsFinite(times[g][i]))
-                    .OrderBy(i => times[g][i]).ToArray();
+                var pairs = Enumerable.Range(0, gTimes.Count).Where(i => double.IsFinite(gTimes[i]))
+                    .OrderBy(i => gTimes[i]).ToArray();
 
-                groupTimes.Add([.. pairs.Select(i => times[g][i])]);
-                groupEvents.Add([.. pairs.Select(i => events[g][i])]);
+                groupTimes.Add([.. pairs.Select(i => gTimes[i])]);
+                groupEvents.Add([.. pairs.Select(i => gEvents[i])]);
 
-                foreach (var i in pairs.Where(i => events[g][i]))
+                foreach (var i in pairs.Where(i => gEvents[i]))
                 {
-                    all.Add(times[g][i]);
+                    all.Add(gTimes[i]);
                 }
             }
 

@@ -80,7 +80,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         public Func<IFittingOptions>? LibraryOptions { get; init; }
         public Func<SampleProfile, double[]>? Start { get; init; }
         public DataDomain DataDomain { get; init; } = DataDomain.Any;
-        public int[] HeldByDefault { get; init; } = Array.Empty<int>();
+        public int[] HeldByDefault { get; init; } = [];
         public string FitNote { get; init; } = string.Empty;
         public string Name => Kind.ToString();
 

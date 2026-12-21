@@ -118,14 +118,14 @@ namespace Jube.Service.ModelDiagrams
         {
             var v = Get(token, name);
 
-            if (v is { Type: JTokenType.Integer })
+            if (v is not { Type: JTokenType.Integer })
             {
-                var l = v.Value<long>();
-
-                return l is >= int.MinValue and <= int.MaxValue ? (int)l : null;
+                return null;
             }
 
-            return null;
+            var l = v.Value<long>();
+
+            return l is >= int.MinValue and <= int.MaxValue ? (int)l : null;
         }
 
         public static double[]? Doubles(JToken? token)

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -30,8 +31,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             var stopwatch = Stopwatch.StartNew();
 
-            if (context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId
-                .HasValue)
+            if (!context.Effects.Allows(ReplayEffect.PayloadCacheWrite))
             {
                 context.TraceLog($"is reprocessing, so the cache already holds this entry and is not written.");
 

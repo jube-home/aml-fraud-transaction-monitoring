@@ -93,10 +93,7 @@ namespace Accord.Statistics.Running
         /// <param name="model">The Markov model.</param>
         public BaseRunningMarkovStatistics(IHiddenMarkovModel model)
         {
-            if (model == null)
-            {
-                throw new ArgumentNullException("model");
-            }
+            ArgumentNullException.ThrowIfNull(model);
 
             Current = new double[model.States];
         }
@@ -124,8 +121,7 @@ namespace Accord.Statistics.Running
             {
                 if (currentState == null)
                 {
-                    int state;
-                    Current.Max(out state);
+                    Current.Max(out var state);
                     currentState = state;
                 }
 
@@ -162,9 +158,9 @@ namespace Accord.Statistics.Running
                 if (logForward == null)
                 {
                     var sum = double.NegativeInfinity;
-                    for (var i = 0; i < Current.Length; i++)
+                    foreach (var current in Current)
                     {
-                        sum = Special.LogSum(sum, Current[i]);
+                        sum = Special.LogSum(sum, current);
                     }
 
                     logForward = sum;

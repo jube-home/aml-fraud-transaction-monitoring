@@ -15,5 +15,6 @@ namespace Jube.Engine.Attributes.Properties
 {
     using System;
 
+    [AttributeUsage(AttributeTargets.Property)]
     public class ReportTable : Attribute;
 }

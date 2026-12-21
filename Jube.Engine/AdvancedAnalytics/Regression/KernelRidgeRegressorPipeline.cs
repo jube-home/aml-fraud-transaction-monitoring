@@ -93,14 +93,10 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         public double Predict(double[] row)
         {
             var prepared = Prepare(row);
-            var sum = Mean;
 
-            for (var i = 0; i < supportRows.Length; i++)
-            {
-                sum += alpha[i] * KernelValue(prepared, supportRows[i]);
-            }
-
-            return sum;
+            return supportRows
+                .Select((support, i) => alpha[i] * KernelValue(prepared, support))
+                .Aggregate(Mean, (current, term) => current + term);
         }
 
         private double KernelValue(double[] x, double[] support)
@@ -109,35 +105,23 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             {
                 case KernelRidgeRegressorKernel.Polynomial:
                 {
-                    var dot = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        dot += x[j] * support[j];
-                    }
+                    var dot = x.Select((t, j) => t * support[j]).Sum();
 
                     return Math.Pow(dot + 1d, Degree);
                 }
                 case KernelRidgeRegressorKernel.Sigmoid:
                 {
-                    var dot = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        dot += x[j] * support[j];
-                    }
+                    var dot = x.Select((t, j) => t * support[j]).Sum();
 
                     return Math.Tanh(Gamma * dot);
                 }
                 case KernelRidgeRegressorKernel.Laplacian:
                 {
-                    var sumSquared = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
+                    var sumSquared = x.Select((t, j) =>
                     {
-                        var d = x[j] - support[j];
-                        sumSquared += d * d;
-                    }
+                        var d = t - support[j];
+                        return d * d;
+                    }).Sum();
 
                     var distance = Math.Sqrt(sumSquared);
 
@@ -145,24 +129,18 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 }
                 case KernelRidgeRegressorKernel.Linear:
                 {
-                    var dot = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        dot += x[j] * support[j];
-                    }
+                    var dot = x.Select((t, j) => t * support[j]).Sum();
 
                     return dot;
                 }
+                case KernelRidgeRegressorKernel.Gaussian:
                 default:
                 {
-                    var sumSquared = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
+                    var sumSquared = x.Select((t, j) =>
                     {
-                        var d = x[j] - support[j];
-                        sumSquared += d * d;
-                    }
+                        var d = t - support[j];
+                        return d * d;
+                    }).Sum();
 
                     return Math.Exp(-Gamma * sumSquared);
                 }

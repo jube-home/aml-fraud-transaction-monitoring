@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,34 +20,96 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("One upload of a CSV file into a list, recording how many records and errors it produced.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelListCsvFileUpload")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelListCsvFileUpload_EntityAnalysisModelList",
+        ["EntityAnalysisModelListId"], "EntityAnalysisModelList", ["Id"])]
     public class EntityAnalysisModelListCsvFileUpload
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? EntityAnalysisModelListId { get; set; }
-        [Column] [Nullable] [Key(2)] public string FileName { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime? CreatedDate { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? EntityAnalysisModelListId { get; set; }
 
-        [Column("CreatedUser")]
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string FileName { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(3)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column("CreatedUser", Order = 5)]
+        [ColumnType("text")]
         [Nullable]
         [Key(4)]
         public string CreatedUser { get; set; }
 
-        [Column] [Nullable] [Key(5)] public int Records { get; set; }
-        [Column] [Nullable] [Key(6)] public int Errors { get; set; }
-        [Column] [Nullable] [Key(7)] public long Length { get; set; }
-        [Column] [Nullable] [Key(8)] public int Version { get; set; }
-        [Column] [Nullable] [Key(9)] public int InheritedId { get; set; }
-        [Column] [Nullable] [Key(10)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(11)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(12)] public DateTime? DeletedDate { get; set; }
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int Records { get; set; }
 
-        [Association(ThisKey = "EntityAnalysisModelListId", OtherKey = "Id", CanBeNull = true,
-            Relationship = Relationship.ManyToOne)]
+        [Column(Order = 7)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(6)]
+        public int Errors { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(7)]
+        public long Length { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(8)]
+        public int Version { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(9)]
+        public int InheritedId { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(10)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(11)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(12)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Association(ThisKey = "EntityAnalysisModelListId", OtherKey = "Id", CanBeNull = true)]
         [Key(13)]
         public EntityAnalysisModelList EntityAnalysisModelList { get; set; }
     }

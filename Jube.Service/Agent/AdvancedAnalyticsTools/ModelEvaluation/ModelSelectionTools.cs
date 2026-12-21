@@ -523,7 +523,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     nameof(parameter));
             }
 
-            return CurveEngine.Validation(config.Family, config, parameter, values.Distinct().ToArray(),
+            return CurveEngine.Validation(config.Family, config, parameter, [.. values.Distinct()],
                 resolvedInputs, resolvedLabels, variableNames, options, metric, cancellationToken);
         }
 
@@ -632,17 +632,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     continue;
                 }
 
-                double Score(double[] probabilities)
-                {
-                    return metric switch
-                    {
-                        SelectionMetric.AveragePrecision => BinaryMetrics.AveragePrecision(probabilities, y),
-                        SelectionMetric.LogLoss => BinaryMetrics.LogLoss(probabilities, y),
-                        _ => BinaryMetrics.RocAuc(probabilities, y)
-                    };
-                }
-
-                var baseline = PermutationImportance.Permute(run.Predict, rows, Score, higher, repeats,
+                var baseline = PermutationImportance.Permute(run.Predict, rows,
+                    probabilities => ScoreProbabilities(metric, probabilities, y), higher, repeats,
                     SeededLibrary.Derive(seed, 5000 + f), drops, cancellationToken);
 
                 if (double.IsFinite(baseline))
@@ -653,7 +644,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             return ImportanceReport.Build(config.Family.ToString(), metric.ToString(), seed, repeats,
                 options.Folds >= 2 ? options.Folds : 1, baselines, variableNames, drops,
-                runs.SelectMany(r => r.Warnings).ToList(), metric.ToString(),
+                [.. runs.SelectMany(r => r.Warnings)], metric.ToString(),
                 higher ? "held-out score falls" : "held-out loss rises");
         }
 
@@ -799,13 +790,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var run = BinaryEvaluationEngine.RunOne([config], [config.Name], inputs, labels, variableNames, split,
                 options with { Calibrate = false }, seed, cancellationToken);
 
-            var comparison = CalibrationComparer.Compare(run.ValidationRaw, run.ValidationLabels, run.TestRaw,
+            var (methods, best, warnings) = CalibrationComparer.Compare(run.ValidationRaw, run.ValidationLabels,
+                run.TestRaw,
                 run.TestLabels,
                 run.RawIsProbability);
 
-            var best = comparison.Best;
-            var uncalibrated = comparison.Methods[0];
-            var chosen = comparison.Methods.FirstOrDefault(m => m.Method == best);
+            var uncalibrated = methods[0];
+            var chosen = methods.FirstOrDefault(m => m.Method == best);
 
             var text =
                 $"On {run.TestLabels.Length} held-out rows the best method by log loss is {best} ({chosen?.LogLoss:0.####}) against {uncalibrated.LogLoss:0.####} uncalibrated. " +
@@ -820,9 +811,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 CalibrationRows = run.ValidationLabels.Length,
                 TestRows = run.TestLabels.Length,
                 TestPositiveRate = run.TestLabels.Length == 0 ? 0d : run.TestLabels.Average(v => (double)v),
-                Methods = comparison.Methods,
+                Methods = methods,
                 BestMethod = best,
-                Warnings = run.Warnings.Concat(comparison.Warnings).ToArray(),
+                Warnings = [.. run.Warnings.Concat(warnings)],
                 Interpretation = text
             };
         }
@@ -859,7 +850,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 throw new ArgumentException("Every score must be finite.", nameof(scores));
             }
 
-            if (scoresAreProbabilities && scores.Any(s => s < 0 || s > 1))
+            if (scoresAreProbabilities && scores.Any(s => s is < 0 or > 1))
             {
                 throw new ArgumentException("Scores flagged as probabilities must lie between 0 and 1.",
                     nameof(scores));
@@ -878,7 +869,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             ModelEvaluationGuard.DoubleRange(calibrationFraction, 0.1, 0.9, nameof(calibrationFraction),
                 "The calibration fraction");
 
-            var split = DataSplit.Split(labels.Select(l => (double)l).ToArray(), calibrationFraction, 0d,
+            var split = DataSplit.Split([.. labels.Select(l => (double)l)], calibrationFraction, 0d,
                 1d - calibrationFraction, seed);
 
             var calibrationScores = DataSplit.Take(scores, split.Train);
@@ -907,7 +898,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 TestPositiveRate = testLabels.Length == 0 ? 0d : testLabels.Average(v => (double)v),
                 Methods = comparison.Methods,
                 BestMethod = comparison.Best,
-                Warnings = comparison.Warnings.ToArray(),
+                Warnings = [.. comparison.Warnings],
                 Interpretation = text
             };
         }
@@ -961,7 +952,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 validationFraction, 0.2, seed, folds, null, 0, true, ModelEvaluationLimits.MaximumSearchRows);
 
             var chosen = families is { Length: > 0 }
-                ? families.Distinct().ToArray()
+                ? [.. families.Distinct()]
                 : Enum.GetValues<EvaluationFamily>();
 
             if (chosen.Length > ModelEvaluationLimits.MaximumComparedFamilies)
@@ -974,6 +965,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             return ModelComparisonEngine.Compare(chosen, classImbalance, resolvedInputs, resolvedLabels, variableNames,
                 options, metric,
                 cancellationToken);
+        }
+
+        private static double ScoreProbabilities(SelectionMetric metric, double[] probabilities, int[] y)
+        {
+            return metric switch
+            {
+                SelectionMetric.AveragePrecision => BinaryMetrics.AveragePrecision(probabilities, y),
+                SelectionMetric.LogLoss => BinaryMetrics.LogLoss(probabilities, y),
+                _ => BinaryMetrics.RocAuc(probabilities, y)
+            };
         }
     }
 }

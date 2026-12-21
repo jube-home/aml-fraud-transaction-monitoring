@@ -68,7 +68,7 @@ namespace Accord.Statistics.Models.Fields.Learning
     {
         private readonly ISingleValueConvergence convergence;
 
-        private readonly double initialStep = 0.0125;
+        private const double InitialStep = 0.0125;
 
         private readonly object lockObj = new();
         private ForwardBackwardGradient<T> calculator = new();
@@ -140,9 +140,9 @@ namespace Accord.Statistics.Models.Fields.Learning
             get => etaMinus;
             set
             {
-                if (value <= 0 || value >= 1)
+                if (value is <= 0 or >= 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value should be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value should be between 0 and 1.");
                 }
 
                 etaMinus = value;
@@ -160,7 +160,7 @@ namespace Accord.Statistics.Models.Fields.Learning
             {
                 if (value <= 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value should be higher than 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value should be higher than 1.");
                 }
 
                 etaPlus = value;
@@ -248,8 +248,8 @@ namespace Accord.Statistics.Models.Fields.Learning
                 Parallel.For(0, observations.Length, ParallelOptions, i =>
 #endif
                     {
-                        calculator.Inputs = new[] { observations[i] };
-                        calculator.Outputs = new[] { outputs[i] };
+                        calculator.Inputs = [observations[i]];
+                        calculator.Outputs = [outputs[i]];
 
                         // Compute the estimated gradient
                         var estimate = calculator.Gradient();
@@ -336,7 +336,7 @@ namespace Accord.Statistics.Models.Fields.Learning
         /// <returns>The error in the last iteration.</returns>
         public double Run(T[] observations, int output)
         {
-            return RunEpoch(new[] { observations }, new[] { output });
+            return RunEpoch([observations], [output]);
         }
 
         /// <summary>
@@ -361,7 +361,7 @@ namespace Accord.Statistics.Models.Fields.Learning
             gradient = new double[parameters];
             previousGradient = new double[parameters];
             weightsUpdates = new double[parameters];
-            Reset(initialStep); // Initialize steps
+            Reset(InitialStep); // Initialize steps
         }
 
         /// <summary>
@@ -390,10 +390,7 @@ namespace Accord.Statistics.Models.Fields.Learning
         /// <param name="args">The ProgressChangedEventArgs instance containing the event data.</param>
         protected void OnProgressChanged(ProgressChangedEventArgs args)
         {
-            if (ProgressChanged != null)
-            {
-                ProgressChanged(this, args);
-            }
+            ProgressChanged?.Invoke(this, args);
         }
 
         /// <summary>

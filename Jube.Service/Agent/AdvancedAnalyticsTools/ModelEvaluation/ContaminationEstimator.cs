@@ -38,12 +38,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Mixture(values)
             };
 
-            return estimates.ToArray();
+            return [.. estimates];
         }
 
         public static double? Recommend(ContaminationEstimate[] estimates)
         {
-            var shares = estimates.Where(e => e.Share.HasValue && e.Share.Value > 0).Select(e => e.Share!.Value)
+            var shares = estimates.Where(e => e.Share is > 0).Select(e => e.Share!.Value)
                 .OrderBy(v => v).ToArray();
 
             if (shares.Length == 0)
@@ -111,11 +111,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var gap = sorted[n - k] - sorted[n - k - 1];
 
-                if (gap > bestGap)
+                if (!(gap > bestGap))
                 {
-                    bestGap = gap;
-                    bestCount = k;
+                    continue;
                 }
+
+                bestGap = gap;
+                bestCount = k;
             }
 
             if (bestGap / range < 0.05)
@@ -131,7 +133,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         private static ContaminationEstimate Mixture(double[] sorted)
         {
             var positive = sorted.All(v => v > 0);
-            var data = positive ? sorted.Select(v => Math.Log(v)).ToArray() : sorted;
+            var data = positive ? [.. sorted.Select(v => Math.Log(v))] : sorted;
             var n = data.Length;
             double[] mean = [ModelMath.Quantile(data, 0.4), ModelMath.Quantile(data, 0.95)];
             var overall = data.Average();

@@ -19,23 +19,29 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Google.Protobuf;
 using Google.Protobuf.Reflection;
+using Jube.Data.Schema;
 using PgSqlParser;
 
 namespace Jube.Data.Reporting
 {
-    public static class PostgresSqlValidator
+    public static partial class PostgresSqlValidator
     {
         private const int MaximumSqlLength = 65536;
         private const int MaximumNestingDepth = 64;
+        private const int MaximumOperators = 4000;
+        private const int MaximumSetOperations = 200;
 
         private static readonly (Regex Pattern, string Replacement)[] normalisationRules =
         [
-            (new Regex(@"@\w+", RegexOptions.Compiled), "1")
+            (ParameterReference.Pattern, "1")
         ];
 
-        private static readonly Regex namedParameterPattern = new(@"@\w+", RegexOptions.Compiled);
+        private static readonly Regex setOperationPattern =
+            new(@"\b(?:union|intersect|except)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase,
+                TimeSpan.FromSeconds(1));
 
-        private static readonly Regex positionalParameterPattern = new(@"\$\d+", RegexOptions.Compiled);
+        [GeneratedRegex(@"\$\d+")]
+        private static partial Regex PositionalParameterPattern();
 
         private static readonly string[] deniedFunctionPrefixes =
         [
@@ -50,7 +56,10 @@ namespace Jube.Data.Reporting
             "repeat", "lpad", "rpad", "array_fill", "version", "current_database", "current_catalog",
             "current_schema", "current_schemas", "inet_server_addr", "inet_server_port", "inet_client_addr",
             "inet_client_port", "to_regclass", "to_regtype", "to_regproc", "to_regprocedure", "to_regoper",
-            "to_regoperator", "to_regnamespace", "to_regrole", "to_regcollation"
+            "to_regoperator", "to_regnamespace", "to_regrole", "to_regcollation", "format", "crypt", "gen_salt",
+            "current_query",
+            "row_security_active", "obj_description", "col_description", "shobj_description", "acldefault",
+            "aclexplode"
         };
 
         private static readonly
@@ -61,6 +70,12 @@ namespace Jube.Data.Reporting
         private static readonly HashSet<string> allowedPgFunctions = new(StringComparer.OrdinalIgnoreCase)
         {
             "pg_typeof", "pg_size_pretty"
+        };
+
+        private static readonly HashSet<string> deniedTypeNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "regclass", "regproc", "regprocedure", "regoper", "regoperator", "regtype", "regrole", "regnamespace",
+            "regconfig", "regdictionary", "regcollation"
         };
 
         private static readonly HashSet<string> deniedSchemas = new(StringComparer.OrdinalIgnoreCase)
@@ -75,16 +90,62 @@ namespace Jube.Data.Reporting
             "RoleRegistryVersion", "RoleRegistryPermission", "RoleRegistryPermissionVersion",
             "EntityAnalysisModelHttpAdaptation", "EntityAnalysisModelHttpAdaptationVersion",
             "ExhaustiveInstanceCsv", "ExhaustiveInstanceCsvRow", "ExhaustiveInstanceJson",
-            "ExhaustiveInstanceJsonRow",
+            "ExhaustiveInstanceJsonRow", "ExhaustiveInstanceDatasetUpload", "ExhaustiveInstanceDatasetUploadFile",
+            "PreservationOperation", "PreservationPackage", "PreservationPackageChunk",
             "ApplicationLogEntry", "AskJoobyAgentGuardRejection", "AskJoobyAgentGuardRule",
+            "AskJoobySetting", "AskJoobySettingVersion", "AskJoobyPromptAddition", "AskJoobyPromptAdditionVersion",
+            "AskJoobyTurnEvent", "AskJoobyTurnCommand", "AskJoobySeedProvenance", "SeedProvenance",
+            "ProcessDefinition", "ProcessDefinitionVersion", "ProcessHook", "ProcessOutbox", "ProcessInstance",
+            "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskEmail", "ProcessTaskClaim", "ProcessEmission",
+            "ProcessDecisionLog", "CaseDecisionRequest", "ProcessBinding",
+            "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday",
             "CacheAbstraction", "CachePayload", "CachePayloadLatest",
-            "CachePayloadLatestRemovalBatch", "CachePayloadLatestRemovalBatchEntry", "CachePayloadLatestRemovalBatchResponseTime",
+            "CachePayloadLatestRemovalBatch", "CachePayloadLatestRemovalBatchEntry",
+            "CachePayloadLatestRemovalBatchResponseTime",
             "CachePayloadRemovalBatch", "CachePayloadRemovalBatchEntry", "CachePayloadRemovalBatchResponseTime",
             "CacheReferenceDate", "CacheSanction", "CacheSetHash",
             "CacheSetHash_0", "CacheSetHash_1", "CacheSetHash_2",
             "CacheSetHash_3", "CacheTtlCounter", "CacheTtlCounterEntry",
-            "CacheTtlCounterEntryRemovalBatch", "CacheTtlCounterEntryRemovalBatchEntry", "CacheTtlCounterEntryRemovalBatchResponseTime",
+            "CacheTtlCounterEntryRemovalBatch", "CacheTtlCounterEntryRemovalBatchEntry",
+            "CacheTtlCounterEntryRemovalBatchResponseTime",
+            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter",
+            "RespMessageQueuePerformanceCounter",
+            "DynamicSqlPerformanceCounter",
             "CaptureQueueHealth", "CaseCreationStagePerformanceCounter", "CaseExecutionLog",
+            "CaseSearchFilter", "CaseRiskAssessment", "CaseView", "CaseStatusTransition", "UserNotification",
+            "UserPreference",
+            "CaseServiceLevelBreach", "SanctionExemption", "SanctionRescreenRun", "SanctionRescreenHit", "CaseLink",
+            "CaseSimilarityComponent", "CaseSimilarityComponentFrequency",
+            "CaseAgentRun", "CaseQaReview", "CaseAnalystAssessment", "GraphEntityMatch", "TransactionInboundQueue",
+            "CaseReportProfile", "CaseReport", "CaseReportVersion", "CaseReportApproval", "CaseReportFeedback",
+            "ErasureRequest", "EntityRiskRatingRequest", "ModelGovernanceRecord", "ModelDriftObservation",
+            "CaseAgentReplay",
+            "CaseAgentReplayResult", "CaseAgentReplayResultNote", "EntityRiskRating",
+            "AskJoobyModelProfile", "AskJoobyBenchmarkInstance", "AskJoobyBenchmarkProbeResult",
+            "AskJoobyBenchmarkAskResult", "AskJoobyBenchmarkLoadResult",
+            "FirstResponderInstance", "FirstResponderResult", "FirstResponderThreshold",
+            "FirstResponderThresholdVersion",
+            "EnvironmentSetting", "EnvironmentSettingVersion",
+            "PlatformHold", "PlatformHoldVersion", "PlatformHoldNode", "RespMessageQueueDeadLetter",
+            "SanctionEntryImportFile",
+            "CaseKeyJournalPin", "CaseKeyJournalReplay", "CaseKeyJournalPeer",
+            "CaseKeyJournalTagJob",
+            "CaseKeyJournalTagJobRow", "CaseWorkflowFormValidator", "CaseWorkflowFormValidatorVersion",
+            "CaseWorkflowDispatch",
+            "EntityAnalysisModelReleaseHook", "EntityAnalysisModelReleaseHookVersion",
+            "EntityAnalysisModelHoldDecision", "EntityAnalysisModelHoldDecisionVersion",
+            "GraphEdgeEvent", "GraphEdgeEventDefault", "GraphBuildState", "GraphExploration", "GraphRegistryVersion",
+            "GraphRegistryEdgeVersion", "GraphRegistryRole", "GraphPatternNode", "CaseTag",
+            "EntityAnalysisModelGraphRecall", "EntityAnalysisModelGraphRecallVersion",
+            "CaseWorkflowChecklist", "CaseWorkflowChecklistVersion", "CaseWorkflowChecklistItem",
+            "CaseWorkflowChecklistItemVersion", "CaseChecklistEvent", "CaseChecklistOverride", "CaseChecklistItem",
+            "ArchiveKeyReindex", "RagHash", "EntityAnalysisModelSvirfd", "DefaultProvision", "DefaultProcessDefinition",
+            "DefaultVisualisationRegistry", "DefaultVisualisationRegistryParameter",
+            "DefaultVisualisationRegistryDatasource",
+            "DefaultVisualisationRegistryDatasourceSeries",
+            "DefaultRoleRegistry", "DefaultRoleRegistryPermission", "DefaultWorkingCalendar",
+            "DefaultWorkingCalendarDay",
+            "EntityAnalysisModelSvirfdVersion",
             "ContainerLogEntry", "DockerContainerMetric", "DockerEvent",
             "DockerHostMetric", "DotNetRuntimeMetric", "EntityAnalysisAsynchronousQueueBalance",
             "EntityAnalysisInstance", "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelSynchronisationError",
@@ -95,12 +156,19 @@ namespace Jube.Data.Reporting
             "ModelInvokeWarning", "OpenTelemetryExclude", "OpenTelemetryLogCounter",
             "OpenTelemetryMetric", "OtlpDispatchCounter", "OverlayNetworkTaskDrift",
             "PatroniClusterEvent", "PatroniMemberStatus", "PostgresLogEntry",
-            "PostgresMetric", "PostgresReplicationStatus", "RedisCallCounter",
-            "RedisConnectionEvent", "RedisConnectionMultiplexerMetric", "RedisMetric",
-            "RedisSentinelEvent", "RedisSentinelStatus", "RedisSlowOperation",
+            "PostgresMetric", "PostgresReplicationStatus", "RespCallCounter",
+            "RespConnectionEvent", "RespConnectionMultiplexerMetric", "RespMetric",
+            "RespOrchestratorEvent", "RespOrchestratorQuorum", "RespOrchestratorStatus",
+            "RespSentinelEvent", "RespSentinelStatus", "RespSlowOperation",
             "SessionCaseSearchCompiledSql", "SessionCaseSearchCompiledSqlExecution", "WafAttack",
-            "WafException", "WafSignature"
+            "WafException", "WafSignature", "UploadScanEvent"
         };
+
+        public static bool IsDeniedRelation(string relation)
+        {
+            return deniedRelations.Contains(relation) ||
+                   relation.StartsWith("GraphEdgeEvent_", StringComparison.OrdinalIgnoreCase);
+        }
 
         public static void AssertSelectOnly(string sql)
         {
@@ -144,7 +212,7 @@ namespace Jube.Data.Reporting
 
             foreach (var rawStmt in parsed.Stmts)
             {
-                WalkAndSubstituteTables(rawStmt.Stmt, allowedTables);
+                WalkAndSubstituteTables(rawStmt.Stmt, allowedTables, new HashSet<string>(StringComparer.Ordinal));
             }
 
             var deparsed = Parser.Deparse(parsed);
@@ -164,7 +232,7 @@ namespace Jube.Data.Reporting
         public static string RewriteTableReferencesPreservingNamedParameters(string sql,
             IReadOnlyDictionary<string, string> allowedTables)
         {
-            if (!string.IsNullOrEmpty(sql) && positionalParameterPattern.IsMatch(sql))
+            if (!string.IsNullOrEmpty(sql) && PositionalParameterPattern().IsMatch(sql))
             {
                 throw new InvalidOperationException(
                     "Positional parameters are not permitted in the SQL statement; use named parameters.");
@@ -172,7 +240,7 @@ namespace Jube.Data.Reporting
 
             var names = new List<string>();
 
-            var substituted = namedParameterPattern.Replace(sql ?? string.Empty, match =>
+            var substituted = ParameterReference.Pattern.Replace(sql ?? string.Empty, match =>
             {
                 names.Add(match.Value);
 
@@ -203,7 +271,7 @@ namespace Jube.Data.Reporting
 
             foreach (var rawStmt in result.Value.Stmts)
             {
-                WalkAndCollectTables(rawStmt.Stmt, names, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                WalkAndCollectTables(rawStmt.Stmt, names, new HashSet<string>(StringComparer.Ordinal));
             }
 
             return names;
@@ -273,118 +341,122 @@ namespace Jube.Data.Reporting
                 return false;
             }
 
+            if (setOperationPattern.Count(sql) > MaximumSetOperations)
+            {
+                return true;
+            }
+
             var parenDepth = 0;
+            var operators = 0;
             var i = 0;
 
             while (i < sql.Length)
             {
                 var c = sql[i];
 
-                if (c == '\'')
+                switch (c)
                 {
-                    i++;
+                    case '\'':
+                        i++;
 
-                    while (i < sql.Length)
-                    {
-                        if (sql[i] == '\'')
+                        while (i < sql.Length)
                         {
-                            if (i + 1 < sql.Length && sql[i + 1] == '\'')
+                            if (sql[i] == '\'')
                             {
-                                i += 2;
-                                continue;
+                                if (i + 1 < sql.Length && sql[i + 1] == '\'')
+                                {
+                                    i += 2;
+                                    continue;
+                                }
+
+                                break;
                             }
 
-                            break;
+                            i++;
                         }
 
                         i++;
-                    }
+                        continue;
 
-                    i++;
-                    continue;
-                }
+                    case '"':
+                        i++;
 
-                if (c == '"')
-                {
-                    i++;
-
-                    while (i < sql.Length)
-                    {
-                        if (sql[i] == '"')
+                        while (i < sql.Length)
                         {
-                            if (i + 1 < sql.Length && sql[i + 1] == '"')
+                            if (sql[i] == '"')
                             {
-                                i += 2;
-                                continue;
+                                if (i + 1 < sql.Length && sql[i + 1] == '"')
+                                {
+                                    i += 2;
+                                    continue;
+                                }
+
+                                break;
                             }
 
-                            break;
+                            i++;
                         }
 
                         i++;
-                    }
+                        continue;
 
-                    i++;
-                    continue;
-                }
+                    case '-' when i + 1 < sql.Length && sql[i + 1] == '-':
+                        i += 2;
 
-                if (c == '-' && i + 1 < sql.Length && sql[i + 1] == '-')
-                {
-                    i += 2;
-
-                    while (i < sql.Length && sql[i] != '\n')
-                    {
-                        i++;
-                    }
-
-                    continue;
-                }
-
-                if (c == '/' && i + 1 < sql.Length && sql[i + 1] == '*')
-                {
-                    var blockDepth = 1;
-                    i += 2;
-
-                    while (i < sql.Length && blockDepth > 0)
-                    {
-                        if (sql[i] == '/' && i + 1 < sql.Length && sql[i + 1] == '*')
-                        {
-                            blockDepth++;
-                            i += 2;
-                        }
-                        else if (sql[i] == '*' && i + 1 < sql.Length && sql[i + 1] == '/')
-                        {
-                            blockDepth--;
-                            i += 2;
-                        }
-                        else
+                        while (i < sql.Length && sql[i] != '\n')
                         {
                             i++;
                         }
-                    }
 
-                    continue;
+                        continue;
+
+                    case '/' when i + 1 < sql.Length && sql[i + 1] == '*':
+                        var blockDepth = 1;
+                        i += 2;
+
+                        while (i < sql.Length && blockDepth > 0)
+                        {
+                            switch (sql[i])
+                            {
+                                case '/' when i + 1 < sql.Length && sql[i + 1] == '*':
+                                    blockDepth++;
+                                    i += 2;
+                                    break;
+                                case '*' when i + 1 < sql.Length && sql[i + 1] == '/':
+                                    blockDepth--;
+                                    i += 2;
+                                    break;
+                                default:
+                                    i++;
+                                    break;
+                            }
+                        }
+
+                        continue;
+
+                    case '(':
+                        parenDepth++;
+
+                        if (parenDepth > MaximumNestingDepth)
+                        {
+                            return true;
+                        }
+
+                        i++;
+                        continue;
+
+                    case ')':
+                        if (parenDepth > 0)
+                        {
+                            parenDepth--;
+                        }
+
+                        break;
                 }
 
-                if (c == '(')
+                if ("+-*/%^<>=|&~!".Contains(c) && ++operators > MaximumOperators)
                 {
-                    parenDepth++;
-
-                    if (parenDepth > MaximumNestingDepth)
-                    {
-                        return true;
-                    }
-
-                    i++;
-                    continue;
-                }
-
-                if (c == ')')
-                {
-                    if (parenDepth > 0)
-                    {
-                        parenDepth--;
-                    }
+                    return true;
                 }
 
                 i++;
@@ -422,6 +494,9 @@ namespace Jube.Data.Reporting
                         break;
                     case "RangeVar":
                         AssertRelationAllowed(message, blockProtectedRelations, allowCatalogueRelations);
+                        break;
+                    case "TypeName":
+                        AssertTypeAllowed(message);
                         break;
                     default:
                         if (descriptor.Name.EndsWith("Stmt", StringComparison.Ordinal))
@@ -484,6 +559,7 @@ namespace Jube.Data.Reporting
             var op = function.Descriptor.FindFieldByName("op")?.Accessor.GetValue(function)?.ToString() ?? string.Empty;
 
             if (op.Contains("User", StringComparison.OrdinalIgnoreCase) ||
+                op.Contains("Role", StringComparison.OrdinalIgnoreCase) ||
                 op.Contains("Catalog", StringComparison.OrdinalIgnoreCase) ||
                 op.Contains("Schema", StringComparison.OrdinalIgnoreCase))
             {
@@ -514,6 +590,28 @@ namespace Jube.Data.Reporting
             }
         }
 
+        private static void AssertTypeAllowed(IMessage typeName)
+        {
+            var names = StringValues(typeName, "names").ToList();
+
+            if (names.Count == 0)
+            {
+                return;
+            }
+
+            var name = names[^1];
+            var schema = names.Count > 1 ? names[^2] : null;
+
+            if (deniedTypeNames.Contains(name) || deniedRelations.Contains(name) ||
+                name.StartsWith("pg_", StringComparison.OrdinalIgnoreCase) ||
+                (schema is not null && !string.Equals(schema, "pg_catalog", StringComparison.OrdinalIgnoreCase) &&
+                 (deniedSchemas.Contains(schema) || schema.StartsWith("pg_", StringComparison.OrdinalIgnoreCase))))
+            {
+                throw new InvalidOperationException(
+                    "Only SELECT statements are permitted. A protected table was detected in the query.");
+            }
+        }
+
         private static void AssertRelationAllowed(IMessage rangeVar, bool blockProtectedRelations,
             bool allowCatalogueRelations)
         {
@@ -533,7 +631,7 @@ namespace Jube.Data.Reporting
             }
 
             if ((!allowCatalogueRelations && relation.StartsWith("pg_", StringComparison.OrdinalIgnoreCase)) ||
-                (blockProtectedRelations && deniedRelations.Contains(relation)))
+                (blockProtectedRelations && IsDeniedRelation(relation)))
             {
                 throw new InvalidOperationException(
                     "Only SELECT statements are permitted. A protected table was detected in the query.");
@@ -576,44 +674,49 @@ namespace Jube.Data.Reporting
         private static void WalkAndCollectTables(IMessage message, ICollection<string> names,
             ISet<string> cteNames)
         {
-            if (message is SelectStmt { WithClause: not null } withSelect)
+            switch (message)
             {
-                var scoped = new HashSet<string>(cteNames, StringComparer.OrdinalIgnoreCase);
+                case SelectStmt { WithClause: not null } withSelect:
+                    var scoped = new HashSet<string>(cteNames, StringComparer.Ordinal);
 
-                foreach (var cteNode in withSelect.WithClause.Ctes)
-                {
-                    if (cteNode.CommonTableExpr is not { } cte || string.IsNullOrEmpty(cte.Ctename))
+                    foreach (var cteNode in withSelect.WithClause.Ctes)
                     {
-                        continue;
-                    }
+                        if (cteNode.CommonTableExpr is not { } cte || string.IsNullOrEmpty(cte.Ctename))
+                        {
+                            continue;
+                        }
 
-                    if (withSelect.WithClause.Recursive)
-                    {
+                        if (withSelect.WithClause.Recursive)
+                        {
+                            scoped.Add(cte.Ctename);
+                        }
+
+                        WalkAndCollectTables(cte.Ctequery, names, scoped);
                         scoped.Add(cte.Ctename);
                     }
 
-                    WalkAndCollectTables(cte.Ctequery, names, scoped);
-                    scoped.Add(cte.Ctename);
-                }
+                    WalkChildrenAndCollect(withSelect, names, scoped, withSelect.WithClause);
 
-                WalkChildrenAndCollect(withSelect, names, scoped, withSelect.WithClause);
+                    return;
 
-                return;
-            }
+                case Node { RangeVar: not null } node:
+                    var relname = node.RangeVar.Relname;
 
-            if (message is Node { RangeVar: not null } node)
-            {
-                var relname = node.RangeVar.Relname;
+                    if (!string.IsNullOrEmpty(relname) && (IsQualified(node.RangeVar) || !cteNames.Contains(relname)) &&
+                        !names.Contains(relname))
+                    {
+                        names.Add(relname);
+                    }
 
-                if (!string.IsNullOrEmpty(relname) && !cteNames.Contains(relname) && !names.Contains(relname))
-                {
-                    names.Add(relname);
-                }
-
-                return;
+                    return;
             }
 
             WalkChildrenAndCollect(message, names, cteNames, null);
+        }
+
+        private static bool IsQualified(RangeVar rangeVar)
+        {
+            return !string.IsNullOrEmpty(rangeVar.Schemaname) || !string.IsNullOrEmpty(rangeVar.Catalogname);
         }
 
         private static void WalkChildrenAndCollect(IMessage message, ICollection<string> names,
@@ -648,81 +751,175 @@ namespace Jube.Data.Reporting
             }
         }
 
-        private static void WalkAndSubstituteTables(IMessage message, IReadOnlyDictionary<string, string> allowedTables)
+        private static void WalkAndSubstituteTables(IMessage message,
+            IReadOnlyDictionary<string, string> allowedTables, ISet<string> cteNames)
         {
-            if (message is SelectStmt { WithClause: not null } withSelect)
+            switch (message)
             {
-                var scoped = new Dictionary<string, string>(allowedTables, StringComparer.OrdinalIgnoreCase);
+                case SelectStmt { WithClause: not null } withSelect:
+                    var scoped = new HashSet<string>(cteNames, StringComparer.Ordinal);
 
-                foreach (var cteNode in withSelect.WithClause.Ctes)
+                    foreach (var cteNode in withSelect.WithClause.Ctes)
+                    {
+                        if (cteNode.CommonTableExpr is not { } cte || string.IsNullOrEmpty(cte.Ctename))
+                        {
+                            continue;
+                        }
+
+                        if (allowedTables.ContainsKey(cte.Ctename))
+                        {
+                            throw new InvalidOperationException(
+                                $"\"{cte.Ctename}\" is a real table and cannot also be the name of a " +
+                                "common table expression in the same statement.");
+                        }
+
+                        if (withSelect.WithClause.Recursive)
+                        {
+                            scoped.Add(cte.Ctename);
+                        }
+
+                        WalkAndSubstituteTables(cte.Ctequery, allowedTables, scoped);
+                        scoped.Add(cte.Ctename);
+                    }
+
+                    WalkChildrenAndSubstitute(withSelect, allowedTables, scoped, withSelect.WithClause);
+
+                    return;
+
+                case Node { RangeVar: not null } node:
+                    var relname = node.RangeVar.Relname;
+                    var qualified = IsQualified(node.RangeVar);
+
+                    if (!qualified && cteNames.Contains(relname))
+                    {
+                        return;
+                    }
+
+                    if (!allowedTables.TryGetValue(relname, out var template))
+                    {
+                        throw new InvalidOperationException($"Table \"{relname}\" is not permitted in this query.");
+                    }
+
+                    if (qualified && !IsApplicationQualifier(node.RangeVar))
+                    {
+                        throw new InvalidOperationException(
+                            $"Table \"{relname}\" may only be referenced unqualified or in the public schema.");
+                    }
+
+                    if (template is null)
+                    {
+                        if (string.Equals(node.RangeVar.Schemaname, ApplicationSchema.Default,
+                                StringComparison.Ordinal))
+                        {
+                            node.RangeVar.Schemaname = ApplicationSchema.Name;
+                        }
+
+                        return;
+                    }
+
+                    var aliasName = string.IsNullOrEmpty(node.RangeVar.Alias?.Aliasname)
+                        ? relname
+                        : node.RangeVar.Alias.Aliasname;
+
+                    var templateResult = Parser.Parse(template);
+
+                    if (templateResult.Error is not null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Internal error: substitution template for \"{relname}\" failed to parse: " +
+                            $"{templateResult.Error.Message}");
+                    }
+
+                    QualifyTemplateRelations(templateResult.Value.Stmts[0].Stmt);
+
+                    node.RangeSubselect = new RangeSubselect
+                    {
+                        Subquery = templateResult.Value.Stmts[0].Stmt,
+                        Alias = node.RangeVar.Alias is { } userAlias
+                            ? userAlias.Clone()
+                            : new Alias { Aliasname = aliasName }
+                    };
+
+                    return;
+            }
+
+            WalkChildrenAndSubstitute(message, allowedTables, cteNames, null);
+        }
+
+        private static void QualifyTemplateRelations(IMessage template)
+        {
+            var own = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var visited = new List<RangeVar>();
+
+            var pending = new Stack<IMessage>();
+            pending.Push(template);
+
+            while (pending.Count > 0)
+            {
+                var message = pending.Pop();
+
+                switch (message)
                 {
-                    if (cteNode.CommonTableExpr is not { } cte || string.IsNullOrEmpty(cte.Ctename))
+                    case CommonTableExpr { Ctename.Length: > 0 } cte:
+                        own.Add(cte.Ctename);
+                        break;
+                    case RangeVar rangeVar:
+                        visited.Add(rangeVar);
+                        break;
+                }
+
+                foreach (var field in message.Descriptor.Fields.InFieldNumberOrder())
+                {
+                    if (field.FieldType != FieldType.Message)
                     {
                         continue;
                     }
 
-                    if (allowedTables.ContainsKey(cte.Ctename))
-                    {
-                        throw new InvalidOperationException(
-                            $"\"{cte.Ctename}\" is a real table and cannot also be the name of a " +
-                            "common table expression in the same statement.");
-                    }
+                    var value = field.Accessor.GetValue(message);
 
-                    if (withSelect.WithClause.Recursive)
+                    switch (value)
                     {
-                        scoped[cte.Ctename] = null;
-                    }
+                        case IMessage child:
+                            pending.Push(child);
+                            break;
+                        case IEnumerable children when !field.IsMap:
+                            foreach (var item in children)
+                            {
+                                if (item is IMessage childMessage)
+                                {
+                                    pending.Push(childMessage);
+                                }
+                            }
 
-                    WalkAndSubstituteTables(cte.Ctequery, scoped);
-                    scoped[cte.Ctename] = null;
+                            break;
+                    }
                 }
-
-                WalkChildrenAndSubstitute(withSelect, scoped, withSelect.WithClause);
-
-                return;
             }
 
-            if (message is Node { RangeVar: not null } node)
+            foreach (var rangeVar in visited.Where(candidate => IsUnqualifiedApplicationRelation(candidate, own)))
             {
-                var relname = node.RangeVar.Relname;
-
-                if (!allowedTables.TryGetValue(relname, out var template))
-                {
-                    throw new InvalidOperationException($"Table \"{relname}\" is not permitted in this query.");
-                }
-
-                if (template is null)
-                {
-                    return;
-                }
-
-                var aliasName = string.IsNullOrEmpty(node.RangeVar.Alias?.Aliasname)
-                    ? relname
-                    : node.RangeVar.Alias.Aliasname;
-
-                var templateResult = Parser.Parse(template);
-
-                if (templateResult.Error is not null)
-                {
-                    throw new InvalidOperationException(
-                        $"Internal error: substitution template for \"{relname}\" failed to parse: " +
-                        $"{templateResult.Error.Message}");
-                }
-
-                node.RangeSubselect = new RangeSubselect
-                {
-                    Subquery = templateResult.Value.Stmts[0].Stmt,
-                    Alias = new Alias { Aliasname = aliasName }
-                };
-
-                return;
+                rangeVar.Schemaname = ApplicationSchema.Name;
             }
+        }
 
-            WalkChildrenAndSubstitute(message, allowedTables, null);
+        private static bool IsApplicationQualifier(RangeVar rangeVar)
+        {
+            return string.IsNullOrEmpty(rangeVar.Catalogname) &&
+                   (string.Equals(rangeVar.Schemaname, ApplicationSchema.Default,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(rangeVar.Schemaname, ApplicationSchema.Name, StringComparison.Ordinal));
+        }
+
+        private static bool IsUnqualifiedApplicationRelation(RangeVar rangeVar, HashSet<string> own)
+        {
+            return !IsQualified(rangeVar) &&
+                   !string.IsNullOrEmpty(rangeVar.Relname) &&
+                   !rangeVar.Relname.StartsWith("pg_", StringComparison.OrdinalIgnoreCase) &&
+                   !own.Contains(rangeVar.Relname);
         }
 
         private static void WalkChildrenAndSubstitute(IMessage message,
-            IReadOnlyDictionary<string, string> allowedTables, IMessage skip)
+            IReadOnlyDictionary<string, string> allowedTables, ISet<string> cteNames, IMessage skip)
         {
             foreach (var field in message.Descriptor.Fields.InFieldNumberOrder())
             {
@@ -739,7 +936,7 @@ namespace Jube.Data.Reporting
                     {
                         if (item is IMessage childMessage && !ReferenceEquals(childMessage, skip))
                         {
-                            WalkAndSubstituteTables(childMessage, allowedTables);
+                            WalkAndSubstituteTables(childMessage, allowedTables, cteNames);
                         }
                     }
 
@@ -748,7 +945,7 @@ namespace Jube.Data.Reporting
 
                 if (field.Accessor.GetValue(message) is IMessage child && !ReferenceEquals(child, skip))
                 {
-                    WalkAndSubstituteTables(child, allowedTables);
+                    WalkAndSubstituteTables(child, allowedTables, cteNames);
                 }
             }
         }

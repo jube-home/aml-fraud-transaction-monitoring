@@ -36,9 +36,10 @@ namespace Jube.Test.AskJooby
             "SearchRag", "SearchWeb", "AskClarifyingQuestion", "FindGraphWorkflow", "GetGraphWorkflow",
             "GetWorkflowProgress",
             "RecordWorkflowStep", "HandBack", "Remember", "Recall", "SearchHistory", "SearchCompactedHistory",
-            "ListQueryableTables", "RunSqlQuery", "ValidateSqlQuery", "ExplainSqlQuery", "InspectTableStatistics",
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "RunSqlQuery",
+            "ValidateSqlQuery", "ExplainSqlQuery", "InspectTableStatistics",
             "AnalyseQueryHistory", "InspectDataSchema", "PreviewDataRows", "QueryCachedData", "ExportCachedTableToCsv",
-            "GetDemoDataset", "RenderChart", "SpawnAgent", "SpawnAgents", "WritePlan"
+            "GetDemoDataset", "RenderChart", "SpawnAgent", "SpawnAgents", "WritePlan", "CheckTurnHealth"
         ];
 
         [Fact]
@@ -90,10 +91,10 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void EveryIconInTheEnumHasABrowserBody()
         {
-            var script = ReadRepositoryFile("Jube.App/wwwroot/js/AskJooby/AskJoobyToolIcons.js");
+            var script = ReadRepositoryFile("Jube.App/Vue/src/askjooby/toolIcons.ts");
 
             Enum.GetValues<AgentToolIcon>()
-                .Where(icon => !script.Contains($"    {(int)icon}: \"", StringComparison.Ordinal))
+                .Where(icon => !script.Contains($"  {(int)icon}: '", StringComparison.Ordinal))
                 .Should().BeEmpty();
         }
 

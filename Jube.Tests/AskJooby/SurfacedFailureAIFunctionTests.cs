@@ -85,7 +85,7 @@ namespace Jube.Test.AskJooby
 
             var result = await function.InvokeAsync(new AIFunctionArguments(), CancellationToken.None);
 
-            (result as ToolInvocationFailure is null).Should().BeTrue();
+            (result is not ToolInvocationFailure).Should().BeTrue();
             result!.ToString().Should().Contain("3 tables you may query");
         }
     }

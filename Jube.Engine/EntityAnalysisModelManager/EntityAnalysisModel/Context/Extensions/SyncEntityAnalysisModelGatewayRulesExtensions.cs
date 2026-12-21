@@ -32,7 +32,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
         {
             try
             {
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
@@ -51,8 +51,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository
-                        .GetApprovedByEntityAnalysisModelIdOrderByPriorityAsync(key, context.ApprovalsRequired,
-                            context.Services.CancellationToken)
+                        .GetApprovedByEntityAnalysisModelIdOrderByPriorityAsync(key, context.Services.CancellationToken)
                         .ConfigureAwait(false);
 
                     var shadowEntityModelGatewayRule = new List<EntityModelGatewayRule>();
@@ -306,7 +305,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 [
                                     Path.Combine(context.Paths.BinaryPath ?? throw new InvalidOperationException(),
                                         "log4net.dll"),
-                                    Path.Combine(context.Paths.BinaryPath, "Jube.Dictionary.dll")
+                                    Path.Combine(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
+                                    Path.Combine(context.Paths.BinaryPath, "Jube.Svirfd.dll")
                                 ], Compile.Language.Vb);
 
                                 if (context.Services.Log.IsDebugEnabled)

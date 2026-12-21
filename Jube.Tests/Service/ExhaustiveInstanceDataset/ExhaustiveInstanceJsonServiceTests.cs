@@ -39,6 +39,7 @@ using Jube.Service.Repository.ExhaustiveSearchInstance;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -102,7 +103,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             return $"{DatabaseFixture.Prefix}Js{label}{Guid.NewGuid():N}"[..40];
         }
 
-        private static Stream Body(string text)
+        private static MemoryStream Body(string text)
         {
             return new MemoryStream(Encoding.UTF8.GetBytes(text));
         }
@@ -140,7 +141,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, user);
 
             var dataset = await service.UploadJsonAsync(name ?? Name("Up"), label, "application/json",
-                Body(json ?? SmallJson()));
+                Body(json ?? SmallJson())).StoredAsync(service);
             createdJsonIds.Add(dataset.Id);
 
             return dataset;
@@ -162,15 +163,14 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             };
         }
 
-        private static void ApplyDatasetFilter(ExhaustiveSearchInstanceDto dto, int columnIndex, string value)
+        private static void ApplyDatasetFilter(ExhaustiveSearchInstanceDto dto, string header, string value)
         {
             dto.Filter = true;
-            dto.FilterJson = "{}";
-            dto.FilterSql = "(\"Json\"->'values'->>'c" + columnIndex + "') = @1";
-            dto.FilterTokens = "[\"" + value + "\"]";
+            dto.FilterJson = "{\"condition\":\"AND\",\"rules\":[{\"id\":\"Dataset." + header +
+                             "\",\"operator\":\"equal\",\"value\":\"" + value + "\"}]}";
         }
 
-        private async Task<int> ParentModelAsync(DbContext db, string user)
+        private static async Task<int> ParentModelAsync(DbContext db, string user)
         {
             var saved = await new EntityAnalysisModelRepository(db, user).InsertAsync(new Data.Poco.EntityAnalysisModel
             {
@@ -187,7 +187,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 new NullServiceChangeBus(), TestLog.NoOp);
         }
 
-        private async Task<int> TenantAsync(DbContext db, string user)
+        private static async Task<int> TenantAsync(DbContext db, string user)
         {
             return (await UserInTenantRepository.GetTenantRegistryIdAsync(db, user, CancellationToken.None))!.Value;
         }
@@ -232,7 +232,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
             var dataset = await service.UploadJsonAsync(Name("Col"), "columnar",
-                "{\"columns\":[\"a\",\"b\"],\"rows\":[[1,0],[2,1],[3,0]]}");
+                "{\"columns\":[\"a\",\"b\"],\"rows\":[[1,0],[2,1],[3,0]]}").StoredAsync(service);
             createdJsonIds.Add(dataset.Id);
 
             dataset.Kind.Should().Be("Json");
@@ -246,7 +246,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             await using var db = fx.GetDbContext();
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
-            var csv = await service.UploadCsvAsync(Name("Same"), "same.csv", "text/csv", Body(SmallCsv()));
+            var csv = await service.UploadCsvAsync(Name("Same"), "same.csv", "text/csv", Body(SmallCsv()))
+                .StoredAsync(service);
             createdCsvIds.Add(csv.Id);
             var json = await UploadJsonAsync(db, fx.Seed.UserWithPermission);
 
@@ -279,10 +280,11 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var datasetsBefore = await db.ExhaustiveInstanceJson.CountAsync();
             var rowsBefore = await db.ExhaustiveInstanceJsonRow.CountAsync();
 
-            var act = async () => await service.UploadJsonAsync(Name("Bad"), "x", "application/json", Body(body));
+            var act = async () => await service.UploadJsonAsync(Name("Bad"), "x", "application/json", Body(body))
+                .StoredAsync(service);
 
-            var thrown = (await act.Should().ThrowAsync<DatasetRejectedException>()).Which;
-            thrown.Report.Errors.Should().NotBeEmpty();
+            var thrown = (await act.Should().ThrowAsync<DatasetUploadNotStoredException>()).Which;
+            thrown.Upload.Errors.Should().NotBeEmpty();
             (await db.ExhaustiveInstanceJson.CountAsync()).Should().Be(datasetsBefore);
             (await db.ExhaustiveInstanceJsonRow.CountAsync()).Should().Be(rowsBefore);
         }
@@ -297,9 +299,10 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var body = "[" + string.Join(",", Enumerable.Range(0, 3000).Select(i => $"{{\"a\":{i}}}"))
                            + ",{\"a\":{\"nested\":1}}]";
 
-            var act = async () => await service.UploadJsonAsync(Name("Late"), "x", "application/json", Body(body));
+            var act = async () => await service.UploadJsonAsync(Name("Late"), "x", "application/json", Body(body))
+                .StoredAsync(service);
 
-            await act.Should().ThrowAsync<DatasetRejectedException>();
+            await act.Should().ThrowAsync<DatasetUploadNotStoredException>();
             (await db.ExhaustiveInstanceJsonRow.CountAsync()).Should().Be(rowsBefore);
         }
 
@@ -311,16 +314,19 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var tight = await BuildAsync(db, fx.Seed.UserWithPermission,
                 DatasetLimits.Default with { MaxRows = 5, MaxColumns = 3, MaxBytes = 400 });
 
+            await FluentActions.Awaiting(() => tight.UploadJsonAsync(Name("Cap"), "x", "application/json",
+                Body(SmallJson()))).Should().ThrowAsync<UploadTooLargeException>();
+
             foreach (var (body, code) in new[]
                      {
-                         (SmallJson(), "TooLarge"),
                          ("[{\"a\":1},{\"a\":2},{\"a\":3},{\"a\":4},{\"a\":5},{\"a\":6}]", "TooManyRows"),
                          ("[{\"a\":1,\"b\":2,\"c\":3,\"d\":4}]", "TooManyColumns")
                      })
             {
-                var act = async () => await tight.UploadJsonAsync(Name("Cap"), "x", "application/json", Body(body));
+                var act = async () => await tight.UploadJsonAsync(Name("Cap"), "x", "application/json", Body(body))
+                    .StoredAsync(tight);
 
-                (await act.Should().ThrowAsync<DatasetRejectedException>()).Which.Report.Errors
+                (await act.Should().ThrowAsync<DatasetUploadNotStoredException>()).Which.Upload.Errors
                     .Should().Contain(e => e.Code == code);
             }
         }
@@ -333,11 +339,14 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, fx.Seed.UserWithPermission,
                 DatasetLimits.Default with { MaxBytes = 100 });
 
-            foreach (var bad in new[] { null, "", new string('x', 101), "[{\"a\":\"\ud800\"}]" })
+            foreach (var bad in new[] { null, "", "[{\"a\":\"\ud800\"}]" })
             {
-                var act = async () => await service.UploadJsonAsync(Name("Str"), "x", bad);
+                var act = async () => await service.UploadJsonAsync(Name("Str"), "x", bad).StoredAsync(service);
                 await act.Should().ThrowAsync<UploadRejectedException>();
             }
+
+            await FluentActions.Awaiting(() => service.UploadJsonAsync(Name("Str"), "x", new string('x', 101)))
+                .Should().ThrowAsync<UploadTooLargeException>();
         }
 
         [Theory]
@@ -353,7 +362,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
             var act = async () =>
-                await service.UploadJsonAsync(Name("Lbl"), label, "application/json", Body(SmallJson()));
+                await service.UploadJsonAsync(Name("Lbl"), label, "application/json", Body(SmallJson()))
+                    .StoredAsync(service);
 
             await act.Should().ThrowAsync<UploadRejectedException>();
         }
@@ -365,11 +375,12 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
             var act = async () => await service.UploadJsonAsync(Name("Lbl"), new string('x', 257), "application/json",
-                Body(SmallJson()));
+                Body(SmallJson())).StoredAsync(service);
 
             await act.Should().ThrowAsync<UploadRejectedException>();
 
-            var dataset = await service.UploadJsonAsync(Name("NoLbl"), null, "application/json", Body(SmallJson()));
+            var dataset = await service.UploadJsonAsync(Name("NoLbl"), null, "application/json", Body(SmallJson()))
+                .StoredAsync(service);
             createdJsonIds.Add(dataset.Id);
             dataset.SourceLabel.Should().Be("Direct JSON");
         }
@@ -385,7 +396,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             await using var db = fx.GetDbContext();
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
-            var act = async () => await service.UploadJsonAsync(Name("Ct"), "x", contentType, Body(SmallJson()));
+            var act = async () => await service.UploadJsonAsync(Name("Ct"), "x", contentType, Body(SmallJson()))
+                .StoredAsync(service);
 
             await act.Should().ThrowAsync<UploadRejectedException>();
         }
@@ -400,7 +412,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             await using var db = fx.GetDbContext();
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
-            var dataset = await service.UploadJsonAsync(Name("Ok"), "x", contentType, Body(SmallJson()));
+            var dataset = await service.UploadJsonAsync(Name("Ok"), "x", contentType, Body(SmallJson()))
+                .StoredAsync(service);
             createdJsonIds.Add(dataset.Id);
 
             dataset.Kind.Should().Be("Json");
@@ -415,13 +428,13 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             foreach (var bad in new[] { "data.csv", "data.txt", "data", "data.json.exe", "..", "", null })
             {
                 var act = async () => await service.UploadJsonFileAsync(Name("F"), bad, "application/json",
-                    Body(SmallJson()));
+                    Body(SmallJson())).StoredAsync(service);
 
                 await act.Should().ThrowAsync<UploadRejectedException>($"'{bad}'");
             }
 
             var dataset = await service.UploadJsonFileAsync(null, "..\\..\\folder/My Data.JSON", "application/json",
-                Body(SmallJson()));
+                Body(SmallJson())).StoredAsync(service);
             createdJsonIds.Add(dataset.Id);
             dataset.SourceLabel.Should().Be("My Data.JSON");
             dataset.Name.Should().Be("My Data");
@@ -434,14 +447,14 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
             var byName = async () => await service.UploadCsvAsync(Name("C"), "data.json", "text/csv",
-                Body(SmallCsv()));
+                Body(SmallCsv())).StoredAsync(service);
 
             await byName.Should().ThrowAsync<UploadRejectedException>();
 
             var byContent = async () => await service.UploadCsvAsync(Name("C"), "data.csv", "text/csv",
-                Body(SmallJson()));
+                Body(SmallJson())).StoredAsync(service);
 
-            (await byContent.Should().ThrowAsync<DatasetRejectedException>()).Which.Report.Errors[0].Message
+            (await byContent.Should().ThrowAsync<DatasetUploadNotStoredException>()).Which.Upload.Errors[0].Message
                 .Should().Contain("JSON");
         }
 
@@ -452,9 +465,9 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
 
             var act = async () => await service.UploadJsonFileAsync(Name("J"), "data.json", "application/json",
-                Body(SmallCsv()));
+                Body(SmallCsv())).StoredAsync(service);
 
-            (await act.Should().ThrowAsync<DatasetRejectedException>()).Which.Report.Errors
+            (await act.Should().ThrowAsync<DatasetUploadNotStoredException>()).Which.Upload.Errors
                 .Should().Contain(e => e.Code == "NotJson");
         }
 
@@ -464,20 +477,20 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             await using var db = fx.GetDbContext();
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
             var csvName = Name("Dup");
-            var csv = await service.UploadCsvAsync(csvName, "a.csv", "text/csv", Body(SmallCsv()));
+            var csv = await service.UploadCsvAsync(csvName, "a.csv", "text/csv", Body(SmallCsv())).StoredAsync(service);
             createdCsvIds.Add(csv.Id);
 
             var act = async () => await service.UploadJsonAsync(csvName.ToUpperInvariant(), "x", "application/json",
-                Body(SmallJson()));
+                Body(SmallJson())).StoredAsync(service);
 
             await act.Should().ThrowAsync<UploadRejectedException>();
 
             var marker = Guid.NewGuid().ToString("N")[..8];
 
             var one = await service.UploadJsonAsync(null, $"{DatabaseFixture.Prefix}{marker}.json",
-                "application/json", Body(SmallJson()));
+                "application/json", Body(SmallJson())).StoredAsync(service);
             var two = await service.UploadJsonAsync(null, $"{DatabaseFixture.Prefix}{marker}.json",
-                "application/json", Body(SmallJson()));
+                "application/json", Body(SmallJson())).StoredAsync(service);
 
             createdJsonIds.AddRange([one.Id, two.Id]);
             one.Name.Should().Be($"{DatabaseFixture.Prefix}{marker}");
@@ -577,13 +590,14 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 .ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.UploadJsonAsync(Name("No"), "x", "application/json",
-                Body(SmallJson()))).Should().ThrowAsync<ForbiddenException>();
+                Body(SmallJson())).StoredAsync(service)).Should().ThrowAsync<ForbiddenException>();
 
-            await FluentActions.Awaiting(() => service.UploadJsonAsync(Name("No"), "x", SmallJson())).Should()
+            await FluentActions.Awaiting(() => service.UploadJsonAsync(Name("No"), "x", SmallJson())
+                    .StoredAsync(service)).Should()
                 .ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.UploadJsonFileAsync(Name("No"), "a.json", "application/json",
-                Body(SmallJson()))).Should().ThrowAsync<ForbiddenException>();
+                Body(SmallJson())).StoredAsync(service)).Should().ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.ConfirmAsync(DatasetKind.Json, ValidMapping(uploaded)))
                 .Should().ThrowAsync<ForbiddenException>();
@@ -623,7 +637,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         {
             await using var db = fx.GetDbContext();
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
-            var csv = await service.UploadCsvAsync(Name("LC"), "a.csv", "text/csv", Body(SmallCsv()));
+            var csv = await service.UploadCsvAsync(Name("LC"), "a.csv", "text/csv", Body(SmallCsv()))
+                .StoredAsync(service);
             createdCsvIds.Add(csv.Id);
             var json = await UploadJsonAsync(db, fx.Seed.UserWithPermission);
 
@@ -639,16 +654,18 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         }
 
         [Fact]
-        public async Task Delete_RemovesTheDatasetAndItsRowsAcrossKindsAsync()
+        public async Task DeleteHidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAcrossKindsAsync()
         {
             await using var db = fx.GetDbContext();
             var uploaded = await UploadJsonAsync(db, fx.Seed.UserWithPermission);
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
+            var rowsBefore = await db.ExhaustiveInstanceJsonRow.CountAsync(w => w.DatasetId == uploaded.Id);
+            rowsBefore.Should().BePositive();
 
             await service.DeleteAsync(DatasetKind.Json, uploaded.Id);
 
             (await service.GetByIdAsync(DatasetKind.Json, uploaded.Id)).Should().BeNull();
-            (await db.ExhaustiveInstanceJsonRow.CountAsync(w => w.DatasetId == uploaded.Id)).Should().Be(0);
+            (await db.ExhaustiveInstanceJsonRow.CountAsync(w => w.DatasetId == uploaded.Id)).Should().Be(rowsBefore);
             (await db.ExhaustiveInstanceJson.FirstAsync(w => w.Id == uploaded.Id)).Deleted.Should().Be(1);
 
             await FluentActions.Awaiting(() => service.DeleteAsync(DatasetKind.Json, uploaded.Id)).Should()
@@ -664,7 +681,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var jsonUploaded = await UploadJsonAsync(db, user);
             var datasets = await BuildAsync(db, user);
             var json = await datasets.ConfirmAsync(DatasetKind.Json, ValidMapping(jsonUploaded));
-            var csvUploaded = await datasets.UploadCsvAsync(Name("IC"), "a.csv", "text/csv", Body(SmallCsv()));
+            var csvUploaded = await datasets.UploadCsvAsync(Name("IC"), "a.csv", "text/csv", Body(SmallCsv()))
+                .StoredAsync(datasets);
             createdCsvIds.Add(csvUploaded.Id);
             var csv = await datasets.ConfirmAsync(DatasetKind.Csv, ValidMapping(csvUploaded));
             var modelId = await ParentModelAsync(db, user);
@@ -675,7 +693,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 EntityAnalysisModelId = modelId, Name = Name("I"), DataSourceId = 2, ExhaustiveInstanceJsonId = json.Id
             };
 
-            ApplyDatasetFilter(jsonDto, jsonUploaded.Columns.First(c => c.Header == "Fraud").Index, "1");
+            ApplyDatasetFilter(jsonDto, "Fraud", "1");
             var saved = await instances.InsertAsync(jsonDto);
             createdInstanceIds.Add(saved.Id);
             saved.ExhaustiveInstanceJsonId.Should().Be(json.Id);
@@ -689,46 +707,35 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 EntityAnalysisModelId = modelId, Name = Name("IC"), DataSourceId = 2, ExhaustiveInstanceCsvId = csv.Id
             };
 
-            ApplyDatasetFilter(csvDto, csvUploaded.Columns.First(c => c.Header == "Fraud").Index, "1");
+            ApplyDatasetFilter(csvDto, "Fraud", "1");
             var viaCsv = await instances.InsertAsync(csvDto);
             createdInstanceIds.Add(viaCsv.Id);
             viaCsv.ExhaustiveInstanceCsvId.Should().Be(csv.Id);
             viaCsv.ExhaustiveInstanceJsonId.Should().BeNull();
 
-            async Task ExpectAsync(ExhaustiveSearchInstanceDto dto, string code)
-            {
-                var thrown = (await FluentActions.Awaiting(() => instances.InsertAsync(dto))
-                    .Should().ThrowAsync<DtoValidationException>()).Which;
-
-                thrown.Result.Errors.Should().Contain(e => e.ErrorCode == code);
-            }
-
-            var basis = () => new ExhaustiveSearchInstanceDto
-                { EntityAnalysisModelId = modelId, Name = Name("Bad"), DataSourceId = 2 };
-
-            var none = basis();
+            var none = Basis();
             await ExpectAsync(none, "DatasetRequired");
 
-            var both = basis();
+            var both = Basis();
             both.ExhaustiveInstanceCsvId = csv.Id;
             both.ExhaustiveInstanceJsonId = json.Id;
             await ExpectAsync(both, "DatasetAmbiguous");
 
-            var unconfirmed = basis();
+            var unconfirmed = Basis();
             unconfirmed.ExhaustiveInstanceJsonId = pending.Id;
             await ExpectAsync(unconfirmed, "DatasetNotFound");
 
-            var wrongKind = basis();
+            var wrongKind = Basis();
             wrongKind.ExhaustiveInstanceCsvId = json.Id;
             await ExpectAsync(wrongKind, "DatasetNotFound");
 
-            var unknown = basis();
+            var unknown = Basis();
             unknown.ExhaustiveInstanceJsonId = json.Id + 1_000_000;
             await ExpectAsync(unknown, "DatasetNotFound");
 
             foreach (var source in new int?[] { null, 0, 1 })
             {
-                var notPermitted = basis();
+                var notPermitted = Basis();
                 notPermitted.DataSourceId = source;
                 notPermitted.ExhaustiveInstanceJsonId = json.Id;
                 await ExpectAsync(notPermitted, "DatasetNotPermitted");
@@ -739,6 +746,19 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             createdInstanceIds.Add(demo.Id);
             demo.ExhaustiveInstanceJsonId.Should().BeNull();
             demo.ExhaustiveInstanceCsvId.Should().BeNull();
+
+            return;
+
+            ExhaustiveSearchInstanceDto Basis() =>
+                new() { EntityAnalysisModelId = modelId, Name = Name("Bad"), DataSourceId = 2 };
+
+            async Task ExpectAsync(ExhaustiveSearchInstanceDto dto, string code)
+            {
+                var thrown = (await FluentActions.Awaiting(() => instances.InsertAsync(dto))
+                    .Should().ThrowAsync<DtoValidationException>()).Which;
+
+                thrown.Result.Errors.Should().Contain(e => e.ErrorCode == code);
+            }
         }
 
         [Fact]
@@ -777,7 +797,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 ExhaustiveInstanceJsonId = json.Id
             };
 
-            ApplyDatasetFilter(useDto, uploaded.Columns.First(c => c.Header == "Fraud").Index, "1");
+            ApplyDatasetFilter(useDto, "Fraud", "1");
             var saved = await (await InstanceServiceAsync(db, user)).InsertAsync(useDto);
             createdInstanceIds.Add(saved.Id);
 
@@ -809,7 +829,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var uploaded = await UploadJsonAsync(db, user);
             var service = await BuildAsync(db, user);
             var json = await service.ConfirmAsync(DatasetKind.Json, ValidMapping(uploaded));
-            var csvUploaded = await service.UploadCsvAsync(Name("CK"), "a.csv", "text/csv", Body(SmallCsv()));
+            var csvUploaded = await service.UploadCsvAsync(Name("CK"), "a.csv", "text/csv", Body(SmallCsv()))
+                .StoredAsync(service);
             createdCsvIds.Add(csvUploaded.Id);
             var modelId = await ParentModelAsync(db, user);
 
@@ -820,6 +841,19 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                     Deleted = 0, StatusId = 0, DataSourceId = 0
                 });
             createdInstanceIds.Add(instance.Id);
+
+            (await TryAsync(2, null, null))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
+            (await TryAsync(2, csvUploaded.Id, json.Id))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
+            (await TryAsync(0, null, json.Id))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
+            (await TryAsync(1, csvUploaded.Id, null))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
+            (await TryAsync(null, csvUploaded.Id, null))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
+            (await TryAsync(2, csvUploaded.Id, null)).Should().BeNull();
+            (await TryAsync(2, null, json.Id)).Should().BeNull();
+            (await TryAsync(0, null, null)).Should().BeNull();
+            (await TryAsync(null, null, null)).Should().BeNull();
+            (await TryAsync(2, null, json.Id + 1_000_000))!.SqlState.Should().Be("23503");
+
+            return;
 
             async Task<PostgresException?> TryAsync(byte? source, int? csvId, int? jsonId)
             {
@@ -837,17 +871,6 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                     return ex;
                 }
             }
-
-            (await TryAsync(2, null, null))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
-            (await TryAsync(2, csvUploaded.Id, json.Id))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
-            (await TryAsync(0, null, json.Id))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
-            (await TryAsync(1, csvUploaded.Id, null))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
-            (await TryAsync(null, csvUploaded.Id, null))!.ConstraintName.Should().Be("CK_ESI_DatasetReference");
-            (await TryAsync(2, csvUploaded.Id, null)).Should().BeNull();
-            (await TryAsync(2, null, json.Id)).Should().BeNull();
-            (await TryAsync(0, null, null)).Should().BeNull();
-            (await TryAsync(null, null, null)).Should().BeNull();
-            (await TryAsync(2, null, json.Id + 1_000_000))!.SqlState.Should().Be("23503");
         }
 
         [Fact]
@@ -857,7 +880,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
             var columns = await db.QueryToListAsync<string>(
                 "select table_name || '.' || column_name from information_schema.columns "
-                + "where table_schema = 'public' and (table_name like 'ExhaustiveInstance%' "
+                + "where table_schema = current_schema() and (table_name like 'ExhaustiveInstance%' "
                 + "or (table_name = 'ExhaustiveSearchInstance' and column_name in ('DataSourceId', 'ExhaustiveInstanceCsvId', 'ExhaustiveInstanceJsonId')))");
 
             foreach (var table in new[] { "ExhaustiveInstanceCsv", "ExhaustiveInstanceJson" })
@@ -889,7 +912,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             columns.Should().NotContain("ExhaustiveSearchInstance.ExhaustiveSearchInstanceDatasetId");
 
             var tables = await db.QueryToListAsync<string>(
-                "select table_name from information_schema.tables where table_schema = 'public' "
+                "select table_name from information_schema.tables where table_schema = current_schema() "
                 + "and table_name like 'ExhaustiveSearchInstanceDataset%'");
             tables.Should().BeEmpty();
 
@@ -918,7 +941,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             }
         }
 
-        private Training NewTraining()
+        private static Training NewTraining()
         {
             var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
             {
@@ -989,7 +1012,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         }
 
         private async Task<(int InstanceId, List<double[]> Data, List<string> Variables, byte Status, double Score)>
-            TrainAsync(DbContext db, string user, DatasetKind kind, int datasetId, int fraudIndex)
+            TrainAsync(DbContext db, string user, DatasetKind kind, int datasetId)
         {
             var modelId = await ParentModelAsync(db, user);
             var instances = await InstanceServiceAsync(db, user);
@@ -1006,7 +1029,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 dto.ExhaustiveInstanceJsonId = datasetId;
             }
 
-            ApplyDatasetFilter(dto, fraudIndex, "1");
+            ApplyDatasetFilter(dto, "Fraud", "1");
             var saved = await instances.InsertAsync(dto);
             createdInstanceIds.Add(saved.Id);
 
@@ -1047,11 +1070,13 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var datasets = await BuildAsync(db, user);
             var (csvText, jsonText) = SeparableData();
 
-            var csvUploaded = await datasets.UploadCsvAsync(Name("E2EC"), "fraud.csv", "text/csv", Body(csvText));
+            var csvUploaded = await datasets.UploadCsvAsync(Name("E2EC"), "fraud.csv", "text/csv", Body(csvText))
+                .StoredAsync(datasets);
             createdCsvIds.Add(csvUploaded.Id);
 
             var jsonUploaded =
-                await datasets.UploadJsonAsync(Name("E2EJ"), "fraud", "application/json", Body(jsonText));
+                await datasets.UploadJsonAsync(Name("E2EJ"), "fraud", "application/json", Body(jsonText))
+                    .StoredAsync(datasets);
             createdJsonIds.Add(jsonUploaded.Id);
             jsonUploaded.Warnings.Should().Contain(w => w.Contains("Region"));
             jsonUploaded.Warnings.Should().Contain(w => w.Contains("Age") && w.Contains("missing"));
@@ -1065,9 +1090,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var csv = await datasets.ConfirmAsync(DatasetKind.Csv, TrainingMapping(csvUploaded));
             var jsonConfirmed = await datasets.ConfirmAsync(DatasetKind.Json, TrainingMapping(jsonUploaded));
 
-            var fraudIndex = csvUploaded.Columns.First(c => c.Header == "Fraud").Index;
-            var fromCsv = await TrainAsync(db, user, DatasetKind.Csv, csv.Id, fraudIndex);
-            var fromJson = await TrainAsync(db, user, DatasetKind.Json, jsonConfirmed.Id, fraudIndex);
+            var fromCsv = await TrainAsync(db, user, DatasetKind.Csv, csv.Id);
+            var fromJson = await TrainAsync(db, user, DatasetKind.Json, jsonConfirmed.Id);
 
             fromJson.Status.Should().Be(16);
             fromJson.Score.Should().BeGreaterThan(0.5);
@@ -1077,6 +1101,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
             fromJson.Variables.Should().Equal(fromCsv.Variables);
             fromJson.Data.Should().HaveCount(fromCsv.Data.Count);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             fromJson.Data.Count(d => d[^1] == 1).Should().Be(fromJson.Data.Count(d => d[^1] == 0));
 
             for (var column = 0; column < fromJson.Data[0].Length; column++)

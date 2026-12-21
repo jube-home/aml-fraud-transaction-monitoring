@@ -199,7 +199,7 @@ namespace Accord.MachineLearning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "Value must be positive and higher than zero.");
                 }
 
@@ -219,7 +219,7 @@ namespace Accord.MachineLearning
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "Value most be non-negative.");
                 }
 
@@ -275,18 +275,7 @@ namespace Accord.MachineLearning
         ///     Gets the dimension of the samples being
         ///     modeled by this clustering algorithm.
         /// </summary>
-        public int Dimension
-        {
-            get
-            {
-                if (Clusters == null)
-                {
-                    return 0;
-                }
-
-                return Clusters.NumberOfInputs;
-            }
-        }
+        public int Dimension => Clusters?.NumberOfInputs ?? 0;
 
         /// <summary>
         ///     Gets or sets the maximum number of iterations to
@@ -322,12 +311,7 @@ namespace Accord.MachineLearning
         /// </returns>
         public MeanShiftClusterCollection Learn(double[][] x, double[] weights)
         {
-            if (weights != null)
-            {
-                throw new NotSupportedException();
-            }
-
-            return Learn(x);
+            return weights != null ? throw new NotSupportedException() : Learn(x);
         }
 
         /// <summary>
@@ -362,14 +346,11 @@ namespace Accord.MachineLearning
         /// </returns>
         public MeanShiftClusterCollection Learn(double[][] x, int[] weights = null)
         {
-            if (weights == null)
-            {
-                weights = Vector.Ones<int>(x.Length);
-            }
+            weights ??= Vector.Ones<int>(x.Length);
 
             if (x.Length != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The weights and points vector must have the same dimension.");
             }
 
@@ -433,10 +414,12 @@ namespace Accord.MachineLearning
             tree = KDTree.FromData(seeds, labels, Distance, true);
 
 
-            Clusters = new MeanShiftClusterCollection(modes.Length, tree, modes);
-            Clusters.NumberOfInputs = x[0].Length;
-            Clusters.NumberOfClasses = modes.Length;
-            Clusters.NumberOfOutputs = modes.Length;
+            Clusters = new MeanShiftClusterCollection(modes.Length, tree, modes)
+            {
+                NumberOfInputs = x[0].Length,
+                NumberOfClasses = modes.Length,
+                NumberOfOutputs = modes.Length
+            };
 
             if (ComputeLabels || ComputeProportions)
             {
@@ -635,7 +618,7 @@ namespace Accord.MachineLearning
             }
             else
             {
-                var minBin = 1;
+                const int minBin = 1;
 
                 // Create bins as suggested by (Conrad Lee, 2011):
                 //
@@ -657,8 +640,7 @@ namespace Accord.MachineLearning
                     }
 
                     // increase the counter in the key
-                    int previous;
-                    if (bins.TryGetValue(key, out previous))
+                    if (bins.TryGetValue(key, out var previous))
                     {
                         bins[key] = previous + 1;
                     }
@@ -691,7 +673,7 @@ namespace Accord.MachineLearning
                     }
                 }
 
-                return seeds.ToArray();
+                return [.. seeds];
             }
         }
 

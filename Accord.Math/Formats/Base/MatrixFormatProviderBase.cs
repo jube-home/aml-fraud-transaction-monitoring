@@ -71,12 +71,7 @@ namespace Accord.Math
         {
             // Determine whether custom formatting object is requested.
 
-            if (formatType == typeof(ICustomFormatter))
-            {
-                return new MatrixFormatter();
-            }
-
-            return null;
+            return formatType == typeof(ICustomFormatter) ? new MatrixFormatter() : null;
         }
 
         #region Formatting specification

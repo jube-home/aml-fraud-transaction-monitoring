@@ -1,0 +1,1797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EntityAnalysisModelTag.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="EntityAnalysisModelTag.active" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="EntityAnalysisModelTag.locked" xml:space="preserve">
+        <value>مقفل</value>
+    </data>
+    <data name="EntityAnalysisModelTag.id" xml:space="preserve">
+        <value>شناخت</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser" xml:space="preserve">
+        <value>بنانے والا</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate" xml:space="preserve">
+        <value>تخلیق کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser" xml:space="preserve">
+        <value>اپ ڈیٹ کرنے والا</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate" xml:space="preserve">
+        <value>اپ ڈیٹ کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelTag.version" xml:space="preserve">
+        <value>ورژن</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser" xml:space="preserve">
+        <value>حذف کرنے والا</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate" xml:space="preserve">
+        <value>حذف کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Identity" xml:space="preserve">
+        <value>شناخت کاری</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Audit" xml:space="preserve">
+        <value>آڈٹ</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.active" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="option.IntervalUnit.Second" xml:space="preserve">
+        <value>سیکنڈ</value>
+    </data>
+    <data name="option.IntervalUnit.Minute" xml:space="preserve">
+        <value>منٹ</value>
+    </data>
+    <data name="option.IntervalUnit.Hour" xml:space="preserve">
+        <value>گھنٹے</value>
+    </data>
+    <data name="option.IntervalUnit.Day" xml:space="preserve">
+        <value>دن</value>
+    </data>
+    <data name="option.IntervalUnit.Month" xml:space="preserve">
+        <value>مہینے</value>
+    </data>
+    <data name="option.IntervalUnit.Year" xml:space="preserve">
+        <value>سال</value>
+    </data>
+    <data name="option.NotificationType.Email" xml:space="preserve">
+        <value>ای میل</value>
+    </data>
+    <data name="option.NotificationType.Sms" xml:space="preserve">
+        <value>SMS</value>
+    </data>
+    <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
+        <value>اس ٹیگ کا نام۔ اسے ٹوکن کے طور پر محفوظ کیا جاتا ہے، کیونکہ انجن اسے کلید کے طور پر استعمال کرتا ہے اور اصول کا کوڈ اس کا حوالہ دے سکتا ہے: حرف، ہندسے یا _ کے علاوہ ہر علامت _ بن جاتی ہے، لہٰذا Reviewed by compliance کو Reviewed_by_compliance کے طور پر محفوظ کیا جاتا ہے۔ ماڈل کے اندر منفرد (بڑے چھوٹے حروف کی تمیز کے بغیر)۔ متعلقہ EntityAnalysisModelEntityInstanceGuid کے لیے آرکائیو پے لوڈ کے ٹیگ حصے میں ضم کیا جاتا ہے۔</value>
+        <comment>6fcf0519</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
+        <value>درست ہونے پر ٹیگ آرکائیو پے لوڈ پر لاگو کیا جا سکتا ہے۔</value>
+        <comment>9ecf021f</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.locked.description" xml:space="preserve">
+        <value>درست ہونے پر ٹیگ کا اندراج مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>c427ac09</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.id.description" xml:space="preserve">
+        <value>سرور کی طرف سے دی گئی قطار کی شناخت۔ صرف پڑھنے کے لیے۔</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ ٹیگ بنایا۔ سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>b8b7a648</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate.description" xml:space="preserve">
+        <value>ٹیگ بننے کا ٹائم اسٹیمپ (UTC)۔ سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>2a046216</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ ٹیگ آخری بار اپ ڈیٹ کیا۔ سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>692dc498</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate.description" xml:space="preserve">
+        <value>ٹیگ کی آخری اپ ڈیٹ کا ٹائم اسٹیمپ (UTC)۔ سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>b845bd79</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.version.description" xml:space="preserve">
+        <value>پرامید ہم زمانی کنٹرول کے لیے ورژن نمبر، سرور کی طرف سے مقرر اور ہر اپ ڈیٹ پر بڑھایا جاتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ ٹیگ حذف کیا (نرم حذف)۔ سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>2e8d7efb</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate.description" xml:space="preserve">
+        <value>ٹیگ کے نرم حذف کا ٹائم اسٹیمپ (UTC)، اگر ہو۔ سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>68166826</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
+        <value>مثلاً Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
+        <value>وہ نام جس سے قواعد ہستی کو Graph.{نام} کے طور پر پڑھتے ہیں، مثلاً AccountId یا Payee۔ اسے ٹوکن کے طور پر محفوظ کیا جاتا ہے، کیونکہ یہ جواب اور آرکائیو پے لوڈ کی کلید اور اصول کے کوڈ کا لفظ ہے: حرف، ہندسے یا _ کے علاوہ ہر علامت _ بن جاتی ہے، لہٰذا Payee Account کو Payee_Account کے طور پر محفوظ کیا جاتا ہے۔ ماڈل کے اندر منفرد۔</value>
+        <comment>ea08f5ca</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
+        <value>مثلاً Payee</value>
+        <comment>81ff940b</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active.description" xml:space="preserve">
+        <value>درست ہونے پر ماڈل کی ہر کال پر ہستی گراف سے پڑھی جاتی ہے۔</value>
+        <comment>ba3c6a3d</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.active" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked" xml:space="preserve">
+        <value>مقفل</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked.description" xml:space="preserve">
+        <value>درست ہونے پر ہستی مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>17318987</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName" xml:space="preserve">
+        <value>فیلڈ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
+        <value>اس ماڈل کی آرکائیو کی کے طور پر نشان زدہ درخواست فیلڈ، جس کی قدر گراف میں وجود کی شناخت کرتی ہے، جیسے AccountId یا ToAccountId۔ جب گراف کی ایجز قدر کو دوسرے نام سے رکھیں تو فہرست بتاتی ہے کہ وہ کس نوڈ کے تحت ہے۔</value>
+        <comment>e7f6f811</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
+        <value>فیلڈ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
+        <value>کے ساتھ جوڑا</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
+        <value>ایج کا دوسرا سرا جس کے حقائق (تعداد، رقم، پہلی بار) اور پل درکار ہیں: اس ماڈل کے کسی دوسرے وجود کا نام، جیسے Payee کے ساتھ جوڑا ہوا Payer۔ کوئی نہ ہو تو خالی چھوڑیں۔</value>
+        <comment>102a96f7</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
+        <value>کے ساتھ جوڑا</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
+        <value>گراف</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
+        <value>وہ گراف جس کی ایجز نوڈ کا نام دیتی ہیں اور جوڑے والے وجود کے مقابل حقائق دیتی ہیں۔ ٹیننٹ کی تمام فعال ایجز کے لیے خالی چھوڑیں۔</value>
+        <comment>a3a53da6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
+        <value>جوابی پے لوڈ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload.description" xml:space="preserve">
+        <value>درست ہونے پر ہستی کا آبجیکٹ جوابی JSON میں Graph کے تحت لوٹایا جاتا ہے۔ آرکائیو کی کے ساتھ باہم مخصوص: ہستی یا تو لوٹائی جاتی ہے یا محفوظ ہوتی ہے، دونوں نہیں۔</value>
+        <comment>8648201c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable" xml:space="preserve">
+        <value>آرکائیو کی</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable.description" xml:space="preserve">
+        <value>درست ہونے پر ہستی کا آبجیکٹ رپورٹنگ اور تربیت کے لیے آرکائیو JSON میں لکھا جاتا ہے۔ Response Payload کے ساتھ باہم مخصوص۔</value>
+        <comment>87f888f3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate" xml:space="preserve">
+        <value>تخلیق کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ تخلیق کا ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser" xml:space="preserve">
+        <value>بنانے والا</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار بنائی، سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser" xml:space="preserve">
+        <value>اپ ڈیٹ کرنے والا</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار آخری بار اپ ڈیٹ کی، سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate" xml:space="preserve">
+        <value>اپ ڈیٹ کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ آخری اپ ڈیٹ کا ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version" xml:space="preserve">
+        <value>ورژن</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ ورژن نمبر، ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
+        <value>شناخت کاری</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>نوڈ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>جوڑا</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
+        <value>آؤٹ پٹ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
+        <value>آڈٹ</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>حوالہ جات</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>دوبارہ پروسیسنگ</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
+        <value>نیٹ ورک</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelGraphRecall" xml:space="preserve">
+        <value>گراف ریکال</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid" xml:space="preserve">
+        <value>ماخذ فیلڈ</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid.description" xml:space="preserve">
+        <value>ماڈل کا وہ فیلڈ جسے اخراج پڑھتا ہے، جو درخواست کے XPath، بلٹ اِن فنکشنز، تجرید کے قواعد، تجرید کے حسابات، TTL کاؤنٹرز، HTTP موافقتوں اور ورک فلو ماڈل کے ایکٹیویشن قواعد میں سے منتخب ہو (ماڈل خود اپنی ان پٹ کی کی نمائندگی کرتا ہے)۔ JSON راستہ، آرکائیو کی اور ڈیٹا کی قسم اسی سے اخذ ہوتے ہیں، اور اخراج کی تفصیل تب ہی کھولی جا سکتی ہے جب فیلڈ آرکائیو کی کے طور پر نشان زد ہو۔</value>
+        <comment>9af5ba6a</comment>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>ماخذ کا رکن</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>ماخذ کی کون سی قدر پڑھی جاتی ہے: 0 خود قدر؛ ایکٹیویشن اصول کے لیے 1 مرئی، 2 جبری، 3 سایہ؛ HTTP موافقت کے لیے 4 خرابی، 5 لیبل؛ ماڈل کے لیے 10 اور اس سے اوپر ماڈل کی کسی حقیقت کو ظاہر کرتے ہیں۔ CaseWorkflowXPathFields سے ملنے والا Guid اور رکن کا جوڑا استعمال کریں۔</value>
+        <comment>2f2b16db</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
+        <value>اندراج کا نام جس سے قواعد IP انٹیلیجنس ریکارڈ کو Svirfd.{نام}.{جزو} کے طور پر پڑھتے ہیں، مثلاً Svirfd.Customer.Privacy.Vpn۔ اسے ٹوکن کے طور پر محفوظ کیا جاتا ہے، کیونکہ یہ جواب اور آرکائیو پے لوڈ کی کلید اور اصول کے کوڈ کا لفظ ہے: حرف، ہندسے یا _ کے علاوہ ہر علامت _ بن جاتی ہے، لہٰذا Customer Device کو Customer_Device کے طور پر محفوظ کیا جاتا ہے۔ ماڈل کے اندر منفرد۔</value>
+        <comment>68cce695</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
+        <value>مثلاً Customer</value>
+        <comment>d4f90c87</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active.description" xml:space="preserve">
+        <value>فعال ہونے پر ماڈل کی ہر کال پر پتہ تلاش کیا جاتا ہے۔</value>
+        <comment>a03783be</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked" xml:space="preserve">
+        <value>مقفل</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked.description" xml:space="preserve">
+        <value>فعال ہونے پر یہ اندراج مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>d3777afa</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName" xml:space="preserve">
+        <value>فیلڈ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName.description" xml:space="preserve">
+        <value>اس ماڈل کا IP ڈیٹا کی قسم والا درخواست فیلڈ جس کی قدر تلاش کیا جانے والا پتہ ہے۔</value>
+        <comment>bfb592ae</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload" xml:space="preserve">
+        <value>جوابی پے لوڈ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload.description" xml:space="preserve">
+        <value>فعال ہونے پر پورا IP انٹیلیجنس ریکارڈ جوابی JSON میں Svirfd کے تحت لوٹایا جاتا ہے۔</value>
+        <comment>bd6e75d5</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable" xml:space="preserve">
+        <value>آرکائیو</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable.description" xml:space="preserve">
+        <value>فعال ہونے پر ریکارڈ رپورٹنگ، تربیت اور کیس جرنل کے لیے آرکائیو JSON میں لکھا جاتا ہے، جو اسے تازہ تلاش سے موازنہ کر کے انحراف دکھاتا ہے۔</value>
+        <comment>08bbf83a</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative" xml:space="preserve">
+        <value>بیانیہ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative.description" xml:space="preserve">
+        <value>فعال ہونے پر ریکارڈ کے ساتھ سادہ زبان کا بیانیہ منسلک ہوتا ہے، اس لیے وہ جواب میں لوٹایا جاتا ہے اور اسی کے ساتھ آرکائیو ہوتا ہے۔ ریکارڈ میں صرف ڈیٹا رکھنے کے لیے بند کریں۔</value>
+        <comment>98a1314b</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate" xml:space="preserve">
+        <value>تخلیق کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ تخلیق کا ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser" xml:space="preserve">
+        <value>بنانے والا</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار بنائی، سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser" xml:space="preserve">
+        <value>اپ ڈیٹ کرنے والا</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار آخری بار اپ ڈیٹ کی، سرور کی طرف سے مقرر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate" xml:space="preserve">
+        <value>اپ ڈیٹ کی تاریخ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ آخری اپ ڈیٹ کا ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version" xml:space="preserve">
+        <value>ورژن</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ ورژن نمبر، ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.active" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.requestXPathName" xml:space="preserve">
+        <value>فیلڈ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Identity" xml:space="preserve">
+        <value>شناخت کاری</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Field" xml:space="preserve">
+        <value>فیلڈ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Output" xml:space="preserve">
+        <value>آؤٹ پٹ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Audit" xml:space="preserve">
+        <value>آڈٹ</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelSvirfd" xml:space="preserve">
+        <value>Svirfd</value>
+    </data>
+    <data name="option.FieldDataType.Ip" xml:space="preserve">
+        <value>IP</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled" xml:space="preserve">
+        <value>Svirfd ریموٹ تلاشیں</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled.description" xml:space="preserve">
+        <value>بند ہونے پر اس ٹیننٹ کا کوئی IP پتہ ریموٹ Svirfd سروس کو نہیں بھیجا جاتا۔ مقامی اور ڈائریکٹری تلاشیں متاثر نہیں ہوتیں۔ اسے صرف landlord بدل سکتا ہے۔</value>
+        <comment>8c1916e8</comment>
+    </data>
+    <data name="TenantRegistry.group.DataProtection" xml:space="preserve">
+        <value>ڈیٹا کا تحفظ</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl" xml:space="preserve">
+        <value>HTTP موافقت کا URL</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds" xml:space="preserve">
+        <value>HTTP موافقت کی میعاد (ملی سیکنڈ)</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl" xml:space="preserve">
+        <value>HTTP موافقت کے SSL کی توثیق</value>
+    </data>
+    <data name="TenantRegistry.group.HttpAdaptation" xml:space="preserve">
+        <value>HTTP موافقت</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ بنیادی URL جس کے ساتھ اس ٹیننٹ کے HTTP موافقت کے اینڈ پوائنٹس جوڑے جاتے ہیں۔ پوری تنصیب کا HttpAdaptationUrl استعمال کرنے کے لیے خالی چھوڑیں۔ یہ عوامی ہوسٹ کا https URL ہونا چاہیے جس میں اسناد، کوئری سٹرنگ یا فریگمنٹ نہ ہو۔</value>
+        <comment>ee19d732</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ اس ٹیننٹ کی HTTP موافقت کی کالوں کی میعاد ملی سیکنڈ میں، 100 سے 30000 کے درمیان۔ صفر پوری تنصیب کا HttpAdaptationTimeout استعمال کرتا ہے۔</value>
+        <comment>f8d39b15</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ درست ہونے پر اس ٹیننٹ کے HTTP موافقت کے اینڈ پوائنٹ کے TLS سرٹیفکیٹ کی توثیق کی جاتی ہے۔ صرف تب لاگو ہوتا ہے جب ٹیننٹ کے لیے HttpAdaptationUrl مقرر ہو۔</value>
+        <comment>2cf1b2e6</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.placeholder" xml:space="preserve">
+        <value>https://scoring.example.com</value>
+        <comment>9591a0fb</comment>
+    </data>
+    <data name="TenantRegistry.name.description" xml:space="preserve">
+        <value>کرایہ دار کا ظاہری نام، جو ٹیننٹ سوئچر اور انتظام &gt; سیکیورٹی &gt; ٹیننٹس میں دکھایا جاتا ہے۔ انسٹالیشن کے تمام ٹیننٹس میں منفرد (اس ٹیبل کا اپنا کوئی والد دائرہ نہیں جس میں منفرد ہو)۔</value>
+        <comment>9a55131b</comment>
+    </data>
+    <data name="TenantRegistry.name.placeholder" xml:space="preserve">
+        <value>مثلاً Acme Bank</value>
+        <comment>c18a9b46</comment>
+    </data>
+    <data name="TenantRegistry.active.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو ٹیننٹ استعمال کے لیے دستیاب ہے (مثلاً ٹیننٹ سوئچر سے منتخب کیا جا سکتا ہے)۔</value>
+        <comment>81029c1e</comment>
+    </data>
+    <data name="TenantRegistry.locked.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو ٹیننٹ صرف پڑھنے کے لیے مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>01ae7e98</comment>
+    </data>
+    <data name="TenantRegistry.createdDate.description" xml:space="preserve">
+        <value>سرور کی تفویض کردہ تخلیق کی ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="TenantRegistry.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ ٹیننٹ بنایا، سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>8352b7ce</comment>
+    </data>
+    <data name="TenantRegistry.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے اس ٹیننٹ کو حال ہی میں اپ ڈیٹ کیا، سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>6fe961d0</comment>
+    </data>
+    <data name="TenantRegistry.updatedDate.description" xml:space="preserve">
+        <value>سرور کی تفویض کردہ تازہ ترین اپ ڈیٹ کی ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="TenantRegistry.version.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ ورژن نمبر، ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistry.name.description" xml:space="preserve">
+        <value>رول کا ظاہری نام، جو منتظمین کو اجازتیں یا صارفین تفویض کرتے وقت دکھایا جاتا ہے۔ ٹیننٹ کے اندر منفرد (بڑے چھوٹے حروف کی تمیز کے بغیر)۔</value>
+        <comment>31293430</comment>
+    </data>
+    <data name="RoleRegistry.name.placeholder" xml:space="preserve">
+        <value>مثلاً فراڈ تجزیہ کار</value>
+        <comment>07225315</comment>
+    </data>
+    <data name="RoleRegistry.active.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو رول کو صارف یا ماڈل کو تفویض کیا جا سکتا ہے۔</value>
+        <comment>bd788127</comment>
+    </data>
+    <data name="RoleRegistry.locked.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو رول صرف پڑھنے کے لیے مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>5ae0abde</comment>
+    </data>
+    <data name="RoleRegistry.createdDate.description" xml:space="preserve">
+        <value>سرور کی تفویض کردہ تخلیق کی ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="RoleRegistry.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ رول بنایا، سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>8ec04d32</comment>
+    </data>
+    <data name="RoleRegistry.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے اس رول کو حال ہی میں اپ ڈیٹ کیا، سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>fb01581b</comment>
+    </data>
+    <data name="RoleRegistry.updatedDate.description" xml:space="preserve">
+        <value>سرور کی تفویض کردہ تازہ ترین اپ ڈیٹ کی ٹائم اسٹیمپ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="RoleRegistry.version.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ ورژن نمبر، ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistryPermission.permissionSpecificationId.description" xml:space="preserve">
+        <value>رول کو دی جانے والی اجازت کی تصریح کا شناخت کنندہ -- وہی عدد جس کے مقابل ہر سروس کی اجازت کی جانچ مستقل طور پر لکھی گئی ہے۔ اجازت کی تصریحات کے کیٹلاگ کی موجودہ قطار کا حوالہ ہونا چاہیے۔</value>
+        <comment>a04fe2e8</comment>
+    </data>
+    <data name="RoleRegistryPermission.active.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو یہ اجازت کی تفویض نافذ ہے۔ غلط ہو تو نظر انداز کی جاتی ہے اور رول کو اجازت نہیں ملتی۔</value>
+        <comment>f16785e0</comment>
+    </data>
+    <data name="RoleRegistryPermission.locked.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو یہ تفویض مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>51b4242c</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار بنائی۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdDate.description" xml:space="preserve">
+        <value>اس قطار کی تخلیق کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے اس قطار کو آخری بار اپ ڈیٹ کیا۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedDate.description" xml:space="preserve">
+        <value>اس قطار کی آخری اپ ڈیٹ کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="RoleRegistryPermission.version.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ پرامید ہم وقتی ورژن نمبر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="PermissionSpecification.id.description" xml:space="preserve">
+        <value>اس اجازت کی تصریح کا سرور کا تفویض کردہ عددی شناخت کنندہ -- وہی عدد جس کے مقابل ہر سروس کی اجازت کی جانچیں مستقل طور پر لکھی گئی ہیں۔ صرف پڑھنے کے لیے: کیٹلاگ ڈیٹا بیس مائیگریشن سے بھرا جاتا ہے، اس API کے ذریعے بنایا یا ترمیم نہیں کیا جاتا۔</value>
+        <comment>d881018b</comment>
+    </data>
+    <data name="PermissionSpecification.name.description" xml:space="preserve">
+        <value>اجازت کی تصریح کا ظاہری نام، جو رول کی اجازتیں دیتے وقت اجازت ڈراپ ڈاؤن میں دکھایا جاتا ہے۔ صرف پڑھنے کے لیے: کیٹلاگ ڈیٹا بیس مائیگریشن سے بھرا جاتا ہے، اس API کے ذریعے بنایا یا ترمیم نہیں کیا جاتا۔</value>
+        <comment>cda60556</comment>
+    </data>
+    <data name="UserRegistry.name.description" xml:space="preserve">
+        <value>صارف کا سائن اِن نام، جو تصدیق پر جاری ہونے والے JSON Web Token کے Name کلیم سے مطابقت رکھتا ہے۔ ٹیننٹ کے اندر منفرد۔</value>
+        <comment>1114b6a1</comment>
+    </data>
+    <data name="UserRegistry.roleRegistryGuid.description" xml:space="preserve">
+        <value>رول رجسٹری کا شناخت کنندہ جس کو یہ صارف تفویض ہے۔ صارف کا ٹیننٹ اور اس کی اجازتیں طے کرتا ہے۔</value>
+        <comment>f99c9842</comment>
+    </data>
+    <data name="UserRegistry.email.description" xml:space="preserve">
+        <value>صارف کا ای میل پتہ، جو اکاؤنٹ ہولڈر کی شناخت کے لیے استعمال ہوتا ہے۔ عارضی پاس ورڈ پہنچانے کے لیے استعمال نہیں ہوتا، جو ری سیٹ کرنے والے کو ایک بار واپس کیا جاتا ہے۔</value>
+        <comment>2767b97d</comment>
+    </data>
+    <data name="UserRegistry.email.placeholder" xml:space="preserve">
+        <value>name@example.com</value>
+        <comment>7b17fb0b</comment>
+    </data>
+    <data name="UserRegistry.wirePasswordHash.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو پاس ورڈ ری سیٹ کے عمل سے جاری ہونے والے عارضی پاس ورڈ کو صارف کے Name کے ساتھ مزید سالٹ کیا جاتا ہے اور Argon2 ہیشنگ سے پہلے SHA-256 سے ہیش کیا جاتا ہے ('wire' پاس ورڈ فارمیٹ جس کی کچھ کلائنٹ انٹیگریشنز توقع کرتی ہیں)۔ ری سیٹ کرنے والے کو پاس ورڈ دکھانے کا طریقہ نہیں بدلتا۔</value>
+        <comment>13612f72</comment>
+    </data>
+    <data name="UserRegistry.passwordLocked.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو بار بار ناکام پاس ورڈ کوششوں کے بعد اکاؤنٹ مقفل ہے اور پاس ورڈ ری سیٹ لاک ہٹانے تک تصدیق نہیں کر سکتا۔ یہاں صرف پڑھنے کے لیے؛ صرف پاس ورڈ ری سیٹ کے عمل سے ہٹتا ہے۔</value>
+        <comment>6c727df1</comment>
+    </data>
+    <data name="UserRegistry.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="UserRegistry.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ اکاؤنٹ بنایا۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>7eb019f3</comment>
+    </data>
+    <data name="UserRegistry.createdDate.description" xml:space="preserve">
+        <value>اس اکاؤنٹ کی تخلیق کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>2c31adef</comment>
+    </data>
+    <data name="UserRegistry.version.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ پرامید ہم وقتی ورژن نمبر، ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="UserRegistry.inheritedId.description" xml:space="preserve">
+        <value>پچھلی انسٹالیشن کی قطار کی تحفظی درآمد سے منتقل شدہ شناخت کنندہ، اگر یہ اکاؤنٹ وہیں سے آیا ہو۔ بصورت دیگر نہ بھرا جاتا ہے نہ استعمال ہوتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>cacf7d8d</comment>
+    </data>
+    <data name="UserRegistry.active.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو صارف تصدیق کر سکتا ہے۔ غلط ہو تو پاس ورڈ درست ہونے سے قطع نظر سائن اِن مسترد کیا جاتا ہے۔</value>
+        <comment>13f02082</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.description" xml:space="preserve">
+        <value>OpenTelemetry کاؤنٹر کا نام جو مطابقت پر بڑھتا ہے، مثلاً "jube.logcounter.postgres_deadlock"۔ فعال قطاروں میں منفرد، بڑے چھوٹے حروف کی تمیز کے بغیر۔ صرف حروف، اعداد، '.', '_' اور '-'، OpenTelemetry انسٹرومنٹ کے ناموں کی روایات کے مطابق۔</value>
+        <comment>49fd6ad9</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.placeholder" xml:space="preserve">
+        <value>jube.logcounter.postgres_deadlock</value>
+        <comment>415927e2</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.description" xml:space="preserve">
+        <value>ایک .NET ریگولر ایکسپریشن جو اس انسٹینس تک پہنچنے والی ہر غیر ساختہ لاگ لائن/پیغام پر جانچا جاتا ہے (ApplicationLogEntry، PostgresLogEntry، ContainerLogEntry، RespSlowOperation، EtcdClusterEvent، PatroniClusterEvent)۔ ہر مطابقت Name کو ایک سے بڑھاتی ہے۔ کمپائل ہونا ضروری ہے -- محفوظ کرتے وقت جانچا جاتا ہے، مطابقت کے وقت نہیں۔ جہاں پیٹرن اجازت دے مطابقت لکیری وقت میں چلتی ہے؛ لُک اراؤنڈ، بیک ریفرنس یا ایٹمک گروپ والے پیٹرن بیک ٹریکنگ میچر پر آ جاتے ہیں جو فی لائن 100 ملی سیکنڈ تک محدود ہے، اور جو اصول لگاتار پانچ لائنوں پر وقت ختم کرے وہ اگلی ایک منٹ کی تازہ کاری تک معطل رہتا ہے۔</value>
+        <comment>dfb2a18d</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.placeholder" xml:space="preserve">
+        <value>deadlock detected</value>
+        <comment>5561729c</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.active.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو یہ اصول آنے والی لاگ لائنوں پر جانچا جاتا ہے۔ غلط ہو تو نظر انداز کیا جاتا ہے (اور اس کا کاؤنٹر بس بڑھنا بند کر دیتا ہے -- قطار حذف نہیں ہوتی)۔</value>
+        <comment>d7167dd5</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.locked.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو یہ قطار مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار بنائی۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdDate.description" xml:space="preserve">
+        <value>اس قطار کی تخلیق کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے اس قطار کو آخری بار اپ ڈیٹ کیا۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedDate.description" xml:space="preserve">
+        <value>اس قطار کی آخری اپ ڈیٹ کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.version.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ پرامید ہم وقتی ورژن نمبر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.description" xml:space="preserve">
+        <value>OpenTelemetry انسٹرومنٹ/کاؤنٹر کا عین نام جس کی برآمد روکنی ہے، مثلاً "jube.engine.logs.warn.count"۔ مکمل طور پر، بڑے چھوٹے حروف کی تمیز کے بغیر ملایا جاتا ہے -- کوئی وائلڈ کارڈ نہیں۔ صرف حروف، اعداد، '.', '_', '/' اور '-'۔ فعال قطاروں میں منفرد۔ ہر انسٹرومنٹ پر لاگو ہوتا ہے، بشمول وہ جو OpenTelemetryLogCounter متحرک طور پر بناتا ہے: وہاں خارج شدہ نام کبھی بنتا ہی نہیں، اس لیے کبھی بڑھنا شروع نہیں کرتا۔ ہر دوسرے پہلے سے موجود نامزد کاؤنٹر کے لیے یہ صرف اس انسٹرومنٹ پر اثر کرتا ہے جو ابھی فعال طور پر برآمد نہیں کر رہا -- جو پہلے سے برآمد کر رہا ہے وہ پروسیس ری اسٹارٹ تک جاری رکھتا ہے۔</value>
+        <comment>7e24ca9e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.placeholder" xml:space="preserve">
+        <value>jube.engine.logs.warn.count</value>
+        <comment>2ddc8a48</comment>
+    </data>
+    <data name="OpenTelemetryExclude.active.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو یہ اخراج نافذ ہے۔ غلط ہو تو نظر انداز کیا جاتا ہے (انسٹرومنٹ معمول کے مطابق برآمد ہوتا ہے، کسی دوسرے اخراج کے تابع)۔</value>
+        <comment>7d0dc62e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.locked.description" xml:space="preserve">
+        <value>جب قدر درست ہو تو یہ قطار مقفل ہے اور اسے ترمیم یا حذف نہیں کیا جا سکتا۔</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے یہ قطار بنائی۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdDate.description" xml:space="preserve">
+        <value>اس قطار کی تخلیق کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedUser.description" xml:space="preserve">
+        <value>وہ صارف جس نے اس قطار کو آخری بار اپ ڈیٹ کیا۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedDate.description" xml:space="preserve">
+        <value>اس قطار کی آخری اپ ڈیٹ کی ٹائم اسٹیمپ (UTC)۔ سرور کی تفویض کردہ۔ صرف پڑھنے کے لیے۔</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.version.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ پرامید ہم وقتی ورژن نمبر۔ صرف پڑھنے کے لیے۔</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>نوٹیفکیشنز</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>پروسیس ٹاسک ای میل</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ آیا اس ٹیننٹ کے لوگوں کو ای میل کی جائے جب کوئی پروسیس ٹاسک ان کا منتظر ہو یا تاخیر کا شکار ہو جائے: 0 انسٹالیشن کی ترتیب استعمال کریں (ماحولیاتی متغیر ProcessTaskEmail)، 1 آن، 2 آف۔ جو ٹاسک ایک شخص کے پاس ہو اسی کو ای میل کیا جاتا ہے، اور جو ٹاسک کسی رول کو پیش کیا گیا ہو وہ رول کے ہر فرد کو ای میل کیا جاتا ہے۔ جس کا ای میل پتہ نہ ہو اسے ای میل نہیں کی جاتی، اور ہر شخص کو ہر ٹاسک کے بارے میں ایک بار اور تاخیر ہونے پر ایک بار مزید ای میل کی جاتی ہے۔</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>پروسیس ٹاسک ای میل کی زبان</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ اس ٹیننٹ کے لوگوں کو بھیجی جانے والی پروسیس ٹاسک ای میلز کی زبان: 0 انسٹالیشن کی ترتیب استعمال کریں (ماحولیاتی متغیر ProcessTaskEmailLanguage)، 1 انگریزی، 2 پولش، 3 عربی، 4 جارجین، 5 انڈونیشین، 6 سویڈش، 7 اردو، 8 ہندی، 9 فرانسیسی، 10 ہسپانوی۔ یہ ٹیننٹ کی زبان ہے کیونکہ جس زبان میں کوئی شخص اسکرین پڑھتا ہے وہ اس کے براؤزر میں منتخب ہوتی ہے اور شخص کے ساتھ محفوظ نہیں ہوتی۔</value>
+        <comment>7196c9ef</comment>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>انسٹالیشن کی ترتیب استعمال کریں</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
+        <value>لوگوں کو ان کے ٹاسکس کے بارے میں ای میل کریں</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>ٹاسکس کے بارے میں کبھی ای میل نہ کریں</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>انسٹالیشن کی ترتیب استعمال کریں</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>وہ آئیکن جو ماخذ نوڈ پر اور اس کی نوڈ قسم کی لیجنڈ میں بنایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو گراف کلید کے نام سے ایک آئیکن چن لیتا ہے۔ جب دو ایج تعریفیں ایک ہی نوڈ قسم کو مختلف آئیکن دیں تو سب سے چھوٹے شناختی نمبر والی تعریف کا آئیکن لاگو ہوتا ہے۔</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>وہ آئیکن جو منزل نوڈ پر اور اس کی نوڈ قسم کی لیجنڈ میں بنایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو گراف کلید کے نام سے ایک آئیکن چن لیتا ہے۔</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>وہ آئیکن جو گراف میں خود لنک پر اور لیجنڈ میں دکھایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو لنک سادہ لکیر کے طور پر دکھایا جاتا ہے۔</value>
+        <comment>87dc8e7d</comment>
+    </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>واقعہ</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>کرتا ہے</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>ملانے کا پیغام</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>عمل کو دیے جانے والے متغیرات</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>عمل کے مرحلے سے ہونے والے واقعات پر ردعمل (چکر بن سکتا ہے)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>ہر کیس پر ایک نمونہ</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>فی منٹ آغاز</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>بیک وقت نمونے</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>بائنڈنگ کے زیرِ انتظام</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>عمل کے چلنے کے دوران</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>شناخت کاری</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>ٹرگر</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>حدود</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>واقعہ</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>کرتا ہے</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>بائنڈنگ کے زیرِ انتظام</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>عمل شروع کرتا ہے</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>منتظر عمل کو پیغام بھیجتا ہے</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>کچھ نہیں</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>کیس بند نہیں ہو سکتا</value>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>درست ہونے پر اس ایکٹیویشن قاعدے کے مطابق ہونے کے نتیجے میں ایک BPMN عمل شروع ہوتا ہے۔ یہ عمل کیس کے بغیر چلتا ہے اور مماثلت کے Entity Analysis Model Instance Entry Guid سے شناخت کیا جاتا ہے۔ شیڈو موڈ میں موجود قاعدہ کبھی کوئی عمل شروع نہیں کرتا۔</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>شروع کیے جانے والے BPMN عمل کی تعریفی کلید۔ جب EnableProcess درست ہو تو درکار ہے، زیادہ سے زیادہ 64 حروف، اور عمل کا ایک منظور شدہ ورژن ہونا ضروری ہے۔</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>اس قطار کے ایک منٹ کے نمونے کے لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>پس منظر جاب کا مستقل نام، مثلاً CachePruneTask، GraphJobs:Build یا Purge:OpenTelemetryMetric۔ جاب نے کچھ نہ کیا ہو تب بھی ہر منٹ ایک قطار لکھی جاتی ہے۔</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>اس نوڈ کا ہوسٹ نام جس نے یہ قطار لکھی۔</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>جب تک جاب کا لوپ یا سروس چل رہی ہو تو 1، ختم ہونے یا خراب ہونے پر 0۔ جو جاب ہمیشہ چلتی رہنی چاہیے اس پر 0 کا مطلب ہے کہ جاب مر چکی ہے: وجہ کے لیے LastError اور LastFailedDate دیکھیں۔</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>نمونہ لیتے وقت اس جاب نام والے کتنے لوپ یا ٹاسک ابھی چل رہے ہیں۔</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>اس منٹ میں مکمل ہونے والے چکر یا آئٹمز، کامیاب ہوں یا نہ ہوں۔</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>اس منٹ کے وہ رنز جو ناکام ہوئے۔</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>اس منٹ کے وہ رنز جن کے پاس کرنے کو کچھ نہ تھا یا جنہوں نے اپنا کام مؤخر کر دیا۔</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>اس منٹ میں پروسیس کی گئی چیزیں، مثلاً صاف کی گئی قطاریں، خالی کیے گئے ایونٹس یا آگے بھیجے گئے پیغامات۔</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>اس منٹ میں مکمل ہونے والے رنز میں صرف ہونے والے کل ملی سیکنڈ؛ اوسط کے لیے Runs سے تقسیم کریں۔</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>اس منٹ میں مکمل ہونے والا سب سے سست واحد رن، ملی سیکنڈ میں۔</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>نمونہ لیتے وقت سب سے پرانا جاری رن کتنی دیر سے چل رہا تھا، ملی سیکنڈ میں؛ کوئی جاری نہ ہو تو 0۔ جاب کی معمول کی زیادہ سے زیادہ قدر سے کہیں زیادہ قدر کا مطلب ہے کہ جاب پھنس گئی ہے۔</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>نمونہ لیتے وقت تک لگاتار کتنے رنز ناکام ہوئے تھے؛ اگلی کامیابی پر صفر ہو جاتا ہے۔ 3 یا اس سے زیادہ والی جاب کے بارے میں لاگ میں تنبیہ کی جاتی ہے۔</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>حالیہ ترین رن شروع ہونے کا UTC وقت، اگر نوڈ شروع ہونے کے بعد کوئی ہوا ہو۔</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>حالیہ ترین رن ختم ہونے کا UTC وقت، اگر نوڈ شروع ہونے کے بعد کوئی ہوا ہو۔</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>حالیہ ترین ناکامی یا غیر متوقع اختتام کا UTC وقت، اگر نوڈ شروع ہونے کے بعد کوئی ہوا ہو۔</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>حالیہ ترین ناکامی کی قسم، اس کے بعد ایک حوالہ، مثلاً DatabaseTimeout (ref 1a2b3c4d)؛ استثنا کا متن کبھی نہیں۔ مکمل خرابی تلاش کرنے کے لیے ایپلیکیشن لاگ میں حوالہ تلاش کریں۔</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>اس قطار کے ایک منٹ کے وقفے کے لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>اسٹیٹمنٹس چلانے والے کالر کا مستقل نام، مثلاً AskJooby، DashboardCard، CaseForm یا Other۔ قطاریں صرف ان وقفوں کے لیے ہوتی ہیں جن میں کنزیومر نے کچھ چلایا۔</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>اس نوڈ کا ہوسٹ نام جس نے یہ قطار لکھی۔</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>اس وقفے میں چلائی گئی اسٹیٹمنٹس، نتیجہ کچھ بھی ہو۔</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>وہ اسٹیٹمنٹس جو ٹائم آؤٹ یا منسوخی کے علاوہ کسی بھی وجہ سے ناکام ہوئیں۔</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>وہ اسٹیٹمنٹس جو اسٹیٹمنٹ ٹائم آؤٹ (SQLSTATE 57014) یا کلائنٹ کمانڈ ٹائم آؤٹ سے روکی گئیں۔</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>وہ اسٹیٹمنٹس جو کالر نے منسوخ کیں، مثلاً براؤزر ٹیب بند ہونے یا شٹ ڈاؤن کی وجہ سے۔</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>وہ اسٹیٹمنٹس جن کا نتیجہ قطاروں کی حد کی وجہ سے کاٹ دیا گیا یا مسترد کر دیا گیا۔</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>اس وقفے میں اسٹیٹمنٹس سے لوٹائی گئی قطاریں۔</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>اسٹیٹمنٹس چلانے میں صرف ہونے والے کل ملی سیکنڈ؛ اوسط کے لیے Executions سے تقسیم کریں۔</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>اس وقفے کی سب سے سست واحد اسٹیٹمنٹ، ملی سیکنڈ میں۔</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>اس قطار کے ایک منٹ کے نمونے کے لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>کیو، بفر، بیک لاگ یا گیج کا مستقل نام، مثلاً CaseNarrativeRefreshQueue، WafAttackCapture، ApplicationLogCapture، ProcessOutbox:Dead، AMQP:jubeProcesses یا ConnectionPool:Busy۔ کیو خالی ہو تب بھی ہر منٹ ایک قطار لکھی جاتی ہے۔</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>اس نوڈ کا ہوسٹ نام جس نے یہ قطار لکھی۔</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>نمونہ لیتے وقت انتظار میں موجود آئٹمز: ProcessOutbox کیوز کے لیے قطاریں، AMQP کیوز کے لیے پیغامات۔ AMQP :Consumers اور ConnectionPool گیجز کے لیے یہ خود گیج کی قدر ہے۔</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>منٹ میں نظر آنے والی سب سے زیادہ Depth جہاں کیو اسے کم لاگت میں ٹریک کرتی ہو؛ ورنہ Depth کے برابر۔</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>منٹ میں شامل کیے گئے آئٹمز، جہاں کیو پہلے سے انہیں گنتی ہو؛ ورنہ 0۔</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>منٹ میں نکالے گئے آئٹمز، جہاں کیو پہلے سے انہیں گنتی ہو؛ ورنہ 0۔</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>منٹ میں کیو بھر جانے کی وجہ سے مسترد یا ضائع کیے گئے آئٹمز، جہاں کیو پہلے سے انہیں گنتی ہو؛ ورنہ 0۔ 0 سے اوپر کسی بھی قدر کا مطلب ہے کہ کام ضائع ہوا۔</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>نمونہ لیتے وقت انتظار میں سب سے پرانے آئٹم کی عمر ملی سیکنڈ میں، جہاں معلوم ہو؛ جہاں کیو نہ بتا سکے وہاں خالی۔</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>پروننگ پاس شروع ہونے اور اس کی قطار لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اس Entity Analysis Model کا نام جس کے پے لوڈ کیش کی پروننگ ہوئی؛ ماڈل اب موجود نہ ہو تو خالی۔</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>وہ حوالہ تاریخ جسے پروننگ پاس نے یہ طے کرتے وقت اپنا 'اب' مانا کہ کون سی اندراجات ختم المیعاد ہو چکی ہیں۔</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>اس پاس نے پے لوڈ کیش سے ختم المیعاد کتنی سورٹڈ سیٹ اندراجات ہٹائیں۔</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>پاس کی ہٹائی ہوئی سب سے پرانی اندراج کی حوالہ تاریخ۔</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>پاس کی ہٹائی ہوئی سب سے نئی اندراج کی حوالہ تاریخ۔</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>پاس ختم ہونے کا UTC وقت؛ جب تک چل رہا ہو یا بغیر ختم ہوئے رک گیا ہو تو خالی۔</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>بیچ میں کتنا وقت لگا، ملی سیکنڈ میں، قطار بننے سے بیچ ختم ہونے تک؛ بیچ نامکمل ہو یا کبھی ختم نہ ہوا ہو تو خالی۔</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>اس Entity Analysis Model کا شناخت کنندہ جس کے پے لوڈ کیش کی پروننگ ہوئی۔</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>پروننگ پاس شروع ہونے اور اس کی قطار لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اس Entity Analysis Model کا نام جس کے تازہ ترین پے لوڈ کیش کی پروننگ ہوئی؛ ماڈل اب موجود نہ ہو تو خالی۔</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>اس تازہ ترین کاؤنٹ کا نام جس کی پاس نے پروننگ کی۔ یہ ترتیب شدہ کاؤنٹر کا نام ہے، ٹرانزیکشن سے لی گئی کوئی قدر کبھی نہیں۔</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>وہ حوالہ تاریخ جسے پروننگ پاس نے یہ طے کرتے وقت اپنا 'اب' مانا کہ کون سی اندراجات ختم المیعاد ہو چکی ہیں۔</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>اس پاس نے تازہ ترین پے لوڈ کیش سے ختم المیعاد کتنی سورٹڈ سیٹ اندراجات ہٹائیں۔</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>پاس کی ہٹائی ہوئی سب سے پرانی اندراج کی حوالہ تاریخ۔</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>پاس کی ہٹائی ہوئی سب سے نئی اندراج کی حوالہ تاریخ۔</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>پاس ختم ہونے کا UTC وقت؛ جب تک چل رہا ہو یا بغیر ختم ہوئے رک گیا ہو تو خالی۔</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>بیچ میں کتنا وقت لگا، ملی سیکنڈ میں، قطار بننے سے بیچ ختم ہونے تک؛ بیچ نامکمل ہو یا کبھی ختم نہ ہوا ہو تو خالی۔</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>اس Entity Analysis Model کا شناخت کنندہ جس کے تازہ ترین پے لوڈ کیش کی پروننگ ہوئی۔</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>ہٹانے کا پاس شروع ہونے اور اس کی قطار لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>اس TTL کاؤنٹر کا نام جس کی ختم المیعاد اندراجات ہٹائی گئیں؛ کاؤنٹر اب موجود نہ ہو تو خالی۔</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اس Entity Analysis Model کا نام جس سے TTL کاؤنٹر تعلق رکھتا ہے؛ اب موجود نہ ہو تو خالی۔</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>وہ حوالہ تاریخ جسے ہٹانے کے پاس نے یہ طے کرتے وقت اپنا 'اب' مانا کہ کون سی اندراجات ختم المیعاد ہو چکی ہیں۔</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>اس پاس نے کیش سے ختم المیعاد کتنی ہیش سیٹ اندراجات ہٹائیں۔</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>پاس کی ہٹائی ہوئی سب سے پرانی اندراج کی حوالہ تاریخ۔</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>پاس کی ہٹائی ہوئی سب سے نئی اندراج کی حوالہ تاریخ۔</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>پاس ختم ہونے کا UTC وقت؛ جب تک چل رہا ہو یا بغیر ختم ہوئے رک گیا ہو تو خالی۔</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>بیچ میں کتنا وقت لگا، ملی سیکنڈ میں، قطار بننے سے بیچ ختم ہونے تک؛ بیچ نامکمل ہو یا کبھی ختم نہ ہوا ہو تو خالی۔</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>اس TTL کاؤنٹر کا شناخت کنندہ جس کی ختم المیعاد اندراجات ہٹائی گئیں۔</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>اس کلید کے کاؤنٹرز فلش ہونے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>اس نوڈ کا ہوسٹ نام جس کے مقامی کیش سے یہ کاؤنٹرز تعلق رکھتے ہیں؛ کیش انسٹینس کی قطار موجود نہ ہو تو خالی۔</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>کیش کی ساختی کلید جس سے کاؤنٹرز تعلق رکھتے ہیں، مثلاً Payload:&lt;model id&gt;:&lt;identifier&gt;۔ ٹرانزیکشن کی قدر کبھی نہیں۔</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اس کلید کی درخواستیں۔</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اس کلید کی وہ درخواستیں جو مقامی کیش میں نہ ملیں اور ریموٹ کیش تک گئیں۔</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اس کلید کی کیش شدہ قدروں کو کھولنے میں صرف ہونے والا کل وقت، مائیکرو سیکنڈ میں۔</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اس کلید کے مقامی کیش پر لاگو ہونے والے ہیش سیٹ سبسکرپشن ایونٹس۔</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اس کلید پر لاگو ہونے والی ہیش ہٹانے کی کارروائیاں۔</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد ہیش ہٹانے کی وہ کارروائیاں جنہیں مقامی کیش میں کچھ نہ ملا۔</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد سبسکرپشن کے ذریعے موصول ہونے والی ہیش ہٹانے کی کارروائیاں۔</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد سبسکرپشن کی وہ ہیش ہٹانے کی کارروائیاں جنہیں مقامی کیش میں کچھ نہ ملا۔</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد وہ درخواستیں جو مقامی اور ریموٹ دونوں کیش میں نہ ملیں۔</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>مقامی کیش کے ان اعداد و شمار کے فلش ہونے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>اس نوڈ کا ہوسٹ نام جس کے مقامی کیش سے یہ اعداد و شمار تعلق رکھتے ہیں؛ کیش انسٹینس کی قطار موجود نہ ہو تو خالی۔</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>فلش کے وقت مقامی کیش کا سائز، بائٹس (B) میں۔</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>فلش کے وقت مقامی کیش میں اندراجات کی تعداد۔</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد مقامی کیش سے پڑھے گئے بائٹس۔</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد مقامی کیش سے پڑھنے کی تعداد۔</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد مقامی کیش میں شامل کیے گئے بائٹس۔</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد مقامی کیش میں شامل کی گئی اندراجات۔</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد مقامی کیش سے ہٹائے گئے بائٹس۔</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد مقامی کیش سے ہٹائی گئی اندراجات۔</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد کیش بھر جانے کی وجہ سے LRU (سب سے کم حالیہ استعمال) پالیسی کے تحت نکالے گئے بائٹس۔</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد کیش بھر جانے کی وجہ سے LRU (سب سے کم حالیہ استعمال) پالیسی کے تحت نکالی گئی اندراجات۔</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اپ ڈیٹس سے تبدیل کیے گئے بائٹس۔</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>پچھلے فلش کے بعد اپ ڈیٹس سے تبدیل کی گئی اندراجات۔</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>اس مشاہدے کے لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>اس نوڈ کا ہوسٹ نام جس کی ہیش کیش اسمبلیوں کو یہ اعداد و شمار بیان کرتے ہیں؛ انسٹینس کی قطار موجود نہ ہو تو خالی۔</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>اس مشاہدے کے وقت نوڈ کے پاس موجود کمپائل شدہ ہیش کیش اسمبلیوں کی تعداد۔</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>ان اسمبلیوں کا کل سائز بائٹس (B) میں۔</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>عمل درآمد ریکارڈ ہونے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>اس ڈیش بورڈ ڈیٹا سورس کا نام جو چلایا گیا؛ ڈیٹا سورس اب موجود نہ ہو تو خالی۔</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>اس ڈیش بورڈ کا نام جس سے ڈیٹا سورس تعلق رکھتا ہے؛ اب موجود نہ ہو تو خالی۔</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس کی جانب سے ڈیٹا سورس چلایا گیا۔</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded جب کوئی خرابی ریکارڈ نہ ہوئی ہو، Timed out جب خرابی اسٹیٹمنٹ یا کمانڈ ٹائم آؤٹ ہو، ورنہ Failed۔</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>عمل درآمد سے واپس آنے والے ریکارڈز کی تعداد، ناکامی پر 0۔</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>عمل درآمد میں کتنا وقت لگا، ملی سیکنڈ میں، ناکام یا ٹائم آؤٹ ہونے والے سمیت۔</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>ناکام عمل درآمد کی قسم: Timeout جب بیان کی میعاد نے اسے روکا، RowLimit جب نتیجہ یا کوئی قدر سائز کی حد سے بڑھ گئی، ورنہ Failed؛ کامیابی پر خالی۔ خرابی کا متن یہاں کبھی واپس نہیں کیا جاتا اور پیرامیٹر کی قدریں کبھی ریکارڈ نہیں کی جاتیں۔</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>سرور کا تفویض کردہ قطار کا شناخت کنندہ؛ فہرست میں تازہ ترین پہلے۔</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>اسٹیٹمنٹ ختم ہونے اور اس کی قطار لکھے جانے کی ٹائم اسٹیمپ (UTC)۔</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>وہ صارف جس کی Ask Jooby گفتگو نے اسٹیٹمنٹ چلائی۔</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded جب اسٹیٹمنٹ چل گئی، Timed out جب ڈیٹا بیس یا کلائنٹ نے انتظار چھوڑ دیا، ورنہ Failed۔ خرابی کا متن خود نہیں دکھایا جاتا۔</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>اسٹیٹمنٹ سے واپس آنے والی قطاروں کی تعداد، ناکامی پر 0۔</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>اسٹیٹمنٹ میں کتنا وقت لگا، ملی سیکنڈ میں، ناکام یا ٹائم آؤٹ ہونے والی سمیت۔</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>اس قطار کا نمونہ لیتے وقت ان میموری انوک قطار میں انتظار کرنے والی غیر ہم وقتی ماڈل انووکیشنز کی تعداد۔</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>اس قطار کا نمونہ لیتے وقت اپنے جواب کے منتظر غیر ہم وقتی کال بیکس کی تعداد۔</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>اس قطار کا نمونہ لیتے وقت ان مضمر غیر ہم وقتی انووکیشنز کی تعداد جن کی ری کال میں تاخیر ہو چکی تھی۔</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>صارف کا لاگ اِن</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>شناخت</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>تخلیق کی تاریخ</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>صارف</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>ناکام</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>توثیق کی قسم</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>اسکیم</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>ناکامی کی قسم</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>ناکامی کی وجہ</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>ناکامی کا پیغام</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>ریموٹ آئی پی</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>مقامی آئی پی</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>صارف ایجنٹ</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>صارف، آئی پی، صارف ایجنٹ، ناکامی کا پیغام شامل ہو</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>صارف کا لاگ آؤٹ</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>شناخت</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>لاگ آؤٹ کا وقت</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>صارف</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>کرایہ دار</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>وجہ</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>وجہ</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>نتیجہ</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>نتیجہ</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>ریموٹ آئی پی</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>مقامی آئی پی</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>صارف ایجنٹ</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>سیشن کا آغاز</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>سیشن</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>ختم کرنے والا</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>پیغام</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>صارف، ختم کرنے والا، آئی پی، صارف ایجنٹ، پیغام شامل ہو</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>غیر مختص</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>مختص</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>ابتدائی گنتی</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>پروسیسنگ جاری</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>مکمل</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>ناکام</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>ماڈل</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>سے</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>تک</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>رقم</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>"تک" اسی قسم کی چیز ہے جو "سے" ہے</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>دوسرے نام والے نوڈ سے ملائیں</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>"سے" وہی ہے جو</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>"تک" وہی ہے جو</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>جوڑتا ہے</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>ماڈل</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>سے</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>تک</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>وہ ماڈل جس کی لین دین سے یہ ایج بنتی ہے۔ سے، تک اور رقم اسی ماڈل کی فیلڈز ہیں۔ جب دو ماڈلز کی ایجز ایک ہی نوڈ کا نام لیں تو وہ اسی نوڈ کو بھرتے ہیں۔</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>درست ہونے پر "تک" کی قدر "سے" والے نوڈ کے تحت رکھی جاتی ہے، مثلاً ایک اکاؤنٹ دوسرے اکاؤنٹ کو ادائیگی کرے، تاکہ زنجیریں جڑ جائیں۔ جو کالر نہ یہ بھیجے اور نہ "دوسرے نام والے نوڈ سے ملائیں"، اس کی From Node Key اور To Node Key ویسے ہی محفوظ ہوتی ہیں جیسے بھیجی گئیں۔</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>درست ہونے پر "سے" یا "تک" کو اس گراف میں دوسرے نام سے موجود نوڈ کے تحت رکھا جا سکتا ہے، جب دو ماڈلز ایک ہی چیز کو مختلف نام دیں۔</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>محفوظ شدہ حوالہ تاریخوں کی اس ونڈو کا آغاز جسے رن نے پڑھا۔ ریکارڈ نہ ہونے پر Null۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>محفوظ شدہ حوالہ تاریخوں کی اس ونڈو کا اختتام جسے رن نے پڑھا۔ ریکارڈ نہ ہونے پر Null۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>ٹائم اسٹیمپ (UTC) جس پر یا جس سے پہلے Archive ریکارڈ کا بننا ضروری تھا تاکہ رن اسے پڑھے۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>قاعدے کی وہ شکل جو رن نے استعمال کی: 1 = Builder، 2 = Coder۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>قاعدے کا وہ متن جس کے مقابل رن نے ہر ریکارڈ کی جانچ کی۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>ونڈو کے ریکارڈز کا وہ فیصد (0-100) جو قاعدے کی جانچ سے پہلے چنا گیا۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جن کا ری پلے مختلف تھا اور انہیں دوبارہ لکھا گیا۔ سرور مقرر کرتا ہے۔</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جن کا ری پلے محفوظ شدہ ریکارڈ کے برابر تھا۔ سرور مقرر کرتا ہے۔</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جنہیں ویسا ہی چھوڑ دیا گیا کیونکہ ری پلے کسی Gateway Rule سے مماثل نہیں ہوا۔ سرور مقرر کرتا ہے۔</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جہاں کسی abstraction نے اپنی محفوظ شدہ قدر برقرار رکھی یا نامکمل تاریخ پر شمار کی گئی۔ سرور مقرر کرتا ہے۔</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>ناکام رن کیوں ناکام ہوا: 1 = غیر متوقع خرابی، 2 = قاعدہ لوڈ نہیں ہوا، 3 = قاعدہ خالی یا غیر تجزیہ شدہ، 4 = قاعدہ کمپائل نہیں ہوا، 5 = کوئی Match فنکشن نہیں، 6 = وقفہ درست نہیں۔ رن ناکام نہ ہو تو Null۔ سرور مقرر کرتا ہے۔</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>کال کرنے والے کی زبان میں FailureCategoryId کا جملہ۔ رن ناکام نہ ہو تو Null۔ سرور مقرر کرتا ہے۔</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>کیس واقعات</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>لاگو ہوتا ہے</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>عمل کے فیصلے</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>منظوری کے عمل</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>کام مکمل کرنے والے مطلوبہ افراد</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>کام مکمل کرنے والے مطلوبہ افراد</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>منظور اور مسترد عمل کے ساتھ بھی کام کرتے ہیں</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>منظوری</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>وہ BPMN عمل جو اس ماڈل کی تبدیلیوں کی منظوری سنبھالتا ہے۔ اس کا تازہ ترین ورژن منظور شدہ ہونا چاہیے۔</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>False منظوری کے عمل کو ہٹائے بغیر بند کرتا ہے۔</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>درخواست کنندہ کے علاوہ کتنے مختلف افراد کو منظوری کے قدم سے پہلے کام مکمل کرنا ہوگا، 1 سے 10۔ خاکہ زیادہ مانگ سکتا ہے، کم کبھی نہیں۔</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>کیا عام منظور اور مسترد بٹن عمل کے ساتھ بھی کام کرتے ہیں۔</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>ریلیز ہک کا ظاہری نام، جو روکی گئی ادائیگی جاری کرنے والے کو دکھایا جاتا ہے۔</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>مثلاً تیز ادائیگیوں کا اجرا</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>اس ریلیز ہک کے مقصد کی اختیاری آزاد متن وضاحت، جو صارف درج کرتا ہے۔ Ask Jooby ٹولز کو واپس دی جاتی ہے۔ زیادہ سے زیادہ 500 حروف۔</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>فعال ہونے پر ریلیز ہک ماڈل کے کیسز پر روکی گئی ادائیگیاں جاری یا مسترد کرنے کے لیے استعمال ہوتا ہے۔ تبدیلی منظوری کے بعد نافذ ہوتی ہے۔</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>فعال ہونے پر ریلیز ہک صرف پڑھنے کے لیے مقفل ہوتا ہے اور اس میں ترمیم یا حذف ممکن نہیں۔</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>روکی گئی ٹرانزیکشن کے پے لوڈ کے کسی فیلڈ کا اختیاری نام جو طے کرتا ہے کہ آیا یہ ریلیز ہک اسے سنبھالے، مثلاً ماخذ نظام۔ ایسے ہک کے لیے خالی چھوڑیں جو ہر وہ ٹرانزیکشن سنبھالے جسے کوئی زیادہ مخصوص ہک نہیں سنبھالتا۔</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>مثلاً SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>وہ قدر جس کے برابر SourceField میں نامزد پے لوڈ فیلڈ کا ہونا لازم ہے، بڑے چھوٹے حروف کا فرق نظر انداز کرتے ہوئے، تاکہ یہ ریلیز ہک ٹرانزیکشن سنبھالے۔ SourceField دیے جانے پر لازمی ہے۔</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>مثلاً FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>وہ URL جو ادائیگی جاری کرنے کے لیے بلایا جاتا ہے؛ صرف ٹھیک 200 کا جواب جاری شدہ شمار ہوتا ہے۔ اسکیم، ہوسٹ اور پورٹ لفظ بہ لفظ لکھنا لازم ہے۔ ٹوکن [@Payload.FieldName@]، [@Hold.Name@]، [@Hold.Elevation@] اور [@Hold.EntryGuid@] صرف پاتھ اور کوئری میں استعمال ہو سکتے ہیں۔</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>ادائیگی مسترد کرنے کے لیے بلایا جانے والا اختیاری URL، انہی قواعد کے تحت جو ReleaseUrl کے ہیں۔ خالی ہونے پر کچھ بلائے بغیر انکار درج کر لیا جاتا ہے۔</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>کال کے لیے استعمال ہونے والا HTTP طریقہ: 1 = POST، 2 = GET۔</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>POST کے لیے اختیاری باڈی ٹیمپلیٹ۔ URL کے ٹوکن اور [@Decision.Action@]، [@Decision.Reason@] اور [@Decision.User@] استعمال ہو سکتے ہیں اور ہر قدر JSON کے لیے اسکیپ کی جاتی ہے۔ خالی ہونے پر ایک مقررہ JSON باڈی بھیجی جاتی ہے۔</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>سند لے جانے والے درخواست ہیڈر کا اختیاری نام، مثلاً Authorization یا X-Api-Key۔ CredentialVariable کے ساتھ مقرر کیا جاتا ہے۔</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>سند رکھنے والے ماحولیاتی متغیر کا اختیاری نام۔ اس کا آغاز JUBE_HOOK_T سے، پھر ٹیننٹ کا نمبر اور انڈر اسکور سے ہونا لازم ہے۔ سند خود کبھی کنفیگریشن میں محفوظ نہیں کی جاتی۔</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ تخلیق کا وقت۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ صارف جس نے یہ ریلیز ہک بنایا۔ صرف پڑھنے کے لیے۔</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ صارف جس نے یہ ریلیز ہک آخری بار اپ ڈیٹ کیا۔ صرف پڑھنے کے لیے۔</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ آخری اپ ڈیٹ کا وقت۔ صرف پڑھنے کے لیے۔</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ ورژن نمبر، جو ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>شواہد پر اعتماد</value>
+  </data>
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>اوورلیپ رعایت</value>
+  </data>
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>پیشگی کیسز</value>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>پیشگی تصدیقی شرح</value>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>فعال ہونے پر اس ہک کی سنبھالی ادائیگی کے اجرا یا انکار کے بعد پیغام بھیجا جاتا ہے۔ ادا کنندہ کو بتانے سے پہلے سوچیں: منی لانڈرنگ کے شبے میں روکی گئی ادائیگی کے بارے میں بتانا غیر قانونی ہو سکتا ہے، اس لیے اسے بند رکھیں یا غیر جانبدار الفاظ استعمال کریں۔</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>پیغام کا ذریعہ: 1 ای میل، 2 SMS۔ EnableNotification فعال ہو تو لازمی ہے۔</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>پیغام کہاں بھیجا جائے: ای میل پتے یا ٹیلی فون نمبر۔ [@Payload.Email@] جیسے ٹوکن سے بالکل ایک حاصل ہونا چاہیے۔ EnableNotification فعال ہو تو لازمی ہے۔</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>اجرا کے بعد بھیجی گئی ای میل کا موضوع۔</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>اجرا کے بعد پیغام کا متن؛ کچھ نہ بھیجنے کے لیے خالی چھوڑیں۔ [@Payload.FieldName@]، [@Hold.Name@]، [@Hold.Elevation@]، [@Hold.EntryGuid@] اور [@Decision.Action@] ٹوکن استعمال ہو سکتے ہیں۔ وجہ اور فیصلہ کرنے والا صارف کبھی دستیاب نہیں۔</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>انکار کے بعد بھیجی گئی ای میل کا موضوع۔</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>انکار کے بعد پیغام کا متن؛ کچھ نہ بھیجنے کے لیے خالی چھوڑیں۔ اجرا کے متن والے ٹوکن استعمال ہو سکتے ہیں۔</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی بھیج دی گئی ہے</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی [@Payload.PaymentId@] بھیج دی گئی ہے۔</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی کے بارے میں</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی [@Payload.PaymentId@] نہیں بھیجی گئی۔ ہم سے رابطہ کریں۔</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>ہولڈ مدت کی اکائی: h گھنٹے، d دن۔ صرف روکنے والی رینج کے لیے۔ HoldPeriodValue کے ساتھ بھیجیں۔</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>ہولڈ کے بعد HoldPeriodInterval کی کتنی اکائیوں میں ادائیگی جاری یا مسترد ہو جانی چاہیے، زیادہ سے زیادہ 365 دن۔ روکی گئی ادائیگی مقررہ وقت دکھاتی ہے اور گزرنے پر پہلے درج ہوتی ہے؛ خود بخود کچھ جاری یا مسترد نہیں ہوتا۔ خالی کا مطلب کوئی مقررہ وقت نہیں۔</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>کوئی مقررہ وقت نہ ہو تو خالی</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>کردار طے کرتے ہیں کہ کون سے صارفین اس ماڈل کو لین دین بھیج سکتے ہیں اور کن کی رپورٹنگ کوئریز اس کا ڈیٹا دیکھتی ہیں۔ یہ ماڈل کو کنفیگریشن سے نہیں چھپاتے۔</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>کردار طے کرتے ہیں کہ کیس پر کام کرتے وقت اسے کون دیکھتا اور استعمال کرتا ہے۔</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>کردار طے کرتے ہیں کہ اسے کون کھول سکتا ہے۔</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>نگرانی کی حد</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>نگرانی کی حد</value>
+  </data>
+    <data name="option.GraphEdgeKind.IdentityLink" xml:space="preserve">
+        <value>شناختی ربط</value>
+    </data>
+    <data name="option.GraphEdgeKind.MoneyFlow" xml:space="preserve">
+        <value>رقم کا بہاؤ</value>
+    </data>
+    <data name="option.GraphEdgeKind.Ownership" xml:space="preserve">
+        <value>ملکیت</value>
+    </data>
+    <data name="option.GraphEdgeKind.Resolution" xml:space="preserve">
+        <value>حل</value>
+    </data>
+    <data name="option.GraphEdgeKind.Case" xml:space="preserve">
+        <value>کیس</value>
+    </data>
+</root>

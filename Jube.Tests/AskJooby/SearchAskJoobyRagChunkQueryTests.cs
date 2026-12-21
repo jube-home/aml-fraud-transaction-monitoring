@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.SearchAskJoobyRagChunkQuery;
 using Jube.Data.Repository.Models;
+using Jube.Rag.Building;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Data;
@@ -57,20 +58,21 @@ namespace Jube.Test.AskJooby
             return hash;
         }
 
-        private async Task InsertChunkAsync(DbContext dbContext, string hash, string content,
-            float[]? embedding = null)
+        private static async Task InsertChunkAsync(DbContext dbContext, string hash, string content,
+            float[]? embedding = null, byte? routingDomainId = null)
         {
             await dbContext.InsertAsync(new AskJoobyRagChunk
             {
                 Hash = hash, CategoryId = (byte)AskJoobyRagChunkCategory.Document,
                 KindId = (byte)AskJoobyRagChunkKind.Section, SourceFile = "test.md",
-                QualifiedName = hash, Content = content, CreatedDate = DateTime.UtcNow
+                QualifiedName = hash, Content = content, CreatedDate = DateTime.UtcNow,
+                RoutingDomainId = routingDomainId
             });
 
             if (embedding is not null)
             {
                 await dbContext.ExecuteAsync(
-                    "UPDATE \"AskJoobyRagChunk\" SET \"Embedding\" = @embedding::vector WHERE \"Hash\" = @hash",
+                    "UPDATE \"AskJoobyRagChunk\" SET \"Embedding\" = @embedding::halfvec WHERE \"Hash\" = @hash",
                     new DataParameter("embedding", ToPgVectorText(embedding)),
                     new DataParameter("hash", hash));
             }
@@ -146,6 +148,58 @@ namespace Jube.Test.AskJooby
                 "a reciprocal-rank-fusion score is a rank transform, not a relevance measure, so an " +
                 "absolute floor must never be applied to it -- the old floor silently discarded any " +
                 "match found by only one leg once its own rank fell past roughly the top 16 of 40");
+        }
+
+        private async Task<(string CaseHash, string PlatformHash, string Marker, float[] Embedding)>
+            TwoEqualChunksOfTwoDomainsAsync(
+                DbContext dbContext)
+        {
+            var caseHash = NewHash();
+            var platformHash = NewHash();
+            var marker = $"zzragmarker{Guid.NewGuid():N}";
+            var embedding = UnitVector(Random.Shared.Next(EmbeddingDimensions));
+            const string body = "describes the retention of the archive in identical words.";
+
+            await InsertChunkAsync(dbContext, caseHash, $"{marker} {body}", embedding,
+                RagChunkIds.RoutingDomains["case-analyst"]);
+            await InsertChunkAsync(dbContext, platformHash, $"{marker} {body}", embedding,
+                RagChunkIds.RoutingDomains["platform-ops"]);
+
+            return (caseHash, platformHash, marker, embedding);
+        }
+
+        [Fact]
+        public async Task TheDomainRetrieverLiftsAChunkOfTheSearchingDomainAboveAnEquallyScoredChunkOfAnotherAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (caseHash, platformHash, marker, embedding) = await TwoEqualChunksOfTwoDomainsAsync(dbContext);
+            var query = new SearchAskJoobyRagChunkQuery(dbContext);
+
+            var forCase = await query.ExecuteAsync(marker, ToPgVectorText(embedding), 10,
+                routingDomainId: RagChunkIds.RoutingDomains["case-analyst"]);
+            var forPlatform = await query.ExecuteAsync(marker, ToPgVectorText(embedding), 10,
+                routingDomainId: RagChunkIds.RoutingDomains["platform-ops"]);
+
+            forCase.FindIndex(r => r.Hash == caseHash).Should().Be(0);
+            forCase.FindIndex(r => r.Hash == platformHash).Should().BeGreaterThan(0);
+            forPlatform.FindIndex(r => r.Hash == platformHash).Should().Be(0);
+            forPlatform.FindIndex(r => r.Hash == caseHash).Should().BeGreaterThan(0);
+            forCase.Single(r => r.Hash == caseHash).Score.Should().BeGreaterThan(2.0 / 61,
+                "the domain retriever adds a third reciprocal rank to the two the other retrievers give at best");
+        }
+
+        [Fact]
+        public async Task WithNoDomainTheDomainRetrieverAddsNothingAndBothChunksAreFoundAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (caseHash, platformHash, marker, embedding) = await TwoEqualChunksOfTwoDomainsAsync(dbContext);
+            var query = new SearchAskJoobyRagChunkQuery(dbContext);
+
+            var rows = await query.ExecuteAsync(marker, ToPgVectorText(embedding), 10);
+
+            rows.Take(2).Select(r => r.Hash).Should().BeEquivalentTo(caseHash, platformHash);
+            rows.Should().OnlyContain(r => r.Score <= 2.0 / 61 + 1e-9,
+                "with no domain only the text and the meaning retrievers contribute a reciprocal rank");
         }
     }
 }

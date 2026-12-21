@@ -136,9 +136,7 @@ namespace Accord.Collections
             }
 
             // Lower index is center of current node
-            var node = new VPTreeNode<TPoint, TData>();
-            node.Position = items[lower];
-            node.Value = values[lower];
+            var node = new VPTreeNode<TPoint, TData> { Position = items[lower], Value = values[lower] };
 
             // if we did not arrive at leaf yet
             if (upper - lower > 1)

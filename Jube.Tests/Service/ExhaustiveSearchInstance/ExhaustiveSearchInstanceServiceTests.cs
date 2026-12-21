@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Analytics.Anomaly;
 using Jube.Analytics.Anomaly.Models;
+using Jube.Data.Query;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -30,6 +31,7 @@ using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Exceptions.ExhaustiveSearchInstance;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Observability;
+using Jube.Service.EntityApproval;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
@@ -38,6 +40,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using MessagePack;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
@@ -45,6 +48,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.BackgroundJobs;
 
 namespace Jube.Test.Service.ExhaustiveSearchInstance
 {
@@ -91,6 +95,9 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             foreach (var modelId in createdModelIds)
             {
                 await dbContext.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId)
+                    .DeleteAsync();
+
+                await dbContext.EntityAnalysisModelRequestXpath.Where(w => w.EntityAnalysisModelId == modelId)
                     .DeleteAsync();
 
                 await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId).DeleteAsync();
@@ -165,6 +172,84 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
         }
 
         [Fact]
+        public async Task
+            SettingTheThresholdRaisesAPendingVersionAndTheApprovedReadKeepsTheOldValueUntilApprovedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var maker = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermissionNoApproval);
+            var dto = NewDto(modelId, UniqueName("Threshold"));
+            dto.MonitoringThreshold = 0.6;
+            var saved = await maker.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+            var checker = await EntityApprovalService.CreateAsync(dbContext, fx.Seed.UserWithPermission,
+                TestLog.NoOp, ApprovalRequirements.Defaults, new NullServiceChangeBus());
+            await checker.ApproveAsync(EntityApprovalKind.ExhaustiveSearchInstance, saved.Id, 1);
+            var repository = new ExhaustiveSearchInstanceRepository(dbContext, tenantRegistryId);
+
+            var changed = await maker.SetMonitoringThresholdAsync(saved.Id, 0.9);
+
+            (changed.Version, changed.MonitoringThreshold).Should().Be((2, 0.9));
+            (await ApprovedAsync()).Should().Be(0.6);
+
+            await checker.ApproveAsync(EntityApprovalKind.ExhaustiveSearchInstance, saved.Id, 2);
+
+            (await ApprovedAsync()).Should().Be(0.9);
+
+            return;
+
+            async Task<double?> ApprovedAsync() =>
+                (await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(modelId))
+                .Single(a => a.Id == saved.Id).MonitoringThreshold;
+        }
+
+        [Fact]
+        public async Task AnUnchangedThresholdWritesNothingAndATrainedRowCanStillBeSetAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(modelId, UniqueName("Unchanged")));
+            createdIds.Add(saved.Id);
+            await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>().Where(w => w.Id == saved.Id)
+                .Set(s => s.StatusId, (byte?)16).UpdateAsync();
+
+            var versions = dbContext.GetTable<ExhaustiveSearchInstanceVersion>()
+                .Where(w => w.ExhaustiveSearchInstanceId == saved.Id);
+
+            (await service.SetMonitoringThresholdAsync(saved.Id, null)).Version.Should().Be(1);
+            (await versions.CountAsync()).Should().Be(0);
+
+            (await service.SetMonitoringThresholdAsync(saved.Id, 0.7)).Version.Should().Be(2);
+            (await service.SetMonitoringThresholdAsync(saved.Id, 0.7)).Version.Should().Be(2);
+            (await versions.CountAsync()).Should().Be(1);
+        }
+
+        [Fact]
+        public async Task TheThresholdSetterRefusesALockedRowANonNumberAndAUserWithoutPermissionAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("Refused"));
+            dto.Locked = true;
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => service.SetMonitoringThresholdAsync(saved.Id, 0.9));
+            await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.SetMonitoringThresholdAsync(saved.Id, double.NaN));
+
+            var without = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
+            await Assert.ThrowsAsync<ForbiddenException>(() => without.SetMonitoringThresholdAsync(saved.Id, 0.9));
+
+            var other = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
+            await Assert.ThrowsAsync<NotFoundException>(() => other.SetMonitoringThresholdAsync(saved.Id, 0.9));
+
+            (await service.GetByIdAsync(saved.Id))!.MonitoringThreshold.Should().BeNull();
+        }
+
+        [Fact]
         public async Task InsertedRowSatisfiesTheTrainingEnginesPickupPredicateAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -178,6 +263,68 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
                 .AnyAsync(w => w.Id == saved.Id && w.StatusId == 0 && (w.Deleted == 0 || w.Deleted == null));
 
             matchesEnginePredicate.Should().BeTrue();
+        }
+
+        private async Task<ExhaustiveSearchInstanceDto> FilteredDtoAsync(DbContext dbContext, string label,
+            string field)
+        {
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            await dbContext.InsertAsync(new EntityAnalysisModelRequestXpath
+            {
+                EntityAnalysisModelId = modelId, Name = "Amount", XPath = "$.Amount", DataTypeId = 3, Active = 1,
+                Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = fx.Seed.UserWithPermission,
+                Guid = Guid.NewGuid()
+            });
+            var dto = NewDto(modelId, UniqueName(label));
+            dto.Filter = true;
+            dto.FilterJson = "{\"condition\":\"AND\",\"rules\":[{\"id\":\"" + field +
+                             "\",\"operator\":\"greater\",\"value\":100}]}";
+
+            return dto;
+        }
+
+        [Fact]
+        public async Task TheStoredFilterSqlIsCompiledFromTheRulesAndWhatTheCallerSendsIsNeverStoredAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = await FilteredDtoAsync(dbContext, "Compiled", "Payload.Amount");
+            dto.FilterSql = "1=1";
+            dto.FilterTokens = "[\"hostile\"]";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            var row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>().SingleAsync(w => w.Id == saved.Id);
+            row.FilterSql.Should().Contain("'Amount'").And.NotContain("1=1");
+            JsonDocument.Parse(row.FilterTokens!).RootElement.EnumerateArray().Single().GetDouble().Should().Be(100);
+
+            saved.Filter = false;
+            saved.FilterSql = "1=1";
+            var updated = await service.UpdateAsync(saved);
+
+            row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
+                .SingleAsync(w => w.Id == updated.Id && (w.Deleted ?? 0) == 0);
+            row.FilterSql.Should().BeNull();
+            row.FilterTokens.Should().BeNull();
+            row.FilterJson.Should().Contain("Payload.Amount");
+        }
+
+        [Fact]
+        public async Task AFilterOnAFieldTheModelDoesNotHaveIsRefusedByCreateAndByTheDryRunAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = await FilteredDtoAsync(dbContext, "Unknown", "Payload.NotAField");
+
+            var dryRun = await service.ValidateAsync(dto);
+
+            dryRun.Errors.Should()
+                .Contain(e => e.ErrorCode == "FilterJsonNotCompilable" && e.PropertyName == "FilterJson");
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Select(e => e.ErrorCode).Should().Contain("FilterJsonNotCompilable");
+            (await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
+                .CountAsync(w => w.EntityAnalysisModelId == dto.EntityAnalysisModelId)).Should().Be(0);
         }
 
         [Fact]
@@ -234,7 +381,7 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var updated = await service.UpdateAsync(dto);
 
             updated.Version.Should().Be(2);
-            updated.ReportTable.Should().Be(1);
+            updated.ReportTable.Should().BeTrue();
             updated.Guid.Should().Be(saved.Guid);
 
             var auditRows = await dbContext.GetTable<ExhaustiveSearchInstanceVersion>()
@@ -272,10 +419,10 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
                 .Where(w => w.Id == saved.Id).Set(s => s.StatusId, (byte)16).UpdateAsync();
 
             var activated = await service.SetActiveAsync(saved.Id, true);
-            activated.Active.Should().Be(1);
+            activated.Active.Should().BeTrue();
 
             var deactivated = await service.SetActiveAsync(saved.Id, false);
-            deactivated.Active.Should().Be(0);
+            deactivated.Active.Should().BeFalse();
 
             var fetched = await service.GetByIdAsync(saved.Id);
             fetched!.Active.Should().BeFalse();
@@ -319,11 +466,30 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("Stop")));
             createdIds.Add(saved.Id);
 
+            await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>().Where(w => w.Id == saved.Id)
+                .Set(s => s.StatusId, (byte)1).UpdateAsync();
+
             await service.StopAsync(saved.Guid);
 
             var row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
                 .FirstAsync(w => w.Id == saved.Id);
             row.StatusId.Should().Be(18);
+        }
+
+        [Fact]
+        public async Task StopWhileAwaitingAServerGoesStraightToStoppedAsNoThreadHoldsItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(modelId, UniqueName("StopAwaiting")));
+            createdIds.Add(saved.Id);
+
+            await service.StopAsync(saved.Guid);
+
+            var row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
+                .FirstAsync(w => w.Id == saved.Id);
+            row.StatusId.Should().Be(19);
         }
 
         [Fact]
@@ -562,6 +728,7 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             row.BaseRate.Should().Be(0.02);
             (await service.GetByIdAsync(saved.Id))!.BaseRate.Should().Be(0.02);
 
+            dto = (await service.GetByIdAsync(saved.Id))!;
             dto.BaseRate = null;
             (await service.UpdateAsync(dto)).BaseRate.Should().BeNull();
         }
@@ -611,9 +778,9 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             dto.Filter = true;
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
-            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "FilterJsonNotEmpty");
-            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "FilterSqlNotEmpty");
-            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "FilterTokensNotEmpty");
+            ex.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "FilterJsonNotEmpty");
+            ex.Result.Errors.Should()
+                .NotContain(e => e.PropertyName == "FilterSql" || e.PropertyName == "FilterTokens");
         }
 
         [Fact]
@@ -624,9 +791,16 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var dto = NewDto(modelId, UniqueName("FilterSupplied"));
             dto.Filter = true;
-            dto.FilterJson = "[{\"condition\": \"AND\"}]";
-            dto.FilterSql = "\"Tag\".\"Fraud\" = 1";
-            dto.FilterTokens = "[1]";
+            await new EntityAnalysisModelRequestXpathRepository(dbContext, fx.Seed.UserWithPermission).InsertAsync(
+                new EntityAnalysisModelRequestXpath
+                {
+                    EntityAnalysisModelId = modelId, Name = "Amount", DataTypeId = 3, Active = 1, Locked = 0,
+                    Deleted = 0
+                });
+            dto.FilterJson = "{\"condition\":\"AND\",\"rules\":[{\"id\":\"Payload.Amount\"," +
+                             "\"operator\":\"greater\",\"value\":1}]}";
+            dto.FilterSql = "1=1";
+            dto.FilterTokens = "[9]";
 
             var saved = await service.InsertAsync(dto);
             createdIds.Add(saved.Id);
@@ -634,11 +808,10 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var fetched = await service.GetByIdAsync(saved.Id);
             fetched!.FilterJson.Should().NotBeNullOrEmpty();
 
-            JsonDocument.Parse(fetched.FilterJson!).RootElement.GetRawText()
-                .Should().Be(JsonDocument.Parse(dto.FilterJson).RootElement.GetRawText());
-
-            fetched.FilterSql.Should().Be(dto.FilterSql);
-            fetched.FilterTokens.Should().NotBeNullOrEmpty();
+            fetched.FilterJson.Should().Contain("Payload.Amount");
+            fetched.FilterSql.Should().Be("((\"Json\"-> 'payload' ->> 'Amount')::double precision > (@1))");
+            JsonDocument.Parse(fetched.FilterTokens!).RootElement.EnumerateArray().Single().GetDouble()
+                .Should().Be(1);
         }
 
         [Fact]
@@ -681,7 +854,6 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
-            dto.Version = 999;
 
             var updated = await service.UpdateAsync(dto);
             updated.Guid.Should().Be(saved.Guid);
@@ -805,8 +977,11 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -862,8 +1037,8 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.ReportTable.Should().Be(0, "retracting abandons the rejected edit and restores the last " +
-                                                 "approved content");
+            retracted.ReportTable.Should().BeFalse("retracting abandons the rejected edit and restores the last " +
+                                                   "approved content");
             retracted.Name.Should().Be(saved.Name);
 
             var rejectionRow = await dbContext.EntityApproval.FirstAsync(w =>
@@ -893,7 +1068,9 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -1303,6 +1480,64 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             var saved = await service.InsertAsync(dto);
             createdIds.Add(saved.Id);
             saved.AnomalyParametersJson.Should().Be(dto.AnomalyParametersJson);
+        }
+
+        [Fact]
+        public async Task AGetThatWaitsAnswersWhenTrainingEndsAndOtherwiseReturnsTheAdaptationAsItStandsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var woken = JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, TimeSpan.FromSeconds(30),
+                CancellationToken.None);
+
+            var saved = await service.InsertAsync(NewDto(modelId, UniqueName("Wait")));
+            (await woken).Should().BeTrue();
+            createdIds.Add(saved.Id);
+
+            (await service.GetByIdAsync(saved.Id, 1))!.StatusId.Should().Be(0);
+
+            var finishing = Task.Run(async () =>
+            {
+                await Task.Delay(300);
+
+                await using var worker = fx.GetDbContext();
+
+                await worker.ExhaustiveSearchInstance.Where(w => w.Id == saved.Id)
+                    .Set(s => s.StatusId, (byte)16).UpdateAsync();
+            });
+
+            (await service.GetByIdAsync(saved.Id, 30))!.StatusId.Should().Be(16);
+
+            await finishing;
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

@@ -179,8 +179,7 @@ namespace Accord.Math
         /// <returns>The parsed <see cref="Rational" /> value.</returns>
         public static Rational Parse(string s, NumberStyles style, IFormatProvider provider)
         {
-            Rational result;
-            TryParse(s, style, provider, true, out result);
+            TryParse(s, style, provider, true, out var result);
             return result;
         }
 
@@ -256,12 +255,10 @@ namespace Accord.Math
 
             if (parts.Length == 1)
             {
-                int n;
-                if (!int.TryParse(s, style, provider, out n))
+                if (!int.TryParse(s, style, provider, out var n))
                 {
                     // Maybe the number is in decimal format. Try parsing as such.
-                    double d;
-                    if (!double.TryParse(s, style, provider, out d))
+                    if (!double.TryParse(s, style, provider, out var d))
                     {
                         return ParseFailure(throwOnFailure, out result);
                     }
@@ -294,9 +291,8 @@ namespace Accord.Math
                 }
             }
 
-            int numerator, denominator;
-            if (!TryParseInt(numeratorString, style, provider, throwOnFailure, out numerator)
-                || !TryParseInt(parts[1], style, provider, throwOnFailure, out denominator))
+            if (!TryParseInt(numeratorString, style, provider, throwOnFailure, out var numerator)
+                || !TryParseInt(parts[1], style, provider, throwOnFailure, out var denominator))
             {
                 result = Indeterminate;
                 return false;
@@ -448,7 +444,7 @@ namespace Accord.Math
 
             if (maxDenominator < 1)
             {
-                throw new ArgumentOutOfRangeException("maxDenominator",
+                throw new ArgumentOutOfRangeException(nameof(maxDenominator),
                     "Maximum denominator base must be greater than or equal to 1.");
             }
 
@@ -566,8 +562,7 @@ namespace Accord.Math
             var xNum = a.Numerator * b.Denominator;
             var yNum = b.Numerator * a.Denominator;
             var denominator = a.Denominator * b.Denominator;
-            int rem;
-            var result = SMath.DivRem(xNum, yNum, out rem);
+            var result = SMath.DivRem(xNum, yNum, out var rem);
             remainder = Simplify(rem, denominator);
             return result;
         }
@@ -681,12 +676,7 @@ namespace Accord.Math
         /// <returns></returns>
         public Rational Inverse()
         {
-            if (Numerator >= 0)
-            {
-                return new Rational(Denominator, Numerator);
-            }
-
-            return new Rational(-Denominator, -Numerator);
+            return Numerator >= 0 ? new Rational(Denominator, Numerator) : new Rational(-Denominator, -Numerator);
         }
 
         /// <summary>
@@ -983,12 +973,9 @@ namespace Accord.Math
         /// <returns>A <see cref="Rational" />.</returns>
         public static Rational operator -(Rational x)
         {
-            if (x.Denominator < 0)
-            {
-                return new Rational(x.Numerator, -x.Denominator);
-            }
-
-            return new Rational(-x.Numerator, x.Denominator);
+            return x.Denominator < 0
+                ? new Rational(x.Numerator, -x.Denominator)
+                : new Rational(-x.Numerator, x.Denominator);
         }
 
         /// <summary>
@@ -1011,12 +998,7 @@ namespace Accord.Math
 
             if (y.Denominator == 0)
             {
-                if (y.Numerator == 0)
-                {
-                    return Indeterminate;
-                }
-
-                return new Rational(SMath.Sign(y.Numerator), 0);
+                return y.Numerator == 0 ? Indeterminate : new Rational(SMath.Sign(y.Numerator), 0);
             }
 
             var denominator = Lcm(x.Denominator, y.Denominator);
@@ -1046,12 +1028,7 @@ namespace Accord.Math
 
             if (y.Denominator == 0)
             {
-                if (y.Numerator == 0)
-                {
-                    return Indeterminate;
-                }
-
-                return new Rational(-SMath.Sign(y.Numerator), 0);
+                return y.Numerator == 0 ? Indeterminate : new Rational(-SMath.Sign(y.Numerator), 0);
             }
 
             var denominator = Lcm(x.Denominator, y.Denominator);

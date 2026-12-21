@@ -13,56 +13,15 @@
 
 namespace Jube.Data.Query.ApproveEntireModelQuery
 {
-    using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using EntityApproval;
     using LinqToDB.Data;
     using Repository.Models;
 
     public class ApproveEntireModelQuery(DbContext dbContext)
     {
-        private static readonly Dictionary<string, EntityApprovalKind> byModelId = new()
-        {
-            { "EntityAnalysisModelRequestXpath", EntityApprovalKind.EntityAnalysisModelRequestXPath },
-            { "EntityAnalysisModelInlineScript", EntityApprovalKind.EntityAnalysisModelInlineScript },
-            { "EntityAnalysisModelInlineFunction", EntityApprovalKind.EntityAnalysisModelInlineFunction },
-            { "EntityAnalysisModelGatewayRule", EntityApprovalKind.EntityAnalysisModelGatewayRule },
-            { "EntityAnalysisModelSanction", EntityApprovalKind.EntityAnalysisModelSanction },
-            { "EntityAnalysisModelAbstractionRule", EntityApprovalKind.EntityAnalysisModelAbstractionRule },
-            {
-                "EntityAnalysisModelAbstractionCalculation",
-                EntityApprovalKind.EntityAnalysisModelAbstractionCalculation
-            },
-            { "EntityAnalysisModelTtlCounter", EntityApprovalKind.EntityAnalysisModelTtlCounter },
-            { "EntityAnalysisModelHttpAdaptation", EntityApprovalKind.EntityAnalysisModelHttpAdaptation },
-            { "ExhaustiveSearchInstance", EntityApprovalKind.ExhaustiveSearchInstance },
-            { "EntityAnalysisModelActivationRule", EntityApprovalKind.EntityAnalysisModelActivationRule },
-            { "EntityAnalysisModelTag", EntityApprovalKind.EntityAnalysisModelTag },
-            { "AdvancedAnalyticsInstance", EntityApprovalKind.AdvancedAnalyticsInstance }
-        };
-
-        private static readonly Dictionary<string, EntityApprovalKind> byModelGuid = new()
-        {
-            { "EntityAnalysisModelList", EntityApprovalKind.EntityAnalysisModelList },
-            { "EntityAnalysisModelDictionary", EntityApprovalKind.EntityAnalysisModelDictionary }
-        };
-
-        private static readonly Dictionary<string, (string Parent, string ParentId, EntityApprovalKind Kind)>
-            byParent = new()
-            {
-                {
-                    "EntityAnalysisModelListValue",
-                    ("EntityAnalysisModelList", "EntityAnalysisModelListId",
-                        EntityApprovalKind.EntityAnalysisModelListValue)
-                },
-                {
-                    "EntityAnalysisModelDictionaryKvp",
-                    ("EntityAnalysisModelDictionary", "EntityAnalysisModelDictionaryId",
-                        EntityApprovalKind.EntityAnalysisModelDictionaryKvp)
-                }
-            };
-
         public async Task<int> ExecuteAsync(int entityAnalysisModelId, string approvedBy,
             CancellationToken token = default)
         {
@@ -80,10 +39,10 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                        where a."EntityApprovalKindId" = {(int)EntityApprovalKind.EntityAnalysisModel}
                                                          and a."EntityId" = m."Id"
                                                          and a."EntityVersion" = coalesce(m."Version",1)
-                                                         and a."CreatedUser" = @approvedBy);
+                                                         and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                  """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
 
-            foreach (var (table, kind) in byModelId)
+            foreach (var (table, kind) in EntityApprovalKindTables.ByModelId)
             {
                 stamped += await ExecuteSqlAsync($"""
                                                   insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",
@@ -101,11 +60,11 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                         where a."EntityApprovalKindId" = {(int)kind}
                                                           and a."EntityId" = r."Id"
                                                           and a."EntityVersion" = coalesce(r."Version",1)
-                                                          and a."CreatedUser" = @approvedBy);
+                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
-            foreach (var (table, kind) in byModelGuid)
+            foreach (var (table, kind) in EntityApprovalKindTables.ByModelGuid)
             {
                 stamped += await ExecuteSqlAsync($"""
                                                   insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",
@@ -123,11 +82,11 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                         where a."EntityApprovalKindId" = {(int)kind}
                                                           and a."EntityId" = r."Id"
                                                           and a."EntityVersion" = coalesce(r."Version",1)
-                                                          and a."CreatedUser" = @approvedBy);
+                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
-            foreach (var (table, parent) in byParent)
+            foreach (var (table, parent) in EntityApprovalKindTables.ByParent)
             {
                 stamped += await ExecuteSqlAsync($"""
                                                   insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",
@@ -146,7 +105,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                         where a."EntityApprovalKindId" = {(int)parent.Kind}
                                                           and a."EntityId" = r."Id"
                                                           and a."EntityVersion" = coalesce(r."Version",1)
-                                                          and a."CreatedUser" = @approvedBy);
+                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
@@ -159,19 +118,19 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
             return dbContext.ExecuteAsync($"""
                                            insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",
                                                "EntityId","EntityVersion","StateId","CreatedDate","CreatedUser","Guid")
-                                           select r."TenantRegistryId", {(int)EntityApprovalKind.AdvancedAnalyticsInstance},
+                                           select r."TenantRegistryId", {(int)EntityApprovalKind.AskJoobyAnalyticsInstance},
                                                r."Id", r."Version", {(int)EntityApprovalState.Approved},
                                                now() at time zone 'utc', @approvedBy, gen_random_uuid()
-                                           from "AdvancedAnalyticsInstance" r
+                                           from "AskJoobyAnalyticsInstance" r
                                            where r."TenantRegistryId" = @tenantRegistryId
                                              and r."EntityAnalysisModelId" is null
                                              and r."Deleted" = 0
                                              and not exists (
                                                  select 1 from "EntityApproval" a
-                                                 where a."EntityApprovalKindId" = {(int)EntityApprovalKind.AdvancedAnalyticsInstance}
+                                                 where a."EntityApprovalKindId" = {(int)EntityApprovalKind.AskJoobyAnalyticsInstance}
                                                    and a."EntityId" = r."Id"
                                                    and a."EntityVersion" = r."Version"
-                                                   and a."CreatedUser" = @approvedBy);
+                                                   and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                            """, token,
                 new DataParameter("tenantRegistryId", tenantRegistryId),
                 new DataParameter("approvedBy", approvedBy));

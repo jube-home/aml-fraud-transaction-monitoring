@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Security.Models;
 using System.ComponentModel;
 using System.Reflection;
 using Jube.AskJooby.Agents.Basic.Models;
@@ -50,7 +51,7 @@ namespace Jube.Service.Agent.RuleExtensionTools
 
                 tools.Add(new AgentToolDefinition(
                     new AdvancedAnalyticsBoundAiFunction(function, resultCache, maxToolResultCharacters),
-                    []));
+                    [], ToolResultProvenance.CallerSupplied));
             }
 
             return tools;

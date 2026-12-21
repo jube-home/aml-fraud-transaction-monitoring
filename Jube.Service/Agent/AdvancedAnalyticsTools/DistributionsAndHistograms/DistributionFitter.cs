@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Buffers;
 using Accord.Math.Optimization;
 using Accord.Statistics.Distributions.Univariate;
 
@@ -28,6 +29,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         private const double Penalty = 1e300;
         private const double LogRange = 9.0;
         private const int NumericSampleLimit = 5000;
+        private static readonly SearchValues<char> lineBreaks = SearchValues.Create("\r\n");
 
         public static string? DataProblem(DistributionEntry entry, double[] data)
         {
@@ -40,30 +42,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     DataDomain.Any => true,
                     DataDomain.Positive => v > 0,
                     DataDomain.NonNegative => v >= 0,
-                    DataDomain.OpenUnit => v > 0 && v < 1,
+                    DataDomain.OpenUnit => v is > 0 and < 1,
                     DataDomain.NonNegativeInteger => v >= 0 && Math.Abs(v - Math.Round(v)) < 1e-9,
-                    DataDomain.BinaryZeroOne => v == 0 || v == 1,
+                    DataDomain.BinaryZeroOne => v is 0 or 1,
                     DataDomain.PositiveInteger => v >= 1 && Math.Abs(v - Math.Round(v)) < 1e-9,
                     DataDomain.Integer => Math.Abs(v - Math.Round(v)) < 1e-9,
                     _ => true
                 };
 
-                if (!ok)
+                if (ok)
                 {
-                    var need = entry.DataDomain switch
-                    {
-                        DataDomain.Positive => "strictly greater than 0",
-                        DataDomain.NonNegative => "0 or more",
-                        DataDomain.OpenUnit => "strictly between 0 and 1",
-                        DataDomain.NonNegativeInteger => "whole numbers of 0 or more",
-                        DataDomain.BinaryZeroOne => "exactly 0 or 1",
-                        DataDomain.PositiveInteger => "whole numbers of 1 or more",
-                        DataDomain.Integer => "whole numbers",
-                        _ => "valid"
-                    };
-
-                    return $"values[{i}] = {v}, but a {entry.Name} distribution needs every value {need}.";
+                    continue;
                 }
+
+                var need = entry.DataDomain switch
+                {
+                    DataDomain.Positive => "strictly greater than 0",
+                    DataDomain.NonNegative => "0 or more",
+                    DataDomain.OpenUnit => "strictly between 0 and 1",
+                    DataDomain.NonNegativeInteger => "whole numbers of 0 or more",
+                    DataDomain.BinaryZeroOne => "exactly 0 or 1",
+                    DataDomain.PositiveInteger => "whole numbers of 1 or more",
+                    DataDomain.Integer => "whole numbers",
+                    _ => "valid"
+                };
+
+                return $"values[{i}] = {v}, but a {entry.Name} distribution needs every value {need}.";
             }
 
             return null;
@@ -81,6 +85,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"Fitting is not available for {entry.Name}: its parameters cannot be estimated from data by this tool. Supply the parameters directly. Call ListDistributions to see which distributions can be fitted.",
+                    // ReSharper disable once NotResolvedInText
                     "distribution");
             }
 
@@ -97,7 +102,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"fixedParameters must have {entry.Parameters.Length} entries in the order {string.Join(", ", entry.Parameters.Select(p => p.Name))} (NaN to estimate a parameter), but has {fixedParameters.Length}.",
-                    "fixedParameters");
+                    nameof(fixedParameters));
             }
 
             if (entry.Fit == FitMode.Library && !anyFixed)
@@ -109,7 +114,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"{entry.Name} cannot be fitted with some parameters held fixed. Leave fixedParameters empty or all NaN.",
-                    "fixedParameters");
+                    nameof(fixedParameters));
             }
 
             return FitNumerically(entry, data, fixedParameters);
@@ -174,7 +179,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         private static string FirstLine(string message)
         {
-            var index = message.IndexOfAny(new[] { '\r', '\n' });
+            var index = message.AsSpan().IndexOfAny(lineBreaks);
             var line = index >= 0 ? message[..index] : message;
 
             return line.EndsWith('.') ? line : line + ".";
@@ -192,6 +197,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         private static double ToUnconstrained(ParameterDomain domain, double value)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (domain)
             {
                 case ParameterDomain.Positive:
@@ -263,12 +269,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     "Every parameter is held fixed so there is nothing to estimate. Leave at least one NaN in fixedParameters.",
-                    "fixedParameters");
+                    nameof(fixedParameters));
             }
 
             UnivariateModel.ValidateParameters(entry,
-                values.Select((v, i) => estimated[i] ? entry.Examples[i] : v).ToArray(),
-                "fixedParameters");
+                [.. values.Select((v, i) => estimated[i] ? entry.Examples[i] : v)],
+                nameof(fixedParameters));
 
             var z0 = free.Select(i => ToUnconstrained(entry.Parameters[i].Domain, values[i])).ToArray();
 
@@ -279,6 +285,60 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var upper = free.Select((i, j) =>
                     entry.Parameters[i].Domain == ParameterDomain.Positive ? z0[j] + LogRange : double.PositiveInfinity)
                 .ToArray();
+
+            var best = (double[])z0.Clone();
+            var bestValue = Objective(best);
+
+            for (var pass = 0; pass < 3; pass++)
+            {
+                var optimiser = new NelderMead(free.Length, Objective);
+
+                for (var j = 0; j < free.Length; j++)
+                {
+                    optimiser.StepSize[j] = pass == 0 ? 0.3 : 0.05;
+                }
+
+                optimiser.Convergence.MaximumEvaluations = 4000 * free.Length;
+                optimiser.Convergence.RelativeFunctionTolerance = 1e-12;
+                optimiser.Convergence.AbsoluteFunctionTolerance = 1e-12;
+                optimiser.Convergence.RelativeParameterTolerance = 1e-10;
+                optimiser.Minimize((double[])best.Clone());
+
+                if (!(optimiser.Value < bestValue))
+                {
+                    continue;
+                }
+
+                bestValue = optimiser.Value;
+                best = (double[])optimiser.Solution.Clone();
+            }
+
+            if (bestValue >= Penalty)
+            {
+                throw new ArgumentException(
+                    $"{entry.Name} could not be fitted: no valid parameters gave a finite likelihood for these values. Try a different distribution or check the values.",
+                    // ReSharper disable once NotResolvedInText
+                    "values");
+            }
+
+            var final = (double[])values.Clone();
+
+            for (var j = 0; j < free.Length; j++)
+            {
+                final[free[j]] = ToConstrained(entry.Parameters[free[j]].Domain,
+                    Math.Clamp(best[j], lower[j], upper[j]));
+            }
+
+            var fitted = UnivariateModel.Create(entry.Kind, final);
+            var method = "Numerical maximum likelihood (Nelder-Mead on the log-likelihood)";
+
+            if (data.Length < fullData.Length)
+            {
+                method +=
+                    $"; parameters searched on an evenly spaced subset of {data.Length} of the {fullData.Length} values";
+            }
+
+            return new FitOutcome(fitted, final, estimated, method, fitted.LogLikelihood(fullData));
 
             double Objective(double[] z)
             {
@@ -301,57 +361,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     return Penalty;
                 }
             }
-
-            var best = (double[])z0.Clone();
-            var bestValue = Objective(best);
-
-            for (var pass = 0; pass < 3; pass++)
-            {
-                var optimiser = new NelderMead(free.Length, Objective);
-
-                for (var j = 0; j < free.Length; j++)
-                {
-                    optimiser.StepSize[j] = pass == 0 ? 0.3 : 0.05;
-                }
-
-                optimiser.Convergence.MaximumEvaluations = 4000 * free.Length;
-                optimiser.Convergence.RelativeFunctionTolerance = 1e-12;
-                optimiser.Convergence.AbsoluteFunctionTolerance = 1e-12;
-                optimiser.Convergence.RelativeParameterTolerance = 1e-10;
-                optimiser.Minimize((double[])best.Clone());
-
-                if (optimiser.Value < bestValue)
-                {
-                    bestValue = optimiser.Value;
-                    best = (double[])optimiser.Solution.Clone();
-                }
-            }
-
-            if (bestValue >= Penalty)
-            {
-                throw new ArgumentException(
-                    $"{entry.Name} could not be fitted: no valid parameters gave a finite likelihood for these values. Try a different distribution or check the values.",
-                    "values");
-            }
-
-            var final = (double[])values.Clone();
-
-            for (var j = 0; j < free.Length; j++)
-            {
-                final[free[j]] = ToConstrained(entry.Parameters[free[j]].Domain,
-                    Math.Clamp(best[j], lower[j], upper[j]));
-            }
-
-            var fitted = UnivariateModel.Create(entry.Kind, final);
-            var method = "Numerical maximum likelihood (Nelder-Mead on the log-likelihood)";
-
-            if (data.Length < fullData.Length)
-            {
-                method +=
-                    $"; parameters searched on an evenly spaced subset of {data.Length} of the {fullData.Length} values";
-            }
-
-            return new FitOutcome(fitted, final, estimated, method, fitted.LogLikelihood(fullData));
         }
     }
 }

@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "Activity_1",
+      "sanitised": "Activity_1"
+    },
+    {
+      "id": "Activity-1.a",
+      "sanitised": "Activity_1_a"
+    },
+    {
+      "id": "step one",
+      "sanitised": "step_one"
+    },
+    {
+      "id": "1st",
+      "sanitised": "1st"
+    },
+    {
+      "id": "",
+      "sanitised": ""
+    },
+    {
+      "id": "तारीख",
+      "sanitised": "_____"
+    },
+    {
+      "id": "café",
+      "sanitised": "caf_"
+    },
+    {
+      "id": "a__b",
+      "sanitised": "a__b"
+    },
+    {
+      "id": "a/b\\c:d",
+      "sanitised": "a_b_c_d"
+    },
+    {
+      "id": "Task 😀",
+      "sanitised": "Task___"
+    }
+  ]
+}

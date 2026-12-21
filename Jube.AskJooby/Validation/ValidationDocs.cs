@@ -16,11 +16,10 @@ using System.Text.RegularExpressions;
 
 namespace Jube.AskJooby.Validation
 {
-    public static class ValidationDocs
+    public static partial class ValidationDocs
     {
-        private static readonly Regex header = new(
-            @"^\[[^\]\r\n]+\]\s+\S.*\(.*\)\s*$",
-            RegexOptions.Multiline | RegexOptions.Compiled);
+        [GeneratedRegex(@"^\[[^\]\r\n]+\]\s+\S.*\(.*\)\s*$", RegexOptions.Multiline)]
+        private static partial Regex Header();
 
         public static string Compact(IEnumerable<string> storedResults, int budgetCharacters = 20000)
         {
@@ -73,7 +72,7 @@ namespace Jube.AskJooby.Validation
                 yield break;
             }
 
-            var matches = header.Matches(storedResult);
+            var matches = Header().Matches(storedResult);
 
             if (matches.Count == 0)
             {

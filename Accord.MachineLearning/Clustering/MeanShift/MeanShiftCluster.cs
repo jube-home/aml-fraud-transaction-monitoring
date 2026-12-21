@@ -60,7 +60,7 @@ namespace Accord.MachineLearning
             collection = new Cluster<MeanShiftClusterCollection, double[], MeanShiftCluster>.ClusterCollection(this, k);
             //this.algorithm = algorithm;
             this.tree = tree;
-            this.Modes = modes;
+            Modes = modes;
         }
 
         /// <summary>
@@ -152,10 +152,7 @@ namespace Accord.MachineLearning
                 throw new NotSupportedException();
             }
 
-            if (weights == null)
-            {
-                weights = Vector.Ones(data.Length);
-            }
+            weights ??= Vector.Ones(data.Length);
 
             var error = 0.0;
 
@@ -164,8 +161,7 @@ namespace Accord.MachineLearning
                 () => 0.0,
                 (i, state, acc) =>
                 {
-                    double distance;
-                    tree.Nearest(data[i], out distance);
+                    tree.Nearest(data[i], out var distance);
                     return acc + weights[i] * distance;
                 },
                 acc => { error += acc; });
@@ -187,25 +183,18 @@ namespace Accord.MachineLearning
         /// <exception cref="NotSupportedException"></exception>
         public double[] Transform(double[][] points, int[] labels, double[] weights = null, double[] result = null)
         {
-            if (result == null)
-            {
-                result = new double[points.Length];
-            }
+            result ??= new double[points.Length];
 
             if (labels != null)
             {
                 throw new NotSupportedException();
             }
 
-            if (weights == null)
-            {
-                weights = Vector.Ones(points.Length);
-            }
+            weights ??= Vector.Ones(points.Length);
 
             Parallel.For(0, result.Length, i =>
             {
-                double distance;
-                tree.Nearest(points[i], out distance);
+                tree.Nearest(points[i], out var distance);
                 result[i] = weights[i] * distance;
             });
 

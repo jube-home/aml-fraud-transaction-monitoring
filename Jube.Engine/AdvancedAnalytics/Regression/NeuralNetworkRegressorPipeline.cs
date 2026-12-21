@@ -83,13 +83,9 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             for (var h = 0; h < HiddenUnits; h++)
             {
-                var z = hiddenBiases[h];
                 var weights = inputWeights[h];
-
-                for (var j = 0; j < prepared.Length; j++)
-                {
-                    z += weights[j] * prepared[j];
-                }
+                var z = prepared.Select((value, j) => weights[j] * value)
+                    .Aggregate(hiddenBiases[h], (accumulated, term) => accumulated + term);
 
                 hidden[h] = Sigmoid(z);
             }

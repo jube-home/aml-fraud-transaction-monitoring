@@ -77,12 +77,9 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("A slope or bump chart needs at least two periods.");
             }
 
-            foreach (var series in s.Series)
+            if (s.Series.Any(series => series.Values.Count != periods.Count))
             {
-                if (series.Values.Count != periods.Count)
-                {
-                    throw new ChartSpecificationException("Every series needs one value per period.");
-                }
+                throw new ChartSpecificationException("Every series needs one value per period.");
             }
 
             var format = s.ValueFormat ?? NumberFormat.Value;
@@ -108,16 +105,6 @@ namespace Jube.Charting.More
 
             canvas.LimitInteractive((long)m * periods.Count);
 
-            string LeftLabel(int k)
-            {
-                return ranked ? names[k] : names[k] + "  " + format(s.Series[k].Values[0]);
-            }
-
-            string RightLabel(int k)
-            {
-                return ranked ? names[k] : format(s.Series[k].Values[^1]) + "  " + names[k];
-            }
-
             var leftWidth = m == 0
                 ? 0
                 : Math.Min(
@@ -136,7 +123,7 @@ namespace Jube.Charting.More
 
             var labelOffset = ranked ? 16.0 : 9.0;
             var frame = canvas.Frame(leftWidth + labelOffset, 0, rightWidth + labelOffset + 4);
-            var headerHeight = 24.0;
+            const double headerHeight = 24.0;
             var margin = ranked ? 12.0 : 6.0;
             var plot = new Rect(frame.Left, frame.Top + headerHeight, frame.Right, frame.Bottom - 4);
             canvas.SetPlot(plot);
@@ -147,7 +134,7 @@ namespace Jube.Charting.More
             var xs = Enumerable.Range(0, count)
                 .Select(i => count == 1 ? plot.CenterX : plot.Left + plot.Width * i / (count - 1)).ToArray();
 
-            IScale y;
+            LinearScale y;
 
             var maxRank = ranked && m > 0
                 ? Math.Max(1, ranks.SelectMany(r => r).Where(double.IsFinite).DefaultIfEmpty(1).Max())
@@ -182,11 +169,6 @@ namespace Jube.Charting.More
                 canvas.W.Element("text",
                     TextMetrics.Truncate(periods[i], Math.Max(plot.Width / Math.Max(count - 1, 1) - 8, 30), 12, true),
                     ("class", "ph ctr"), ("x", Num.F(xs[i])), ("y", Num.F(plot.Top - 8)));
-            }
-
-            double Y(int k, int p)
-            {
-                return y.Map(ranked ? ranks[k][p] : s.Series[k].Values[p]);
             }
 
             var radius = ranked ? 9.0 : 4.5;
@@ -279,6 +261,21 @@ namespace Jube.Charting.More
             }
 
             return canvas.End();
+
+            string LeftLabel(int k)
+            {
+                return ranked ? names[k] : names[k] + "  " + format(s.Series[k].Values[0]);
+            }
+
+            string RightLabel(int k)
+            {
+                return ranked ? names[k] : format(s.Series[k].Values[^1]) + "  " + names[k];
+            }
+
+            double Y(int k, int p)
+            {
+                return y.Map(ranked ? ranks[k][p] : s.Series[k].Values[p]);
+            }
         }
 
         private static void Labels(ChartCanvas canvas, SlopeChartSpec s, Func<int, int, double> y,
@@ -321,13 +318,15 @@ namespace Jube.Charting.More
                 {
                     var d = positions[i] - positions[i - 1];
 
-                    if (d < gap)
+                    if (!(d < gap))
                     {
-                        var push = (gap - d) / 2;
-                        positions[i - 1] -= push;
-                        positions[i] += push;
-                        moved = true;
+                        continue;
                     }
+
+                    var push = (gap - d) / 2;
+                    positions[i - 1] -= push;
+                    positions[i] += push;
+                    moved = true;
                 }
 
                 if (n > 0)

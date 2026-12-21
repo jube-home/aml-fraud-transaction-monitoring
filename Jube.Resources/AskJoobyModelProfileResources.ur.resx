@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی توثیق نہیں ہوئی۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>صرف لینڈلارڈ (landlord) ماڈل پروفائلز کا انتظام کر سکتا ہے۔</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>ماڈل پروفائل نہیں ملا۔</value>
+  </data>
+    <data name="ProfileHasActiveRun" xml:space="preserve">
+    <value>ماڈل پروفائل کی جانچ یا بینچ مارک رن انتظار میں ہے یا چل رہا ہے، اس لیے اسے حذف نہیں کیا جا سکتا۔</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>نام درکار ہے۔</value>
+  </data>
+    <data name="NameTooLong" xml:space="preserve">
+    <value>نام زیادہ سے زیادہ 200 حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="NameNotUnique" xml:space="preserve">
+    <value>کسی اور ماڈل پروفائل کا یہی نام پہلے سے ہے۔</value>
+  </data>
+    <data name="DescriptionTooLong" xml:space="preserve">
+    <value>تفصیل زیادہ سے زیادہ 2000 حروف کی ہونی چاہیے۔</value>
+  </data>
+    <data name="EndpointRequired" xml:space="preserve">
+    <value>اینڈ پوائنٹ درکار ہے۔</value>
+  </data>
+    <data name="EndpointTooLong" xml:space="preserve">
+    <value>اینڈ پوائنٹ زیادہ سے زیادہ 500 حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="EndpointNotAbsolute" xml:space="preserve">
+    <value>اینڈ پوائنٹ ایک مکمل پتہ ہونا چاہیے۔</value>
+  </data>
+    <data name="EndpointScheme" xml:space="preserve">
+    <value>اینڈ پوائنٹ http:// یا https:// سے شروع ہونا چاہیے۔</value>
+  </data>
+    <data name="EndpointUserInfo" xml:space="preserve">
+    <value>اینڈ پوائنٹ میں صارف نام یا پاس ورڈ نہیں ہونا چاہیے۔ کلید الگ سے سیٹ کی جاتی ہے۔</value>
+  </data>
+    <data name="EndpointQuery" xml:space="preserve">
+    <value>اینڈ پوائنٹ میں کوئری یا فریگمنٹ نہیں ہونا چاہیے۔</value>
+  </data>
+    <data name="EndpointRoute" xml:space="preserve">
+    <value>اینڈ پوائنٹ ورژن سیگمنٹ پر ختم ہونا چاہیے، جیسے /v1، نہ کہ /chat/completions یا /embeddings جیسے راستے پر۔</value>
+  </data>
+    <data name="ModelRequired" xml:space="preserve">
+    <value>ماڈل کا نام درکار ہے۔</value>
+  </data>
+    <data name="ModelTooLong" xml:space="preserve">
+    <value>ماڈل کا نام زیادہ سے زیادہ 200 حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="DialectOutOfRange" xml:space="preserve">
+    <value>سوچ کا لہجہ 1 سے 6 کے درمیان عدد ہونا چاہیے۔</value>
+  </data>
+    <data name="TierOutOfRange" xml:space="preserve">
+    <value>میموری درجہ 1 سے 6 کے درمیان عدد ہونا چاہیے۔</value>
+  </data>
+    <data name="EffortOutOfRange" xml:space="preserve">
+    <value>سوچ کی کوشش 0 سے 3 کے درمیان عدد ہونی چاہیے۔</value>
+  </data>
+    <data name="TemperatureOutOfRange" xml:space="preserve">
+    <value>درجہ حرارت 0 سے 2 کے درمیان ہونا چاہیے۔</value>
+  </data>
+    <data name="MaxOutputTokensOutOfRange" xml:space="preserve">
+    <value>زیادہ سے زیادہ آؤٹ پٹ ٹوکن 256 سے 200000 کے درمیان ہونے چاہییں۔</value>
+  </data>
+    <data name="ContextWindowOutOfRange" xml:space="preserve">
+    <value>سیاق کی کھڑکی 1024 سے 2000000 ٹوکن کے درمیان ہونی چاہیے۔</value>
+  </data>
+    <data name="PriceNegative" xml:space="preserve">
+    <value>قیمت منفی نہیں ہو سکتی۔</value>
+  </data>
+    <data name="ParametersNegative" xml:space="preserve">
+    <value>پیرامیٹرز کی تعداد منفی نہیں ہو سکتی۔</value>
+  </data>
+    <data name="BaselineAlreadySet" xml:space="preserve">
+    <value>کوئی اور ماڈل پروفائل پہلے سے بنیادی حوالہ ہے۔ پہلے وہاں سے اسے ہٹائیں۔</value>
+  </data>
+    <data name="KeyRequired" xml:space="preserve">
+    <value>کلید درکار ہے۔</value>
+  </data>
+    <data name="KeyTooLong" xml:space="preserve">
+    <value>کلید زیادہ سے زیادہ 500 حروف کی ہونی چاہیے۔</value>
+  </data>
+    <data name="KeyWhitespace" xml:space="preserve">
+    <value>کلید میں خالی جگہ نہیں ہونی چاہیے۔</value>
+  </data>
+</root>

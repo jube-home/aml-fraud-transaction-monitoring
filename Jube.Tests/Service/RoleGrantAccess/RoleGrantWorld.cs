@@ -12,6 +12,7 @@
  */
 
 using System;
+
 // ReSharper disable NotAccessedPositionalProperty.Global
 
 namespace Jube.Test.Service.RoleGrantAccess

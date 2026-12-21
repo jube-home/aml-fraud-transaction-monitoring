@@ -40,8 +40,10 @@ namespace Jube.Test.Middlewares
 
         private static DefaultHttpContext Context(string remoteIp)
         {
-            var context = new DefaultHttpContext();
-            context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse(remoteIp);
+            var context = new DefaultHttpContext
+            {
+                Connection = { RemoteIpAddress = System.Net.IPAddress.Parse(remoteIp) }
+            };
 
             return context;
         }
@@ -125,7 +127,7 @@ namespace Jube.Test.Middlewares
             await nodeA.InvokeAsync(thirdOnEitherNode);
 
             thirdOnEitherNode.Response.StatusCode.Should().Be(StatusCodes.Status429TooManyRequests,
-                "with the backplane on, two nodes sharing one Redis-backed counter must see each other's " +
+                "with the backplane on, two nodes sharing one RESP-backed counter must see each other's " +
                 "requests, unlike the in-memory throttle which is local to a single process");
         }
 

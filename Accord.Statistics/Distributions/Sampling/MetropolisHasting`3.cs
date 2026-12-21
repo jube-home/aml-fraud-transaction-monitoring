@@ -72,7 +72,7 @@ namespace Accord.Statistics.Distributions.Sampling
         /// <param name="proposal">The proposal distribution that is used to generate new parameter samples to be explored.</param>
         public MetropolisHasting(TTargetDistribution target, TProposalDistribution proposal)
         {
-            this.Target = target;
+            Target = target;
             Initialize(target.Dimension, target.LogProbabilityFunction, proposal);
         }
 

@@ -62,7 +62,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             return new ModelDescription(
                 "Gradient boosted trees on the logistic loss: each shallow tree fits the gradient of the previous rounds and a Newton step sets its leaf values; the score is the summed log-odds, calibrated afterwards.",
-                facts.ToArray(),
+                [.. facts],
                 [],
                 null,
                 ModelText.Rank(names, importance));
@@ -92,7 +92,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var n = x.Length;
             var p = x[0].Length;
-            var weights = w ?? Enumerable.Repeat(1d, n).ToArray();
+            var weights = w ?? [.. Enumerable.Repeat(1d, n)];
             var totalWeight = weights.Sum();
             var positiveWeight = Enumerable.Range(0, n).Sum(i => weights[i] * y[i]);
             var prior = Math.Min(Math.Max(positiveWeight / totalWeight, 1e-6), 1d - 1e-6);
@@ -117,16 +117,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     residual[i] = y[i] - probability[i];
                 }
 
-                int[] rows;
-
-                if (sampleSize >= n)
-                {
-                    rows = Enumerable.Range(0, n).ToArray();
-                }
-                else
-                {
-                    rows = Enumerable.Range(0, n).OrderBy(_ => random.Next()).Take(sampleSize).ToArray();
-                }
+                int[] rows = sampleSize >= n
+                    ? [.. Enumerable.Range(0, n)]
+                    : [.. Enumerable.Range(0, n).OrderBy(_ => random.Next()).Take(sampleSize)];
 
                 var tree = CartTree.Fit(x, residual, weights, rows, options, random);
                 var numerator = new Dictionary<CartTree.Node, double>();
@@ -164,7 +157,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 trainLoss.Add(loss / totalWeight);
             }
 
-            return new GradientBoostingBinaryModel(trees.ToArray(), baseScore, c.LearningRate, trainLoss.ToArray());
+            return new GradientBoostingBinaryModel([.. trees], baseScore, c.LearningRate, [.. trainLoss]);
         }
     }
 }

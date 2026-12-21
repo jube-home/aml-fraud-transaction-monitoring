@@ -44,9 +44,11 @@ namespace Jube.AskJooby.Workflows
         public static IReadOnlyList<GraphWorkflowNode> Outstanding(
             GraphWorkflow workflow, WorkflowProgress progress)
         {
-            return workflow.Nodes
-                .Where(node => State(node, progress) is NodeState.Outstanding or NodeState.Denied)
-                .ToList();
+            return
+            [
+                .. workflow.Nodes
+                    .Where(node => State(node, progress) is NodeState.Outstanding or NodeState.Denied)
+            ];
         }
     }
 }

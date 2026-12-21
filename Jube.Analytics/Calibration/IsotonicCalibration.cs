@@ -78,11 +78,8 @@ namespace Jube.Analytics.Calibration
 
             var points = new List<IsotonicPoint>(sumY.Count);
 
-            for (var k = 0; k < sumY.Count; k++)
-            {
-                var value = Math.Clamp(sumY[k] / sumW[k], epsilon, 1d - epsilon);
-                points.Add(new IsotonicPoint((minX[k] + maxX[k]) / 2d, value));
-            }
+            points.AddRange(Enumerable.Range(0, sumY.Count).Select(k => new IsotonicPoint((minX[k] + maxX[k]) / 2d,
+                Math.Clamp(sumY[k] / sumW[k], epsilon, 1d - epsilon))));
 
             return new IsotonicCalibrator(Dedupe(points), epsilon);
         }
@@ -151,7 +148,7 @@ namespace Jube.Analytics.Calibration
         {
             return new IsotonicCalibratorState
             {
-                Epsilon = Epsilon, X = Points.Select(p => p.X).ToList(), Y = Points.Select(p => p.Y).ToList()
+                Epsilon = Epsilon, X = [.. Points.Select(p => p.X)], Y = [.. Points.Select(p => p.Y)]
             };
         }
 
@@ -208,12 +205,9 @@ namespace Jube.Analytics.Calibration
                 points.Add(new IsotonicPoint(state.X[i], state.Y[i]));
             }
 
-            if (state.Epsilon <= 0 || state.Epsilon >= 0.5)
-            {
-                throw new FormatException("The isotonic calibrator epsilon must be between 0 and 0.5.");
-            }
-
-            return new IsotonicCalibrator(points, state.Epsilon);
+            return state.Epsilon is <= 0 or >= 0.5
+                ? throw new FormatException("The isotonic calibrator epsilon must be between 0 and 0.5.")
+                : new IsotonicCalibrator(points, state.Epsilon);
         }
 
         private static List<IsotonicPoint> Dedupe(List<IsotonicPoint> points)

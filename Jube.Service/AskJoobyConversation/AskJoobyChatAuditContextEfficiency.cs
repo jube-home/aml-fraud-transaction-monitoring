@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Jube.Data.Poco;
@@ -216,7 +217,8 @@ namespace Jube.Service.AskJoobyConversation
         private static string FormatDate(DateTime? date)
         {
             return date.HasValue
-                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss") + " UTC"
+                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc)
+                    .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC"
                 : "-";
         }
     }

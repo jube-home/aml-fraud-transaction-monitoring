@@ -150,19 +150,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             var trainLabelsBool = trainY.Select(y => y == 1).ToArray();
 
@@ -259,7 +246,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         "The calibrator has a non-positive slope: on the validation split the model ranks cases the " +
                         "wrong way round."));
                 }
-                else if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                else if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(LinearSupportVectorWarningCodes.CalibrationSlopeFar,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the raw decision " +
@@ -350,6 +337,19 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
         }
 
         private static LinearSupportVectorSplitMetrics Metrics(string split,
@@ -365,11 +365,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var probabilities = inputs.Select(pipeline.Probability).ToArray();
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
-
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
 
             double? auc = null;
             double? ap = null;
@@ -387,6 +382,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 Number(BinaryMetrics.BrierScore(probabilities, labels)), threshold, confusion.TruePositives,
                 confusion.FalsePositives, confusion.TrueNegatives, confusion.FalseNegatives,
                 Number(confusion.Precision), Number(confusion.Recall), Number(confusion.F1), Number(confusion.Mcc));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

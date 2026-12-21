@@ -73,8 +73,8 @@ namespace Accord.Fuzzy
             variable.GetLabel(label.Name);
 
             // initializing attributes
-            this.Label = label;
-            this.Variable = variable;
+            Label = label;
+            Variable = variable;
         }
 
         /// <summary>

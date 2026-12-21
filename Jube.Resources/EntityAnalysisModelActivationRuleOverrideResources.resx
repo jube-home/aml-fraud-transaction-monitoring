@@ -87,4 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>The Activation Rule is bound to a different Override Key.</value>
   </data>
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <value>This override is being removed and the removal is awaiting approval, so it still applies. Have the removal approved, or rejected and retracted, before adding it again.</value>
+  </data>
 </root>

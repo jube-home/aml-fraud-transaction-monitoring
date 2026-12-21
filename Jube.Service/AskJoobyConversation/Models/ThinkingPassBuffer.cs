@@ -35,17 +35,10 @@ namespace Jube.Service.AskJoobyConversation.Models
 
         public IEnumerable<string> CompletedPasses()
         {
-            foreach (var pass in passes)
-            {
-                if (pass.Value.Length == 0)
-                {
-                    continue;
-                }
-
-                yield return pass.Key.Length == 0
+            return passes.Where(pass => pass.Value.Length != 0)
+                .Select(pass => pass.Key.Length == 0
                     ? pass.Value.ToString()
-                    : $"[{pass.Key}] {pass.Value}";
-            }
+                    : $"[{pass.Key}] {pass.Value}");
         }
     }
 }

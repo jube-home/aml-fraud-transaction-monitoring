@@ -84,7 +84,7 @@ namespace Accord.Math.Distances
                 }
             }
 
-            double r = 2 * (tf + ft);
+            double r = (double)2 * (tf + ft);
             return r / (tt + ff + r / 2);
         }
 
@@ -132,7 +132,7 @@ namespace Accord.Math.Distances
                 }
             }
 
-            double r = 2 * (tf + ft);
+            double r = (double)2 * (tf + ft);
             return r / (tt + ff + r / 2);
         }
 

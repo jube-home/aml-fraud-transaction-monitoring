@@ -21,23 +21,29 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
     using System;
     using System.Collections.Concurrent;
     using System.Threading.Tasks;
-    using Cache.Redis.Callback;
+    using Cache.Resp.Callback;
     using Data.Poco;
-    using EntityAnalysisModelInvoke.Context;
     using EntityAnalysisModelInvoke.Models;
     using EntityAnalysisModelInvoke.Models.CaseManagement;
+    using EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+    using Jube.Engine.BackgroundTasks.TaskStarters.Models;
+    using RespMessageQueue;
+    using Jube.Engine.Graph.Models;
 
     public class ConcurrentQueues
     {
-        public ConcurrentQueue<CreateCase> PendingCases = new ConcurrentQueue<CreateCase>();
-        public ConcurrentQueue<Context> PendingEntityInvoke = new ConcurrentQueue<Context>();
+        public RespMessageQueue<CreateCase> PendingCases { get; set; }
+        public RespMessageQueue<GraphBuildMessage> PendingGraphBuilds { get; set; }
+        public RespMessageQueue<TagMessage> PendingTagging { get; set; }
+        public RespMessageQueue<EntityAnalysisModelInstanceEntryPayload> PersistToDatabaseAsync { get; set; }
+        public RespMessageQueue<AsyncInvokeMessage> PendingEntityInvoke { get; set; }
 
-        public ConcurrentQueue<ActivationWatcher> PersistToActivationWatcher { get; } =
-            new ConcurrentQueue<ActivationWatcher>();
+        public RespMessageQueue<ActivationWatcher> PersistToActivationWatcher { get; set; }
 
-        public ConcurrentQueue<Notification> PendingNotifications { get; set; }
+        public RespMessageQueue<Notification> PendingNotifications { get; set; }
+        public RespMessageQueue<Webhook> PendingWebhooks { get; set; }
+        public RespMessageQueue<ActivationProcess> PendingProcesses { get; set; }
 
-        public ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> Callbacks { get; } =
-            new ConcurrentDictionary<Guid, TaskCompletionSource<Callback>>();
+        public ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> Callbacks { get; } = new();
     }
 }

@@ -409,11 +409,11 @@ namespace Accord.Math
         /// <param name="destination">The matrix where the elements should be copied to.</param>
         public static void SetTo<T>(this T[][] destination, T value)
         {
-            for (var i = 0; i < destination.Length; i++)
+            foreach (var row in destination)
             {
-                for (var j = 0; j < destination[i].Length; j++)
+                for (var j = 0; j < row.Length; j++)
                 {
-                    destination[i][j] = value;
+                    row[j] = value;
                 }
             }
         }
@@ -431,9 +431,9 @@ namespace Accord.Math
         /// </summary>
         public static void Clear<T>(this T[][] array)
         {
-            for (var i = 0; i < array.Length; i++)
+            foreach (var item in array)
             {
-                Array.Clear(array[i], 0, array[i].Length);
+                Array.Clear(item, 0, item.Length);
             }
         }
 
@@ -562,15 +562,9 @@ namespace Accord.Math
                 return true;
             }
 
-            if (objA == null)
-            {
-                throw new ArgumentNullException("objA");
-            }
+            ArgumentNullException.ThrowIfNull(objA);
 
-            if (objB == null)
-            {
-                throw new ArgumentNullException("objB");
-            }
+            ArgumentNullException.ThrowIfNull(objB);
 
             if (!objA.GetLength().IsEqual(objB.GetLength()))
             {
@@ -585,19 +579,19 @@ namespace Accord.Math
             var typeA = objA.GetType();
             var typeB = objB.GetType();
 
-            var equals = typeof(Matrix).GetMethod("IsEqual", new[]
-            {
+            var equals = typeof(Matrix).GetMethod("IsEqual",
+            [
                 typeA, typeB, typeof(double), typeof(double)
-            });
+            ]);
 
-            var _this = typeof(Matrix).GetMethod("IsEqual", new[]
-            {
+            var _this = typeof(Matrix).GetMethod("IsEqual",
+            [
                 typeof(Array), typeof(Array), typeof(double), typeof(double)
-            });
+            ]);
 
             if (equals != _this)
             {
-                return (bool)equals.Invoke(null, new object[] { objA, objB, atol, rtol });
+                return (bool)equals.Invoke(null, [objA, objB, atol, rtol]);
             }
 #endif
 
@@ -614,9 +608,7 @@ namespace Accord.Math
                         continue;
                     }
 
-                    var arrA = a.Current as Array;
-                    var arrB = b.Current as Array;
-                    if (arrA != null && arrB != null && IsEqual(arrA, arrB, atol, rtol))
+                    if (a.Current is Array arrA && b.Current is Array arrB && IsEqual(arrA, arrB, atol, rtol))
                     {
                         continue;
                     }
@@ -633,9 +625,8 @@ namespace Accord.Math
             // Arrays contain mixed elements (i.e. one is jagged and other multidimensional)
             foreach (var idx in GetIndices(objA, true, true))
             {
-                object a, b;
-                objA.TryGetValue(true, idx, out a);
-                objB.TryGetValue(true, idx, out b);
+                objA.TryGetValue(true, idx, out var a);
+                objB.TryGetValue(true, idx, out var b);
 
                 if (!IsEqual(a, b, (decimal)atol, (decimal)rtol))
                 {
@@ -772,11 +763,11 @@ namespace Accord.Math
         /// <returns>True if the matrix contains a value that is not a number, false otherwise.</returns>
         public static bool HasNaN(this double[][] matrix)
         {
-            for (var i = 0; i < matrix.Length; i++)
+            foreach (var row in matrix)
             {
-                for (var j = 0; j < matrix[i].Length; j++)
+                foreach (var element in row)
                 {
-                    if (double.IsNaN(matrix[i][j]))
+                    if (double.IsNaN(element))
                     {
                         return true;
                     }
@@ -880,11 +871,11 @@ namespace Accord.Math
         /// <returns>True if the matrix contains a infinity value, false otherwise.</returns>
         public static bool HasInfinity(this double[][] matrix)
         {
-            for (var i = 0; i < matrix.Length; i++)
+            foreach (var row in matrix)
             {
-                for (var j = 0; j < matrix[i].Length; j++)
+                foreach (var element in row)
                 {
-                    if (double.IsInfinity(matrix[i][j]))
+                    if (double.IsInfinity(element))
                     {
                         return true;
                     }
@@ -926,7 +917,7 @@ namespace Accord.Math
             {
                 if (rows != cols)
                 {
-                    throw new ArgumentException("Only square matrices can be transposed in place.", "matrix");
+                    throw new ArgumentException("Only square matrices can be transposed in place.", nameof(matrix));
                 }
 
 #if DEBUG
@@ -1027,11 +1018,9 @@ namespace Accord.Math
         public static T Transpose<T>(this T array, int[] order)
             where T : class, IList
         {
-            var arr = array as Array;
-
-            if (arr == null)
+            if (array is not Array arr)
             {
-                throw new ArgumentException("The given object must inherit from System.Array.", "array");
+                throw new ArgumentException("The given object must inherit from System.Array.", nameof(array));
             }
 
             return transpose(arr, order) as T;
@@ -1044,7 +1033,7 @@ namespace Accord.Math
                 throw new ArgumentException("order");
             }
 
-            if (array.Length == 1 || array.Length == 0)
+            if (array.Length is 1 or 0)
             {
                 return array;
             }
@@ -1087,9 +1076,9 @@ namespace Accord.Math
         public static int GetNumberOfElements<T>(this T[][] value)
         {
             var sum = 0;
-            for (var i = 0; i < value.Length; i++)
+            foreach (var item in value)
             {
-                sum += value[i].Length;
+                sum += item.Length;
             }
 
             return sum;
@@ -1255,10 +1244,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsSquare<T>(this T[][] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return matrix.Rows() == matrix.Columns(true);
         }
@@ -1268,10 +1254,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsSquare<T>(this T[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return matrix.Rows() == matrix.Columns();
         }
@@ -1281,10 +1264,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsUpperTriangular<T>(this T[,] matrix) where T : IComparable
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var zero = default(T);
 
@@ -1312,10 +1292,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsLowerTriangular<T>(this T[,] matrix) where T : IComparable
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var zero = default(T);
 
@@ -1343,10 +1320,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] ToLowerTriangular<T>(this T[,] matrix, MatrixType from, T[,] result = null)
         {
-            if (result == null)
-            {
-                result = CreateAs(matrix);
-            }
+            result ??= CreateAs(matrix);
 
             matrix.CopyTo(result);
 
@@ -1363,7 +1337,7 @@ namespace Accord.Math
                 default:
                     throw new ArgumentException(
                         "Only LowerTriangular, UpperTriangular and Diagonal matrices are supported at this time.",
-                        "from");
+                        nameof(from));
             }
 
             return result;
@@ -1374,10 +1348,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] ToUpperTriangular<T>(this T[,] matrix, MatrixType from, T[,] result = null)
         {
-            if (result == null)
-            {
-                result = CreateAs(matrix);
-            }
+            result ??= CreateAs(matrix);
 
             matrix.CopyTo(result);
 
@@ -1394,7 +1365,7 @@ namespace Accord.Math
                 default:
                     throw new ArgumentException(
                         "Only LowerTriangular, UpperTriangular and Diagonal matrices are supported at this time.",
-                        "from");
+                        nameof(from));
             }
 
             return result;
@@ -1405,10 +1376,7 @@ namespace Accord.Math
         /// </summary>
         public static T[][] ToLowerTriangular<T>(this T[][] matrix, MatrixType from, T[][] result = null)
         {
-            if (result == null)
-            {
-                result = Jagged.CreateAs(matrix);
-            }
+            result ??= Jagged.CreateAs(matrix);
 
             matrix.CopyTo(result);
 
@@ -1425,7 +1393,7 @@ namespace Accord.Math
                 default:
                     throw new ArgumentException(
                         "Only LowerTriangular, UpperTriangular and Diagonal matrices are supported at this time.",
-                        "from");
+                        nameof(from));
             }
 
             return result;
@@ -1436,10 +1404,7 @@ namespace Accord.Math
         /// </summary>
         public static T[][] ToUpperTriangular<T>(this T[][] matrix, MatrixType from, T[][] result = null)
         {
-            if (result == null)
-            {
-                result = Jagged.CreateAs(matrix);
-            }
+            result ??= Jagged.CreateAs(matrix);
 
             matrix.CopyTo(result);
 
@@ -1456,7 +1421,7 @@ namespace Accord.Math
                 default:
                     throw new ArgumentException(
                         "Only LowerTriangular, UpperTriangular and Diagonal matrices are supported at this time.",
-                        "from");
+                        nameof(from));
             }
 
             return result;
@@ -1504,10 +1469,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] GetSymmetric<T>(this T[,] matrix, MatrixType type, T[,] result = null)
         {
-            if (result == null)
-            {
-                result = CreateAs(matrix);
-            }
+            result ??= CreateAs(matrix);
 
             switch (type)
             {
@@ -1543,10 +1505,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsDiagonal<T>(this T[,] matrix) where T : IComparable
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var zero = default(T);
 
@@ -1579,10 +1538,7 @@ namespace Accord.Math
         /// </remarks>
         public static double Trace(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
 
@@ -1602,7 +1558,7 @@ namespace Accord.Math
         {
             if (matrixA.Length != matrixB.Length)
             {
-                throw new DimensionMismatchException("matrixB", "Matrices must have the same length.");
+                throw new DimensionMismatchException(nameof(matrixB), "Matrices must have the same length.");
             }
 
             var rowsA = matrixA.GetLength(0);
@@ -1640,10 +1596,7 @@ namespace Accord.Math
         /// </remarks>
         public static int Trace(this int[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
 
@@ -1666,10 +1619,7 @@ namespace Accord.Math
         /// </remarks>
         public static float Trace(this float[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
 
@@ -1689,10 +1639,7 @@ namespace Accord.Math
         /// <returns>The diagonal vector from the given matrix.</returns>
         public static T[] Diagonal<T>(this T[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var r = new T[matrix.GetLength(0)];
             for (var i = 0; i < r.Length; i++)
@@ -1717,10 +1664,7 @@ namespace Accord.Math
         /// </summary>
         public static double Determinant(this double[,] matrix, bool symmetric)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             if (symmetric) // Use faster robust Cholesky decomposition
             {
@@ -1730,7 +1674,7 @@ namespace Accord.Math
                 {
                     throw new ArgumentException("The matrix could not be decomposed using " +
                                                 " a robust Cholesky decomposition. Please specify symmetric as false " +
-                                                " and provide a full matrix to be decomposed.", "matrix");
+                                                " and provide a full matrix to be decomposed.", nameof(matrix));
                 }
 
                 return chol.Determinant;
@@ -1753,10 +1697,7 @@ namespace Accord.Math
         /// </summary>
         public static double LogDeterminant(this double[,] matrix, bool symmetric)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             if (symmetric) // Use faster robust Cholesky decomposition
             {
@@ -1766,7 +1707,7 @@ namespace Accord.Math
                 {
                     throw new ArgumentException("The matrix could not be decomposed using " +
                                                 " a robust Cholesky decomposition. Please specify symmetric as false " +
-                                                " and provide a full matrix to be decomposed.", "matrix");
+                                                " and provide a full matrix to be decomposed.", nameof(matrix));
                 }
 
                 return chol.LogDeterminant;
@@ -1780,10 +1721,7 @@ namespace Accord.Math
         /// </summary>
         public static double PseudoDeterminant(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return new SingularValueDecomposition(matrix,
                 false, false,
@@ -1795,10 +1733,7 @@ namespace Accord.Math
         /// </summary>
         public static double PseudoDeterminant(this double[][] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return new JaggedSingularValueDecomposition(matrix,
                 false, false,
@@ -1810,10 +1745,7 @@ namespace Accord.Math
         /// </summary>
         public static double LogPseudoDeterminant(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return new SingularValueDecomposition(matrix,
                 false, false,
@@ -1825,10 +1757,7 @@ namespace Accord.Math
         /// </summary>
         public static double LogPseudoDeterminant(this double[][] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return new JaggedSingularValueDecomposition(matrix,
                 false, false,
@@ -1860,10 +1789,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsSingular(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return new SingularValueDecomposition(matrix).IsSingular;
         }
@@ -1873,10 +1799,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsPositiveDefinite(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             return new CholeskyDecomposition(matrix).IsPositiveDefinite;
         }
@@ -2067,10 +1990,7 @@ namespace Accord.Math
         /// </summary>
         public static float[,] Round(this float[,] matrix, int decimals = 0)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -2093,10 +2013,7 @@ namespace Accord.Math
         /// </summary>
         public static double[,] Round(this double[,] matrix, int decimals = 0)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -2120,10 +2037,7 @@ namespace Accord.Math
         /// </summary>
         public static double[,] Floor(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -2147,10 +2061,7 @@ namespace Accord.Math
         /// </summary>
         public static double[,] Ceiling(this double[,] matrix)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.GetLength(0);
             var cols = matrix.GetLength(1);
@@ -2173,10 +2084,7 @@ namespace Accord.Math
         /// </summary>
         public static double[] Round(double[] vector, int decimals = 0)
         {
-            if (vector == null)
-            {
-                throw new ArgumentNullException("vector");
-            }
+            ArgumentNullException.ThrowIfNull(vector);
 
             var result = new double[vector.Length];
             for (var i = 0; i < result.Length; i++)
@@ -2192,10 +2100,7 @@ namespace Accord.Math
         /// </summary>
         public static float[] Round(float[] vector, int decimals = 0)
         {
-            if (vector == null)
-            {
-                throw new ArgumentNullException("vector");
-            }
+            ArgumentNullException.ThrowIfNull(vector);
 
             var result = new float[vector.Length];
             for (var i = 0; i < result.Length; i++)
@@ -2212,10 +2117,7 @@ namespace Accord.Math
         /// </summary>
         public static double[] Floor(double[] vector)
         {
-            if (vector == null)
-            {
-                throw new ArgumentNullException("vector");
-            }
+            ArgumentNullException.ThrowIfNull(vector);
 
             var result = new double[vector.Length];
             for (var i = 0; i < result.Length; i++)
@@ -2232,10 +2134,7 @@ namespace Accord.Math
         /// </summary>
         public static double[] Ceiling(double[] vector)
         {
-            if (vector == null)
-            {
-                throw new ArgumentNullException("vector");
-            }
+            ArgumentNullException.ThrowIfNull(vector);
 
             var result = new double[vector.Length];
             for (var i = 0; i < result.Length; i++)
@@ -2403,9 +2302,9 @@ namespace Accord.Math
         public static T[] Reshape<T>(this T[][] array, MatrixOrder order = MatrixOrder.Default)
         {
             var count = 0;
-            for (var i = 0; i < array.Length; i++)
+            foreach (var item in array)
             {
-                count += array[i].Length;
+                count += item.Length;
             }
 
             return Reshape(array, new T[count], order);
@@ -2427,32 +2326,32 @@ namespace Accord.Math
             if (order == MatrixOrder.CRowMajor)
             {
                 var k = 0;
-                for (var j = 0; j < array.Length; j++)
+                foreach (var row in array)
                 {
-                    for (var i = 0; i < array[j].Length; i++)
+                    foreach (var item in row)
                     {
-                        result[k++] = array[j][i];
+                        result[k++] = item;
                     }
                 }
             }
             else
             {
                 var maxCols = 0;
-                for (var i = 0; i < array.Length; i++)
+                foreach (var item in array)
                 {
-                    if (array[i].Length > maxCols)
+                    if (item.Length > maxCols)
                     {
-                        maxCols = array[i].Length;
+                        maxCols = item.Length;
                     }
                 }
 
                 for (int i = 0, k = 0; i < maxCols; i++)
                 {
-                    for (var j = 0; j < array.Length; j++)
+                    foreach (var row in array)
                     {
-                        if (i < array[j].Length)
+                        if (i < row.Length)
                         {
-                            result[k++] = array[j][i];
+                            result[k++] = row[i];
                         }
                     }
                 }

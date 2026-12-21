@@ -30,6 +30,8 @@ namespace Jube.Service.UserLogin
     public sealed class UserLoginService
     {
         private const int MaxListTake = 100000;
+        private const int OAuthAuthenticationType = 3;
+        private const string MfaFailureReason = "Multi-factor authentication code was not accepted";
         private static readonly int[] permissions = [35];
         private readonly ILog auditLog;
         private readonly ILog log;
@@ -52,8 +54,7 @@ namespace Jube.Service.UserLogin
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
 
-            repository = new UserLoginRepository(dbContext, null,
-                permissionValidation.Landlord ? null : tenantRegistryId);
+            repository = new UserLoginRepository(dbContext, null, tenantRegistryId, permissionValidation.Landlord);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -129,10 +130,10 @@ namespace Jube.Service.UserLogin
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by: createdDate, createdUser, failed, authenticationTypeId, failureTypeId, failureMessage, remoteIp, localIp or userAgent. Unrecognised or omitted falls back to Id descending.")]
+                "Column to sort by: createdDate, createdUser, failed, authenticationTypeId, failureTypeId, failureMessage, remoteIp, localIp or userAgent. Omitted sorts by Id descending, and a name that is not one of these is refused.")]
             string? sortField = null,
             [Description(
-                "Sort direction, case-insensitive: 'asc' for ascending, anything else (including omitted) for descending.")]
+                "Sort direction, case-insensitive: 'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -169,8 +170,8 @@ namespace Jube.Service.UserLogin
                 var dtos = rows.Select(r => new UserLoginDto(
                     r.Id, r.CreatedDate.GetValueOrDefault(), r.CreatedUser, r.Failed, r.AuthenticationTypeId,
                     DescribeAuthenticationScheme(r.AuthenticationTypeId), r.FailureTypeId,
-                    r.Failed == 1 ? DescribeFailureReason(r.FailureTypeId) : string.Empty, r.FailureMessage,
-                    r.RemoteIp, r.LocalIp, r.UserAgent)).ToList();
+                    r.Failed == 1 ? DescribeFailureReason(r.AuthenticationTypeId, r.FailureTypeId) : string.Empty,
+                    r.FailureMessage, r.RemoteIp, r.LocalIp, r.UserAgent)).ToList();
 
                 op.Rows(dtos.Count);
 
@@ -216,7 +217,7 @@ namespace Jube.Service.UserLogin
             };
         }
 
-        private static string DescribeFailureReason(int failureTypeId)
+        private static string DescribeFailureReason(int? authenticationTypeId, int failureTypeId)
         {
             return failureTypeId switch
             {
@@ -226,10 +227,12 @@ namespace Jube.Service.UserLogin
                 4 => "Password has expired and must be changed",
                 5 => "Bad credentials (password did not match)",
                 6 => "No password was supplied",
+                7 when authenticationTypeId != OAuthAuthenticationType => MfaFailureReason,
                 7 => "OAuth: no usable identity claim in principal payload",
                 8 => "OAuth: remote/identity-provider failure",
                 9 => "OAuth: local token validation failed",
-                10 => "OAuth: internal error during processing",
+                10 => "OAuth: processing failed",
+                11 => MfaFailureReason,
                 _ => "(unknown)"
             };
         }

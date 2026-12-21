@@ -138,10 +138,7 @@ namespace Accord.Statistics.Testing
         {
             if (HasZeros)
             {
-                if (!exact.HasValue)
-                {
-                    exact = false;
-                }
+                exact ??= false;
 
                 if (exact == true)
                 {

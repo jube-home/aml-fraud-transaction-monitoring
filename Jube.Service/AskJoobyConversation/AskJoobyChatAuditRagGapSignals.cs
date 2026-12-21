@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Jube.Data.Poco;
@@ -128,15 +129,15 @@ namespace Jube.Service.AskJoobyConversation
                 .ToList();
 
             var validationOmissions = entries
-                .Where(e => e.EntryTypeId == AskJoobyMessageRepository.EntryTypeValidation && e.Content is not null
-                    && e.Content.Contains(ValidationOmissionMarker, StringComparison.Ordinal))
+                .Where(e => e is { EntryTypeId: AskJoobyMessageRepository.EntryTypeValidation, Content: not null }
+                            && e.Content.Contains(ValidationOmissionMarker, StringComparison.Ordinal))
                 .Select(e => $"{FormatDate(e.CreatedDate)}: the fact-checker could not confirm a claim against " +
                              "the Pasture.")
                 .ToList();
 
             var validationNeverCompleted = entries
-                .Where(e => e.EntryTypeId == AskJoobyMessageRepository.EntryTypeValidation && e.Content is not null
-                    && e.Content.Contains(ValidationNeverPickedUpMarker, StringComparison.Ordinal))
+                .Where(e => e is { EntryTypeId: AskJoobyMessageRepository.EntryTypeValidation, Content: not null }
+                            && e.Content.Contains(ValidationNeverPickedUpMarker, StringComparison.Ordinal))
                 .Select(e => $"{FormatDate(e.CreatedDate)}: the fact-check never ran to completion.")
                 .ToList();
 
@@ -149,7 +150,8 @@ namespace Jube.Service.AskJoobyConversation
         private static string FormatDate(DateTime? date)
         {
             return date.HasValue
-                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss") + " UTC"
+                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc)
+                    .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC"
                 : "-";
         }
     }

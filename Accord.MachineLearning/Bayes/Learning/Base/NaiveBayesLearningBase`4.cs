@@ -66,8 +66,7 @@ namespace Accord.MachineLearning.Bayes
         {
             Empirical = true;
             ParallelOptions = new ParallelOptions();
-            Options = new TOptions();
-            Options.Transposed = true;
+            Options = new TOptions { Transposed = true };
             Distribution = (classIndex, variableIndex) =>
             {
                 try
@@ -136,10 +135,7 @@ namespace Accord.MachineLearning.Bayes
             var originalX = x;
             Tools.CheckArgs(x, y, weight, () =>
             {
-                if (Model == null)
-                {
-                    Model = Create(originalX, y.Columns());
-                }
+                Model ??= Create(originalX, y.Columns());
 
                 return Model;
             });
@@ -178,10 +174,7 @@ namespace Accord.MachineLearning.Bayes
         {
             Tools.CheckArgs(x, y, weight, () =>
             {
-                if (Model == null)
-                {
-                    Model = Create(x, y.Max() + 1);
-                }
+                Model ??= Create(x, y.Max() + 1);
 
                 return Model;
             });
@@ -273,8 +266,7 @@ namespace Accord.MachineLearning.Bayes
         {
             Options.Transposed = transposed;
 
-            var fit = Model.Distributions[i] as IFittableDistribution<TInput[], TOptions>;
-            if (fit != null)
+            if (Model.Distributions[i] is IFittableDistribution<TInput[], TOptions> fit)
             {
                 // Use a more efficient call if available
                 fit.Fit(values, weights, Options);

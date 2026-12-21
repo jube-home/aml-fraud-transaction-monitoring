@@ -150,7 +150,7 @@ namespace Accord.Statistics.Testing
         {
             if (sampleCounts.Length != hypothesizedProportions.Length)
             {
-                throw new DimensionMismatchException("hypothesizedProportions");
+                throw new DimensionMismatchException(nameof(hypothesizedProportions));
             }
 
             var sampleSize = sampleCounts.Sum();
@@ -172,7 +172,7 @@ namespace Accord.Statistics.Testing
         {
             if (sampleProportions.Length != hypothesizedProportions.Length)
             {
-                throw new DimensionMismatchException("hypothesizedProportions");
+                throw new DimensionMismatchException(nameof(hypothesizedProportions));
             }
 
             Compute(sampleSize, sampleProportions, hypothesizedProportions);
@@ -192,9 +192,9 @@ namespace Accord.Statistics.Testing
             }
 
             var observed = new double[categories];
-            for (var i = 0; i < sample.Length; i++)
+            foreach (var category in sample)
             {
-                observed[sample[i]]++;
+                observed[category]++;
             }
 
             Compute(sample.Length, observed.Divide(sample.Length), hypothesizedProportions);
@@ -212,9 +212,9 @@ namespace Accord.Statistics.Testing
         public MultinomialTest(int[] sample, int categories, double[] hypothesizedProportions)
         {
             var observed = new double[categories];
-            for (var i = 0; i < sample.Length; i++)
+            foreach (var category in sample)
             {
-                observed[sample[i]]++;
+                observed[category]++;
             }
 
             Compute(sample.Length, observed.Divide(sample.Length), hypothesizedProportions);

@@ -90,7 +90,6 @@ namespace Accord.Statistics.Models.Regression
         /// <summary>
         ///     Gets the mean vector used to center observations before computations.
         /// </summary>
-        [Obsolete("Please use Intercept instead.")]
         public double[] Offsets { get; private set; }
 
         /// <summary>
@@ -166,12 +165,7 @@ namespace Accord.Statistics.Models.Regression
         /// <returns>The baseline survival function at the given time.</returns>
         public double Survival(double time)
         {
-            if (BaselineHazard == null)
-            {
-                throw new InvalidOperationException();
-            }
-
-            return BaselineHazard.ComplementaryDistributionFunction(time);
+            return (BaselineHazard ?? throw new InvalidOperationException()).ComplementaryDistributionFunction(time);
         }
 
         /// <summary>
@@ -457,10 +451,12 @@ namespace Accord.Statistics.Models.Regression
         /// </summary>
         public object Clone()
         {
-            var regression = new ProportionalHazards(Coefficients.Length);
-            regression.Coefficients = (double[])Coefficients.Clone();
-            regression.StandardErrors = (double[])StandardErrors.Clone();
-            regression.Intercept = Intercept;
+            var regression = new ProportionalHazards(Coefficients.Length)
+            {
+                Coefficients = (double[])Coefficients.Clone(),
+                StandardErrors = (double[])StandardErrors.Clone(),
+                Intercept = Intercept
+            };
             return regression;
         }
 
@@ -751,12 +747,7 @@ namespace Accord.Statistics.Models.Regression
         /// <param name="time">The event times.</param>
         public double Probability(double time)
         {
-            if (BaselineHazard == null)
-            {
-                throw new InvalidOperationException();
-            }
-
-            return BaselineHazard.CumulativeHazardFunction(time);
+            return (BaselineHazard ?? throw new InvalidOperationException()).CumulativeHazardFunction(time);
         }
 
         /// <summary>
@@ -766,12 +757,7 @@ namespace Accord.Statistics.Models.Regression
         /// <param name="time">The event times.</param>
         public double LogLikelihood(double time)
         {
-            if (BaselineHazard == null)
-            {
-                throw new InvalidOperationException();
-            }
-
-            return BaselineHazard.LogCumulativeHazardFunction(time);
+            return (BaselineHazard ?? throw new InvalidOperationException()).LogCumulativeHazardFunction(time);
         }
     }
 }

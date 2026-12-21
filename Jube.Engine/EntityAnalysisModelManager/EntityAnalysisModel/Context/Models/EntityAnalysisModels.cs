@@ -21,23 +21,27 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Mod
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using Data.Repository.Models;
     using EntityAnalysisModelInlineScript =
         Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript.
         EntityAnalysisModelInlineScript;
+    using GraphRecall;
     using SanctionEntry = Sanctions.Models.SanctionEntry;
 
     public class EntityAnalysisModels
     {
-        public ConcurrentDictionary<int, EntityAnalysisModel> ActiveEntityAnalysisModels { get; set; } =
-            new ConcurrentDictionary<int, EntityAnalysisModel>();
+        public ConcurrentDictionary<int, EntityAnalysisModel> ActiveEntityAnalysisModels { get; set; } = new();
+
+        public HashSet<int> SynchronisationScope { get; set; }
+        public IReadOnlyList<EntityAnalysisModelQueueOwner> QueueOwners { get; set; }
 
         public List<EntityAnalysisModelInlineScript> EntityAnalysisModelInlineScripts { get; set; }
         public Guid EntityAnalysisInstanceGuid { get; set; }
 
-        public ConcurrentDictionary<int, SanctionEntry> SanctionsEntries { get; set; } =
-            new ConcurrentDictionary<int, SanctionEntry>();
+        public ConcurrentDictionary<int, SanctionEntry> SanctionsEntries { get; set; } = new();
 
-        public ConcurrentDictionary<string, byte> SanctionsStopTokens { get; set; } =
-            new ConcurrentDictionary<string, byte>();
+        public ConcurrentDictionary<string, byte> SanctionsStopTokens { get; set; } = new();
+
+        public GraphRecallCache GraphRecall { get; set; } = new();
     }
 }

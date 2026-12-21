@@ -102,12 +102,9 @@ namespace Jube.Service.Extensions.CalendarFacts
             "Whether a year is a Gregorian leap year: divisible by 4, except centuries not divisible by 400; 2000 and 2028 are, 1900 and 2026 are not.")]
         public static bool IsLeapYear([Description("The four-digit year, 1 to 9999.")] int year)
         {
-            if (year is < 1 or > 9999)
-            {
-                throw new ArgumentException("year must be from 1 to 9999.", nameof(year));
-            }
-
-            return year.IsLeapYear();
+            return year is < 1 or > 9999
+                ? throw new ArgumentException("year must be from 1 to 9999.", nameof(year))
+                : year.IsLeapYear();
         }
 
         [FunctionTool("IsWithinBusinessHours")]

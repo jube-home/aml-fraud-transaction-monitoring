@@ -38,14 +38,11 @@ namespace Jube.Service.ModelDiagrams.Adapters
                     return null;
                 }
 
-                foreach (var feature in features)
+                if (features.Any(feature => feature is not JObject || ModelJson.Number(feature, "mean") is null ||
+                                            (ModelJson.Number(feature, "standardDeviation") is null &&
+                                             ModelJson.Number(feature, "variance") is null)))
                 {
-                    if (feature is not JObject || ModelJson.Number(feature, "mean") is null ||
-                        (ModelJson.Number(feature, "standardDeviation") is null &&
-                         ModelJson.Number(feature, "variance") is null))
-                    {
-                        return null;
-                    }
+                    return null;
                 }
             }
 

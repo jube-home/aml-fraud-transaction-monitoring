@@ -29,6 +29,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
                     Id = schedulePoco.Id,
                     ScheduleDate = ToOffset(schedulePoco.ScheduleDate),
                     TenantRegistryId = schedulePoco.TenantRegistryId.GetValueOrDefault(),
+                    EntityAnalysisModelId = schedulePoco.EntityAnalysisModelId,
                     CreatedUser = schedulePoco.CreatedUser,
                     CreatedDate = ToOffset(schedulePoco.CreatedDate)
                 };
@@ -36,14 +37,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
 
         public static List<EntityAnalysisModelSynchronisationScheduleDto> ToDto(IEnumerable<SchedulePoco> source)
         {
-            return source.Select(schedulePoco => ToDto(schedulePoco)).ToList();
+            return [.. source.Select(schedulePoco => ToDto(schedulePoco))];
         }
 
         public static SchedulePoco ToPoco(EntityAnalysisModelSynchronisationScheduleDto dto)
         {
             return new SchedulePoco
             {
-                ScheduleDate = dto.ScheduleDate?.UtcDateTime
+                ScheduleDate = dto.ScheduleDate?.UtcDateTime,
+                EntityAnalysisModelId = dto.EntityAnalysisModelId
             };
         }
 

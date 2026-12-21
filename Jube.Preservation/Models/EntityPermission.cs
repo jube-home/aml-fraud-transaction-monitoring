@@ -33,13 +33,10 @@ namespace Jube.Preservation.Models
         [Key(6)] public IEnumerable<CaseWorkflowStatusRole>? CaseWorkflowStatusRole { get; set; }
         [Key(7)] public IEnumerable<CaseWorkflowXPathRole>? CaseWorkflowXPathRole { get; set; }
         [Key(8)] public IEnumerable<VisualisationRegistryRole>? VisualisationRegistryRole { get; set; }
-
-        [Key(9)]
-        public IEnumerable<VisualisationRegistryDatasourceRole>? VisualisationRegistryDatasourceRole { get; set; }
-
-        [Key(10)]
-        public IEnumerable<VisualisationRegistryParameterRole>? VisualisationRegistryParameterRole { get; set; }
-
         [Key(11)] public IEnumerable<EntityAnalysisModelRole>? EntityAnalysisModelRole { get; set; }
+        [Key(12)] public IEnumerable<CaseWorkflowFormValidator>? CaseWorkflowFormValidator { get; set; }
+        [Key(14)] public IEnumerable<CaseWorkflowChecklist>? CaseWorkflowChecklist { get; set; }
+        [Key(15)] public IEnumerable<CaseWorkflowChecklistItem>? CaseWorkflowChecklistItem { get; set; }
+        [Key(16)] public IEnumerable<GraphRegistryRole>? GraphRegistryRole { get; set; }
     }
 }

@@ -188,12 +188,14 @@ namespace Accord.MachineLearning.Performance
 
 
             // Return the best model found.
-            var result = new TResult();
-            result.BestModelIndex = minimumErrorIndex;
-            result.Models = models;
-            result.Errors = errors;
-            result.Parameters = parameters;
-            result.Exceptions = exceptions;
+            var result = new TResult
+            {
+                BestModelIndex = minimumErrorIndex,
+                Models = models,
+                Errors = errors,
+                Parameters = parameters,
+                Exceptions = exceptions
+            };
             return result;
         }
 

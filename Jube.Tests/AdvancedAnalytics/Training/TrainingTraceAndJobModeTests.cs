@@ -23,6 +23,7 @@ using Jube.Engine.AdvancedAnalytics.Training.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Training
 {
+    [Trait("Category", "Unit")]
     public class TrainingTraceAndJobModeTests
     {
         [Fact]

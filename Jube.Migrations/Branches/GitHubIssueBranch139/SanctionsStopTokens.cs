@@ -13,22 +13,23 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260725122500)]
-    public class SanctionsStopTokens : Migration
+    public class SanctionsStopTokens : AnnouncedMigration
     {
         private static readonly string[] honorifics =
-        {
+        [
             "ustadh", "ustadha", "ustadhah", "ustaz", "ustaza", "ustad", "ustada", "ustaadh", "ostad", "ostada",
             "ostaad", "muhtaram", "muhtarama", "mohtaram", "mohtarama", "mohtarameh", "janab", "janabe", "jenab",
             "jenabe", "jinab", "hadrat", "hadhrat", "hadrah", "hazrat", "hazret", "hanim", "hanum", "hanoum",
             "hanimefendi", "khanum", "khanom", "khanoum", "khanem", "beyefendi", "efendi", "effendi", "effendy",
             "effendim", "afandi", "afendi", "mohandes", "mohandis", "muhandis", "oliajenab"
-        };
+        ];
 
         private static readonly string[] religiousCulturalTitles =
-        {
+        [
             "hajj", "hadj", "haj", "alhajj", "alhaj", "elhajj", "elhaj", "hajji", "haji", "hadji", "hajjy", "haci",
             "hacci", "hajjah", "hajja", "hajjeh", "hajjia", "hajiya", "haciye", "karbalai", "karbalaei", "karbalayi",
             "sheikh", "shaikh", "shaykh", "sheik", "shekh", "cheikh", "sheikha", "sheikhah", "shaykhah", "imam",
@@ -37,7 +38,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
             "hafez", "hafeez", "hafidh", "hafiza", "allamah", "allama", "alama", "allameh", "ayatollah", "ayatullah",
             "hojjatoleslam", "hojatoleslam", "hujjatalislam", "seghatoleslam", "thiqatalislam", "akhund", "akhond",
             "akhoond", "agha", "aga", "aqa", "aghaa"
-        };
+        ];
 
         public override void Up()
         {

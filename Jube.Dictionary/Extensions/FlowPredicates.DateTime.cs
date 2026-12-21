@@ -155,12 +155,14 @@ namespace Jube.Dictionary.Extensions
             return !(v.IsWeekDay() && v.IsWithinBusinessHours(startHour, endHour));
         }
 
-        internal static bool DateTimeWithinWeekdayBusinessHoursInZone(DateTime v, string zoneId, int startHour, int endHour)
+        internal static bool DateTimeWithinWeekdayBusinessHoursInZone(DateTime v, string zoneId, int startHour,
+            int endHour)
         {
             return FlowPredicates.LocalHourWithin(v, zoneId, startHour, endHour, true);
         }
 
-        internal static bool DateTimeOutsideWeekdayBusinessHoursInZone(DateTime v, string zoneId, int startHour, int endHour)
+        internal static bool DateTimeOutsideWeekdayBusinessHoursInZone(DateTime v, string zoneId, int startHour,
+            int endHour)
         {
             return FlowPredicates.LocalHourOutside(v, zoneId, startHour, endHour, true);
         }

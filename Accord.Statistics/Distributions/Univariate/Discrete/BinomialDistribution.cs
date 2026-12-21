@@ -132,16 +132,17 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (trials <= 0)
             {
-                throw new ArgumentOutOfRangeException("trials", "The number of trials should be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(trials),
+                    "The number of trials should be greater than zero.");
             }
 
-            if (probability < 0 || probability > 1)
+            if (probability is < 0 or > 1)
             {
-                throw new ArgumentOutOfRangeException("probability", "A probability must be between 0 and 1.");
+                throw new ArgumentOutOfRangeException(nameof(probability), "A probability must be between 0 and 1.");
             }
 
             NumberOfTrials = trials;
-            this.ProbabilityOfSuccess = probability;
+            ProbabilityOfSuccess = probability;
         }
 
         /// <summary>
@@ -396,9 +397,9 @@ namespace Accord.Statistics.Distributions.Univariate
             }
 
             double sum = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                sum += observations[i] / NumberOfTrials;
+                sum += observation / NumberOfTrials;
             }
 
             ProbabilityOfSuccess = sum / observations.Length;
@@ -436,9 +437,9 @@ namespace Accord.Statistics.Distributions.Univariate
             }
 
             double sum = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                sum += observations[i] / (double)NumberOfTrials;
+                sum += observation / (double)NumberOfTrials;
             }
 
             ProbabilityOfSuccess = sum / observations.Length;

@@ -13,13 +13,16 @@
 
 namespace Jube.HttpAdaptationProtocol.Journey
 {
+    using MessagePack;
+
+    [MessagePackObject]
     public sealed record JourneyNode
     {
-        public string Feature { get; init; }
-        public string Operator { get; init; }
-        public double? Threshold { get; init; }
-        public string ThresholdCategory { get; init; }
-        public string Source { get; init; }
-        public string HumanLabel { get; init; }
+        [Key(0)] public string Feature { get; init; }
+        [Key(1)] public string Operator { get; init; }
+        [Key(2)] public double? Threshold { get; init; }
+        [Key(3)] public string ThresholdCategory { get; init; }
+        [Key(4)] public string Source { get; init; }
+        [Key(5)] public string HumanLabel { get; init; }
     }
 }

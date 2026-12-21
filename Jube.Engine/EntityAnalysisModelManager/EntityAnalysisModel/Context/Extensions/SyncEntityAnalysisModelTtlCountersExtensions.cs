@@ -13,10 +13,10 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
@@ -28,7 +28,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             {
                 context.Services.Parser.EntityAnalysisModelsTtlCounters = [];
 
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
@@ -47,7 +47,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelTtlCounters = new List<EntityAnalysisModelTtlCounter>();
@@ -112,7 +111,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             }
                             else
                             {
-                                entityAnalysisModelTtlCounter.Name = record.Name.Replace(" ", "_");
+                                entityAnalysisModelTtlCounter.Name = TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -132,7 +131,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             else
                             {
                                 entityAnalysisModelTtlCounter.TtlCounterDataName =
-                                    record.TtlCounterDataName.Replace(" ", "_");
+                                    TokenName.Escape(record.TtlCounterDataName);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -173,7 +172,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             else
                             {
                                 entityAnalysisModelTtlCounter.TtlCounterDataValue =
-                                    record.TtlCounterDataValue.Replace(" ", "_");
+                                    TokenName.Escape(record.TtlCounterDataValue);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -337,8 +336,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model {key} and TTL Counter Interval {entityAnalysisModelTtlCounter.Id} has been added to a shadow collection of TTL Counters.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsTtlCounters.TryAdd(entityAnalysisModelTtlCounter
-                                .Name);
+                            context.Services.Parser.EntityAnalysisModelsTtlCounters.AddIfMissing(
+                                entityAnalysisModelTtlCounter
+                                    .Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {

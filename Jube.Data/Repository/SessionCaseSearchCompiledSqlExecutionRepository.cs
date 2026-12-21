@@ -22,7 +22,8 @@ namespace Jube.Data.Repository
 
     public class SessionCaseSearchCompiledSqlExecutionRepository(DbContext dbContext, string userName)
     {
-        public async Task<SessionCaseSearchCompiledSqlExecution> InsertAsync(SessionCaseSearchCompiledSqlExecution model, CancellationToken token = default)
+        public async Task<SessionCaseSearchCompiledSqlExecution> InsertAsync(
+            SessionCaseSearchCompiledSqlExecution model, CancellationToken token = default)
         {
             model.CreatedUser = userName;
             model.CreatedDate = DateTime.UtcNow;

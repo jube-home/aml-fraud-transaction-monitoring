@@ -15,6 +15,7 @@ using Jube.Data.Repository.Models;
 using System.Reflection;
 using System.Text.Json;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Query.AdvancedAnalyticsPreservationCurvePointsQuery;
 using Jube.Data.Query.AdvancedAnalyticsPreservationIterationsQuery;
@@ -208,12 +209,12 @@ namespace Jube.Preservation
                 RequireDefined(trainedModel.KindId, "TrainedModels.Kind");
                 RequireDefined(trainedModel.SourceId, "TrainedModels.Source");
                 RequireFlag(trainedModel.Active, "TrainedModels.Active");
-                RequireParent(instanceIds, trainedModel.AdvancedAnalyticsInstanceId, "TrainedModels", "instance");
+                RequireParent(instanceIds, trainedModel.AskJoobyAnalyticsInstanceId, "TrainedModels", "instance");
             }
 
             foreach (var version in versions)
             {
-                RequireParent(trainedModelById, version.AdvancedAnalyticsTrainedModelId, "TrainedModelVersions",
+                RequireParent(trainedModelById, version.AskJoobyAnalyticsTrainedModelId, "TrainedModelVersions",
                     "trained model");
 
                 if (version.VersionNumber < 1)
@@ -221,7 +222,7 @@ namespace Jube.Preservation
                     throw Invalid("TrainedModelVersions contains a version number below 1.");
                 }
 
-                if (!versionNumbers.Add((version.AdvancedAnalyticsTrainedModelId, version.VersionNumber)))
+                if (!versionNumbers.Add((version.AskJoobyAnalyticsTrainedModelId, version.VersionNumber)))
                 {
                     throw Invalid("TrainedModelVersions contains a version number more than once for one model.");
                 }
@@ -235,7 +236,7 @@ namespace Jube.Preservation
             foreach (var trainedModel in trainedModels.Where(w => w.ActiveVersionId.HasValue))
             {
                 if (!versionById.TryGetValue(trainedModel.ActiveVersionId!.Value, out var activeVersion)
-                    || activeVersion.AdvancedAnalyticsTrainedModelId != trainedModel.Id)
+                    || activeVersion.AskJoobyAnalyticsTrainedModelId != trainedModel.Id)
                 {
                     throw Invalid(
                         "TrainedModels contains an active version that is not a version of that trained model.");
@@ -244,7 +245,7 @@ namespace Jube.Preservation
 
             foreach (var run in runs)
             {
-                RequireParent(instanceIds, run.AdvancedAnalyticsInstanceId, "TrainingRuns", "instance");
+                RequireParent(instanceIds, run.AskJoobyAnalyticsInstanceId, "TrainingRuns", "instance");
                 RequireDefined(run.KindId, "TrainingRuns.Kind");
                 RequireDefined(run.JobMode, "TrainingRuns.JobMode");
                 RequireDefined(run.StatusId, "TrainingRuns.Status");
@@ -303,13 +304,13 @@ namespace Jube.Preservation
                 RequireDefined(curvePoint.Split, "TrainingRunCurvePoints.Split");
             }
 
-            var instanceGuids = await ResolveGuidsAsync(instances.Select(s => s.Guid).ToList(),
+            var instanceGuids = await ResolveGuidsAsync([.. instances.Select(s => s.Guid)],
                 repository.InstanceGuidsInUseAsync, token).ConfigureAwait(false);
-            var trainedModelGuids = await ResolveGuidsAsync(trainedModels.Select(s => s.Guid).ToList(),
+            var trainedModelGuids = await ResolveGuidsAsync([.. trainedModels.Select(s => s.Guid)],
                 repository.TrainedModelGuidsInUseAsync, token).ConfigureAwait(false);
-            var versionGuids = await ResolveGuidsAsync(versions.Select(s => s.Guid).ToList(),
+            var versionGuids = await ResolveGuidsAsync([.. versions.Select(s => s.Guid)],
                 repository.TrainedModelVersionGuidsInUseAsync, token).ConfigureAwait(false);
-            var runGuids = await ResolveGuidsAsync(runs.Select(s => s.Guid).ToList(),
+            var runGuids = await ResolveGuidsAsync([.. runs.Select(s => s.Guid)],
                 repository.TrainingRunGuidsInUseAsync, token).ConfigureAwait(false);
 
             var newInstanceIds = new Dictionary<int, int>();
@@ -329,11 +330,13 @@ namespace Jube.Preservation
                 newInstanceIds[oldId] = await repository.InsertInstanceAsync(instance, newModelId, token)
                     .ConfigureAwait(false);
 
-                if (oldVersion > 1)
+                if (oldVersion <= 1)
                 {
-                    instance.Version = oldVersion;
-                    await dbContext.UpdateAsync(instance, token: token).ConfigureAwait(false);
+                    continue;
                 }
+
+                instance.Version = oldVersion;
+                await dbContext.UpdateAsync(instance, token: token).ConfigureAwait(false);
             }
 
             var newRunIds = new Dictionary<int, int>();
@@ -342,10 +345,10 @@ namespace Jube.Preservation
             foreach (var run in runs)
             {
                 var oldId = run.Id;
-                var newInstanceId = newInstanceIds[run.AdvancedAnalyticsInstanceId];
+                var newInstanceId = newInstanceIds[run.AskJoobyAnalyticsInstanceId];
 
                 run.Guid = runGuids.Next(run.Guid);
-                run.AdvancedAnalyticsInstanceId = newInstanceId;
+                run.AskJoobyAnalyticsInstanceId = newInstanceId;
                 run.InputPointer = null;
                 run.HeartbeatDate = null;
                 run.ClaimedBy = null;
@@ -363,7 +366,7 @@ namespace Jube.Preservation
                 var oldId = trial.Id;
                 var oldRunId = trial.AdvancedAnalyticsTrainingRunId;
 
-                trial.AdvancedAnalyticsInstanceId = runInstanceIds[oldRunId];
+                trial.AskJoobyAnalyticsInstanceId = runInstanceIds[oldRunId];
                 trial.AdvancedAnalyticsTrainingRunId = newRunIds[oldRunId];
                 trial.StatusId = Terminal(trial.StatusId);
 
@@ -374,7 +377,7 @@ namespace Jube.Preservation
             {
                 var oldRunId = step.AdvancedAnalyticsTrainingRunId;
 
-                step.AdvancedAnalyticsInstanceId = runInstanceIds[oldRunId];
+                step.AskJoobyAnalyticsInstanceId = runInstanceIds[oldRunId];
                 step.AdvancedAnalyticsTrainingRunId = newRunIds[oldRunId];
                 step.StatusId = Terminal(step.StatusId);
 
@@ -385,7 +388,7 @@ namespace Jube.Preservation
             {
                 var oldRunId = variable.AdvancedAnalyticsTrainingRunId;
 
-                variable.AdvancedAnalyticsInstanceId = runInstanceIds[oldRunId];
+                variable.AskJoobyAnalyticsInstanceId = runInstanceIds[oldRunId];
                 variable.AdvancedAnalyticsTrainingRunId = newRunIds[oldRunId];
 
                 await repository.InsertVariableAsync(variable, token).ConfigureAwait(false);
@@ -395,7 +398,7 @@ namespace Jube.Preservation
             {
                 var oldRunId = iteration.AdvancedAnalyticsTrainingRunId;
 
-                iteration.AdvancedAnalyticsInstanceId = runInstanceIds[oldRunId];
+                iteration.AskJoobyAnalyticsInstanceId = runInstanceIds[oldRunId];
                 iteration.AdvancedAnalyticsTrainingRunId = newRunIds[oldRunId];
 
                 iteration.AdvancedAnalyticsTrainingRunTrialId = iteration.AdvancedAnalyticsTrainingRunTrialId.HasValue
@@ -409,7 +412,7 @@ namespace Jube.Preservation
             {
                 var oldRunId = metric.AdvancedAnalyticsTrainingRunId;
 
-                metric.AdvancedAnalyticsInstanceId = runInstanceIds[oldRunId];
+                metric.AskJoobyAnalyticsInstanceId = runInstanceIds[oldRunId];
                 metric.AdvancedAnalyticsTrainingRunId = newRunIds[oldRunId];
 
                 metric.AdvancedAnalyticsTrainingRunTrialId = metric.AdvancedAnalyticsTrainingRunTrialId.HasValue
@@ -423,7 +426,7 @@ namespace Jube.Preservation
             {
                 var oldRunId = curvePoint.AdvancedAnalyticsTrainingRunId;
 
-                curvePoint.AdvancedAnalyticsInstanceId = runInstanceIds[oldRunId];
+                curvePoint.AskJoobyAnalyticsInstanceId = runInstanceIds[oldRunId];
                 curvePoint.AdvancedAnalyticsTrainingRunId = newRunIds[oldRunId];
 
                 await repository.InsertCurvePointAsync(curvePoint, token).ConfigureAwait(false);
@@ -441,7 +444,8 @@ namespace Jube.Preservation
                 var oldId = trainedModel.Id;
 
                 trainedModel.Guid = trainedModelGuids.Next(trainedModel.Guid);
-                trainedModel.AdvancedAnalyticsInstanceId = newInstanceIds[trainedModel.AdvancedAnalyticsInstanceId];
+                trainedModel.Name = TokenName.Escape(trainedModel.Name);
+                trainedModel.AskJoobyAnalyticsInstanceId = newInstanceIds[trainedModel.AskJoobyAnalyticsInstanceId];
 
                 newTrainedModelIds[oldId] = await repository.InsertTrainedModelAsync(trainedModel, token)
                     .ConfigureAwait(false);
@@ -454,7 +458,7 @@ namespace Jube.Preservation
                 var oldId = version.Id;
 
                 version.Guid = versionGuids.Next(version.Guid);
-                version.AdvancedAnalyticsTrainedModelId = newTrainedModelIds[version.AdvancedAnalyticsTrainedModelId];
+                version.AskJoobyAnalyticsTrainedModelId = newTrainedModelIds[version.AskJoobyAnalyticsTrainedModelId];
 
                 version.AdvancedAnalyticsTrainingRunId = version.AdvancedAnalyticsTrainingRunId.HasValue
                                                          && newRunIds.TryGetValue(
@@ -491,27 +495,16 @@ namespace Jube.Preservation
                     $"{what} holds more than {AdvancedAnalyticsPreservationLimits.MaximumRowsPerCollection} rows.");
             }
 
-            if (list.Any(a => a == null))
-            {
-                throw Invalid($"{what} holds an empty row.");
-            }
-
-            return list;
+            return list.Any(a => a == null) ? throw Invalid($"{what} holds an empty row.") : list;
         }
 
         private static Dictionary<long, T> UniqueIds<T>(List<T> rows, Func<T, long> id, string what)
         {
             var byId = new Dictionary<long, T>(rows.Count);
 
-            foreach (var row in rows)
-            {
-                if (!byId.TryAdd(id(row), row))
-                {
-                    throw Invalid($"{what} holds the same row identifier more than once.");
-                }
-            }
-
-            return byId;
+            return rows.Any(row => !byId.TryAdd(id(row), row))
+                ? throw Invalid($"{what} holds the same row identifier more than once.")
+                : byId;
         }
 
         private static void RequireParent<T>(Dictionary<long, T> parents, long id, string what, string parent)
@@ -669,28 +662,29 @@ namespace Jube.Preservation
 
             public Guid Next(Guid candidate)
             {
-                if (candidate == Guid.Empty || inUse.Contains(candidate) || !seen.Add(candidate))
+                if (candidate != Guid.Empty && !inUse.Contains(candidate) && seen.Add(candidate))
                 {
-                    var fresh = Guid.NewGuid();
-                    seen.Add(fresh);
-
-                    return fresh;
+                    return candidate;
                 }
 
-                return candidate;
+                var fresh = Guid.NewGuid();
+                seen.Add(fresh);
+
+                return fresh;
             }
         }
 
         private static class StringProperties<T>
         {
             public static readonly IReadOnlyList<(PropertyInfo Property, int Limit)> All =
-                typeof(T).GetProperties()
+            [
+                .. typeof(T).GetProperties()
                     .Where(w => w.PropertyType == typeof(string) && w.CanRead
                                                                  && w.GetCustomAttribute<ColumnAttribute>() != null)
                     .Select(s => (s, IsJson(s)
                         ? AdvancedAnalyticsPreservationLimits.MaximumJsonCharacters
                         : AdvancedAnalyticsPreservationLimits.MaximumTextCharacters))
-                    .ToList();
+            ];
 
             private static bool IsJson(PropertyInfo property)
             {

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.DockerContainerMetric;
 using Jube.Service.Exceptions.DockerContainerMetric;
 using Jube.Service.Reactivity;
@@ -324,7 +325,7 @@ namespace Jube.Test.Service.DockerContainerMetric
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var name = $"{DatabaseFixture.Prefix}Container{Guid.NewGuid():N}";
@@ -333,26 +334,24 @@ namespace Jube.Test.Service.DockerContainerMetric
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: name, sortField: "memoryUsageBytes",
+            var act = () => service.ListAsync(search: name, sortField: "memoryUsageBytes",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.MemoryUsageBytes).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var name = $"{DatabaseFixture.Prefix}Container{Guid.NewGuid():N}";
-            var firstId = await CreateEntryAsync(dbContext, name, occurredDate: DateTime.UtcNow.AddMinutes(-30));
-            var secondId = await CreateEntryAsync(dbContext, name, occurredDate: DateTime.UtcNow);
+            await CreateEntryAsync(dbContext, name, occurredDate: DateTime.UtcNow.AddMinutes(-30));
+            await CreateEntryAsync(dbContext, name, occurredDate: DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: name, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: name, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -393,7 +392,7 @@ namespace Jube.Test.Service.DockerContainerMetric
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

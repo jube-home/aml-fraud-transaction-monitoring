@@ -78,7 +78,7 @@ namespace Accord.Statistics.Models.Regression.Linear
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Degree should be higher than zero.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Degree should be higher than zero.");
                 }
 
                 degree = value;

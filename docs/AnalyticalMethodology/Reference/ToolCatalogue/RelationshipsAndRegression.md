@@ -66,8 +66,8 @@ stepwise p-values are optimistic) and named again in
 correction AICc, and BIC computed from supplied log-likelihoods and parameter counts, with Akaike and BIC weights
 for relative support across candidate models.
 
-**`ApplyLinkFunction`** — described in [LogisticRegression.md](../../LogisticRegression.md): applies a link
-(Logit with `inverse: true` is the logistic function) generally for any link, reporting out-of-domain values
+**`ApplyLinkFunction`** — described in [LogisticRegression.md](../../LogisticRegression.md): applies a link (Logit with
+`inverse: true` is the logistic function) generally for any link, reporting out-of-domain values
 through `InvalidCount` instead of silently returning `NaN`.
 
 ## Correlation and association (`CorrelationTools`)
@@ -113,13 +113,13 @@ supported here.
 part of `x` left over after regressing `x` on the `controls` (only `x`'s side is residualised, unlike
 `PartialCorrelation`, which residualises both). Its square is the increase in R squared when `x` is added to a
 regression of `y` on the controls alone. The t statistic and p-value are those of `x`'s own coefficient in a
-regression of `y` on `x` plus the controls, with n-k-2 degrees of freedom; no confidence interval is produced
-(fields are `NaN`). `method` is `Pearson` or `Spearman`; `Kendall` is not supported.
+regression of `y` on `x` plus the controls, with n-k-2 degrees of freedom; no confidence interval is produced (fields
+are `NaN`). `method` is `Pearson` or `Spearman`; `Kendall` is not supported.
 
 **`PartialCorrelationMatrix`** computes the partial correlation of every pair of columns (at least 3) controlling
 for every other column at once, derived from the inverse of the Pearson correlation matrix. A raw correlation that
-collapses once the other columns are controlled for was being driven by them. P-values use n-p degrees of freedom
-(p = column count). Perfectly collinear columns make the correlation matrix non-invertible and are rejected with
+collapses once the other columns are controlled for was being driven by them. P-values use n-p degrees of freedom (p =
+column count). Perfectly collinear columns make the correlation matrix non-invertible and are rejected with
 a pointer to `VarianceInflationFactors` to find them first.
 
 **`MutualInformationEstimate`** estimates how much knowing one numeric variable reduces uncertainty about
@@ -168,8 +168,8 @@ same layout as `FitMultipleLinearRegression` (coefficient table, R squared, F te
 computed on the weighted scale; fitted values and residuals are reported on the original scale.
 
 **`FitPolynomialRegression`** fits `y` as a polynomial of `x` of the chosen `degree` (1 to 12) by least squares,
-for curved but smooth single-predictor relationships. With `centreX` true (the default) the terms are powers of
-(x - mean(x)), which avoids numerical trouble when x is large (for example a year) without affecting predictions;
+for curved but smooth single-predictor relationships. With `centreX` true (the default) the terms are powers of (x -
+mean(x)), which avoids numerical trouble when x is large (for example a year) without affecting predictions;
 coefficients are then expressed in the centred variable. The result matches `FitSimpleLinearRegression`
 (coefficient table, R squared, F test, AIC/BIC, Durbin-Watson) and accepts `predictAt` for fitted values with mean
 and prediction intervals. High degrees overfit and extrapolate wildly — use `SelectPolynomialDegree` to choose the
@@ -253,8 +253,8 @@ when the appropriate link is unclear.
 
 **`PredictWithGeneralisedLinearModel`** fits a GLM to the training rows (same `family`/`link`/`weights`/`offset`/
 `estimateDispersion` semantics as `FitGeneralisedLinearModel`) and immediately predicts for `newInputs`. Each
-returned row carries the linear predictor and its standard error, the predicted mean on the outcome scale
-(expected count, amount or probability) and a confidence interval for that mean obtained by transforming the
+returned row carries the linear predictor and its standard error, the predicted mean on the outcome scale (expected
+count, amount or probability) and a confidence interval for that mean obtained by transforming the
 link-scale interval through the inverse link — which keeps probabilities within 0 and 1 and counts positive. The
 interval is for the mean response only, not for an individual future outcome. `newOffset` is required, on the same
 scale as `offset`, whenever the model was fitted with one. The model is refitted on every call; nothing is stored.
@@ -290,8 +290,8 @@ Lagrange multiplier test: residuals are regressed on the original predictors plu
 chi-square at `order` degrees of freedom. Unlike `DurbinWatsonRegressionTest` it is valid with lagged outcomes as
 predictors and tests several lags jointly; rows must be in time order.
 
-**`BreuschPaganHeteroscedasticityTest`** tests whether residual spread changes with the predictors
-(heteroscedasticity) by regressing squared residuals on the predictors; LM = n * R squared of that auxiliary
+**`BreuschPaganHeteroscedasticityTest`** tests whether residual spread changes with the predictors (heteroscedasticity)
+by regressing squared residuals on the predictors; LM = n * R squared of that auxiliary
 regression against chi-square with one degree of freedom per predictor. `variant` is `Studentised` (the Koenker
 variant, default, robust to non-normal errors) or `Classical` (the original Breusch-Pagan, assumes normal errors,
 divides the explained sum of squares by 2*sigma^4). A small p-value means ordinary standard errors are unreliable;
@@ -329,8 +329,8 @@ interaction — without saying which; `Estimate1`/`Estimate2` are the R squared 
 models. A model that already fits the outcome exactly, or whose augmented powers are collinear with the existing
 predictors, is rejected as undefined.
 
-**`ChowStructuralBreakTest`** tests whether a regression relationship changes at a known point in the row order
-(for example before/after a policy change): the model is fitted separately before and from `breakIndex` (the
+**`ChowStructuralBreakTest`** tests whether a regression relationship changes at a known point in the row order (for
+example before/after a policy change): the model is fitted separately before and from `breakIndex` (the
 zero-based first row of the second period) and an F test compares the separate fits against the single pooled
 fit, F = ((RSS_pooled - RSS1 - RSS2)/k) / ((RSS1+RSS2)/(n-2k)). `Estimate1`/`Estimate2` hold the two periods'
 residual sums of squares; each period needs more rows than coefficients, and rows must already be ordered so the
@@ -367,8 +367,8 @@ to control for; `KeptRowIndices` maps the residual pairs back to the original ro
 passed or failed at the 5 percent level with a plain-language comment: Linearity (`RamseyResetTest`, p-value ≥
 0.05 passes), Independence (`BreuschGodfreySerialCorrelationTest` order 1, plus Durbin-Watson between 1.5 and
 2.5 — only meaningful when rows are in time order), Constant variance (studentised Breusch-Pagan), Normality of
-residuals (Jarque-Bera, and Shapiro-Wilk when available), Multicollinearity (largest VIF below 10) and Influence
-(no row with Cook's distance above 1, and fewer than 5 percent of rows above 4/n). A failed check's comment points
+residuals (Jarque-Bera, and Shapiro-Wilk when available), Multicollinearity (largest VIF below 10) and Influence (no row
+with Cook's distance above 1, and fewer than 5 percent of rows above 4/n). A failed check's comment points
 to the specific tool to run next (`RegressionInfluenceDiagnostics`, `VarianceInflationFactors`,
 `ResidualNormalityTests`, or the individual diagnostic tool); a check that cannot be computed at all (too few
 rows, collinear terms) is reported as not passed, with a comment explaining why rather than failing the whole
@@ -399,8 +399,8 @@ estimates are biased. At most 500 predictor columns are accepted. Use `TraceRidg
 lambda rather than guessing it.
 
 **`TraceRidgeRegularisationPath`** fits ridge regression across a whole range of penalty strengths so the
-coefficient shrinkage can be seen and lambda chosen with evidence. For every `lambda` it returns the coefficients
-(both scales), intercept, effective degrees of freedom, R squared and the generalised cross-validation score;
+coefficient shrinkage can be seen and lambda chosen with evidence. For every `lambda` it returns the coefficients (both
+scales), intercept, effective degrees of freedom, R squared and the generalised cross-validation score;
 `BestLambdaByGcv` and `BestIndex` name the lambda with the lowest GCV, a sensible default balancing fit against
 complexity. Supplying `lambdas` uses exactly those values (up to 500); leaving it empty generates `pathLength`
 (3 to 200, default 25) values spaced geometrically from 1e-4 to 1e2 times n-1, plus lambda 0. Coefficients that

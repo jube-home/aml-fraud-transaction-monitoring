@@ -37,7 +37,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             var kernel = SupportSetProjection.Kernel("Gaussian", ModelJson.Number(payload, "gamma"), null);
 
             return SupportSetProjection.Build(vectors, names,
-                [new ProjectedGroup("Support vectors", Enumerable.Range(0, vectors.Length).ToArray())],
+                [new ProjectedGroup("Support vectors", [.. Enumerable.Range(0, vectors.Length)])],
                 i => "Support vector " + (i + 1) + ", alpha " + ModelJson.Format(alphas[i]), options,
                 "One-class support vector anomaly model", vectors.Length + " support vectors, " + kernel,
                 "A one-class support vector machine draws a boundary around the normal training rows. The boundary " +

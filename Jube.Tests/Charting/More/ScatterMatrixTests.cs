@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class ScatterMatrixTests
     {
         [Fact]
@@ -46,9 +47,9 @@ namespace Jube.Test.Charting.More
         public void EveryOffDiagonalAndDiagonalCellIsDrawn()
         {
             var svg = MoreSamples.ScatterMatrix().Render();
-            Regex.Matches(svg, "class=\"cf\"").Count.Should().Be(16);
-            Regex.Matches(svg, "class=\"cell m d\\d+\"").Count.Should().Be(6);
-            Regex.Matches(svg, "class=\"pt dot\"").Count.Should().Be(6 * 90);
+            Regex.Count(svg, "class=\"cf\"").Should().Be(16);
+            Regex.Count(svg, "class=\"cell m d\\d+\"").Should().Be(6);
+            Regex.Count(svg, "class=\"pt dot\"").Should().Be(6 * 90);
             svg.Should().Contain("Correlation: 0.");
             MoreAssert.IsSafe(svg);
         }
@@ -58,7 +59,7 @@ namespace Jube.Test.Charting.More
         {
             var svg = MoreSamples.ScatterMatrix().Render();
             svg.Should().Contain(":has(.mk.r0:hover) .mk.r0 .pt").And.Contain(":has(.mk.r89:hover) .mk.r89 .pt");
-            Regex.Matches(svg, "class=\"mk s\\d r7\"").Count.Should().Be(6);
+            Regex.Count(svg, "class=\"mk s\\d r7\"").Should().Be(6);
         }
 
         [Fact]
@@ -69,12 +70,12 @@ namespace Jube.Test.Charting.More
             var scatter = Chart.ScatterMatrix().Variable("a", values).Variable("b", [5.0, 4, 3, 2, 1])
                 .Upper(MatrixUpper.Scatter).Render();
 
-            Regex.Matches(scatter, "class=\"pt dot\"").Count.Should().Be(2 * 4);
+            Regex.Count(scatter, "class=\"pt dot\"").Should().Be(2 * 4);
 
             var blank = Chart.ScatterMatrix().Variable("a", values).Variable("b", [5.0, 4, 3, 2, 1])
                 .Upper(MatrixUpper.Blank).Render();
 
-            Regex.Matches(blank, "class=\"pt dot\"").Count.Should().Be(4);
+            Regex.Count(blank, "class=\"pt dot\"").Should().Be(4);
             blank.Should().NotContain("Correlation:");
             MoreAssert.IsSafe(scatter);
         }

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class MockVariableListTests
     {
         [Fact]
@@ -30,9 +32,7 @@ namespace Jube.Test.Exhaustive
 
             var json = "{\"abstraction\":{" + string.Join(",", header.Select((h, i) => $"\"{h}\":{i + 1}")) + "}}";
 
-            var result = await Extraction.ProcessJsonAsync(null!, 0, 0, true, [json]);
-            var variables = result.Item1;
-            var rows = result.Item2;
+            var (variables, rows) = await Extraction.ProcessJsonAsync(null!, 0, 0, true, [json]);
 
             variables.Values.Select(v => v.Name).Should()
                 .BeEquivalentTo(header.Select(h => "Abstraction." + h), "each CSV column is exactly one variable");

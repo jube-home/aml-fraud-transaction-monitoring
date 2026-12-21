@@ -41,7 +41,7 @@ namespace Jube.Data.Query.GetPostgresTableCommentsByNameQuery
                 FROM pg_catalog.pg_class c
                 JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
                 WHERE c.relname = ANY(@tables)
-                  AND n.nspname = 'public'
+                  AND n.nspname = current_schema()
                   AND pg_catalog.obj_description(c.oid, 'pg_class') IS NOT NULL
                 """, connection);
 

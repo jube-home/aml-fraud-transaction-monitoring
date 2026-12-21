@@ -68,7 +68,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             : base(mean.Length)
         {
             center = mean;
-            this.Radius = radius;
+            Radius = radius;
 
             double n = mean.Length;
             var num = System.Math.Pow(2 * System.Math.PI, (n + 1.0) / 2.0);
@@ -221,11 +221,11 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             Random(samples, mean.Length, result, source);
 
-            for (var i = 0; i < result.Length; i++)
+            foreach (var element in result)
             {
                 for (var j = 0; j < mean.Length; j++)
                 {
-                    result[i][j] = result[i][j] * radius + mean[j];
+                    element[j] = element[j] * radius + mean[j];
                 }
             }
 
@@ -283,11 +283,11 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random vector of observations drawn from this distribution.</returns>
         public static double[][] Random(int samples, int dimension, double[][] result, Random source)
         {
-            for (var i = 0; i < result.Length; i++)
+            foreach (var item in result)
             {
                 // Generate independent normally-distributed vectors
-                NormalDistribution.Random(dimension, result[i], source);
-                result[i].Normalize(true); // make unit norm
+                NormalDistribution.Random(dimension, item, source);
+                item.Normalize(true); // make unit norm
             }
 
             return result;

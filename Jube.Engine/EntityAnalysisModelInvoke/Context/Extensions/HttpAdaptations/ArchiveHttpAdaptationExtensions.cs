@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptations
 {
@@ -24,8 +25,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptatio
         public static void ArchiveHttpAdaptation(this Context context,
             EntityAnalysisModelHttpAdaptation modelAdaptation)
         {
-            if (!modelAdaptation.ReportTable || context.EntityAnalysisModelInstanceEntryPayload
-                    .EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+            if (!modelAdaptation.ReportTable)
             {
                 return;
             }
@@ -34,7 +34,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptatio
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
             {
-                ProcessingTypeId = 9,
+                ProcessingTypeId = (byte)ArchiveKeyProcessingType.HttpAdaptation,
                 Key = modelAdaptation.Name,
                 KeyValueFloat = adaptation.Value,
                 EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryPayload

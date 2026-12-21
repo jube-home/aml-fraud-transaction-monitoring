@@ -30,6 +30,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -103,7 +104,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -125,7 +126,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -133,7 +134,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -147,11 +148,12 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private async Task GrantActionRoleAsync(DbContext dbContext, Guid caseWorkflowActionGuid, string userName)
+        private static async Task GrantActionRoleAsync(DbContext dbContext, Guid caseWorkflowActionGuid,
+            string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
@@ -163,7 +165,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -174,7 +176,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             Active = true,
             Locked = false,
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -315,12 +317,30 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
 
             created.Guid = Guid.NewGuid();
             created.CreatedUser = "tampered";
-            created.Version = 999;
             var updated = await service.UpdateAsync(created);
 
             updated.Guid.Should().NotBe(created.Guid);
             updated.CreatedUser.Should().NotBe("tampered");
             updated.Version.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task UpdateCannotMoveAActionToAnotherWorkflowOfTheSameTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var otherWorkflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var created = await service.InsertAsync(ValidDto(workflowId));
+            createdActionIds.Add(created.Id);
+
+            created.CaseWorkflowId = otherWorkflowId;
+            var updated = await service.UpdateAsync(created);
+
+            updated.CaseWorkflowId.Should().Be(workflowId);
+            (await dbContext.CaseWorkflowAction.Where(w => w.Id == created.Id)
+                .Select(w => w.CaseWorkflowId).FirstAsync()).Should().Be(workflowId);
         }
 
         [Fact]
@@ -485,6 +505,28 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
         }
 
+        [Theory]
+        [InlineData("not a url")]
+        [InlineData("/relative/path")]
+        [InlineData("ftp://example.test/hook")]
+        [InlineData("file:///etc/passwd")]
+        [InlineData("https://[@Payload.Host@]/hook")]
+        [InlineData("https://user:pass@example.test/hook")]
+        public async Task InsertWithAnHttpEndpointThatIsNotAWellFormedLiteralUrlThrowsValidationFailedAsync(
+            string endpoint)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.EnableHttpEndpoint = true;
+            dto.HttpEndpoint = endpoint;
+            dto.HttpEndpointTypeId = 1;
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+        }
+
         [Fact]
         public async Task InsertWithEnableHttpEndpointAndValidDataSucceedsAsync()
         {
@@ -553,7 +595,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
         }
 
         [Fact]
-        public async Task InsertIgnoresDescriptionFieldAsync()
+        public async Task InsertPersistsDescriptionFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
@@ -565,7 +607,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             var saved = await service.InsertAsync(dto);
             createdActionIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]
@@ -748,7 +790,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             {
                 "CaseWorkflowActionList", "CaseWorkflowActionListByWorkflowIdActiveOnly",
                 "CaseWorkflowActionListByWorkflowGuidActiveOnly", "CaseWorkflowActionGet",
-                "CaseWorkflowActionCreate", "CaseWorkflowActionUpdate", "CaseWorkflowActionDelete",
+                "CaseWorkflowActionCreate", "CaseWorkflowActionUpdate", "CaseWorkflowActionDelete"
             };
 
             foreach (var name in names)

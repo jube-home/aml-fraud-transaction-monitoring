@@ -36,6 +36,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Query.TreeChildren.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -67,28 +68,28 @@ namespace Jube.Test.Service.Query.TreeChildren
             }
         }
 
-        private static Child ToChild(EntityAnalysisModelTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenEntityAnalysisModelDto d) =>
             new(d.Key, d.Name, d.Color, d.EntityAnalysisModelId, d.EntityAnalysisModelGuid, d.Deleted);
 
-        private static Child ToChild(VisualisationRegistryTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenVisualisationRegistryDto d) =>
             new(d.Key, d.Name, d.Color, d.VisualisationRegistryId, null);
 
-        private static Child ToChild(RoleRegistryTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenRoleRegistryDto d) =>
             new(d.Key, d.Name, d.Color, null, d.RoleRegistryGuid);
 
-        private static Child ToChild(CasesWorkflowTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenCasesWorkflowDto d) =>
             new(d.Key, d.Name, d.Color, d.CasesWorkflowId, null);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<EntityAnalysisModelTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenEntityAnalysisModelDto>>> call) =>
             NormAsync(call, ToChild);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<VisualisationRegistryTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenVisualisationRegistryDto>>> call) =>
             NormAsync(call, ToChild);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<RoleRegistryTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenRoleRegistryDto>>> call) =>
             NormAsync(call, ToChild);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<CasesWorkflowTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenCasesWorkflowDto>>> call) =>
             NormAsync(call, ToChild);
 
         private static async Task<List<Child>> NormAsync<T>(Func<Task<List<T>>> call, Func<T, Child> map) =>
@@ -123,9 +124,9 @@ namespace Jube.Test.Service.Query.TreeChildren
                     VisualisationRegistryId = p.VisualisationRegistryId, Name = n, Active = a, Deleted = d,
                     Guid = Guid.NewGuid()
                 }),
-            new NodeCase(TreeChildrenNodes.UserRegistry, ParentKind.RoleGuid, "RoleRegistry",
+            new(TreeChildrenNodes.UserRegistry, ParentKind.RoleGuid, "RoleRegistry",
                 (s, p, t) => NormAsync(() => s.GetUserRegistryAsync(p.RoleGuid, t)), SeedUserAsync),
-            new NodeCase(TreeChildrenNodes.RoleRegistryPermission, ParentKind.RoleId, "RoleRegistry",
+            new(TreeChildrenNodes.RoleRegistryPermission, ParentKind.RoleId, "RoleRegistry",
                 (s, p, t) => NormAsync(() => s.GetRoleRegistryPermissionAsync(p.RoleId, t)), SeedRolePermissionAsync),
             Row(TreeChildrenNodes.VisualisationRegistryParameter, ParentKind.VisualisationRegistryId,
                 "VisualisationRegistry",
@@ -440,7 +441,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             ("RequestXPath", "id", [7]), ("VisualisationRegistryDatasource", "id", [33]),
             ("UserRegistry", "guid", [35]), ("RoleRegistryPermission", "id", [36]),
             ("VisualisationRegistryParameter", "id", [32]), ("InlineFunction", "id", [8]), ("Tag", "id", [37]),
-            ("GatewayRule", "id", [10]), ("Exhaustive", "id", [16]), ("Reprocessing", "id", [26]),
+            ("GatewayRule", "id", [10]), ("Exhaustive", "id", [16]), ("Reprocessing", "id", [26, 73, 74]),
             ("Adaptation", "id", [15]), ("CaseWorkflow", "id", [18, 19, 20, 21, 22, 23, 24, 25]),
             ("AbstractionCalculation", "id", [14]), ("AbstractionRule", "id", [13, 14]),
             ("ActivationRule", "id", [17]), ("TTLCounter", "id", [12]), ("InlineScript", "id", [9]),
@@ -517,7 +518,7 @@ namespace Jube.Test.Service.Query.TreeChildren
                 var endpoint = endpoints.Single(e => e.RoutePattern.RawText == $"/api/TreeChildren/{route}");
 
                 endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>().Required().HttpMethods
-                    .Should().BeEquivalentTo(["GET"]);
+                    .Should().BeEquivalentTo("GET");
 
                 endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>()
                     .Should().NotBeEmpty($"{route} must require authorisation");
@@ -536,14 +537,14 @@ namespace Jube.Test.Service.Query.TreeChildren
         {
             var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
-            Property(new EntityAnalysisModelTreeChildDto(), options).Should()
+            Property(new TreeChildrenEntityAnalysisModelDto(), options).Should()
                 .BeEquivalentTo("entityAnalysisModelId", "entityAnalysisModelGuid", "key", "name", "color", "deleted");
 
-            Property(new VisualisationRegistryTreeChildDto(), options).Should()
+            Property(new TreeChildrenVisualisationRegistryDto(), options).Should()
                 .BeEquivalentTo("visualisationRegistryId", "key", "name", "color");
-            Property(new RoleRegistryTreeChildDto(), options).Should()
+            Property(new TreeChildrenRoleRegistryDto(), options).Should()
                 .BeEquivalentTo("roleRegistryGuid", "key", "name", "color");
-            Property(new CasesWorkflowTreeChildDto(), options).Should()
+            Property(new TreeChildrenCasesWorkflowDto(), options).Should()
                 .BeEquivalentTo("casesWorkflowId", "key", "name", "color");
         }
 
@@ -600,7 +601,8 @@ namespace Jube.Test.Service.Query.TreeChildren
             await c.Seed(this, dbContext, route, parents, NewName("Hidden"), 1, 0);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
 
-            var ex = await Assert.ThrowsAsync<ForbiddenException>(() => c.Invoke(service, parents, default));
+            var ex = await Assert.ThrowsAsync<ForbiddenException>(() =>
+                c.Invoke(service, parents, CancellationToken.None));
 
             ex.Code.Should().Be("PermissionDenied");
             ex.RequiredSpecifications.Should().BeEquivalentTo(c.Node.Permissions);
@@ -616,7 +618,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             var unrelated = await CreatePartialUserAsync(dbContext, fx.Seed.UserWithPermission, 40);
             var service = await BuildServiceAsync(dbContext, unrelated);
 
-            await Assert.ThrowsAsync<ForbiddenException>(() => c.Invoke(service, parents, default));
+            await Assert.ThrowsAsync<ForbiddenException>(() => c.Invoke(service, parents, CancellationToken.None));
         }
 
         [Theory]
@@ -632,7 +634,7 @@ namespace Jube.Test.Service.Query.TreeChildren
                 var single = await CreatePartialUserAsync(dbContext, fx.Seed.UserWithPermission, spec);
                 var service = await BuildServiceAsync(dbContext, single);
 
-                var result = await c.Invoke(service, parents, default);
+                var result = await c.Invoke(service, parents, CancellationToken.None);
 
                 result.Should().NotBeNull($"holding only spec {spec} is enough for {route}");
             }
@@ -650,7 +652,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             var deletedRow = await c.Seed(this, dbContext, route, parents, NewName("Del"), 1, 1);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var result = await c.Invoke(service, parents, default);
+            var result = await c.Invoke(service, parents, CancellationToken.None);
 
             var expectedKeys = new List<int> { activeRow.Id, inactiveRow.Id };
 
@@ -741,7 +743,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var result = await c.Invoke(service, Parents.None, default);
+            var result = await c.Invoke(service, Parents.None, CancellationToken.None);
 
             result.Should().BeEmpty();
         }
@@ -759,13 +761,15 @@ namespace Jube.Test.Service.Query.TreeChildren
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var serviceB = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
 
-            (await c.Invoke(serviceA, parentsA, default)).Select(r => r.Key).Should()
+            (await c.Invoke(serviceA, parentsA, CancellationToken.None)).Select(r => r.Key).Should()
                 .BeEquivalentTo([rowA.Id, .. PreExistingKeys(c, parentsA)]);
-            (await c.Invoke(serviceB, parentsB, default)).Select(r => r.Key).Should()
+            (await c.Invoke(serviceB, parentsB, CancellationToken.None)).Select(r => r.Key).Should()
                 .BeEquivalentTo([rowB.Id, .. PreExistingKeys(c, parentsB)]);
 
-            (await c.Invoke(serviceA, parentsB, default)).Should().BeEmpty("tenant A must not see tenant B's parent");
-            (await c.Invoke(serviceB, parentsA, default)).Should().BeEmpty("tenant B must not see tenant A's parent");
+            (await c.Invoke(serviceA, parentsB, CancellationToken.None)).Should()
+                .BeEmpty("tenant A must not see tenant B's parent");
+            (await c.Invoke(serviceB, parentsA, CancellationToken.None)).Should()
+                .BeEmpty("tenant B must not see tenant A's parent");
         }
 
         [Fact]

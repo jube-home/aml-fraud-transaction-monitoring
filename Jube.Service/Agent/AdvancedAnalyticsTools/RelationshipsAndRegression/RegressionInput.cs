@@ -38,7 +38,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             if (names == null || names.Length == 0)
             {
-                return Enumerable.Range(1, count).Select(i => $"x{i.ToString(CultureInfo.InvariantCulture)}").ToArray();
+                return [.. Enumerable.Range(1, count).Select(i => $"x{i.ToString(CultureInfo.InvariantCulture)}")];
             }
 
             if (names.Length != count)
@@ -65,7 +65,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 }
             }
 
-            return names.ToArray();
+            return [.. names];
         }
 
         public static int ColumnCount(double[][]? inputs, string name)
@@ -90,10 +90,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var i = 0; i < inputs.Length; i++)
             {
-                if (inputs[i] == null || inputs[i].Length != columns)
+                if (inputs[i] == null)
                 {
                     throw new ArgumentException(
-                        $"{name} row {i} has {inputs[i]?.Length ?? 0} column(s) but row 0 has {columns}. Every row must have the same number of columns.",
+                        $"{name} row {i} has 0 column(s) but row 0 has {columns}. Every row must have the same number of columns.",
+                        name);
+                }
+
+                if (inputs[i].Length != columns)
+                {
+                    throw new ArgumentException(
+                        $"{name} row {i} has {inputs[i].Length} column(s) but row 0 has {columns}. Every row must have the same number of columns.",
                         name);
                 }
             }
@@ -175,14 +182,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             if (weights != null)
             {
-                foreach (var index in kept)
+                var invalid = kept.FindIndex(row => !(weights[row] > 0));
+
+                if (invalid >= 0)
                 {
-                    if (!(weights[index] > 0))
-                    {
-                        throw new ArgumentException(
-                            $"weights[{index}] is {weights[index]}; every weight must be greater than zero. Remove rows you want ignored instead.",
-                            nameof(weights));
-                    }
+                    var index = kept[invalid];
+
+                    throw new ArgumentException(
+                        $"weights[{index}] is {weights[index]}; every weight must be greater than zero. Remove rows you want ignored instead.",
+                        nameof(weights));
                 }
             }
 
@@ -195,12 +203,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new PreparedRegressionData
             {
-                X = kept.Select(i => (double[])inputs[i].Clone()).ToArray(),
-                Y = kept.Select(i => outputs[i]).ToArray(),
-                Weights = weights == null ? null : kept.Select(i => weights[i]).ToArray(),
+                X = [.. kept.Select(i => (double[])inputs[i].Clone())],
+                Y = [.. kept.Select(i => outputs[i])],
+                Weights = weights == null ? null : [.. kept.Select(i => weights[i])],
                 Names = resolved,
                 Dropped = inputs.Length - kept.Count,
-                KeptRows = kept.ToArray()
+                KeptRows = [.. kept]
             };
         }
 
@@ -242,7 +250,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static void RequireLevel(double level, string name)
         {
-            if (!(level > 0 && level < 1))
+            if (level is not (> 0 and < 1))
             {
                 throw new ArgumentException(
                     $"{name} must be strictly between 0 and 1, for example 0.95 for a 95 percent interval.", name);

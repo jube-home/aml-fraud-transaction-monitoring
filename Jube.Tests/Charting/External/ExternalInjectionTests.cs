@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.External
 {
+    [Trait("Category", "Unit")]
     public class ExternalInjectionTests
     {
         public static IEnumerable<object[]> Hostile()

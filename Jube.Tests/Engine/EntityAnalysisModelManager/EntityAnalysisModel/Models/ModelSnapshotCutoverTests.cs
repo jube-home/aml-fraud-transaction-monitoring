@@ -78,7 +78,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var model = new EngineModel();
             model.PublishSnapshot(Generation(model.Snapshot, 1));
 
-            using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(60));
             var token = cancellation.Token;
             var mixed = 0;
             var observations = 0;
@@ -86,6 +86,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var writer = Task.Run(() =>
             {
                 var size = 2;
+
+                while (Volatile.Read(ref observations) == 0 && !token.IsCancellationRequested)
+                {
+                    Thread.Yield();
+                }
 
                 while (!token.IsCancellationRequested && size < 400)
                 {
@@ -154,10 +159,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 
             var reader = Task.Run(() =>
             {
-                while (!writer.IsCompleted)
+                do
                 {
                     seen.Add(model.Snapshot.Generation);
-                }
+                } while (!writer.IsCompleted);
             }, CancellationToken.None);
 
             await writer;

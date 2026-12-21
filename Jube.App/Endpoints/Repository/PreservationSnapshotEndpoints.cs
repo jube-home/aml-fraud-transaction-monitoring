@@ -11,15 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
 using Jube.Data.Context;
+using Jube.Dto.Repository.Preservation;
 using Jube.Dto.Repository.PreservationSnapshot;
 using Jube.Service.Exceptions.Repository.Preservation;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.Preservation;
 using Jube.Service.Repository.PreservationSnapshot;
 using log4net;
 using Microsoft.AspNetCore.Builder;
@@ -42,26 +46,54 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("PreservationSnapshot");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<List<PreservationSnapshotDto>>()
                 .WithName("PreservationSnapshotList");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<PreservationSnapshotDto>()
-                .Produces((int)HttpStatusCode.NoContent)
                 .WithName("PreservationSnapshotGet");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<PreservationSnapshotDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("PreservationSnapshotCreate");
 
             group.MapPost("{id:int}/Import", ImportAsync)
+                .RequirePermission(PreservationSnapshotService.ImportPermissions)
                 .Produces<PreservationSnapshotDto>()
                 .Produces((int)HttpStatusCode.NoContent)
+                .Produces<PreservationRefusalDto>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("PreservationSnapshotImport");
 
+            group.MapPost("Diff", DiffAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<PreservationDiffDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NoContent)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("PreservationSnapshotDiff");
+
+            group.MapPost("{id:int}/ImportPreview", ImportPreviewAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<PreservationImportPreviewDto>()
+                .Produces((int)HttpStatusCode.NoContent)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("PreservationSnapshotImportPreview");
+
+            group.MapGet("{id:int}/Body", BodyAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
+                .Produces<string>(contentType: "application/json")
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("PreservationSnapshotBody");
+
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("PreservationSnapshotDelete");
@@ -131,7 +163,7 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {
@@ -163,6 +195,10 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.Ok(await service.CreateAsync(model, token));
             }
+            catch (ArgumentException)
+            {
+                return TypedResults.BadRequest();
+            }
             catch (NotAuthenticatedException)
             {
                 return TypedResults.Forbid();
@@ -178,6 +214,143 @@ namespace Jube.App.Endpoints.Repository
             catch (Exception e)
             {
                 log.Error($"POST {Base}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> DiffAsync(
+            [FromBody] PreservationDiffRequestDto model, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CreateServiceAsync(dbContext, user, log, dynamicEnvironment,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.DiffAsync(model, token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (ArgumentException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/Diff: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> ImportPreviewAsync(
+            int id, HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CreateServiceAsync(dbContext, user, log, dynamicEnvironment,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.ImportPreviewAsync(id, token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (ArgumentException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/{id}/ImportPreview: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> BodyAsync(
+            int id, HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CreateServiceAsync(dbContext, user, log, dynamicEnvironment,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.File(System.Text.Encoding.UTF8.GetBytes(await service.GetBodyAsync(id, token)),
+                    "application/json", $"snapshot-{id}.json");
+            }
+            catch (NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.NotFound();
+            }
+            catch (ArgumentException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/{id}/Body: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -211,6 +384,24 @@ namespace Jube.App.Endpoints.Repository
             catch (NotFoundException)
             {
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (BeforeImportSnapshotFailedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = string.Empty,
+                    Codes = [ex.Code]
+                });
+            }
+            catch (ProcessDefinitionRefusedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = ex.DefinitionKey,
+                    Codes = [.. ex.FindingCodes]
+                });
             }
             catch (OperationCanceledException)
             {
@@ -267,16 +458,15 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static Task<PreservationSnapshotService> CreateServiceAsync(DbContext dbContext,
+        private static async Task<PreservationSnapshotService> CreateServiceAsync(DbContext dbContext,
             string user, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return PreservationSnapshotService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                serviceChangeBus,
-                dynamicEnvironment.AppSettings("PreservationSalt"),
-                dynamicEnvironment.AppSettings("JempFileLegacyEncryptionFallback")
-                    .Equals("True", StringComparison.CurrentCultureIgnoreCase), token);
+            var service = await PreservationSnapshotService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                serviceChangeBus, token);
+
+            return service.WithLimits(PreservationLimits.FromEnvironment(dynamicEnvironment));
         }
     }
 }

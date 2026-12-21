@@ -149,7 +149,7 @@ namespace Accord.MachineLearning
         {
             if (index < 0 || index >= Subsamples.Length)
             {
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
 
             // Create indices for the foldings
@@ -158,7 +158,7 @@ namespace Accord.MachineLearning
             trainingSet = Subsamples[index];
 
             // The validation set is the complement of the training set
-            validationSet = Vector.Range(0, Samples).Except(trainingSet).ToArray();
+            validationSet = [.. Vector.Range(0, Samples).Except(trainingSet)];
         }
 
         /// <summary>
@@ -177,10 +177,8 @@ namespace Accord.MachineLearning
             {
                 Parallel.For(0, Subsamples.Length, i =>
                 {
-                    int[] trainingSet, validationSet;
-
                     // Create training and validation sets
-                    CreatePartitions(i, out trainingSet, out validationSet);
+                    CreatePartitions(i, out var trainingSet, out var validationSet);
 
                     // Fit and evaluate the model
                     models[i] = fitting(trainingSet, validationSet);
@@ -190,10 +188,8 @@ namespace Accord.MachineLearning
             {
                 for (var i = 0; i < Subsamples.Length; i++)
                 {
-                    int[] trainingSet, validationSet;
-
                     // Create training and validation sets
-                    CreatePartitions(i, out trainingSet, out validationSet);
+                    CreatePartitions(i, out var trainingSet, out var validationSet);
 
                     // Fit and evaluate the model
                     models[i] = fitting(trainingSet, validationSet);
@@ -215,7 +211,7 @@ namespace Accord.MachineLearning
         {
             if (index < 0 || index >= Subsamples.Length)
             {
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
 
             trainingCount = Subsamples[index].Length;

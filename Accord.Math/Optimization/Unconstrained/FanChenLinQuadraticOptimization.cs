@@ -195,7 +195,7 @@ namespace Accord.Math.Optimization
             {
                 if (value.Length != NumberOfVariables)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 C = value;
@@ -227,7 +227,7 @@ namespace Accord.Math.Optimization
             {
                 if (value.Length != NumberOfVariables)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 alpha = value;
@@ -254,7 +254,7 @@ namespace Accord.Math.Optimization
             QD = new double[l];
             for (var k = 0; k < QD.Length; k++)
             {
-                QD[k] = Q(k, new[] { k }, 1, temp)[0];
+                QD[k] = Q(k, [k], 1, temp)[0];
             }
 
             var Q_i = new double[l];

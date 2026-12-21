@@ -119,15 +119,9 @@ namespace Accord.Statistics.Models.Markov.Topology
         /// </param>
         public Custom(double[,] transitions, double[] initial, bool logarithm)
         {
-            if (transitions == null)
-            {
-                throw new ArgumentNullException("transitions");
-            }
+            ArgumentNullException.ThrowIfNull(transitions);
 
-            if (initial == null)
-            {
-                throw new ArgumentNullException("initial");
-            }
+            ArgumentNullException.ThrowIfNull(initial);
 
             if (transitions.GetLength(0) != transitions.GetLength(1))
             {
@@ -135,7 +129,7 @@ namespace Accord.Statistics.Models.Markov.Topology
                 {
                     throw new ArgumentException(
                         "Transition matrix should be square.",
-                        "transitions");
+                        nameof(transitions));
                 }
             }
 
@@ -143,7 +137,7 @@ namespace Accord.Statistics.Models.Markov.Topology
             {
                 throw new ArgumentException(
                     "Initial probabilities should have the same length as the number of states in the transition matrix.",
-                    "initial");
+                    nameof(initial));
             }
 
             states = transitions.GetLength(0);
@@ -154,7 +148,7 @@ namespace Accord.Statistics.Models.Markov.Topology
                 {
                     if (double.IsNaN(transitions[i, j]))
                     {
-                        throw new ArgumentOutOfRangeException("transitions");
+                        throw new ArgumentOutOfRangeException(nameof(transitions));
                     }
                 }
             }
@@ -169,15 +163,15 @@ namespace Accord.Statistics.Models.Markov.Topology
             Initial = initial;
 
             double initialSum = 0;
-            for (var i = 0; i < Initial.Length; i++)
+            foreach (var probability in Initial)
             {
-                initialSum += Initial[i];
+                initialSum += probability;
             }
 
             if (!initialSum.IsEqual(1, 1e-10))
             {
                 throw new ArgumentException("Initial probabilities do not sum up to one.",
-                    "initial");
+                    nameof(initial));
             }
 
             for (var i = 0; i < states; i++)
@@ -191,7 +185,7 @@ namespace Accord.Statistics.Models.Markov.Topology
                 if (!stateSum.IsEqual(1, 1e-10))
                 {
                     throw new ArgumentException("State probabilities for state " + i +
-                                                " do not sum up to one.", "transitions");
+                                                " do not sum up to one.", nameof(transitions));
                 }
             }
         }

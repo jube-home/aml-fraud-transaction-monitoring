@@ -66,13 +66,10 @@ namespace Accord.MachineLearning
         /// </summary>
         public static string[] Tokenize(this string x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             var s = Regex.Replace(x, @"[^\w]", " ");
-            var words = s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var words = s.Split([' '], StringSplitOptions.RemoveEmptyEntries);
             for (var i = 0; i < words.Length; i++)
             {
                 words[i] = words[i].ToLowerInvariant();
@@ -89,10 +86,7 @@ namespace Accord.MachineLearning
         /// <returns>The number of columns (data dimensions) in the data.</returns>
         public static int GetNumberOfInputs<TInput>(TInput[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length == 0)
             {
@@ -100,8 +94,7 @@ namespace Accord.MachineLearning
                     "Impossible to determine number of inputs because there are no training samples in this set.");
             }
 
-            var first = x[0] as IList;
-            if (first == null)
+            if (x[0] is not IList first)
             {
                 if (x[0] is int || x[0] is double)
                 {
@@ -113,10 +106,9 @@ namespace Accord.MachineLearning
 
             var length = first.Count;
 
-            for (var i = 0; i < x.Length; i++)
+            foreach (var item in x)
             {
-                var l = x[i] as IList;
-                if (l == null || l.Count != length)
+                if (item is not IList l || l.Count != length)
                 {
                     return 0;
                 }
@@ -156,23 +148,20 @@ namespace Accord.MachineLearning
         private static void preCheckInputs<TInput>(TInput[] x, double[] weights, bool allowNull, bool allowNaN,
             bool allowNegativeSymbols)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (weights != null)
             {
                 if (x.Length != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The weights vector must have the same length as the vector of training samples 'x'.");
                 }
             }
 
             if (x.Length == 0)
             {
-                throw new ArgumentOutOfRangeException("x",
+                throw new ArgumentOutOfRangeException(nameof(x),
                     "Training algorithm needs at least one training vector.");
             }
 
@@ -182,7 +171,7 @@ namespace Accord.MachineLearning
                 {
                     if (x[i] == null)
                     {
-                        throw new ArgumentException("Input vector at position {0} is null.".Format(i), "x");
+                        throw new ArgumentException("Input vector at position {0} is null.".Format(i), nameof(x));
                     }
                 }
             }
@@ -191,8 +180,7 @@ namespace Accord.MachineLearning
             {
                 for (var i = 0; i < x.Length; i++)
                 {
-                    var di = x[i] as double[];
-                    if (di != null)
+                    if (x[i] is double[] di)
                     {
                         for (var j = 0; j < di.Length; j++)
                         {
@@ -218,8 +206,7 @@ namespace Accord.MachineLearning
             {
                 for (var i = 0; i < x.Length; i++)
                 {
-                    var ii = x[i] as int[];
-                    if (ii != null)
+                    if (x[i] is int[] ii)
                     {
                         for (var j = 0; j < ii.Length; j++)
                         {
@@ -240,7 +227,7 @@ namespace Accord.MachineLearning
         {
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y",
+                throw new DimensionMismatchException(nameof(y),
                     "The number of output labels should match the number of training samples.");
             }
 
@@ -250,40 +237,37 @@ namespace Accord.MachineLearning
                 {
                     if (y[i] == null)
                     {
-                        throw new ArgumentException("Input vector at position {0} is null.".Format(i), "x");
+                        throw new ArgumentException("Input vector at position {0} is null.".Format(i), nameof(x));
                     }
                 }
             }
 
             if (onlyBinary)
             {
-                var binary = y as int[];
-                if (binary != null)
+                if (y is int[] binary)
                 {
                     for (var i = 0; i < binary.Length; i++)
                     {
                         if (binary[i] != 1 && binary[i] != -1)
                         {
-                            throw new ArgumentOutOfRangeException("y",
+                            throw new ArgumentOutOfRangeException(nameof(y),
                                 "The output label at index {0} should be either +1 or -1.".Format(i));
                         }
                     }
                 }
                 else
                 {
-                    var b = y as bool[];
-                    if (b == null)
+                    if (y is not bool[])
                     {
                         throw new ArgumentException(
-                            "The output labels should had been either boolean or binary integers.", "y");
+                            "The output labels should had been either boolean or binary integers.", nameof(y));
                     }
                 }
 
                 return;
             }
 
-            var classes = y as int[];
-            if (classes != null)
+            if (y is int[] classes)
             {
                 if (!allowNegativeClasses)
                 {
@@ -326,18 +310,17 @@ namespace Accord.MachineLearning
                         {
                             for (var i = 0; i < x.Length; i++)
                             {
-                                var di = y[i] as double[];
-                                if (di != null)
+                                if (y[i] is double[] di)
                                 {
-                                    for (var j = 0; j < di.Length; j++)
+                                    foreach (var value in di)
                                     {
-                                        if (double.IsNaN(di[j]))
+                                        if (double.IsNaN(value))
                                         {
                                             throw new ArgumentException("The input vector at index " + i +
                                                                         " contains NaN values.");
                                         }
 
-                                        if (double.IsInfinity(di[j]))
+                                        if (double.IsInfinity(value))
                                         {
                                             throw new ArgumentException("The input vector at index " + i +
                                                                         " contains infinity values.");
@@ -400,8 +383,7 @@ namespace Accord.MachineLearning
             {
                 for (var i = 0; i < x.Length; i++)
                 {
-                    var xi = x[i] as Array;
-                    if (xi != null)
+                    if (x[i] is Array xi)
                     {
                         if (xi.Length != model.NumberOfInputs)
                         {
@@ -443,7 +425,7 @@ namespace Accord.MachineLearning
                 expected.AddRange(e);
             }
 
-            return new GeneralConfusionMatrix(expected.ToArray(), actual.ToArray());
+            return new GeneralConfusionMatrix([.. expected], [.. actual]);
         }
 
         /// <summary>
@@ -471,7 +453,7 @@ namespace Accord.MachineLearning
                 expected.AddRange(e);
             }
 
-            return new ConfusionMatrix(expected: expected.ToArray(), predicted: actual.ToArray());
+            return new ConfusionMatrix(expected: [.. expected], predicted: [.. actual]);
         }
     }
 }

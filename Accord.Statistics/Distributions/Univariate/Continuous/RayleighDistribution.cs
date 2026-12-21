@@ -108,11 +108,11 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (sigma < 0)
             {
-                throw new ArgumentOutOfRangeException("sigma",
+                throw new ArgumentOutOfRangeException(nameof(sigma),
                     "Sigma must be positive.");
             }
 
-            this.Scale = sigma;
+            Scale = sigma;
         }
 
         private RayleighDistribution()
@@ -304,9 +304,9 @@ namespace Accord.Statistics.Distributions.Univariate
             }
 
             double sum = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                sum += observations[i] * observations[i];
+                sum += observation * observation;
             }
 
             double n = observations.Length;

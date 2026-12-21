@@ -173,7 +173,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value must be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value must be positive.");
                 }
 
                 regularization = value;
@@ -193,7 +193,7 @@ namespace Accord.Statistics.Analysis
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             Init(x, y);
@@ -329,9 +329,7 @@ namespace Accord.Statistics.Analysis
             computeScatterMatrices(K, dimension, total, Sb, Sw);
 
 
-            double[] evals;
-            double[,] eigs;
-            decomposeScatterMatrices(Sb, Sw, dimension, out evals, out eigs);
+            decomposeScatterMatrices(Sb, Sw, dimension, out var evals, out var eigs);
 
 
             if (Threshold > 0)
@@ -439,8 +437,7 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please use Classifier.Decide() or Classifier.Scores() instead.")]
         public override int Classify(double[] input, out double[] responses)
         {
-            int decision;
-            responses = Classifier.Scores(input, out decision);
+            responses = Classifier.Scores(input, out int decision);
             return Classes[decision].Number;
         }
 

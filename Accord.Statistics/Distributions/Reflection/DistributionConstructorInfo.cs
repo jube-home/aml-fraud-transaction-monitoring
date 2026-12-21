@@ -69,10 +69,7 @@ namespace Accord.Statistics.Distributions.Reflection
         {
             get
             {
-                if (isBuildable == null)
-                {
-                    isBuildable = GetParameters().All(x => x.IsBuildable);
-                }
+                isBuildable ??= GetParameters().All(x => x.IsBuildable);
 
                 return isBuildable.Value;
             }
@@ -83,10 +80,7 @@ namespace Accord.Statistics.Distributions.Reflection
         /// </summary>
         public DistributionParameterInfo[] GetParameters()
         {
-            if (parameters == null)
-            {
-                parameters = ConstructorInfo.GetParameters().Select(p => new DistributionParameterInfo(p)).ToArray();
-            }
+            parameters ??= [.. ConstructorInfo.GetParameters().Select(p => new DistributionParameterInfo(p))];
 
             return parameters;
         }

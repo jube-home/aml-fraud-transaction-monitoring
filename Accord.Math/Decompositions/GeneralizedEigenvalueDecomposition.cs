@@ -120,27 +120,27 @@ namespace Accord.Math.Decompositions
         {
             if (a == null)
             {
-                throw new ArgumentNullException("a", "Matrix A cannot be null.");
+                throw new ArgumentNullException(nameof(a), "Matrix A cannot be null.");
             }
 
             if (b == null)
             {
-                throw new ArgumentNullException("b", "Matrix B cannot be null.");
+                throw new ArgumentNullException(nameof(b), "Matrix B cannot be null.");
             }
 
             if (a.GetLength(0) != a.GetLength(1))
             {
-                throw new ArgumentException("Matrix is not a square matrix.", "a");
+                throw new ArgumentException("Matrix is not a square matrix.", nameof(a));
             }
 
             if (b.GetLength(0) != b.GetLength(1))
             {
-                throw new ArgumentException("Matrix is not a square matrix.", "b");
+                throw new ArgumentException("Matrix is not a square matrix.", nameof(b));
             }
 
             if (a.GetLength(0) != b.GetLength(0) || a.GetLength(1) != b.GetLength(1))
             {
-                throw new ArgumentException("Matrix dimensions do not match", "b");
+                throw new ArgumentException("Matrix dimensions do not match", nameof(b));
             }
 
 
@@ -152,7 +152,7 @@ namespace Accord.Math.Decompositions
             var A = (double[,])a.Clone();
             var B = (double[,])b.Clone();
 
-            var matz = true;
+            const bool matz = true;
 
 
             // reduces A to upper Hessenberg form and B to upper
@@ -618,7 +618,6 @@ namespace Accord.Math.Decompositions
 
             var its = 0;
             var na = en - 1;
-            var enm2 = na;
 
             L70:
             var ish = 2;
@@ -755,9 +754,9 @@ namespace Accord.Math.Decompositions
             }
 
             // Look for two consecutive small sub-diagonal elements of a.
-            for (ll = ld; ll + 1 <= enm2; ++ll)
+            for (ll = ld; ll + 1 <= na; ++ll)
             {
-                l = enm2 + ld - ll - 1;
+                l = na + ld - ll - 1;
 
                 if (l == ld)
                 {
@@ -1514,14 +1513,13 @@ namespace Accord.Math.Decompositions
                 b[na, en] = (almr * b[en, en] - betm * a[en, en]) / y;
                 b[en, na] = 0.0;
                 b[en, en] = 1.0;
-                var enm2 = na;
-                if (enm2 == 0)
+                if (na == 0)
                 {
                     goto L795;
                 }
 
                 // for i=en-2 step -1 until 1 do --
-                for (ii = 0; ii < enm2; ++ii)
+                for (ii = 0; ii < na; ++ii)
                 {
                     i = na - ii - 1;
                     w = betm * a[i, i] - almr * b[i, i];
@@ -1692,8 +1690,7 @@ namespace Accord.Math.Decompositions
 
                 goto L950;
 
-                L920:
-                for (i = 0; i < n; ++i)
+                L920: for (i = 0; i < n; ++i)
                 {
                     r = System.Math.Abs(z[i, j - 1]) + System.Math.Abs(z[i, j]);
                     if (r != 0.0)

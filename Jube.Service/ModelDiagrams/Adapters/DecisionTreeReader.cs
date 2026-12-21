@@ -47,6 +47,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             return Node((JObject)ModelJson.Get(tree, "root")!, 0);
         }
 
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         private TreeNode Node(JObject node, int depth)
         {
             if (depth > 200)
@@ -55,13 +56,12 @@ namespace Jube.Service.ModelDiagrams.Adapters
             }
 
             Nodes++;
-            var branches = ModelJson.Get(node, "branches") as JArray;
 
-            if (branches is null || branches.Count == 0)
+            if (ModelJson.Get(node, "branches") is not JArray branches || branches.Count == 0)
             {
                 var output = ModelJson.Integer(node, "output");
 
-                if (output is null || output < 0)
+                if (output is null or < 0)
                 {
                     throw ModelJson.Inconsistent("a leaf has no output class");
                 }
@@ -91,6 +91,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             var values = children.Select(c => ModelJson.Number(c, "value")).ToArray();
             var subtrees = children.Select(c => Node(c, depth + 1)).ToArray();
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (children.Length == 2 && values[0] is { } t0 && values[1] is { } t1 && t0 == t1)
             {
                 var lessIndex = Array.FindIndex(comparisons, c => c is "<=" or "<");
@@ -156,12 +157,9 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             var count = stored.Count > 0 ? stored.Count : ModelJson.Integer(model, "inputCount") ?? 0;
 
-            if (count < 1)
-            {
-                throw ModelJson.Inconsistent("the tree lists no attributes");
-            }
-
-            return options.Variables(stored.Count > 0 ? stored : null, count).ToArray();
+            return count < 1
+                ? throw ModelJson.Inconsistent("the tree lists no attributes")
+                : [.. options.Variables(stored.Count > 0 ? stored : null, count)];
         }
 
         public static string[] Classes(JToken model)
@@ -173,7 +171,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             var count = ModelJson.Integer(model, "outputClasses") ?? ModelJson.Integer(model, "classCount") ?? 2;
 
-            return Enumerable.Range(0, Math.Clamp(count, 1, 64)).Select(i => "class " + i).ToArray();
+            return [.. Enumerable.Range(0, Math.Clamp(count, 1, 64)).Select(i => "class " + i)];
         }
     }
 }

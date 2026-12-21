@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints
 {
@@ -29,6 +30,7 @@ namespace Jube.App.Endpoints
                     return Results.Json(new { token = tokens.RequestToken });
                 })
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
                 .WithTags("Antiforgery")
                 .WithName("AntiforgeryTokenGet");
         }

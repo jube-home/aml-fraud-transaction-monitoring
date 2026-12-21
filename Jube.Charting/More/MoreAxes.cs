@@ -48,16 +48,16 @@ namespace Jube.Charting.More
 
         public static string XText(XAxisKind kind, double x, Func<double, string>? format)
         {
-            if (kind == XAxisKind.Time)
+            if (kind != XAxisKind.Time)
             {
-                var t = TimeScale.FromSeconds(x);
-
-                return t.TimeOfDay == TimeSpan.Zero
-                    ? t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                    : t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                return format is null ? NumberFormat.Value(x) : format(x);
             }
 
-            return format is null ? NumberFormat.Value(x) : format(x);
+            var t = TimeScale.FromSeconds(x);
+
+            return t.TimeOfDay == TimeSpan.Zero
+                ? t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         }
     }
 }

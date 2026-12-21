@@ -40,14 +40,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             for (var i = 0; i < rows.Length; i++)
             {
-                var sum = intercept;
+                var row = rows[i];
 
-                for (var j = 0; j < beta.Length; j++)
-                {
-                    sum += beta[j] * rows[i][j];
-                }
-
-                result[i] = sum;
+                result[i] = Enumerable.Range(0, beta.Length).Aggregate(intercept, (sum, j) => sum + beta[j] * row[j]);
             }
 
             return result;
@@ -68,14 +63,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             list.Insert(0, ModelText.Fact("Intercept", originalIntercept));
 
-            return list.ToArray();
+            return [.. list];
         }
 
         public ModelDescription Describe(string[] names)
         {
             var importance = beta.Select(Math.Abs).ToArray();
             var total = importance.Sum();
-            var normalised = total > 0 ? importance.Select(v => v / total).ToArray() : importance;
+            var normalised = total > 0 ? [.. importance.Select(v => v / total)] : importance;
 
             return new ModelDescription(
                 $"Linear regression ({penalty}) on standardised predictors; coefficients are reported on the original scale (change in the target per one unit of the variable). Importance is the share of absolute standardised coefficient.",

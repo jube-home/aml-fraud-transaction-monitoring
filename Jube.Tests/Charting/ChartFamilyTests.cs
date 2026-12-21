@@ -23,6 +23,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting
 {
+    [Trait("Category", "Unit")]
     public class ChartFamilyTests
     {
         [Fact]
@@ -45,7 +46,7 @@ namespace Jube.Test.Charting
             var stacked = Chart.Column().Categories(["a"]).Stacked().ShowValues().Series("x", [3.0]).Series("y", [4.0])
                 .Render();
 
-            Regex.Matches(stacked, "class=\"lbl ctr\"[^>]*>7<").Count.Should().Be(1);
+            Regex.Count(stacked, "class=\"lbl ctr\"[^>]*>7<").Should().Be(1);
         }
 
         [Fact]
@@ -60,7 +61,7 @@ namespace Jube.Test.Charting
         {
             var svg = Chart.Line().Smooth().Series("s", [1.0, 3, 2, double.NaN, 4, 6, 5]).Render();
             var path = Regex.Match(svg, "<path class=\"ln\" d=\"([^\"]+)\"").Groups[1].Value;
-            Regex.Matches(path, "M").Count.Should().Be(2);
+            Regex.Count(path, "M").Should().Be(2);
         }
 
         [Fact]
@@ -230,7 +231,7 @@ namespace Jube.Test.Charting
             var svg = ChartSamples.Radar().Render();
             svg.Should().Contain("Radar chart with 2 series");
             svg.Should().Contain("class=\"ar\"");
-            Regex.Matches(svg, "class=\"gl\"").Count.Should().BeGreaterThan(6);
+            Regex.Count(svg, "class=\"gl\"").Should().BeGreaterThan(6);
         }
 
         [Fact]
@@ -277,7 +278,7 @@ namespace Jube.Test.Charting
         {
             var svg = Chart.Sparkline().Values([1.0, 2, double.NaN, 3, 4]).Render();
             var path = Regex.Match(svg, "<path class=\"ln\" d=\"([^\"]+)\"").Groups[1].Value;
-            Regex.Matches(path, "M").Count.Should().Be(2);
+            Regex.Count(path, "M").Should().Be(2);
             SvgAssert.IsSafe(svg);
         }
 

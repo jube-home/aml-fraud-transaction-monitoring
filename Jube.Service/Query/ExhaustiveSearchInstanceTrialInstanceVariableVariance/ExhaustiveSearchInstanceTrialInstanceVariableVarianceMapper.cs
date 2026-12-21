@@ -29,6 +29,6 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceVariableVarian
         public static List<ExhaustiveSearchInstanceTrialInstanceVariableVarianceDto> ToDto(
             IEnumerable<global::Jube.Data.Query.GetExhaustiveSearchInstanceVariableVarianceQuery.
                 GetExhaustiveSearchInstanceVariableVarianceQueryDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

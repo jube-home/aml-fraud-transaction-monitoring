@@ -54,7 +54,7 @@ rather than a small fitted parameter set. The raw vote fraction is still Platt-c
 ## Code audit
 
 `AdvancedAnalyticsKNearestNeighboursClassifierTrainingService.SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsKNearestNeighboursClassifierTrainingService.cs:48-50,85-135`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsKNearestNeighboursClassifierTrainingService.cs:48-50,85-135`)
 only queues the run; the actual fit happens in `KNearestNeighboursClassifierTrainer.Train`
 (`Jube.Engine/AdvancedAnalytics/Classification/KNearestNeighboursClassifierTrainer.cs:36-58`). That trainer calls no
 `Accord.MachineLearning.*` type at all — there is no `Accord.MachineLearning.KNearestNeighbors` in this codepath.

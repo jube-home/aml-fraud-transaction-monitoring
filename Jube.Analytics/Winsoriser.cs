@@ -24,7 +24,7 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(values);
 
-            return values.Select(Transform).ToArray();
+            return [.. values.Select(Transform)];
         }
 
         public static Winsoriser Fit(double[] values, double lowerQuantile = 0.01, double upperQuantile = 0.99)

@@ -135,19 +135,6 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -175,11 +162,9 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
             var modeSummaries = BuildModeSummaries(modesInDesignSpace.Length, trainLabels, trainXFilled,
                 modesInDesignSpace, trainDesign, variableCount, standardise, means, deviations);
 
-            foreach (var summary in modeSummaries.Where(s => s.Size == 0))
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(MeanShiftWarningCodes.EmptyMode,
-                    $"Mode {summary.Index} received no training rows."));
-            }
+            warnings.AddRange(modeSummaries.Where(s => s.Size == 0).Select(summary =>
+                new AdvancedAnalyticsWarning(MeanShiftWarningCodes.EmptyMode,
+                    $"Mode {summary.Index} received no training rows.")));
 
             if (modesInDesignSpace.Length == 1 && trainX.Length > 1)
             {
@@ -228,15 +213,16 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 }
             }
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(MeanShiftWarningCodes.NoTestSet,
-                    "There is no test split, so there are no held-out diagnostics; do not promote on training figures alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(MeanShiftWarningCodes.TinyTestSet,
-                    $"The test split has {testX.Length} rows; held-out diagnostics will be noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(MeanShiftWarningCodes.NoTestSet,
+                        "There is no test split, so there are no held-out diagnostics; do not promote on training figures alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(MeanShiftWarningCodes.TinyTestSet,
+                        $"The test split has {testX.Length} rows; held-out diagnostics will be noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -304,6 +290,19 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
         }
 
         private static IRadiallySymmetricKernel KernelOf(MeanShiftKernel kernel, int dimension)
@@ -387,11 +386,13 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 {
                     var distance = SquaredDistance(rows[i], modes[c]);
 
-                    if (distance < bestDistance)
+                    if (!(distance < bestDistance))
                     {
-                        bestDistance = distance;
-                        best = c;
+                        continue;
                     }
+
+                    bestDistance = distance;
+                    best = c;
                 }
 
                 labels[i] = best;
@@ -421,15 +422,11 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
         private static double SquaredDistance(double[] a, double[] b)
         {
-            var total = 0d;
-
-            for (var i = 0; i < a.Length; i++)
+            return a.Select((t, i) =>
             {
-                var d = a[i] - b[i];
-                total += d * d;
-            }
-
-            return total;
+                var d = t - b[i];
+                return d * d;
+            }).Sum();
         }
 
         private static double? Silhouette(double[][] rows, int[] labels, int modes)

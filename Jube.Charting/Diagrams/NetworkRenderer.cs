@@ -247,11 +247,7 @@ namespace Jube.Charting.Diagrams
                 Shape(w, n, "nb");
                 Shape(w, n, emphasised && n.Emphasis is { } shade ? "nt nq" + EmphasisBin(shade) : "nt");
 
-                if (n.IsAggregate)
-                {
-                    w.Element("text", n.Label, ("class", "lbl ctr mid"), ("x", Num.F(n.X)), ("y", Num.F(n.Y)));
-                }
-                else if (n.Layer > 0 && n.Layer < layers.Count - 1 && insideFits[n.Layer])
+                if (n.IsAggregate || n.Layer > 0 && n.Layer < layers.Count - 1 && insideFits[n.Layer])
                 {
                     w.Element("text", n.Label, ("class", "lbl ctr mid"), ("x", Num.F(n.X)), ("y", Num.F(n.Y)));
                 }
@@ -321,7 +317,7 @@ namespace Jube.Charting.Diagrams
 
             for (var i = 0; i < EmphasisBins; i++)
             {
-                w.Empty("rect", ("class", "cell q" + i), ("x", Num.F(bar + i * 16)), ("y", Num.F(y)),
+                w.Empty("rect", ("class", "cell q" + i), ("x", Num.F(bar + (double)i * 16)), ("y", Num.F(y)),
                     ("width", "16"), ("height", "14"));
             }
 

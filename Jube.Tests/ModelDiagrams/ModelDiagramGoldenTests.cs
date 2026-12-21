@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class ModelDiagramGoldenTests
     {
         private const string GenerateEnvironmentVariable = "MODEL_DIAGRAM_GOLDEN_GENERATE_DIR";

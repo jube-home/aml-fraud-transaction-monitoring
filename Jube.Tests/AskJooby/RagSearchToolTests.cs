@@ -66,21 +66,21 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task DefaultsToATopKOfFiveWhenNoneIsSuppliedAsync()
+        public async Task DefaultsToATopKOfThreeWhenNoneIsSuppliedAsync()
         {
             var rag = new FakeRagClient([]);
             var tool = new RagSearchTool(rag);
 
             await tool.SearchRag("velocity rule");
 
-            rag.LastTopK.Should().Be(5);
+            rag.LastTopK.Should().Be(3);
         }
 
         [Fact]
         public async Task UsesTheModelSuppliedMaxBitesOverTheConfiguredTopKAsync()
         {
             var rag = new FakeRagClient([]);
-            var tool = new RagSearchTool(rag, 3);
+            var tool = new RagSearchTool(rag);
 
             await tool.SearchRag("velocity rule", 6);
 
@@ -91,7 +91,7 @@ namespace Jube.Test.AskJooby
         public async Task ClampsAModelSuppliedMaxBitesAboveTheCeilingAsync()
         {
             var rag = new FakeRagClient([]);
-            var tool = new RagSearchTool(rag, 3);
+            var tool = new RagSearchTool(rag);
 
             await tool.SearchRag("velocity rule", 500);
 
@@ -102,7 +102,7 @@ namespace Jube.Test.AskJooby
         public async Task ClampsAModelSuppliedMaxBitesBelowOneAsync()
         {
             var rag = new FakeRagClient([]);
-            var tool = new RagSearchTool(rag, 3);
+            var tool = new RagSearchTool(rag);
 
             await tool.SearchRag("velocity rule", 0);
 

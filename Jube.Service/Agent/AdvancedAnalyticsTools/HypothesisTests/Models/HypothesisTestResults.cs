@@ -136,8 +136,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models
         public int FactorBLevels { get; set; }
         public int Replications { get; set; }
         public double Alpha { get; set; }
-        public HypothesisAnovaRow[] Table { get; set; } = Array.Empty<HypothesisAnovaRow>();
-        public string[] Warnings { get; set; } = Array.Empty<string>();
+        public HypothesisAnovaRow[] Table { get; set; } = [];
+        public string[] Warnings { get; set; } = [];
         public string Interpretation { get; set; } = string.Empty;
     }
 }

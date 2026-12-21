@@ -116,12 +116,7 @@ namespace Accord.Math
                 nflg = false;
                 dithresh = 1.0e-4;
 
-                if (ApproximateFromNormal())
-                {
-                    return Step.Newton;
-                }
-
-                return Step.Halve;
+                return ApproximateFromNormal() ? Step.Newton : Step.Halve;
             }
 
             private bool ApproximateFromNormal()
@@ -163,12 +158,7 @@ namespace Accord.Math
                 y = Incomplete(a, b, x);
                 yp = (y - y0) / y0;
 
-                if (System.Math.Abs(yp) < 1.0e-2)
-                {
-                    return true;
-                }
-
-                return false;
+                return System.Math.Abs(yp) < 1.0e-2;
             }
 
             private Step Halve()
@@ -356,7 +346,7 @@ namespace Accord.Math
                     /* compute the step to the next approximation of x */
                     d = (y - y0) / d;
                     x = x0;
-                    x0 = x0 - d;
+                    x0 -= d;
 
                     if (x0 <= 0.0)
                     {

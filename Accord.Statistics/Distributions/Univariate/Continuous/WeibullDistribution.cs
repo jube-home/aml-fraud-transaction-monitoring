@@ -150,12 +150,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (shape <= 0) // k
             {
-                throw new ArgumentOutOfRangeException("shape", "Shape (k) must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(shape), "Shape (k) must be greater than zero.");
             }
 
             if (scale <= 0) // lambda
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale (lambda) must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale (lambda) must be greater than zero.");
             }
 
             Shape = shape;
@@ -386,34 +386,31 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         public override void Fit(double[] observations, double[] weights, IFittingOptions options)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             if (observations.Length < 2)
             {
-                throw new ArgumentException("At least two observations are required.", "observations");
+                throw new ArgumentException("At least two observations are required.", nameof(observations));
             }
 
             if (weights != null && weights.Length != observations.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The weights vector must have the same length as the observations.");
             }
 
             double max = 0;
             double totalWeight = 0;
             double sumLog = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                if (!(observations[i] > 0) || double.IsInfinity(observations[i]))
+                if (!(observation > 0) || double.IsInfinity(observation))
                 {
-                    throw new ArgumentOutOfRangeException("observations",
+                    throw new ArgumentOutOfRangeException(nameof(observations),
                         "Weibull observations must be positive and finite.");
                 }
 
-                max = System.Math.Max(max, observations[i]);
+                max = System.Math.Max(max, observation);
             }
 
             var scaled = new double[observations.Length];

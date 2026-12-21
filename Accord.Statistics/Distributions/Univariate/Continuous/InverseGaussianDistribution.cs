@@ -108,12 +108,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (mean <= 0)
             {
-                throw new ArgumentOutOfRangeException("mean");
+                throw new ArgumentOutOfRangeException(nameof(mean));
             }
 
             if (shape <= 0)
             {
-                throw new ArgumentOutOfRangeException("shape");
+                throw new ArgumentOutOfRangeException(nameof(shape));
             }
 
             init(mean, shape);
@@ -356,9 +356,9 @@ namespace Accord.Statistics.Distributions.Univariate
                 mean = observations.Mean();
 
                 double sum = 0;
-                for (var i = 0; i < observations.Length; i++)
+                foreach (var observation in observations)
                 {
-                    sum += 1.0 / observations[i] - 1.0 / mean;
+                    sum += 1.0 / observation - 1.0 / mean;
                 }
 
                 lambda = n / sum;

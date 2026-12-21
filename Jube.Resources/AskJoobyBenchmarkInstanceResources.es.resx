@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Solo un arrendador puede ejecutar comprobaciones de modelos y bancos de pruebas.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>No se encontró la ejecución.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>No se encontró el perfil de modelo.</value>
+  </data>
+    <data name="ProfileInactive" xml:space="preserve">
+    <value>El perfil de modelo no está activo.</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>La ejecución está pendiente o en curso, por lo que no se puede eliminar. Deténgala primero.</value>
+  </data>
+    <data name="QueueFull" xml:space="preserve">
+    <value>Ya hay demasiadas ejecuciones en espera. Espere a que termine una.</value>
+  </data>
+    <data name="EgressNotConfirmed" xml:space="preserve">
+    <value>Confirme que los prompts de la ejecución se envían al endpoint del perfil.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>El tipo debe ser 1, una comprobación de compatibilidad, o 2, un banco de pruebas.</value>
+  </data>
+    <data name="RepeatsOutOfRange" xml:space="preserve">
+    <value>Las repeticiones deben estar entre 1 y {0}.</value>
+  </data>
+    <data name="AreaUnknown" xml:space="preserve">
+    <value>Una de las áreas de capacidad no se conoce.</value>
+  </data>
+    <data name="AskUnknown" xml:space="preserve">
+    <value>Uno de los identificadores de consulta no está en el corpus.</value>
+  </data>
+    <data name="CompatibilityRequired" xml:space="preserve">
+    <value>Ejecute primero una comprobación de compatibilidad de este perfil. Un banco de pruebas necesita una que haya finalizado.</value>
+  </data>
+    <data name="CompatibilityBlocked" xml:space="preserve">
+    <value>La última comprobación de compatibilidad de este perfil falló en una sonda bloqueante. Corríjalo y ejecute de nuevo la comprobación antes de un banco de pruebas.</value>
+  </data>
+    <data name="TooManyToCompare" xml:space="preserve">
+    <value>Se pueden comparar como máximo 20 ejecuciones a la vez.</value>
+  </data>
+    <data name="NothingToCompare" xml:space="preserve">
+    <value>Elija al menos una ejecución para comparar.</value>
+  </data>
+    <data name="StopCauseCompleted" xml:space="preserve">
+    <value>La ejecución finalizó.</value>
+  </data>
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <value>La ejecución alcanzó su límite de tokens y se detuvo con un resultado parcial.</value>
+  </data>
+    <data name="StopCauseCancelled" xml:space="preserve">
+    <value>La ejecución se detuvo.</value>
+  </data>
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <value>El endpoint falló demasiadas veces seguidas.</value>
+  </data>
+    <data name="StopCauseStale" xml:space="preserve">
+    <value>El nodo que la ejecutaba se detuvo antes de que terminara.</value>
+  </data>
+    <data name="StopCauseShutdown" xml:space="preserve">
+    <value>El nodo que la ejecutaba se apagó.</value>
+  </data>
+    <data name="StopCauseFailed" xml:space="preserve">
+    <value>No se pudo completar la ejecución.</value>
+  </data>
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <value>El endpoint no respondió correctamente varias veces seguidas.</value>
+  </data>
+    <data name="ErrorUnauthorised" xml:space="preserve">
+    <value>El endpoint rechazó la clave.</value>
+  </data>
+    <data name="ErrorHostBlocked" xml:space="preserve">
+    <value>La dirección del endpoint no está permitida.</value>
+  </data>
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <value>El endpoint se resuelve en una dirección que no está permitida.</value>
+  </data>
+    <data name="ErrorHostNotResolved" xml:space="preserve">
+    <value>No se pudo resolver el nombre de host del endpoint.</value>
+  </data>
+    <data name="ErrorRedirectRefused" xml:space="preserve">
+    <value>El endpoint respondió con una redirección, que no se sigue.</value>
+  </data>
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
+    <value>No se pudo leer la clave almacenada. Establezca la clave de nuevo.</value>
+  </data>
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <value>Los datos de demostración no están instalados, por lo que no hay nada con lo que realizar el banco de pruebas.</value>
+  </data>
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <value>La ejecución debe iniciarla un usuario del inquilino de demostración.</value>
+  </data>
+    <data name="ErrorProfileDeleted" xml:space="preserve">
+    <value>El perfil de modelo se eliminó mientras la ejecución esperaba.</value>
+  </data>
+    <data name="ErrorBuildChanged" xml:space="preserve">
+    <value>La aplicación se actualizó mientras la ejecución estaba en pausa. Inicie una ejecución nueva.</value>
+  </data>
+    <data name="ErrorStale" xml:space="preserve">
+    <value>El nodo que la ejecutaba se detuvo antes de que terminara.</value>
+  </data>
+    <data name="ErrorUnexpected" xml:space="preserve">
+    <value>No se pudo completar la ejecución.</value>
+  </data>
+    <data name="AskErrorNone" xml:space="preserve">
+    <value>Sin errores.</value>
+  </data>
+    <data name="AskErrorRateLimited" xml:space="preserve">
+    <value>El endpoint limitó la frecuencia de la consulta.</value>
+  </data>
+    <data name="AskErrorTimeout" xml:space="preserve">
+    <value>La consulta agotó el tiempo de espera.</value>
+  </data>
+    <data name="AskErrorTransport" xml:space="preserve">
+    <value>La conexión con el endpoint falló.</value>
+  </data>
+    <data name="AskErrorProviderRejected" xml:space="preserve">
+    <value>El endpoint rechazó la solicitud.</value>
+  </data>
+    <data name="AskErrorBudgetStop" xml:space="preserve">
+    <value>La ejecución alcanzó su límite de tokens.</value>
+  </data>
+    <data name="AskErrorCancelled" xml:space="preserve">
+    <value>La ejecución se detuvo durante la consulta.</value>
+  </data>
+    <data name="FailureStopReason" xml:space="preserve">
+    <value>El turno se detuvo por un motivo que la consulta no acepta.</value>
+  </data>
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
+    <value>No se llamó a una herramienta esperada.</value>
+  </data>
+    <data name="FailureToolCallBudget" xml:space="preserve">
+    <value>Se realizaron más llamadas a herramientas de las que permite la consulta.</value>
+  </data>
+    <data name="FailureDelegationBudget" xml:space="preserve">
+    <value>Se realizaron más delegaciones de las que permite la consulta.</value>
+  </data>
+    <data name="FailureRagSearchBudget" xml:space="preserve">
+    <value>Se realizaron más búsquedas en la documentación de las que permite la consulta.</value>
+  </data>
+    <data name="FailureModelCallBudget" xml:space="preserve">
+    <value>Se realizaron más llamadas al modelo de las que permite la consulta.</value>
+  </data>
+    <data name="FailureEffortTarget" xml:space="preserve">
+    <value>El esfuerzo del turno no fue el proporcionado que la consulta tiene como objetivo.</value>
+  </data>
+    <data name="FailureNoRootRun" xml:space="preserve">
+    <value>El turno no registró ninguna ejecución.</value>
+  </data>
+  <data name="LoadConcurrencyOutOfRange" xml:space="preserve">
+    <value>Una prueba de carga mantiene entre 1 y {0} solicitudes en curso.</value>
+  </data>
+  <data name="LoadPromptOutOfRange" xml:space="preserve">
+    <value>El mensaje de una prueba de carga debe tener entre {0} y {1} tokens.</value>
+  </data>
+</root>

@@ -31,7 +31,7 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("Regression degree must be 1, 2 or 3.");
             }
 
-            if (!(confidence is > 0 and < 1))
+            if (confidence is not (> 0 and < 1))
             {
                 throw new ChartSpecificationException("The confidence level must be strictly between 0 and 1.");
             }
@@ -41,11 +41,13 @@ namespace Jube.Charting.More
 
             for (var i = 0; i < xs.Count; i++)
             {
-                if (double.IsFinite(xs[i]) && double.IsFinite(ys[i]))
+                if (!double.IsFinite(xs[i]) || !double.IsFinite(ys[i]))
                 {
-                    px.Add(xs[i]);
-                    py.Add(ys[i]);
+                    continue;
                 }
+
+                px.Add(xs[i]);
+                py.Add(ys[i]);
             }
 
             var n = px.Count;

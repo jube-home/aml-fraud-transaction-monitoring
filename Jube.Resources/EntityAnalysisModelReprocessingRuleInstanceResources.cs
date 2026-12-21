@@ -31,5 +31,15 @@ namespace Jube.Resources
         public const string ProcessedCountRange = nameof(ProcessedCountRange);
         public const string ErrorCountRange = nameof(ErrorCountRange);
         public const string AlreadyHasActiveInstance = nameof(AlreadyHasActiveInstance);
+        public const string RuleInactive = nameof(RuleInactive);
+        public const string ModelInactive = nameof(ModelInactive);
+        public const string ModelAlreadyHasActiveInstance = nameof(ModelAlreadyHasActiveInstance);
+        public const string ModelAlreadyHasActiveInstanceUnnamed = nameof(ModelAlreadyHasActiveInstanceUnnamed);
+        public const string FailureUnexpected = nameof(FailureUnexpected);
+        public const string FailureRuleNotLoaded = nameof(FailureRuleNotLoaded);
+        public const string FailureRuleEmptyOrUnparsed = nameof(FailureRuleEmptyOrUnparsed);
+        public const string FailureRuleNotCompiled = nameof(FailureRuleNotCompiled);
+        public const string FailureRuleHasNoMatch = nameof(FailureRuleHasNoMatch);
+        public const string FailureIntervalNotValid = nameof(FailureIntervalNotValid);
     }
 }

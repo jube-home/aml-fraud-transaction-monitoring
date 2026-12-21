@@ -170,7 +170,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     iterations));
             }
 
-            return new KMeansElbowResult(data.Length, table.ToArray(), Elbow(table),
+            return new KMeansElbowResult(data.Length, [.. table], Elbow(table),
                 BestBy(table, r => r.SilhouetteScore, true),
                 BestBy(table, r => r.DaviesBouldinIndex, false), BestBy(table, r => r.CalinskiHarabaszIndex, true));
         }
@@ -262,14 +262,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             for (var i = 0; i < table.Count - 1; i++)
             {
-                if (table[i].Gap >= table[i + 1].Gap - table[i + 1].StandardError)
+                if (!(table[i].Gap >= table[i + 1].Gap - table[i + 1].StandardError))
                 {
-                    best = table[i].Clusters;
-                    break;
+                    continue;
                 }
+
+                best = table[i].Clusters;
+                break;
             }
 
-            return new GapStatisticResult(data.Length, referenceSets, table.ToArray(), best);
+            return new GapStatisticResult(data.Length, referenceSets, [.. table], best);
         }
 
         [AdvancedAnalyticsTool("ProfileClusters")]
@@ -299,12 +301,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var summaries = profiles.Select(p => new ClusterProfileSummary(
                 distinct[p.Cluster], p.Size, p.Proportion, p.Centroid, p.StandardDeviations, p.WithinSumOfSquares,
                 p.MeanDistanceToCentroid, p.MaximumDistanceToCentroid,
-                Enumerable.Range(0, names.Length)
-                    .Select(j => new ClusterVariableEffect(names[j],
-                        deviations[j] > 0 ? (p.Centroid[j] - means[j]) / deviations[j] : 0.0))
-                    .OrderByDescending(e => Math.Abs(e.StandardisedDifference))
-                    .Take(topVariables)
-                    .ToArray())).ToArray();
+                [
+                    .. Enumerable.Range(0, names.Length)
+                        .Select(j => new ClusterVariableEffect(names[j],
+                            deviations[j] > 0 ? (p.Centroid[j] - means[j]) / deviations[j] : 0.0))
+                        .OrderByDescending(e => Math.Abs(e.StandardisedDifference))
+                        .Take(topVariables)
+                ])).ToArray();
 
             return new ClusterProfilingResult(data.Length, distinct.Length, names, means, deviations, distinct,
                 summaries);
@@ -336,7 +339,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             for (var i = 0; i < newData.Length; i++)
             {
-                all[i] = centroids.Select(c => metric(newData[i], c)).ToArray();
+                var row = newData[i];
+                all[i] = [.. centroids.Select(c => metric(row, c))];
                 var best = 0;
 
                 for (var c = 1; c < all[i].Length; c++)
@@ -377,7 +381,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     nameof(labelsB));
             }
 
-            if (labelsA.Length < 2 || labelsA.Length > 1000000)
+            if (labelsA.Length is < 2 or > 1000000)
             {
                 throw new ArgumentException("At least 2 and at most 1000000 rows are needed.", nameof(labelsA));
             }
@@ -395,14 +399,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 table[(a[i], b[i])] = table.GetValueOrDefault((a[i], b[i])) + 1;
             }
 
-            double Pairs(long n)
-            {
-                return n * (n - 1) / 2.0;
-            }
-
-            var both = table.Values.Sum(v => Pairs(v));
-            var inA = rowsA.Sum(v => Pairs(v));
-            var inB = rowsB.Sum(v => Pairs(v));
+            var both = table.Values.Sum(Pairs);
+            var inA = rowsA.Sum(Pairs);
+            var inB = rowsB.Sum(Pairs);
             var total = Pairs(a.Length);
             var onlyA = inA - both;
             var onlyB = inB - both;
@@ -417,6 +416,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 both + onlyA + onlyB == 0 ? 1.0 : both / (both + onlyA + onlyB),
                 distinctA.Length,
                 distinctB.Length);
+
+            double Pairs(long n)
+            {
+                return (double)n * (n - 1) / 2.0;
+            }
         }
 
         private static (int[] Mapped, int[] Distinct) Prepare(double[][] data, int[] labels, int maximumRows,
@@ -479,11 +483,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 var y = (table[i].Inertia - lowest) / (highest - lowest);
                 var gap = 1.0 - x - y;
 
-                if (gap > bestGap)
+                if (!(gap > bestGap))
                 {
-                    bestGap = gap;
-                    best = i;
+                    continue;
                 }
+
+                bestGap = gap;
+                best = i;
             }
 
             return table[best].Clusters;

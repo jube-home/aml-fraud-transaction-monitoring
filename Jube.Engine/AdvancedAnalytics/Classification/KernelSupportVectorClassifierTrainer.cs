@@ -140,19 +140,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = Standardisation.ZScore(value, means[j], deviations[j]);
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -278,7 +265,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         "The calibrator has a non-positive slope: on the validation split the model ranks cases the wrong way round."));
                 }
 
-                if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(KernelSupportVectorWarningCodes.CalibrationSlopeFar,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the raw decision function was over- or under-confident."));
@@ -352,6 +339,19 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = Standardisation.ZScore(value, means[j], deviations[j]);
+                }
+
+                return design;
+            }
         }
 
         private static IKernel<double[]> BuildKernel(KernelSupportVectorKernel kernel, double gamma, int degree)
@@ -376,11 +376,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
             double? auc = null;
             double? ap = null;
 
@@ -398,6 +393,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 confusion.FalsePositives, confusion.TrueNegatives, confusion.FalseNegatives,
                 Number(confusion.Precision),
                 Number(confusion.Recall), Number(confusion.F1));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

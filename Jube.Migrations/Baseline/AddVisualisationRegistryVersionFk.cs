@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220430140400)]
-    public class AddVisualisationRegistryVersionFk : Migration
+    public class AddVisualisationRegistryVersionFk : AnnouncedMigration
     {
         public override void Up()
         {

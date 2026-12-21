@@ -51,7 +51,7 @@ namespace Jube.Service.ModelDiagrams
 
         internal void Validate()
         {
-            if (!(Width >= 40 && Width <= 4000) || !(Height >= 20 && Height <= 4000))
+            if (Width is not (>= 40 and <= 4000) || Height is not (>= 20 and <= 4000))
             {
                 throw new ArgumentException("Width must be 40 to 4000 and height 20 to 4000.", nameof(Width));
             }
@@ -96,16 +96,16 @@ namespace Jube.Service.ModelDiagrams
 
         internal IReadOnlyList<string> Variables(IReadOnlyList<string>? stored, int count, string prefix = "x")
         {
-            if (VariableNames is { } names)
+            if (VariableNames is not null)
             {
-                if (names.Count != count)
+                if (VariableNames.Count != count)
                 {
                     throw new ArgumentException(
-                        "The variable names override has " + names.Count + " names but the model has " + count +
+                        "The variable names override has " + VariableNames.Count + " names but the model has " + count +
                         " inputs.", nameof(VariableNames));
                 }
 
-                return names;
+                return VariableNames;
             }
 
             if (stored is not null && stored.Count == count)
@@ -113,7 +113,7 @@ namespace Jube.Service.ModelDiagrams
                 return stored;
             }
 
-            return Enumerable.Range(1, count).Select(i => prefix + i).ToArray();
+            return [.. Enumerable.Range(1, count).Select(i => prefix + i)];
         }
     }
 }

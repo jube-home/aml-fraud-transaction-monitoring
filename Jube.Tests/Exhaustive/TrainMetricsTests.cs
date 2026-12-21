@@ -24,6 +24,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainMetricsTests
     {
         private static double[][] Labels(params double[] labels)
@@ -97,6 +98,7 @@ namespace Jube.Test.Exhaustive
             var score = performance.CalculatePerformance(scores, labels, 0.5);
 
             var predicted = scores.Select(s => s > 0.5 ? 1d : 0d).ToArray();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var accuracy = predicted.Zip(labels, (p, l) => p == l[0] ? 1d : 0d).Average();
             var rho = Performance.SpearmansCoeff(predicted, labels.Select(l => l[0]));
             score.Should().BeApproximately((accuracy + rho) / 2, 1e-12);
@@ -204,9 +206,11 @@ namespace Jube.Test.Exhaustive
             foreach (var point in points)
             {
                 var predicted = scores.Select(s => s > point.Threshold).ToArray();
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 point.Tp.Should().Be(predicted.Zip(labels, (p, l) => p && l == 1).Count(x => x));
                 point.Fp.Should().Be(predicted.Zip(labels, (p, l) => p && l == 0).Count(x => x));
                 point.Tn.Should().Be(predicted.Zip(labels, (p, l) => !p && l == 0).Count(x => x));
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 point.Fn.Should().Be(predicted.Zip(labels, (p, l) => !p && l == 1).Count(x => x));
             }
 
@@ -266,7 +270,7 @@ namespace Jube.Test.Exhaustive
         {
             var x = Enumerable.Range(1, 30).Select(i => (double)i).ToArray();
 
-            Performance.SpearmansCoeff(x, [.. x.Select(v => Math.Exp(v))]).Should().BeApproximately(1, 1e-12);
+            Performance.SpearmansCoeff(x, [.. x.Select(Math.Exp)]).Should().BeApproximately(1, 1e-12);
         }
 
         [Fact]

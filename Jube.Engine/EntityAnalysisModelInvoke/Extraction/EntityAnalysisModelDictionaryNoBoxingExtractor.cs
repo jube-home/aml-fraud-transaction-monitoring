@@ -14,12 +14,17 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using Jube.Dictionary;
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Extensions.YourNamespace.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Helpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
+using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using log4net;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
@@ -40,19 +45,23 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 availableModels.ToDictionary(kv => kv.Key, kv => kv.Value.Snapshot);
 
         public Context.Context CreateContext(
-            DictionaryNoBoxing<string> payload, int entityAnalysisModelReprocessingRuleInstanceId)
+            DictionaryNoBoxing<string> payload, int entityAnalysisModelReprocessingRuleInstanceId,
+            ReplayArchivedTransaction archived = null)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
 
             var entityAnalysisModelInstanceEntryPayload =
-                ExtractModelFieldsForInvocation(payload, entityAnalysisModelReprocessingRuleInstanceId);
+                ExtractModelFieldsForInvocation(payload, entityAnalysisModelReprocessingRuleInstanceId, archived);
 
             ExtractRequestXPathForInvocation(entityAnalysisModelInstanceEntryPayload);
+            ExtractArchiveKeysForInvocation(entityAnalysisModelInstanceEntryPayload);
+
+            AllocationMeter.Begin();
 
             return new Context.Context
             {
-                StartBytesUsed = GC.GetAllocatedBytesForCurrentThread(),
+                StartBytesUsed = AllocationMeter.AllocatedBytes(),
                 EntityAnalysisModel = entityAnalysisModel,
                 Snapshot = snapshot,
                 AvailableEntityAnalysisModels = availableModels,
@@ -67,11 +76,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         private EntityAnalysisModelInstanceEntryPayload ExtractModelFieldsForInvocation(
-            DictionaryNoBoxing<string> entry, int entityAnalysisModelReprocessingRuleInstanceId)
+            DictionaryNoBoxing<string> entry, int entityAnalysisModelReprocessingRuleInstanceId,
+            ReplayArchivedTransaction archived)
         {
             var entityAnalysisModelInstanceEntryPayload =
                 EntityAnalysisModelInstanceEntryPayloadHelpers.Create(entityAnalysisModel,
-                    entry["EntityAnalysisModelInstanceEntryGuid"], snapshot);
+                    archived?.EntityAnalysisModelInstanceEntryGuid ?? entry["EntityAnalysisModelInstanceEntryGuid"],
+                    snapshot);
 
             var modelEntryValue = string.Empty;
             DateTime referenceDateValue = default;
@@ -112,7 +123,62 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId =
                 entityAnalysisModelReprocessingRuleInstanceId;
 
+            if (archived == null)
+            {
+                return entityAnalysisModelInstanceEntryPayload;
+            }
+
+            entityAnalysisModelInstanceEntryPayload.ArchivedTransaction = archived;
+            entityAnalysisModelInstanceEntryPayload.Tag = archived.Tag;
+            entityAnalysisModelInstanceEntryPayload.CreatedDate = archived.CreatedDate;
+
+            if (archived.ResponseElevationCreatedDate.HasValue)
+            {
+                entityAnalysisModelInstanceEntryPayload.ResponseElevation = new ResponseElevation
+                    { CreatedDate = archived.ResponseElevationCreatedDate.Value };
+            }
+
             return entityAnalysisModelInstanceEntryPayload;
+        }
+
+        private void ExtractArchiveKeysForInvocation(
+            EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload)
+        {
+            var keyed = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var xPath in snapshot.EntityAnalysisModelRequestXPaths)
+            {
+                if (!xPath.ReportTable ||
+                    !entityAnalysisModelInstanceEntryPayload.Payload.TryGetValue(xPath.Name, out var value))
+                {
+                    continue;
+                }
+
+                keyed.Add(xPath.Name);
+
+                entityAnalysisModelInstanceEntryPayload.ArchiveKeys.AddArchiveKey(xPath,
+                    entityAnalysisModelInstanceEntryPayload, value);
+            }
+
+            foreach (var (name, attribute) in snapshot.EntityAnalysisModelInlineScripts
+                         .SelectMany(s => s.EntityAnalysisModelInlineScriptPropertyAttributes))
+            {
+                if (!attribute.ReportTable || !keyed.Add(name) ||
+                    !entityAnalysisModelInstanceEntryPayload.Payload.TryGetValue(name, out var value))
+                {
+                    continue;
+                }
+
+                entityAnalysisModelInstanceEntryPayload.ArchiveKeys.AddArchiveKey(
+                    new EntityAnalysisModelRequestXPath { Name = name, ReportTable = true },
+                    entityAnalysisModelInstanceEntryPayload, value);
+            }
+
+            if (log.IsInfoEnabled)
+            {
+                log.Info(
+                    $"Dictionary No Boxing to Context Extractor: EntityAnalysisModelInstanceEntryGUID is {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} has added {entityAnalysisModelInstanceEntryPayload.ArchiveKeys.Count} archive keys for the request XPath fields flagged as archive keys.");
+            }
         }
 
         private void ExtractRequestXPathForInvocation(
@@ -139,6 +205,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                     switch (xPath.DataTypeId)
                     {
                         case 1:
+                        case 8:
                             entityAnalysisModelInstanceEntryPayload.Payload.TryAdd(xPath.Name, xPath.DefaultValue);
                             break;
                         case 2:
@@ -149,11 +216,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
                             break;
                         case 4:
-                            entityAnalysisModelInstanceEntryPayload.Payload.TryAdd(xPath.Name,
-                                int.TryParse(xPath.DefaultValue, out var daysBack)
-                                    ? DateTime.UtcNow.AddDays(-daysBack)
-                                    : DateTime.UtcNow);
-
                             break;
                         case 5:
                             entityAnalysisModelInstanceEntryPayload.Payload.TryAdd(xPath.Name,
@@ -164,7 +226,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         case 3:
                         case 6:
                         case 7:
-                            if (double.TryParse(xPath.DefaultValue, out var dblVal))
+                            if (double.TryParse(xPath.DefaultValue, NumberStyles.Float | NumberStyles.AllowThousands,
+                                    CultureInfo.InvariantCulture, out var dblVal))
                             {
                                 entityAnalysisModelInstanceEntryPayload.Payload.TryAdd(xPath.Name, dblVal);
                             }

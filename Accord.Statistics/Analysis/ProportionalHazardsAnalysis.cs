@@ -166,15 +166,9 @@ namespace Accord.Statistics.Analysis
         public ProportionalHazardsAnalysis(double[,] inputs, double[] times, SurvivalOutcome[] censor)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (times == null)
-            {
-                throw new ArgumentNullException("times");
-            }
+            ArgumentNullException.ThrowIfNull(times);
 
             if (inputs.GetLength(0) != times.Length)
             {
@@ -198,15 +192,9 @@ namespace Accord.Statistics.Analysis
         public ProportionalHazardsAnalysis(double[][] inputs, double[] times, SurvivalOutcome[] censor)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (times == null)
-            {
-                throw new ArgumentNullException("times");
-            }
+            ArgumentNullException.ThrowIfNull(times);
 
             if (inputs.Length != times.Length)
             {
@@ -464,15 +452,9 @@ namespace Accord.Statistics.Analysis
             Confidences = new DoubleRange[coefficientCount];
             ratioTests = new ChiSquareTest[coefficientCount];
 
-            if (timeName == null)
-            {
-                timeName = "Time";
-            }
+            timeName ??= "Time";
 
-            if (censorName == null)
-            {
-                censorName = "Outcome";
-            }
+            censorName ??= "Outcome";
 
             if (inputNames == null)
             {
@@ -511,7 +493,7 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please use Learn(x, y) instead.")]
         public void Compute(ProportionalHazards regression)
         {
-            this.Regression = regression;
+            Regression = regression;
 
             computeInformation();
 
@@ -736,18 +718,7 @@ namespace Accord.Statistics.Analysis
         /// <summary>
         ///     Gets the name for the current coefficient.
         /// </summary>
-        public string Name
-        {
-            get
-            {
-                if (analysis.InputNames.Length == 0)
-                {
-                    return string.Empty;
-                }
-
-                return analysis.InputNames[index];
-            }
-        }
+        public string Name => analysis.InputNames.Length == 0 ? string.Empty : analysis.InputNames[index];
 
         /// <summary>
         ///     Gets the Odds ratio for the current coefficient.

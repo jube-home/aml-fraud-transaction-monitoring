@@ -16,11 +16,14 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using MessagePack;
+
 namespace Jube.Dto.Authentication
 {
+    [MessagePackObject]
     public class AuthenticationResponseDto
     {
-        public string? Token { get; init; }
-        public DateTime Expiration { get; init; }
+        [Key(0)] public string? Token { get; init; }
+        [Key(1)] public DateTime Expiration { get; init; }
     }
 }

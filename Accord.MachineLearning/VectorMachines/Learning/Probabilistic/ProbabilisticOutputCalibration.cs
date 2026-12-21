@@ -445,8 +445,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             // Learning data
             distances = new double[outputs.Length];
             targets = new double[outputs.Length];
-            int positives, negatives;
-            countClasses(outputs, out positives, out negatives);
+            countClasses(outputs, out var positives, out var negatives);
 
             // Compute the Support Vector Machine outputs
             // TODO: rename all 'results' to 'result'
@@ -471,8 +470,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
                 iterations++;
 
-                double h11, h22, h21, g1, g2;
-                computeGradientAndHessian(A, B, out h11, out h22, out h21, out g1, out g2);
+                computeGradientAndHessian(A, B, out var h11, out var h22, out var h21, out var g1, out var g2);
 
                 // Check if the gradient is near zero as stopping criteria
                 if (System.Math.Abs(g1) < Tolerance && System.Math.Abs(g2) < Tolerance)

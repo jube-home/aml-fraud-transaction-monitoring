@@ -16,10 +16,9 @@ using System.Text.RegularExpressions;
 
 namespace Jube.Validations
 {
-    public static class JsonText
+    public static partial class JsonText
     {
         private const int MaxLength = 1_048_576;
-        private static readonly Regex unicodeEscape = new(@"\\u([0-9a-fA-F]{4})", RegexOptions.Compiled);
 
         public static bool IsAcceptable(string? value)
         {
@@ -57,7 +56,7 @@ namespace Jube.Validations
 
         private static bool HasUnpairedSurrogateEscape(string value)
         {
-            var matches = unicodeEscape.Matches(value);
+            var matches = UnicodeEscape().Matches(value);
 
             for (var i = 0; i < matches.Count; i++)
             {
@@ -92,5 +91,8 @@ namespace Jube.Validations
 
             return false;
         }
+
+        [GeneratedRegex(@"\\u([0-9a-fA-F]{4})")]
+        private static partial Regex UnicodeEscape();
     }
 }

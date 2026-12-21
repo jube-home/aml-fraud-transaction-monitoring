@@ -46,7 +46,7 @@ namespace Jube.Analytics
 
         public static double[] Finite(double[] values)
         {
-            return values.Where(IsFinite).ToArray();
+            return [.. values.Where(IsFinite)];
         }
 
         public static double Median(double[] sorted)
@@ -134,8 +134,8 @@ namespace Jube.Analytics
                 throw new ArgumentException("There are no usable rows: the input is empty or every score is NaN.");
             }
 
-            return (keep.Select(i => scores[i]).ToArray(), keep.Select(i => labels[i]).ToArray(),
-                keep.Select(i => weights?[i] ?? 1d).ToArray());
+            return ([.. keep.Select(i => scores[i])], [.. keep.Select(i => labels[i])],
+                [.. keep.Select(i => weights?[i] ?? 1d)]);
         }
 
         public static (double[] Actual, double[] Predicted) CleanRegressionPairs(double[] actual, double[] predicted)
@@ -151,12 +151,10 @@ namespace Jube.Analytics
             var keep = Enumerable.Range(0, actual.Length)
                 .Where(i => !double.IsNaN(actual[i]) && !double.IsNaN(predicted[i])).ToArray();
 
-            if (keep.Length == 0)
-            {
-                throw new ArgumentException("There are no usable rows: the input is empty or every pair contains NaN.");
-            }
-
-            return (keep.Select(i => actual[i]).ToArray(), keep.Select(i => predicted[i]).ToArray());
+            return keep.Length == 0
+                ? throw new ArgumentException(
+                    "There are no usable rows: the input is empty or every pair contains NaN.")
+                : ([.. keep.Select(i => actual[i])], [.. keep.Select(i => predicted[i])]);
         }
     }
 }

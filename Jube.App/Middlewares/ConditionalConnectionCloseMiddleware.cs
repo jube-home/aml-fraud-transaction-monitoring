@@ -22,7 +22,7 @@ namespace Jube.App.Middlewares
         {
             context.Response.OnStarting(() =>
             {
-                context.Response.Headers["Connection"] = "close";
+                context.Response.Headers.Connection = "close";
 
                 return Task.CompletedTask;
             });

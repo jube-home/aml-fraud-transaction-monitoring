@@ -34,7 +34,9 @@ namespace Jube.AskJooby.Tools.Cache
             "never have to re-derive the data if asked to visualise or export it a moment later. " +
             "Afterwards use InspectDataSchema/PreviewDataRows/QueryCachedData with the data_pointer " +
             "this returns to look at what you cached.")]
+#pragma warning disable VSTHRD200
         public async Task<string> CacheAssembledTable(
+#pragma warning restore VSTHRD200
             [Description(
                 "JSON array of objects, one per row, all sharing the same keys -- e.g. " +
                 "[{\"RuleType\":\"Activation Rule\",\"Count\":9}, {\"RuleType\":\"Gateway Rule\"," +
@@ -97,12 +99,9 @@ namespace Jube.AskJooby.Tools.Cache
                 rows.Add(row);
             }
 
-            if (rows.Count == 0)
-            {
-                throw new ArgumentException("rowsJson must contain at least one row.");
-            }
-
-            return rows;
+            return rows.Count == 0
+                ? throw new ArgumentException("rowsJson must contain at least one row.")
+                : rows;
         }
 
         private static object? ToScalar(JsonElement value)
@@ -118,9 +117,9 @@ namespace Jube.AskJooby.Tools.Cache
             };
         }
 
-        private static List<CachedColumn> BuildColumns(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
+        private static List<CachedColumn> BuildColumns(List<Dictionary<string, object?>> rows)
         {
-            return rows[0].Keys.Select(key => new CachedColumn(key, InferType(rows, key))).ToList();
+            return [.. rows[0].Keys.Select(key => new CachedColumn(key, InferType(rows, key)))];
         }
 
         private static string InferType(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string key)

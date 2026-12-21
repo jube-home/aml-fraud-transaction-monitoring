@@ -93,15 +93,7 @@ namespace Accord.Statistics.Filters
             /// </summary>
             public object MissingValueReplacement
             {
-                get
-                {
-                    if (missingValueReplacement == null)
-                    {
-                        return Owner.DefaultMissingValueReplacement;
-                    }
-
-                    return missingValueReplacement;
-                }
+                get => missingValueReplacement ?? Owner.DefaultMissingValueReplacement;
                 set => missingValueReplacement = value;
             }
 
@@ -164,9 +156,8 @@ namespace Accord.Statistics.Filters
                             return 1;
                     }
 
-                    throw new InvalidOperationException(string.Format("Unexpected VariableType {0}." +
-                                                                      " Execution should never have reached here.",
-                        VariableType));
+                    throw new InvalidOperationException(
+                        $"Unexpected VariableType {VariableType}. Execution should never have reached here.");
                 }
             }
 
@@ -239,9 +230,8 @@ namespace Accord.Statistics.Filters
                             return 1;
                     }
 
-                    throw new InvalidOperationException(string.Format("Unexpected VariableType {0}." +
-                                                                      " Execution should never have reached here.",
-                        VariableType));
+                    throw new InvalidOperationException(
+                        $"Unexpected VariableType {VariableType}. Execution should never have reached here.");
                 }
             }
 
@@ -481,9 +471,8 @@ namespace Accord.Statistics.Filters
             }
 
             private bool CanBeCodified =>
-                VariableType == CodificationVariable.Categorical ||
-                VariableType == CodificationVariable.CategoricalWithBaseline ||
-                VariableType == CodificationVariable.Ordinal;
+                VariableType is CodificationVariable.Categorical or CodificationVariable.CategoricalWithBaseline
+                    or CodificationVariable.Ordinal;
 
             /// <summary>
             ///     Learns a model that can map the given inputs to the desired outputs.
@@ -564,7 +553,7 @@ namespace Accord.Statistics.Filters
             {
                 if (weights != null)
                 {
-                    throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                    throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
                 }
 
                 if (CanBeCodified)
@@ -572,9 +561,9 @@ namespace Accord.Statistics.Filters
                     var unique = uniqueFunction();
 
                     // For each distinct value, create a corresponding integer
-                    for (var i = 0; i < unique.Length; i++)
+                    foreach (var item in unique)
                     {
-                        TryAddValue(unique[i]);
+                        TryAddValue(item);
 
                         if (Token.IsCancellationRequested)
                         {
@@ -591,7 +580,7 @@ namespace Accord.Statistics.Filters
 #if NETSTANDARD1_4
                 if (value == null)
 #else
-                if (value == null || value is DBNull)
+                if (value is null or DBNull)
 #endif
                 {
                     if (!hasMissingValue)
@@ -738,7 +727,7 @@ namespace Accord.Statistics.Filters
                         "An 'order' can only be specified when 'variableType' is ordinal, categorical, or categorical with baseline.");
                 }
 
-                if (variableType == CodificationVariable.Discrete || variableType == CodificationVariable.Continuous)
+                if (variableType is CodificationVariable.Discrete or CodificationVariable.Continuous)
                 {
                     throw new Exception("Invalid variable type: " + variableType);
                 }

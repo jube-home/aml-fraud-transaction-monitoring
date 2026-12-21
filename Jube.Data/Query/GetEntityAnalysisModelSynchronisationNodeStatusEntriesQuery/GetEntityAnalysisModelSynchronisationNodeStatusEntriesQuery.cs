@@ -19,7 +19,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSynchronisationNodeStatusEntries
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
 
     public class GetEntityAnalysisModelSynchronisationNodeStatusEntriesQuery
     {
@@ -42,21 +42,18 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSynchronisationNodeStatusEntries
                 .OrderByDescending(o => o.Id)
                 .FirstOrDefaultAsync(token);
 
-            if (schedule == null)
-            {
-                return [];
-            }
+            var scheduleDate = schedule?.ScheduleDate;
+            var now = DateTime.UtcNow;
 
             var entries = await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => w.TenantRegistryId == tenantRegistryId
-                            && w.HeartbeatDate >= DateTime.UtcNow.AddHours(-1))
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                                   && w.HeartbeatDate >= DateTime.UtcNow.AddHours(-1))
                 .Select(s => new GetEntityAnalysisModelSynchronisationNodeStatusEntriesQueryDto
                 {
                     HeartbeatDate = s.HeartbeatDate.Value,
                     Instance = s.Instance,
                     SynchronisedDate = s.SynchronisedDate ?? default(DateTime),
-                    SynchronisationPending = (schedule.ScheduleDate > s.SynchronisedDate &&
-                                              DateTime.UtcNow > schedule.ScheduleDate)
+                    SynchronisationPending = (scheduleDate > s.SynchronisedDate && now > scheduleDate)
                                              || !s.SynchronisedDate.HasValue,
                     InstanceAvailable = s.HeartbeatDate >
                                         DateTime.UtcNow.AddMinutes(-EngineInstanceLiveness.ToleranceMinutes)

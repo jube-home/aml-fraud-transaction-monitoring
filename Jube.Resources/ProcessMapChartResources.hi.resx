@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Title" xml:space="preserve">
+        <value>प्रक्रिया मानचित्र</value>
+    </data>
+    <data name="Subtitle" xml:space="preserve">
+        <value>बाएँ से दाएँ: मॉडल, केस कार्यप्रवाह, आइटम, प्रक्रिया। टूटी रेखाएँ और बॉक्स बंद हैं।</value>
+    </data>
+    <data name="Nothing" xml:space="preserve">
+        <value>अभी किसी से कोई प्रक्रिया नहीं जुड़ी है।</value>
+    </data>
+    <data name="Runs" xml:space="preserve">
+        <value>{0} चल रही, 24 घंटे में {1}</value>
+    </data>
+    <data name="Model" xml:space="preserve">
+        <value>मॉडल</value>
+    </data>
+    <data name="Workflow" xml:space="preserve">
+        <value>केस कार्यप्रवाह</value>
+    </data>
+    <data name="Status" xml:space="preserve">
+        <value>स्थिति</value>
+    </data>
+    <data name="Form" xml:space="preserve">
+        <value>फ़ॉर्म</value>
+    </data>
+    <data name="Macro" xml:space="preserve">
+        <value>मैक्रो</value>
+    </data>
+    <data name="Action" xml:space="preserve">
+        <value>कार्रवाई</value>
+    </data>
+    <data name="Hook" xml:space="preserve">
+        <value>केस घटना</value>
+    </data>
+    <data name="Process" xml:space="preserve">
+        <value>प्रक्रिया</value>
+    </data>
+    <data name="ReleaseHook" xml:space="preserve">
+        <value>रिलीज़ हुक</value>
+    </data>
+</root>

@@ -87,10 +87,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         ///     A <see cref="IntRange" /> containing
         ///     the support interval for this distribution.
         /// </value>
-        public override IntRange[] Support
-        {
-            get { return new[] { new IntRange(0, model.NumberOfSymbols) }; }
-        }
+        public override IntRange[] Support => [new(0, model.NumberOfSymbols)];
 
         /// <summary>
         ///     Gets the cumulative distribution function (cdf) for
@@ -166,7 +163,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             var normalOptions = options as HiddenMarkovOptions;
             if (options != null && normalOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, normalOptions);
@@ -193,10 +190,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </remarks>
         public void Fit(double[][] observations, double[] weights, HiddenMarkovOptions options)
         {
-            if (options == null)
-            {
-                throw new ArgumentNullException("options");
-            }
+            ArgumentNullException.ThrowIfNull(options);
 
             options.Learning(model, observations, weights);
         }

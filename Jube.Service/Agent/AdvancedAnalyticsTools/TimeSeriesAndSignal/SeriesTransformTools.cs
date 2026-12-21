@@ -170,7 +170,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var t = i + max;
                 indices[i] = t;
                 targets[i] = v[t];
-                features[i] = lags.Select(l => v[t - l]).ToArray();
+                features[i] = [.. lags.Select(l => v[t - l])];
             }
 
             return new LaggedFeatureMatrixResult(features, targets, indices, lags);
@@ -217,6 +217,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                         result[i] = seen ? accumulator : double.NaN;
                         break;
+                    case CumulativeOperation.Minimum:
                     default:
                         if (!double.IsNaN(v[i]) && (!seen || v[i] < accumulator))
                         {
@@ -328,12 +329,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     continue;
                 }
 
-                var sum = 0.0;
-
-                for (var j = 0; j < w.Length; j++)
-                {
-                    sum += w[j] * v[i - w.Length + 1 + j];
-                }
+                var sum = Enumerable.Range(0, w.Length)
+                    .Aggregate(0.0, (current, j) => current + w[j] * v[i - w.Length + 1 + j]);
 
                 result[i] = sum / total;
             }
@@ -502,39 +499,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
                 else
                 {
-                    switch (statistic)
+                    result[i] = statistic switch
                     {
-                        case WindowStatistic.Mean:
-                            result[i] = mean;
-                            break;
-                        case WindowStatistic.Sum:
-                            result[i] = sum;
-                            break;
-                        case WindowStatistic.Minimum:
-                            result[i] = minimum;
-                            break;
-                        case WindowStatistic.Maximum:
-                            result[i] = maximum;
-                            break;
-                        case WindowStatistic.Range:
-                            result[i] = maximum - minimum;
-                            break;
-                        case WindowStatistic.Variance:
-                            result[i] = count < 2 ? double.NaN : m2 / (count - 1);
-                            break;
-                        case WindowStatistic.StandardDeviation:
-                            result[i] = count < 2 ? double.NaN : Math.Sqrt(m2 / (count - 1));
-                            break;
-                        case WindowStatistic.CoefficientOfVariation:
-                            result[i] = mean == 0 || count < 2
-                                ? double.NaN
-                                : Math.Sqrt(m2 / (count - 1)) / Math.Abs(mean);
-
-                            break;
-                        default:
-                            result[i] = WindowValue(buffer, statistic, quantile);
-                            break;
-                    }
+                        WindowStatistic.Mean => mean,
+                        WindowStatistic.Sum => sum,
+                        WindowStatistic.Minimum => minimum,
+                        WindowStatistic.Maximum => maximum,
+                        WindowStatistic.Range => maximum - minimum,
+                        WindowStatistic.Variance => count < 2 ? double.NaN : m2 / (count - 1),
+                        WindowStatistic.StandardDeviation => count < 2 ? double.NaN : Math.Sqrt(m2 / (count - 1)),
+                        WindowStatistic.CoefficientOfVariation => mean == 0 || count < 2
+                            ? double.NaN
+                            : Math.Sqrt(m2 / (count - 1)) / Math.Abs(mean),
+                        _ => WindowValue(buffer, statistic, quantile)
+                    };
                 }
             }
 
@@ -573,11 +551,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 for (var j = i - window + 1; j <= i; j++)
                 {
-                    if (double.IsFinite(a[j]) && double.IsFinite(b[j]))
+                    if (!double.IsFinite(a[j]) || !double.IsFinite(b[j]))
                     {
-                        px.Add(a[j]);
-                        py.Add(b[j]);
+                        continue;
                     }
+
+                    px.Add(a[j]);
+                    py.Add(b[j]);
                 }
 
                 if (px.Count < 3)
@@ -674,61 +654,65 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var intercept = double.NaN;
             var slope = double.NaN;
 
-            if (method == DetrendMethod.Mean)
+            switch (method)
             {
-                var mean = TimeSeriesGuard.Mean(v);
-                Array.Fill(trend, mean);
-                intercept = mean;
-                slope = 0;
-            }
-            else if (method == DetrendMethod.Linear)
-            {
-                TimeSeriesGuard.LinearFit(v, out intercept, out slope);
+                case DetrendMethod.Mean:
+                    var mean = TimeSeriesGuard.Mean(v);
+                    Array.Fill(trend, mean);
+                    intercept = mean;
+                    slope = 0;
+                    break;
+                case DetrendMethod.Linear:
+                    TimeSeriesGuard.LinearFit(v, out intercept, out slope);
 
-                for (var i = 0; i < n; i++)
-                {
-                    trend[i] = intercept + slope * i;
-                }
-            }
-            else
-            {
-                if (degree < 2 || degree > 6)
-                {
-                    throw new ArgumentException($"degree must be between 2 and 6 but was {degree}.", nameof(degree));
-                }
-
-                if (n <= degree + 1)
-                {
-                    throw new ArgumentException(
-                        $"values has {n} points which is too few for a degree {degree} polynomial (need more than {degree + 1}).",
-                        nameof(values));
-                }
-
-                var design = new double[n, degree + 1];
-
-                for (var i = 0; i < n; i++)
-                {
-                    var t = n == 1 ? 0 : 2.0 * i / (n - 1) - 1;
-
-                    for (var k = 0; k <= degree; k++)
+                    for (var i = 0; i < n; i++)
                     {
-                        design[i, k] = Math.Pow(t, k);
-                    }
-                }
-
-                var coefficients = TimeSeriesGuard.LeastSquares(design, v);
-
-                for (var i = 0; i < n; i++)
-                {
-                    var fitted = 0.0;
-
-                    for (var k = 0; k <= degree; k++)
-                    {
-                        fitted += design[i, k] * coefficients[k];
+                        trend[i] = intercept + slope * i;
                     }
 
-                    trend[i] = fitted;
-                }
+                    break;
+                case DetrendMethod.Polynomial:
+                default:
+                    if (degree is < 2 or > 6)
+                    {
+                        throw new ArgumentException($"degree must be between 2 and 6 but was {degree}.",
+                            nameof(degree));
+                    }
+
+                    if (n <= degree + 1)
+                    {
+                        throw new ArgumentException(
+                            $"values has {n} points which is too few for a degree {degree} polynomial (need more than {degree + 1}).",
+                            nameof(values));
+                    }
+
+                    var design = new double[n, degree + 1];
+
+                    for (var i = 0; i < n; i++)
+                    {
+                        var t = 2.0 * i / (n - 1) - 1;
+
+                        for (var k = 0; k <= degree; k++)
+                        {
+                            design[i, k] = Math.Pow(t, k);
+                        }
+                    }
+
+                    var coefficients = TimeSeriesGuard.LeastSquares(design, v);
+
+                    for (var i = 0; i < n; i++)
+                    {
+                        var fitted = 0.0;
+
+                        for (var k = 0; k <= degree; k++)
+                        {
+                            fitted += design[i, k] * coefficients[k];
+                        }
+
+                        trend[i] = fitted;
+                    }
+
+                    break;
             }
 
             var detrended = v.Select((x, i) => x - trend[i]).ToArray();
@@ -758,7 +742,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (known.Length == 0 && method != MissingFillMethod.Constant)
             {
-                return new FillMissingResult(result, Array.Empty<int>(), v.Length, method.ToString());
+                return new FillMissingResult(result, [], v.Length, method.ToString());
             }
 
             var knownValues = known.Select(i => v[i]).ToArray();
@@ -774,39 +758,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 var previous = known.Where(k => k < i).Select(k => (int?)k).LastOrDefault();
                 var next = known.Where(k => k > i).Select(k => (int?)k).FirstOrDefault();
-                double value;
-
-                switch (method)
+                var value = method switch
                 {
-                    case MissingFillMethod.ForwardFill:
-                        value = previous.HasValue ? v[previous.Value] : double.NaN;
-                        break;
-                    case MissingFillMethod.BackwardFill:
-                        value = next.HasValue ? v[next.Value] : double.NaN;
-                        break;
-                    case MissingFillMethod.NearestValue:
-                        value = !previous.HasValue ? v[next!.Value]
-                            : !next.HasValue ? v[previous.Value]
-                            : i - previous.Value <= next.Value - i ? v[previous.Value] : v[next.Value];
-
-                        break;
-                    case MissingFillMethod.SeriesMean:
-                        value = mean;
-                        break;
-                    case MissingFillMethod.SeriesMedian:
-                        value = median;
-                        break;
-                    case MissingFillMethod.Constant:
-                        value = constant;
-                        break;
-                    default:
-                        value = !previous.HasValue ? v[next!.Value]
-                            : !next.HasValue ? v[previous.Value]
-                            : v[previous.Value] + (v[next.Value] - v[previous.Value]) * (i - previous.Value) /
-                            (next.Value - previous.Value);
-
-                        break;
-                }
+                    MissingFillMethod.ForwardFill => previous.HasValue ? v[previous.Value] : double.NaN,
+                    MissingFillMethod.BackwardFill => next.HasValue ? v[next.Value] : double.NaN,
+                    MissingFillMethod.NearestValue => !previous.HasValue ? v[next!.Value]
+                        : !next.HasValue ? v[previous.Value]
+                        : i - previous.Value <= next.Value - i ? v[previous.Value] : v[next.Value],
+                    MissingFillMethod.SeriesMean => mean,
+                    MissingFillMethod.SeriesMedian => median,
+                    MissingFillMethod.Constant => constant,
+                    _ => !previous.HasValue ? v[next!.Value]
+                        : !next.HasValue ? v[previous.Value]
+                        : v[previous.Value] + (v[next.Value] - v[previous.Value]) * (i - previous.Value) /
+                        (next.Value - previous.Value)
+                };
 
                 result[i] = value;
 
@@ -816,7 +782,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            return new FillMissingResult(result, filled.ToArray(), result.Count(double.IsNaN), method.ToString());
+            return new FillMissingResult(result, [.. filled], result.Count(double.IsNaN), method.ToString());
         }
 
         [AdvancedAnalyticsTool("MedianFilterSeries")]
@@ -886,15 +852,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var distance = Math.Abs(v[i] - median);
                 medians[i] = median;
 
-                if (distance > nSigmas * scale)
+                if (!(distance > nSigmas * scale))
                 {
-                    indices.Add(i);
-                    scores.Add(scale == 0 ? double.PositiveInfinity : distance / scale);
-                    cleaned[i] = median;
+                    continue;
                 }
+
+                indices.Add(i);
+                scores.Add(scale == 0 ? double.PositiveInfinity : distance / scale);
+                cleaned[i] = median;
             }
 
-            return new HampelFilterResult(cleaned, indices.ToArray(), scores.ToArray(), medians);
+            return new HampelFilterResult(cleaned, [.. indices], [.. scores], medians);
         }
 
         [AdvancedAnalyticsTool("SavitzkyGolayFilter")]
@@ -1011,14 +979,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var estimated = double.IsNaN(lambda);
 
-            if (estimated)
+            if (!estimated)
             {
-                var logSum = v.Sum(Math.Log);
-                lambda = BrentSearch.Maximize(l => BoxCoxLogLikelihood(v, l, logSum), -3, 3, 1e-8, 200);
+                return Result();
             }
 
-            return new BoxCoxResult(v.Select(x => BoxCox(x, lambda)).ToArray(), lambda, estimated,
-                BoxCoxLogLikelihood(v, lambda, v.Sum(Math.Log)));
+            var logSum = v.Sum(Math.Log);
+            lambda = BrentSearch.Maximize(l => BoxCoxLogLikelihood(v, l, logSum), -3, 3, 1e-8, 200);
+
+            return Result();
+
+            BoxCoxResult Result()
+            {
+                return new BoxCoxResult([.. v.Select(x => BoxCox(x, lambda))], lambda, estimated,
+                    BoxCoxLogLikelihood(v, lambda, v.Sum(Math.Log)));
+            }
         }
 
         [AdvancedAnalyticsTool("KalmanLocalLevelFilter")]
@@ -1105,7 +1080,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 return new SeriesProfileResult(v.Length, missing, double.NaN, double.NaN, double.NaN, double.NaN,
                     double.NaN,
                     double.NaN, false, false, false, double.NaN, double.NaN, double.NaN, 0, 0, 0, 0,
-                    notes.Concat(new[] { "No finite values." }).ToArray());
+                    [.. notes, "No finite values."]);
             }
 
             var constant = TimeSeriesGuard.IsConstant(finite);
@@ -1118,6 +1093,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 increasing &= finite[i] >= finite[i - 1];
                 decreasing &= finite[i] <= finite[i - 1];
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 run = finite[i] == finite[i - 1] ? run + 1 : 1;
                 longest = Math.Max(longest, run);
             }
@@ -1171,25 +1147,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 v.Length, missing, finite.Min(), finite.Max(), TimeSeriesGuard.Mean(finite),
                 finite.Length > 1 ? TimeSeriesGuard.SampleStandardDeviation(finite) : double.NaN,
                 finite[0], finite[^1], constant, increasing, decreasing, slope, lag1, mkP,
-                finite.Count(x => x == 0), finite.Count(x => x < 0), longest, period, notes.ToArray());
+                finite.Count(x => x == 0), finite.Count(x => x < 0), longest, period, [.. notes]);
         }
 
         private static (int Start, int End) WindowBounds(int index, int window, WindowAlignment alignment, int length)
         {
-            int start;
-
-            switch (alignment)
+            var start = alignment switch
             {
-                case WindowAlignment.Trailing:
-                    start = index - window + 1;
-                    break;
-                case WindowAlignment.Centered:
-                    start = index - (window - 1) / 2;
-                    break;
-                default:
-                    start = index;
-                    break;
-            }
+                WindowAlignment.Trailing => index - window + 1,
+                WindowAlignment.Centered => index - (window - 1) / 2,
+                _ => index
+            };
 
             return (Math.Max(0, start), Math.Min(length - 1, start + window - 1));
         }
@@ -1204,12 +1172,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (!double.IsNaN(alpha))
             {
-                if (!(alpha > 0 && alpha <= 1))
-                {
-                    throw new ArgumentException($"alpha must be above 0 and at most 1 but was {alpha}.", nameof(alpha));
-                }
-
-                return alpha;
+                return alpha is not (> 0 and <= 1)
+                    ? throw new ArgumentException($"alpha must be above 0 and at most 1 but was {alpha}.",
+                        nameof(alpha))
+                    : alpha;
             }
 
             if (!(span >= 1))
@@ -1302,6 +1268,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     var mean = TimeSeriesGuard.Mean(window);
 
                     return mean == 0 ? double.NaN : TimeSeriesGuard.SampleStandardDeviation(window) / Math.Abs(mean);
+                case WindowStatistic.Count:
                 default:
                     return double.NaN;
             }

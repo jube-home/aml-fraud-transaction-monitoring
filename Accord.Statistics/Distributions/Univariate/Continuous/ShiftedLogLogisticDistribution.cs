@@ -124,7 +124,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be positive.");
             }
 
             initialize(location, scale, 0);
@@ -141,7 +141,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be positive.");
             }
 
             initialize(location, scale, shape);
@@ -271,13 +271,10 @@ namespace Accord.Statistics.Distributions.Univariate
                     return new DoubleRange(Location - Scale / Shape, double.PositiveInfinity);
                 }
 
-                if (Shape < 0)
-                {
-                    return new DoubleRange(double.NegativeInfinity, Location - Scale / Shape);
-                }
-
                 // if (ksi == 0)
-                return new DoubleRange(double.NegativeInfinity, double.PositiveInfinity);
+                return Shape < 0
+                    ? new DoubleRange(double.NegativeInfinity, Location - Scale / Shape)
+                    : new DoubleRange(double.NegativeInfinity, double.PositiveInfinity);
             }
             set { } //Not Implemented.
         }

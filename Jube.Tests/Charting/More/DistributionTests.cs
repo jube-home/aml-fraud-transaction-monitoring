@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class DistributionTests
     {
         private static readonly double[] sample = [2.1, 3.4, 1.9, 5.6, 4.4, 3.8, 2.7, 6.1, 4.9, 3.3];
@@ -81,11 +82,11 @@ namespace Jube.Test.Charting.More
                 .ToArray();
 
             var estimate = DensityMath.Estimate(big, 2, 64);
-            var index = 32;
+            const int index = 32;
             var x = estimate.Grid[index];
 
             var exact = big.Sum(v => Math.Exp(-0.5 * Math.Pow((x - v) / 2, 2)) / Math.Sqrt(2 * Math.PI)) /
-                        (big.Length * 2);
+                        ((double)big.Length * 2);
 
             estimate.Density[index].Should().BeApproximately(exact, exact * 0.01);
         }
@@ -134,9 +135,9 @@ namespace Jube.Test.Charting.More
         public void ViolinDrawsOneShapeBoxAndMedianPerGroup()
         {
             var svg = MoreSamples.Violin(false).Render();
-            Regex.Matches(svg, "class=\"vi\"").Count.Should().Be(3);
-            Regex.Matches(svg, "class=\"vbx\"").Count.Should().Be(3);
-            Regex.Matches(svg, "class=\"vmd\"").Count.Should().Be(3);
+            Regex.Count(svg, "class=\"vi\"").Should().Be(3);
+            Regex.Count(svg, "class=\"vbx\"").Should().Be(3);
+            Regex.Count(svg, "class=\"vmd\"").Should().Be(3);
             svg.Should().Contain("Bandwidth:").And.Contain(".mk:not(:hover) .vi");
             MoreAssert.IsSafe(svg);
             MoreAssert.IsSafe(MoreSamples.Violin(true).Render());
@@ -156,7 +157,7 @@ namespace Jube.Test.Charting.More
         public void RidgelineDrawsOneRidgePerGroupAndValidatesOverlap()
         {
             var svg = MoreSamples.Ridgeline().Render();
-            Regex.Matches(svg, "class=\"ri\"").Count.Should().Be(5);
+            Regex.Count(svg, "class=\"ri\"").Should().Be(5);
             svg.Should().Contain("class=\"rb\"");
             MoreAssert.IsSafe(svg);
             Action overlap = () => Chart.Ridgeline().Values("a", sample).Overlap(20).Render();

@@ -35,7 +35,7 @@ namespace Jube.Parser.Dependency
         string Name,
         int? Line)
     {
-        public bool Dangling => Target == null;
+        public bool Dangling => Target == null && Namespace != RuleReference.Graph && Namespace != RuleReference.Svirfd;
         public bool TargetInactive => Target is { Active: false };
         public bool TargetUnapproved => Target is { Approved: false };
     }
@@ -65,14 +65,17 @@ namespace Jube.Parser.Dependency
             ArgumentNullException.ThrowIfNull(entities);
             ArgumentNullException.ThrowIfNull(references);
 
-            this.entities = entities.ToList();
+            this.entities = [.. entities];
 
             var byKindAndName = this.entities
                 .GroupBy(e => (e.Kind, e.Name), e => e)
                 .ToDictionary(g => g.Key, g => g.OrderByDescending(e => e.Active).First());
 
-            dependencies = references.Select(r => new ModelDependency(r.Dependent, Resolve(byKindAndName, r), r.Kind,
-                r.Namespace, r.Name, r.Line)).ToList();
+            dependencies =
+            [
+                .. references.Select(r => new ModelDependency(r.Dependent, Resolve(byKindAndName, r), r.Kind,
+                    r.Namespace, r.Name, r.Line))
+            ];
         }
 
         public ModelDependencyGraph WithEntity(ModelEntity entity)

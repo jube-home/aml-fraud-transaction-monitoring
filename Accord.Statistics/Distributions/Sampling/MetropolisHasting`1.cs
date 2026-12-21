@@ -202,11 +202,11 @@ namespace Accord.Statistics.Distributions.Sampling
         /// </summary>
         protected void Initialize(int dimensions, Func<T[], double> logDensity, Func<T[], T[], T[]> proposal)
         {
-            this.NumberOfInputs = dimensions;
+            NumberOfInputs = dimensions;
             Current = new T[dimensions];
             next = new T[dimensions];
             LogProbabilityDensityFunction = logDensity;
-            this.Proposal = proposal;
+            Proposal = proposal;
             RandomSource = Generator.Random;
         }
 

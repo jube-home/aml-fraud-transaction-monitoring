@@ -94,14 +94,14 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void ValidatorGroundingKeepsOneCopyOfEachBite()
         {
-            var one = "Found 2 Bites.\n\n[CRITICAL CONTEXT START]\n"
-                      + "[Document/Section] Welcome (docs/index.md)\nJube is monitoring software.\n\n"
-                      + "[Document/Section] Architecture (docs/arch.md)\nJube is stateless.\n\n"
-                      + "[CRITICAL CONTEXT END]";
+            const string one = "Found 2 Bites.\n\n[CRITICAL CONTEXT START]\n"
+                               + "[Document/Section] Welcome (docs/index.md)\nJube is monitoring software.\n\n"
+                               + "[Document/Section] Architecture (docs/arch.md)\nJube is stateless.\n\n"
+                               + "[CRITICAL CONTEXT END]";
 
-            var two = "Found 1 Bite.\n\n[CRITICAL CONTEXT START]\n"
-                      + "[Document/Section] Welcome (docs/index.md)\nJube is monitoring software.\n\n"
-                      + "[CRITICAL CONTEXT END]";
+            const string two = "Found 1 Bite.\n\n[CRITICAL CONTEXT START]\n"
+                               + "[Document/Section] Welcome (docs/index.md)\nJube is monitoring software.\n\n"
+                               + "[CRITICAL CONTEXT END]";
 
             var compacted = ValidationDocs.Compact([one, two]);
 

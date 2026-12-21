@@ -11,43 +11,44 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-namespace Jube.Cryptography;
-
-using System.Security.Cryptography;
-using System.Text;
-
-public enum IvMode
+namespace Jube.Cryptography
 {
-    Random,
-    Deterministic
-}
+    using System.Security.Cryptography;
+    using System.Text;
 
-public class AesEncryption(string key, IvMode ivMode = IvMode.Random)
-{
-    public IvMode IvMode { get; } = ivMode;
-
-    private readonly byte[] key =
-        Rfc2898DeriveBytes.Pbkdf2(key, Encoding.UTF8.GetBytes(key), 100_000, HashAlgorithmName.SHA256, 32);
-
-    public string Encrypt(string plainText, IvMode encryptIvMode)
+    public enum IvMode
     {
-        using var aes = Aes.Create();
-        aes.Key = key;
+        Random,
+        Deterministic
+    }
 
-        if (encryptIvMode == IvMode.Deterministic)
+    public class AesEncryption(string key, IvMode ivMode = IvMode.Random)
+    {
+        public IvMode IvMode { get; } = ivMode;
+
+        private readonly byte[] key =
+            Rfc2898DeriveBytes.Pbkdf2(key, Encoding.UTF8.GetBytes(key), 100_000, HashAlgorithmName.SHA256, 32);
+
+        public string Encrypt(string plainText, IvMode encryptIvMode)
         {
-            aes.IV = SHA256.HashData(Encoding.UTF8.GetBytes(plainText))[..16];
+            using var aes = Aes.Create();
+            aes.Key = key;
+
+            if (encryptIvMode == IvMode.Deterministic)
+            {
+                aes.IV = SHA256.HashData(Encoding.UTF8.GetBytes(plainText))[..16];
+            }
+
+            using var ms = new MemoryStream();
+            ms.Write(aes.IV);
+
+            using (var cs = new CryptoStream(ms, aes.CreateEncryptor(), CryptoStreamMode.Write))
+            using (var sw = new StreamWriter(cs))
+            {
+                sw.Write(plainText);
+            }
+
+            return Convert.ToBase64String(ms.ToArray());
         }
-
-        using var ms = new MemoryStream();
-        ms.Write(aes.IV);
-
-        using (var cs = new CryptoStream(ms, aes.CreateEncryptor(), CryptoStreamMode.Write))
-        using (var sw = new StreamWriter(cs))
-        {
-            sw.Write(plainText);
-        }
-
-        return Convert.ToBase64String(ms.ToArray());
     }
 }

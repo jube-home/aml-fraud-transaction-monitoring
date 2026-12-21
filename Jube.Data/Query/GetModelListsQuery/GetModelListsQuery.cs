@@ -14,6 +14,7 @@
 namespace Jube.Data.Query.GetModelListsQuery
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
@@ -27,24 +28,15 @@ namespace Jube.Data.Query.GetModelListsQuery
             var lists = new Dictionary<string, List<string>>();
             var valueRepository = new EntityAnalysisModelListValueRepository(dbContext, tenantRegistryId);
 
-            foreach (var list in await new EntityAnalysisModelListRepository(dbContext, tenantRegistryId)
+            foreach (var list in (await new EntityAnalysisModelListRepository(dbContext, tenantRegistryId)
                          .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                     .Where(list => list.Active == 1 && list.Name != null && !lists.ContainsKey(list.Name)))
             {
-                if (list.Active != 1 || list.Name == null || lists.ContainsKey(list.Name))
-                {
-                    continue;
-                }
-
-                var values = new List<string>();
-
-                foreach (var value in await valueRepository
-                             .GetByEntityAnalysisModelListIdOrderByIdAsync(list.Id, token).ConfigureAwait(false))
-                {
-                    if (value.ListValue != null)
-                    {
-                        values.Add(value.ListValue);
-                    }
-                }
+                var values = (await valueRepository
+                        .GetByEntityAnalysisModelListIdOrderByIdAsync(list.Id, token: token).ConfigureAwait(false))
+                    .Where(value => value.ListValue != null)
+                    .Select(value => value.ListValue)
+                    .ToList();
 
                 lists.Add(list.Name, values);
             }

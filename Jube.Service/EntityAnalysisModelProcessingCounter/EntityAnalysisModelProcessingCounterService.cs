@@ -30,7 +30,7 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
 {
     public sealed class EntityAnalysisModelProcessingCounterService
     {
-        private const int MaxListTake = 100000;
+        private const int MaxListTake = 50000;
         private static readonly int[] permissions = [];
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -106,10 +106,10 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
         }
 
         [Description("Lists per-Model processing counter rows, most recent first when no sort is given, " +
-                     "capped at 'take' rows (max 100000, default 100000). Each row is a roughly one-minute " +
+                     "capped at 'take' rows (max 50000, default 50000). Each row is a roughly one-minute " +
                      "interval's counts for one Entity Analysis Model -- synchronous invocations, Gateway " +
                      "Rule matches, response-elevation triggers and their summed value, activation-watcher " +
-                     "triggers, response times, and pending archive WAL entries. Each of from/to defaults " +
+                     "triggers and response times. Each of from/to defaults " +
                      "independently to the last hour when omitted. Optionally restrict to a case-insensitive " +
                      "substring match on the Model's name. Landlord only: every other caller is refused with a 403 (permission denied). Optionally apply samplePercentage " +
                      "on top of every other filter to draw a random subset instead of the most recent rows -- " +
@@ -117,16 +117,18 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
                      "only ever seeing the latest, potentially unrepresentative rows. The response also " +
                      "carries the true Total row count (ignoring 'take') and summary Statistics for this " +
                      "DTO's continuous measured columns (ModelInvoke, GatewayMatch, ResponseElevation, " +
-                     "ResponseElevationSum, ActivationWatcher, ResponseElevationLimit, " +
-                     "ModelTotalResponseTime, MinResponseTimeMicroseconds, MaxResponseTimeMicroseconds, " +
-                     "ArchiveWalPendingCount) over the full filtered set. Id is always 0 -- a pre-existing " +
+                     "ResponseElevationSum, ActivationWatcher, ResponseElevationLimit (transactions withheld by the " +
+                     "model's limit), ResponseElevationValueGatewayLimit (elevations reduced by a Gateway Rule), " +
+                     "ResponseElevationValueLimit (elevations reduced by the Model's maximum), " +
+                     "ModelTotalResponseTime, MinResponseTimeMicroseconds, and " +
+                     "MaxResponseTimeMicroseconds) over the full filtered set. Id is always 0 -- a pre-existing " +
                      "gap in the legacy read path, which never selected a row identifier, carried forward " +
                      "unchanged.")]
         [ServiceOperation("EntityAnalysisModelProcessingCounterList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<EntityAnalysisModelProcessingCounterDto>> ListAsync(
             [Description(
-                "Maximum number of rows to return, most recent first when no sort is given; clamped to 100000.")]
-            int take = 100000,
+                "Maximum number of rows to return, most recent first when no sort is given; clamped to 50000.")]
+            int take = 50000,
             [Description(
                 "Only include rows with CreatedDate on or after this UTC timestamp; defaults to 1 hour before the current time when omitted.")]
             DateTime? from = null,
@@ -140,9 +142,10 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour. Not surfaced in any admin UI; intended for an agent building an unbiased baseline sample of activity to compare against later, rather than for browsing.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by (e.g. 'createdDate', 'modelInvoke', 'responseElevationSum', 'name'); unrecognised or omitted falls back to most-recent-first.")]
+                "Column to sort by (e.g. 'createdDate', 'modelInvoke', 'responseElevationSum', 'name'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -181,7 +184,8 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
                     r.ResponseElevation.GetValueOrDefault(), r.ResponseElevationSum.GetValueOrDefault(),
                     r.ActivationWatcher.GetValueOrDefault(), r.ResponseElevationLimit.GetValueOrDefault(),
                     r.ModelTotalResponseTime, r.MinResponseTimeMicroseconds, r.MaxResponseTimeMicroseconds,
-                    r.ArchiveWalPendingCount, r.EntityAnalysisModelGuid)).ToList();
+                    r.EntityAnalysisModelGuid, r.ResponseElevationValueGatewayLimit.GetValueOrDefault(),
+                    r.ResponseElevationValueLimit.GetValueOrDefault())).ToList();
 
                 var total = result.Total;
 

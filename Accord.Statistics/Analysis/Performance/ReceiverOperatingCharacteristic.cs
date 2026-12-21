@@ -292,9 +292,9 @@ namespace Accord.Statistics.Analysis
             }
 
             // Count the real number of positive and negative cases
-            for (var i = 0; i < expected.Length; i++)
+            foreach (var expectedValue in expected)
             {
-                if (expected[i] == dtrue)
+                if (expectedValue == dtrue)
                 {
                     Positives++;
                 }
@@ -457,7 +457,7 @@ namespace Accord.Statistics.Analysis
         {
             if (increment <= 0)
             {
-                throw new ArgumentException("Increment must be positive.", "increment");
+                throw new ArgumentException("Increment must be positive.", nameof(increment));
             }
 
             var points = new List<ReceiverOperatingCharacteristicPoint>();
@@ -484,7 +484,7 @@ namespace Accord.Statistics.Analysis
 
 
             // Create the point collection
-            Points = new ReceiverOperatingCharacteristicPointCollection(points.ToArray());
+            Points = new ReceiverOperatingCharacteristicPointCollection([.. points]);
 
             // Calculate area and error associated with this curve
             Area = calculateAreaUnderCurve();
@@ -499,15 +499,15 @@ namespace Accord.Statistics.Analysis
             if (cutpoints.Length == 0)
             {
                 throw new ArgumentException(
-                    "Cutpoints array must have at least one value.", "cutpoints");
+                    "Cutpoints array must have at least one value.", nameof(cutpoints));
             }
 
             var points = new List<ReceiverOperatingCharacteristicPoint>();
 
             // Create the curve, computing a point for each cut-point
-            for (var i = 0; i < cutpoints.Length; i++)
+            foreach (var cutpoint in cutpoints)
             {
-                points.Add(ComputePoint(cutpoints[i]));
+                points.Add(ComputePoint(cutpoint));
             }
 
 
@@ -516,7 +516,7 @@ namespace Accord.Statistics.Analysis
 
 
             // Create the point collection
-            Points = new ReceiverOperatingCharacteristicPointCollection(points.ToArray());
+            Points = new ReceiverOperatingCharacteristicPointCollection([.. points]);
 
             // Calculate area and error associated with this curve
             Area = calculateAreaUnderCurve();
@@ -584,10 +584,11 @@ namespace Accord.Statistics.Analysis
         /// </param>
         public Scatterplot GetScatterplot(bool includeRandom = false)
         {
-            var plot = new Scatterplot("Area under the ROC curve");
-
-            plot.XAxisTitle = "1 - Specificity";
-            plot.YAxisTitle = "Sensitivity";
+            var plot = new Scatterplot("Area under the ROC curve")
+            {
+                XAxisTitle = "1 - Specificity",
+                YAxisTitle = "Sensitivity"
+            };
 
             var x = Points.GetOneMinusSpecificity();
             var y = Points.GetSensitivity();
@@ -694,14 +695,14 @@ namespace Accord.Statistics.Analysis
         private static double v(double x, double[] y)
         {
             double sum = 0;
-            for (var i = 0; i < y.Length; i++)
+            foreach (var item in y)
             {
-                if (y[i] < x)
+                if (item < x)
                 {
                     sum += 1;
                 }
 
-                if (y[i] == x)
+                if (item == x)
                 {
                     sum += 0.5;
                 }
@@ -730,7 +731,7 @@ namespace Accord.Statistics.Analysis
             : base(truePositives, falseNegatives,
                 falsePositives, trueNegatives)
         {
-            this.Cutoff = cutoff;
+            Cutoff = cutoff;
         }
 
         /// <summary>
@@ -783,7 +784,7 @@ namespace Accord.Statistics.Analysis
             var points = new double[Count][];
             for (var i = 0; i < points.Length; i++)
             {
-                points[i] = new[] { x[i], y[i] };
+                points[i] = [x[i], y[i]];
             }
 
             return points;

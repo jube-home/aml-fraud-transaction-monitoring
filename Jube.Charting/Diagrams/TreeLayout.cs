@@ -33,7 +33,7 @@ namespace Jube.Charting.Diagrams
                                                        "group the minor classes before drawing.");
             }
 
-            if (spec.MaxDepth < 1 || spec.MaxDepth > 20)
+            if (spec.MaxDepth is < 1 or > 20)
             {
                 throw new ChartSpecificationException("Tree MaxDepth must be between 1 and 20.");
             }
@@ -187,7 +187,12 @@ namespace Jube.Charting.Diagrams
         {
             if (compact)
             {
-                return kind == TreeNodeKind.Collapsed ? (16, 14) : kind == TreeNodeKind.Leaf ? (13, 13) : (14, 14);
+                return kind switch
+                {
+                    TreeNodeKind.Collapsed => (16, 14),
+                    TreeNodeKind.Leaf => (13, 13),
+                    _ => (14, 14)
+                };
             }
 
             if (kind == TreeNodeKind.Collapsed)
@@ -207,19 +212,14 @@ namespace Jube.Charting.Diagrams
         {
             var top = Orient(compact, nodes, edges, TreeOrientation.TopDown, depth, total);
 
-            if (spec.Orientation == TreeOrientation.TopDown)
+            return spec.Orientation switch
             {
-                return top;
-            }
-
-            if (spec.Orientation == TreeOrientation.Auto)
-            {
-                return top.Width <= 1600 || compact
+                TreeOrientation.TopDown => top,
+                TreeOrientation.Auto => top.Width <= 1600 || compact
                     ? top
-                    : Orient(compact, nodes, edges, TreeOrientation.LeftRight, depth, total);
-            }
-
-            return Orient(compact, nodes, edges, TreeOrientation.LeftRight, depth, total);
+                    : Orient(compact, nodes, edges, TreeOrientation.LeftRight, depth, total),
+                _ => Orient(compact, nodes, edges, TreeOrientation.LeftRight, depth, total)
+            };
         }
 
         private static TreeLayoutResult Orient(bool compact, List<PlacedTreeNode> nodes,
@@ -274,15 +274,15 @@ namespace Jube.Charting.Diagrams
             var depthExtent = pos - levelGap;
             var placed = new List<PlacedTreeNode>(n);
 
-            foreach (var p in nodes)
+            placed.AddRange(nodes.Select(p =>
             {
                 var b = centre[p.Index] - min;
                 var d = levelStart[p.Depth] + levelSize[p.Depth] / 2;
 
-                placed.Add(horizontal
+                return horizontal
                     ? p with { X = d, Y = b, Width = p.Width, Height = p.Height }
-                    : p with { X = b, Y = d });
-            }
+                    : p with { X = b, Y = d };
+            }));
 
             var breadthExtent = max - min;
 

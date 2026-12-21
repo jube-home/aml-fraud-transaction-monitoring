@@ -150,14 +150,14 @@ namespace Accord.Collections
             }
 
             // If there is space in this quad tree and it is a leaf, add the object here
-            if (IsLeaf && this.Position == null)
+            if (IsLeaf && Position == null)
             {
-                this.Position = point;
+                Position = point;
                 return true;
             }
 
             // Don't add duplicates for now (this is not very nice)
-            if (this.Position.IsEqual(point, rtol: 1e-10))
+            if (Position.IsEqual(point, rtol: 1e-10))
             {
                 return true;
             }
@@ -169,9 +169,9 @@ namespace Accord.Collections
             }
 
             // Find out where the point can be inserted
-            for (var i = 0; i < Children.Length; i++)
+            foreach (var child in Children)
             {
-                if (Children[i].Add(point))
+                if (child.Add(point))
                 {
                     return true;
                 }
@@ -219,11 +219,11 @@ namespace Accord.Collections
 
             // Move existing points to correct children
             var success = false;
-            for (var j = 0; j < Children.Length; j++)
+            foreach (var child in Children)
             {
                 if (!success)
                 {
-                    success = Children[j].Add(Position);
+                    success = child.Add(Position);
                 }
             }
 
@@ -253,9 +253,9 @@ namespace Accord.Collections
                 }
 
                 var correct = true;
-                for (var i = 0; i < Children.Length; i++)
+                foreach (var child in Children)
                 {
-                    correct = correct && Children[i].IsCorrect();
+                    correct = correct && child.IsCorrect();
                 }
 
                 return correct;
@@ -275,9 +275,9 @@ namespace Accord.Collections
             }
 
             var depth = 0;
-            for (var i = 0; i < Children.Length; i++)
+            foreach (var child in Children)
             {
-                depth = System.Math.Max(depth, Children[i].GetDepth());
+                depth = System.Math.Max(depth, child.GetDepth());
             }
 
             return 1 + depth;
@@ -289,7 +289,7 @@ namespace Accord.Collections
         public void ComputeNonEdgeForces(double[] point, double theta, double[] neg_f, ref double sum_Q)
         {
             // Make sure that we spend no time on empty nodes or self-interactions
-            if (cum_size == 0 || (IsLeaf && this.Position == point))
+            if (cum_size == 0 || (IsLeaf && Position == point))
             {
                 return;
             }
@@ -331,9 +331,9 @@ namespace Accord.Collections
             else
             {
                 // Recursively apply Barnes-Hut to children
-                for (var i = 0; i < Children.Length; i++)
+                foreach (var child in Children)
                 {
-                    Children[i].ComputeNonEdgeForces(point, theta, neg_f, ref sum_Q);
+                    child.ComputeNonEdgeForces(point, theta, neg_f, ref sum_Q);
                 }
             }
         }
@@ -355,17 +355,16 @@ namespace Accord.Collections
 
             if (IsLeaf)
             {
-                sb.AppendLine(string.Format("Leaf node; data: {0}",
-                    Position.ToString(OctaveArrayFormatProvider.InvariantCulture)));
+                sb.AppendLine($"Leaf node; data: {Position.ToString(OctaveArrayFormatProvider.InvariantCulture)}");
             }
             else
             {
                 sb.AppendFormat("Center-of-mass: {0}, children: \n",
                     CenterOfMass.ToString(OctaveArrayFormatProvider.InvariantCulture));
 
-                for (var i = 0; i < Children.Length; i++)
+                foreach (var child in Children)
                 {
-                    sb.AppendLine(Children[i].ToString());
+                    sb.AppendLine(child.ToString());
                 }
             }
 

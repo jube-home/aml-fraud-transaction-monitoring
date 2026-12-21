@@ -23,8 +23,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (candidates.Length > 200)
             {
-                candidates = Enumerable.Range(0, 200)
-                    .Select(i => candidates[(int)((candidates.Length - 1) * i / 199d)]).Distinct().ToArray();
+                var ordered = candidates;
+                candidates =
+                [
+                    .. Enumerable.Range(0, 200)
+                        .Select(i => ordered[(int)((double)(ordered.Length - 1) * i / 199d)]).Distinct()
+                ];
             }
 
             var best = 0.5;
@@ -34,11 +38,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var f1 = BinaryMetrics.Confusion(probabilities, labels, candidate).F1;
 
-                if (double.IsFinite(f1) && f1 > bestF1)
+                if (!(double.IsFinite(f1) && f1 > bestF1))
                 {
-                    bestF1 = f1;
-                    best = candidate;
+                    continue;
                 }
+
+                bestF1 = f1;
+                best = candidate;
             }
 
             return best;

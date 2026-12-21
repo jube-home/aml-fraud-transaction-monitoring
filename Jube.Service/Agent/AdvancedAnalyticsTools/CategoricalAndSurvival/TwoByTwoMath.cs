@@ -288,7 +288,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             if (kept.Count == 0)
             {
                 throw new ArgumentException(
-                    "No stratum has at least two observations; supply strata with real counts.", "strata");
+                    "No stratum has at least two observations; supply strata with real counts.", nameof(strata));
             }
 
             var ratio = sumR / sumS;
@@ -372,7 +372,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 BreslowDayDegreesOfFreedom = Math.Max(0, df),
                 BreslowDayPValue = df >= 1 ? CategoricalLibrary.ChiSquareSurvival(breslowDay, df) : double.NaN,
                 BreslowDayTaronePValue = df >= 1 ? CategoricalLibrary.ChiSquareSurvival(tarone, df) : double.NaN,
-                StratumOddsRatios = stratumRatios.ToArray(),
+                StratumOddsRatios = [.. stratumRatios],
                 ConfidenceLevel = level
             };
         }

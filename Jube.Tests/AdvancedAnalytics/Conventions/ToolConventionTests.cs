@@ -23,6 +23,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Conventions
 {
+    [Trait("Category", "Unit")]
     public class ToolConventionTests
     {
         private static readonly Assembly productionAssembly = typeof(AdvancedAnalyticsToolCatalogue).Assembly;

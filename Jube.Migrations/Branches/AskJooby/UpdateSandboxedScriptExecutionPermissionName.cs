@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.AskJooby
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107740000)]
-    public class UpdateSandboxedScriptExecutionPermissionName : Migration
+    public class UpdateSandboxedScriptExecutionPermissionName : AnnouncedMigration
     {
         private const string NewName = "Sandboxed Script Execution";
 

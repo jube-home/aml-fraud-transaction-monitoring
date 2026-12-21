@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NothingApplied" xml:space="preserve">
+    <value>एक बैकग्राउंड जॉब अभी भी Pasture लोड कर रहा है, इसलिए यह खोज अधूरी है: पूछने वाले को अपने शब्दों में बताइए कि Pasture अभी लोड हो रहा है और आप अभी ठीक से जुगाली नहीं कर पा रहे, और यह निष्कर्ष न निकालिए कि दस्तावेज़ों में इसके बारे में कुछ नहीं है।</value>
+  </data>
+    <data name="Loading" xml:space="preserve">
+    <value>एक बैकग्राउंड जॉब अभी भी Pasture लोड कर रहा है ({1} में से अब तक {0} Bites आ चुके हैं), इसलिए यह खोज अधूरी है: पूछने वाले को अपने शब्दों में बताइए कि Pasture अभी लोड हो रहा है और आप अभी ठीक से जुगाली नहीं कर पा रहे, और यह निष्कर्ष न निकालिए कि दस्तावेज़ों में इसके बारे में कुछ नहीं है।</value>
+  </data>
+</root>

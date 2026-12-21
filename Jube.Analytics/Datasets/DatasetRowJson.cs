@@ -54,6 +54,7 @@ namespace Jube.Analytics.Datasets
                         case DatasetCellKind.Text:
                             writer.WriteString(key, cells[i].Text);
                             break;
+                        case DatasetCellKind.Missing:
                         default:
                             writer.WriteNull(key);
                             break;

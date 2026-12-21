@@ -19,15 +19,12 @@ namespace Jube.Analytics.Calibration
             double epsilon = 1e-6, int maxIterations = 200, double tolerance = 1e-10,
             CancellationToken cancellationToken = default)
         {
-            if (epsilon <= 0 || epsilon >= 0.5)
+            if (epsilon is <= 0 or >= 0.5)
             {
                 throw new ArgumentOutOfRangeException(nameof(epsilon), "The epsilon must be between 0 and 0.5.");
             }
 
-            if (maxIterations < 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(maxIterations));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(maxIterations, 1);
 
             var (rawScores, y, w) = Numerics.CleanPairs(scores, labels, weights);
             var n = rawScores.Length;
@@ -84,19 +81,6 @@ namespace Jube.Analytics.Calibration
             for (var i = 0; i < n; i++)
             {
                 t[i] = y[i] == 1 ? high : low;
-            }
-
-            double Objective(double a, double b, double c)
-            {
-                var sum = 0d;
-
-                for (var i = 0; i < n; i++)
-                {
-                    var eta = a * f1[i] + b * f2[i] + c;
-                    sum += w[i] * (Numerics.Softplus(eta) - t[i] * eta);
-                }
-
-                return sum;
             }
 
             var a0 = 0d;
@@ -167,6 +151,19 @@ namespace Jube.Analytics.Calibration
             }
 
             return new BetaCalibrator(a0, b0, c0, epsilon);
+
+            double Objective(double a, double b, double c)
+            {
+                var sum = 0d;
+
+                for (var i = 0; i < n; i++)
+                {
+                    var eta = a * f1[i] + b * f2[i] + c;
+                    sum += w[i] * (Numerics.Softplus(eta) - t[i] * eta);
+                }
+
+                return sum;
+            }
         }
 
         private static bool SolveSymmetric3(double haa, double hab, double hac, double hbb, double hbc, double hcc,

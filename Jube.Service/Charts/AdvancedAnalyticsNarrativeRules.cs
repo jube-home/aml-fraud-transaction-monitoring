@@ -54,7 +54,7 @@ namespace Jube.Service.Charts
                                " never used for fitting or calibration, held back as an honest test set.");
             }
 
-            if (facts.Quality is { } quality && quality.RocAuc is { } auc)
+            if (facts.Quality is { RocAuc: { } auc })
             {
                 var band = ExhaustiveNarrativeRules.DiscriminationBand(auc);
 
@@ -89,8 +89,7 @@ namespace Jube.Service.Charts
 
         public static IReadOnlyList<string> Calibration(AdvancedAnalyticsNarrativeFacts facts)
         {
-            if (!facts.HasCalibrationCurve || facts.Quality is not { } quality ||
-                quality.Calibrated is not { } calibrated)
+            if (!facts.HasCalibrationCurve || facts.Quality is not { Calibrated: { } calibrated } quality)
             {
                 return [];
             }
@@ -147,7 +146,7 @@ namespace Jube.Service.Charts
             if (quality.F1 is { } f1)
             {
                 paragraphs.Add("At its default threshold, F1 is " + N(f1) +
-                               (quality.Precision is { } precision && quality.Recall is { } recall
+                               (quality is { Precision: { } precision, Recall: { } recall }
                                    ? " (precision " + P(precision) + ", recall " + P(recall) + ")."
                                    : "."));
             }

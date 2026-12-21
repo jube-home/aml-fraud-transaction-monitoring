@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Tylko landlord może uruchamiać sprawdzenia modeli i testy porównawcze.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>Nie znaleziono przebiegu.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>Nie znaleziono profilu modelu.</value>
+  </data>
+    <data name="ProfileInactive" xml:space="preserve">
+    <value>Profil modelu nie jest aktywny.</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>Przebieg oczekuje lub trwa, więc nie można go usunąć. Najpierw go zatrzymaj.</value>
+  </data>
+    <data name="QueueFull" xml:space="preserve">
+    <value>Zbyt wiele przebiegów już oczekuje. Poczekaj, aż jeden się zakończy.</value>
+  </data>
+    <data name="EgressNotConfirmed" xml:space="preserve">
+    <value>Potwierdź, że prompty przebiegu są wysyłane do punktu końcowego profilu.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Rodzaj musi być 1, sprawdzenie zgodności, lub 2, test porównawczy.</value>
+  </data>
+    <data name="RepeatsOutOfRange" xml:space="preserve">
+    <value>Liczba powtórzeń musi mieścić się w przedziale od 1 do {0}.</value>
+  </data>
+    <data name="AreaUnknown" xml:space="preserve">
+    <value>Jeden z obszarów możliwości jest nieznany.</value>
+  </data>
+    <data name="AskUnknown" xml:space="preserve">
+    <value>Jeden z identyfikatorów zapytań nie należy do korpusu.</value>
+  </data>
+    <data name="CompatibilityRequired" xml:space="preserve">
+    <value>Najpierw uruchom sprawdzenie zgodności tego profilu. Test porównawczy wymaga zakończonego sprawdzenia.</value>
+  </data>
+    <data name="CompatibilityBlocked" xml:space="preserve">
+    <value>Ostatnie sprawdzenie zgodności tego profilu nie powiodło się na sondzie blokującej. Napraw to i uruchom sprawdzenie ponownie przed testem porównawczym.</value>
+  </data>
+    <data name="TooManyToCompare" xml:space="preserve">
+    <value>Jednocześnie można porównać najwyżej 20 przebiegów.</value>
+  </data>
+    <data name="NothingToCompare" xml:space="preserve">
+    <value>Wybierz co najmniej jeden przebieg do porównania.</value>
+  </data>
+    <data name="StopCauseCompleted" xml:space="preserve">
+    <value>Przebieg zakończył się.</value>
+  </data>
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <value>Przebieg osiągnął limit tokenów i zatrzymał się z wynikiem częściowym.</value>
+  </data>
+    <data name="StopCauseCancelled" xml:space="preserve">
+    <value>Przebieg został zatrzymany.</value>
+  </data>
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <value>Punkt końcowy zawiódł zbyt wiele razy z rzędu.</value>
+  </data>
+    <data name="StopCauseStale" xml:space="preserve">
+    <value>Węzeł, który go wykonywał, zatrzymał się przed zakończeniem.</value>
+  </data>
+    <data name="StopCauseShutdown" xml:space="preserve">
+    <value>Węzeł, który go wykonywał, został wyłączony.</value>
+  </data>
+    <data name="StopCauseFailed" xml:space="preserve">
+    <value>Nie udało się ukończyć przebiegu.</value>
+  </data>
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <value>Punkt końcowy kilka razy z rzędu nie odpowiedział poprawnie.</value>
+  </data>
+    <data name="ErrorUnauthorised" xml:space="preserve">
+    <value>Punkt końcowy odrzucił klucz.</value>
+  </data>
+    <data name="ErrorHostBlocked" xml:space="preserve">
+    <value>Adres punktu końcowego jest niedozwolony.</value>
+  </data>
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <value>Punkt końcowy wskazuje na niedozwolony adres.</value>
+  </data>
+    <data name="ErrorHostNotResolved" xml:space="preserve">
+    <value>Nie udało się rozwiązać nazwy hosta punktu końcowego.</value>
+  </data>
+    <data name="ErrorRedirectRefused" xml:space="preserve">
+    <value>Punkt końcowy odpowiedział przekierowaniem, które nie jest podążane.</value>
+  </data>
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
+    <value>Nie udało się odczytać zapisanego klucza. Ustaw klucz ponownie.</value>
+  </data>
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <value>Dane demonstracyjne nie są zainstalowane, więc nie ma względem czego mierzyć.</value>
+  </data>
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <value>Przebieg musi zostać uruchomiony przez użytkownika demonstracyjnego tenanta.</value>
+  </data>
+    <data name="ErrorProfileDeleted" xml:space="preserve">
+    <value>Profil modelu został usunięty, gdy przebieg oczekiwał.</value>
+  </data>
+    <data name="ErrorBuildChanged" xml:space="preserve">
+    <value>Aplikację zaktualizowano, gdy przebieg był wstrzymany. Uruchom nowy przebieg.</value>
+  </data>
+    <data name="ErrorStale" xml:space="preserve">
+    <value>Węzeł, który go wykonywał, zatrzymał się przed zakończeniem.</value>
+  </data>
+    <data name="ErrorUnexpected" xml:space="preserve">
+    <value>Nie udało się ukończyć przebiegu.</value>
+  </data>
+    <data name="AskErrorNone" xml:space="preserve">
+    <value>Brak błędu.</value>
+  </data>
+    <data name="AskErrorRateLimited" xml:space="preserve">
+    <value>Punkt końcowy ograniczył tempo zapytania.</value>
+  </data>
+    <data name="AskErrorTimeout" xml:space="preserve">
+    <value>Zapytanie przekroczyło limit czasu.</value>
+  </data>
+    <data name="AskErrorTransport" xml:space="preserve">
+    <value>Połączenie z punktem końcowym nie powiodło się.</value>
+  </data>
+    <data name="AskErrorProviderRejected" xml:space="preserve">
+    <value>Punkt końcowy odrzucił żądanie.</value>
+  </data>
+    <data name="AskErrorBudgetStop" xml:space="preserve">
+    <value>Przebieg osiągnął limit tokenów.</value>
+  </data>
+    <data name="AskErrorCancelled" xml:space="preserve">
+    <value>Przebieg został zatrzymany w trakcie zapytania.</value>
+  </data>
+    <data name="FailureStopReason" xml:space="preserve">
+    <value>Tura zatrzymała się z powodu, którego zapytanie nie akceptuje.</value>
+  </data>
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
+    <value>Oczekiwane narzędzie nie zostało wywołane.</value>
+  </data>
+    <data name="FailureToolCallBudget" xml:space="preserve">
+    <value>Wykonano więcej wywołań narzędzi, niż zapytanie dopuszcza.</value>
+  </data>
+    <data name="FailureDelegationBudget" xml:space="preserve">
+    <value>Wykonano więcej delegowań, niż zapytanie dopuszcza.</value>
+  </data>
+    <data name="FailureRagSearchBudget" xml:space="preserve">
+    <value>Wykonano więcej wyszukiwań w dokumentacji, niż zapytanie dopuszcza.</value>
+  </data>
+    <data name="FailureModelCallBudget" xml:space="preserve">
+    <value>Wykonano więcej wywołań modelu, niż zapytanie dopuszcza.</value>
+  </data>
+    <data name="FailureEffortTarget" xml:space="preserve">
+    <value>Wysiłek tury nie był proporcjonalnym wysiłkiem, którego oczekuje zapytanie.</value>
+  </data>
+    <data name="FailureNoRootRun" xml:space="preserve">
+    <value>Tura nie zarejestrowała żadnego przebiegu.</value>
+  </data>
+  <data name="LoadConcurrencyOutOfRange" xml:space="preserve">
+    <value>Test obciążenia utrzymuje od 1 do {0} żądań jednocześnie.</value>
+  </data>
+  <data name="LoadPromptOutOfRange" xml:space="preserve">
+    <value>Prompt testu obciążenia musi mieć od {0} do {1} tokenów.</value>
+  </data>
+</root>

@@ -60,7 +60,7 @@ namespace Accord.Math.Optimization
         {
             if (numberOfVariables <= 0)
             {
-                throw new ArgumentOutOfRangeException("numberOfVariables");
+                throw new ArgumentOutOfRangeException(nameof(numberOfVariables));
             }
 
             NumberOfVariables = numberOfVariables;
@@ -73,10 +73,7 @@ namespace Accord.Math.Optimization
         /// <param name="function">The objective function whose optimum values should be found.</param>
         protected BaseOptimizationMethod(int numberOfVariables, Func<double[], double> function)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             NumberOfVariables = numberOfVariables;
             Function = function;
@@ -88,10 +85,7 @@ namespace Accord.Math.Optimization
         /// <param name="function">The objective function whose optimum values should be found.</param>
         protected BaseOptimizationMethod(NonlinearObjectiveFunction function)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             NumberOfVariables = function.NumberOfVariables;
             Function = function.Function;
@@ -134,14 +128,11 @@ namespace Accord.Math.Optimization
             get => x;
             set
             {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
+                ArgumentNullException.ThrowIfNull(value);
 
                 if (value.Length != NumberOfVariables)
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 x = value;
@@ -263,8 +254,10 @@ namespace Accord.Math.Optimization
         /// </summary>
         protected static ArgumentOutOfRangeException ArgumentException(string paramName, string message, string code)
         {
-            var e = new ArgumentOutOfRangeException(paramName, message);
-            e.Data["Code"] = code;
+            var e = new ArgumentOutOfRangeException(paramName, message)
+            {
+                Data = { ["Code"] = code }
+            };
             return e;
         }
 
@@ -273,8 +266,10 @@ namespace Accord.Math.Optimization
         /// </summary>
         protected static InvalidOperationException OperationException(string message, string code)
         {
-            var e = new InvalidOperationException(message);
-            e.Data["Code"] = code;
+            var e = new InvalidOperationException(message)
+            {
+                Data = { ["Code"] = code }
+            };
             return e;
         }
     }

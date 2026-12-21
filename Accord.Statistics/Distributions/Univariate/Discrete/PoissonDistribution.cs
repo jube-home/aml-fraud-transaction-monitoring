@@ -153,7 +153,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (lambda <= 0)
             {
-                throw new ArgumentOutOfRangeException("lambda",
+                throw new ArgumentOutOfRangeException(nameof(lambda),
                     "Poisson's λ must be greater than zero.");
             }
 
@@ -195,13 +195,10 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (!entropy.HasValue)
-                {
-                    entropy = 0.5 * System.Math.Log(2.0 * System.Math.PI * Lambda)
-                              - 1 / (12 * Lambda)
-                              - 1 / (24 * Lambda * Lambda)
-                              - 19 / (360 * Lambda * Lambda * Lambda);
-                }
+                entropy ??= 0.5 * System.Math.Log(2.0 * System.Math.PI * Lambda)
+                            - 1 / (12 * Lambda)
+                            - 1 / (24 * Lambda * Lambda)
+                            - 19 / (360 * Lambda * Lambda * Lambda);
 
                 return entropy.Value;
             }
@@ -315,12 +312,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// <returns>A random observations drawn from this distribution.</returns>
         public override int Generate(Random source)
         {
-            if (Lambda > 30)
-            {
-                return InverseDistributionFunction(source.NextDouble());
-            }
-
-            return knuth(source, Lambda);
+            return Lambda > 30 ? InverseDistributionFunction(source.NextDouble()) : knuth(source, Lambda);
         }
 
         private void initialize(double lm)
@@ -444,8 +436,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("Poisson(x; λ = {0})",
-                Lambda.ToString(format, formatProvider));
+            return $"Poisson(x; λ = {Lambda.ToString(format, formatProvider)})";
         }
     }
 }

@@ -52,10 +52,7 @@ namespace Accord.Collections
         /// <param name="keyComparer">The comparer to be used to compare keys.</param>
         public KeyValuePairComparer(IComparer<TKey> keyComparer)
         {
-            if (keyComparer == null)
-            {
-                throw new ArgumentNullException("keyComparer");
-            }
+            ArgumentNullException.ThrowIfNull(keyComparer);
 
             this.keyComparer = keyComparer;
         }

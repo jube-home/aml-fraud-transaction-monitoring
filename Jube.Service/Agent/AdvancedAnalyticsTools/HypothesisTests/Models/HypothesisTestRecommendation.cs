@@ -21,9 +21,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models
     public class HypothesisTestRecommendation
     {
         public string PrimaryTool { get; set; } = string.Empty;
-        public string[] AlternativeTools { get; set; } = Array.Empty<string>();
+        public string[] AlternativeTools { get; set; } = [];
         public string Reason { get; set; } = string.Empty;
-        public string[] Assumptions { get; set; } = Array.Empty<string>();
-        public string[] CompanionTools { get; set; } = Array.Empty<string>();
+        public string[] Assumptions { get; set; } = [];
+        public string[] CompanionTools { get; set; } = [];
     }
 }

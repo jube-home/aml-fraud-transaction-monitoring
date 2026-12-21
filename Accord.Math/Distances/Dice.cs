@@ -78,7 +78,7 @@ namespace Accord.Math.Distances
                 }
             }
 
-            return (tf + ft) / (double)(2 * tt + ft + tf);
+            return (tf + ft) / (double)((double)2 * tt + ft + tf);
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace Accord.Math.Distances
                 }
             }
 
-            return (tf + ft) / (double)(2 * tt + ft + tf);
+            return (tf + ft) / (double)((double)2 * tt + ft + tf);
         }
 
         /// <summary>

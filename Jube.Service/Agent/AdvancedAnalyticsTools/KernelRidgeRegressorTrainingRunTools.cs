@@ -46,12 +46,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "z-scored to the training mean and standard deviation before the kernel ever sees it. The value recalled " +
             "is the fitted value itself, on the target's own scale; regression targets are never calibrated the way " +
             "a classifier's score is. Give the predictor rows and the continuous outcome for each row inline, one " +
-            "array of numbers per case with NaN for a missing value. To follow the run, call " +
-            "GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, Failed or " +
-            "Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version " +
+            "array of numbers per case with NaN for a missing value. To get the outcome, call " +
+            "GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to finish and " +
+            "returns the result in one call, so there is no need to poll GetAdvancedAnalyticsTrainingRunStatus. " +
+            "Training never makes the resulting version " +
             "live.")]
         public Task<TrainingRunSubmissionView> SubmitKernelRidgeRegressorTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -104,7 +105,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             var submission = await service.SubmitTrainingAsync(
                 new AdvancedAnalyticsKernelRidgeRegressorTrainingDto
                 {
-                    AdvancedAnalyticsInstanceId = instanceId,
+                    AskJoobyAnalyticsInstanceId = instanceId,
                     ModelName = modelName,
                     CorrelationKey = correlationKey,
                     VariableNames = variableNames,

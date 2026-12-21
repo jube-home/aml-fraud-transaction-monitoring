@@ -16,20 +16,32 @@ namespace Jube.Validations.Authentication
     using DynamicEnvironment;
     using FluentValidation;
     using Jube.Dto.Authentication;
+    using Jube.Resources;
+    using Microsoft.Extensions.Localization;
 
     public class AuthenticationRequestDtoValidator : AbstractValidator<AuthenticationRequestDto>
     {
-        public AuthenticationRequestDtoValidator(DynamicEnvironment dynamicEnvironment)
+        public AuthenticationRequestDtoValidator(DynamicEnvironment dynamicEnvironment, IStringLocalizer localiser)
         {
-            RuleFor(p => p.UserName).NotEmpty();
-            RuleFor(p => p.Password).NotEmpty().When(w => !w.PasswordChangeState);
+            RuleFor(p => p.UserName)
+                .NotEmpty()
+                .WithMessage(_ => localiser[AuthenticationResources.UserNameRequired]);
 
-            RuleFor(p => p.Mfa).NotEmpty()
+            RuleFor(p => p.Password)
+                .NotEmpty()
+                .When(w => !w.PasswordChangeState)
+                .WithMessage(_ => localiser[AuthenticationResources.PasswordRequired]);
+
+            RuleFor(p => p.Mfa)
+                .NotEmpty()
                 .When(_ => dynamicEnvironment.AppSettings("EnableMultifactorAuthentication")
-                    .Equals("True", StringComparison.OrdinalIgnoreCase));
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+                .WithMessage(_ => localiser[AuthenticationResources.MfaRequired]);
 
             RuleFor(p => p.NewPassword)
-                .NotEmpty().When(w => w.PasswordChangeState);
+                .NotEmpty()
+                .When(w => w.PasswordChangeState)
+                .WithMessage(_ => localiser[AuthenticationResources.NewPasswordRequired]);
         }
     }
 }

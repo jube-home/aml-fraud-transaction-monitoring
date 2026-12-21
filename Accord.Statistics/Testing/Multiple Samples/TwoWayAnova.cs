@@ -194,7 +194,7 @@ namespace Accord.Statistics.Testing
                 groups[i] = new List<double>[SecondFactorSamples];
                 for (var j = 0; j < groups[i].Length; j++)
                 {
-                    groups[i][j] = new List<double>();
+                    groups[i][j] = [];
                 }
             }
 
@@ -213,20 +213,21 @@ namespace Accord.Statistics.Testing
                 sets[i] = new double[SecondFactorSamples][];
                 for (var j = 0; j < sets[i].Length; j++)
                 {
-                    sets[i][j] = groups[i][j].ToArray();
+                    sets[i][j] = [.. groups[i][j]];
                 }
             }
 
             Replications = sets[0][0].Length;
 
             // Assert equal number of replicates
-            for (var i = 0; i < sets.Length; i++)
+            foreach (var item in sets)
             {
-                for (var j = 0; j < sets[i].Length; j++)
+                foreach (var entry in item)
                 {
-                    if (sets[i][j].Length != Replications)
+                    if (entry.Length != Replications)
                     {
-                        throw new ArgumentException("Samples do not have the same number of replicates.", "samples");
+                        throw new ArgumentException("Samples do not have the same number of replicates.",
+                            nameof(samples));
                     }
                 }
             }
@@ -257,13 +258,14 @@ namespace Accord.Statistics.Testing
             Observations = FirstFactorSamples * SecondFactorSamples * Replications;
 
             // Assert equal number of replicates
-            for (var i = 0; i < samples.Length; i++)
+            foreach (var sample in samples)
             {
-                for (var j = 0; j < samples[i].Length; j++)
+                foreach (var element in sample)
                 {
-                    if (samples[i][j].Length != Replications)
+                    if (element.Length != Replications)
                     {
-                        throw new ArgumentException("Samples do not have the same number of replicates.", "samples");
+                        throw new ArgumentException("Samples do not have the same number of replicates.",
+                            nameof(samples));
                     }
                 }
             }
@@ -330,7 +332,7 @@ namespace Accord.Statistics.Testing
 
 
             // Step 2. Calculate the total mean (grand mean)
-            totalMean = sum / (FirstFactorSamples * SecondFactorSamples);
+            totalMean = sum / ((double)FirstFactorSamples * SecondFactorSamples);
 
 
             computeFactorMeans(samples);
@@ -342,8 +344,7 @@ namespace Accord.Statistics.Testing
 
             var errorSumOfSquares = computeErrorSumOfSquares(samples);
 
-            double aSumOfSquares, bSumOfSquares;
-            computeFactorSumsOfSquares(out aSumOfSquares, out bSumOfSquares);
+            computeFactorSumsOfSquares(out var aSumOfSquares, out var bSumOfSquares);
 
 
             // Step 9. Compute interaction sum of squares
@@ -355,10 +356,9 @@ namespace Accord.Statistics.Testing
             var abMeanSquares = abSumOfSquares / abDegreesOfFreedom;
             var errorMeanSquares = errorSumOfSquares / errorDegreesOfFreedom;
 
-            FTest aSignificance, bSignificance, abSignificance;
             createSignificances(type, aMeanSquares, bMeanSquares, abMeanSquares, errorMeanSquares,
                 aDegreesOfFreedom, bDegreesOfFreedom, abDegreesOfFreedom, errorDegreesOfFreedom,
-                out aSignificance, out bSignificance, out abSignificance);
+                out var aSignificance, out var bSignificance, out var abSignificance);
 
             createSources(cellSumOfSquares, aSumOfSquares, bSumOfSquares, abSumOfSquares,
                 errorSumOfSquares, totalSumOfSquares,

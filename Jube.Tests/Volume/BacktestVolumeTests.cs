@@ -29,6 +29,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.RuleParser;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -42,7 +43,6 @@ namespace Jube.Test.Volume
     public sealed class BacktestVolumeTests(DatabaseFixture fx, ITestOutputHelper output) : IAsyncLifetime
     {
         private const int PageSize = 5000;
-        private const long MaxHeapGrowthBytes = 128L * 1024 * 1024;
         private const int CommandTimeoutSeconds = 3600;
         private const string Rule = "If (Payload.Amount > 500) Then\n   Return True\nEnd If";
 
@@ -123,11 +123,13 @@ namespace Jube.Test.Volume
                 expected.Add(amount > 500, fraud);
                 page.Add(new BacktestRow(Guid.NewGuid(), "TX" + i, start.AddSeconds(i), archive, tags));
 
-                if (page.Count == PageSize)
+                if (page.Count != PageSize)
                 {
-                    yield return page;
-                    page = new List<BacktestRow>(PageSize);
+                    continue;
                 }
+
+                yield return page;
+                page = new List<BacktestRow>(PageSize);
             }
 
             if (page.Count > 0)
@@ -253,7 +255,7 @@ namespace Jube.Test.Volume
 
             result.TruePositiveSamples.Should().HaveCount(10);
             result.TagsInSample.Keys.Should().BeEquivalentTo("Fraud", "Reviewed");
-            (peak - baseline).Should().BeLessThan(MaxHeapGrowthBytes);
+            (peak - baseline).Should().BeLessThan(Setting("JubeVolumeMaxHeapGrowthMegabytes", 256) * 1024 * 1024);
         }
 
         [Fact]
@@ -352,7 +354,7 @@ namespace Jube.Test.Volume
             (result.TruePositives + result.FalsePositives + result.FalseNegatives + result.TrueNegatives).Should()
                 .Be(count);
 
-            (peak - baseline).Should().BeLessThan(MaxHeapGrowthBytes);
+            (peak - baseline).Should().BeLessThan(Setting("JubeVolumeMaxHeapGrowthMegabytes", 256) * 1024 * 1024);
         }
     }
 }

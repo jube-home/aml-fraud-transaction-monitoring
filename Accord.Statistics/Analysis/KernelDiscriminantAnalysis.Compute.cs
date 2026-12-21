@@ -151,7 +151,7 @@ namespace Accord.Statistics.Analysis
                 {
                     // No component will be kept.
                     eigs = new double[dimension, 0];
-                    evals = new double[0];
+                    evals = [];
                 }
             }
         }

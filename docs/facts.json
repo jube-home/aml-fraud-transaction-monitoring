@@ -1,0 +1,19 @@
+{
+  "source": "Written by the build of Jube.App; never edited by hand.",
+  "agents": {
+    "domains": 10,
+    "supervisors": 42,
+    "leafAgents": 233,
+    "leavesStraightToDomain": 23,
+    "toolsAssigned": 2265,
+    "operations": 1403,
+    "read": 1004,
+    "write": 332,
+    "delete": 67,
+    "landlordOnly": 133
+  },
+  "docs": {
+    "words": 1837857,
+    "chunks": 221109
+  }
+}

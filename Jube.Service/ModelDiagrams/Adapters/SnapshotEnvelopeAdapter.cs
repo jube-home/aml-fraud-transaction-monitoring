@@ -27,7 +27,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             this.kinds = kinds.ToDictionary(k => k.Kind, StringComparer.OrdinalIgnoreCase);
         }
 
-        public IReadOnlyCollection<string> Kinds => kinds.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
+        public IReadOnlyCollection<string> Kinds => [.. kinds.Keys.OrderBy(k => k, StringComparer.Ordinal)];
         public string Name => "SnapshotEnvelope";
 
         public double? Detect(JToken model)

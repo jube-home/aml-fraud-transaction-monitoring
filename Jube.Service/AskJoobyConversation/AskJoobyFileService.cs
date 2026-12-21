@@ -12,18 +12,32 @@
  */
 
 using System.ComponentModel;
+using System.Text;
 using FluentValidation.Results;
 using Jube.AskJooby.Security;
+using Jube.AskJooby.Settings;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.AskJoobyConversation;
 using Jube.Resources;
 using Jube.Service.Agent.Models;
+using Jube.Service.AskJoobyConversation.Models;
+using Jube.Service.AskJoobyConversation.Pdf;
+using Jube.Service.AskJoobyConversation.Pdf.Exceptions;
+using Jube.Service.AskJoobyConversation.Pdf.Interfaces;
+using Jube.Service.AskJoobyConversation.Pdf.Models;
 using Jube.Service.Exceptions.AskJoobyConversation;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.CaseFile;
 using Jube.Service.Security;
+using Jube.UploadScan;
+using Jube.UploadScan.Exceptions;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
+using Jube.Validations.AskJoobyConversation;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -31,12 +45,15 @@ namespace Jube.Service.AskJoobyConversation
 {
     public sealed class AskJoobyFileService
     {
-        public const long MaxFileSizeBytes = 10 * 1024 * 1024;
+        public const string ImageSettingKey = "AskJoobyAllowImageAttachments";
         public static readonly string[] TextExtensions = [".txt", ".md", ".csv", ".json", ".log"];
-        public static readonly string[] AllowedExtensions = TextExtensions;
         private static readonly int[] permissions = [AskJoobyPermissions.Access];
         private readonly ILog auditLog;
         private readonly AskJoobyConversationRepository conversationRepository;
+        private readonly DbContext dbContext;
+        private readonly IAskJoobyPdfExtractor pdfExtractor;
+        private readonly IUploadScanGate uploadScanGate;
+        private readonly IAskJoobySettings? settings;
         private readonly AskJoobyFileRepository fileRepository;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -47,8 +64,13 @@ namespace Jube.Service.AskJoobyConversation
 
         private AskJoobyFileService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings)
+            IStringLocalizer strings, IAskJoobySettings? settings, IUploadScanGate uploadScanGate,
+            IAskJoobyPdfExtractor pdfExtractor)
         {
+            this.dbContext = dbContext;
+            this.settings = settings;
+            this.uploadScanGate = uploadScanGate;
+            this.pdfExtractor = pdfExtractor;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -56,13 +78,8 @@ namespace Jube.Service.AskJoobyConversation
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
-            conversationRepository = new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName);
-            fileRepository = new AskJoobyFileRepository(dbContext, tenantRegistryId, userName);
-        }
-
-        private static ValidationResult ToValidationResult(string propertyName, string message)
-        {
-            return new ValidationResult([new ValidationFailure(propertyName, message)]);
+            conversationRepository = new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName, true);
+            fileRepository = new AskJoobyFileRepository(dbContext, tenantRegistryId, userName, true);
         }
 
         private static AskJoobyFileDto ToDto(AskJoobyFile file)
@@ -83,7 +100,7 @@ namespace Jube.Service.AskJoobyConversation
 
         private void EnsurePermitted(string op)
         {
-            if (permissionValidation.Validate(permissions))
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(permissions))
             {
                 return;
             }
@@ -96,17 +113,28 @@ namespace Jube.Service.AskJoobyConversation
             throw new ForbiddenException(strings[AskJoobyConversationResources.PermissionDenied], permissions);
         }
 
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
         public static Task<AskJoobyFileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token);
+                LogManager.GetLogger("Jube.Audit"), token: token);
+        }
+
+        public static Task<AskJoobyFileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IAskJoobySettings? settings, IUploadScanGate? uploadScanGate, CancellationToken token = default)
+        {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), settings, uploadScanGate, token: token);
         }
 
         internal static async Task<AskJoobyFileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
-            CancellationToken token = default)
+            IAskJoobySettings? settings = null, IUploadScanGate? uploadScanGate = null,
+            IAskJoobyPdfExtractor? pdfExtractor = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyConversationResources));
 
@@ -137,7 +165,8 @@ namespace Jube.Service.AskJoobyConversation
                 .ConfigureAwait(false);
 
             return new AskJoobyFileService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
-                log, auditLog, serviceChangeBus, strings);
+                log, auditLog, serviceChangeBus, strings, settings, uploadScanGate ?? UploadScanGateProvider.Current,
+                pdfExtractor ?? AskJoobyPdfExtractionGate.Shared);
         }
 
         [Description("Lists the files attached to one AskJooby conversation.")]
@@ -178,16 +207,18 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
-        [Description("Uploads a file, attaching it to an AskJooby conversation. Not idempotent.")]
+        [Description("Uploads a file, attaching it to an AskJooby conversation. Three kinds are accepted, decided " +
+                     "from the content as well as the name: text (.txt, .md, .csv, .json, .log, at most 10MB), PDF " +
+                     "(.pdf, at most 10MB and 50 pages, not password protected, read into markdown with its images) " +
+                     "and image (.png, .jpg, .jpeg, .gif, .webp, at most 5MB and 40 million pixels, only while image " +
+                     "attachments are switched on). A conversation holds at most 50MB. A file may be refused by the malware " +
+                     "scan. Not idempotent.")]
         [ServiceOperation("AskJoobyFileUpload", OperationKind.Write, Idempotent = false)]
         public async Task<AskJoobyFileDto> UploadAsync(
             [Description("The conversation's Id.")]
             int conversationId,
-            [Description("The file's raw bytes.")] Stream content,
-            [Description("The original file name.")]
-            string fileName,
-            [Description("The uploaded file's content type.")]
-            string contentType,
+            [Description("The file's name, claimed type and raw bytes.")]
+            AskJoobyFileUploadRequestDto request,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobyFile", "Upload", userName, tenantRegistryId, auditLog, log,
@@ -205,32 +236,54 @@ namespace Jube.Service.AskJoobyConversation
                     throw new NotFoundException(strings[AskJoobyConversationResources.NotFound]);
                 }
 
-                var extension = Path.GetExtension(fileName).ToLowerInvariant();
-
-                if (!AllowedExtensions.Contains(extension))
+                var safe = new AskJoobyFileUploadRequestDto
                 {
-                    throw new DtoValidationException(ToValidationResult(
-                        nameof(fileName), strings[AskJoobyConversationResources.FileTypeNotAllowed]));
+                    FileName = CaseFileName.Clean(request.FileName),
+                    ContentType = request.ContentType,
+                    Content = request.Content
+                };
+
+                var validation = await new AskJoobyFileUploadValidator(strings).ValidateAsync(safe, token)
+                    .ConfigureAwait(false);
+
+                if (!validation.IsValid)
+                {
+                    throw new DtoValidationException(validation);
                 }
 
-                await using var buffer = new MemoryStream();
-                await content.CopyToAsync(buffer, token).ConfigureAwait(false);
+                var name = safe.FileName!;
+                var content = safe.Content!;
+                var type = CheckContent(name, content);
+                var held = await fileRepository.SumSizeByConversationAsync(conversationId, token)
+                    .ConfigureAwait(false);
 
-                if (buffer.Length > MaxFileSizeBytes)
+                EnsureWithinBudget(held + content.LongLength);
+
+                var imagesAllowed = await ImagesAllowedAsync(token).ConfigureAwait(false);
+
+                if (type.Kind == AskJoobyContentKind.Image && !imagesAllowed)
                 {
-                    throw new DtoValidationException(ToValidationResult(nameof(fileName),
-                        strings[AskJoobyConversationResources.FileTooLarge, MaxFileSizeBytes / (1024 * 1024)]));
+                    throw Refused("ImagesSwitchedOff", strings[AskJoobyConversationResources.ImagesSwitchedOff]);
                 }
 
-                var saved = await fileRepository.InsertAsync(new AskJoobyFile
+                await ScanAsync(name, content, token).ConfigureAwait(false);
+
+                var children = type.Kind == AskJoobyContentKind.Pdf
+                    ? await ExtractAsync(conversationId, name, content, imagesAllowed, token).ConfigureAwait(false)
+                    : [];
+
+                EnsureWithinBudget(held + content.LongLength + children.Sum(child => child.Size ?? 0));
+
+                var saved = await InsertAsync(new AskJoobyFile
                 {
                     AskJoobyConversationId = conversationId,
-                    Object = buffer.ToArray(),
-                    Name = fileName,
-                    ContentType = contentType,
-                    Extension = extension,
-                    Size = buffer.Length
-                }, token).ConfigureAwait(false);
+                    Object = content,
+                    Name = name,
+                    ContentType = type.MediaType,
+                    Extension = Path.GetExtension(name).ToLowerInvariant(),
+                    Size = content.LongLength,
+                    KindId = (short)AskJoobyFileKind.Upload
+                }, children, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Created();
@@ -238,7 +291,7 @@ namespace Jube.Service.AskJoobyConversation
                 if (log.IsInfoEnabled)
                 {
                     log.Info($"AskJoobyFile.Upload: uploaded id={saved.Id} conversationId={conversationId} " +
-                             $"user={userName}");
+                             $"kind={type.Kind} children={children.Count} user={userName}");
                 }
 
                 return ToDto(saved);
@@ -274,6 +327,181 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
+        private AskJoobyContentType CheckContent(string name, byte[] content)
+        {
+            var claimed = AskJoobyAttachmentTypePolicy.ForExtension(name)
+                          ?? throw Refused("FileContentMismatch",
+                              strings[AskJoobyConversationResources.FileContentMismatch]);
+
+            var limit = claimed.Kind switch
+            {
+                AskJoobyContentKind.Pdf => AskJoobyAttachmentLimits.PdfBytes,
+                AskJoobyContentKind.Image => AskJoobyAttachmentLimits.ImageBytes,
+                _ => AskJoobyAttachmentLimits.TextFileBytes
+            };
+
+            if (content.LongLength > limit)
+            {
+                throw Refused("FileTooLarge",
+                    strings[AskJoobyConversationResources.FileTooLarge, limit / (1024 * 1024)]);
+            }
+
+            var type = AskJoobyAttachmentTypePolicy.Decide(name, content)
+                       ?? throw Refused("FileContentMismatch",
+                           strings[AskJoobyConversationResources.FileContentMismatch]);
+
+            if (type.Kind != AskJoobyContentKind.Image)
+            {
+                return type;
+            }
+
+            if (!AskJoobyImageHeader.TryRead(content, out var width, out var height))
+            {
+                throw Refused("ImageUnreadable", strings[AskJoobyConversationResources.ImageUnreadable]);
+            }
+
+            return (long)width * height > AskJoobyAttachmentLimits.ImagePixels
+                ? throw Refused("ImageTooLarge", strings[AskJoobyConversationResources.ImageTooLarge,
+                    AskJoobyAttachmentLimits.ImagePixels / 1_000_000])
+                : type;
+        }
+
+        private void EnsureWithinBudget(long bytes)
+        {
+            if (bytes > AskJoobyAttachmentLimits.ConversationBytes)
+            {
+                throw Refused("ConversationFileBudgetReached",
+                    strings[AskJoobyConversationResources.ConversationFileBudgetReached,
+                        AskJoobyAttachmentLimits.ConversationBytes / (1024 * 1024)]);
+            }
+        }
+
+        private async Task<bool> ImagesAllowedAsync(CancellationToken token)
+        {
+            var snapshot = settings is null
+                ? AskJoobySettingsSnapshot.FromEnvironment(null)
+                : await settings.SnapshotAsync(tenantRegistryId, token).ConfigureAwait(false);
+
+            return snapshot.Flag(ImageSettingKey);
+        }
+
+        private async Task ScanAsync(string name, byte[] content, CancellationToken token)
+        {
+            try
+            {
+                await uploadScanGate.EnsureCleanAsync(
+                    new UploadScanSubject(UploadScanSource.AskJoobyFile, tenantRegistryId, userName, name), content,
+                    token).ConfigureAwait(false);
+            }
+            catch (UploadScanRefusedException ex)
+                when (ex.Outcome is UploadScanOutcome.Infected or UploadScanOutcome.Blocked)
+            {
+                throw Refused("FileRejectedByScanner", strings[AskJoobyConversationResources.FileRejectedByScanner]);
+            }
+            catch (UploadScanRefusedException)
+            {
+                throw Refused("FileScanUnavailable", strings[AskJoobyConversationResources.FileScanUnavailable]);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Error($"AskJoobyFile.Upload: the malware scanner failed user={userName}", ex);
+
+                throw Refused("FileScanUnavailable", strings[AskJoobyConversationResources.FileScanUnavailable]);
+            }
+        }
+
+        private async Task<List<AskJoobyFile>> ExtractAsync(int conversationId, string name, byte[] content,
+            bool includeImages, CancellationToken token)
+        {
+            AskJoobyPdfExtraction extraction;
+
+            try
+            {
+                extraction = await pdfExtractor.ExtractAsync(content, includeImages, token).ConfigureAwait(false);
+            }
+            catch (AskJoobyPdfRefusedException ex)
+            {
+                throw Refused($"Pdf{ex.Reason}", PdfRefusal(ex.Reason));
+            }
+
+            var markdown = Encoding.UTF8.GetBytes(extraction.Markdown);
+
+            List<AskJoobyFile> children =
+            [
+                Child(conversationId, AskJoobyAttachmentNames.Child(name, string.Empty, ".md"), "text/markdown",
+                    markdown, AskJoobyFileKind.ExtractedText),
+                .. extraction.Images.Select(image => Child(conversationId,
+                    AskJoobyAttachmentNames.Child(name, "." + image.Label,
+                        image.MediaType == "image/jpeg" ? ".jpg" : ".png"),
+                    image.MediaType, image.Bytes, AskJoobyFileKind.ExtractedImage))
+            ];
+
+            return children;
+        }
+
+        private static AskJoobyFile Child(int conversationId, string name, string mediaType, byte[] content,
+            AskJoobyFileKind kind)
+        {
+            return new AskJoobyFile
+            {
+                AskJoobyConversationId = conversationId,
+                Object = content,
+                Name = name,
+                ContentType = mediaType,
+                Extension = Path.GetExtension(name).ToLowerInvariant(),
+                Size = content.LongLength,
+                KindId = (short)kind
+            };
+        }
+
+        private string PdfRefusal(AskJoobyPdfRefusal reason)
+        {
+            return reason switch
+            {
+                AskJoobyPdfRefusal.Encrypted => strings[AskJoobyConversationResources.PdfEncrypted],
+                AskJoobyPdfRefusal.TooManyPages => strings[AskJoobyConversationResources.PdfTooManyPages,
+                    AskJoobyAttachmentLimits.PdfPages],
+                AskJoobyPdfRefusal.Empty => strings[AskJoobyConversationResources.PdfEmpty],
+                AskJoobyPdfRefusal.TimedOut => strings[AskJoobyConversationResources.PdfTimedOut],
+                AskJoobyPdfRefusal.Busy => strings[AskJoobyConversationResources.PdfBusy],
+                _ => strings[AskJoobyConversationResources.PdfUnreadable]
+            };
+        }
+
+        private async Task<AskJoobyFile> InsertAsync(AskJoobyFile parent, List<AskJoobyFile> children,
+            CancellationToken token)
+        {
+            if (children.Count == 0)
+            {
+                return await fileRepository.InsertAsync(parent, token).ConfigureAwait(false);
+            }
+
+            await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+
+            var saved = await fileRepository.InsertAsync(parent, token).ConfigureAwait(false);
+
+            foreach (var child in children)
+            {
+                child.ParentAskJoobyFileId = saved.Id;
+                await fileRepository.InsertAsync(child, token).ConfigureAwait(false);
+            }
+
+            await transaction.CommitAsync(token).ConfigureAwait(false);
+
+            return saved;
+        }
+
+        private DtoValidationException Refused(string code, string message)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"AskJoobyFile.Upload: refused ({code}) user={userName}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+                [new ValidationFailure(nameof(AskJoobyFileUploadRequestDto.Content), message) { ErrorCode = code }]));
+        }
+
         [Description("Downloads one previously-uploaded file's raw bytes.")]
         [ServiceOperation("AskJoobyFileDownload", OperationKind.Read, Idempotent = true)]
         public async Task<(byte[] Content, string ContentType, string Name)> DownloadAsync(
@@ -295,7 +523,9 @@ namespace Jube.Service.AskJoobyConversation
 
                 op.Entity(fileId);
 
-                return (file.Object, file.ContentType ?? "application/octet-stream", file.Name ?? "file");
+                var content = file.Object ?? [];
+
+                return (content, CaseFileContentSniffer.Sniff(content), file.Name ?? "file");
             }
             catch (ForbiddenException)
             {

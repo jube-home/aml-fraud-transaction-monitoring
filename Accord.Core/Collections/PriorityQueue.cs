@@ -542,17 +542,7 @@ namespace Accord.Collections
                 return false;
             }
 
-            if (nodes[childIndex].IsEmpty)
-            {
-                return false;
-            }
-
-            if (!HasHigherPriority(childIndex, currentIndex))
-            {
-                return false;
-            }
-
-            return true;
+            return !nodes[childIndex].IsEmpty && HasHigherPriority(childIndex, currentIndex);
         }
 
         /// <summary>

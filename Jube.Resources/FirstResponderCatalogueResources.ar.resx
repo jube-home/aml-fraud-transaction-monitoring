@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>أعمال تنتظر في الطابور خيطًا من مجمع الخيوط</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>متوسط عدد عناصر العمل المنتظرة في طابور مجمع خيوط .NET على عقدة خلال النافذة. تُبقي العقدة السليمة هذه القيمة عند الصفر؛ ويعني متوسط يزيد على واحد أن الطلبات والمؤقتات تنتظر خيطًا، مما يؤخر الاستجابات ويجعل المهل تنقضي متأخرة.</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>قفزة في طابور مجمع الخيوط</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من عناصر العمل رُصد منتظرًا في طابور مجمع خيوط .NET على عقدة خلال النافذة. تعني دفعة بهذا العمق أن العقدة عانت من نقص الخيوط في عينة واحدة على الأقل.</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>الخيوط المشغولة تفوق عدد الأنوية بكثير</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>أكبر عدد من عمال مجمع الخيوط كانوا مشغولين في آن واحد على عقدة، مقسومًا على عدد معالجاتها. إذا تجاوز عدد الأنوية بكثير فهذا يعني أن الخيوط محجوبة لا أنها تعمل.</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>خُنقت الحاوية في استخدام CPU</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>عدد فترات المجدول خلال النافذة التي استهلكت فيها حاوية العقدة حصتها الكاملة من CPU فأُوقفت حتى الفترة التالية. أي خنق يضيف توقفات تصل إلى فترة كاملة لكل طلب.</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>جمع البيانات المهملة يوقف العقدة</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>نسبة النافذة التي قضتها العقدة متوقفة بسبب جمع البيانات المهملة.</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>العقدة قريبة من استنفاد CPU بالكامل</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>وقت CPU الذي استهلكته العقدة خلال النافذة كنسبة مما تسمح به أنويتها أو حد حاويتها.</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>الحاوية قريبة من حد ذاكرتها</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>أعلى استخدام للذاكرة من حاوية العقدة خلال النافذة كنسبة من حدها. عند بلوغ الحد تُنهى الحاوية قسرًا.</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>الخيوط تتنافس على الأقفال</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>عدد المرات في الثانية التي اضطر فيها خيط على العقدة إلى انتظار قفل يحتجزه خيط آخر.</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات مقاييس بيئة تشغيل .NET</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من مقاييس بيئة تشغيل .NET ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص بيئة تشغيل .NET</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص بيئة تشغيل .NET أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>مهمة خلفية تفشل باستمرار</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>عدد مرات التشغيل المتتالية التي فشلت فيها مهمة خلفية عند آخر عينة لها في النافذة. ثلاث مرات أو أكثر هو الحد الذي تسجل عنده المنصة نفسها المهمة على أنها فاشلة.</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>مهمة خلفية تبدو عالقة</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>المدة التي قضتها مهمة خلفية داخل دورة واحدة عند آخر عينة لها في النافذة. عشر دقائق هي القيمة الافتراضية للمنصة نفسها لاعتبار المهمة عالقة.</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>فشلت معظم مرات تشغيل مهمة خلفية</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>نسبة مرات التشغيل التي نفذتها مهمة خلفية خلال النافذة وانتهت بالفشل.</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات عدادات المهام الخلفية</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من عدادات المهام الخلفية ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص المهام الخلفية</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص المهام الخلفية أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>قائمة انتظار خلفية عميقة</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>عدد العناصر التي احتوتها قائمة انتظار خلفية عند آخر عينة لها في النافذة. عشرة آلاف هي القيمة الافتراضية للمنصة نفسها لتسجيل قائمة الانتظار على أنها عميقة؛ والعمل فيها ينتظر أطول من المعتاد.</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>قائمة انتظار خلفية أسقطت أعمالًا</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>عدد العناصر التي أسقطتها قائمة انتظار خلفية خلال النافذة لأنها كانت ممتلئة. العمل المُسقَط يضيع.</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>أعمال تنتظر في قائمة انتظار منذ وقت طويل</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>أطول مدة انتظرها أي عنصر في قائمة انتظار خلفية عند عينة خلال النافذة.</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>عمليات إطلاق إجراءات ميتة في صندوق الصادر</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>عدد صفوف صندوق صادر الإجراءات التي كانت في حالة Dead عند آخر عينة في النافذة. الصف الميت هو إطلاق إجراء ضاع؛ ولا تُعاد محاولته أبدًا.</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>قائمة انتظار AMQP فيها رسائل بلا مستهلك</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>عدد الرسائل التي احتوتها قائمة انتظار AMQP عند آخر عينة لها في النافذة بينما لم يكن لها مستهلك، فلم يكن شيء يفرغها.</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>مجمع اتصالات قاعدة البيانات يكاد ينفد</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>أكبر عدد من اتصالات قاعدة البيانات كانت قيد الاستخدام على عقدة عند عينة في النافذة كنسبة من الحد الأقصى الذي يسمح به مجمعها. عند بلوغ الحد تنتظر الطلبات اتصالًا.</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات عدادات قوائم الانتظار الخلفية</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من عدادات قوائم الانتظار الخلفية ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص قوائم الانتظار الخلفية</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص قوائم الانتظار الخلفية أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>قائمة انتظار رسائل عميقة</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>عدد الرسائل التي احتوتها قائمة انتظار لمستأجر ونموذج عند آخر عينة لها في النافذة. العمل فيها ينتظر أطول من المعتاد.</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>أُعيدت رسائل إلى قائمة انتظارها</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>عدد الرسائل التي أعادتها العقد إلى رأس قائمة انتظار خلال النافذة بعد فشل. تُعاد محاولتها حتى تنجح.</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>نُقلت رسائل إلى الرسائل الميتة</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>عدد رسائل قائمة انتظار كُتبت في جدول الرسائل الميتة خلال النافذة. لا تُعالَج حتى يعيد مشغّل تشغيلها.</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>قائمة انتظار رسائل لا تُفرَّغ</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>عدد الرسائل التي احتوتها قائمة انتظار عند آخر عينة لها في النافذة حيث لم تعالج أي عقدة أيًا من رسائلها طوال النافذة.</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص عدادات قوائم انتظار الرسائل</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص عدادات قوائم انتظار الرسائل أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>لدى موازن التحميل خادم غير عامل</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما أبلغ موازن التحميل عن خادم بأنه عامل أو مفتوح أو غير مفحوص عند آخر عينة له في النافذة، وإلا فالقيمة 0. الخادم غير العامل لا يتلقى أي حركة مرور.</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>فشلت فحوص السلامة في موازن التحميل</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>عدد فحوص السلامة لخادم التي عدّها موازن التحميل فاشلة خلال النافذة.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>خادم يستجيب بأخطاء</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>نسبة استجابات خادم خلال النافذة التي كانت 5xx، من مجموع استجاباته 2xx و5xx معًا. لا يُقيَّم إلا حيث كانت هناك عشرون استجابة على الأقل.</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>طلبات في الطابور لدى موازن التحميل</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من الطلبات وضعها موازن التحميل في الطابور لخادم عند عينة في النافذة. أي طابور يعني أن الخادم لم يكن لديه منفذ شاغر.</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>تعذر الوصول إلى هدف عبر موازن التحميل</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>نسبة المجسات عبر موازن التحميل إلى هدف التي فشلت خلال النافذة.</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>كان الاتصال عبر موازن التحميل بطيئًا</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>أطول وقت استغرقه مجس للاتصال بهدف عبر موازن التحميل خلال النافذة. على شبكة محلية يستغرق الاتصال نحو ميلي ثانية واحدة.</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>الشبكة المتراكبة غير متسقة بشأن خدمة</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>نسبة العينات خلال النافذة التي اختلفت فيها العناوين التي حلّتها الشبكة المتراكبة لخدمة عن عناوين مهامها العاملة. الحركة المرسلة إلى عنوان لا تقف خلفه مهمة تتعلق.</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات حالات موازن التحميل</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من حالات موازن التحميل ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص موازن التحميل والشبكة المتراكبة</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص موازن التحميل والشبكة المتراكبة أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>مدفوعات محتجزة تجاوزت موعدها</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>عدد مدفوعات نموذج لا تزال محتجزة رغم انقضاء فترة الاحتجاز للنطاق الذي احتجزها بحلول نهاية النافذة. لا شيء يفرج عنها أو يرفضها تلقائيًا. الموضوع هو النموذج.</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص المدفوعات المحتجزة</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص المدفوعات المحتجزة أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>استدعاءات تتجاوز المهلة غير المتزامنة الضمنية</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>نسبة استدعاءات نموذج على عقدة خلال النافذة التي تجاوزت المهلة غير المتزامنة الضمنية فأُجيب عنها بسجل رأسي. لا يُقيَّم إلا حيث كان هناك عشرون استدعاءً على الأقل.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>استدعاءات فشلت بعد الرد على مستدعيها</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>عدد استدعاءات نموذج على عقدة خلال النافذة التي انتهت مهلتها بالنسبة للمستدعي ثم فشلت في الخلفية، فلم تُعالَج المعاملة.</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>كان استدعاء نموذج بطيئًا جدًا</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>أطول وقت استغرقه استدعاء واحد لنموذج على عقدة خلال النافذة، مقيسًا داخل المحرك.</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>استدعاءات النماذج بطيئة في المتوسط</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>متوسط الوقت الذي استغرقه استدعاء نموذج على عقدة خلال النافذة، مقيسًا داخل المحرك. لا يُقيَّم إلا حيث كان هناك عشرون استدعاءً على الأقل.</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>سجلت الاستدعاءات خطوات بطيئة</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>عدد المرات التي استغرقت فيها خطوة من استدعاء نموذج على عقدة وقتًا أطول من حد التحذير الخاص بها خلال النافذة.</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>تراكم الاستدعاءات غير المتزامنة</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>عدد الاستدعاءات غير المتزامنة المنتظرة على عقدة عند آخر عينة في النافذة.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>كثير من الاستدعاءات المنتهية مهلتها كانت لا تزال قيد التشغيل</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من الاستدعاءات كانت عقدة تشغّلها في الخلفية بعد انتهاء مهلتها بالنسبة لمستدعيها، عند عينة في النافذة. العقدة التي لا تواكب الحمل تراكمها.</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>تراكم إنشاء القضايا</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>عدد القضايا المنتظرة للإنشاء على عقدة عند آخر عينة في النافذة.</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>تراكم الإشعارات</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>عدد الإشعارات المنتظرة للإرسال على عقدة عند آخر عينة في النافذة.</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>تراكم خطافات الويب</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>عدد خطافات الويب المنتظرة للإرسال على عقدة عند آخر عينة في النافذة.</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>تراكم الوسم</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>عدد الوسوم المنتظرة للكتابة على عقدة عند آخر عينة في النافذة.</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات عدادات نماذج المحرك</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من عدادات نماذج المحرك ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص عدادات نماذج المحرك</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص عدادات نماذج المحرك أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>توقفت عقدة محرك عن الإبلاغ</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>عدد الثواني منذ آخر مرة أبلغت فيها عقدة محرك أنها حية. دقيقتان هما تسامح المنصة نفسها لاعتبار العقدة حية. لا يُقيَّم إلا لنافذة تنتهي الآن، وللعقد التي وردت منها إشارة خلال الساعة الأخيرة فقط.</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>سجلت مزامنة النماذج أخطاء</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>عدد الأخطاء المسجلة أثناء تحميل عقد المحرك لإعدادات النماذج أو تصريفها خلال النافذة.</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص عقد المحرك</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص عقد المحرك أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>طلبات تنتهي بأخطاء</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>نسبة الطلبات التي عالجتها عقدة خلال النافذة وانتهت بخطأ. لا يُقيَّم إلا حيث كان هناك خمسون طلبًا على الأقل.</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>طلبات الاستدعاء الراجع تنتهي مهلتها</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>نسبة طلبات الاستدعاء الراجع على عقدة خلال النافذة التي انتظرت نتيجة حتى انتهت مهلتها. لا يُقيَّم إلا حيث كان هناك عشرة طلبات على الأقل.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>استغرق خادم الويب نفسه أكثر من ثانية للرد</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>أطول وقت استغرقه خادم الويب في عقدة للرد على طلب إلى مسار خلال النافذة، مقيسًا من الخادم منذ وصول الطلب حتى كتابة الاستجابة. لا يحتاج إلى موازن تحميل. حيث تنتهي مهلة المستدعين وتبقى هذه القيمة منخفضة، يكون الوقت قد ضاع قبل وصول الطلب إلى العقدة أو بعد مغادرة الاستجابة لها. تُستبعد المسارات التي تُبقي تدفقًا مفتوحًا.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>خادم الويب بطيء في المتوسط</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>متوسط الوقت الذي استغرقه خادم الويب في عقدة للرد على طلب إلى مسار خلال النافذة، مقيسًا من الخادم. لا يُقيَّم إلا حيث كان هناك عشرون طلبًا على الأقل. تُستبعد المسارات التي تُبقي تدفقًا مفتوحًا.</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>مسار يستجيب بأخطاء خادم</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>نسبة الطلبات إلى مسار على عقدة خلال النافذة التي أجاب عنها خادم الويب بحالة 5xx. لا يُقيَّم إلا حيث كان هناك خمسون طلبًا على الأقل.</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>اتصالات في الطابور لدى خادم الويب</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من الاتصالات قبلها خادم الويب في عقدة ولم يبدأ خدمتها بعد، عند عينة في النافذة. تصطف الاتصالات هنا عندما لا يكون لدى مجمع الخيوط خيط شاغر لبدئها، ويراها المستدعون استجابة بطيئة لا تظهر في توقيتات الخادم نفسه.</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>طلبات في الطابور لدى خادم الويب</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من الطلبات تلقاها خادم الويب في عقدة على اتصالات مفتوحة ولم يبدأ خدمتها بعد، عند عينة في النافذة.</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>كثير من الطلبات كانت قيد التنفيذ في آن واحد</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من الطلبات كان خادم الويب في عقدة يخدمها في اللحظة نفسها، عند عينة في النافذة.</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات عدادات HTTP</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من عدادات HTTP ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص عدادات HTTP</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص عدادات HTTP أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>جلسات قاعدة البيانات تنتظر أقفالًا</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من جلسات قاعدة البيانات التي كانت تنتظر قفلًا عند عينة في النافذة.</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>استعلام قاعدة بيانات استمر طويلًا</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>أطول مدة كان استعلام قيد التشغيل خلالها عند عينة في النافذة.</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>رصدت قاعدة البيانات حالات جمود</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>عدد حالات الجمود التي رصدتها قاعدة البيانات خلال النافذة.</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>نسخة متماثلة متأخرة عن الأساسية</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>أقصى تأخر لنسخة متماثلة عن الأساسية عند عينة في النافذة.</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>قاعدة البيانات تقرأ من القرص</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>أدنى نسبة من قراءات الكتل خدمتها قاعدة البيانات من الذاكرة عند عينة في النافذة.</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>تراجع كثير من معاملات قاعدة البيانات</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>نسبة المعاملات خلال النافذة التي تم التراجع عنها. لا يُقيَّم إلا حيث كانت هناك مئة معاملة على الأقل.</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>نسخة احتياطية بطيئة في إعادة التطبيق</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>أقصى تأخر لنسخة احتياطية في إعادة تطبيق ما تلقته، عند عينة في النافذة.</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>سجلت قاعدة البيانات أخطاء</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>عدد الأسطر التي سجلتها قاعدة البيانات بمستوى خطأ أو أسوأ خلال النافذة.</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات مقاييس Postgres</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من مقاييس Postgres ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص مقاييس Postgres</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص مقاييس Postgres أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>عقدة غير متصلة بذاكرة التخزين المؤقت</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كانت العقدة متصلة بذاكرة التخزين المؤقت عند آخر عينة لها في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>تراكم أوامر ذاكرة التخزين المؤقت</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من أوامر ذاكرة التخزين المؤقت أرسلتها عقدة أو وضعتها في الطابور ولم تتلقَّ ردها بعد، عند عينة في النافذة.</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>فشلت اتصالات ذاكرة التخزين المؤقت</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>عدد المرات التي فشل فيها اتصال من عقدة بذاكرة التخزين المؤقت خلال النافذة.</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>أبلغ عميل ذاكرة التخزين المؤقت عن أخطاء داخلية</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>عدد الأخطاء الداخلية التي أبلغ عنها عميل ذاكرة التخزين المؤقت في عقدة خلال النافذة.</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>ذاكرة التخزين المؤقت قريبة من حد ذاكرتها</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>أكبر قدر من الذاكرة استخدمته ذاكرة التخزين المؤقت عند عينة في النافذة كنسبة من حدها، حيث يوجد لها حد.</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>أخرجت ذاكرة التخزين المؤقت مفاتيح</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>عدد المفاتيح التي أخرجتها ذاكرة التخزين المؤقت لنقص الذاكرة خلال النافذة. الحالة المُخرَجة يُعاد حسابها أو تضيع.</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>عملاء ذاكرة التخزين المؤقت محجوبون</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>أكبر عدد من العملاء المحجوبين في انتظار ذاكرة التخزين المؤقت عند عينة في النافذة.</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>سجلت ذاكرة التخزين المؤقت أوامر بطيئة</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>عدد الأوامر التي سجلتها ذاكرة التخزين المؤقت على أنها بطيئة خلال النافذة.</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>انقطعت اتصالات ذاكرة التخزين المؤقت أو استُعيدت</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>عدد حالات فشل اتصالات ذاكرة التخزين المؤقت واستعادتها التي سجلتها عقدة خلال النافذة.</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>لا يوجد مثيل مفعّل فيه التوافر العالي لـ RESP</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كان لدى أي مثيل منسق RESP مفعّلًا لمخزن يستطيع إدارته عند عينة في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>لا يوجد قائد لمنسق RESP</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما رأى مثيل قائدًا عند آخر عينة له في النافذة، وإلا فالقيمة 0. من دون قائد لا شيء يُكوّن المخزن أو يصلحه.</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>نصاب etcd لمنسق RESP غير مكتمل</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كان لدى مثيل نصاب etcd عند آخر عينة له في النافذة، وإلا فالقيمة 0. من دونه لا يمكن حدوث أي تجاوز للفشل.</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>نصاب المراقبين لمنسق RESP غير مكتمل</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كان عدد كافٍ من المراقبين حيًا لإعلان وفاة الأساسية عند آخر عينة لمثيل في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>ذاكرة التخزين المؤقت بلا تكرار</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما لم يرَ مثيل أي نسخة متماثلة قادرة على تولي المهمة، أو لم يرَ أساسية، عند آخر عينة له في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>نسخة متماثلة من ذاكرة التخزين المؤقت متأخرة</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>أكبر عدد من البايتات كانت نسخة متماثلة متأخرة به عن الأساسية عند عينة لمثيل في النافذة.</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>حدث تجاوز للفشل في ذاكرة التخزين المؤقت</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>عدد عمليات تجاوز الفشل التي بدأها منسق RESP خلال النافذة.</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>فقد تجاوز للفشل في ذاكرة التخزين المؤقت عمليات كتابة</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>العدد التقديري لبايتات عمليات الكتابة المفقودة بسبب عمليات تجاوز الفشل المكتملة خلال النافذة.</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>حُجب تجاوز للفشل في ذاكرة التخزين المؤقت</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>عدد المرات التي امتنع فيها منسق RESP عن تجاوز للفشل خلال النافذة.</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات مقاييس ذاكرة التخزين المؤقت RESP</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من مقاييس ذاكرة التخزين المؤقت RESP ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص مقاييس ذاكرة التخزين المؤقت RESP</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص مقاييس ذاكرة التخزين المؤقت RESP أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>عضو etcd غير سليم</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما أبلغ عضو etcd أنه سليم عند آخر عينة له في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>عضو etcd لا يرى قائدًا</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما استطاع عضو etcd رؤية قائد عند آخر عينة له في النافذة، وإلا فالقيمة 0. من دون قائد لا تستطيع المجموعة تحديد أي عقدة قاعدة بيانات هي الأساسية.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>تغيّر قائد etcd</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>عدد المرات التي رأى فيها عضو etcd تغيّر القائد خلال النافذة.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>أطلق etcd إنذارًا</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>عدد الإنذارات التي أطلقها عضو etcd عند آخر عينة له في النافذة.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>نفدت مساحة etcd وهو يرفض عمليات الكتابة</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كان إنذار NOSPACE مُطلقًا لدى عضو etcd عند آخر عينة له في النافذة، وإلا فالقيمة 0. لا تستطيع مجموعة قاعدة البيانات الاحتفاظ بقفل القائد أو تجاوز الفشل حتى يُلغى الإنذار.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>قاعدة بيانات etcd تنمو نحو حصتها</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>أكبر حجم لقاعدة بيانات عضو etcd عند عينة في النافذة. عند بلوغ الحصة يرفض etcd عمليات الكتابة. تحقق من أن الضغط التلقائي يعمل وأن الحصة قد رُفعت.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>فشلت مقترحات etcd</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>عدد المقترحات التي فشل عضو etcd في اعتمادها خلال النافذة.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd بطيء في الكتابة إلى القرص</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>أعلى متوسط وقت استغرقه عضو etcd لدفع سجله إلى القرص عند عينة في النافذة. القرص البطيء يجعل انتخابات القائد مرجحة.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>عقدة قاعدة بيانات متأخرة كثيرًا</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>أقصى تأخر لعقدة قاعدة بيانات عن الأساسية عند عينة في النافذة.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>عقدة قاعدة بيانات تنتظر إعادة تشغيل</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كان لدى عقدة قاعدة بيانات تغيير في الإعدادات ينتظر إعادة تشغيل عند آخر عينة لها في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>مجموعة قاعدة البيانات بلا قفل قائد</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما رأت عقدة قاعدة بيانات المجموعة بلا قفل قائد عند آخر عينة لها في النافذة، وإلا فالقيمة 0. لا تكون أي عقدة أساسية ما دام هذا قائمًا.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>إعادة التطبيق متوقفة مؤقتًا على عقدة قاعدة بيانات</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كانت إعادة التطبيق متوقفة مؤقتًا على عقدة قاعدة بيانات عند آخر عينة لها في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>تغيّرت حالة مجموعة قاعدة البيانات</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>عدد تغييرات الدور أو الحالة أو الخط الزمني التي سجلتها مجموعة قاعدة البيانات خلال النافذة، مثل تجاوز الفشل.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>تغيّرت حالة مجموعة etcd</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>عدد تغييرات القائد أو السلامة أو العضوية التي سجلتها مجموعة etcd خلال النافذة.</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات حالات etcd و Patroni</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من حالات etcd و Patroni ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص حالات etcd و Patroni</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص حالات etcd و Patroni أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>أُعيد تشغيل حاوية</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>عدد المرات التي أُعيد فيها تشغيل حاوية خلال النافذة.</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>أُنهيت حاوية بسبب الذاكرة</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما كانت حاوية قد أُنهيت قسرًا لنفاد ذاكرتها عند آخر عينة لها في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>حاوية قريبة من حد ذاكرتها</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>أكبر قدر من الذاكرة استخدمته حاوية عند عينة في النافذة كنسبة من حدها.</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>حاوية قريبة من حد عملياتها</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>أكبر عدد من العمليات والخيوط كان لدى حاوية عند عينة في النافذة كنسبة من حدها.</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>حاوية غير سليمة</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما أبلغت حاوية أنها غير سليمة عند آخر عينة لها في النافذة، وإلا فالقيمة 0.</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>توقف أخذ عينات مقاييس الحاويات</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>عدد الثواني بين آخر عينة مخزنة من مقاييس الحاويات ونهاية النافذة. تُكتب العينات كل دقيقة، لذا فإن فجوة بهذا الطول تعني أن أداة أخذ العينات قد توقفت أو تعجز عن الكتابة، وأن كل فحص يقرأ هذه العينات لا يرى شيئًا.</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص مقاييس الحاويات</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص مقاييس الحاويات أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>سجل المؤرشف مراحل بطيئة</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>عدد المرات التي استغرقت فيها مرحلة من أرشفة معاملات نموذج وقتًا أطول من حد التحذير الخاص بها خلال النافذة.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>كانت مرحلة من المؤرشف بطيئة جدًا</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>أطول وقت استغرقته مرحلة من المؤرشف على عقدة خلال النافذة. الموضوع هو العقدة ورقم المرحلة.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>سجل إنشاء القضايا مراحل بطيئة</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>عدد المرات التي استغرقت فيها مرحلة من إنشاء قضية وقتًا أطول من حد التحذير الخاص بها على عقدة خلال النافذة.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>كانت مرحلة من إنشاء القضايا بطيئة جدًا</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>أطول وقت استغرقته مرحلة من إنشاء قضية على عقدة خلال النافذة. الموضوع هو العقدة ورقم المرحلة.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص عدادات المؤرشف وإنشاء القضايا</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص عدادات المؤرشف وإنشاء القضايا أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>سجل التطبيق أخطاء</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>عدد الأسطر التي سجلتها عقدة بمستوى خطأ أو أسوأ خلال النافذة.</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>كتبت حاوية الكثير إلى مجرى الأخطاء</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>عدد الأسطر التي كتبتها حاوية إلى مجرى الأخطاء الخاص بها خلال النافذة.</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص السجلات</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص السجلات أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>جدار الحماية يرفض قدرًا كبيرًا من حركة المرور</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>عدد الطلبات التي طابقها جدار حماية تطبيقات الويب على عقدة خلال النافذة.</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>فشلت عمليات تسجيل دخول كثيرة</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>عدد عمليات تسجيل الدخول التي فشلت خلال النافذة.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>لم يستجب ماسح الملفات المرفوعة. يجري رفض عمليات الرفع.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>عدد مجسات ماسح الملفات المرفوعة التي فشلت على عقدة خلال النافذة.</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>رُفضت ملفات مرفوعة لتعذر فحصها</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>عدد الملفات المرفوعة المرفوضة على عقدة خلال النافذة لأن الماسح كان غير متاح أو بطيئًا جدًا أو في حالة خطأ، أو لأن المحتوى كان أكبر من أن يفحصه.</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>رفض فحص البرمجيات الخبيثة ملفات مرفوعة</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>عدد الملفات المرفوعة التي رفضتها عقدة خلال النافذة لأن الماسح وجد تهديدًا أو حجب المحتوى.</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص الأحداث الأمنية</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص الأحداث الأمنية أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>إجراءات بدأت في النافذة لديها حادثة</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>عدد مثيلات إجراء بدأت خلال النافذة ولديها حادثة، أي أن خطوة فشلت وأن المثيل عالق.</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص الإجراءات</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص الإجراءات أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>عمليات تشغيل Ask Jooby تفشل</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>نسبة عمليات تشغيل Ask Jooby التي بدأت خلال النافذة وفشلت. لا يُقيَّم إلا حيث كانت هناك خمس عمليات تشغيل على الأقل.</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>انحرفت عمليات تشغيل Ask Jooby عن مسارها</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>عدد عمليات تشغيل Ask Jooby التي بدأت خلال النافذة وبلغت حالتها الصحية «خارج المسار».</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>تعذرت قراءة فحوص عمليات تشغيل Ask Jooby</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>القيمة 1 عندما فشلت فحوص عمليات تشغيل Ask Jooby أو انتهت مهلتها أثناء قراءة بياناتها، فلم يُقيَّم أي منها في هذا التشغيل.</value>
+    </data>
+</root>

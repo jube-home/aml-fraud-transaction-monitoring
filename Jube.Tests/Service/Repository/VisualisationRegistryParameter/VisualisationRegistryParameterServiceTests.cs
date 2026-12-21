@@ -32,12 +32,14 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Repository.VisualisationRegistryParameter.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.Data.Helpers.Exceptions;
 
 namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
 {
@@ -61,6 +63,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
         private readonly List<int> createdTenantIds = [];
         private readonly List<int> createdVisualisationRegistryIds = [];
         private readonly List<string> createdUserNames = [];
+        private readonly List<int> createdTileIds = [];
 
         public Task InitializeAsync()
         {
@@ -71,17 +74,16 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
         {
             await using var dbContext = fx.GetDbContext();
 
+            foreach (var id in createdTileIds)
+            {
+                await dbContext.GetTable<VisualisationRegistryDatasourceVersion>()
+                    .Where(w => w.VisualisationRegistryDatasourceId == id).DeleteAsync();
+
+                await dbContext.VisualisationRegistryDatasource.Where(w => w.Id == id).DeleteAsync();
+            }
+
             foreach (var id in createdIds)
             {
-                var parameterGuid = await dbContext.GetTable<Data.Poco.VisualisationRegistryParameter>()
-                    .Where(w => w.Id == id).Select(w => (Guid?)w.Guid).FirstOrDefaultAsync();
-
-                if (parameterGuid.HasValue)
-                {
-                    await dbContext.GetTable<Data.Poco.VisualisationRegistryParameterRole>()
-                        .Where(w => w.VisualisationRegistryParameterGuid == parameterGuid.Value).DeleteAsync();
-                }
-
                 await dbContext.GetTable<VisualisationRegistryParameterVersion>()
                     .Where(w => w.VisualisationRegistryParameterId == id).DeleteAsync();
 
@@ -242,23 +244,6 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
             });
         }
 
-        private static async Task GrantVisualisationRegistryParameterRoleAsync(DbContext dbContext,
-            Guid visualisationRegistryParameterGuid, string userName)
-        {
-            var roleRegistryGuid = await dbContext.UserRegistry
-                .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
-
-            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryParameterRole
-            {
-                VisualisationRegistryParameterGuid = visualisationRegistryParameterGuid,
-                Guid = Guid.NewGuid(),
-                RoleRegistryGuid = roleRegistryGuid,
-                CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
-                Deleted = 0
-            });
-        }
-
         private static VisualisationRegistryParameterDto NewDto(int visualisationRegistryId, string? name = null,
             int dataTypeId = 1, string? defaultValue = "Test")
         {
@@ -272,6 +257,60 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
                 DefaultValue = defaultValue,
                 Required = true
             };
+        }
+
+        private async Task<int> CreateTileAsync(DbContext dbContext, int visualisationRegistryId, string command,
+            bool locked = false)
+        {
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryDatasource
+            {
+                Guid = Guid.NewGuid(),
+                VisualisationRegistryId = visualisationRegistryId,
+                Name = UniqueName("Tile"),
+                Command = command,
+                Active = 1,
+                Locked = (byte)(locked ? 1 : 0),
+                Deleted = 0,
+                Version = 1,
+                ColumnSpan = 1,
+                RowSpan = 1,
+                Priority = 1,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            createdTileIds.Add(id);
+
+            return id;
+        }
+
+        private static Task<Data.Poco.VisualisationRegistryDatasource> TileAsync(DbContext dbContext, int id)
+        {
+            return dbContext.VisualisationRegistryDatasource.FirstAsync(w => w.Id == id);
+        }
+
+        private async Task<(VisualisationRegistryParameterService Service, int RegistryId,
+            VisualisationRegistryParameterDto Saved, string UserName)> RenameSetupAsync(DbContext dbContext,
+            string label, string name)
+        {
+            var (_, userName) = await CreateTenantUserWithPermissionsAsync(dbContext,
+                [VisualisationParameterAdministrationSpec], label);
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+            var service = await BuildServiceAsync(dbContext, userName);
+            var saved = await service.InsertAsync(NewDto(registryId, name));
+            createdIds.Add(saved.Id);
+
+            return (service, registryId, saved, userName);
+        }
+
+        private static VisualisationRegistryParameterDto Renamed(VisualisationRegistryParameterDto saved, string name)
+        {
+            var dto = NewDto(saved.VisualisationRegistryId, name);
+            dto.Id = saved.Id;
+            dto.Version = saved.Version;
+
+            return dto;
         }
 
         private static string UniqueName(string label)
@@ -352,6 +391,49 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
             forRegistryA.Select(d => d.Id).Should().BeInAscendingOrder();
         }
 
+        [Fact]
+        public async Task
+            GetByVisualisationRegistryIdShowsAViewerEveryActiveParameterOfAVisualisationTheirRoleIsGrantedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (_, userName) = await CreateTenantUserWithPermissionsAsync(dbContext,
+                [VisualisationParameterAdministrationSpec, VisualisationDirectorySpec], "ByRegistryViewer");
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+            var author = await BuildServiceAsync(dbContext, userName);
+
+            var granted = await author.InsertAsync(NewDto(registryId, UniqueName("ViewerGranted")));
+            createdIds.Add(granted.Id);
+            var ungranted = await author.InsertAsync(NewDto(registryId, UniqueName("ViewerUngranted")));
+            createdIds.Add(ungranted.Id);
+
+            var inactiveDto = NewDto(registryId, UniqueName("ViewerInactive"));
+            inactiveDto.Active = false;
+            var inactive = await author.InsertAsync(inactiveDto);
+            createdIds.Add(inactive.Id);
+
+            await GrantVisualisationRegistryRoleAsync(dbContext, registryId, userName);
+
+            var asAuthor = await author.GetByVisualisationRegistryIdAsync(registryId);
+            asAuthor.Select(d => d.Id).Should().Equal(granted.Id, ungranted.Id, inactive.Id);
+
+            var roleRegistryGuid = await dbContext.UserRegistry
+                .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
+            var roleRegistryId = await dbContext.RoleRegistry
+                .Where(r => r.Guid == roleRegistryGuid).Select(r => r.Id).FirstAsync();
+
+            await dbContext.RoleRegistryPermission
+                .Where(w => w.RoleRegistryId == roleRegistryId &&
+                            w.PermissionSpecificationId == VisualisationParameterAdministrationSpec)
+                .DeleteAsync();
+
+            var viewer = await BuildServiceAsync(dbContext, userName);
+            var asViewer = await viewer.GetByVisualisationRegistryIdAsync(registryId);
+
+            asViewer.Select(d => d.Id).Should().Equal(granted.Id, ungranted.Id);
+        }
+
         [Theory]
         [InlineData(0)]
         [InlineData(int.MaxValue - 1)]
@@ -425,7 +507,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
                 TenantRegistryId = 1,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryParameter>()
@@ -710,8 +792,29 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
         [Theory]
         [InlineData(null)]
         [InlineData("")]
-        [InlineData("   ")]
-        public async Task DefaultValueRequiredRejectsNullEmptyOrWhitespaceAsync(string? defaultValue)
+        public async Task TextWithNoDefaultValueIsAcceptedAsync(string? defaultValue)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (_, userName) = await CreateTenantUserWithPermissionsAsync(dbContext,
+                [VisualisationParameterAdministrationSpec], "TextNoDefault");
+
+            var visualisationRegistryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+            var service = await BuildServiceAsync(dbContext, userName);
+            var dto = NewDto(visualisationRegistryId, UniqueName("TextNoDefault"), 1, defaultValue);
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.DefaultValue.Should().BeNullOrEmpty();
+        }
+
+        [Theory]
+        [InlineData(2, null)]
+        [InlineData(3, "")]
+        [InlineData(4, null)]
+        [InlineData(5, "   ")]
+        public async Task DefaultValueRequiredForEveryTypeButTextAsync(int dataTypeId, string? defaultValue)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -720,7 +823,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
 
             var visualisationRegistryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
             var service = await BuildServiceAsync(dbContext, userName);
-            var dto = NewDto(visualisationRegistryId, UniqueName("DefaultReq"), 1, defaultValue);
+            var dto = NewDto(visualisationRegistryId, UniqueName("DefaultReq"), dataTypeId, defaultValue);
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
 
@@ -878,13 +981,46 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
             var dto = NewDto(visualisationRegistryId, saved.Name.Required());
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
+            dto.Version = saved.Version;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
             updated.CreatedUser.Should().Be(userName);
             updated.Version.Should().Be(2);
             updated.UpdatedUser.Should().Be(userName);
+
+            dto.Version = 999;
+
+            var forged = () => service.UpdateAsync(dto);
+
+            await forged.Should().ThrowAsync<VersionConflictException>();
+        }
+
+        [Fact]
+        public async Task UpdateCannotMoveAParameterToAnotherRegistryOfTheSameTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (_, userName) = await CreateTenantUserWithPermissionsAsync(dbContext,
+                [VisualisationParameterAdministrationSpec], "MoveUpdate");
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+            var otherRegistryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+            var service = await BuildServiceAsync(dbContext, userName);
+
+            var saved = await service.InsertAsync(NewDto(registryId, UniqueName("MoveUpdate")));
+            createdIds.Add(saved.Id);
+
+            var dto = NewDto(otherRegistryId, saved.Name.Required());
+            dto.Id = saved.Id;
+            dto.Version = saved.Version;
+
+            await service.UpdateAsync(dto);
+
+            var stored = await dbContext.GetTable<Data.Poco.VisualisationRegistryParameter>()
+                .FirstAsync(w => w.Id == saved.Id);
+
+            stored.VisualisationRegistryId.Should().Be(registryId);
         }
 
         [Fact]
@@ -989,7 +1125,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
         }
 
         [Fact]
-        public async Task ActiveOnlyRequiresBothVisualisationRegistryAndParameterRoleGrantsAsync()
+        public async Task ActiveOnlyRequiresARoleGrantOnTheVisualisationOnlyAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -1009,16 +1145,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
             await GrantVisualisationRegistryRoleAsync(dbContext, visualisationRegistryId, userName);
 
             (await service.GetByVisualisationRegistryIdActiveOnlyAsync(visualisationRegistryId)).Should()
-                .NotContain(d => d.Id == saved.Id);
-
-            await GrantVisualisationRegistryParameterRoleAsync(dbContext, saved.Guid, userName);
-
-            (await service.GetByVisualisationRegistryIdActiveOnlyAsync(visualisationRegistryId)).Should()
                 .Contain(d => d.Id == saved.Id);
         }
 
         [Fact]
-        public async Task ActiveOnlyExcludesInactiveParameterEvenWithBothRoleGrantsAsync()
+        public async Task ActiveOnlyExcludesInactiveParameterEvenWithARoleGrantAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -1035,7 +1166,6 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
             createdIds.Add(saved.Id);
 
             await GrantVisualisationRegistryRoleAsync(dbContext, visualisationRegistryId, userName);
-            await GrantVisualisationRegistryParameterRoleAsync(dbContext, saved.Guid, userName);
 
             (await service.GetByVisualisationRegistryIdActiveOnlyAsync(visualisationRegistryId)).Should()
                 .NotContain(d => d.Id == saved.Id);
@@ -1261,6 +1391,196 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Theory]
+        [InlineData("from date", "from_date")]
+        [InlineData("  from-date ", "from_date")]
+        [InlineData("1st day", "_1st_day")]
+        [InlineData("a'; DROP TABLE x; --", "a___DROP_TABLE_x____")]
+        public async Task TheNameIsStoredAndReturnedAsItsTokenOnCreateAndUpdateAsync(string typed, string stored)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (service, _, saved, _) = await RenameSetupAsync(dbContext, "Escape", typed);
+
+            saved.Name.Should().Be(stored);
+            (await dbContext.VisualisationRegistryParameter.FirstAsync(w => w.Id == saved.Id)).Name.Should().Be(stored);
+
+            var updated = await service.UpdateAsync(Renamed(saved, typed.Trim() + " again"));
+
+            updated.Name.Should().Be(stored + "_again");
+            (await dbContext.VisualisationRegistryParameter.FirstAsync(w => w.Id == saved.Id)).Name
+                .Should().Be(stored + "_again");
+        }
+
+        [Fact]
+        public async Task ValidateChecksTheTokenSoTheDryRunAgreesWithTheSaveAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var name = UniqueName("Dry");
+            var (service, registryId, _, _) = await RenameSetupAsync(dbContext, "DryRun", name + "_x");
+
+            var result = await service.ValidateAsync(NewDto(registryId, name + " x"));
+
+            result.IsValid.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task UniquenessIsCheckedOnTheTokenAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var name = UniqueName("Unique");
+            var (service, registryId, _, _) = await RenameSetupAsync(dbContext, "UniqueToken", name + "_date");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(registryId, name + " date")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+        }
+
+        [Fact]
+        public async Task ALegacyNameReSavedKeepsItsTilesWorkingAndRewritesNoTileAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (_, userName) = await CreateTenantUserWithPermissionsAsync(dbContext,
+                [VisualisationParameterAdministrationSpec], "Legacy");
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+            var service = await BuildServiceAsync(dbContext, userName);
+            var legacy = UniqueName("Legacy");
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryParameter
+            {
+                Guid = Guid.NewGuid(),
+                VisualisationRegistryId = registryId,
+                Name = legacy + " Name",
+                Active = 1,
+                Locked = 0,
+                Deleted = 0,
+                Version = 1,
+                DataTypeId = 1,
+                DefaultValue = "x",
+                Required = 0,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+            createdIds.Add(id);
+
+            var command = $"SELECT @{legacy}_Name AS a";
+            var tileId = await CreateTileAsync(dbContext, registryId, command);
+
+            var dto = NewDto(registryId, legacy + " Name");
+            dto.Id = id;
+            dto.Version = 1;
+
+            var updated = await service.UpdateAsync(dto);
+
+            updated.Name.Should().Be(legacy + "_Name");
+
+            var tile = await TileAsync(dbContext, tileId);
+            tile.Command.Should().Be(command);
+            tile.Version.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task ARenameRewritesEveryTileOfTheVisualisationAndRaisesTheirVersionsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var old = UniqueName("Old");
+            var (service, registryId, saved, userName) = await RenameSetupAsync(dbContext, "Rename", old);
+            var otherRegistryId = await CreateParentVisualisationRegistryAsync(dbContext, userName);
+
+            var first = await CreateTileAsync(dbContext, registryId, $"SELECT @{old} AS a, '@{old}' AS b -- @{old}\n");
+            var second = await CreateTileAsync(dbContext, registryId, $"SELECT 1 WHERE @{old} > 0 AND @{old} < 9");
+            var untouched = await CreateTileAsync(dbContext, registryId, "SELECT 1 AS a");
+            var elsewhere = await CreateTileAsync(dbContext, otherRegistryId, $"SELECT @{old} AS a");
+
+            var renamed = UniqueName("New");
+            var updated = await service.UpdateAsync(Renamed(saved, renamed));
+
+            updated.Name.Should().Be(renamed);
+            updated.Version.Should().Be(2);
+
+            (await TileAsync(dbContext, first)).Command.Should()
+                .Be($"SELECT @{renamed} AS a, '@{old}' AS b -- @{old}\n");
+            (await TileAsync(dbContext, second)).Command.Should()
+                .Be($"SELECT 1 WHERE @{renamed} > 0 AND @{renamed} < 9");
+
+            foreach (var id in new[] { first, second })
+            {
+                var tile = await TileAsync(dbContext, id);
+                tile.Version.Should().Be(2);
+
+                (await dbContext.GetTable<VisualisationRegistryDatasourceVersion>()
+                        .Where(w => w.VisualisationRegistryDatasourceId == id).ToListAsync())
+                    .Should().ContainSingle(v => v.Version == 1 && v.Command.Contains("@" + old));
+            }
+
+            (await TileAsync(dbContext, untouched)).Version.Should().Be(1);
+            (await TileAsync(dbContext, elsewhere)).Command.Should().Be($"SELECT @{old} AS a");
+        }
+
+        [Fact]
+        public async Task AFailingTileRollsBackTheParameterAndEveryTileAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var old = UniqueName("Old");
+            var (service, registryId, saved, _) = await RenameSetupAsync(dbContext, "Rollback", old);
+
+            var good = await CreateTileAsync(dbContext, registryId, $"SELECT @{old} AS a");
+            await CreateTileAsync(dbContext, registryId, $"SELECT @{old} FROM");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.UpdateAsync(Renamed(saved, UniqueName("New"))));
+
+            ex.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "NameTileNotRewritable");
+
+            (await dbContext.VisualisationRegistryParameter.FirstAsync(w => w.Id == saved.Id)).Name.Should().Be(old);
+            (await TileAsync(dbContext, good)).Command.Should().Be($"SELECT @{old} AS a");
+            (await TileAsync(dbContext, good)).Version.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task ARenameIsRefusedWhenALockedTileUsesTheTokenAndNamesTheTileAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var old = UniqueName("Old");
+            var (service, registryId, saved, _) = await RenameSetupAsync(dbContext, "LockedTile", old);
+
+            var locked = await CreateTileAsync(dbContext, registryId, $"SELECT @{old} AS a", true);
+            var tileName = (await TileAsync(dbContext, locked)).Name;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.UpdateAsync(Renamed(saved, UniqueName("New"))));
+
+            ex.Result.Errors.Should().ContainSingle(e =>
+                e.ErrorCode == "NameLockedTile" && e.PropertyName == "Name" && e.ErrorMessage.Contains(tileName));
+
+            (await dbContext.VisualisationRegistryParameter.FirstAsync(w => w.Id == saved.Id)).Name.Should().Be(old);
+        }
+
+        [Fact]
+        public async Task ARenameIsRefusedWhenATileAlreadyUsesTheNewTokenUndeclaredAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var old = UniqueName("Old");
+            var renamed = UniqueName("New");
+            var (service, registryId, saved, _) = await RenameSetupAsync(dbContext, "InUse", old);
+
+            await CreateTileAsync(dbContext, registryId, $"SELECT @{old} AS a, @{renamed} AS b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.UpdateAsync(Renamed(saved, renamed)));
+
+            ex.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "NameTokenInUse");
         }
     }
 }

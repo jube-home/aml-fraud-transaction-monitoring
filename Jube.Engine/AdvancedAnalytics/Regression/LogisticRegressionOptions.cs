@@ -14,27 +14,30 @@
 using System;
 using Jube.Analytics;
 using Jube.Engine.AdvancedAnalytics.Regression.Models;
+using MessagePack;
 
 namespace Jube.Engine.AdvancedAnalytics.Regression
 {
+    [MessagePackObject]
     public sealed record LogisticRegressionOptions
     {
-        public double ValidationFraction { get; init; } = 0.2;
-        public double TestFraction { get; init; } = 0.2;
-        public int Seed { get; init; } = 1;
-        public double RidgeLambda { get; init; }
-        public LogisticClassWeighting ClassWeighting { get; init; } = LogisticClassWeighting.None;
+        [Key(0)] public double ValidationFraction { get; set; } = 0.2;
+        [Key(1)] public double TestFraction { get; set; } = 0.2;
+        [Key(2)] public int Seed { get; set; } = 1;
+        [Key(3)] public double RidgeLambda { get; init; }
+        [Key(4)] public LogisticClassWeighting ClassWeighting { get; set; } = LogisticClassWeighting.None;
 
-        public LogisticMissingValuePolicy MissingValuePolicy { get; init; } =
+        [Key(5)]
+        public LogisticMissingValuePolicy MissingValuePolicy { get; set; } =
             LogisticMissingValuePolicy.ImputeMedianWithIndicators;
 
-        public bool Standardise { get; init; } = true;
-        public bool Calibrate { get; init; } = true;
-        public double? BaseRateOverride { get; init; }
-        public CostMatrix? Costs { get; init; }
-        public double? DecisionThreshold { get; init; }
-        public int MaximumIterations { get; init; } = 50;
-        public double Tolerance { get; init; } = 1e-8;
+        [Key(6)] public bool Standardise { get; set; } = true;
+        [Key(7)] public bool Calibrate { get; set; } = true;
+        [Key(8)] public double? BaseRateOverride { get; init; }
+        [Key(9)] public CostMatrix? Costs { get; init; }
+        [Key(10)] public double? DecisionThreshold { get; init; }
+        [Key(11)] public int MaximumIterations { get; set; } = 50;
+        [Key(12)] public double Tolerance { get; set; } = 1e-8;
 
         internal void Validate()
         {

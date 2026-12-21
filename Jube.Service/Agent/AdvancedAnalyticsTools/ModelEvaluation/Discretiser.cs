@@ -24,7 +24,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             this.names = names;
         }
 
-        public int[] Symbols => cuts.Select(c => c.Length + 1).ToArray();
+        public int[] Symbols => [.. cuts.Select(c => c.Length + 1)];
 
         public static Discretiser Fit(double[][] train, string[] names, int bins)
         {
@@ -37,7 +37,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 if (distinct.Length <= bins)
                 {
-                    cuts[j] = distinct.Zip(distinct.Skip(1), (a, b) => a + (b - a) / 2d).ToArray();
+                    cuts[j] = [.. distinct.Zip(distinct.Skip(1), (a, b) => a + (b - a) / 2d)];
                     continue;
                 }
 
@@ -55,7 +55,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     }
                 }
 
-                cuts[j] = edges.ToArray();
+                cuts[j] = [.. edges];
             }
 
             return new Discretiser(cuts, names);
@@ -63,17 +63,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public int Code(int column, double value)
         {
-            var code = 0;
-
-            foreach (var cut in cuts[column])
-            {
-                if (value > cut)
-                {
-                    code++;
-                }
-            }
-
-            return code;
+            return cuts[column].Count(cut => value > cut);
         }
 
         public double[] Apply(double[] row)

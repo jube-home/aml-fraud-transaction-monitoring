@@ -51,7 +51,7 @@ namespace Accord
         /// </summary>
         public Cast(U value)
         {
-            this.Value = (T)Convert.ChangeType(value, typeof(T));
+            Value = (T)Convert.ChangeType(value, typeof(T));
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ namespace Accord
         /// <param name="value">The value.</param>
         public Cast(object value)
         {
-            this.Value = (T)Convert.ChangeType(value, typeof(T));
+            Value = (T)Convert.ChangeType(value, typeof(T));
         }
 
         /// <summary>

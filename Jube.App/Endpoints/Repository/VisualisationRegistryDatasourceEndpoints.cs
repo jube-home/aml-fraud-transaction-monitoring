@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,35 +44,76 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("VisualisationRegistryDatasource");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.ListPermissions)
                 .Produces<List<VisualisationRegistryDatasourceDto>>()
                 .WithName("VisualisationRegistryDatasourceGetAll");
 
             group.MapGet("ByVisualisationRegistryId/{visualisationRegistryId:int}",
                     GetByVisualisationRegistryIdAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.ReadByParentPermissions)
                 .Produces<List<VisualisationRegistryDatasourceDto>>()
                 .WithName("VisualisationRegistryDatasourceGetByVisualisationRegistryId");
 
             group.MapGet("ByVisualisationRegistryIdActiveOnly/{visualisationRegistryId:int}",
                     GetByVisualisationRegistryIdActiveOnlyAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.ReadByParentPermissions)
                 .Produces<List<VisualisationRegistryDatasourceDto>>()
                 .WithName("VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.ReadPermissions)
                 .Produces<VisualisationRegistryDatasourceDto>()
                 .WithName("VisualisationRegistryDatasourceGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("VisualisationRegistryDatasourceCreate");
 
+            group.MapPost("Introspect", IntrospectAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
+                .Produces<VisualisationRegistryDatasourceIntrospectionDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("VisualisationRegistryDatasourceIntrospect");
+
+            group.MapPost("CheckSql", CheckSqlAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
+                .Produces<VisualisationRegistryDatasourceSqlCheckDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("VisualisationRegistryDatasourceCheckSql");
+
+            group.MapGet("ChartKinds", ChartKindsAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.ListPermissions)
+                .Produces<List<VisualisationRegistryDatasourceChartKindDto>>()
+                .WithName("VisualisationRegistryDatasourceChartKinds");
+
+            group.MapPost("Preview", PreviewAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
+                .Produces<VisualisationRegistryDatasourceCardDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("VisualisationRegistryDatasourcePreview");
+
             group.MapPut("", UpdateAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("VisualisationRegistryDatasourceUpdate");
 
+            group.MapPut("Layout", UpdateLayoutAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
+                .Produces<VisualisationRegistryDatasourceLayoutDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NoContent)
+                .Produces((int)HttpStatusCode.Conflict)
+                .WithName("VisualisationRegistryDatasourceUpdateLayout");
+
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(VisualisationRegistryDatasourceService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("VisualisationRegistryDatasourceDelete");
@@ -400,6 +443,296 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
+        private static async Task<IResult> IntrospectAsync(
+            [FromBody] VisualisationRegistryDatasourceIntrospectionRequestDto request, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"POST {Base}/Introspect: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await VisualisationRegistryDatasourceService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
+
+                var result = await service.IntrospectAsync(request, token);
+
+                return TypedResults.Ok(result);
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Introspect: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Introspect: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Introspect: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (NotFoundException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Introspect: 404 user={user}");
+                }
+
+                return TypedResults.NotFound();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"POST {Base}/Introspect: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/Introspect: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> CheckSqlAsync(
+            [FromBody] VisualisationRegistryDatasourceIntrospectionRequestDto request, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"POST {Base}/CheckSql: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await VisualisationRegistryDatasourceService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
+
+                var result = await service.CheckSqlAsync(request, token);
+
+                return TypedResults.Ok(result);
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/CheckSql: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/CheckSql: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/CheckSql: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (NotFoundException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/CheckSql: 404 user={user}");
+                }
+
+                return TypedResults.NotFound();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"POST {Base}/CheckSql: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/CheckSql: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> PreviewAsync(
+            [FromBody] VisualisationRegistryDatasourcePreviewRequestDto request, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"POST {Base}/Preview: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await VisualisationRegistryDatasourceService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
+
+                var result = await service.PreviewAsync(request, token);
+
+                return TypedResults.Ok(result);
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Preview: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Preview: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Preview: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (NotFoundException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Preview: 404 user={user}");
+                }
+
+                return TypedResults.NotFound();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"POST {Base}/Preview: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/Preview: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> ChartKindsAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"GET {Base}/ChartKinds: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await VisualisationRegistryDatasourceService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
+
+                return TypedResults.Ok(await service.ChartKindsAsync(token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/ChartKinds: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/ChartKinds: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"GET {Base}/ChartKinds: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/ChartKinds: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
         private static async Task<IResult> UpdateAsync(
             [FromBody] VisualisationRegistryDatasourceDto model, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
@@ -469,6 +802,21 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
             }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)
@@ -481,6 +829,99 @@ namespace Jube.App.Endpoints.Repository
             catch (Exception e)
             {
                 log.Error($"PUT {Base}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> UpdateLayoutAsync(
+            [FromBody] VisualisationRegistryDatasourceLayoutDto model, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"PUT {Base}/Layout: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await VisualisationRegistryDatasourceService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
+
+                var result = await service.UpdateLayoutAsync(model, token);
+
+                return TypedResults.Ok(result);
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}/Layout: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}/Layout: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}/Layout: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (NotFoundException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}/Layout: 204 (not found) user={user}");
+                }
+
+                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(
+                        $"PUT {Base}/Layout: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"PUT {Base}/Layout: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"PUT {Base}/Layout: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }

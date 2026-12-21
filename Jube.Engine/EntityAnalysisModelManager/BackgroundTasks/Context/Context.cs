@@ -20,29 +20,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context
     {
         public JsonSerializationHelper JsonSerializationHelper { get; init; }
 
-        public Services Services
-        {
-            get;
-        } = new Services();
+        public Services Services { get; } = new();
 
-        public EntityAnalysisModels EntityAnalysisModels
-        {
-            get;
-        } = new EntityAnalysisModels();
+        public EntityAnalysisModels EntityAnalysisModels { get; } = new();
 
-        public ConcurrentQueues ConcurrentQueues
-        {
-            get;
-        } = new ConcurrentQueues();
+        public ConcurrentQueues ConcurrentQueues { get; } = new();
 
-        public Tasks Tasks
-        {
-            get;
-        } = new Tasks();
+        public Tasks Tasks { get; } = new();
 
-        public Caching Caching
-        {
-            get;
-        } = new Caching();
+        public Caching Caching { get; } = new();
     }
 }

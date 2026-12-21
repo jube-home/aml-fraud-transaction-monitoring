@@ -12,4 +12,5 @@
  */
 
 using System.Runtime.CompilerServices;
+
 [assembly: InternalsVisibleTo("Jube.Tests")]

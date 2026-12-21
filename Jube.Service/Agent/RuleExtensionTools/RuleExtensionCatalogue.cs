@@ -27,48 +27,34 @@ namespace Jube.Service.Agent.RuleExtensionTools
             [.. compiledExtensions.Value, .. DiscoverDynamicEvaluations()];
 
         public static IReadOnlyList<string> InstanceTypes =>
-            All.Select(signature => signature.Instance)
+        [
+            .. All.Select(signature => signature.Instance)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         private static IReadOnlyList<RuleExtensionSignature> DiscoverCompiledExtensions()
         {
-            var signatures = new List<RuleExtensionSignature>();
-
-            foreach (var method in typeof(Dictionary.Extensions.Extensions)
-                         .GetMethods(BindingFlags.Public | BindingFlags.Static))
-            {
-                if (string.Equals(method.Name, "Eval", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                if (!method.IsDefined(typeof(ExtensionAttribute), false))
-                {
-                    continue;
-                }
-
-                var parameters = method.GetParameters();
-
-                if (parameters.Length == 0)
-                {
-                    continue;
-                }
-
-                signatures.Add(new RuleExtensionSignature(
-                    method.Name,
-                    RuleExtensionVisualBasicTypes.Describe(parameters[0].ParameterType),
-                    parameters.Skip(1).Select(Describe).ToList(),
-                    RuleExtensionVisualBasicTypes.Describe(method.ReturnType),
+            var signatures = typeof(Dictionary.Extensions.Extensions)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(method => !string.Equals(method.Name, "Eval", StringComparison.Ordinal)
+                                 && method.IsDefined(typeof(ExtensionAttribute), false))
+                .Select(method => (Method: method, Parameters: method.GetParameters()))
+                .Where(candidate => candidate.Parameters.Length != 0)
+                .Select(candidate => new RuleExtensionSignature(
+                    candidate.Method.Name,
+                    RuleExtensionVisualBasicTypes.Describe(candidate.Parameters[0].ParameterType),
+                    [.. candidate.Parameters.Skip(1).Select(Describe)],
+                    RuleExtensionVisualBasicTypes.Describe(candidate.Method.ReturnType),
                     RuleExtensionOrigin.Extension));
-            }
 
-            return signatures
-                .OrderBy(signature => signature.Instance, StringComparer.Ordinal)
-                .ThenBy(signature => signature.Name, StringComparer.Ordinal)
-                .ThenBy(signature => signature.Parameters.Count)
-                .ToList();
+            return
+            [
+                .. signatures
+                    .OrderBy(signature => signature.Instance, StringComparer.Ordinal)
+                    .ThenBy(signature => signature.Name, StringComparer.Ordinal)
+                    .ThenBy(signature => signature.Parameters.Count)
+            ];
         }
 
         private static IReadOnlyList<RuleExtensionSignature> DiscoverDynamicEvaluations()
@@ -95,7 +81,7 @@ namespace Jube.Service.Agent.RuleExtensionTools
                     RuleExtensionOrigin.DynamicEvaluation));
             }
 
-            return signatures.OrderBy(signature => signature.Name, StringComparer.Ordinal).ToList();
+            return [.. signatures.OrderBy(signature => signature.Name, StringComparer.Ordinal)];
         }
 
         private static RuleExtensionParameter Describe(ParameterInfo parameter)
@@ -104,7 +90,7 @@ namespace Jube.Service.Agent.RuleExtensionTools
                 parameter.Name ?? "value",
                 RuleExtensionVisualBasicTypes.Describe(parameter.ParameterType),
                 parameter.IsOptional,
-                parameter.IsOptional && parameter.HasDefaultValue
+                parameter is { IsOptional: true, HasDefaultValue: true }
                     ? RuleExtensionVisualBasicTypes.DescribeDefault(parameter.DefaultValue)
                     : null,
                 parameter.IsDefined(typeof(ParamArrayAttribute), false));

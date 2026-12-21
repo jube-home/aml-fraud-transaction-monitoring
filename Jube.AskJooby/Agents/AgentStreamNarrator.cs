@@ -24,23 +24,28 @@ using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Agents
 {
-    public static class AgentStreamNarrator
+    public static partial class AgentStreamNarrator
     {
         private const int DetailArgumentCharacters = 600;
         private const int DetailResultCharacters = 1200;
         private const int DetailDelegationResultCharacters = 12000;
         private const int DelegationGistCharacters = 200;
         private const int FanOutGistCharacters = 90;
-        private static readonly Regex searchRagCountPattern = new(@"^Found (\d+) Bite", RegexOptions.Compiled);
 
-        private static readonly Regex recallHitPattern =
-            new(@"^\[(User|System)\]", RegexOptions.Compiled | RegexOptions.Multiline);
+        [GeneratedRegex(@"^Found (\d+) Bite")]
+        private static partial Regex SearchRagCountPattern();
 
-        private static readonly Regex searchHistoryHitPattern =
-            new(@"^\[", RegexOptions.Compiled | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\[(User|System)\]", RegexOptions.Multiline)]
+        private static partial Regex RecallHitPattern();
 
-        private static readonly Regex fanOutReportHeader =
-            new(@"^\[(?<agentType>[A-Za-z0-9._-]+) #\d+\]", RegexOptions.Compiled | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\[", RegexOptions.Multiline)]
+        private static partial Regex SearchHistoryHitPattern();
+
+        [GeneratedRegex(@"^\[(?<agentType>[A-Za-z0-9._-]+) #\d+\]", RegexOptions.Multiline)]
+        private static partial Regex FanOutReportHeader();
+
+        [GeneratedRegex("\"?[Aa]gentType\"?\\s*[:=]\\s*\"?([A-Za-z0-9._-]+)")]
+        private static partial Regex SpawnedAgentTypePattern();
 
         public static AgentStreamItem? DescribeStart(FunctionCallContent call)
         {
@@ -51,29 +56,26 @@ namespace Jube.AskJooby.Agents
 
             var args = call.Arguments ?? new Dictionary<string, object?>();
 
-            string Arg(string name)
+            switch (call.Name)
             {
-                return args.TryGetValue(name, out var v) ? v?.ToString() ?? string.Empty : string.Empty;
-            }
+                case "SpawnAgent":
+                {
+                    var agentType = Arg("agentType");
+                    var agent = DescribeAgent(agentType);
 
-            if (call.Name == "SpawnAgent")
-            {
-                var agentType = Arg("agentType");
-                var agent = DescribeAgent(agentType);
+                    return new AgentStreamItem(
+                        AgentStreamItemKind.Delegation,
+                        agent is null ? $"Calling in a Joobrik ({agentType})..." : $"Calling in {agent}...");
+                }
+                case "SpawnAgents":
+                {
+                    var called = DescribeSpawnedAgents(args);
 
-                return new AgentStreamItem(
-                    AgentStreamItemKind.Delegation,
-                    agent is null ? $"Calling in a Joobrik ({agentType})..." : $"Calling in {agent}...");
-            }
-
-            if (call.Name == "SpawnAgents")
-            {
-                var called = DescribeSpawnedAgents(args);
-
-                return new AgentStreamItem(AgentStreamItemKind.Delegation,
-                    called is null
-                        ? "Herding the Joobriks and scaring a stampede..."
-                        : $"Herding the Joobriks and scaring a stampede -- calling in {called}...");
+                    return new AgentStreamItem(AgentStreamItemKind.Delegation,
+                        called is null
+                            ? "Herding the Joobriks and scaring a stampede..."
+                            : $"Herding the Joobriks and scaring a stampede -- calling in {called}...");
+                }
             }
 
             var line = call.Name switch
@@ -90,6 +92,11 @@ namespace Jube.AskJooby.Agents
 
             return new AgentStreamItem(AgentStreamItemKind.Step, line,
                 AnswerPreserving: IsAnswerPreserving(call.Name), Icon: AgentToolIcons.Resolve(call.Name));
+
+            string Arg(string name)
+            {
+                return args.TryGetValue(name, out var v) ? v?.ToString() ?? string.Empty : string.Empty;
+            }
         }
 
         public static AgentStreamItem Describe(FunctionCallContent call, FunctionResultContent result)
@@ -100,45 +107,37 @@ namespace Jube.AskJooby.Agents
             var failed = result.Exception is not null || surfaced is not null;
             var text = result.Result?.ToString() ?? string.Empty;
 
-            string Arg(string name)
-            {
-                return args.TryGetValue(name, out var v) ? v?.ToString() ?? string.Empty : string.Empty;
-            }
-
             var reason = result.Exception?.Message ?? surfaced?.Message ?? string.Empty;
             var detail = DescribeExchange(args, text, result, surfaced);
 
-            if (call.Name == "AskClarifyingQuestion")
+            switch (call.Name)
             {
-                return DescribeAskClarifyingQuestion(failed, text, result);
-            }
+                case "AskClarifyingQuestion":
+                    return DescribeAskClarifyingQuestion(failed, text, result);
+                case "SpawnAgent":
+                {
+                    var agentType = Arg("agentType");
+                    var agent = DescribeAgent(agentType);
+                    var who = agent ?? $"The {agentType} Joobrik";
 
-            if (call.Name == "SpawnAgent")
-            {
-                var agentType = Arg("agentType");
-                var agent = DescribeAgent(agentType);
-                var who = agent ?? $"The {agentType} Joobrik";
+                    detail = DescribeExchange(args, text, result, surfaced, DetailDelegationResultCharacters);
 
-                detail = DescribeExchange(args, text, result, surfaced, DetailDelegationResultCharacters);
+                    return new AgentStreamItem(
+                        AgentStreamItemKind.Delegation,
+                        failed
+                            ? $"{who} hit an error. ({reason})"
+                            : DescribeDelegationReport(agentType, who, text),
+                        Detail: detail);
+                }
+                case "SpawnAgents":
+                    detail = DescribeExchange(args, text, result, surfaced, DetailDelegationResultCharacters);
 
-                return new AgentStreamItem(
-                    AgentStreamItemKind.Delegation,
-                    failed
-                        ? $"{who} hit an error. ({reason})"
-                        : DescribeDelegationReport(agentType, who, text),
-                    Detail: detail);
-            }
-
-            if (call.Name == "SpawnAgents")
-            {
-                detail = DescribeExchange(args, text, result, surfaced, DetailDelegationResultCharacters);
-
-                return new AgentStreamItem(
-                    AgentStreamItemKind.Delegation,
-                    failed
-                        ? $"The Joobriks hit an error. ({reason})"
-                        : DescribeFanOutReports(text),
-                    Detail: detail);
+                    return new AgentStreamItem(
+                        AgentStreamItemKind.Delegation,
+                        failed
+                            ? $"The Joobriks hit an error. ({reason})"
+                            : DescribeFanOutReports(text),
+                        Detail: detail);
             }
 
             var line = call.Name switch
@@ -157,6 +156,11 @@ namespace Jube.AskJooby.Agents
 
             return new AgentStreamItem(AgentStreamItemKind.Step, line, Detail: detail,
                 AnswerPreserving: IsAnswerPreserving(call.Name), Icon: AgentToolIcons.Resolve(call.Name));
+
+            string Arg(string name)
+            {
+                return args.TryGetValue(name, out var v) ? v?.ToString() ?? string.Empty : string.Empty;
+            }
         }
 
         public static string DescribeAgentLabel(string agentType)
@@ -215,12 +219,9 @@ namespace Jube.AskJooby.Agents
         public static string DescribeSpawnAnnouncement(string agentType, string? spawnerAgentType,
             int? ordinal = null)
         {
-            if (string.Equals(agentType, spawnerAgentType, StringComparison.Ordinal))
-            {
-                return $"{DescribeAgentLabel(agentType)} opening strand {(ordinal ?? 0) + 2} of its thinking...";
-            }
-
-            return $"{DescribeAgentLabel(agentType)} picking up the yoke...";
+            return string.Equals(agentType, spawnerAgentType, StringComparison.Ordinal)
+                ? $"{DescribeAgentLabel(agentType)} opening strand {(ordinal ?? 0) + 2} of its thinking..."
+                : $"{DescribeAgentLabel(agentType)} picking up the yoke...";
         }
 
         private static string? DescribeExchange(IDictionary<string, object?> args, string text,
@@ -238,18 +239,20 @@ namespace Jube.AskJooby.Agents
             var broke = result.Exception is not null || surfaced is not null;
             var returned = result.Exception?.Message ?? surfaced?.Message ?? text;
 
-            if (!string.IsNullOrWhiteSpace(returned))
+            if (string.IsNullOrWhiteSpace(returned))
             {
-                if (builder.Length > 0)
-                {
-                    builder.Append('\n');
-                }
-
-                builder.Append(broke ? "Failed: " : "Returned: ");
-                builder.Append(Shorten(returned.Trim(), resultCharacters));
+                return builder.Length == 0 ? null : builder.ToString();
             }
 
-            return builder.Length == 0 ? null : builder.ToString();
+            if (builder.Length > 0)
+            {
+                builder.Append('\n');
+            }
+
+            builder.Append(broke ? "Failed: " : "Returned: ");
+            builder.Append(Shorten(returned.Trim(), resultCharacters));
+
+            return builder.ToString();
         }
 
         private static bool IsAnswerPreserving(string toolName)
@@ -278,7 +281,7 @@ namespace Jube.AskJooby.Agents
 
         private static string DescribeFanOutReports(string report)
         {
-            var headers = fanOutReportHeader.Matches(report);
+            var headers = FanOutReportHeader().Matches(report);
 
             if (headers.Count == 0)
             {
@@ -367,9 +370,16 @@ namespace Jube.AskJooby.Agents
                 AgentRoutingStage.Pattern => "a wording rule, matched outright",
                 AgentRoutingStage.Continuity => "continuity -- the workflow this conversation is in is unfinished, "
                                                 + "so the turn stayed with the agent already carrying it",
+                AgentRoutingStage.Conversation => "the conversation -- this reads as a follow up to the last turn and "
+                                                  + "nothing clearly points elsewhere, so it stayed with the agent "
+                                                  + "that answered that turn",
                 AgentRoutingStage.Embedding => "closest by meaning, against the routing exemplars",
                 AgentRoutingStage.Model => "a model, asked to choose between the candidates",
                 AgentRoutingStage.Default => "nothing matched, so the generalist kept it",
+                AgentRoutingStage.Safeguard =>
+                    "the safeguard -- the model's choice was far less like the question than "
+                    + "another specialist, so the closer one was used",
+                AgentRoutingStage.Pinned => "the caller named this agent, so no routing was done",
                 AgentRoutingStage.NoCandidates => "no specialist was available to the caller's permissions",
                 _ => stage.ToString()
             };
@@ -436,7 +446,7 @@ namespace Jube.AskJooby.Agents
 
         private static string DescribeSearchRag(string query, string text)
         {
-            var match = searchRagCountPattern.Match(text);
+            var match = SearchRagCountPattern().Match(text);
 
             if (!match.Success)
             {
@@ -455,7 +465,7 @@ namespace Jube.AskJooby.Agents
                 return $"Couldn't enjoy the Salt Lick for \"{query}\". ({reason})";
             }
 
-            var count = recallHitPattern.Matches(text).Count;
+            var count = RecallHitPattern().Count(text);
 
             return count == 0
                 ? $"Enjoyed the Salt Lick for \"{query}\" -- nothing matched."
@@ -472,8 +482,7 @@ namespace Jube.AskJooby.Agents
 
             var types = new List<string>();
 
-            foreach (var match in Regex.Matches(raw.ToString() ?? string.Empty,
-                         "\"?[Aa]gentType\"?\\s*[:=]\\s*\"?([A-Za-z0-9._-]+)").Cast<Match>())
+            foreach (var match in SpawnedAgentTypePattern().Matches(raw.ToString() ?? string.Empty).Cast<Match>())
             {
                 var described = DescribeAgent(match.Groups[1].Value) ?? match.Groups[1].Value;
 
@@ -509,7 +518,8 @@ namespace Jube.AskJooby.Agents
             if (payload is { Options.Count: > 0 } && !string.IsNullOrWhiteSpace(payload.Question))
             {
                 return new AgentStreamItem(AgentStreamItemKind.Clarification, payload.Question,
-                    Options: payload.Options, AllowFreeText: payload.AllowFreeText);
+                    Options: payload.Options, AllowFreeText: payload.AllowFreeText,
+                    Exclusive: payload.Exclusive);
             }
 
             return new AgentStreamItem(AgentStreamItemKind.Step, "Called AskClarifyingQuestion.",
@@ -523,7 +533,7 @@ namespace Jube.AskJooby.Agents
                 return $"Couldn't trace back Hoofprints for \"{query}\". ({reason})";
             }
 
-            var count = searchHistoryHitPattern.Matches(text).Count;
+            var count = SearchHistoryHitPattern().Count(text);
 
             return count == 0
                 ? $"Traced back Hoofprints for \"{query}\" -- nothing matched."

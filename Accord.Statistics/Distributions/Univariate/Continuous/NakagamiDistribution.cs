@@ -117,13 +117,13 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (shape < 0.5)
             {
-                throw new ArgumentOutOfRangeException("shape",
+                throw new ArgumentOutOfRangeException(nameof(shape),
                     "Shape parameter (mu) should be greater than or equal to 0.5.");
             }
 
             if (spread <= 0)
             {
-                throw new ArgumentOutOfRangeException("spread",
+                throw new ArgumentOutOfRangeException(nameof(spread),
                     "Spread parameter (omega) should be greater than 0.");
             }
 
@@ -164,10 +164,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (mean == null)
-                {
-                    mean = Gamma.Function(Shape + 0.5) / Gamma.Function(Shape) * System.Math.Sqrt(Spread / Shape);
-                }
+                mean ??= Gamma.Function(Shape + 0.5) / Gamma.Function(Shape) * System.Math.Sqrt(Spread / Shape);
 
                 return mean.Value;
             }

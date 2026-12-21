@@ -49,25 +49,21 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelReprocessingRuleInstanceCreate", OperationKind.Write, false, false,
-                    "Registers a Reprocessing Rule instance under a Reprocessing Rule in the caller's tenant; calling twice creates two.",
-                    EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions),
+                    "Requests a reprocessing run of a Reprocessing Rule, which rewrites the archive records it matches; refused while any run on the same Model is unfinished or the rule or Model is inactive; waits while the platform is held.",
+                    EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelReprocessingRuleInstanceValidate", OperationKind.Read, true, false,
                     "Validates a Reprocessing Rule Instance without saving it and returns every failure.",
-                    EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions),
+                    EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelReprocessingRuleInstanceInsertByExistingUpdateUncompleted",
                     OperationKind.Write, false, false,
-                    "Triggers a new reprocessing run for a Reprocessing Rule; fails if one is already uncompleted.",
-                    EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions),
-                new ServiceToolDescriptor(
-                    "EntityAnalysisModelReprocessingRuleInstanceUpdate", OperationKind.Write, false, false,
-                    "Supersedes a Reprocessing Rule instance in the caller's tenant by id, assigning it a new id.",
-                    EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions),
+                    "Requests a reprocessing run of a Reprocessing Rule, which rewrites the archive records it matches; refused while any run on the same Model is unfinished or the rule or Model is inactive; waits while the platform is held.",
+                    EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelReprocessingRuleInstanceDelete", OperationKind.Delete, true, true,
-                    "Soft-deletes a Reprocessing Rule instance in the caller's tenant by id.",
-                    EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions)
+                    "Stops and soft-deletes a reprocessing run by id; records already rewritten stay rewritten.",
+                    EntityAnalysisModelReprocessingRuleInstanceService.StopPermissions)
             ]);
         }
     }

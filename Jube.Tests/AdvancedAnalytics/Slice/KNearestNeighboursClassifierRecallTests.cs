@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KNearestNeighboursClassifierRecallTests
     {
         private static (double[][] Inputs, int[] Labels) TwoWellSeparatedBlobs(int perBlob, int seed)
@@ -138,7 +139,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         {
             var (inputs, labels) = TwoWellSeparatedBlobs(20, 41);
 
-            Action act = () => new KNearestNeighboursClassifierPipeline(true, [0d, 0d], [0d, 0d], [1d, 1d],
+            Action act = () => _ = new KNearestNeighboursClassifierPipeline(true, [0d, 0d], [0d, 0d], [1d, 1d],
                 [.. inputs.Take(5)], [.. labels.Take(5)], 6, null);
 
             act.Should().Throw<ArgumentException>().WithMessage("*neighbour count*");

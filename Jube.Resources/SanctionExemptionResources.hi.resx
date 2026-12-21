@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास प्रतिबंध छूटों को प्रबंधित करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="ScreenedNameRequired" xml:space="preserve">
+    <value>जांचा गया नाम आवश्यक है।</value>
+  </data>
+    <data name="ScreenedNameMaxLength" xml:space="preserve">
+    <value>जांचा गया नाम {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ScreenedNameNothingToMatch" xml:space="preserve">
+    <value>जांचे गए नाम में मिलान करने के लिए कुछ नहीं है।</value>
+  </data>
+    <data name="SanctionEntryReferenceRequired" xml:space="preserve">
+    <value>प्रविष्टि संदर्भ आवश्यक है।</value>
+  </data>
+    <data name="SanctionEntryReferenceMaxLength" xml:space="preserve">
+    <value>प्रविष्टि संदर्भ {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>कारण आवश्यक है।</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>कारण {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ExpiryDateNotInFuture" xml:space="preserve">
+    <value>समाप्ति तिथि भविष्य में होनी चाहिए।</value>
+  </data>
+    <data name="SanctionEntrySourceIdInvalid" xml:space="preserve">
+    <value>प्रतिबंध सूची मौजूद नहीं है।</value>
+  </data>
+    <data name="ExemptionAlreadyExists" xml:space="preserve">
+    <value>इस नाम और प्रविष्टि के लिए छूट पहले से लंबित या स्वीकृत है।</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>टिप्पणी {0} वर्णों या उससे कम की होनी चाहिए।</value>
+  </data>
+    <data name="ExemptionNotFound" xml:space="preserve">
+    <value>छूट नहीं मिली।</value>
+  </data>
+    <data name="ExemptionAlreadyDecided" xml:space="preserve">
+    <value>छूट पर पहले ही निर्णय लिया जा चुका है।</value>
+  </data>
+    <data name="DecideOwnRequestDenied" xml:space="preserve">
+    <value>कोई भी अपने स्वयं के अनुरोध पर निर्णय नहीं ले सकता।</value>
+  </data>
+    <data name="RetractDenied" xml:space="preserve">
+    <value>केवल अनुरोधकर्ता या अनुमोदक ही वापस ले सकता है।</value>
+  </data>
+    <data name="ExemptionNotPendingOrApproved" xml:space="preserve">
+    <value>छूट अब लंबित या स्वीकृत नहीं है।</value>
+  </data>
+</root>

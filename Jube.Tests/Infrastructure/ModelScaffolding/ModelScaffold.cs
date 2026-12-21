@@ -19,7 +19,9 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.ApproveEntireModelQuery;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
+using LinqToDB.Async;
 using Npgsql;
 using Fixture = Jube.Test.Infrastructure.DatabaseFixture.DatabaseFixture;
 
@@ -34,11 +36,11 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             "^(Archive.*|MockArchive|EntityAnalysisModelInstance.*|EntityAnalysisModelSampleExecutionLog|" +
             "EntityAnalysisModelReprocessingRuleInstance|.*Version|.*CounterHistory|EntityAnalysisModelProcessingCounter|" +
             "EntityAnalysisModelAsynchronousQueueBalance|Case|CaseEvent|CaseFile|CaseNote|CaseWorkflowFormEntry|" +
-            "CaseWorkflowFormEntryValue)$";
+            "CaseWorkflowFormEntryValue|EntityAnalysisModelHoldDecision|RespMessageQueueDeadLetter)$";
 
         internal const string Root = "EntityAnalysisModel";
         internal const string ApprovedBy = "ZzTestChecker";
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly List<int> scheduleIds = [];
         private int disposed;
 
@@ -148,6 +150,11 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 OwnsTenant = true;
             }
 
+            if (OwnsTenant && Options.ModelGuid is { } fixedModelGuid)
+            {
+                await ModelScaffoldRespState.PurgeAsync(TenantRegistryId, fixedModelGuid).ConfigureAwait(false);
+            }
+
             if (Options.CreateCallers)
             {
                 RoleGuid = Guid.NewGuid();
@@ -192,7 +199,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             await using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                await connection.OpenAsync().ConfigureAwait(false);
+                await TransientStep.OpenAsync(connection).ConfigureAwait(false);
                 await using var transaction = await connection.BeginTransactionAsync().ConfigureAwait(false);
 
                 (ModelId, IdMap) = await ModelGraphCopier.CopyAsync(connection, transaction, Options,
@@ -277,7 +284,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
 
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync().ConfigureAwait(false);
+            await TransientStep.OpenAsync(connection).ConfigureAwait(false);
 
             foreach (var id in ScheduleIds)
             {

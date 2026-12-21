@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>لم يتم العثور على القضية.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>القضية مطلوبة.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن للعمل على التقارير التنظيمية.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>لم يتم العثور على التقرير.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الملف التعريفي.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>الملف التعريفي مطلوب.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>رمز التقرير مطلوب.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز رمز التقرير {0} حرفًا.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>تم تغيير التقرير من قبل شخص آخر.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>لا يمكن تعديل التقرير إلا كمسودة أو نسخة تم التحقق منها؛ اسحبه أو صححه أولاً.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>لا يمكن التحقق إلا من تقرير في حالة مسودة.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>تم التحقق من هذه النسخة بالفعل؛ عدّلها لإنشاء نسخة جديدة.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>لا يمكن التحقق من هذه النسخة إلا من قبل آخر من عدّلها؛ احفظها بنفسك لتتولاها.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>لا يمكن طلب الموافقة على هذه النسخة إلا من قبل آخر من عدّلها؛ احفظها بنفسك لتتولاها.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>السبب مطلوب لرفض التقرير.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز الملاحظة {0} حرفًا.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>لا يمكن سحب هذا التقرير.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>لا يمكن تصحيح التقرير كنسخة جديدة إلا إذا رفضته وحدة الاستخبارات المالية.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>مرجع وحدة الاستخبارات المالية مطلوب.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز مرجع وحدة الاستخبارات المالية {0} حرفًا.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>لا يمكن تسجيل التقرير كمقدَّم إلا إذا كان معتمدًا.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>يجب أن يكون النوع 1 أو 2 أو 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز الرسالة {0} حرفًا.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز مسار الحقل {0} حرفًا.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>لا يمكن تسجيل ملاحظات وحدة الاستخبارات المالية إلا على تقرير مقدَّم.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>يجب أن يكون تاريخ الاستلام خلال السنوات العشر الأخيرة وليس في المستقبل.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>لا يمكن تنزيل إلا تقرير معتمد أو مودَع.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>لم يتم العثور على ملف التقرير.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>فشل التقرير المخزَّن في فحص السلامة.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>التقرير ليس في الحالة المناسبة لذلك.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>لا يمكنك البت في تقرير أعددته.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>يجب أن تكون الحقول كائن JSON لا يتجاوز {0} حرفًا.</value>
+  </data>
+</root>

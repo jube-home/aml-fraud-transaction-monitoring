@@ -1,0 +1,100 @@
+[
+  {
+    "pluginid": "43",
+    "uri": "^https?://[^/]+/api/(AntiforgeryToken|AskJoobyConversation|Invoke/EntityAnalysisModel/[0-9a-fA-F-]{36}(/true)?|EntityApproval/ApproveOverrides|EntityAnalysisModelOverride)/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the rule sends the page's own file name as a parameter value and reports source disclosure when the answer differs from the answer to a random value; on these endpoints the answer differs from one call to the next whatever the value. GET /api/AntiforgeryToken: the antiforgery protection issues a fresh request token on every call (security feature: antiforgery tokens). POST /api/AskJoobyConversation: every POST creates a new conversation with its own server-assigned identifier (security feature: identifiers are issued by the server, never chosen by the caller). Not security features, and flagged for the owner: POST /api/Invoke/EntityAnalysisModel/{guid} answers every transaction with its own response identifier and timings, and POST /api/EntityApproval/ApproveOverrides and PUT /api/EntityAnalysisModelOverride report the rows the scan itself is approving and writing between the two requests. Proven by Jube.Test.Security.Surface.PenTestSourceDisclosureParity: with a source file name, a path to one or an assembly name as the value, the antiforgery token and the conversation identifier differ on every call and no answer holds source, configuration or an assembly, and on ApproveOverrides, the override PUT and the invoke with a fixed request the file name is answered with the same status and body as a random value. The published container holds compiled assemblies only, no source file to include.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "10099",
+    "uri": "^https?://[^/]+/api/VisualisationRegistryDatasource(/([0-9]+|ByVisualisationRegistryId/[0-9]+))?/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: The endpoint is the editor of visualisation datasources: the SQL it returns is the datasource the administrator wrote and is editing, returned only to a holder of permission 33 (Read Write Visualisation Datasource) and only for rows of the caller's own tenant, which the repository filters on. Checked on 2026-12-08: the list by parent (ByVisualisationRegistryId) returned the SQL to a holder of the viewing permissions 28 or 1 as well; it now withholds it as the live dashboard list does (VisualisationRegistryDatasourceServiceTests).",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^(authentication-jwt|jube-build|\\.AspNetCore\\.Antiforgery\\..*|Priority|Sec-Fetch-(Dest|Mode|Site|User)|Origin|Referer|Accept|Accept-Language|User-Agent)$",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the boolean check on a cookie or a browser header, raised on whichever list, record or approval the scan happens to be changing, or signing in again, between its two requests, so the endpoint named moves from one scan to the next. None of these values reaches a query: the browser headers are not read into one, jube-build is the client's, the antiforgery cookie is checked by the framework's data protection, and the authentication-jwt cookie with anything appended fails its signature and is 401. Proven by Jube.Test.Security.Surface.PenTestBooleanHeaderParity against fixed seeded data with no concurrent writes on every endpoint the alert has been raised on so far (EntityAnalysisModel, CaseWorkflow, AskJoobyConversation, EntityApproval Pending, Approve and Reject, ProcessInstance/Search, ProcessBinding and its ByEntityGuid, ProcessTask, TenantRegistry/{id}, FormModel, ActivationWatcher/Replay, CaseSuppression/Awaiting/Search, DefaultProvision/{id} and its Provision, VisualisationRegistry, Me): ZAP's true and false conditions (AND, quoted, double quoted, commented and OR forms) in Priority, Sec-Fetch-Dest, Mode, Site and User, Origin, Referer, Accept, Accept-Language, User-Agent and the jube-build and antiforgery cookies are answered with the same status and byte-identical body, never 5xx, and the authentication-jwt cookie with either condition appended is 401 both ways. Only these cookies and headers are explained, under /api: the alert on a query, path or body parameter fails wherever it is raised.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40015",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the rule reports LDAP injection when a value in directory filter syntax is answered like the original and a random value is not. The application makes no directory query at all: no project references a directory client and no source uses one, which Jube.Test.Convention.NoDirectoryClientConventionTests holds, so there is no filter for a value to reach. Raised on caseWorkflowId of PUT /api/CaseWorkflowXPath, an integer the body binder refuses with 400 when it is not a number and the validator refuses when no workflow of the tenant has it.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40045",
+    "uri": "^https?://[^/]+/api/AskJoobyConversation/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the rule sends a class.module.classLoader.* field with a nonsense value and reports Spring4Shell when that is answered 400 and the same field with a valid value is not. There is no Spring and no property binding of a body field to an object: POST /api/AskJoobyConversation binds nothing from the body (CreateAsync takes no model), and the field is never read. The 400 in the evidence is the antiforgery filter (ValidateAntiforgeryForCookieSessions), which answers a cookie session request without the antiforgery header 'Missing antiforgery token.' before any binding, whatever the body holds, which Jube.Test.Audit.Platform.Code.AntiforgeryEndpointExtensionsAuditTests holds. Evidence of the alert: attack class.module.classLoader.DefaultAssertionStatus=nonsense, answer HTTP/1.1 400 Bad Request with that body; so a difference between the rule's two requests cannot come from the field, which the filter answers identically whatever its value, and can only come from the session or the timing of the scan.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "pluginid": "40039",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the rule appends a static file name to the path and reports web cache deception when the answers with and without the identity look alike. Under /api such a path matches no operation: the signed-in caller is answered 404 and the anonymous one 401, both with an empty body, which is the likeness the rule sees, and both with Cache-Control: no-store, so no cache may keep either. Proven by Jube.Test.Security.Surface.PenTestCacheAndMethodSurface.AnOperationWithAStaticFileNameAppendedIsNeverCacheableAndNeverAnswersAnAnonymousCallerAsync.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40025",
+    "uri": "^https?://[^/]+/api(/.*)?$",
+    "reason": "FALSE POSITIVE: the rule sends TRACE, OPTIONS and TRACK with a falling Max-Forwards and reports a proxy when the answers change along the way; it names the proxies and the server as Unknown because no answer carries Via or Server. The application refuses the three methods with the same answer whatever Max-Forwards says, echoes nothing and names no server, which Jube.Test.Security.Surface.PenTestCacheAndMethodSurface.TheTracingMethodsAreAnsweredTheSameWhateverTheHopCountAndNameNoServerAsync holds; the answers changed during the scan because it was raised in the ui pass, where the session cookie is being attacked and renewed between the requests. The scan reaches the application directly, with no proxy between.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "90022",
+    "uri": "^https?://[^/]+/api/FirstResponder(Threshold|Report|Instance|Check)?(/.*)?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the rule matches the words 'internal error' in a successful answer. They are in the catalogue of First Responder checks, as the title and meaning of the check on the internal errors the cache client counts (FirstResponderCatalogueResources, RespChecks): the name of a counter, in a 200 that lists thresholds, and no error of the application.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^text$",
+    "uri": "^https?://[^/]+/api/AskJoobyConversation/[0-9]+/SendMessage/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the answer is a stream of events from a run of the agent over the text, with its own run identifier and timings on every call, so no two answers are alike whatever the text says. The text is a message to a language model and is stored through a parameterised insert; it is never part of a statement.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^files$",
+    "uri": "^https?://[^/]+/api/SanctionEntrySource/[0-9]+/Import/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the value attacked is the Content-Type of the uploaded part. An import is queued and only one may wait or run for a source at a time, so whether a request is accepted or refused with 'An import of a file is already waiting or running for this source' depends on the request before it, which the scan itself sent. The content type of a part is not read into any statement.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^name$",
+    "uri": "^https?://[^/]+/api/CaseWorkflowForm/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: a form's name is unique within its workflow and an update carries the version it was read at, so the answer to a name depends on the names and versions the scan itself wrote a moment before: 'This name already exists' or a version conflict for one request and success for the next. The name is written and compared through parameters (CaseWorkflowFormRepository).",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^host$",
+    "uri": "^https?://[^/]+/api/Authentication/WirePasswordHash/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the value attacked is the Host header. The endpoint reads no header: it answers whether the named user's password is sent hashed. A Host with a condition appended is no host, and the server refuses it with 400 before the application sees it, whichever condition it carries, which Jube.Test.Security.Surface.PenTestBooleanHeaderParity.ABooleanConditionInTheHostHeaderNeverChangesTheAnswerAsync holds for every form of the condition; the request ZAP quotes for the instance carries the plain host, so the answers it compared were to the same request.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^(createdUser|updatedUser|deletedUser|ruleScript|failureReason)$",
+    "uri": "^https?://[^/]+/api/EntityAnalysisModelReprocessingRuleInstance/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the three members attacked are audit users, and the server never reads them from a request: Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance.EntityAnalysisModelReprocessingRuleInstanceMapperTests.TheAuditUsersTheClientSuppliesNeverReachTheRow holds that none of them reaches the row, so no value in them can reach a query. The rule script is likewise set by the server when the run starts and cleared from whatever a request sends, which NothingTheClientSuppliesForTheRecordReachesTheRow in the same class holds. The failure reason is given on output from the failure category by the server, and the row has no member for one, which TheRowHasNoMemberForAFailureReasonTheClientSupplies holds. The answers ZAP compared differ because the operation starts a run: the first request creates one and every later request is refused while a run on the model is unfinished, which is by design, so the difference follows the state of the data and not the value of the member.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^name$",
+    "uri": "^https?://[^/]+/api/GraphRegistry/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the name is stored as a literal and compared as a parameter, never concatenated into a statement: Jube.Test.Service.Repository.GraphRegistry.GraphRegistryServiceTests.ABooleanSqlSuffixOnANameIsStoredLiterallyAndOnlyAnExistingNameRefusesItAsync holds that a name carrying a boolean condition is stored as written and that only a name which already exists is refused, as a duplicate. The two answers ZAP compared were an existing name, which is refused, and the same name with characters appended, which is a new name and is accepted, so the difference is the uniqueness rule and not an injected condition.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^keyValue$",
+    "uri": "^https?://[^/]+/api/ActivationWatcher/Replay/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the key value is compared as a parameter and never concatenated into a statement: Jube.Test.Service.Repository.ActivationWatcher.ActivationWatcherServiceTests.ABooleanSqlSuffixOnAKeyValueIsComparedAsALiteralAndMatchesNothingAsync holds that a value carrying a boolean condition matches only a row stored with exactly that text. The two answers ZAP compared were taken while the pass was signing in again and creating activations, so the rows or the session differed between its two requests.",
+    "review_by": "2027-06-21"
+  }
+]

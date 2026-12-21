@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents;
 using Jube.AskJooby.Agents.Models;
+using Jube.Test.Infrastructure;
 using Xunit;
 
 namespace Jube.Test.AskJooby
@@ -34,39 +35,52 @@ namespace Jube.Test.AskJooby
         [Fact]
         public async Task AnAgentThatKeepsTalkingIsNeverCutOffHoweverLongItRunsAsync()
         {
-            async IAsyncEnumerable<AgentStreamItem> ChattyAsync([EnumeratorCancellation] CancellationToken token)
-            {
-                for (var i = 0; i < 15; i++)
-                {
-                    await Task.Delay(100, token);
-                    yield return Step("beat " + i);
-                }
-            }
+            var clock = new SteppedTimerTimeProvider();
+            using var waiting = new SemaphoreSlim(0);
 
             var idle = false;
             var seen = new List<AgentStreamItem>();
 
-            await foreach (var item in AgentIdleWatchdog.WithIdleTimeoutAsync(
-                               ChattyAsync, TimeSpan.FromSeconds(1), () => idle = true))
+            var enumeration = Task.Run(async () =>
             {
-                seen.Add(item);
+                await foreach (var item in AgentIdleWatchdog.WithIdleTimeoutAsync(
+                                   ChattyAsync, TimeSpan.FromMilliseconds(1000), () => idle = true, clock))
+                {
+                    seen.Add(item);
+                }
+            });
+
+            for (var i = 0; i < 5; i++)
+            {
+                (await waiting.WaitAsync(TimeSpan.FromSeconds(30))).Should().BeTrue();
+                clock.Advance(TimeSpan.FromMilliseconds(300));
             }
 
-            seen.Should().HaveCount(15);
+            await enumeration.WaitAsync(TimeSpan.FromSeconds(30));
+
+            seen.Should().HaveCount(5);
             idle.Should().BeFalse("nothing went quiet, so nothing should have been retired");
+            clock.Elapsed.Should().BeGreaterThan(TimeSpan.FromMilliseconds(1000),
+                "the run lasted longer than the idle timeout in total");
+
+            return;
+
+            async IAsyncEnumerable<AgentStreamItem> ChattyAsync([EnumeratorCancellation] CancellationToken token)
+            {
+                for (var i = 0; i < 5; i++)
+                {
+                    var beat = Task.Delay(TimeSpan.FromMilliseconds(300), clock, token);
+                    // ReSharper disable once AccessToDisposedClosure
+                    waiting.Release();
+                    await beat;
+                    yield return Step("beat " + i);
+                }
+            }
         }
 
         [Fact]
         public async Task AnAgentThatGoesSilentIsRetiredRatherThanWaitedOnForeverAsync()
         {
-            async IAsyncEnumerable<AgentStreamItem> StallsAfterOneAsync(
-                [EnumeratorCancellation] CancellationToken token)
-            {
-                yield return Step("got started");
-                await Task.Delay(Timeout.Infinite, token);
-                yield return Step("never reached");
-            }
-
             var idle = false;
             var seen = new List<AgentStreamItem>();
 
@@ -79,10 +93,20 @@ namespace Jube.Test.AskJooby
                 }
             });
 
-            await enumeration.WaitAsync(TimeSpan.FromSeconds(5));
+            await enumeration;
 
             idle.Should().BeTrue("an agent producing nothing at all is the failure this exists for");
             seen.Should().ContainSingle("what it managed before going quiet is kept, not discarded");
+
+            return;
+
+            async IAsyncEnumerable<AgentStreamItem> StallsAfterOneAsync(
+                [EnumeratorCancellation] CancellationToken token)
+            {
+                yield return Step("got started");
+                await Task.Delay(Timeout.Infinite, token);
+                yield return Step("never reached");
+            }
         }
 
         [Fact]
@@ -90,36 +114,37 @@ namespace Jube.Test.AskJooby
         {
             var cancelled = new TaskCompletionSource();
 
-            async IAsyncEnumerable<AgentStreamItem> StallsAsync([EnumeratorCancellation] CancellationToken token)
-            {
-                await using var registration = token.Register(() => cancelled.TrySetResult())
-                    .ConfigureAwait(false);
-
-                yield return Step("one");
-                await Task.Delay(Timeout.Infinite, token);
-            }
-
             await foreach (var _ in AgentIdleWatchdog.WithIdleTimeoutAsync(
                                StallsAsync, TimeSpan.FromMilliseconds(120)))
             {
             }
 
-            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
-
             cancelled.Task.IsCompletedSuccessfully.Should().BeTrue(
                 "returning it to the woodlands has to actually stop it, or the tokens keep being "
                 + "spent by something nobody is listening to any more");
+
+            return;
+
+            async IAsyncEnumerable<AgentStreamItem> StallsAsync([EnumeratorCancellation] CancellationToken token)
+            {
+                yield return Step("one");
+
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled.TrySetResult();
+
+                    throw;
+                }
+            }
         }
 
         [Fact]
         public async Task ANonPositiveTimeoutLetsEverythingThroughUnwatchedAsync()
         {
-            async IAsyncEnumerable<AgentStreamItem> SlowAsync([EnumeratorCancellation] CancellationToken token)
-            {
-                await Task.Delay(120, token);
-                yield return Step("late but fine");
-            }
-
             var idle = false;
             var seen = new List<AgentStreamItem>();
 
@@ -131,56 +156,69 @@ namespace Jube.Test.AskJooby
 
             seen.Should().ContainSingle("zero disables the watchdog rather than retiring instantly");
             idle.Should().BeFalse();
+
+            return;
+
+            async IAsyncEnumerable<AgentStreamItem> SlowAsync([EnumeratorCancellation] CancellationToken token)
+            {
+                await Task.Delay(120, token);
+                yield return Step("late but fine");
+            }
         }
 
         [Fact]
         public async Task CallerCancellationStillPropagatesRatherThanBeingTreatedAsIdlenessAsync()
         {
-            async IAsyncEnumerable<AgentStreamItem> StallsAsync([EnumeratorCancellation] CancellationToken token)
-            {
-                yield return Step("one");
-                await Task.Delay(Timeout.Infinite, token);
-            }
-
             var cts = new CancellationTokenSource();
             var idle = false;
-
-            async Task ActAsync()
-            {
-                await foreach (var _ in AgentIdleWatchdog.WithIdleTimeoutAsync(
-                                   StallsAsync, TimeSpan.FromSeconds(30), () => idle = true, cts.Token))
-                {
-                    await cts.CancelAsync();
-                }
-            }
 
             await FluentActions.Awaiting(ActAsync).Should().ThrowAsync<OperationCanceledException>();
 
             idle.Should().BeFalse(
                 "a caller hanging up is not the agent dying, and must not be reported as one");
+
+            return;
+
+            async Task ActAsync()
+            {
+                await foreach (var _ in AgentIdleWatchdog.WithIdleTimeoutAsync(
+                                   StallsAsync, TimeSpan.FromSeconds(30), () => idle = true, token: cts.Token))
+                {
+                    await cts.CancelAsync();
+                }
+            }
+
+            async IAsyncEnumerable<AgentStreamItem> StallsAsync([EnumeratorCancellation] CancellationToken token)
+            {
+                yield return Step("one");
+                await Task.Delay(Timeout.Infinite, token);
+            }
         }
 
         [Fact]
         public async Task AnEmptyRunCompletesWithoutBeingCalledIdleAsync()
         {
-            async IAsyncEnumerable<AgentStreamItem> NothingAsync([EnumeratorCancellation] CancellationToken token)
-            {
-                await Task.CompletedTask;
-                yield break;
-            }
-
             var idle = false;
 
             var seen = new List<AgentStreamItem>();
 
             await foreach (var item in AgentIdleWatchdog.WithIdleTimeoutAsync(
-                               NothingAsync, TimeSpan.FromMilliseconds(200), () => idle = true))
+                               NothingAsync, TimeSpan.FromMilliseconds(200), () => idle = true,
+                               new SteppedTimerTimeProvider()))
             {
                 seen.Add(item);
             }
 
             seen.Should().BeEmpty();
             idle.Should().BeFalse("finishing quickly with nothing to say is not the same as hanging");
+
+            return;
+
+            async IAsyncEnumerable<AgentStreamItem> NothingAsync([EnumeratorCancellation] CancellationToken token)
+            {
+                await Task.CompletedTask;
+                yield break;
+            }
         }
     }
 }

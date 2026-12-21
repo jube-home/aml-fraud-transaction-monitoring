@@ -11,13 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 using FluentMigrator.Postgres;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220602122100)]
-    public class AddCacheAbstractionTableIndex : Migration
+    public class AddCacheAbstractionTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

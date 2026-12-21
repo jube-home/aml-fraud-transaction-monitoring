@@ -134,11 +134,11 @@ namespace Accord.MachineLearning.VectorMachines
             get => Models[0][0].Kernel;
             set
             {
-                for (var i = 0; i < Models.Length; i++)
+                foreach (var row in Models)
                 {
-                    for (var j = 0; j < Models[i].Length; j++)
+                    foreach (var model in row)
                     {
-                        Models[i][j].Kernel = value;
+                        model.Kernel = value;
                     }
                 }
             }
@@ -184,10 +184,7 @@ namespace Accord.MachineLearning.VectorMachines
         {
             vectorCache = new ThreadLocal<Cache>(() => new Cache());
             sharedVectors = new Lazy<int[][][]>(computeSharedVectors, true);
-            if (cacheThreshold == null)
-            {
-                cacheThreshold = 64;
-            }
+            cacheThreshold ??= 64;
         }
 
         /// <summary>
@@ -230,15 +227,15 @@ namespace Accord.MachineLearning.VectorMachines
                 if (uniqueVectorsCount == null)
                 {
                     var unique = new HashSet<TInput>();
-                    for (var i = 0; i < Models.Length; i++)
+                    foreach (var row in Models)
                     {
-                        for (var j = 0; j < Models[i].Length; j++)
+                        foreach (var model in row)
                         {
-                            if (Models[i][j].SupportVectors != null)
+                            if (model.SupportVectors != null)
                             {
-                                for (var k = 0; k < Models[i][j].SupportVectors.Length; k++)
+                                foreach (var vector in model.SupportVectors)
                                 {
-                                    unique.Add(Models[i][j].SupportVectors[k]);
+                                    unique.Add(vector);
                                 }
                             }
                         }
@@ -651,10 +648,7 @@ namespace Accord.MachineLearning.VectorMachines
         /// </summary>
         public void Reset()
         {
-            if (vectorCache != null)
-            {
-                vectorCache.Dispose();
-            }
+            vectorCache?.Dispose();
 
             sharedVectors = null;
             totalVectorsCount = null;
@@ -789,8 +783,7 @@ namespace Accord.MachineLearning.VectorMachines
                         {
                             var sv = Models[i][j].SupportVectors[k];
 
-                            List<Tuple<int, int, int>> counts;
-                            if (shared.TryGetValue(sv, out counts))
+                            if (shared.TryGetValue(sv, out var counts))
                             {
                                 // Value is already in the dictionary
                                 counts.Add(Tuple.Create(i, j, k));
@@ -833,9 +826,8 @@ namespace Accord.MachineLearning.VectorMachines
                         for (var k = 0; k < Models[i][j].SupportVectors.Length; k++)
                         {
                             var sv = Models[i][j].SupportVectors[k];
-                            List<Tuple<int, int, int>> counts;
 
-                            if (shared.TryGetValue(sv, out counts) && counts.Count > 1)
+                            if (shared.TryGetValue(sv, out var counts) && counts.Count > 1)
                             {
                                 sharedVectors[i][j][k] = indices[sv];
                                 count++;

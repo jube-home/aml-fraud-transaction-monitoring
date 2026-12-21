@@ -165,12 +165,12 @@ namespace Accord.Math.Optimization
     {
         private readonly double epsilon = 1e-5;
 
-        private readonly double ftol = 1e-4;
-        private readonly double gtol = 0.1;
-        private readonly int maxfev = 40;
-        private readonly double stpmax = 1e20;
-        private readonly double stpmin = 1e-20;
-        private readonly double xtol = 1e-17;
+        private const double Ftol = 1e-4;
+        private const double Gtol = 0.1;
+        private const int Maxfev = 40;
+        private const double Stpmax = 1e20;
+        private const double Stpmin = 1e-20;
+        private const double Xtol = 1e-17;
 
         // TODO: Move to separate classes
 
@@ -336,8 +336,8 @@ namespace Accord.Math.Optimization
             stage1 = true;
             nfev = 0;
             finit = f;
-            dgtest = ftol * dginit;
-            width = stpmax - stpmin;
+            dgtest = Ftol * dginit;
+            width = Stpmax - Stpmin;
             width1 = width / 0.5;
 
             for (var j = 0; j < x.Length; ++j)
@@ -380,14 +380,14 @@ namespace Accord.Math.Optimization
             // Force the step to be within
             // the bounds STPMAX and STPMIN.
 
-            stp = System.Math.Max(stp, stpmin);
-            stp = System.Math.Min(stp, stpmax);
+            stp = System.Math.Max(stp, Stpmin);
+            stp = System.Math.Min(stp, Stpmax);
 
             // If an unusual termination is to occur then 
             // let STP be the lowest point obtained so far.
 
-            if ((brackt && (stp <= stmin || stp >= stmax)) || nfev >= maxfev - 1 ||
-                infoc == 0 || (brackt && stmax - stmin <= xtol * stmax))
+            if ((brackt && (stp <= stmin || stp >= stmax)) || nfev >= Maxfev - 1 ||
+                infoc == 0 || (brackt && stmax - stmin <= Xtol * stmax))
             {
                 stp = stx;
             }
@@ -420,22 +420,22 @@ namespace Accord.Math.Optimization
                 return ConjugateGradientCode.RoundingErrors;
             }
 
-            if (stp == stpmax && f <= ftest1 && dg2 <= dgtest)
+            if (stp == Stpmax && f <= ftest1 && dg2 <= dgtest)
             {
                 return ConjugateGradientCode.StepHigh;
             }
 
-            if (stp == stpmin && (f > ftest1 || dg2 >= dgtest))
+            if (stp == Stpmin && (f > ftest1 || dg2 >= dgtest))
             {
                 return ConjugateGradientCode.StepLow;
             }
 
-            if (nfev >= maxfev)
+            if (nfev >= Maxfev)
             {
                 return ConjugateGradientCode.MaximumEvaluations;
             }
 
-            if (brackt && stmax - stmin <= xtol * stmax)
+            if (brackt && stmax - stmin <= Xtol * stmax)
             {
                 return ConjugateGradientCode.Precision;
             }
@@ -446,7 +446,7 @@ namespace Accord.Math.Optimization
             //  at least one interpolation is not easy, since the code may 
             //  override an interpolation) 
 
-            if (f <= ftest1 && System.Math.Abs(dg2) <= gtol * -dginit && nfev > 1)
+            if (f <= ftest1 && System.Math.Abs(dg2) <= Gtol * -dginit && nfev > 1)
             {
                 info = 1;
                 dgout = dg2;
@@ -458,7 +458,7 @@ namespace Accord.Math.Optimization
 
             // In the first stage we seek a step for which the modified
             // function has a nonpositive value and nonnegative derivative.
-            if (stage1 && f <= ftest1 && dg2 >= System.Math.Min(ftol, gtol) * dginit)
+            if (stage1 && f <= ftest1 && dg2 >= System.Math.Min(Ftol, Gtol) * dginit)
             {
                 stage1 = false;
             }
@@ -483,7 +483,7 @@ namespace Accord.Math.Optimization
                 // uncertainty and to compute the new step.
 
                 BoundedBroydenFletcherGoldfarbShanno.dcstep(ref stx, ref fxm, ref dgxm,
-                    ref sty, ref fym, ref dgym, ref stp, fm, dgm, ref brackt, stpmin, stpmax);
+                    ref sty, ref fym, ref dgym, ref stp, fm, dgm, ref brackt, Stpmin, Stpmax);
 
                 // Reset the function and gradient values for f.
                 fx = fxm + stx * dgtest;
@@ -496,7 +496,7 @@ namespace Accord.Math.Optimization
                 // Call CSTEPM to update the interval of
                 // uncertainty and to compute the new step.
                 BoundedBroydenFletcherGoldfarbShanno.dcstep(ref stx, ref fx, ref dgx,
-                    ref sty, ref fy, ref dgy, ref stp, f, dg2, ref brackt, stpmin, stpmax);
+                    ref sty, ref fy, ref dgy, ref stp, f, dg2, ref brackt, Stpmin, Stpmax);
             }
 
             // Force a sufficient decrease in the 

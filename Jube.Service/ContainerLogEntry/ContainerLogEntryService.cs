@@ -103,7 +103,7 @@ namespace Jube.Service.ContainerLogEntry
         }
 
         [Description("Lists every container's own stdout/stderr on the Docker host (no name filtering -- " +
-                     "covers etcd/Patroni/Redis/Sentinel and every other container, since none of them expose " +
+                     "covers etcd/Patroni/RESP/Sentinel and every other container, since none of them expose " +
                      "their own logs over any API of their own), tailed via Jube.Monitoring's ContainerLogSampler. " +
                      "Most recent first when no sort is given, capped at 'take' rows (max 100000, default " +
                      "100000). Each of from/to defaults independently to the last hour when omitted. Not " +
@@ -136,9 +136,10 @@ namespace Jube.Service.ContainerLogEntry
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour. Not surfaced in any admin UI; intended for an agent building an unbiased baseline sample of activity to compare against later, rather than for browsing.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by (e.g. 'occurredDate', 'containerName', 'streamTypeName'); unrecognised or omitted falls back to most-recent-first.")]
+                "Column to sort by (e.g. 'occurredDate', 'containerName', 'streamTypeName'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {

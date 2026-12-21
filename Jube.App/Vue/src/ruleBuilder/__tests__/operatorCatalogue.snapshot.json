@@ -1,0 +1,7152 @@
+[
+  {
+    "type": "equal",
+    "label": "equal",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string",
+      "integer",
+      "double",
+      "datetime",
+      "boolean"
+    ],
+    "template": " = ?"
+  },
+  {
+    "type": "not_equal",
+    "label": "not equal",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string",
+      "integer",
+      "double",
+      "datetime",
+      "boolean"
+    ],
+    "template": " \u003C\u003E ?"
+  },
+  {
+    "type": "in",
+    "label": "in",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string",
+      "integer",
+      "double"
+    ],
+    "template": ".MatchIn(?).ToBoolean()"
+  },
+  {
+    "type": "not_in",
+    "label": "not in",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string",
+      "integer",
+      "double"
+    ],
+    "template": ".MatchNotIn(?).ToBoolean()"
+  },
+  {
+    "type": "less",
+    "label": "less",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003C ?"
+  },
+  {
+    "type": "less_or_equal",
+    "label": "less or equal",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003C= ?"
+  },
+  {
+    "type": "greater",
+    "label": "greater",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003E ?"
+  },
+  {
+    "type": "greater_or_equal",
+    "label": "greater or equal",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003E= ?"
+  },
+  {
+    "type": "between",
+    "label": "between",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "from",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "to",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": ".MatchInRange(?).ToBoolean()"
+  },
+  {
+    "type": "not_between",
+    "label": "not between",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "from",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "to",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": ".MatchInRange(?).ToBoolean() = False"
+  },
+  {
+    "type": "begins_with",
+    "label": "begins with",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".StartsWith(?)"
+  },
+  {
+    "type": "not_begins_with",
+    "label": "not begins with",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".StartsWith(?) = False"
+  },
+  {
+    "type": "contains",
+    "label": "contains",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".Contains(?)"
+  },
+  {
+    "type": "not_contains",
+    "label": "not contains",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsNone(?).ToBoolean()"
+  },
+  {
+    "type": "ends_with",
+    "label": "ends with",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".EndsWith(?)"
+  },
+  {
+    "type": "not_ends_with",
+    "label": "not ends with",
+    "group": "Basic",
+    "arguments": [
+      {
+        "name": "value",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".EndsWith(?) = False"
+  },
+  {
+    "type": "is_empty",
+    "label": "is empty",
+    "group": "Basic",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNullOrEmpty().ToBoolean()"
+  },
+  {
+    "type": "is_not_empty",
+    "label": "is not empty",
+    "group": "Basic",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotNullOrEmpty().ToBoolean()"
+  },
+  {
+    "type": "is_null",
+    "label": "is null",
+    "group": "Basic",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNull().ToBoolean()"
+  },
+  {
+    "type": "is_not_null",
+    "label": "is not null",
+    "group": "Basic",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsNotNull()"
+  },
+  {
+    "type": "has",
+    "label": "has",
+    "group": "Lists",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "list"
+    ],
+    "template": ".contains(?)"
+  },
+  {
+    "type": "not_equal_field",
+    "label": "Does not equal another field",
+    "group": "Compare to another field",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string",
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003C\u003E ?"
+  },
+  {
+    "type": "equal_field",
+    "label": "Equals another field",
+    "group": "Compare to another field",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string",
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " = ?"
+  },
+  {
+    "type": "greater_field",
+    "label": "Greater than another field",
+    "group": "Compare to another field",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003E ?"
+  },
+  {
+    "type": "greater_or_equal_field",
+    "label": "Greater than or equal to another field",
+    "group": "Compare to another field",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003E= ?"
+  },
+  {
+    "type": "less_field",
+    "label": "Less than another field",
+    "group": "Compare to another field",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003C ?"
+  },
+  {
+    "type": "less_or_equal_field",
+    "label": "Less than or equal to another field",
+    "group": "Compare to another field",
+    "arguments": [
+      {
+        "name": "field",
+        "kind": "field",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "integer",
+      "double",
+      "datetime"
+    ],
+    "template": " \u003C= ?"
+  },
+  {
+    "type": "equal_ignore_case",
+    "label": "Equal, ignoring case",
+    "group": "Text: comparison",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchEqualIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "in_ignore_case",
+    "label": "In, ignoring case",
+    "group": "Text: comparison",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchInIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "is_crypto_wallet_address",
+    "label": "Is crypto wallet address",
+    "group": "Text: comparison",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsCryptoWalletAddress().ToBoolean()"
+  },
+  {
+    "type": "is_delimited_member",
+    "label": "Is delimited member",
+    "group": "Text: comparison",
+    "arguments": [
+      {
+        "name": "delimited list",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "separator",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsDelimitedMember(?).ToBoolean()"
+  },
+  {
+    "type": "is_in_any_cidr",
+    "label": "Is in any cidr",
+    "group": "Text: comparison",
+    "arguments": [
+      {
+        "name": "cidrs",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsInAnyCidr(?).ToBoolean()"
+  },
+  {
+    "type": "number_in_text_within_percent_of",
+    "label": "Number in text within percent of",
+    "group": "Text: comparison",
+    "arguments": [
+      {
+        "name": "target",
+        "kind": "number",
+        "many": false
+      },
+      {
+        "name": "tolerance percent",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchNumberInTextWithinPercentOf(?).ToBoolean()"
+  },
+  {
+    "type": "contains_all",
+    "label": "Contains all",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAll(?).ToBoolean()"
+  },
+  {
+    "type": "contains_all_ignore_case",
+    "label": "Contains all, ignoring case",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAllIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "contains_any",
+    "label": "Contains any",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAny(?).ToBoolean()"
+  },
+  {
+    "type": "contains_any_ignore_case",
+    "label": "Contains any, ignoring case",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAnyIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "contains_none",
+    "label": "Contains none",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsNone(?).ToBoolean()"
+  },
+  {
+    "type": "contains_none_ignore_case",
+    "label": "Contains none, ignoring case",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "values",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsNoneIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "contains_ignore_case",
+    "label": "Contains, ignoring case",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "substring",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "json_has_path",
+    "label": "Is JSON with the path",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "JSON path",
+        "kind": "text",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".JsonHasPath(?)"
+  },
+  {
+    "type": "matches",
+    "label": "Matches",
+    "group": "Text: contains and patterns",
+    "arguments": [
+      {
+        "name": "pattern",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchMatches(?).ToBoolean()"
+  },
+  {
+    "type": "contains_all_in_list",
+    "label": "Contains all in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAllInList(?).ToBoolean()"
+  },
+  {
+    "type": "contains_all_in_list_ignore_case",
+    "label": "Contains all in list, ignoring case",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAllInListIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "contains_any_in_list",
+    "label": "Contains any in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "contains_any_in_list_ignore_case",
+    "label": "Contains any in list, ignoring case",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsAnyInListIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "contains_none_in_list",
+    "label": "Contains none in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsNoneInList(?).ToBoolean()"
+  },
+  {
+    "type": "contains_none_in_list_ignore_case",
+    "label": "Contains none in list, ignoring case",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsNoneInListIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "ends_with_any_in_list",
+    "label": "Ends with any in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchEndsWithAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "in_list",
+    "label": "In list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchInList(?).ToBoolean()"
+  },
+  {
+    "type": "in_list_ignore_case",
+    "label": "In list, ignoring case",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchInListIgnoreCase(?).ToBoolean()"
+  },
+  {
+    "type": "json_text_array_any_in_list",
+    "label": "Json text array any in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "path",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchJsonTextArrayAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "not_in_list",
+    "label": "Not in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchNotInList(?).ToBoolean()"
+  },
+  {
+    "type": "starts_with_any_in_list",
+    "label": "Starts with any in list",
+    "group": "Text: model lists",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchStartsWithAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "has_sequential_digits",
+    "label": "Has sequential digits",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "minimum run length",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchHasSequentialDigits(?).ToBoolean()"
+  },
+  {
+    "type": "is_all_same_character",
+    "label": "Is all same character",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsAllSameCharacter().ToBoolean()"
+  },
+  {
+    "type": "is_alpha",
+    "label": "Is alpha",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsAlpha().ToBoolean()"
+  },
+  {
+    "type": "is_alpha_numeric",
+    "label": "Is alpha numeric",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsAlphaNumeric().ToBoolean()"
+  },
+  {
+    "type": "is_empty_string",
+    "label": "Is empty",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsEmpty().ToBoolean()"
+  },
+  {
+    "type": "is_not_null_or_white_space",
+    "label": "Is not null or white space",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotNullOrWhiteSpace().ToBoolean()"
+  },
+  {
+    "type": "is_null_or_white_space",
+    "label": "Is null or white space",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNullOrWhiteSpace().ToBoolean()"
+  },
+  {
+    "type": "is_numeric",
+    "label": "Is numeric",
+    "group": "Text: shape and length",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNumeric().ToBoolean()"
+  },
+  {
+    "type": "length_equal",
+    "label": "Length equal",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "length",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLengthEqual(?).ToBoolean()"
+  },
+  {
+    "type": "length_greater",
+    "label": "Length greater",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "length",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLengthGreater(?).ToBoolean()"
+  },
+  {
+    "type": "length_less",
+    "label": "Length less",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "length",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLengthLess(?).ToBoolean()"
+  },
+  {
+    "type": "length_in_range",
+    "label": "Length: in range",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLengthInRange(?).ToBoolean()"
+  },
+  {
+    "type": "shannon_entropy_above",
+    "label": "Shannon entropy: above",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchShannonEntropyAbove(?).ToBoolean()"
+  },
+  {
+    "type": "shannon_entropy_below",
+    "label": "Shannon entropy: below",
+    "group": "Text: shape and length",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchShannonEntropyBelow(?).ToBoolean()"
+  },
+  {
+    "type": "is_valid_aba_routing_number",
+    "label": "Is a valid ABA routing number",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidAbaRoutingNumber()"
+  },
+  {
+    "type": "is_valid_cusip",
+    "label": "Is a valid CUSIP",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidCusip()"
+  },
+  {
+    "type": "is_valid_domain_name",
+    "label": "Is a valid domain name",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidDomainName()"
+  },
+  {
+    "type": "is_valid_isin",
+    "label": "Is a valid ISIN",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidIsin()"
+  },
+  {
+    "type": "is_valid_country_code",
+    "label": "Is a valid ISO country code",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidCountryCode()"
+  },
+  {
+    "type": "is_valid_currency_code",
+    "label": "Is a valid ISO currency code",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidCurrencyCode()"
+  },
+  {
+    "type": "is_valid_lei",
+    "label": "Is a valid LEI",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidLei()"
+  },
+  {
+    "type": "is_valid_sedol",
+    "label": "Is a valid SEDOL",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidSedol()"
+  },
+  {
+    "type": "is_valid_uuid",
+    "label": "Is a valid UUID",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidUuid()"
+  },
+  {
+    "type": "is_not_valid_bic",
+    "label": "Is not valid BIC",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotValidBic().ToBoolean()"
+  },
+  {
+    "type": "is_not_valid_card_expiry",
+    "label": "Is not valid card expiry",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotValidCardExpiry().ToBoolean()"
+  },
+  {
+    "type": "is_not_valid_iban",
+    "label": "Is not valid IBAN",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotValidIban().ToBoolean()"
+  },
+  {
+    "type": "is_not_valid_luhn",
+    "label": "Is not valid Luhn",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotValidLuhn().ToBoolean()"
+  },
+  {
+    "type": "is_valid_bic",
+    "label": "Is valid BIC",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsValidBic().ToBoolean()"
+  },
+  {
+    "type": "is_valid_card_expiry",
+    "label": "Is valid card expiry",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsValidCardExpiry().ToBoolean()"
+  },
+  {
+    "type": "is_valid_iban",
+    "label": "Is valid IBAN",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsValidIban().ToBoolean()"
+  },
+  {
+    "type": "is_valid_json",
+    "label": "Is valid JSON",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidJson()"
+  },
+  {
+    "type": "is_valid_luhn",
+    "label": "Is valid Luhn",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsValidLuhn().ToBoolean()"
+  },
+  {
+    "type": "is_valid_xml",
+    "label": "Is valid XML",
+    "group": "Text: validation",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsValidXml()"
+  },
+  {
+    "type": "email_domain_equal",
+    "label": "Email domain equal",
+    "group": "Text: email",
+    "arguments": [
+      {
+        "name": "domain",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchEmailDomainEqual(?).ToBoolean()"
+  },
+  {
+    "type": "email_domain_in",
+    "label": "Email domain in",
+    "group": "Text: email",
+    "arguments": [
+      {
+        "name": "domains",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchEmailDomainIn(?).ToBoolean()"
+  },
+  {
+    "type": "email_domain_in_list",
+    "label": "Email domain in list",
+    "group": "Text: email",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchEmailDomainInList(?).ToBoolean()"
+  },
+  {
+    "type": "is_not_valid_email",
+    "label": "Is not valid email",
+    "group": "Text: email",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotValidEmail().ToBoolean()"
+  },
+  {
+    "type": "is_valid_email",
+    "label": "Is valid email",
+    "group": "Text: email",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsValidEmail().ToBoolean()"
+  },
+  {
+    "type": "is_loopback_ip_address",
+    "label": "Is a loopback IP address",
+    "group": "Text: network",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsLoopbackIpAddress()"
+  },
+  {
+    "type": "is_private_ip_address",
+    "label": "Is a private IP address",
+    "group": "Text: network",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsPrivateIpAddress()"
+  },
+  {
+    "type": "is_public_ip_address",
+    "label": "Is a public IP address",
+    "group": "Text: network",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsPublicIpAddress()"
+  },
+  {
+    "type": "is_reserved_ip_address",
+    "label": "Is a reserved IP address",
+    "group": "Text: network",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsReservedIpAddress()"
+  },
+  {
+    "type": "is_in_cidr",
+    "label": "Is an IP address in the CIDR range",
+    "group": "Text: network",
+    "arguments": [
+      {
+        "name": "CIDR range",
+        "kind": "text",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".IsInCidr(?)"
+  },
+  {
+    "type": "is_not_valid_ip",
+    "label": "Is not valid IP",
+    "group": "Text: network",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsNotValidIp().ToBoolean()"
+  },
+  {
+    "type": "is_valid_ip",
+    "label": "Is valid IP",
+    "group": "Text: network",
+    "arguments": [],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchIsValidIp().ToBoolean()"
+  },
+  {
+    "type": "contains_fuzzy",
+    "label": "Contains fuzzy",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "term",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsFuzzy(?).ToBoolean()"
+  },
+  {
+    "type": "contains_fuzzy_any",
+    "label": "Contains fuzzy any",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      },
+      {
+        "name": "terms",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsFuzzyAny(?).ToBoolean()"
+  },
+  {
+    "type": "contains_fuzzy_any_in_list",
+    "label": "Contains fuzzy any in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsFuzzyAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "contains_somehow_in_list",
+    "label": "Contains somehow in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsSomehowInList(?).ToBoolean()"
+  },
+  {
+    "type": "contains_somehow_in_list_with",
+    "label": "Contains somehow in list with",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "options",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchContainsSomehowInListWith(?).ToBoolean()"
+  },
+  {
+    "type": "damerau_in_list",
+    "label": "Damerau in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "max distance",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchDamerauInList(?).ToBoolean()"
+  },
+  {
+    "type": "dice_in_list",
+    "label": "Dice in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchDiceInList(?).ToBoolean()"
+  },
+  {
+    "type": "email_alias_normalised_equal",
+    "label": "Email alias normalised equal",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchEmailAliasNormalisedEqual(?).ToBoolean()"
+  },
+  {
+    "type": "fuzzy_match_count_at_least",
+    "label": "Fuzzy match count at least",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "count",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "options",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchFuzzyMatchCountAtLeast(?).ToBoolean()"
+  },
+  {
+    "type": "fuzzy_score_at_least",
+    "label": "Fuzzy score at least",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      },
+      {
+        "name": "options",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchFuzzyScoreAtLeast(?).ToBoolean()"
+  },
+  {
+    "type": "initials_in_list",
+    "label": "Initials in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchInitialsInList(?).ToBoolean()"
+  },
+  {
+    "type": "jaro_winkler_at_least",
+    "label": "Jaro Winkler at least",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchJaroWinklerAtLeast(?).ToBoolean()"
+  },
+  {
+    "type": "jaro_winkler_at_least_any_in_list",
+    "label": "Jaro Winkler at least any in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchJaroWinklerAtLeastAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "jaro_winkler_in_list",
+    "label": "Jaro Winkler in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchJaroWinklerInList(?).ToBoolean()"
+  },
+  {
+    "type": "levenshtein_at_most",
+    "label": "Levenshtein at most",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "distance",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLevenshteinAtMost(?).ToBoolean()"
+  },
+  {
+    "type": "levenshtein_at_most_any_in_list",
+    "label": "Levenshtein at most any in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "distance",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLevenshteinAtMostAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "levenshtein_in_list",
+    "label": "Levenshtein in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "max distance",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchLevenshteinInList(?).ToBoolean()"
+  },
+  {
+    "type": "normalised_in_list",
+    "label": "Normalised in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchNormalisedInList(?).ToBoolean()"
+  },
+  {
+    "type": "similar_in_list",
+    "label": "Similar in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSimilarInList(?).ToBoolean()"
+  },
+  {
+    "type": "similarity_at_least",
+    "label": "Similarity at least",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSimilarityAtLeast(?).ToBoolean()"
+  },
+  {
+    "type": "similarity_at_least_any_in_list",
+    "label": "Similarity at least any in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSimilarityAtLeastAnyInList(?).ToBoolean()"
+  },
+  {
+    "type": "somehow_in_list",
+    "label": "Somehow in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSomehowInList(?).ToBoolean()"
+  },
+  {
+    "type": "somehow_in_list_with",
+    "label": "Somehow in list with",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "options",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSomehowInListWith(?).ToBoolean()"
+  },
+  {
+    "type": "somehow_like",
+    "label": "Somehow like",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSomehowLike(?).ToBoolean()"
+  },
+  {
+    "type": "somehow_like_with",
+    "label": "Somehow like with",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "options",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSomehowLikeWith(?).ToBoolean()"
+  },
+  {
+    "type": "soundex_equal",
+    "label": "Soundex equal",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSoundexEqual(?).ToBoolean()"
+  },
+  {
+    "type": "soundex_in_list",
+    "label": "Soundex in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchSoundexInList(?).ToBoolean()"
+  },
+  {
+    "type": "token_set_in_list",
+    "label": "Token set in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchTokenSetInList(?).ToBoolean()"
+  },
+  {
+    "type": "token_sort_in_list",
+    "label": "Token sort in list",
+    "group": "Text: fuzzy similarity",
+    "arguments": [
+      {
+        "name": "list",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "string"
+    ],
+    "template": ".MatchTokenSortInList(?).ToBoolean()"
+  },
+  {
+    "type": "between_exclusive_number",
+    "label": "Between (exclusive)",
+    "group": "Number: comparison and value",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double",
+      "integer"
+    ],
+    "template": ".MatchBetween(?).ToBoolean()"
+  },
+  {
+    "type": "has_no_value",
+    "label": "Has no value",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHasNoValue().ToBoolean()"
+  },
+  {
+    "type": "has_value",
+    "label": "Has value",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHasValue().ToBoolean()"
+  },
+  {
+    "type": "is_even",
+    "label": "Is even",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "integer"
+    ],
+    "template": ".MatchIsEven().ToBoolean()"
+  },
+  {
+    "type": "is_finite",
+    "label": "Is finite",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsFinite().ToBoolean()"
+  },
+  {
+    "type": "is_inside_polygon",
+    "label": "Is inside polygon",
+    "group": "Number: comparison and value",
+    "arguments": [
+      {
+        "name": "longitude",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "vertices",
+        "kind": "list",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsInsidePolygon(?).ToBoolean()"
+  },
+  {
+    "type": "is_multiple_of",
+    "label": "Is multiple of",
+    "group": "Number: comparison and value",
+    "arguments": [
+      {
+        "name": "divisor",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double",
+      "integer"
+    ],
+    "template": ".MatchIsMultipleOf(?).ToBoolean()"
+  },
+  {
+    "type": "is_na_n",
+    "label": "Is na n",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsNaN().ToBoolean()"
+  },
+  {
+    "type": "is_negative",
+    "label": "Is negative",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double",
+      "integer"
+    ],
+    "template": ".MatchIsNegative().ToBoolean()"
+  },
+  {
+    "type": "is_odd",
+    "label": "Is odd",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "integer"
+    ],
+    "template": ".MatchIsOdd().ToBoolean()"
+  },
+  {
+    "type": "is_positive",
+    "label": "Is positive",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double",
+      "integer"
+    ],
+    "template": ".MatchIsPositive().ToBoolean()"
+  },
+  {
+    "type": "is_prime",
+    "label": "Is prime",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "integer"
+    ],
+    "template": ".MatchIsPrime().ToBoolean()"
+  },
+  {
+    "type": "is_whole_number",
+    "label": "Is whole number",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsWholeNumber().ToBoolean()"
+  },
+  {
+    "type": "is_zero",
+    "label": "Is zero",
+    "group": "Number: comparison and value",
+    "arguments": [],
+    "applyTo": [
+      "double",
+      "integer"
+    ],
+    "template": ".MatchIsZero().ToBoolean()"
+  },
+  {
+    "type": "distance_to_threshold_above",
+    "label": "Distance to threshold: above",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceToThresholdAbove(?).ToBoolean()"
+  },
+  {
+    "type": "distance_to_threshold_below",
+    "label": "Distance to threshold: below",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceToThresholdBelow(?).ToBoolean()"
+  },
+  {
+    "type": "distance_to_threshold_in_range",
+    "label": "Distance to threshold: in range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceToThresholdInRange(?).ToBoolean()"
+  },
+  {
+    "type": "distance_to_threshold_outside_range",
+    "label": "Distance to threshold: outside range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceToThresholdOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "excess_over_above",
+    "label": "Excess over: above",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchExcessOverAbove(?).ToBoolean()"
+  },
+  {
+    "type": "excess_over_below",
+    "label": "Excess over: below",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchExcessOverBelow(?).ToBoolean()"
+  },
+  {
+    "type": "excess_over_in_range",
+    "label": "Excess over: in range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchExcessOverInRange(?).ToBoolean()"
+  },
+  {
+    "type": "excess_over_outside_range",
+    "label": "Excess over: outside range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchExcessOverOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "headroom_to_above",
+    "label": "Headroom to: above",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHeadroomToAbove(?).ToBoolean()"
+  },
+  {
+    "type": "headroom_to_below",
+    "label": "Headroom to: below",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHeadroomToBelow(?).ToBoolean()"
+  },
+  {
+    "type": "headroom_to_in_range",
+    "label": "Headroom to: in range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHeadroomToInRange(?).ToBoolean()"
+  },
+  {
+    "type": "headroom_to_outside_range",
+    "label": "Headroom to: outside range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "limit",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHeadroomToOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "is_just_above_any_threshold",
+    "label": "Is just above any threshold",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "margin percent",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "thresholds",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsJustAboveAnyThreshold(?).ToBoolean()"
+  },
+  {
+    "type": "is_just_above_threshold",
+    "label": "Is just above threshold",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "margin percent",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsJustAboveThreshold(?).ToBoolean()"
+  },
+  {
+    "type": "is_just_below_any_threshold",
+    "label": "Is just below any threshold",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "margin percent",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "thresholds",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsJustBelowAnyThreshold(?).ToBoolean()"
+  },
+  {
+    "type": "is_just_below_threshold",
+    "label": "Is just below threshold",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "margin percent",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsJustBelowThreshold(?).ToBoolean()"
+  },
+  {
+    "type": "is_round_amount",
+    "label": "Is round amount",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "nearest",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsRoundAmount(?).ToBoolean()"
+  },
+  {
+    "type": "percent_below_threshold_above",
+    "label": "Percent below threshold: above",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentBelowThresholdAbove(?).ToBoolean()"
+  },
+  {
+    "type": "percent_below_threshold_below",
+    "label": "Percent below threshold: below",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentBelowThresholdBelow(?).ToBoolean()"
+  },
+  {
+    "type": "percent_below_threshold_in_range",
+    "label": "Percent below threshold: in range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentBelowThresholdInRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_below_threshold_outside_range",
+    "label": "Percent below threshold: outside range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentBelowThresholdOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "shortfall_below_above",
+    "label": "Shortfall below: above",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShortfallBelowAbove(?).ToBoolean()"
+  },
+  {
+    "type": "shortfall_below_below",
+    "label": "Shortfall below: below",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShortfallBelowBelow(?).ToBoolean()"
+  },
+  {
+    "type": "shortfall_below_in_range",
+    "label": "Shortfall below: in range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShortfallBelowInRange(?).ToBoolean()"
+  },
+  {
+    "type": "shortfall_below_outside_range",
+    "label": "Shortfall below: outside range",
+    "group": "Number: thresholds and limits",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShortfallBelowOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "absolute_difference_from_above",
+    "label": "Absolute difference from: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchAbsoluteDifferenceFromAbove(?).ToBoolean()"
+  },
+  {
+    "type": "absolute_difference_from_below",
+    "label": "Absolute difference from: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchAbsoluteDifferenceFromBelow(?).ToBoolean()"
+  },
+  {
+    "type": "absolute_difference_from_in_range",
+    "label": "Absolute difference from: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchAbsoluteDifferenceFromInRange(?).ToBoolean()"
+  },
+  {
+    "type": "absolute_difference_from_outside_range",
+    "label": "Absolute difference from: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchAbsoluteDifferenceFromOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "compound_growth_rate_above",
+    "label": "Compound growth rate: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "periods",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCompoundGrowthRateAbove(?).ToBoolean()"
+  },
+  {
+    "type": "compound_growth_rate_below",
+    "label": "Compound growth rate: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "periods",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCompoundGrowthRateBelow(?).ToBoolean()"
+  },
+  {
+    "type": "compound_growth_rate_in_range",
+    "label": "Compound growth rate: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "periods",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCompoundGrowthRateInRange(?).ToBoolean()"
+  },
+  {
+    "type": "compound_growth_rate_outside_range",
+    "label": "Compound growth rate: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "periods",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCompoundGrowthRateOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "decreased_by_more_than_percent",
+    "label": "Decreased by more than percent",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "percent",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDecreasedByMoreThanPercent(?).ToBoolean()"
+  },
+  {
+    "type": "deviates_from_by_percent",
+    "label": "Deviates from by percent",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "target",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "percent",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDeviatesFromByPercent(?).ToBoolean()"
+  },
+  {
+    "type": "difference_from_above",
+    "label": "Difference from: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDifferenceFromAbove(?).ToBoolean()"
+  },
+  {
+    "type": "difference_from_below",
+    "label": "Difference from: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDifferenceFromBelow(?).ToBoolean()"
+  },
+  {
+    "type": "difference_from_in_range",
+    "label": "Difference from: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDifferenceFromInRange(?).ToBoolean()"
+  },
+  {
+    "type": "difference_from_outside_range",
+    "label": "Difference from: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDifferenceFromOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "growth_factor_from_above",
+    "label": "Growth factor from: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGrowthFactorFromAbove(?).ToBoolean()"
+  },
+  {
+    "type": "growth_factor_from_below",
+    "label": "Growth factor from: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGrowthFactorFromBelow(?).ToBoolean()"
+  },
+  {
+    "type": "growth_factor_from_in_range",
+    "label": "Growth factor from: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGrowthFactorFromInRange(?).ToBoolean()"
+  },
+  {
+    "type": "growth_factor_from_outside_range",
+    "label": "Growth factor from: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGrowthFactorFromOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "increased_by_more_than_percent",
+    "label": "Increased by more than percent",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "percent",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIncreasedByMoreThanPercent(?).ToBoolean()"
+  },
+  {
+    "type": "percent_difference_from_above",
+    "label": "Percent difference from: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDifferenceFromAbove(?).ToBoolean()"
+  },
+  {
+    "type": "percent_difference_from_below",
+    "label": "Percent difference from: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDifferenceFromBelow(?).ToBoolean()"
+  },
+  {
+    "type": "percent_difference_from_in_range",
+    "label": "Percent difference from: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDifferenceFromInRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_difference_from_outside_range",
+    "label": "Percent difference from: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDifferenceFromOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "relative_change_from_above",
+    "label": "Relative change from: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRelativeChangeFromAbove(?).ToBoolean()"
+  },
+  {
+    "type": "relative_change_from_below",
+    "label": "Relative change from: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRelativeChangeFromBelow(?).ToBoolean()"
+  },
+  {
+    "type": "relative_change_from_in_range",
+    "label": "Relative change from: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRelativeChangeFromInRange(?).ToBoolean()"
+  },
+  {
+    "type": "relative_change_from_outside_range",
+    "label": "Relative change from: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRelativeChangeFromOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "retention_after_above",
+    "label": "Retention after: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "outflow",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRetentionAfterAbove(?).ToBoolean()"
+  },
+  {
+    "type": "retention_after_below",
+    "label": "Retention after: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "outflow",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRetentionAfterBelow(?).ToBoolean()"
+  },
+  {
+    "type": "retention_after_in_range",
+    "label": "Retention after: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "outflow",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRetentionAfterInRange(?).ToBoolean()"
+  },
+  {
+    "type": "retention_after_outside_range",
+    "label": "Retention after: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "outflow",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRetentionAfterOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "slope_from_above",
+    "label": "Slope from: above",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSlopeFromAbove(?).ToBoolean()"
+  },
+  {
+    "type": "slope_from_below",
+    "label": "Slope from: below",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSlopeFromBelow(?).ToBoolean()"
+  },
+  {
+    "type": "slope_from_in_range",
+    "label": "Slope from: in range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSlopeFromInRange(?).ToBoolean()"
+  },
+  {
+    "type": "slope_from_outside_range",
+    "label": "Slope from: outside range",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "previous",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSlopeFromOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "within_percent_of",
+    "label": "Within percent of",
+    "group": "Number: change and growth",
+    "arguments": [
+      {
+        "name": "target",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "percent",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWithinPercentOf(?).ToBoolean()"
+  },
+  {
+    "type": "complement_above",
+    "label": "Complement: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchComplementAbove(?).ToBoolean()"
+  },
+  {
+    "type": "complement_below",
+    "label": "Complement: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchComplementBelow(?).ToBoolean()"
+  },
+  {
+    "type": "complement_in_range",
+    "label": "Complement: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchComplementInRange(?).ToBoolean()"
+  },
+  {
+    "type": "complement_outside_range",
+    "label": "Complement: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchComplementOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "imbalance_with_above",
+    "label": "Imbalance with: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImbalanceWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "imbalance_with_below",
+    "label": "Imbalance with: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImbalanceWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "imbalance_with_in_range",
+    "label": "Imbalance with: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImbalanceWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "imbalance_with_outside_range",
+    "label": "Imbalance with: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImbalanceWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "inverse_ratio_of_above",
+    "label": "Inverse ratio of: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchInverseRatioOfAbove(?).ToBoolean()"
+  },
+  {
+    "type": "inverse_ratio_of_below",
+    "label": "Inverse ratio of: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchInverseRatioOfBelow(?).ToBoolean()"
+  },
+  {
+    "type": "inverse_ratio_of_in_range",
+    "label": "Inverse ratio of: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchInverseRatioOfInRange(?).ToBoolean()"
+  },
+  {
+    "type": "inverse_ratio_of_outside_range",
+    "label": "Inverse ratio of: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchInverseRatioOfOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "log_ratio_of_above",
+    "label": "Log ratio of: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchLogRatioOfAbove(?).ToBoolean()"
+  },
+  {
+    "type": "log_ratio_of_below",
+    "label": "Log ratio of: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchLogRatioOfBelow(?).ToBoolean()"
+  },
+  {
+    "type": "log_ratio_of_in_range",
+    "label": "Log ratio of: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchLogRatioOfInRange(?).ToBoolean()"
+  },
+  {
+    "type": "log_ratio_of_outside_range",
+    "label": "Log ratio of: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchLogRatioOfOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_above",
+    "label": "Percent of: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "total",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfAbove(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_below",
+    "label": "Percent of: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "total",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfBelow(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_in_range",
+    "label": "Percent of: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "total",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfInRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_outside_range",
+    "label": "Percent of: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "total",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_above",
+    "label": "Ratio above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioAbove(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_below",
+    "label": "Ratio below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioBelow(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_in_range",
+    "label": "Ratio in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioInRange(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_ratios_above",
+    "label": "Ratio of ratios: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other numerator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfRatiosAbove(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_ratios_below",
+    "label": "Ratio of ratios: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other numerator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfRatiosBelow(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_ratios_in_range",
+    "label": "Ratio of ratios: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other numerator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfRatiosInRange(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_ratios_outside_range",
+    "label": "Ratio of ratios: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other numerator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfRatiosOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_above",
+    "label": "Ratio of: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfAbove(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_below",
+    "label": "Ratio of: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfBelow(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_in_range",
+    "label": "Ratio of: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfInRange(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_of_outside_range",
+    "label": "Ratio of: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOfOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "ratio_outside_range",
+    "label": "Ratio outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "denominator",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchRatioOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_max_above",
+    "label": "Share of max: above",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfMaxAbove(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_max_below",
+    "label": "Share of max: below",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfMaxBelow(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_max_in_range",
+    "label": "Share of max: in range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfMaxInRange(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_max_outside_range",
+    "label": "Share of max: outside range",
+    "group": "Number: ratios and shares",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfMaxOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "coefficient_of_variation_above",
+    "label": "Coefficient of variation: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCoefficientOfVariationAbove(?).ToBoolean()"
+  },
+  {
+    "type": "coefficient_of_variation_below",
+    "label": "Coefficient of variation: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCoefficientOfVariationBelow(?).ToBoolean()"
+  },
+  {
+    "type": "coefficient_of_variation_in_range",
+    "label": "Coefficient of variation: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCoefficientOfVariationInRange(?).ToBoolean()"
+  },
+  {
+    "type": "coefficient_of_variation_outside_range",
+    "label": "Coefficient of variation: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchCoefficientOfVariationOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "entropy_of_shares_with_above",
+    "label": "Entropy of shares with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchEntropyOfSharesWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "entropy_of_shares_with_below",
+    "label": "Entropy of shares with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchEntropyOfSharesWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "entropy_of_shares_with_in_range",
+    "label": "Entropy of shares with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchEntropyOfSharesWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "entropy_of_shares_with_outside_range",
+    "label": "Entropy of shares with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchEntropyOfSharesWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "geometric_mean_with_above",
+    "label": "Geometric mean with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGeometricMeanWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "geometric_mean_with_below",
+    "label": "Geometric mean with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGeometricMeanWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "geometric_mean_with_in_range",
+    "label": "Geometric mean with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGeometricMeanWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "geometric_mean_with_outside_range",
+    "label": "Geometric mean with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchGeometricMeanWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "harmonic_mean_with_above",
+    "label": "Harmonic mean with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHarmonicMeanWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "harmonic_mean_with_below",
+    "label": "Harmonic mean with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHarmonicMeanWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "harmonic_mean_with_in_range",
+    "label": "Harmonic mean with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHarmonicMeanWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "harmonic_mean_with_outside_range",
+    "label": "Harmonic mean with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHarmonicMeanWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "herfindahl_with_above",
+    "label": "Herfindahl with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHerfindahlWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "herfindahl_with_below",
+    "label": "Herfindahl with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHerfindahlWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "herfindahl_with_in_range",
+    "label": "Herfindahl with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHerfindahlWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "herfindahl_with_outside_range",
+    "label": "Herfindahl with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchHerfindahlWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "max_with_above",
+    "label": "Max with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMaxWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "max_with_below",
+    "label": "Max with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMaxWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "max_with_in_range",
+    "label": "Max with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMaxWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "max_with_outside_range",
+    "label": "Max with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMaxWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "mean_with_above",
+    "label": "Mean with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMeanWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "mean_with_below",
+    "label": "Mean with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMeanWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "mean_with_in_range",
+    "label": "Mean with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMeanWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "mean_with_outside_range",
+    "label": "Mean with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMeanWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "min_max_normalise_above",
+    "label": "Min max normalise: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinMaxNormaliseAbove(?).ToBoolean()"
+  },
+  {
+    "type": "min_max_normalise_below",
+    "label": "Min max normalise: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinMaxNormaliseBelow(?).ToBoolean()"
+  },
+  {
+    "type": "min_max_normalise_in_range",
+    "label": "Min max normalise: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinMaxNormaliseInRange(?).ToBoolean()"
+  },
+  {
+    "type": "min_max_normalise_outside_range",
+    "label": "Min max normalise: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinMaxNormaliseOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "min_with_above",
+    "label": "Min with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "min_with_below",
+    "label": "Min with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "min_with_in_range",
+    "label": "Min with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "min_with_outside_range",
+    "label": "Min with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchMinWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "modified_z_score_above",
+    "label": "Modified z score: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "median",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "median absolute deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchModifiedZScoreAbove(?).ToBoolean()"
+  },
+  {
+    "type": "modified_z_score_below",
+    "label": "Modified z score: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "median",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "median absolute deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchModifiedZScoreBelow(?).ToBoolean()"
+  },
+  {
+    "type": "modified_z_score_in_range",
+    "label": "Modified z score: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "median",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "median absolute deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchModifiedZScoreInRange(?).ToBoolean()"
+  },
+  {
+    "type": "modified_z_score_outside_range",
+    "label": "Modified z score: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "median",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "median absolute deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchModifiedZScoreOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_deviation_from_mean_above",
+    "label": "Percent deviation from mean: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDeviationFromMeanAbove(?).ToBoolean()"
+  },
+  {
+    "type": "percent_deviation_from_mean_below",
+    "label": "Percent deviation from mean: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDeviationFromMeanBelow(?).ToBoolean()"
+  },
+  {
+    "type": "percent_deviation_from_mean_in_range",
+    "label": "Percent deviation from mean: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDeviationFromMeanInRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_deviation_from_mean_outside_range",
+    "label": "Percent deviation from mean: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentDeviationFromMeanOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_range_above",
+    "label": "Percent of range: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfRangeAbove(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_range_below",
+    "label": "Percent of range: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfRangeBelow(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_range_in_range",
+    "label": "Percent of range: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfRangeInRange(?).ToBoolean()"
+  },
+  {
+    "type": "percent_of_range_outside_range",
+    "label": "Percent of range: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "minimum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "maximum",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchPercentOfRangeOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_sum_with_above",
+    "label": "Share of sum with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfSumWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_sum_with_below",
+    "label": "Share of sum with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfSumWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_sum_with_in_range",
+    "label": "Share of sum with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfSumWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "share_of_sum_with_outside_range",
+    "label": "Share of sum with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchShareOfSumWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "spread_with_above",
+    "label": "Spread with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSpreadWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "spread_with_below",
+    "label": "Spread with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSpreadWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "spread_with_in_range",
+    "label": "Spread with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSpreadWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "spread_with_outside_range",
+    "label": "Spread with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSpreadWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "sum_with_above",
+    "label": "Sum with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSumWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "sum_with_below",
+    "label": "Sum with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSumWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "sum_with_in_range",
+    "label": "Sum with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSumWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "sum_with_outside_range",
+    "label": "Sum with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "others",
+        "kind": "value",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchSumWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "weighted_mean_with_above",
+    "label": "Weighted mean with: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWeightedMeanWithAbove(?).ToBoolean()"
+  },
+  {
+    "type": "weighted_mean_with_below",
+    "label": "Weighted mean with: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWeightedMeanWithBelow(?).ToBoolean()"
+  },
+  {
+    "type": "weighted_mean_with_in_range",
+    "label": "Weighted mean with: in range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWeightedMeanWithInRange(?).ToBoolean()"
+  },
+  {
+    "type": "weighted_mean_with_outside_range",
+    "label": "Weighted mean with: outside range",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "other weight",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "lower bound",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "upper bound",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWeightedMeanWithOutsideRange(?).ToBoolean()"
+  },
+  {
+    "type": "z_score_above",
+    "label": "Z score: above",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "standard deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchZScoreAbove(?).ToBoolean()"
+  },
+  {
+    "type": "z_score_below",
+    "label": "Z score: below",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "standard deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchZScoreBelow(?).ToBoolean()"
+  },
+  {
+    "type": "z_score_outside",
+    "label": "Z score: outside",
+    "group": "Number: statistics",
+    "arguments": [
+      {
+        "name": "mean",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "standard deviation",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "threshold",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchZScoreOutside(?).ToBoolean()"
+  },
+  {
+    "type": "distance_km_above",
+    "label": "Distance km: above",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "kilometers",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceKmAbove(?).ToBoolean()"
+  },
+  {
+    "type": "distance_km_below",
+    "label": "Distance km: below",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "kilometers",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceKmBelow(?).ToBoolean()"
+  },
+  {
+    "type": "distance_miles_above",
+    "label": "Distance miles: above",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "miles",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceMilesAbove(?).ToBoolean()"
+  },
+  {
+    "type": "distance_miles_below",
+    "label": "Distance miles: below",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "miles",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchDistanceMilesBelow(?).ToBoolean()"
+  },
+  {
+    "type": "implied_speed_mph_above",
+    "label": "Implied speed mph: above",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "hours elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "miles per hour",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImpliedSpeedMphAbove(?).ToBoolean()"
+  },
+  {
+    "type": "implied_speed_mph_below",
+    "label": "Implied speed mph: below",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "hours elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "miles per hour",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImpliedSpeedMphBelow(?).ToBoolean()"
+  },
+  {
+    "type": "implied_speed_above",
+    "label": "Implied speed: above",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "hours elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "kilometers per hour",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImpliedSpeedAbove(?).ToBoolean()"
+  },
+  {
+    "type": "implied_speed_below",
+    "label": "Implied speed: below",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "hours elapsed",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "kilometers per hour",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchImpliedSpeedBelow(?).ToBoolean()"
+  },
+  {
+    "type": "is_within_any_radius_km",
+    "label": "Is within any radius km",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "centres",
+        "kind": "list",
+        "many": false
+      },
+      {
+        "name": "radius km",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchIsWithinAnyRadiusKm(?).ToBoolean()"
+  },
+  {
+    "type": "outside_radius_km",
+    "label": "Outside radius km",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "radius km",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchOutsideRadiusKm(?).ToBoolean()"
+  },
+  {
+    "type": "outside_radius_miles",
+    "label": "Outside radius miles",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "radius miles",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchOutsideRadiusMiles(?).ToBoolean()"
+  },
+  {
+    "type": "within_radius_km",
+    "label": "Within radius km",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "radius km",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWithinRadiusKm(?).ToBoolean()"
+  },
+  {
+    "type": "within_radius_miles",
+    "label": "Within radius miles",
+    "group": "Number: geography",
+    "arguments": [
+      {
+        "name": "longitude 1",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "latitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "longitude 2",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "radius miles",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "double"
+    ],
+    "template": ".MatchWithinRadiusMiles(?).ToBoolean()"
+  },
+  {
+    "type": "after",
+    "label": "After",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchAfter(?).ToBoolean()"
+  },
+  {
+    "type": "before",
+    "label": "Before",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchBefore(?).ToBoolean()"
+  },
+  {
+    "type": "between_exclusive_date",
+    "label": "Between (exclusive)",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "range start",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "range end",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchBetween(?).ToBoolean()"
+  },
+  {
+    "type": "more_than_days_after",
+    "label": "More than days after",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "days",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchMoreThanDaysAfter(?).ToBoolean()"
+  },
+  {
+    "type": "more_than_minutes_after",
+    "label": "More than minutes after",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "minutes",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchMoreThanMinutesAfter(?).ToBoolean()"
+  },
+  {
+    "type": "same_day_as",
+    "label": "Same day as",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchSameDayAs(?).ToBoolean()"
+  },
+  {
+    "type": "within_days_of",
+    "label": "Within days of",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "days",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinDaysOf(?).ToBoolean()"
+  },
+  {
+    "type": "within_hours_of",
+    "label": "Within hours of",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "hours",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinHoursOf(?).ToBoolean()"
+  },
+  {
+    "type": "within_minutes_of",
+    "label": "Within minutes of",
+    "group": "Date: comparison and windows",
+    "arguments": [
+      {
+        "name": "other",
+        "kind": "value",
+        "many": false
+      },
+      {
+        "name": "minutes",
+        "kind": "number",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinMinutesOf(?).ToBoolean()"
+  },
+  {
+    "type": "day_of_month_in",
+    "label": "Day of month in",
+    "group": "Date: calendar",
+    "arguments": [
+      {
+        "name": "days",
+        "kind": "integer",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchDayOfMonthIn(?).ToBoolean()"
+  },
+  {
+    "type": "day_of_week_in",
+    "label": "Day of week in",
+    "group": "Date: calendar",
+    "arguments": [
+      {
+        "name": "days",
+        "kind": "integer",
+        "many": true
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchDayOfWeekIn(?).ToBoolean()"
+  },
+  {
+    "type": "is_end_of_month",
+    "label": "Is end of month",
+    "group": "Date: calendar",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsEndOfMonth().ToBoolean()"
+  },
+  {
+    "type": "is_start_of_month",
+    "label": "Is start of month",
+    "group": "Date: calendar",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsStartOfMonth().ToBoolean()"
+  },
+  {
+    "type": "is_weekday",
+    "label": "Is weekday",
+    "group": "Date: calendar",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsWeekday().ToBoolean()"
+  },
+  {
+    "type": "is_weekend",
+    "label": "Is weekend",
+    "group": "Date: calendar",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsWeekend().ToBoolean()"
+  },
+  {
+    "type": "is_afternoon",
+    "label": "Is afternoon",
+    "group": "Date: time of day and business hours (UTC)",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsAfternoon().ToBoolean()"
+  },
+  {
+    "type": "is_morning",
+    "label": "Is morning",
+    "group": "Date: time of day and business hours (UTC)",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsMorning().ToBoolean()"
+  },
+  {
+    "type": "outside_business_hours",
+    "label": "Outside business hours",
+    "group": "Date: time of day and business hours (UTC)",
+    "arguments": [
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchOutsideBusinessHours(?).ToBoolean()"
+  },
+  {
+    "type": "outside_weekday_business_hours",
+    "label": "Outside weekday business hours",
+    "group": "Date: time of day and business hours (UTC)",
+    "arguments": [
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchOutsideWeekdayBusinessHours(?).ToBoolean()"
+  },
+  {
+    "type": "within_business_hours",
+    "label": "Within business hours",
+    "group": "Date: time of day and business hours (UTC)",
+    "arguments": [
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinBusinessHours(?).ToBoolean()"
+  },
+  {
+    "type": "within_weekday_business_hours",
+    "label": "Within weekday business hours",
+    "group": "Date: time of day and business hours (UTC)",
+    "arguments": [
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinWeekdayBusinessHours(?).ToBoolean()"
+  },
+  {
+    "type": "is_weekday_in_zone",
+    "label": "Is weekday in zone",
+    "group": "Date: time zones",
+    "arguments": [
+      {
+        "name": "zone id",
+        "kind": "text",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsWeekdayInZone(?).ToBoolean()"
+  },
+  {
+    "type": "is_weekend_in_zone",
+    "label": "Is weekend in zone",
+    "group": "Date: time zones",
+    "arguments": [
+      {
+        "name": "zone id",
+        "kind": "text",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsWeekendInZone(?).ToBoolean()"
+  },
+  {
+    "type": "outside_business_hours_in_zone",
+    "label": "Outside business hours in zone",
+    "group": "Date: time zones",
+    "arguments": [
+      {
+        "name": "zone id",
+        "kind": "text",
+        "many": false
+      },
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchOutsideBusinessHoursInZone(?).ToBoolean()"
+  },
+  {
+    "type": "outside_weekday_business_hours_in_zone",
+    "label": "Outside weekday business hours in zone",
+    "group": "Date: time zones",
+    "arguments": [
+      {
+        "name": "zone id",
+        "kind": "text",
+        "many": false
+      },
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchOutsideWeekdayBusinessHoursInZone(?).ToBoolean()"
+  },
+  {
+    "type": "within_business_hours_in_zone",
+    "label": "Within business hours in zone",
+    "group": "Date: time zones",
+    "arguments": [
+      {
+        "name": "zone id",
+        "kind": "text",
+        "many": false
+      },
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinBusinessHoursInZone(?).ToBoolean()"
+  },
+  {
+    "type": "within_weekday_business_hours_in_zone",
+    "label": "Within weekday business hours in zone",
+    "group": "Date: time zones",
+    "arguments": [
+      {
+        "name": "zone id",
+        "kind": "text",
+        "many": false
+      },
+      {
+        "name": "start hour",
+        "kind": "integer",
+        "many": false
+      },
+      {
+        "name": "end hour",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchWithinWeekdayBusinessHoursInZone(?).ToBoolean()"
+  },
+  {
+    "type": "is_future",
+    "label": "Is future",
+    "group": "Date: relative to when the rule runs",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsFuture().ToBoolean()"
+  },
+  {
+    "type": "is_past",
+    "label": "Is past",
+    "group": "Date: relative to when the rule runs",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsPast().ToBoolean()"
+  },
+  {
+    "type": "is_today",
+    "label": "Is today",
+    "group": "Date: relative to when the rule runs",
+    "arguments": [],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchIsToday().ToBoolean()"
+  },
+  {
+    "type": "older_than_days",
+    "label": "Older than days",
+    "group": "Date: relative to when the rule runs",
+    "arguments": [
+      {
+        "name": "days",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchOlderThanDays(?).ToBoolean()"
+  },
+  {
+    "type": "younger_than_days",
+    "label": "Younger than days",
+    "group": "Date: relative to when the rule runs",
+    "arguments": [
+      {
+        "name": "days",
+        "kind": "integer",
+        "many": false
+      }
+    ],
+    "applyTo": [
+      "datetime"
+    ],
+    "template": ".MatchYoungerThanDays(?).ToBoolean()"
+  },
+  {
+    "type": "is_false",
+    "label": "Is false",
+    "group": "Boolean",
+    "arguments": [],
+    "applyTo": [
+      "boolean"
+    ],
+    "template": ".MatchIsFalse().ToBoolean()"
+  },
+  {
+    "type": "is_true",
+    "label": "Is true",
+    "group": "Boolean",
+    "arguments": [],
+    "applyTo": [
+      "boolean"
+    ],
+    "template": ".MatchIsTrue().ToBoolean()"
+  }
+]

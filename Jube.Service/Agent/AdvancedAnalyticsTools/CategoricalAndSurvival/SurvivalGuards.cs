@@ -46,8 +46,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
 
             skipped = times.Length - keep.Count;
-            t = keep.Select(i => times[i]).ToArray();
-            e = keep.Select(i => events[i]).ToArray();
+            t = [.. keep.Select(i => times[i])];
+            e = [.. keep.Select(i => events[i])];
         }
 
         public static void CleanGrouped(double[] times, int[] events, string[] groups, out double[] t, out int[] e,
@@ -84,9 +84,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
 
             skipped = times.Length - keep.Count;
-            t = keep.Select(i => times[i]).ToArray();
-            e = keep.Select(i => events[i]).ToArray();
-            g = keep.Select(i => groups[i]).ToArray();
+            t = [.. keep.Select(i => times[i])];
+            e = [.. keep.Select(i => events[i])];
+            g = [.. keep.Select(i => groups[i])];
         }
     }
 }

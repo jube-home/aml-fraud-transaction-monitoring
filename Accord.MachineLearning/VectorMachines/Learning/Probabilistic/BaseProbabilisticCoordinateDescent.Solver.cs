@@ -76,8 +76,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             private readonly int max_newton_iter;
             private readonly int max_num_linesearch;
 
-            private readonly double nu = 1e-12;
-            private readonly double sigma = 0.01;
+            private const double Nu = 1e-12;
+            private const double Sigma = 0.01;
             private readonly double[] tau;
             private readonly CancellationToken token;
             private readonly double[] w;
@@ -240,7 +240,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 for (var s = 0; s < active_size; s++)
                 {
                     var j = index[s];
-                    Hdiag[j] = nu;
+                    Hdiag[j] = Nu;
                     Grad[j] = 0;
 
                     double tmp = 0;
@@ -362,7 +362,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 H = Hdiag[j];
 
                 var x = inputs[j];
-                G = Grad[j] + (wpd[j] - w[j]) * nu;
+                G = Grad[j] + (wpd[j] - w[j]) * Nu;
 
                 for (var k = 0; k < x.Length; k++)
                 {
@@ -472,7 +472,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 int num_linesearch;
                 for (num_linesearch = 0; num_linesearch < max_num_linesearch; num_linesearch++)
                 {
-                    cond = w_norm_new - w_norm + negsum_xTd - sigma * delta;
+                    cond = w_norm_new - w_norm + negsum_xTd - Sigma * delta;
 
                     for (var i = 0; i < xTd.Length; i++)
                     {
@@ -556,11 +556,11 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
                 double v = 0;
                 var nnz = 0;
-                for (var j = 0; j < w.Length; j++)
+                foreach (var wj in w)
                 {
-                    if (w[j] != 0)
+                    if (wj != 0)
                     {
-                        v += System.Math.Abs(w[j]);
+                        v += System.Math.Abs(wj);
                         nnz++;
                     }
                 }

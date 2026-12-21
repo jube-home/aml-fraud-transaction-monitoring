@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Jube.App.Code.Waf.Models;
 using Jube.Data.Poco;
@@ -27,29 +28,15 @@ namespace Jube.App.Code.Waf
         public static WafRuleSet Compile(IEnumerable<WafSignature> signatures, IEnumerable<WafException> exceptions,
             int maxMatchTimeoutMilliseconds, ILog log = null)
         {
-            var compiledSignatures = new List<WafCompiledSignature>();
+            var compiledSignatures = (signatures ?? [])
+                .Select(signature => CompileSignature(signature, maxMatchTimeoutMilliseconds, log))
+                .Where(compiled => compiled != null)
+                .ToList();
 
-            foreach (var signature in signatures ?? [])
-            {
-                var compiled = CompileSignature(signature, maxMatchTimeoutMilliseconds, log);
-
-                if (compiled != null)
-                {
-                    compiledSignatures.Add(compiled);
-                }
-            }
-
-            var compiledExceptions = new List<WafCompiledException>();
-
-            foreach (var exception in exceptions ?? [])
-            {
-                var compiled = CompileException(exception, maxMatchTimeoutMilliseconds, log);
-
-                if (compiled != null)
-                {
-                    compiledExceptions.Add(compiled);
-                }
-            }
+            var compiledExceptions = (exceptions ?? [])
+                .Select(exception => CompileException(exception, maxMatchTimeoutMilliseconds, log))
+                .Where(compiled => compiled != null)
+                .ToList();
 
             return new WafRuleSet(compiledSignatures, compiledExceptions);
         }
@@ -97,27 +84,27 @@ namespace Jube.App.Code.Waf
                 return null;
             }
 
-            Regex fieldRegex = null;
-
-            if (!string.IsNullOrEmpty(exception.FieldRegex))
+            if (string.IsNullOrEmpty(exception.FieldRegex))
             {
-                fieldRegex = TryCompile(exception.FieldRegex, null, maxMatchTimeoutMilliseconds,
-                    $"exception '{exception.Name}' field", log);
-
-                if (fieldRegex == null)
-                {
-                    return null;
-                }
+                return Compiled(null);
             }
 
-            return new WafCompiledException
+            var fieldRegex = TryCompile(exception.FieldRegex, null, maxMatchTimeoutMilliseconds,
+                $"exception '{exception.Name}' field", log);
+
+            return fieldRegex == null ? null : Compiled(fieldRegex);
+
+            WafCompiledException Compiled(Regex field)
             {
-                Id = exception.Id,
-                Name = exception.Name,
-                RouteRegex = routeRegex,
-                FieldRegex = fieldRegex,
-                WafSignatureId = exception.WafSignatureId
-            };
+                return new WafCompiledException
+                {
+                    Id = exception.Id,
+                    Name = exception.Name,
+                    RouteRegex = routeRegex,
+                    FieldRegex = field,
+                    WafSignatureId = exception.WafSignatureId
+                };
+            }
         }
 
         private static Regex TryCompile(string pattern, int? requestedTimeoutMilliseconds,
@@ -145,7 +132,7 @@ namespace Jube.App.Code.Waf
 
         private static WafTargetScope ToScope(int? targetScope)
         {
-            if (!targetScope.HasValue || targetScope.Value <= 0)
+            if (targetScope is null or <= 0)
             {
                 return WafTargetScope.All;
             }
