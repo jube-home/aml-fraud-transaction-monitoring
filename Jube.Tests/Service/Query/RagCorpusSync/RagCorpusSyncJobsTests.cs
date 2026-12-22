@@ -69,7 +69,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         }
 
         [Fact]
-        public async Task WithAskJoobySwitchedOffNothingIsLockedReadOrWrittenAndOneLineSaysWhyAsync()
+        public async Task WithAskJoobySwitchedOffTheCorpusIsStillLoadedAsync()
         {
             await using var scenario = await RagCorpusSyncScenario.CreateAsync(fx);
             using var corpus = SyntheticRagCorpus.Standard(1, 3, false);
@@ -78,11 +78,9 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             await RunToEndAsync(scenario, corpus.Directory, true, registry, false);
 
-            (await scenario.RunsAsync()).Should().BeEmpty();
-            (await scenario.ChunksAsync()).Should().BeEmpty();
-            registry.All.Should().BeEmpty();
-            scenario.Log.Entries.Should()
-                .ContainSingle(e => e.Level == "INFO" && e.Message.Contains("Ask Jooby is off"));
+            (await scenario.RunsAsync()).Should().ContainSingle();
+            RagCorpusSyncAssertions.LiveRowsEqualTheCorpus(await scenario.ChunksAsync(), corpus);
+            scenario.Log.Entries.Should().NotContain(e => e.Message.Contains("Ask Jooby is off"));
         }
 
         [Fact]

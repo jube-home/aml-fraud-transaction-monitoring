@@ -16,7 +16,7 @@ order of the run.
 
 | Variable                             | Default                                                                                | Used by                                                                               |
 |--------------------------------------|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| `EnableAskJooby`                     | `False`                                                                                | The task runs only when it is `True`                                                  |
+| `EnableAskJooby`                     | `False`                                                                                | Has no effect on the task                                                             |
 | `EnableRagCorpusSync`                | `True`                                                                                 | The task runs only when it is `True`                                                  |
 | `RagCorpusDirectory`                 | empty (finds `Rag/Corpus` beside the application, then `Jube.App/Rag/Corpus` above it) | The corpus folder                                                                     |
 | `RagCorpusSyncBatchSize`             | `500`                                                                                  | Chunks in one write statement                                                         |
