@@ -19,8 +19,9 @@
 # workflow_dispatch runs the gate on any branch (gh workflow run pull-request.yml --ref develop) as a dress rehearsal.
 #
 # Runner sizes, shard counts and the ZAP gate mode are repository variables with the defaults below, so they can be
-# tuned without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, ZAP_GATE
-# (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE.
+# tuned without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, CI_RUNNER_ZAP,
+# ZAP_GATE (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE. No runner may be larger than 16 vCPU: the first job
+# fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger one (ci/runner-cap.sh).
 
 name: Pull request gate
 
@@ -64,7 +65,17 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          sparse-checkout: .github
+          sparse-checkout: |
+            .github
+            ci
+      - name: Refuse a runner larger than 16 vCPU
+        env:
+          CI_RUNNER_SMALL: ${{ vars.CI_RUNNER_SMALL }}
+          CI_RUNNER_MEDIUM: ${{ vars.CI_RUNNER_MEDIUM }}
+          CI_RUNNER_LARGE: ${{ vars.CI_RUNNER_LARGE }}
+          CI_RUNNER_SOAK: ${{ vars.CI_RUNNER_SOAK }}
+          CI_RUNNER_ZAP: ${{ vars.CI_RUNNER_ZAP }}
+        run: ci/runner-cap.sh
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         if: github.event_name == 'pull_request'
@@ -357,7 +368,7 @@ jobs:
   zap:
     needs: images
     name: zap (${{ matrix.pass }})
-    runs-on: ${{ vars.CI_RUNNER_ZAP || vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_ZAP || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 150
     strategy:
       fail-fast: false
