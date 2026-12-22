@@ -20,6 +20,12 @@
       -c pg_stat_statements.max=10000
     volumes:
       - postgres:/var/lib/postgresql/data
+      - ./Jube.Process/engine/init.sql:/docker-entrypoint-initdb.d/10-fluxnova.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     ports:
       - "5432:5432"
     networks:
@@ -142,7 +148,7 @@
     container_name: "fluxnova"
     restart: unless-stopped
     depends_on:
-      jube:
+      postgres:
         condition: service_healthy
     entrypoint: [ "/fluxnova/start.sh" ]
     command: [ "--rest", "--production" ]
