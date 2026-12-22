@@ -1,10 +1,13 @@
-# The light checks on every push to develop: the workflows lint clean, the solution compiles, the unit tests pass,
-# and the Vue and Helm checks run when their files changed. Minutes, not the hour the gate on master costs. Nothing
-# requires this: it is early warning, and the pull request into master is the gate.
+# The light checks on every pull request into develop and every push to it: the workflows lint clean, the solution
+# compiles, the unit tests pass, and the Vue and Helm checks run when their files changed. Minutes, not the hour the
+# gate on master costs. A pull request into develop merges only when `checks` passed; the pull request from develop into
+# master is the gate.
 
 name: Develop
 
 on:
+  pull_request:
+    branches: [ "develop" ]
   push:
     branches: [ "develop" ]
   workflow_dispatch:
@@ -33,7 +36,7 @@ jobs:
           sparse-checkout: .github
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
-        if: github.event_name == 'push'
+        if: github.event_name != 'workflow_dispatch'
         with:
           filters: |
             vue:
@@ -101,3 +104,20 @@ jobs:
     needs: changes
     if: needs.changes.outputs.helm == 'true'
     uses: ./.github/workflows/helm.yml
+
+  checks:
+    needs: [ lint, units, vue, helm ]
+    if: always()
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    steps:
+      - name: Every check passed, or was skipped because its files did not change
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          bad = [name for name, need in needs.items() if need["result"] not in ("success", "skipped")]
+          print("not passed:", bad or "none")
+          sys.exit(1 if bad else 0)
+          PY
