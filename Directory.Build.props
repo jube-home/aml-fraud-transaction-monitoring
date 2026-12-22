@@ -3,7 +3,7 @@
         <!-- Transitive version pin, not a code dependency: log4net and
              FluentMigrator.Runner.SqlServerCe drag in System.Drawing.Common 4.7.0
              (NU1904, critical). This forces the resolved version to a patched one. -->
-        <PackageReference Include="System.Drawing.Common" Version="10.0.11"/>
+        <PackageReference Include="System.Drawing.Common" Version="10.0.16"/>
         <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
         <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16"/>
         <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.16" NoWarn="NU1510"/>
