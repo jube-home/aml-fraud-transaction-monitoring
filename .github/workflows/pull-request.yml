@@ -212,8 +212,8 @@ jobs:
   # Its own machine: a measurement shares nothing with the test shards. One stack in the soak profile, a fixed-rate load
   # through warm-up, steady, peak (three times nominal) and drain, then the platform's own counters, read only, judged
   # by ci/soak.py against hard limits: errors, timeouts, deadlocks, restarts, queues and sessions that do not drain,
-  # a throughput floor. SOAK_GATE=report (the default until calibration) reports a failure in the evidence and passes;
-  # enforce fails the gate.
+  # a throughput floor. SOAK_GATE=enforce, the default, fails the gate on a failed check; SOAK_GATE=report records the
+  # failure in the evidence and passes.
   soak:
     needs: [ changes, build ]
     if: needs.changes.outputs.runtime == 'true'
@@ -221,7 +221,7 @@ jobs:
     runs-on: ${{ vars.CI_RUNNER_SOAK || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 60
     env:
-      SOAK_GATE: ${{ vars.SOAK_GATE || 'report' }}
+      SOAK_GATE: ${{ vars.SOAK_GATE || 'enforce' }}
       SOAK_RATE: ${{ vars.SOAK_RATE || '100' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
