@@ -59,6 +59,16 @@ jobs:
   units:
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 30
+    services:
+      resp:
+        image: redis/redis-stack:7.4.0-v8@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
