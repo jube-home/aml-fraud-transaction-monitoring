@@ -111,7 +111,7 @@ under `Jube.App/wwwroot` (outside NuGet).
 - FluentValidation — 10.3.6 — NuGet
 - Isopoh.Cryptography.Argon2 — 1.1.12 — NuGet
 - linq2db — 6.5.1 — NuGet
-- log4net — 3.3.1 — NuGet
+- log4net — 3.6.0 — NuGet
 - MessagePack — 3.1.12 — NuGet
 - Microsoft.Agents.AI — 1.20.0 — NuGet
 - Microsoft.Agents.AI.Harness — 1.20.0 — NuGet
