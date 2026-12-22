@@ -7,7 +7,8 @@
 **Open-source agentic AI for transaction monitoring. “Just ask Jooby.”** Real-time AML and fraud monitoring, run by a
 Herd of AI agents called Joobriks, with outcomes a regulator can follow.
 
-[![Pull request gate](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml/badge.svg?branch=develop&event=pull_request)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml?query=event%3Apull_request+branch%3Adevelop)
+[![Develop](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/develop.yml/badge.svg?branch=develop)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/develop.yml?query=branch%3Adevelop)
+[![Pull request gate](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml/badge.svg?event=pull_request)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml?query=event%3Apull_request)
 [![CodeQL](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/github-code-scanning/codeql/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/github-code-scanning/codeql)
 [![Trivy Container Scan](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/trivy.yml)
 
