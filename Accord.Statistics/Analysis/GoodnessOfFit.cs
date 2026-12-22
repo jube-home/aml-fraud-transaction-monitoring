@@ -46,8 +46,8 @@ namespace Accord.Statistics.Analysis
     {
         internal GoodnessOfFit(DistributionAnalysis analysis, int index)
         {
-            this.Analysis = analysis;
-            this.Index = index;
+            Analysis = analysis;
+            Index = index;
         }
 
         /// <summary>
@@ -81,18 +81,9 @@ namespace Accord.Statistics.Analysis
         /// <value>
         ///     The Kolmogorov-Smirnov for the <see cref="Distribution" />.
         /// </value>
-        public double KolmogorovSmirnov
-        {
-            get
-            {
-                if (Analysis.KolmogorovSmirnov[Index] == null)
-                {
-                    return double.NaN;
-                }
-
-                return Analysis.KolmogorovSmirnov[Index].Statistic;
-            }
-        }
+        public double KolmogorovSmirnov => Analysis.KolmogorovSmirnov[Index] == null
+            ? double.NaN
+            : Analysis.KolmogorovSmirnov[Index].Statistic;
 
         /// <summary>
         ///     Gets the rank of this distribution according to the
@@ -109,18 +100,7 @@ namespace Accord.Statistics.Analysis
         /// <value>
         ///     The Chi-Square for the <see cref="Distribution" />.
         /// </value>
-        public double ChiSquare
-        {
-            get
-            {
-                if (Analysis.ChiSquare[Index] == null)
-                {
-                    return double.NaN;
-                }
-
-                return Analysis.ChiSquare[Index].Statistic;
-            }
-        }
+        public double ChiSquare => Analysis.ChiSquare[Index] == null ? double.NaN : Analysis.ChiSquare[Index].Statistic;
 
         /// <summary>
         ///     Gets the rank of this distribution according to the
@@ -137,18 +117,9 @@ namespace Accord.Statistics.Analysis
         /// <value>
         ///     The Anderson-Darling for the <see cref="Distribution" />.
         /// </value>
-        public double AndersonDarling
-        {
-            get
-            {
-                if (Analysis.AndersonDarling[Index] == null)
-                {
-                    return double.NaN;
-                }
-
-                return Analysis.AndersonDarling[Index].Statistic;
-            }
-        }
+        public double AndersonDarling => Analysis.AndersonDarling[Index] == null
+            ? double.NaN
+            : Analysis.AndersonDarling[Index].Statistic;
 
         /// <summary>
         ///     Gets the rank of this distribution according to the
@@ -207,13 +178,7 @@ namespace Accord.Statistics.Analysis
         public string ToString(string format, IFormatProvider formatProvider)
         {
             var dist = Analysis.Distributions[Index];
-            var fmt = dist as IFormattable;
-            if (fmt != null)
-            {
-                return fmt.ToString(format, formatProvider);
-            }
-
-            return dist.ToString();
+            return dist is IFormattable fmt ? fmt.ToString(format, formatProvider) : dist.ToString();
         }
 
         /// <summary>

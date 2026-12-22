@@ -222,7 +222,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         public Independent(params TDistribution[] components)
             : base(components.Length)
         {
-            this.Components = components;
+            Components = components;
         }
 
         /// <summary>
@@ -292,10 +292,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             get
             {
-                if (covariance == null)
-                {
-                    covariance = Matrix.Diagonal(Variance);
-                }
+                covariance ??= Matrix.Diagonal(Variance);
 
                 return covariance;
             }
@@ -370,11 +367,11 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             var gen = Components.Apply(x => (ISampleableDistribution<double>)x);
 
-            for (var i = 0; i < result.Length; i++)
+            foreach (var row in result)
             {
                 for (var j = 0; j < gen.Length; j++)
                 {
-                    result[i][j] = gen[j].Generate(source);
+                    row[j] = gen[j].Generate(source);
                 }
             }
 
@@ -503,7 +500,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             var independentOptions = options as IndependentOptions;
             if (options != null && independentOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, independentOptions);

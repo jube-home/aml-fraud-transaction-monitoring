@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,22 +20,102 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "The in process local cache held by one engine instance, with how it filled at startup and its current size against the managed heap.")]
+    [PrimaryKeyConstraint("PK_LocalCacheInstance")]
     public class LocalCacheInstance
     {
-        [Column] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Nullable] [Key(1)] public string Instance { get; set; }
-        [Column] [Nullable] [Key(2)] public Guid Guid { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(4)] public byte? Fill { get; set; }
-        [Column] [Nullable] [Key(5)] public DateTime? FillStartedDate { get; set; }
-        [Column] [Nullable] [Key(6)] public long? FillCount { get; set; }
-        [Column] [Nullable] [Key(7)] public long? FillBytes { get; set; }
-        [Column] [Nullable] [Key(8)] public byte? Filled { get; set; }
-        [Column] [Nullable] [Key(9)] public DateTime? FillEndedDate { get; set; }
-        [Column] [Nullable] [Key(10)] public long? Bytes { get; set; }
-        [Column] [Nullable] [Key(11)] public long? Count { get; set; }
-        [Column] [Nullable] [Key(12)] public DateTime? UpdatedDate { get; set; }
-        [Column] [Nullable] [Key(13)] public long? HeapSizeBytes { get; set; }
-        [Column] [Nullable] [Key(14)] public long? TotalCommittedBytes { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Instance { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(2)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(3)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(4)]
+        public byte? Fill { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(5)]
+        public DateTime? FillStartedDate { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(6)]
+        public long? FillCount { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(7)]
+        public long? FillBytes { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(8)]
+        public byte? Filled { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(9)]
+        public DateTime? FillEndedDate { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(10)]
+        public long? Bytes { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(11)]
+        public long? Count { get; set; }
+
+        [Column(Order = 15)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(12)]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(13)]
+        public long? HeapSizeBytes { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(14)]
+        public long? TotalCommittedBytes { get; set; }
     }
 }

@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using FluentValidation;
+using Jube.Data.Reporting;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.VisualisationRegistryParameter;
 using Jube.Resources;
@@ -23,14 +24,23 @@ namespace Jube.Validations.Repository.VisualisationRegistryParameter
     public sealed class VisualisationRegistryParameterDtoValidator
         : AbstractValidator<VisualisationRegistryParameterDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxDefaultValueLength = 256;
+        private const int TextDataTypeId = 1;
         private static readonly int[] dataTypeIds = [1, 2, 3, 4, 5];
 
         public VisualisationRegistryParameterDtoValidator(
             VisualisationRegistryRepository visualisationRegistryRepository,
             VisualisationRegistryParameterRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[VisualisationRegistryParameterResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.VisualisationRegistryId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
@@ -50,6 +60,9 @@ namespace Jube.Validations.Repository.VisualisationRegistryParameter
                 .WithMessage(_ =>
                     string.Format(localiser[VisualisationRegistryParameterResources.NameMaxLength], MaxNameLength))
                 .WithErrorCode("NameMaximumLength")
+                .Must(ParameterReference.IsReferable)
+                .WithMessage(_ => localiser[VisualisationRegistryParameterResources.NameNotReferable])
+                .WithErrorCode("NameNotReferable")
                 .MustAsync(async (dto, name, cancellation) =>
                 {
                     var existing = await repository
@@ -69,6 +82,7 @@ namespace Jube.Validations.Repository.VisualisationRegistryParameter
             RuleFor(p => p.DefaultValue)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()
+                .When(dto => dto.DataTypeId != TextDataTypeId, ApplyConditionTo.CurrentValidator)
                 .WithMessage(_ => localiser[VisualisationRegistryParameterResources.DefaultValueRequired])
                 .WithErrorCode("DefaultValueNotEmpty")
                 .MaximumLength(MaxDefaultValueLength)

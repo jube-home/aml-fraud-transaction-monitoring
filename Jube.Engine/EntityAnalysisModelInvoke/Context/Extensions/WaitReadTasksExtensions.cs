@@ -47,6 +47,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     continue;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault
                 switch (pendingReadTasksResult.TaskType)
                 {
                     case TaskType.SanctionsAsync:
@@ -57,6 +58,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         break;
                     case TaskType.TtlCountersAsync:
                         invokeTaskPerformance.TaskWrapperStats.Read.TtlCountersAsync =
+                            new TaskPerformance(pendingReadTasksResult.ComputeTime,
+                                pendingReadTasksResult.ThreadMemory);
+
+                        break;
+                    case TaskType.GraphAsync:
+                        invokeTaskPerformance.TaskWrapperStats.Read.GraphAsync =
                             new TaskPerformance(pendingReadTasksResult.ComputeTime,
                                 pendingReadTasksResult.ThreadMemory);
 

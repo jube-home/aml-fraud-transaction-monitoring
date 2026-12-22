@@ -284,12 +284,7 @@ namespace Accord.Math
 #endif
         public static T[][] Create<T>(int rows, int columns, params T[] values)
         {
-            if (values.Length == 0)
-            {
-                return Zeros<T>(rows, columns);
-            }
-
-            return values.Reshape(rows, columns).ToJagged();
+            return values.Length == 0 ? Zeros<T>(rows, columns) : values.Reshape(rows, columns).ToJagged();
         }
 
         /// <summary>
@@ -723,7 +718,7 @@ namespace Accord.Math
         /// </summary>
         public static T[][] RowVector<T>(params T[] values)
         {
-            return new[] { values };
+            return [values];
         }
 
         /// <summary>
@@ -734,7 +729,7 @@ namespace Accord.Math
             var column = new T[values.Length][];
             for (var i = 0; i < column.Length; i++)
             {
-                column[i] = new[] { values[i] };
+                column[i] = [values[i]];
             }
 
             return column;
@@ -1058,8 +1053,7 @@ namespace Accord.Math
                 else
                 {
                     var e = a.GetValue(i);
-                    var next = e as T[];
-                    if (next != null)
+                    if (e is T[] next)
                     {
                         foreach (var t in next)
                         {
@@ -1114,8 +1108,7 @@ namespace Accord.Math
                 else
                 {
                     var e = a.GetValue(i);
-                    var next = e as Array;
-                    if (next == null)
+                    if (e is not Array next)
                     {
                         yield return e;
                         i++;
@@ -1303,27 +1296,27 @@ namespace Accord.Math
         {
             var rows = 0;
             var cols = 0;
-            for (var i = 0; i < blocks.Length; i++)
+            foreach (var block in blocks)
             {
-                rows += blocks[i].Rows();
-                cols += blocks[i].Columns();
+                rows += block.Rows();
+                cols += block.Columns();
             }
 
             var result = Create<T>(rows, cols);
             var currentRow = 0;
             var currentCol = 0;
-            for (var i = 0; i < blocks.Length; i++)
+            foreach (var block in blocks)
             {
-                for (var r = 0; r < blocks[i].Length; r++)
+                for (var r = 0; r < block.Length; r++)
                 {
-                    for (var c = 0; c < blocks[i][r].Length; c++)
+                    for (var c = 0; c < block[r].Length; c++)
                     {
-                        result[currentRow + r][currentCol + c] = blocks[i][r][c];
+                        result[currentRow + r][currentCol + c] = block[r][c];
                     }
                 }
 
-                currentRow = blocks[i].Length;
-                currentCol = blocks[i][0].Length;
+                currentRow = block.Length;
+                currentCol = block[0].Length;
             }
 
             return result;
@@ -1339,10 +1332,7 @@ namespace Accord.Math
         public static T[][] Random<T>(int size, IRandomNumberGenerator<T> generator,
             bool symmetric = false, T[][] result = null)
         {
-            if (result == null)
-            {
-                result = Create<T>(size, size);
-            }
+            result ??= Create<T>(size, size);
 
             if (!symmetric)
             {
@@ -1372,10 +1362,7 @@ namespace Accord.Math
         public static T[][] Random<T>(int rows, int cols,
             IRandomNumberGenerator<T> generator, T[][] result = null)
         {
-            if (result == null)
-            {
-                result = Create<T>(rows, cols);
-            }
+            result ??= Create<T>(rows, cols);
 
             for (var i = 0; i < rows; i++)
             {

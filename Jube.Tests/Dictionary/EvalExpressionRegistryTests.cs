@@ -264,7 +264,7 @@ namespace Jube.Test.Dictionary
         {
             Environment.SetEnvironmentVariable("EnableDynamicEval", "True");
 
-            Action act = () => EvalExpressionRegistry.Register("Reflect", "value.GetType().Assembly", 1);
+            var act = () => EvalExpressionRegistry.Register("Reflect", "value.GetType().Assembly", 1);
 
             act.Should().Throw<Exception>();
         }
@@ -274,7 +274,7 @@ namespace Jube.Test.Dictionary
         {
             Environment.SetEnvironmentVariable("EnableDynamicEval", "True");
 
-            Action act = () =>
+            var act = () =>
                 EvalExpressionRegistry.Register("Reflect", "value.GetType().GetMethods().Length", 2);
 
             act.Should().Throw<Exception>();
@@ -285,7 +285,7 @@ namespace Jube.Test.Dictionary
         {
             Environment.SetEnvironmentVariable("EnableDynamicEval", "True");
 
-            Action act = () =>
+            var act = () =>
             {
                 EvalExpressionRegistry.Register("ReadFile", "System.IO.File.Exists(value)", 5);
                 "x".Eval<bool>("ReadFile");
@@ -299,7 +299,7 @@ namespace Jube.Test.Dictionary
         {
             Environment.SetEnvironmentVariable("EnableDynamicEval", "True");
 
-            Action act = () =>
+            var act = () =>
             {
                 EvalExpressionRegistry.Register("StartProcess", "System.Diagnostics.Process.Start(value) != null",
                     5);

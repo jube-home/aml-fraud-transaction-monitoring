@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>პირველი რეაგირების ზღვრების შესაცვლელად უნდა იყოთ შესული სისტემაში.</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>პირველი რეაგირების ზღვრების ნახვა ან შეცვლა მხოლოდ ლენდლორდს შეუძლია.</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>პირველი რეაგირების შემოწმება ამ გასაღებით არ არსებობს.</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>შემოწმება უკვე იყენებს თავის ნაგულისხმევ ზღვარს, ამიტომ გადასაყენებელი არაფერია.</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>მას შემდეგ, რაც ეს ზღვარი გახსენით, ის სხვამ შეცვალა. ხელახლა ჩატვირთეთ და შეიტანეთ ცვლილება კიდევ ერთხელ.</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>მიუთითეთ ვერსია, რომლის ზღვარიც უნდა აღდგეს.</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>ამ ზღვრის ასეთი ვერსია არ არსებობს.</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>იმ ვერსიამ შემოწმება ნაგულისხმევზე დააბრუნა, ამიტომ აღსადგენი ზღვარი არ არის. ამის ნაცვლად გამოიყენეთ „გადატვირთვა“.</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>შენიშვნა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>ზღვარი სასრული რიცხვი უნდა იყოს.</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>ზღვარი უნდა იყოს მინიმუმ {0}.</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>ზღვარი არ უნდა აღემატებოდეს {0}-ს.</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>ამ შემოწმების ზღვარი ფიქსირებულია. შესაძლებელია მხოლოდ მისი გამორთვა ან ჩართვა.</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>ცვლილება შემოწმებას ზუსტად ნაგულისხმევ მდგომარეობაში ტოვებს. გადაფარვის მოსაშორებლად ამის ნაცვლად გამოიყენეთ „გადატვირთვა“.</value>
+    </data>
+</root>

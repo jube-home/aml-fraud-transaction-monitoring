@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.Backtest
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107410000)]
-    public class AddEntityAnalysisModelBacktestInstance : Migration
+    public class AddEntityAnalysisModelBacktestInstance : AnnouncedMigration
     {
         public override void Up()
         {

@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationLinearAlgebraToolsTests
     {
         private const double Tight = 1e-10;
@@ -410,6 +411,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             tools.GenerateStructuredMatrix(NumericsStructuredMatrix.Zeros, 3).Matrix.SelectMany(r => r).Should()
                 .OnlyContain(v => v == 0.0);
             tools.GenerateStructuredMatrix(NumericsStructuredMatrix.Ones, 3).Matrix.SelectMany(r => r).Should()
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 .OnlyContain(v => v == 1.0);
 
             var magic = tools.GenerateStructuredMatrix(NumericsStructuredMatrix.Magic, 3).Matrix;

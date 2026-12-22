@@ -17,6 +17,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
     using Cache;
     using Data.Context;
     using DynamicEnvironment;
+    using Announcements;
     using FluentMigrator;
     using log4net;
 
@@ -24,11 +25,13 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
     public class RenameLatestCountInRedisToReferenceDateLatest(
         CacheService cacheService,
         DynamicEnvironment dynamicEnvironment,
-        ILog log) : Migration
+        ILog log) : AnnouncedMigration
     {
+        protected override bool WorksDuringUp => true;
+
         public override void Up()
         {
-            var dbContext =
+            using var dbContext =
                 DataConnectionDbContext.GetResilientDbContextDataConnection(
                     dynamicEnvironment.AppSettings("ConnectionString"), log);
 
@@ -43,9 +46,9 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
                 var before = $"LatestCount:{entityAnalysisModel.TenantRegistryId}:{entityAnalysisModel.Guid:N}";
                 var after = $"ReferenceDateLatest:{entityAnalysisModel.TenantRegistryId}:{entityAnalysisModel.Guid:N}";
 
-                if (cacheService.ResilientRedisResilientRedisDatabase.KeyExists(before))
+                if (cacheService.ResilientRespResilientRespDatabase.KeyExists(before))
                 {
-                    cacheService.ResilientRedisResilientRedisDatabase.KeyRename(before, after);
+                    cacheService.ResilientRespResilientRespDatabase.KeyRename(before, after);
                 }
             }
         }

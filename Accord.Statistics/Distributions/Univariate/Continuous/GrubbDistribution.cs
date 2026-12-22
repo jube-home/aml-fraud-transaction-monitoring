@@ -52,7 +52,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (samples <= 2)
             {
-                throw new ArgumentOutOfRangeException("samples", "Number of samples must be greater than two.");
+                throw new ArgumentOutOfRangeException(nameof(samples), "Number of samples must be greater than two.");
             }
 
             NumberOfSamples = samples;
@@ -189,7 +189,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public override string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("Grubb(x; n = {0})", NumberOfSamples);
+            return $"Grubb(x; n = {NumberOfSamples})";
         }
     }
 }

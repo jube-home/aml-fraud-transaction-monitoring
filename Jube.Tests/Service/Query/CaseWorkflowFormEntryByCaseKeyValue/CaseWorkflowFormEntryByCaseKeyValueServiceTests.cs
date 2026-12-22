@@ -28,6 +28,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -58,6 +59,13 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
 
             await dbContext.CaseWorkflowFormEntry.Where(w => createdEntryIds.Contains(w.Id)).DeleteAsync();
             await dbContext.Case.Where(w => createdCaseIds.Contains(w.Id)).DeleteAsync();
+
+            var createdFormGuids = dbContext.CaseWorkflowForm.Where(w => createdCaseWorkflowFormIds.Contains(w.Id))
+                .Select(w => w.Guid);
+
+            await dbContext.GetTable<Data.Poco.CaseWorkflowFormRole>()
+                .Where(w => createdFormGuids.Contains(w.CaseWorkflowFormGuid)).DeleteAsync();
+
             await dbContext.CaseWorkflowForm.Where(w => createdCaseWorkflowFormIds.Contains(w.Id)).DeleteAsync();
 
             var caseWorkflowStatusGuids = dbContext.CaseWorkflowStatus
@@ -104,7 +112,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = modelDeleted,
+                Deleted = modelDeleted
             });
             createdModelIds.Add(model.Id);
 
@@ -119,7 +127,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = tenantUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -135,7 +143,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Deleted = statusDeleted,
                 Priority = 1,
                 CreatedUser = tenantUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -148,7 +156,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidAsync(dbContext, workflowRoleUser),
                     CreatedUser = tenantUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -161,25 +169,42 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidAsync(dbContext, statusRoleUser),
                     CreatedUser = tenantUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
             var formName = $"{DatabaseFixture.Prefix}Form{Guid.NewGuid():N}"[..40];
 
+            var formGuid = Guid.NewGuid();
+
             var formId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowForm
             {
                 Name = formName,
-                Guid = Guid.NewGuid(),
+                Guid = formGuid,
                 CaseWorkflowId = caseWorkflowId,
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
                 Html = "<div></div>",
                 CreatedUser = tenantUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowFormIds.Add(formId);
+
+            var formRoleUser = workflowRoleUser ?? statusRoleUser;
+
+            if (formRoleUser != null)
+            {
+                await dbContext.InsertAsync(new Data.Poco.CaseWorkflowFormRole
+                {
+                    CaseWorkflowFormGuid = formGuid,
+                    Guid = Guid.NewGuid(),
+                    RoleRegistryGuid = await RoleGuidAsync(dbContext, formRoleUser),
+                    CreatedUser = tenantUser,
+                    CreatedDate = DateTime.UtcNow,
+                    Deleted = 0
+                });
+            }
 
             var caseId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
             {
@@ -188,7 +213,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 CaseKey = key,
                 CaseKeyValue = value,
                 Json = "{}",
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseIds.Add(caseId);
 
@@ -201,7 +226,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 CaseKey = key,
                 CaseKeyValue = value,
                 CreatedUser = createdUser ?? tenantUser,
-                CreatedDate = entryCreated,
+                CreatedDate = entryCreated
             });
             createdEntryIds.Add(entryId);
 
@@ -298,6 +323,24 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
 
             row.CreatedDate.Offset.Should().Be(TimeSpan.Zero);
             row.ResponseStatusId.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetAsyncHidesAnEntryWhoseFormTheCallersRolesHoldNoGrantOnAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var key = NewKey();
+            var created = await CreateVisibleToUserAAsync(dbContext, key, "acc-1");
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            (await service.GetAsync(key, "acc-1")).Should().ContainSingle();
+
+            var formGuid = dbContext.CaseWorkflowForm.Where(f => f.Name == created.FormName).Select(f => f.Guid);
+
+            await dbContext.GetTable<Data.Poco.CaseWorkflowFormRole>()
+                .Where(r => formGuid.Contains(r.CaseWorkflowFormGuid)).Set(r => r.Deleted, (byte)1).UpdateAsync();
+
+            (await service.GetAsync(key, "acc-1")).Should().BeEmpty();
         }
 
         [Fact]

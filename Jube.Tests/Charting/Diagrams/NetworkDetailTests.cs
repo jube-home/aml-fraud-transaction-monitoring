@@ -28,6 +28,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class NetworkDetailTests
     {
         private static NetworkDiagram Build(int inputs, int[] hidden, int outputs,
@@ -198,7 +199,7 @@ namespace Jube.Test.Charting.Diagrams
             inline.Length.Should().BeLessThan(ChartLimits.MaxOutputCharacters);
             external.Length.Should().BeLessThan(600_000);
             ExternalStyleTests.AssertExternalSafe(external, false);
-            XDocument.Parse(inline);
+            _ = XDocument.Parse(inline);
         }
 
         [Fact]
@@ -275,7 +276,7 @@ namespace Jube.Test.Charting.Diagrams
             {
                 svg.Should().NotContain("<script");
                 svg.Should().NotContain("<foreignObject");
-                XDocument.Parse(svg);
+                _ = XDocument.Parse(svg);
             }
         }
 

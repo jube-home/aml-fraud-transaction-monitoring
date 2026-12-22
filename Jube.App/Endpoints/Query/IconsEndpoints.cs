@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -41,7 +42,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("Icons");
 
             group.MapGet("", GetAsync)
-                .Produces<List<IconDto>>()
+                .RequirePermission(IconsService.RequiredPermissions)
+                .Produces<List<IconsDto>>()
                 .WithName("IconsGet");
         }
 
@@ -50,7 +52,7 @@ namespace Jube.App.Endpoints.Query
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            var route = $"GET {Base}";
+            const string route = $"GET {Base}";
             var user = httpContext.User.Identity?.Name;
 
             if (log.IsDebugEnabled)

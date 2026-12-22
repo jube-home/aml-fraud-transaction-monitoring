@@ -49,7 +49,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsOptimisationResult
     {
-        public double[] Solution { get; init; } = Array.Empty<double>();
+        public double[] Solution { get; init; } = [];
         public double Value { get; init; }
         public bool Converged { get; init; }
         public string Status { get; init; } = string.Empty;
@@ -60,7 +60,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
     public sealed record NumericsMethodComparisonEntry
     {
         public string Method { get; init; } = string.Empty;
-        public double[] Solution { get; init; } = Array.Empty<double>();
+        public double[] Solution { get; init; } = [];
         public double Value { get; init; }
         public bool Converged { get; init; }
         public string Status { get; init; } = string.Empty;
@@ -69,18 +69,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsConstrainedResult
     {
-        public double[] Solution { get; init; } = Array.Empty<double>();
+        public double[] Solution { get; init; } = [];
         public double Value { get; init; }
         public bool Converged { get; init; }
         public string Status { get; init; } = string.Empty;
-        public double[] LagrangeMultipliers { get; init; } = Array.Empty<double>();
+        public double[] LagrangeMultipliers { get; init; } = [];
         public double MaximumConstraintViolation { get; init; }
     }
 
     public sealed record NumericsCurveFitResult
     {
-        public double[] Parameters { get; init; } = Array.Empty<double>();
-        public double[] StandardErrors { get; init; } = Array.Empty<double>();
+        public double[] Parameters { get; init; } = [];
+        public double[] StandardErrors { get; init; } = [];
         public double SumOfSquaredResiduals { get; init; }
         public double RootMeanSquaredError { get; init; }
         public bool Converged { get; init; }
@@ -89,7 +89,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsAssignmentResult
     {
-        public int[] ColumnForRow { get; init; } = Array.Empty<int>();
+        public int[] ColumnForRow { get; init; } = [];
         public double TotalCost { get; init; }
         public int AssignedCount { get; init; }
     }
@@ -106,7 +106,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(start, nameof(start), 1, NumericsGuard.MaxVariables);
             NumericsGuard.RequireInRange(maxIterations, nameof(maxIterations), 1, 100000);
 
-            if (!(tolerance >= 1e-15 && tolerance <= 1))
+            if (tolerance is not (>= 1e-15 and <= 1))
             {
                 throw new ArgumentException("'tolerance' must be between 1e-15 and 1.", nameof(tolerance));
             }
@@ -124,7 +124,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             var differences = new FiniteDifferences(dimension, function, 1, 1e-4) { NumberOfPoints = 5 };
 
-            return x => differences.Gradient(x);
+            return differences.Gradient;
         }
 
         private static double Norm(double[] v)
@@ -173,11 +173,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new BroydenFletcherGoldfarbShanno(start.Length, Counted(f, counter), g)
             {
                 MaxIterations = maxIterations,
                 Epsilon = tolerance,
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -191,6 +192,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new ConjugateGradient(start.Length, Counted(f, counter), g)
             {
                 MaxIterations = maxIterations,
@@ -201,7 +203,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     NumericsConjugateGradientVariant.PolakRibiere => ConjugateGradientMethod.PolakRibiere,
                     _ => ConjugateGradientMethod.PositivePolakRibiere
                 },
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -215,6 +217,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new GradientDescent
             {
                 Function = Counted(f, counter),
@@ -223,7 +226,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 LearningRate = learningRate,
                 Iterations = maxIterations,
                 Tolerance = tolerance,
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -296,25 +299,27 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
         private static void RequireBounds(double[]? lowerBounds, double[]? upperBounds, int dimension)
         {
-            if (lowerBounds != null && lowerBounds.Length > 0)
+            if (lowerBounds is { Length: > 0 })
             {
                 NumericsGuard.RequireVector(lowerBounds, nameof(lowerBounds), dimension, dimension, false);
             }
 
-            if (upperBounds != null && upperBounds.Length > 0)
+            if (upperBounds is { Length: > 0 })
             {
                 NumericsGuard.RequireVector(upperBounds, nameof(upperBounds), dimension, dimension, false);
             }
 
-            if (lowerBounds != null && lowerBounds.Length > 0 && upperBounds != null && upperBounds.Length > 0)
+            if (lowerBounds is not { Length: > 0 } || upperBounds is not { Length: > 0 })
             {
-                for (var i = 0; i < dimension; i++)
+                return;
+            }
+
+            for (var i = 0; i < dimension; i++)
+            {
+                if (lowerBounds[i] >= upperBounds[i])
                 {
-                    if (lowerBounds[i] >= upperBounds[i])
-                    {
-                        throw new ArgumentException($"Lower bound {i} must be below upper bound {i}.",
-                            nameof(lowerBounds));
-                    }
+                    throw new ArgumentException($"Lower bound {i} must be below upper bound {i}.",
+                        nameof(lowerBounds));
                 }
             }
         }
@@ -344,7 +349,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var f = NumericsFunctions.Objective(objective, columns, quadraticMatrix, linearTerms, constantTerm,
                 nameof(points));
 
-            return NumericsGuard.ToVectorResult(points.Select(p => f(p)).ToArray());
+            return NumericsGuard.ToVectorResult([.. points.Select(f)]);
         }
 
         [AdvancedAnalyticsTool("MinimiseWithLimitedMemoryBfgs")]
@@ -418,12 +423,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var i = 0; i < start.Length; i++)
             {
-                if (lowerBounds != null && lowerBounds.Length > 0)
+                if (lowerBounds is { Length: > 0 })
                 {
                     solver.LowerBounds[i] = lowerBounds[i];
                 }
 
-                if (upperBounds != null && upperBounds.Length > 0)
+                if (upperBounds is { Length: > 0 })
                 {
                     solver.UpperBounds[i] = upperBounds[i];
                 }
@@ -488,7 +493,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             RequireSetup(start, maxIterations, tolerance);
 
-            if (!(learningRate > 0 && learningRate <= 10))
+            if (learningRate is not (> 0 and <= 10))
             {
                 throw new ArgumentException("'learningRate' must be greater than 0 and at most 10.",
                     nameof(learningRate));
@@ -538,8 +543,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var g = GradientFor(f, objective, start.Length, quadraticMatrix, linearTerms);
 
             return RunNelderMead(f, g, start, maxEvaluations, tolerance, initialStep,
-                lowerBounds != null && lowerBounds.Length > 0 ? lowerBounds : null,
-                upperBounds != null && upperBounds.Length > 0 ? upperBounds : null);
+                lowerBounds is { Length: > 0 } ? lowerBounds : null,
+                upperBounds is { Length: > 0 } ? upperBounds : null);
         }
 
         [AdvancedAnalyticsTool("MinimiseWithSubplex")]
@@ -578,8 +583,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var g = GradientFor(f, objective, start.Length, quadraticMatrix, linearTerms);
 
             return RunSubplex(f, g, start, maxEvaluations, tolerance, initialStep,
-                lowerBounds != null && lowerBounds.Length > 0 ? lowerBounds : null,
-                upperBounds != null && upperBounds.Length > 0 ? upperBounds : null);
+                lowerBounds is { Length: > 0 } ? lowerBounds : null,
+                upperBounds is { Length: > 0 } ? upperBounds : null);
         }
 
         [AdvancedAnalyticsTool("CompareUnconstrainedOptimisers")]
@@ -650,7 +655,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 }
             }
 
-            return entries.ToArray();
+            return [.. entries];
         }
 
         private static (double[,] Matrix, double[] Values, NumericsConstraintRelation[] Relations)
@@ -660,7 +665,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             if (constraintMatrix == null || constraintMatrix.Length == 0)
             {
-                return (new double[0, variables], Array.Empty<double>(), Array.Empty<NumericsConstraintRelation>());
+                return (new double[0, variables], [], []);
             }
 
             NumericsGuard.RequireMatrix(constraintMatrix, nameof(constraintMatrix), out var rows, out var columns);
@@ -680,7 +685,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(constraintValues, nameof(constraintValues), rows, rows);
 
             var rel = constraintRelations == null || constraintRelations.Length == 0
-                ? Enumerable.Repeat(NumericsConstraintRelation.GreaterThanOrEqual, rows).ToArray()
+                ? [.. Enumerable.Repeat(NumericsConstraintRelation.GreaterThanOrEqual, rows)]
                 : constraintRelations;
 
             if (rel.Length != rows)
@@ -699,12 +704,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var i = 0; i < b.Length; i++)
             {
-                var lhs = 0.0;
-
-                for (var j = 0; j < x.Length; j++)
-                {
-                    lhs += a[i, j] * x[j];
-                }
+                var row = i;
+                var lhs = Enumerable.Range(0, x.Length).Aggregate(0.0, (total, j) => total + a[row, j] * x[j]);
 
                 var violation = relations[i] switch
                 {
@@ -786,13 +787,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 nameof(quadraticMatrix));
 
             var multipliers = new double[rows];
+            var lagrangian = solver.Lagrangian ?? [];
 
-            if (solver.Lagrangian != null)
+            for (var r = 0; r < rows; r++)
             {
-                for (var r = 0; r < rows; r++)
-                {
-                    multipliers[order[r]] = r < solver.Lagrangian.Length ? solver.Lagrangian[r] : 0.0;
-                }
+                multipliers[order[r]] = r < lagrangian.Length ? lagrangian[r] : 0.0;
             }
 
             return new NumericsConstrainedResult
@@ -837,7 +836,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             RequireSetup(start, maxIterations, 1e-6);
 
-            if (!(precision >= 1e-12 && precision <= 1))
+            if (precision is not (>= 1e-12 and <= 1))
             {
                 throw new ArgumentException("'precision' must be between 1e-12 and 1.", nameof(precision));
             }
@@ -883,12 +882,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             var counter = new Counter();
 
-            var solver = new Cobyla(new NonlinearObjectiveFunction(n, Counted(f, counter)), constraints.ToArray())
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
+            var solver = new Cobyla(new NonlinearObjectiveFunction(n, Counted(f, counter)), [.. constraints])
             {
                 MaxIterations = maxIterations,
                 RhoEnd = precision,
                 RhoBeg = initialStep,
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -932,7 +932,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var n = objectiveCoefficients.Length;
 
             var relations = constraintRelations == null || constraintRelations.Length == 0
-                ? Enumerable.Repeat(NumericsConstraintRelation.LessThanOrEqual, constraintMatrix.Length).ToArray()
+                ? [.. Enumerable.Repeat(NumericsConstraintRelation.LessThanOrEqual, constraintMatrix.Length)]
                 : constraintRelations;
 
             var (a, b, rel) = RequireLinearConstraints(constraintMatrix, constraintValues, relations, n);
@@ -948,12 +948,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 extraValues.Add(lowerBound);
                 extraRelations.Add(NumericsConstraintRelation.GreaterThanOrEqual);
 
-                if (!double.IsNaN(upperBound))
+                if (double.IsNaN(upperBound))
                 {
-                    extra.Add((double[])lowerRow.Clone());
-                    extraValues.Add(upperBound);
-                    extraRelations.Add(NumericsConstraintRelation.LessThanOrEqual);
+                    continue;
                 }
+
+                extra.Add((double[])lowerRow.Clone());
+                extraValues.Add(upperBound);
+                extraRelations.Add(NumericsConstraintRelation.LessThanOrEqual);
             }
 
             var total = b.Length + extra.Count;
@@ -1023,7 +1025,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(y, nameof(y), x.Length, x.Length);
             NumericsGuard.RequireInRange(maxIterations, nameof(maxIterations), 1, 1000);
 
-            if (!(tolerance >= 1e-15 && tolerance <= 0.1))
+            if (tolerance is not (>= 1e-15 and <= 0.1))
             {
                 throw new ArgumentException("'tolerance' must be between 1e-15 and 0.1.", nameof(tolerance));
             }
@@ -1065,41 +1067,44 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             double[] errors;
             bool converged;
             int iterations;
-            double sum;
 
             if (method == NumericsLeastSquaresMethod.LevenbergMarquardt)
             {
                 var solver = new LevenbergMarquardt(expected)
-                    { Function = model, Gradient = gradient, MaxIterations = maxIterations, Tolerance = tolerance };
+                {
+                    Function = model, Gradient = gradient, MaxIterations = maxIterations, Tolerance = tolerance,
+                    Solution = (double[])initialParameters.Clone()
+                };
 
-                solver.Solution = (double[])initialParameters.Clone();
                 solver.Minimize(inputs, y);
                 parameters = solver.Solution;
-                errors = solver.StandardErrors ?? Array.Empty<double>();
+                errors = solver.StandardErrors ?? [];
                 converged = solver.HasConverged;
                 iterations = solver.CurrentIteration;
             }
             else
             {
                 var solver = new GaussNewton(expected)
-                    { Function = model, Gradient = gradient, MaxIterations = maxIterations, Tolerance = tolerance };
+                {
+                    Function = model, Gradient = gradient, MaxIterations = maxIterations, Tolerance = tolerance,
+                    Solution = (double[])initialParameters.Clone()
+                };
 
-                solver.Solution = (double[])initialParameters.Clone();
                 solver.Minimize(inputs, y);
                 parameters = solver.Solution;
-                errors = solver.StandardErrors ?? Array.Empty<double>();
+                errors = solver.StandardErrors ?? [];
                 converged = solver.HasConverged;
                 iterations = solver.CurrentIteration;
             }
 
             var fitted = NumericsFunctions.Univariate(function, parameters, nameof(initialParameters));
-            sum = 0;
 
-            for (var i = 0; i < x.Length; i++)
+            var sum = Enumerable.Range(0, x.Length).Aggregate(0.0, (total, i) =>
             {
                 var difference = y[i] - fitted(x[i]);
-                sum += difference * difference;
-            }
+
+                return total + difference * difference;
+            });
 
             return new NumericsCurveFitResult
             {

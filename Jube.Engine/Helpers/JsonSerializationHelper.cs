@@ -14,13 +14,14 @@
 namespace Jube.Engine.Helpers
 {
     using System;
+    using Accord.Neuro;
     using Dictionary.Serialization;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
 
     public class JsonSerializationHelper
     {
-        private readonly DefaultContractResolver defaultContractResolver = new DefaultContractResolver
+        private readonly DefaultContractResolver defaultContractResolver = new()
         {
             NamingStrategy = new CamelCaseNamingStrategy()
         };
@@ -40,17 +41,12 @@ namespace Jube.Engine.Helpers
             }
         }
 
-        public JsonSerializerSettings TopologyNetworkJsonSerializerSettings
+        public JsonSerializerSettings TopologyNetworkJsonSerializerSettings => new()
         {
-            get
-            {
-                return new JsonSerializerSettings
-                {
-                    TypeNameHandling = TypeNameHandling.Auto,
-                    ContractResolver = defaultContractResolver
-                };
-            }
-        }
+            TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = new AnchoredAssemblySerializationBinder(typeof(ActivationNetwork)),
+            ContractResolver = defaultContractResolver
+        };
 
         public JsonSerializerSettings DeserializeTopologyNetworkJsonSerializerSettings
         {
@@ -60,6 +56,7 @@ namespace Jube.Engine.Helpers
                 {
                     TypeNameHandling = TypeNameHandling.Auto,
                     MetadataPropertyHandling = MetadataPropertyHandling.ReadAhead,
+                    SerializationBinder = new AnchoredAssemblySerializationBinder(typeof(ActivationNetwork)),
                     ContractResolver = defaultContractResolver
                 };
 

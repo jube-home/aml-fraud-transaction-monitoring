@@ -14,12 +14,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Jube.Data.Naming;
 using Accord.Neuro;
-using AutoMapper.Internal;
 using Jube.Analytics.Categorical;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Engine.AdvancedAnalytics.Recall;
+using Jube.Engine.Exhaustive;
 using Jube.Engine.Exhaustive.Calibration;
 using Jube.Engine.Exhaustive.Models;
 using log4net;
@@ -60,7 +61,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelExhaustive = new List<ExhaustiveSearchInstance>();
@@ -114,7 +114,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     variableRows,
                                     context.JsonSerializationHelper.DeserializeTopologyNetworkJsonSerializerSettings,
                                     ex => context.Services.Log.Error(
-                                        $"Entity Start: Exhaustive GUID {record.Guid} (Id {record.Id}) failed to load the promoted network as {ex}."));
+                                        $"Entity Start: Exhaustive GUID {record.Guid} (Id {record.Id}) failed to load the promoted network as {ex}."),
+                                    context.Services.DynamicEnvironment);
 
                                 LogIncompleteModel(context.Services.Log, exhaustive);
 
@@ -134,7 +135,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                         $"Entity Start: Exhaustive GUID {exhaustive.Id} has added {exhaustive.Name} to shadow collection.");
                                 }
 
-                                context.Services.Parser.EntityAnalysisModelsExhaustiveAdaptations.TryAdd(
+                                context.Services.Parser.EntityAnalysisModelsExhaustiveAdaptations.AddIfMissing(
                                     exhaustive.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
@@ -213,15 +214,19 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             Data.Poco.ExhaustiveSearchInstancePromotedTrialInstance promotedTrialRow,
             IEnumerable<GetExhaustiveSearchInstancePromotedTrialInstanceVariableQueryDto> variableRows,
             JsonSerializerSettings settings,
-            Action<Exception> onLoadError = null)
+            Action<Exception> onLoadError = null,
+            DynamicEnvironment.DynamicEnvironment environment = null)
         {
+            var zScoreClipBound = ExhaustiveZScoreClipBoundResolver.Resolve(environment);
+
             var exhaustive = new ExhaustiveSearchInstance
             {
                 Id = record.Id,
                 Guid = record.Guid,
-                Name = record.Name == null ? $"Exhaustive_{record.Id}" : record.Name.Replace(" ", "_"),
+                Name = record.Name == null ? $"Exhaustive_{record.Id}" : TokenName.Escape(record.Name),
                 ResponsePayload = record.ResponsePayload == 1,
                 ReportTable = record.ReportTable == 1,
+                MonitoringThreshold = record.MonitoringThreshold,
                 Calibration = ExhaustiveCalibration.FromColumns(
                     promotedTrialRow.CalibrationMethodId?.ToString().ToLowerInvariant(),
                     promotedTrialRow.CalibrationInputId?.ToString().ToLowerInvariant(),
@@ -234,8 +239,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
             try
             {
-                if (promotedTrialRow.KindId == null
-                    || promotedTrialRow.KindId == AdvancedAnalyticsModelKind.ExhaustiveTopologyNetwork)
+                if (promotedTrialRow.KindId is null or AdvancedAnalyticsModelKind.ExhaustiveTopologyNetwork)
                 {
                     exhaustive.TopologyNetwork = JsonConvert.DeserializeObject<ActivationNetwork>(
                         promotedTrialRow.Json, settings);
@@ -269,6 +273,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             Mean = variable.Mean,
                             Sd = variable.StandardDeviation,
                             NormalisationTypeId = variable.NormalisationTypeId,
+                            ZScoreClipBound = zScoreClipBound,
                             CategoricalEncoder = encoder,
                             CategoricalIndicatorIndex = variable.CategoricalIndicatorIndex.GetValueOrDefault()
                         });

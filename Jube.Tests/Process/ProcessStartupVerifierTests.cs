@@ -1,0 +1,57 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using FluentAssertions;
+using Jube.Process;
+using Jube.Process.Exceptions;
+using Jube.Process.Guard;
+using Xunit;
+
+namespace Jube.Test.Process
+{
+    [Trait("Category", "Unit")]
+    public sealed class ProcessStartupVerifierTests
+    {
+        [Fact]
+        public void TheRealGuardPassesItsOwnSelfTest()
+        {
+            var act = () => ProcessStartupVerifier.Verify(new ProcessDefinitionGuard());
+
+            act.Should().NotThrow();
+        }
+
+        [Fact]
+        public void AMissingGuardStopsTheFeatureFromStarting()
+        {
+            var act = () => ProcessStartupVerifier.Verify(null);
+
+            act.Should().Throw<ProcessFeatureStartupException>().WithMessage("*no process definition guard*");
+        }
+
+        [Fact]
+        public void AGuardThatAcceptsAnythingIsCaughtByTheHostileDocuments()
+        {
+            var act = () => ProcessStartupVerifier.Verify(new AcceptsEverythingGuard());
+
+            act.Should().Throw<ProcessFeatureStartupException>().WithMessage("*accepted the built-in hostile*");
+        }
+
+        [Fact]
+        public void AGuardThatRejectsEverythingIsCaughtByThePlainDocument()
+        {
+            var act = () => ProcessStartupVerifier.Verify(new RejectsEverythingGuard());
+
+            act.Should().Throw<ProcessFeatureStartupException>().WithMessage("*rejected the built-in plain process*");
+        }
+    }
+}

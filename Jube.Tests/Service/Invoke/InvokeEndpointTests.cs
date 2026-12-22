@@ -11,6 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using StackExchange.Redis;
+using MessagePack;
+using Jube.RespMessageQueue.Models;
+using Jube.Engine.Helpers.RespMessageQueueSerialization;
+using Jube.Engine.BackgroundTasks.TaskStarters.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,19 +33,19 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Jube.Test.Service.Invoke.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 using Xunit.Abstractions;
-using ExhaustiveSearchInstancePromotedTrialInstanceVariable =
-    Jube.Engine.Exhaustive.Models.ExhaustiveSearchInstancePromotedTrialInstanceVariable;
 
 namespace Jube.Test.Service.Invoke
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class InvokeEndpointTests(
         InvokeModelFixture fixture,
         DatabaseFixture database,
         ITestOutputHelper output)
-        : IClassFixture<InvokeModelFixture>
+        : IClassFixture<InvokeModelFixture>, IAsyncLifetime
     {
         private const string Json = "application/json";
         private const string JsonUtf8 = "application/json; charset=utf-8";
@@ -48,6 +53,37 @@ namespace Jube.Test.Service.Invoke
         private ModelInvokeHost Api => fixture.Api;
         private ModelScaffold Model => fixture.Shared;
         private string User => fixture.Shared.UserName;
+
+        public async Task InitializeAsync()
+        {
+            await using var dbContext = database.GetDbContext();
+
+            var granted = await dbContext.RoleRegistryPermission.AnyAsync(w =>
+                w.RoleRegistryId == Model.RoleRegistryId && w.PermissionSpecificationId == 29);
+
+            if (granted)
+            {
+                return;
+            }
+
+            await dbContext.InsertWithInt32IdentityAsync(new RoleRegistryPermission
+            {
+                Guid = Guid.NewGuid(),
+                RoleRegistryId = Model.RoleRegistryId,
+                PermissionSpecificationId = 29,
+                Active = 1,
+                Locked = 0,
+                Deleted = 0,
+                Version = 1,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+        }
+
+        public Task DisposeAsync()
+        {
+            return Task.CompletedTask;
+        }
 
         private static byte[] Bytes(string value)
         {
@@ -115,7 +151,7 @@ namespace Jube.Test.Service.Invoke
         public async Task Invoke_AsyncSegment_ReturnsACallbackTokenInsteadOfTheResponseAsync(string segment)
         {
             var response = await Api.SendAsync("POST", ModelRoute + Model.ModelGuid + "/" + segment, User,
-                Payloads.Example().ToBytes(), Json);
+                Payloads.Example().With("TxnId", "async-" + Guid.NewGuid().ToString("N")[..16]).ToBytes(), Json);
 
             Assert.Equal(200, response.Status);
             Assert.Equal(Json, response.ContentType);
@@ -210,14 +246,14 @@ namespace Jube.Test.Service.Invoke
                          throw new InvalidOperationException("The model is not synchronised.")).Services.CacheService;
 
             var original = cache.CacheReferenceDateRepository;
+            var body = Payloads.Example().With("TxnId", "err-" + Guid.NewGuid().ToString("N")[..12]).ToBytes();
 
             InvokeResponse response;
             cache.CacheReferenceDateRepository = null;
 
             try
             {
-                response = await Api.SendAsync("POST", ModelRoute + Model.ModelGuid + segment, User,
-                    Payloads.Example().ToBytes(), Json);
+                response = await Api.SendAsync("POST", ModelRoute + Model.ModelGuid + segment, User, body, Json);
             }
             finally
             {
@@ -229,6 +265,10 @@ namespace Jube.Test.Service.Invoke
 
             Assert.Contains(fixture.Engine.Log.Entries,
                 e => e.Level == "ERROR" && e.Message.Contains("Returning 500"));
+
+            var retried = await Api.InvokeAsync(Model, body);
+            Assert.Equal(200, retried.Status);
+            Assert.DoesNotContain("IdempotentReplayed", retried.Body);
 
             var healthy = await Api.InvokeAsync(Model, Payloads.Example());
             Assert.Equal(200, healthy.Status);
@@ -363,33 +403,15 @@ namespace Jube.Test.Service.Invoke
 
         private async Task<T> WithExhaustiveInstanceAsync<T>(Func<Guid, Task<T>> action)
         {
-            var engineModel = fixture.Engine.FindActiveModel(Model.ModelGuid) ??
-                              throw new InvalidOperationException("The model is not synchronised.");
+            await using var instance = await TrainedExhaustiveInstance.CreateAsync(fixture,
+                new TrainedExhaustiveOptions("InvokeTestExhaustive",
+                    new ActivationNetwork(new SigmoidFunction(), 2, [], 1),
+                    [
+                        new TrainedExhaustiveVariable("Amount", 0, 0, 1),
+                        new TrainedExhaustiveVariable("Count", 0, 0, 1)
+                    ]));
 
-            var instance = new Jube.Engine.Exhaustive.Models.ExhaustiveSearchInstance
-            {
-                Name = "InvokeTestExhaustive",
-                Id = -1,
-                Guid = Guid.NewGuid(),
-                TopologyNetwork = new ActivationNetwork(new SigmoidFunction(), 2,
-                    [], 1)
-            };
-
-            instance.NetworkVariablesInOrder.Add(new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                { Name = "Amount", NormalisationTypeId = 1 });
-            instance.NetworkVariablesInOrder.Add(new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                { Name = "Count", NormalisationTypeId = 1 });
-
-            engineModel.Snapshot.ExhaustiveModels.Add(instance);
-
-            try
-            {
-                return await action(instance.Guid);
-            }
-            finally
-            {
-                engineModel.Snapshot.ExhaustiveModels.Remove(instance);
-            }
+            return await action(instance.Guid);
         }
 
         [Theory]
@@ -785,14 +807,11 @@ namespace Jube.Test.Service.Invoke
                 queries.Add("?multiPartString=a&distance=" + value + "&distance=1&maxDistanceRatio=" + value);
             }
 
-            foreach (var text in new[]
-                     {
-                         "\t", "\r\n", "\u0000", "\u202e", "\ufeff", "𝔍𝔬𝔥𝔫", new string('é', 500),
-                         new string('é', 501), "%", "%zz", "a&b=c"
-                     })
+            queries.AddRange(new[]
             {
-                queries.Add("?multiPartString=" + Uri.EscapeDataString(text));
-            }
+                "\t", "\r\n", "\0", "\u202e", "\ufeff", "𝔍𝔬𝔥𝔫", new string('é', 500),
+                new string('é', 501), "%", "%zz", "a&b=c"
+            }.Select(text => "?multiPartString=" + Uri.EscapeDataString(text)));
 
             var started = DateTime.UtcNow;
 
@@ -821,6 +840,15 @@ namespace Jube.Test.Service.Invoke
                 (await WithHostAsync(gateOff, h => h.SendAsync("GET", "/api/Invoke/Sanction", User))).Status);
             Assert.Equal(503,
                 (await WithHostAsync(noEngine, h => h.SendAsync("GET", "/api/Invoke/Sanction", User))).Status);
+        }
+
+        [Fact]
+        public async Task SanctionByAUserWithoutTheViewSanctionPermissionReturns403Async()
+        {
+            var response = await Api.SendAsync("GET", "/api/Invoke/Sanction?multiPartString=john",
+                database.Seed.UserWithoutPermission);
+
+            Assert.Equal(403, response.Status);
         }
 
         [Fact]
@@ -884,6 +912,41 @@ namespace Jube.Test.Service.Invoke
         {
             Assert.Equal(200,
                 (await Api.SendAsync("PUT", "/api/Invoke/Archive/Tag", User, TagBody(casing), Json)).Status);
+        }
+
+        [RespFact]
+        public async Task Tag_IsQueuedForTheCallersTenantAsync()
+        {
+            var guid = Guid.NewGuid();
+            await using var dbContext = database.GetDbContext();
+            var tenant = await dbContext.UserInTenant.Where(w => w.User == User)
+                .Select(s => s.TenantRegistryId).FirstAsync();
+
+            var response = await Api.SendAsync("PUT", "/api/Invoke/Archive/Tag", User,
+                Bytes($"{{\"entityAnalysisModelInstanceEntryGuid\":\"{guid}\",\"tag\":[\"endpoint\"]}}"), Json);
+
+            Assert.Equal(200, response.Status);
+            var listKey = $"Mq:{{{tenant}}}:{RespMessageQueueName.Tag}";
+            var store = TestRespMessageQueues.Database;
+            var server = store.Multiplexer.GetServers()[0];
+            var queued = new List<(RedisKey Key, TagMessage Message)>();
+
+            await foreach (var key in server.KeysAsync(store.Database, $"{listKey}:Body:*"))
+            {
+                var body = await store.StringGetAsync(key);
+
+                if (!body.IsNullOrEmpty)
+                {
+                    queued.Add((key, MessagePackSerializer.Deserialize<TagMessage>((byte[])body!,
+                        RespMessageQueueResolver.Options(true))));
+                }
+            }
+
+            var message = Assert.Single(queued, q => q.Message.EntityAnalysisModelInstanceEntryGuid == guid);
+            Assert.Equal(["endpoint"], message.Message.Tag);
+            Assert.Equal(User, message.Message.UserName);
+            await store.ListRemoveAsync(listKey, message.Key.ToString()[(listKey.Length + ":Body:".Length)..]);
+            await store.KeyDeleteAsync(message.Key);
         }
 
         [Fact]

@@ -13,6 +13,7 @@
 
 using System;
 using Jube.Data.Repository.Interfaces;
+using Jube.Data.Schema;
 using LinqToDB;
 using LinqToDB.Mapping;
 using MessagePack;
@@ -21,23 +22,36 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [PrimaryKeyConstraint("PK_ExhaustiveInstanceCsvRow")]
+    [ForeignKeyConstraint("FK_EICsvRow_Store", ["ExhaustiveInstanceCsvId"], "ExhaustiveInstanceCsv", ["Id"])]
+    [TableIndex("IX_EICsvRow_StoreId_Guid", ["ExhaustiveInstanceCsvId", "EntityAnalysisModelInstanceEntryGuid"])]
     public class ExhaustiveInstanceCsvRow : IDatasetRow
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("bigint")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public long Id { get; set; }
 
-        [Column("ExhaustiveInstanceCsvId")]
+        [Column("ExhaustiveInstanceCsvId", Order = 2)]
+        [ColumnType("integer")]
+        [NotNull]
         [Key(1)]
         public int DatasetId { get; set; }
 
-        [Column] [Key(2)] public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("uuid")]
+        [NotNull]
+        [Key(2)]
+        public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
 
-        [Column]
-        [DataType(DataType.BinaryJson)]
+        [Column(Order = 4)]
+        [ColumnType("jsonb")]
         [Nullable]
+        [DataType(DataType.BinaryJson)]
         [Key(3)]
         public string Json { get; set; }
     }

@@ -11,15 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Query;
+using Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModel;
 using Jube.Dto.Filter;
 using Jube.Dto.Validation;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
+using Jube.Service.EntityApproval;
 using Jube.Service.Exceptions.EntityAnalysisModel;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Observability;
@@ -40,10 +45,12 @@ namespace Jube.Service.EntityAnalysisModel
 
         private static readonly int[] listPermissions =
         [
-            6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40
+            6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40,
+            5, 45, 46, 47, 48, 60, 73, 74
         ];
 
         private static readonly int[] permissions = [6];
+        private readonly EntityApprovalService approvalService;
         private readonly ILog auditLog;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -66,7 +73,16 @@ namespace Jube.Service.EntityAnalysisModel
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new ModelRepository(dbContext, userName);
-            validator = new EntityAnalysisModelDtoValidator(repository, strings);
+            validator = new EntityAnalysisModelDtoValidator(repository, strings,
+                new EntityAnalysisModelRequestXpathRepository(dbContext, userName),
+                new GetPendingEntityApprovalEntityIdsQuery(dbContext, tenantRegistryId));
+            approvalService = new EntityApprovalService(dbContext, userName, tenantRegistryId, permissionValidation,
+                log, ApprovalRequirements.Defaults, serviceChangeBus);
+        }
+
+        private Task<bool> SettleAsync(int id, CancellationToken token)
+        {
+            return approvalService.ApproveWhenNoneRequiredAsync(EntityApprovalKind.EntityAnalysisModel, id, token);
         }
 
         public static IReadOnlyList<int> ListPermissions => listPermissions;
@@ -432,7 +448,7 @@ namespace Jube.Service.EntityAnalysisModel
 
         [Description("Creates a new Model in the caller's tenant. Not idempotent -- calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<ModelPoco> InsertAsync(
+        public async Task<EntityAnalysisModelDto> InsertAsync(
             [Description("The model to create.")] EntityAnalysisModelDto? model,
             CancellationToken token = default)
         {
@@ -465,6 +481,8 @@ namespace Jube.Service.EntityAnalysisModel
                 var saved = await repository.InsertAsync(EntityAnalysisModelMapper.ToPoco(model), token)
                     .ConfigureAwait(false);
 
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
+
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
                 op.Created();
@@ -474,7 +492,7 @@ namespace Jube.Service.EntityAnalysisModel
                     log.Info($"EntityAnalysisModel.Create: created Id={saved.Id} name={saved.Name} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -553,7 +571,7 @@ namespace Jube.Service.EntityAnalysisModel
         [Description("Updates an existing Model in the caller's tenant, identified by its Id. Idempotent -- " +
                      "repeating the same update has no further effect beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<ModelPoco> UpdateAsync(
+        public async Task<EntityAnalysisModelDto> UpdateAsync(
             [Description(
                 "The model to update. Id selects the row; identity/tenant/audit fields are server-owned and ignored.")]
             EntityAnalysisModelDto? model,
@@ -589,19 +607,28 @@ namespace Jube.Service.EntityAnalysisModel
 
                 try
                 {
-                    saved = await repository.UpdateAsync(EntityAnalysisModelMapper.ToPoco(model), token)
-                        .ConfigureAwait(false);
+                    var changed = EntityAnalysisModelMapper.ToPoco(model);
+
+                    if (model.ApprovalRequirements == null)
+                    {
+                        changed.ApprovalRequirements = (await repository.GetByIdAsync(model.Id, token)
+                            .ConfigureAwait(false))?.ApprovalRequirements;
+                    }
+
+                    saved = await repository.UpdateAsync(changed, token).ConfigureAwait(false);
                 }
                 catch (KeyNotFoundException ex)
                 {
                     if (log.IsWarnEnabled)
                     {
                         log.Warn(
-                            $"EntityAnalysisModel.Update: id={model.Id} not found, locked, deleted, or not visible to tenant user={userName}");
+                            $"EntityAnalysisModel.Update: id={model.Id} not found, locked, or not visible to tenant user={userName}");
                     }
 
-                    throw new NotFoundException("The model was not found.", ex);
+                    throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -612,7 +639,7 @@ namespace Jube.Service.EntityAnalysisModel
                     log.Info($"EntityAnalysisModel.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -629,6 +656,12 @@ namespace Jube.Service.EntityAnalysisModel
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -680,8 +713,10 @@ namespace Jube.Service.EntityAnalysisModel
                             $"EntityAnalysisModel.Delete: id={id} not found, locked, already deleted, or not visible to tenant user={userName}");
                     }
 
-                    throw new NotFoundException("The model was not found.", ex);
+                    throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
+
+                await SettleAsync(id, token).ConfigureAwait(false);
 
                 op.Entity(id);
                 op.Deleted();
@@ -720,11 +755,81 @@ namespace Jube.Service.EntityAnalysisModel
             }
         }
 
+        [Description("Unlocks a locked Model in the caller's tenant by its Id so that it can be edited and " +
+                     "deleted again. Fails as not found when the model is not locked. Recorded in the version " +
+                     "history like an update. Calling it again on a Model that is no longer locked is refused, so " +
+                     "it is not idempotent. The Model keeps whatever approval state it had.")]
+        [ServiceOperation("EntityAnalysisModelUnlock", OperationKind.Write, Idempotent = false)]
+        public async Task<EntityAnalysisModelDto> UnlockAsync(
+            [Description("Numeric identifier of the model to unlock.")]
+            int id,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("EntityAnalysisModel", "Unlock", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted(permissions, "EntityAnalysisModel.Unlock");
+
+                ModelPoco saved;
+
+                try
+                {
+                    saved = await repository.UnlockAsync(id, token).ConfigureAwait(false);
+                }
+                catch (KeyNotFoundException ex)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn(
+                            $"EntityAnalysisModel.Unlock: id={id} not found, not locked, or not visible to tenant user={userName}");
+                    }
+
+                    throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
+                }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
+
+                op.Entity(saved.Id);
+                op.Version(saved.Version.GetValueOrDefault());
+                op.Updated();
+
+                if (log.IsInfoEnabled)
+                {
+                    log.Info($"EntityAnalysisModel.Unlock: Id={saved.Id} version->{saved.Version} user={userName}");
+                }
+
+                return EntityAnalysisModelMapper.ToDto(saved);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("notfound");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"EntityAnalysisModel.Unlock: unexpected failure id={id} user={userName}", ex);
+                throw;
+            }
+        }
+
         [Description("Resubmits a rejected Model for approval again, unchanged, opening a fresh approval cycle " +
                      "without requiring an edit. Use after a rejection was explained and the maker still wants " +
                      "the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<ModelPoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelDto> ResubmitAsync(
             [Description("Numeric identifier of the Model to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -749,12 +854,14 @@ namespace Jube.Service.EntityAnalysisModel
                 }
                 catch (KeyNotFoundException ex)
                 {
-                    throw new NotFoundException("The model was not found.", ex);
+                    throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
                 catch (InvalidOperationException ex)
                 {
                     throw Refused(ex.Message);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -765,7 +872,7 @@ namespace Jube.Service.EntityAnalysisModel
                     log.Info($"EntityAnalysisModel.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -799,7 +906,7 @@ namespace Jube.Service.EntityAnalysisModel
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<ModelPoco> RetractAsync(
+        public async Task<EntityAnalysisModelDto> RetractAsync(
             [Description("Numeric identifier of the Model to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -824,12 +931,14 @@ namespace Jube.Service.EntityAnalysisModel
                 }
                 catch (KeyNotFoundException ex)
                 {
-                    throw new NotFoundException("The model was not found.", ex);
+                    throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
                 catch (InvalidOperationException ex)
                 {
                     throw Refused(ex.Message);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -840,7 +949,7 @@ namespace Jube.Service.EntityAnalysisModel
                     log.Info($"EntityAnalysisModel.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {

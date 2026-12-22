@@ -92,34 +92,37 @@ namespace Jube.Engine.Integrity
                 ? nodes.Keys.ToHashSet(StringComparer.Ordinal)
                 : Neighbourhood(NodeId(focus), edges, radius);
 
-            var truncated = false;
-
-            if (keep.Count > maxNodes)
+            if (keep.Count <= maxNodes)
             {
-                var degree = edges.SelectMany(e => new[] { e.From, e.To })
-                    .GroupBy(n => n, StringComparer.Ordinal)
-                    .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
-
-                var focusId = focus == null ? null : NodeId(focus);
-
-                keep = keep
-                    .OrderByDescending(n => n == focusId)
-                    .ThenByDescending(n => degree.GetValueOrDefault(n))
-                    .ThenBy(n => n, StringComparer.Ordinal)
-                    .Take(maxNodes)
-                    .ToHashSet(StringComparer.Ordinal);
-
-                truncated = true;
+                return Graph(false);
             }
 
-            return new ModelGraph(
-                [
-                    .. nodes.Values.Where(n => keep.Contains(n.Id)).OrderBy(n => n.Kind, StringComparer.Ordinal)
-                        .ThenBy(n => n.Label, StringComparer.Ordinal)
-                ],
-                [.. edges.Where(e => keep.Contains(e.From) && keep.Contains(e.To))],
-                truncated,
-                focus == null ? null : NodeId(focus));
+            var degree = edges.SelectMany(e => new[] { e.From, e.To })
+                .GroupBy(n => n, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
+            var focusId = focus == null ? null : NodeId(focus);
+
+            keep = keep
+                .OrderByDescending(n => n == focusId)
+                .ThenByDescending(degree.GetValueOrDefault)
+                .ThenBy(n => n, StringComparer.Ordinal)
+                .Take(maxNodes)
+                .ToHashSet(StringComparer.Ordinal);
+
+            return Graph(true);
+
+            ModelGraph Graph(bool truncated)
+            {
+                return new ModelGraph(
+                    [
+                        .. nodes.Values.Where(n => keep.Contains(n.Id)).OrderBy(n => n.Kind, StringComparer.Ordinal)
+                            .ThenBy(n => n.Label, StringComparer.Ordinal)
+                    ],
+                    [.. edges.Where(e => keep.Contains(e.From) && keep.Contains(e.To))],
+                    truncated,
+                    focus == null ? null : NodeId(focus));
+            }
         }
 
         private static HashSet<string> Neighbourhood(string focus, List<ModelGraphEdge> edges, int radius)

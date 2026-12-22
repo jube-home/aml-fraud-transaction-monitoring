@@ -23,6 +23,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class DistributionPanelsTests
     {
         [Fact]
@@ -46,7 +47,7 @@ namespace Jube.Test.Charting.Diagrams
         {
             var svg = DiagramSamples.Distributions(4).Render();
             SvgAssert.IsSafe(svg, false);
-            Regex.Matches(svg, "class=\"tp td\\d+c\\d+\"").Count.Should().Be(4 * 28);
+            Regex.Count(svg, "class=\"tp td\\d+c\\d+\"").Should().Be(4 * 28);
             svg.Should().Contain("amount_z = ").And.Contain("legitimate: ").And.Contain("fraud: ");
             svg.Should().Contain("class=\"vl\"").And.Contain("class=\"cx s1\"");
             svg.Should().Contain("class=\"lg s0\"").And.Contain("class=\"lg s1\"");
@@ -64,7 +65,7 @@ namespace Jube.Test.Charting.Diagrams
         public void ColumnsPerPanelShrinkAsPanelsGrowSoMarksStayWithinBudget()
         {
             var svg = DiagramSamples.Distributions(24).Render();
-            Regex.Matches(svg, "class=\"mk ").Count.Should().BeLessThanOrEqualTo(1200);
+            Regex.Count(svg, "class=\"mk ").Should().BeLessThanOrEqualTo(1200);
             SvgAssert.IsSafe(svg, false);
         }
 

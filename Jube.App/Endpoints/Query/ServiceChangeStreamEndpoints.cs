@@ -14,6 +14,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
 using Jube.App.Code.ServiceChange;
 using Jube.Data.Context;
 using Jube.Data.Security;
@@ -21,8 +22,10 @@ using Jube.Service.Exceptions.Query.ServiceChangeStream;
 using Jube.Service.Query.ServiceChangeStream;
 using log4net;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Query
@@ -44,7 +47,8 @@ namespace Jube.App.Endpoints.Query
         private static async Task StreamAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, ServiceChangeStreamRegistry registry,
-            CancellationToken token)
+            IWebHostEnvironment webHostEnvironment, ClientAssetStore clientAssetStore,
+            IHostApplicationLifetime lifetime, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -79,7 +83,8 @@ namespace Jube.App.Endpoints.Query
 
             var issuedMilliseconds = httpContext.User.FindFirst(TokenValidity.IssuedMillisecondsClaim)?.Value;
             var connectionId = Guid.NewGuid().ToString("N");
-            using var cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
+            using var cancellationTokenSource =
+                CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.ApplicationStopping);
 
             var channel = registry.Track(connectionId, user, issuedMilliseconds, tenantRegistryId,
                 cancellationTokenSource);
@@ -93,7 +98,34 @@ namespace Jube.App.Endpoints.Query
 
                 await httpContext.Response.StartAsync(cancellationTokenSource.Token);
                 await httpContext.Response.WriteAsync("retry: 3000\n\n", cancellationTokenSource.Token);
-                await httpContext.Response.Body.FlushAsync(cancellationTokenSource.Token);
+
+                var ownBuildId = ClientBuildId.Read(webHostEnvironment.WebRootFileProvider);
+                var announcedBuildId = string.Empty;
+
+                async Task AnnounceBuildAsync()
+                {
+                    var target = await clientAssetStore.GetTargetAsync(ownBuildId);
+
+                    if (target.Length == 0 || target == announcedBuildId)
+                    {
+                        return;
+                    }
+
+                    announcedBuildId = target;
+
+                    await httpContext.Response.WriteAsync($"event: build\ndata: {target}\n\n",
+                        // ReSharper disable once AccessToDisposedClosure
+                        cancellationTokenSource.Token);
+                    // ReSharper disable once AccessToDisposedClosure
+                    await httpContext.Response.Body.FlushAsync(cancellationTokenSource.Token);
+                }
+
+                if (PlatformHoldStreamGuard.EndsTheStream(log, $"GET {Base}/Stream", connectionId))
+                {
+                    return;
+                }
+
+                await AnnounceBuildAsync();
 
                 var heartbeatIntervalSeconds =
                     int.TryParse(dynamicEnvironment.AppSettings("ServiceChangeStreamHeartbeatIntervalSeconds"),
@@ -101,9 +133,11 @@ namespace Jube.App.Endpoints.Query
                         ? configuredHeartbeatSeconds
                         : 15;
 
+                Task<bool> readTask = null;
+
                 while (!cancellationTokenSource.IsCancellationRequested)
                 {
-                    var readTask = channel.Reader.WaitToReadAsync(cancellationTokenSource.Token).AsTask();
+                    readTask ??= channel.Reader.WaitToReadAsync(cancellationTokenSource.Token).AsTask();
 
                     var heartbeatTask = Task.Delay(TimeSpan.FromSeconds(heartbeatIntervalSeconds),
                         cancellationTokenSource.Token);
@@ -112,8 +146,14 @@ namespace Jube.App.Endpoints.Query
 
                     if (completed == heartbeatTask)
                     {
+                        if (PlatformHoldStreamGuard.EndsTheStream(log, $"GET {Base}/Stream", connectionId))
+                        {
+                            break;
+                        }
+
                         await httpContext.Response.WriteAsync(": keep-alive\n\n", cancellationTokenSource.Token);
                         await httpContext.Response.Body.FlushAsync(cancellationTokenSource.Token);
+                        await AnnounceBuildAsync();
                         continue;
                     }
 
@@ -121,6 +161,8 @@ namespace Jube.App.Endpoints.Query
                     {
                         break;
                     }
+
+                    readTask = null;
 
                     while (channel.Reader.TryRead(out var payload))
                     {

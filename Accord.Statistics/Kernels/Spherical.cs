@@ -97,7 +97,7 @@ namespace Accord.Statistics.Kernels
                 return 0;
             }
 
-            norm = norm / sigma;
+            norm /= sigma;
             return 1.0 - 1.5 * norm + 0.5 * norm * norm * norm;
         }
 

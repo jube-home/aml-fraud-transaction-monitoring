@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,27 +43,38 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelBacktest");
 
             group.MapGet("Fields/{entityAnalysisModelId:int}", FieldsAsync)
-                .Produces<BacktestFieldsDto>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestFieldsDto>()
                 .WithName("EntityAnalysisModelBacktestFields");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", ListAsync)
-                .Produces<List<BacktestInstanceDto>>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<List<EntityAnalysisModelBacktestInstanceDto>>()
                 .WithName("EntityAnalysisModelBacktestList");
 
             group.MapGet("{id:int}", StatusAsync)
-                .Produces<BacktestInstanceDto>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestInstanceDto>()
                 .WithName("EntityAnalysisModelBacktestStatus");
             group.MapGet("{id:int}/Result", ResultAsync)
-                .Produces<BacktestResultDto>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestResultDto>()
                 .WithName("EntityAnalysisModelBacktestResult");
             group.MapPost("", SubmitAsync)
-                .Produces<BacktestSubmitResultDto>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestSubmitResultDto>()
                 .WithName("EntityAnalysisModelBacktestSubmit");
             group.MapPost("{id:int}/Stop", StopAsync)
-                .Produces<BacktestInstanceDto>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestInstanceDto>()
                 .WithName("EntityAnalysisModelBacktestStop");
+            group.MapPost("Tune", TuneAsync)
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestTuneResultDto>()
+                .WithName("EntityAnalysisModelBacktestTune");
             group.MapPost("Explain", ExplainAsync)
-                .Produces<BacktestExplanationDto>()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
+                .Produces<EntityAnalysisModelBacktestExplanationDto>()
                 .WithName("EntityAnalysisModelBacktestExplain");
         }
 
@@ -90,7 +102,7 @@ namespace Jube.App.Endpoints.Query
         private static Task<IResult> ResultAsync(int id, HttpContext httpContext, CancellationToken token)
         {
             return ExecuteAsync("GET", $"{Base}/Result", httpContext,
-                (_, service, cancellation) => service.ResultAsync(id, cancellation), token);
+                (_, service, cancellation) => service.ResultAsync(id, 0, cancellation), token);
         }
 
         private static Task<IResult> StopAsync(int id, HttpContext httpContext, CancellationToken token)
@@ -99,7 +111,20 @@ namespace Jube.App.Endpoints.Query
                 (_, service, cancellation) => service.StopAsync(id, cancellation), token);
         }
 
-        private static Task<IResult> ExplainAsync(BacktestExplainRequestDto model, HttpContext httpContext,
+        private static Task<IResult> TuneAsync(EntityAnalysisModelBacktestTuneRequestDto model, HttpContext httpContext,
+            CancellationToken token)
+        {
+            if (model.Request == null)
+            {
+                return Task.FromResult<IResult>(TypedResults.BadRequest());
+            }
+
+            return ExecuteAsync("POST", $"{Base}/Tune", httpContext,
+                (_, service, cancellation) => service.TuneAsync(model, cancellation), token);
+        }
+
+        private static Task<IResult> ExplainAsync(EntityAnalysisModelBacktestExplainRequestDto model,
+            HttpContext httpContext,
             CancellationToken token)
         {
             if (model.Request == null)
@@ -113,7 +138,8 @@ namespace Jube.App.Endpoints.Query
                 token);
         }
 
-        private static Task<IResult> SubmitAsync(BacktestSubmitRequestDto model, HttpContext httpContext,
+        private static Task<IResult> SubmitAsync(EntityAnalysisModelBacktestSubmitRequestDto model,
+            HttpContext httpContext,
             CancellationToken token)
         {
             if (model.Request == null)
@@ -123,22 +149,24 @@ namespace Jube.App.Endpoints.Query
 
             return ExecuteAsync("POST", Base, httpContext, async (dbContext, service, cancellation) =>
             {
-                if (!string.IsNullOrEmpty(model.WindowInterval) && model.WindowValue is > 0)
+                if (string.IsNullOrEmpty(model.WindowInterval) || model.WindowValue is not > 0)
                 {
-                    var services = httpContext.RequestServices;
+                    return await service.SubmitAsync(model.Request, cancellation).ConfigureAwait(false);
+                }
 
-                    var timeWindow = await EntityAnalysisModelTimeWindowService.CreateAsync(dbContext,
-                        httpContext.User.Identity?.Name, services.GetRequiredService<ILog>(),
-                        services.GetRequiredService<IStringLocalizerFactory>(),
-                        services.GetRequiredService<IServiceChangeBus>(), cancellation).ConfigureAwait(false);
+                var services = httpContext.RequestServices;
 
-                    var window = await timeWindow.CalculateAsync("Calendar", model.WindowInterval,
-                        model.WindowValue.Value, null, cancellation).ConfigureAwait(false);
+                var timeWindow = await EntityAnalysisModelTimeWindowService.CreateAsync(dbContext,
+                    httpContext.User.Identity?.Name, services.GetRequiredService<ILog>(),
+                    services.GetRequiredService<IStringLocalizerFactory>(),
+                    services.GetRequiredService<IServiceChangeBus>(), cancellation).ConfigureAwait(false);
 
-                    if (window.Valid)
-                    {
-                        (model.Request.From, model.Request.To) = (window.From, window.To);
-                    }
+                var window = await timeWindow.CalculateAsync("Calendar", model.WindowInterval,
+                    model.WindowValue.Value, null, cancellation).ConfigureAwait(false);
+
+                if (window.Valid)
+                {
+                    (model.Request.From, model.Request.To) = (window.From, window.To);
                 }
 
                 return await service.SubmitAsync(model.Request, cancellation).ConfigureAwait(false);

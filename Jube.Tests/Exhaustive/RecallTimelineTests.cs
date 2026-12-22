@@ -13,7 +13,6 @@
 
 using System;
 using System.Diagnostics;
-using System.Text;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Test.Infrastructure;
@@ -55,7 +54,7 @@ namespace Jube.Test.Exhaustive
 
                     var response = await fixture.Api.SendAsync("POST",
                         "/api/Invoke/ExhaustiveSearchInstance/" + instanceGuid,
-                        scaffold.UserName, Encoding.UTF8.GetBytes("{\"Field0\":1,\"Field1\":1}"), "application/json");
+                        scaffold.UserName, [.. "{\"Field0\":1,\"Field1\":1}"u8], "application/json");
 
                     lastRecall = $"{response.Status}:{response.Body}";
 

@@ -66,14 +66,14 @@ namespace Jube.Charting.Theme
 
         public double Luminance()
         {
+            return 0.2126 * Channel(R) + 0.7152 * Channel(G) + 0.0722 * Channel(B);
+
             static double Channel(byte v)
             {
                 var s = v / 255.0;
 
                 return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
             }
-
-            return 0.2126 * Channel(R) + 0.7152 * Channel(G) + 0.0722 * Channel(B);
         }
     }
 }

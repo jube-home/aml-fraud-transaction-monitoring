@@ -80,10 +80,7 @@ namespace Accord.Statistics.Filters
         /// <returns>The added column options.</returns>
         public new TOptions Add(TOptions options)
         {
-            if (AddingNew != null)
-            {
-                AddingNew(this, options);
-            }
+            AddingNew?.Invoke(this, options);
 
             base.Add(options);
             return options;

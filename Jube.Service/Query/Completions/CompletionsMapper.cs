@@ -22,11 +22,13 @@ namespace Jube.Service.Query.Completions
         private const int Score = 1000;
         private const string DatasetGroup = "Dataset";
 
-        public static List<CompletionDto> ToDtos(
+        public static List<CompletionsDto> ToDtos(
             IEnumerable<GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto>
                 source)
         {
-            return source.Select(field => new CompletionDto
+            return
+            [
+                .. source.Select(field => new CompletionsDto
                 {
                     Score = Score,
                     Name = field.Name,
@@ -37,12 +39,14 @@ namespace Jube.Service.Query.Completions
                     DataType = field.JQueryBuilderDataType,
                     XPath = field.ValueJsonPath
                 })
-                .ToList();
+            ];
         }
 
-        public static List<CompletionDto> ToDatasetDtos(IEnumerable<DatasetColumnDefinition> columns)
+        public static List<CompletionsDto> ToDatasetDtos(IEnumerable<DatasetColumnDefinition> columns)
         {
-            return columns.Select(column =>
+            return
+            [
+                .. columns.Select(column =>
                 {
                     var name = $"{DatasetGroup}.{column.Header}";
                     var dataType = column.IsNumeric ? "double" : "string";
@@ -50,7 +54,7 @@ namespace Jube.Service.Query.Completions
                     var sqlPath = $"(\"Json\"-> 'values' ->> '{column.StorageKey}')"
                                   + (column.IsNumeric ? "::double precision" : string.Empty);
 
-                    return new CompletionDto
+                    return new CompletionsDto
                     {
                         Score = Score,
                         Name = name,
@@ -62,7 +66,7 @@ namespace Jube.Service.Query.Completions
                         XPath = $"dataset.{column.Header}"
                     };
                 })
-                .ToList();
+            ];
         }
     }
 }

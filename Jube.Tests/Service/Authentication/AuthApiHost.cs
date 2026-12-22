@@ -68,7 +68,8 @@ public sealed class AuthApiHost : IAsyncDisposable
         {
             ["ConnectionString"] = ConnectionString,
             ["JWTKey"] = "an-adequately-long-unit-test-signing-key-0123456789",
-            ["PasswordHashingKey"] = AuthenticationTestBase.HashKey
+            ["PasswordHashingKey"] = AuthenticationTestBase.HashKey,
+            ["LoginIpRateLimitAttempts"] = "1000000"
         };
 
         foreach (var (key, value) in env)
@@ -79,6 +80,7 @@ public sealed class AuthApiHost : IAsyncDisposable
         var dynamicEnvironment = TestDynamicEnvironment.Create(settings);
         var builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
+        builder.Services.AddLocalization();
 
         if (Environment.GetEnvironmentVariable("AUTH_HOST_LOG") == "1")
         {
@@ -100,8 +102,10 @@ public sealed class AuthApiHost : IAsyncDisposable
         }
 
         builder.Services.AddSingleton(
-            (ApiTokensCache.ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
-                typeof(ApiTokensCache.ApiTokensCache)));
+            (Jube.Service.ApiTokensCache.ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
+                typeof(Jube.Service.ApiTokensCache.ApiTokensCache)));
+
+        builder.Services.AddSingleton<ApiKeyUserStateCache>();
 
         builder.Services.AddAuthentication(o =>
             {
@@ -167,7 +171,7 @@ public sealed class AuthApiHost : IAsyncDisposable
         var cookies = response.Headers.TryGetValues("Set-Cookie", out var values) ? values.ToList() : [];
 
         var all = response.Headers.Concat(response.Content.Headers)
-            .ToDictionary(h => h.Key, h => String.Join("|", h.Value), StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(h => h.Key, h => string.Join("|", h.Value), StringComparer.OrdinalIgnoreCase);
 
         return new ApiResponse((int)response.StatusCode, text, cookies, all);
     }

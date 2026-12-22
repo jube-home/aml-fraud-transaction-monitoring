@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास ऐसा करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey 1 से 64 वर्णों का होना चाहिए।</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey अधिकतम {0} वर्णों का होना चाहिए।</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>इंस्टेंस रद्द करने के लिए 1 से 2000 वर्णों का कारण आवश्यक है।</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>ऐसा कोई प्रक्रिया इंस्टेंस नहीं है।</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>इंस्टेंस अब चल नहीं रहा है, इसलिए इसे रद्द नहीं किया जा सकता।</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>इंजन ने इस इंस्टेंस की पुष्टि नहीं की है, इसलिए इसमें कोई घटना नहीं है।</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>इस इंस्टेंस पर ऐसी कोई घटना नहीं है।</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>केवल विफल चरण की खुली घटना को पुनः आज़माया जा सकता है।</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>केस बंद है, इसलिए Ask Jooby इस पर प्रक्रिया शुरू नहीं करेगा।</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>केस {0} के लिए लॉक है, इसलिए Ask Jooby किसी और के लिए इस पर प्रक्रिया शुरू नहीं करेगा।</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' इस व्यावसायिक कुंजी के लिए पहले से चल रही है, और यह एक साथ दूसरी को चलने नहीं देती।</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>यह प्रक्रिया हाथ से या किसी टूल द्वारा शुरू किए जा सकने वाले इंस्टेंसों की संख्या तक पहुँच गई है, इसलिए अभी और शुरू नहीं किए जा सकते। थोड़ी देर में पुनः प्रयास करें।</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>यह प्रक्रिया प्रारंभ फ़ॉर्म नहीं लेती।</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>प्रारंभ फ़ॉर्म केवल उसी केस के लिए सबमिट किया जा सकता है जिस पर प्रक्रिया शुरू की जाती है।</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>सबमिशन इस प्रक्रिया के प्रारंभ फ़ॉर्म के लिए नहीं है।</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>प्रारंभ फ़ॉर्म इस तरह सबमिट नहीं किया जा सकता।</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>अधिकतम {0} चर दिए जा सकते हैं।</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>एक चर नाम अनुमत नहीं है: एक अक्षर फिर अक्षर, अंक या अंडरस्कोर का उपयोग करें, अधिकतम 64 वर्ण, और 'jube' से शुरू होने वाला नाम नहीं।</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>चर '{0}' {1} वर्णों से लंबा है।</value>
+  </data>
+</root>

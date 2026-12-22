@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Analytics.Preparation;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -84,18 +85,7 @@ namespace Jube.Engine.Exhaustive.Statistics
                     variables[i].CategoricalIndicatorIndex;
             }
 
-            if (variables[i].Max is 0)
-            {
-                variables[i].NormalisationType = 0;
-            }
-            else if (variables[i].Min == 0 && Math.Abs(variables[i].Max - 1) < 0.0001)
-            {
-                variables[i].NormalisationType = 1;
-            }
-            else
-            {
-                variables[i].NormalisationType = 2;
-            }
+            variables[i].NormalisationType = ColumnNormalisation.TypeFor(variables[i].Min, variables[i].Max);
 
             modelExhaustiveSearchInstanceVariable.NormalisationTypeId = variables[i].NormalisationType;
 

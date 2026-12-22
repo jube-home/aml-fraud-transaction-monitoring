@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>Le dossier est introuvable.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>Le dossier est obligatoire.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Vous n'avez pas l'autorisation de traiter les déclarations réglementaires.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>La déclaration est introuvable.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>Le profil est introuvable.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>Le profil est obligatoire.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>Le code de la déclaration est obligatoire.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>Le code de la déclaration doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>La déclaration a été modifiée par quelqu'un d'autre.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>La déclaration ne peut être modifiée qu'à l'état de brouillon ou de version validée ; retirez-la ou corrigez-la d'abord.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>Seule une déclaration à l'état de brouillon peut être validée.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>Cette version est déjà validée ; modifiez-la pour créer une nouvelle version.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>Seule la personne qui a modifié cette version en dernier peut la valider ; enregistrez-la vous-même pour la reprendre.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>Seule la personne qui a modifié cette version en dernier peut en demander l'approbation ; enregistrez-la vous-même pour la reprendre.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Un motif est obligatoire pour rejeter une déclaration.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>La note doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>Cette déclaration ne peut pas être retirée.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>Seule une déclaration rejetée par la CRF peut être corrigée sous forme de nouvelle version.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>La référence de la CRF est obligatoire.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>La référence de la CRF doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>Seule une déclaration approuvée peut être enregistrée comme soumise.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>Le type doit être 1, 2 ou 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>Le message doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>Le chemin du champ doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>Seule une déclaration soumise peut recevoir un retour de la CRF.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>La date de réception doit se situer dans les dix dernières années et ne pas être dans le futur.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>Seule une déclaration approuvée ou déposée peut être téléchargée.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>Le fichier de la déclaration est introuvable.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>La déclaration stockée a échoué à son contrôle d'intégrité.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>La déclaration n'est pas dans l'état requis pour cette action.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>Vous ne pouvez pas statuer sur une déclaration que vous avez préparée.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>Les champs doivent être un objet JSON d'au plus {0} caractères.</value>
+  </data>
+</root>

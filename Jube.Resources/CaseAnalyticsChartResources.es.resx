@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="WeekdayMon" xml:space="preserve">
+        <value>Lun</value>
+    </data>
+    <data name="WeekdayTue" xml:space="preserve">
+        <value>Mar</value>
+    </data>
+    <data name="WeekdayWed" xml:space="preserve">
+        <value>Mié</value>
+    </data>
+    <data name="WeekdayThu" xml:space="preserve">
+        <value>Jue</value>
+    </data>
+    <data name="WeekdayFri" xml:space="preserve">
+        <value>Vie</value>
+    </data>
+    <data name="WeekdaySat" xml:space="preserve">
+        <value>Sáb</value>
+    </data>
+    <data name="WeekdaySun" xml:space="preserve">
+        <value>Dom</value>
+    </data>
+    <data name="ImpactMinimal" xml:space="preserve">
+        <value>Mínimo</value>
+    </data>
+    <data name="ImpactLow" xml:space="preserve">
+        <value>Bajo</value>
+    </data>
+    <data name="ImpactModerate" xml:space="preserve">
+        <value>Moderado</value>
+    </data>
+    <data name="ImpactHigh" xml:space="preserve">
+        <value>Alto</value>
+    </data>
+    <data name="ImpactSevere" xml:space="preserve">
+        <value>Grave</value>
+    </data>
+    <data name="LikelihoodVeryLikely" xml:space="preserve">
+        <value>Muy probable</value>
+    </data>
+    <data name="LikelihoodLikely" xml:space="preserve">
+        <value>Probable</value>
+    </data>
+    <data name="LikelihoodPossible" xml:space="preserve">
+        <value>Posible</value>
+    </data>
+    <data name="LikelihoodUnlikely" xml:space="preserve">
+        <value>Improbable</value>
+    </data>
+    <data name="RiskMatrixTitle" xml:space="preserve">
+        <value>Matriz de riesgos</value>
+    </data>
+    <data name="RiskMatrixAssessed" xml:space="preserve">
+        <value>{0} casos evaluados; {1} aún sin evaluar</value>
+    </data>
+    <data name="RiskMatrixCases" xml:space="preserve">
+        <value>{0} casos</value>
+    </data>
+    <data name="Impact" xml:space="preserve">
+        <value>Impacto</value>
+    </data>
+    <data name="Likelihood" xml:space="preserve">
+        <value>Probabilidad</value>
+    </data>
+    <data name="Cases" xml:space="preserve">
+        <value>Casos</value>
+    </data>
+    <data name="FlowTitle" xml:space="preserve">
+        <value>Abiertos, cerrados y pendientes</value>
+    </data>
+    <data name="FlowSubtitle" xml:space="preserve">
+        <value>Casos abiertos y cerrados cada día, y los casos que seguían abiertos al final del día</value>
+    </data>
+    <data name="Opened" xml:space="preserve">
+        <value>Abiertos</value>
+    </data>
+    <data name="Closed" xml:space="preserve">
+        <value>Cerrados</value>
+    </data>
+    <data name="Backlog" xml:space="preserve">
+        <value>Pendientes</value>
+    </data>
+    <data name="FirstViewTitle" xml:space="preserve">
+        <value>Tiempo hasta la primera revisión</value>
+    </data>
+    <data name="FirstViewSubtitle" xml:space="preserve">
+        <value>Casos según el tiempo que esperaron</value>
+    </data>
+    <data name="ResolutionTitle" xml:space="preserve">
+        <value>Tiempo hasta la resolución</value>
+    </data>
+    <data name="ResolutionSubtitle" xml:space="preserve">
+        <value>Casos cerrados según el tiempo que requirieron</value>
+    </data>
+    <data name="AgingTitle" xml:space="preserve">
+        <value>Casos abiertos por antigüedad</value>
+    </data>
+    <data name="AgingSubtitle" xml:space="preserve">
+        <value>Cuánto tiempo han esperado los casos abiertos, por carril de urgencia</value>
+    </data>
+    <data name="LaneLiveMoney" xml:space="preserve">
+        <value>Dinero en curso</value>
+    </data>
+    <data name="LaneMandatory" xml:space="preserve">
+        <value>Obligatorio</value>
+    </data>
+    <data name="LaneDeadlineNear" xml:space="preserve">
+        <value>Plazo próximo</value>
+    </data>
+    <data name="LaneStandard" xml:space="preserve">
+        <value>Estándar</value>
+    </data>
+    <data name="StatusDwellTitle" xml:space="preserve">
+        <value>Tiempo en cada estado</value>
+    </data>
+    <data name="StatusDwellSubtitle" xml:space="preserve">
+        <value>Mediana y décima parte más lenta de las permanencias completadas, en horas</value>
+    </data>
+    <data name="Unknown" xml:space="preserve">
+        <value>Desconocido</value>
+    </data>
+    <data name="Hours" xml:space="preserve">
+        <value>Horas</value>
+    </data>
+    <data name="Median" xml:space="preserve">
+        <value>Mediana</value>
+    </data>
+    <data name="SlowestTenth" xml:space="preserve">
+        <value>Décima parte más lenta</value>
+    </data>
+    <data name="RuleEffortTitle" xml:space="preserve">
+        <value>Tiempo de analista perdido en falsos positivos</value>
+    </data>
+    <data name="RuleEffortSubtitle" xml:space="preserve">
+        <value>Horas dedicadas a casos generados por la regla que resultaron no ser reales</value>
+    </data>
+    <data name="RulePrecisionTitle" xml:space="preserve">
+        <value>Precisión de la regla</value>
+    </data>
+    <data name="RulePrecisionSubtitle" xml:space="preserve">
+        <value>Proporción de casos decididos generados por la regla que se confirmaron</value>
+    </data>
+    <data name="Percent" xml:space="preserve">
+        <value>Porcentaje</value>
+    </data>
+    <data name="Precision" xml:space="preserve">
+        <value>Precisión</value>
+    </data>
+    <data name="GainsTitle" xml:space="preserve">
+        <value>Casos confirmados encontrados a medida que se trabajan los casos</value>
+    </data>
+    <data name="DecidedCases" xml:space="preserve">
+        <value>{0} casos decididos</value>
+    </data>
+    <data name="FewDecidedCases" xml:space="preserve">
+        <value>Solo {0} casos decididos, demasiado pocos para ser fiables</value>
+    </data>
+    <data name="CasesWorkedPercent" xml:space="preserve">
+        <value>Casos trabajados (%)</value>
+    </data>
+    <data name="ConfirmedFoundPercent" xml:space="preserve">
+        <value>Confirmados encontrados (%)</value>
+    </data>
+    <data name="PriorityOrder" xml:space="preserve">
+        <value>Orden de prioridad</value>
+    </data>
+    <data name="LikelihoodOrder" xml:space="preserve">
+        <value>Orden de probabilidad</value>
+    </data>
+    <data name="OldestFirst" xml:space="preserve">
+        <value>Los más antiguos primero</value>
+    </data>
+    <data name="Random" xml:space="preserve">
+        <value>Aleatorio</value>
+    </data>
+    <data name="CalibrationTitle" xml:space="preserve">
+        <value>Probabilidad prevista frente a lo ocurrido</value>
+    </data>
+    <data name="ArrivalsTitle" xml:space="preserve">
+        <value>Cuándo llegan los casos</value>
+    </data>
+    <data name="ArrivalsSubtitle" xml:space="preserve">
+        <value>Casos creados por día de la semana y hora (UTC)</value>
+    </data>
+    <data name="Hour" xml:space="preserve">
+        <value>Hora</value>
+    </data>
+    <data name="Weekday" xml:space="preserve">
+        <value>Día de la semana</value>
+    </data>
+    <data name="FirstViewByHourTitle" xml:space="preserve">
+        <value>Mediana del tiempo hasta la primera revisión por hora de llegada</value>
+    </data>
+    <data name="FirstViewByHourSubtitle" xml:space="preserve">
+        <value>Minutos que esperó un caso antes de que alguien lo revisara, según la hora a la que llegó (UTC)</value>
+    </data>
+    <data name="Minutes" xml:space="preserve">
+        <value>Minutos</value>
+    </data>
+    <data name="MedianMinutes" xml:space="preserve">
+        <value>Mediana de minutos</value>
+    </data>
+    <data name="ServiceLevelTitle" xml:space="preserve">
+        <value>Cumplimiento del nivel de servicio por semana</value>
+    </data>
+    <data name="ServiceLevelSubtitle" xml:space="preserve">
+        <value>Proporción de casos creados esa semana que cumplieron cada objetivo</value>
+    </data>
+    <data name="MetPercent" xml:space="preserve">
+        <value>Cumplido (%)</value>
+    </data>
+    <data name="ServiceLevelFirstView" xml:space="preserve">
+        <value>Primera revisión</value>
+    </data>
+    <data name="ServiceLevelOwnership" xml:space="preserve">
+        <value>Asignación</value>
+    </data>
+    <data name="ServiceLevelResolution" xml:space="preserve">
+        <value>Resolución</value>
+    </data>
+    <data name="ServiceLevelTimeInStatus" xml:space="preserve">
+        <value>Tiempo en el estado</value>
+    </data>
+    <data name="HandoffsTitle" xml:space="preserve">
+        <value>Con qué frecuencia cambian de manos los casos</value>
+    </data>
+    <data name="HandoffsSubtitle" xml:space="preserve">
+        <value>{0} casos se reabrieron después de cerrarse</value>
+    </data>
+    <data name="ChangesOfOwner" xml:space="preserve">
+        <value>Cambios de responsable</value>
+    </data>
+    <data name="NothingToChart" xml:space="preserve">
+        <value>No hay nada que representar para esta vista.</value>
+    </data>
+</root>

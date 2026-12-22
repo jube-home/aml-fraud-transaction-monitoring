@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,14 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
+using Jube.Engine.EntityAnalysisModelInvoke.Response;
 using System.Diagnostics;
-using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.Observability;
+using Jube.RespMessageQueue.Models;
 using RabbitMQ.Client;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
@@ -29,19 +32,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             var stopwatch = Stopwatch.StartNew();
 
-            context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson = BuildJsonResponses.BuildFullJson(
-                context.EntityAnalysisModelInstanceEntryPayload,
-                context.EntityAnalysisModel.JsonSerializationHelper.ArchiveJsonSerializer);
-
-            if (!context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId
-                    .HasValue)
-            {
-                await context.EntityAnalysisModel.Services.CacheService.CacheWalRepository.InsertAsync(
-                    context.EntityAnalysisModelInstanceEntryPayload.TenantRegistryId,
-                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelGuid,
-                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                    Dns.GetHostName(), context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson);
-            }
+            await ArchiveAsync(context).ConfigureAwait(false);
 
             if (context.Environment.AppSettings("PartialResponseMessageSerialisation")
                 .Equals("True", StringComparison.CurrentCultureIgnoreCase))
@@ -62,7 +53,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     BuildFullResponseJsonRedactingStagesUnlessTraceEnabled(context);
             }
 
-            if (context.Environment.AppSettings("AMQP").Equals("True", StringComparison.OrdinalIgnoreCase))
+            await ResponseFinaliser.ApplyAsync(context).ConfigureAwait(false);
+
+            if (!context.Effects.Allows(ReplayEffect.AmqpPublish))
+            {
+                context.TraceLog($"is reprocessing, so the response is not published to the Outbound Exchange.");
+            }
+            else if (context.Environment.AppSettings("AMQP").Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 PublishToAmqp(context);
             }
@@ -87,6 +84,26 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 {
                     DurationMicroseconds = (long)(stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency))
                 };
+            }
+        }
+
+        private static async Task ArchiveAsync(Context context)
+        {
+            var payload = context.EntityAnalysisModelInstanceEntryPayload;
+
+            if (context.Effects.IsReplay)
+            {
+                payload.ArchiveJson = BuildJsonResponses.BuildFullJson(payload,
+                    context.EntityAnalysisModel.JsonSerializationHelper.ArchiveJsonSerializer);
+            }
+            else if (context.Effects.Allows(ReplayEffect.RespMessageQueue))
+            {
+                payload.QueuedDate = DateTime.UtcNow;
+
+                await context.EntityAnalysisModel.ConcurrentQueues.PersistToDatabaseAsync.EnqueueAsync(
+                        new RespMessageQueueOwner(payload.TenantRegistryId, payload.EntityAnalysisModelGuid), payload,
+                        CancellationToken.None)
+                    .ConfigureAwait(false);
             }
         }
 
@@ -128,11 +145,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         private static async Task PublishCallbackViaPostgresAsync(Context context)
         {
             await context.EntityAnalysisModel.Services.CacheService.CacheCallbackPublishSubscribe.PublishAsync(
-                    context.EntityAnalysisModelInstanceEntryPayload.ResponseJson.Length > 0
-                        ? context.EntityAnalysisModelInstanceEntryPayload.ResponseJson
-                        : context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson,
+                    ResponseFinaliser.ResolveCompleted(context).Body,
                     context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                    tenantRegistryId: context.EntityAnalysisModel.Instance.TenantRegistryId)
+                    tenantRegistryId: context.EntityAnalysisModel.Instance.TenantRegistryId,
+                    contentType: ResponseFinaliser.ResolveCompleted(context).ContentType)
                 .ConfigureAwait(false);
 
             context.TraceLog($"will store the callback in the database.");
@@ -155,9 +171,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             var props = context.EntityAnalysisModel.Services.RabbitMqChannel.CreateBasicProperties();
             props.Headers = new PooledDictionary<string, object>();
 
-            var body = context.EntityAnalysisModelInstanceEntryPayload.ResponseJson.Length > 0
-                ? context.EntityAnalysisModelInstanceEntryPayload.ResponseJson
-                : context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson;
+            var (body, contentType) = ResponseFinaliser.ResolveCompleted(context);
+
+            props.ContentType = contentType;
 
             activity?.SetTag("messaging.message.body.size", body.Length);
 

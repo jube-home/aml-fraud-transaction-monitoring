@@ -19,28 +19,37 @@ namespace Jube.Engine.Helpers
     using System.Threading.Tasks;
     using System.Web;
     using BackgroundTasks.Context;
+    using Dto.Hold;
+    using Dto.Options;
     using EntityAnalysisModelInvoke.Helpers;
     using EntityAnalysisModelInvoke.Models;
+    using RespMessageQueue.Models;
 
     public static class DispatchNotificationHelpers
     {
-        private static readonly HttpClient HttpClient = new();
+        internal static HttpClient HttpClient { get; set; } = new();
 
         public static async Task DispatchNotificationAsync(Context context, Notification notification,
+            Action<Exception> onFailed = null, bool retried = false,
             CancellationToken token = default)
         {
             try
             {
                 if (notification.NotificationTypeId == 1)
                 {
-                    await SendMail.SendAsync(
+                    var sent = await SendMail.SendAsync(
                         notification.NotificationDestination,
                         notification.NotificationSubject,
                         notification.NotificationBody,
                         context.Services.Log,
                         context.Services.DynamicEnvironment,
-                        token
-                    ).ConfigureAwait(false);
+                        onFailed, token).ConfigureAwait(false);
+
+                    if (sent || !retried)
+                    {
+                        await RecordLegAsync(context, notification, ResponseHoldLegKind.Email, sent, token)
+                            .ConfigureAwait(false);
+                    }
 
                     if (context.Services.Log.IsInfoEnabled)
                     {
@@ -72,14 +81,25 @@ namespace Jube.Engine.Helpers
 
                     var content = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
 
+                    await RecordLegAsync(context, notification, ResponseHoldLegKind.Sms, true, token)
+                        .ConfigureAwait(false);
+
                     if (context.Services.Log.IsInfoEnabled)
                     {
                         context.Services.Log.Info($"Clickatell response: {content}");
                     }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
                 {
-                    if (context.Services.Log.IsInfoEnabled)
+                    onFailed?.Invoke(ex);
+
+                    if (!retried)
+                    {
+                        await RecordLegAsync(context, notification, ResponseHoldLegKind.Sms, false, token)
+                            .ConfigureAwait(false);
+                    }
+
+                    if (context.Services.Log.IsErrorEnabled)
                     {
                         context.Services.Log.Error(
                             $"Notification Dispatch: Failed to send Clickatell message to {destination}. Error: {ex}");
@@ -88,11 +108,40 @@ namespace Jube.Engine.Helpers
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                if (context.Services.Log.IsInfoEnabled)
+                onFailed?.Invoke(ex);
+
+                if (context.Services.Log.IsErrorEnabled)
                 {
                     context.Services.Log.Error($"DispatchNotificationAsync: Unexpected error: {ex}");
                 }
             }
+        }
+
+        public static Task RecordRejectedAsync(Context context, Notification notification,
+            CancellationToken token = default)
+        {
+            return RecordLegAsync(context, notification,
+                notification.NotificationTypeId == 1 ? ResponseHoldLegKind.Email : ResponseHoldLegKind.Sms, false,
+                token);
+        }
+
+        private static Task RecordLegAsync(Context context, Notification notification, ResponseHoldLegKind kind,
+            bool sent, CancellationToken token)
+        {
+            if (!notification.EntityAnalysisModelInstanceEntryGuid.HasValue)
+            {
+                return Task.CompletedTask;
+            }
+
+            return HoldLegRecorder.RecordAsync(context,
+                new RespMessageQueueOwner(notification.TenantRegistryId, notification.EntityAnalysisModelGuid),
+                notification.EntityAnalysisModelInstanceEntryGuid.Value,
+                new ResponseHoldLeg
+                {
+                    KindId = (int)kind,
+                    OutcomeId = (int)(sent ? ResponseHoldLegOutcome.Sent : ResponseHoldLegOutcome.Failed),
+                    Date = DateTime.UtcNow
+                }, token);
         }
     }
 }

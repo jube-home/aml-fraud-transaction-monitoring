@@ -57,6 +57,7 @@ namespace Jube.Service.Extensions.EncodingAndHashing
 
             try
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 return FunctionToolInput.Choice<TextEncodingScheme>(scheme, nameof(scheme)) switch
                 {
                     TextEncodingScheme.Base64 => value.DecodeBase64(),

@@ -1,0 +1,45 @@
+# Operations that may answer someone the access pass expects to be refused: who (anonymous, or restricted: a
+# signed-in user of another tenant whose role holds no permission), method, path template as the OpenAPI document
+# spells it, and the reason it is right that they answer. Tab separated. coverage.py fails the access pass for any
+# operation that answers and is not here, and for any line here that no longer matches one that answers, so this
+# list is exactly the application's open surface and a new open endpoint cannot arrive unnoticed.
+anonymous	GET	/api/Ready	The readiness probe of the load balancer and the container health check; says ready or not and nothing else
+anonymous	GET	/api/PlatformHold/Status	The sign-in page shows whether the platform is on hold before anyone can sign in; mapped AllowAnonymous on purpose
+anonymous	GET	/api/Authentication/Methods	The sign-in page asks which sign-in methods are configured before it can offer one
+anonymous	POST	/api/Authentication/WirePasswordHash	The sign-in page asks how the password is to be sent before it sends it
+anonymous	POST	/api/Authentication/Logout	Signing out with no session clears the cookies and answers 200 so that a client can always sign out
+restricted	GET	/api/Ready	As for anonymous
+restricted	GET	/api/PlatformHold/Status	As for anonymous
+restricted	GET	/api/Authentication/Methods	As for anonymous
+restricted	POST	/api/Authentication/WirePasswordHash	As for anonymous
+restricted	POST	/api/Authentication/Logout	Any signed-in user may sign out
+restricted	GET	/api/health	The health summary a load balancer or a monitor reads without signing in, mapped AllowAnonymous on purpose, and not found unless EnableHealth is switched on
+restricted	GET	/api/Me	Any signed-in user may read its own name, tenant and permissions (here: none)
+restricted	GET	/api/Session/Extend	Any signed-in user may extend its own session
+restricted	GET	/api/AntiforgeryToken	Any signed-in user needs an antiforgery token for its own uploads
+restricted	GET	/api/UserNotification	Any signed-in user may read its own notifications
+restricted	GET	/api/ServiceChange/Stream	Any signed-in user may hold the change stream, which is scoped to its own tenant (ServiceChangeStreamAuthorizationService)
+restricted	GET	/api/FormModel	The client protocol: the shape of the forms, no row of any tenant
+restricted	GET	/api/GridModel	The client protocol: the shape of the grids, no row of any tenant
+restricted	GET	/api/GridModel/All	The client protocol: the shape of the grids the caller may read, no row of any tenant
+restricted	GET	/api/WireSchema	The client protocol: the wire types, no row of any tenant
+restricted	GET	/api/QueryBuilder/Operators	The operator list of the query builder, a constant
+restricted	PUT	/api/UserNotification/ReadAll	Any signed-in user may mark its own notifications read
+restricted	PUT	/api/UserNotification/Read/{guid}	Any signed-in user may mark one of its own notifications read; the row is looked up by the signed-in user, so another user's guid is not found
+restricted	GET	/api/UserPreference/{key}	Any signed-in user may read its own preferences, keyed by the signed-in user
+restricted	PUT	/api/UserPreference/{key}	Any signed-in user may save its own preferences, keyed by the signed-in user
+restricted	POST	/api/Authentication/ChangePassword	Any signed-in user may change its own password, and only with its current password
+restricted	GET	/api/Authentication/ByNegotiate	Sign-in by Windows authentication: answers only a Kerberos or NTLM identity, with a Negotiate challenge to anyone else, and is not found unless Negotiate is switched on
+restricted	POST	/api/Authentication/ByNegotiateMfa	The second factor of the sign-in by Windows authentication, as for GET /api/Authentication/ByNegotiate
+restricted	POST	/api/Authentication/ByUserNamePassword	The sign-in itself, open to anyone: it answers 401 to credentials that are not a user's, whoever sends them
+restricted	GET	/api/Authentication/OAuth	Starts the OpenID Connect sign-in for anyone, and is not found unless OAuth is switched on
+restricted	POST	/api/Authentication/TotpEnrolment	First set up of an authenticator, open to anyone with the password of a user, and not found unless MFA with Totp is on
+restricted	POST	/api/Authentication/TotpEnrolmentConfirm	Confirms a pending authenticator, open to anyone with the password and the code of a user, and not found unless MFA with Totp is on
+restricted	PUT	/api/Invoke/Archive/Tag	The invoke surface answers any API key: a body that is not a tag is refused with 400 before any row is read, and a tag is applied only to an archived response of the caller's own tenant
+restricted	GET	/api/Invoke/EntityAnalysisModel/Callback/{guid}	The invoke surface answers any API key: the callback of a model is looked up in the caller's own tenant, so another tenant's is not found
+restricted	POST	/api/Invoke/AdvancedAnalytics/{guid}	The invoke surface answers any API key: the instance is looked up in the caller's own tenant, so another tenant's is not found
+restricted	POST	/api/Invoke/EntityAnalysisModel/{guid}	The invoke surface answers any API key: the model is looked up in the caller's own tenant, so another tenant's is not found
+restricted	POST	/api/Invoke/EntityAnalysisModel/{guid}/{async}	As for POST /api/Invoke/EntityAnalysisModel/{guid}
+restricted	POST	/api/Invoke/Queue/EntityAnalysisModel/{guid}	As for POST /api/Invoke/EntityAnalysisModel/{guid}
+restricted	POST	/api/Invoke/ExhaustiveSearchInstance/{guid}	The invoke surface answers any API key: the instance is looked up in the caller's own tenant, so another tenant's is not found
+restricted	POST	/api/Invoke/ExhaustiveSearchInstance/{guid}/Batch	As for POST /api/Invoke/ExhaustiveSearchInstance/{guid}

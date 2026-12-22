@@ -28,7 +28,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
         {
             if (type == typeof(String)) return true;
 
-            return (type.IsValueType & type.IsPrimitive);
+            return (type.IsValueType && type.IsPrimitive);
         }
 
         public static Object DeepMemberwiseClone(this Object originalObject)
@@ -92,7 +92,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
 
         public static T Copy<T>(this T original)
         {
-            return (T)Copy((Object)original);
+            return (T)DeepMemberwiseClone((Object)original);
         }
     }
 }

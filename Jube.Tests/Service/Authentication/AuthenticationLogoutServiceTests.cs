@@ -24,6 +24,7 @@ using Jube.Service.UserLogout.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using Xunit;
 
@@ -87,7 +88,7 @@ namespace Jube.Test.Service.Authentication
         private AuthenticationLogoutService Service(TestLog log, Action<string>? abort = null, TestLog? audit = null,
             Func<DbContext>? factory = null)
         {
-            return new AuthenticationLogoutService(factory ?? (() => fx.GetDbContext()), log, abort, null,
+            return new AuthenticationLogoutService(factory ?? fx.GetDbContext, log, abort, null,
                 audit ?? TestLog.NoOp);
         }
 
@@ -264,7 +265,7 @@ namespace Jube.Test.Service.Authentication
 
             var entry = new UserLogoutEntry($"{DatabaseFixture.Prefix}Clip{tag}",
                 UserLogoutReason.RevokedByAdministrator,
-                UserLogoutOutcome.Revoked, $"1.1.1.1{tag}", null, new string('u', 4000) + "\u0007\r\n" + tag,
+                UserLogoutOutcome.Revoked, $"1.1.1.1{tag}", null, new string('u', 4000) + "\a\r\n" + tag,
                 null, "Admin\tX", "line1\nline2");
 
             await UserLogoutRecorder.RecordAsync(dbContext, TestLog.NoOp, entry);
@@ -282,12 +283,14 @@ namespace Jube.Test.Service.Authentication
         {
             var log = new TestLog();
 
-            DbContext Failing() => throw new InvalidOperationException("boom");
-
             await UserLogoutRecorder.RecordAsync((Func<DbContext>)Failing, log,
                 new UserLogoutEntry($"{DatabaseFixture.Prefix}Boom{tag}", 1, 1));
 
             log.Entries.Should().ContainSingle(e => e.Level == "WARN");
+
+            return;
+
+            DbContext Failing() => throw new InvalidOperationException("boom");
         }
     }
 }

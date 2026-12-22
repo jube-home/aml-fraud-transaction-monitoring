@@ -32,6 +32,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -336,7 +337,7 @@ namespace Jube.Test.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceV
 
             var result = await service.GetAsync(promotedId);
 
-            result.Select(r => r.Name).Should().BeEquivalentTo([kept, nullRemoved]);
+            result.Select(r => r.Name).Should().BeEquivalentTo(kept, nullRemoved);
         }
 
         [Fact]

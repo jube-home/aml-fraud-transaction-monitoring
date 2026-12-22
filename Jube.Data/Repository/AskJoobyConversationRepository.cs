@@ -18,40 +18,54 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Repository.Models;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class AskJoobyConversationRepository(DbContext dbContext, int tenantRegistryId, string userName = null)
+    public class AskJoobyConversationRepository(
+        DbContext dbContext,
+        int tenantRegistryId,
+        string userName = null,
+        bool restrictToOwner = false)
     {
-        public Task<List<AskJoobyConversation>> ListAsync(string search, int take, int afterId,
-            CancellationToken token = default)
+        private const byte UserOrigin = (byte)AskJoobyConversationOrigin.User;
+
+        private IQueryable<AskJoobyConversation> Visible()
         {
             var query = dbContext.AskJoobyConversation
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null));
 
-            if (afterId > 0)
+            if (!restrictToOwner)
             {
-                query = query.Where(w => w.Id < afterId);
+                return query;
             }
 
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                query = query.Where(w => w.Title != null && w.Title.ToLower().Contains(search.ToLower()));
-            }
+            var owner = (userName ?? string.Empty).ToLowerInvariant();
 
-            return query
-                .OrderByDescending(o => o.UpdatedDate ?? o.CreatedDate)
-                .ThenByDescending(o => o.Id)
-                .Take(take)
-                .ToListAsync(token);
+            return query.Where(w => w.CreatedUser != null && w.CreatedUser.ToLower() == owner);
         }
 
         public Task<AskJoobyConversation> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.AskJoobyConversation.FirstOrDefaultAsync(w =>
-                    w.Id == id && w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null),
-                token);
+            return Visible().FirstOrDefaultAsync(w => w.Id == id, token);
+        }
+
+        public Task<AskJoobyConversation> GetByIdIncludingDeletedAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyConversation
+                .FirstOrDefaultAsync(w => w.Id == id && w.TenantRegistryId == tenantRegistryId, token);
+        }
+
+        public Task<DateTime?> GetLastCreatedDateByOriginAsync(AskJoobyConversationOrigin origin,
+            CancellationToken token = default)
+        {
+            var originId = (byte)origin;
+
+            return dbContext.AskJoobyConversation
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.OriginId == originId)
+                .MaxAsync(m => m.CreatedDate, token);
         }
 
         public async Task<AskJoobyConversation> InsertAsync(AskJoobyConversation model,
@@ -62,6 +76,7 @@ namespace Jube.Data.Repository
             model.CreatedUser = userName;
             model.CreatedDate = DateTime.UtcNow;
             model.Version = 1;
+            model.OriginId ??= UserOrigin;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;
@@ -96,11 +111,54 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public async Task<string> TryClaimTurnAsync(int id, int staleSeconds, CancellationToken token = default)
+        {
+            var claim = Guid.NewGuid().ToString("N");
+
+            var rows = await dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId
+                                       && (w.TurnClaimToken == null
+                                           || w.TurnClaimDate < Sql.DateAdd(Sql.DateParts.Second, -staleSeconds,
+                                               Sql.CurrentTimestampUtc)))
+                .Set(s => s.TurnClaimToken, claim)
+                .Set(s => s.TurnClaimDate, Sql.CurrentTimestampUtc)
+                .UpdateAsync(token).ConfigureAwait(false);
+
+            return rows == 1 ? claim : null;
+        }
+
+        public async Task<bool> RefreshTurnClaimAsync(int id, string claim, CancellationToken token = default)
+        {
+            var rows = await dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TurnClaimToken == claim)
+                .Set(s => s.TurnClaimDate, Sql.CurrentTimestampUtc)
+                .UpdateAsync(token).ConfigureAwait(false);
+
+            return rows == 1;
+        }
+
+        public Task<int> ReleaseTurnClaimAsync(int id, string claim, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TurnClaimToken == claim)
+                .Set(s => s.TurnClaimToken, (string)null)
+                .Set(s => s.TurnClaimDate, (DateTime?)null)
+                .UpdateAsync(token);
+        }
+
+        public Task<bool> IsTurnClaimedAsync(int id, int staleSeconds, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.TurnClaimToken != null
+                            && w.TurnClaimDate >= Sql.DateAdd(Sql.DateParts.Second, -staleSeconds,
+                                Sql.CurrentTimestampUtc))
+                .AnyAsync(token);
+        }
+
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
-            var records = await dbContext.AskJoobyConversation
-                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId
-                                       && (w.Deleted == 0 || w.Deleted == null))
+            var records = await Visible()
+                .Where(w => w.Id == id)
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)

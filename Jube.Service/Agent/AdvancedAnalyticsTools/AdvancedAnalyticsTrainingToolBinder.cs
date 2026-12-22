@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Security.Models;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -76,7 +77,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                 tools.Add(new AgentToolDefinition(
                     new AdvancedAnalyticsTrainingBoundAiFunction(function, serviceType, cache,
                         context.ResultCache, context.MaxToolResultCharacters),
-                    AdvancedAnalyticsAgentToolBinder.PermissionIdsFor(descriptor.Permissions)));
+                    AdvancedAnalyticsAgentToolBinder.PermissionIdsFor(descriptor.Permissions),
+                    ToolResultProvenance.PlatformData));
             }
 
             return tools;
@@ -172,10 +174,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         private static bool HasFactory(Type type)
         {
             return type.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .Any(method => method.Name == "CreateAsync"
-                               && method.ReturnType.IsGenericType
-                               && method.ReturnType.GetGenericTypeDefinition() == typeof(Task<>)
-                               && method.ReturnType.GetGenericArguments()[0] == type);
+                .Any(method => method is { Name: "CreateAsync", ReturnType: { IsGenericType: true } returnType }
+                               && returnType.GetGenericTypeDefinition() == typeof(Task<>)
+                               && returnType.GetGenericArguments()[0] == type);
         }
     }
 }

@@ -345,7 +345,7 @@ namespace Accord.Statistics.Analysis
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             init(x, y);
@@ -355,15 +355,9 @@ namespace Accord.Statistics.Analysis
 
         private void init(double[][] inputs, double[] outputs)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
@@ -374,9 +368,9 @@ namespace Accord.Statistics.Analysis
             NumberOfInputs = inputs[0].Length;
             NumberOfOutputs = 1;
 
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var row in inputs)
             {
-                if (inputs[i].Length != NumberOfInputs)
+                if (row.Length != NumberOfInputs)
                 {
                     throw new ArgumentException("All input vectors must have the same length.");
                 }
@@ -395,10 +389,7 @@ namespace Accord.Statistics.Analysis
             ftests = new FTest[coefficientCount];
             ttests = new TTest[coefficientCount];
 
-            if (outputName == null)
-            {
-                outputName = "Output";
-            }
+            outputName ??= "Output";
 
             if (inputNames == null)
             {
@@ -585,8 +576,8 @@ namespace Accord.Statistics.Analysis
         /// <param name="index">The coefficient index.</param>
         internal LinearRegressionCoefficient(MultipleLinearRegressionAnalysis analysis, int index)
         {
-            this.Index = index;
-            this.Analysis = analysis;
+            Index = index;
+            Analysis = analysis;
         }
 
         /// <summary>
@@ -603,18 +594,7 @@ namespace Accord.Statistics.Analysis
         /// <summary>
         ///     Gets the name for the current coefficient.
         /// </summary>
-        public string Name
-        {
-            get
-            {
-                if (IsIntercept)
-                {
-                    return "Intercept";
-                }
-
-                return Analysis.Inputs[Index];
-            }
-        }
+        public string Name => IsIntercept ? "Intercept" : Analysis.Inputs[Index];
 
         /// <summary>
         ///     Gets a value indicating whether this coefficient is an intercept term.

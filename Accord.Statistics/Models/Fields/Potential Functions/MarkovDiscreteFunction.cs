@@ -145,8 +145,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
             for (var c = 0; c < outputClasses; c++)
             {
@@ -257,8 +257,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
 
             for (var c = 0; c < classifier.Models.Length; c++)
@@ -371,8 +371,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(factorIndex == factorParams.Count);
             Debug.Assert(factorIndex == factorFeatures.Count);
 
-            Weights = factorParams.ToArray();
-            Features = factorFeatures.ToArray();
+            Weights = [.. factorParams];
+            Features = [.. factorFeatures];
 
 
             for (var c = 0; c < classifier.Models.Length; c++)
@@ -392,10 +392,7 @@ namespace Accord.Statistics.Models.Fields.Functions
         /// <param name="initialization">The random number generator to use when initializing weights.</param>
         public MarkovDiscreteFunction(int states, int symbols, IRandomNumberGenerator<double> initialization = null)
         {
-            if (initialization == null)
-            {
-                initialization = new ConstantGenerator(0);
-            }
+            initialization ??= new ConstantGenerator(0);
 
             Symbols = symbols;
 
@@ -445,16 +442,16 @@ namespace Accord.Statistics.Models.Fields.Functions
             factorFeatures.AddRange(stateFeatures);
             factorParams.AddRange(stateParams);
 
-            Features = factorFeatures.ToArray();
-            Weights = factorParams.ToArray();
+            Features = [.. factorFeatures];
+            Weights = [.. factorParams];
 
 
-            Factors = new[] // First features and parameters always belong to edges
-            {
+            Factors = // First features and parameters always belong to edges
+            [
                 new MarkovDiscreteFactor(this, states, 0, symbols,
                     0, edgeParams.Count, // 1. edges
                     edgeParams.Count, stateParams.Count) // 2. states
-            };
+            ];
         }
 
         /// <summary>
@@ -512,16 +509,16 @@ namespace Accord.Statistics.Models.Fields.Functions
             factorFeatures.AddRange(stateFeatures);
             factorParams.AddRange(stateParams);
 
-            Features = factorFeatures.ToArray();
-            Weights = factorParams.ToArray();
+            Features = [.. factorFeatures];
+            Weights = [.. factorParams];
 
 
-            Factors = new[]
-            {
+            Factors =
+            [
                 new MarkovDiscreteFactor(this, states, 0, Symbols,
                     0, edgeParams.Count, // 1. edges
                     edgeParams.Count, stateParams.Count) // 2. states
-            };
+            ];
         }
 
         /// <summary>
@@ -543,9 +540,10 @@ namespace Accord.Statistics.Models.Fields.Functions
         /// </returns>
         public object Clone()
         {
-            var clone = new MarkovDiscreteFunction();
-
-            clone.Factors = new FactorPotential<int>[Factors.Length];
+            var clone = new MarkovDiscreteFunction
+            {
+                Factors = new FactorPotential<int>[Factors.Length]
+            };
             for (var i = 0; i < Factors.Length; i++)
             {
                 clone.Factors[i] = Factors[i].Clone(clone);

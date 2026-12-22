@@ -60,14 +60,15 @@ namespace Accord.Genetic
         /// <returns>Returns exact clone of the node.</returns>
         public object Clone()
         {
-            var clone = new GPTreeNode();
-
             // clone gene
-            clone.Gene = Gene.Clone();
+            var clone = new GPTreeNode
+            {
+                Gene = Gene.Clone()
+            };
             // clone its children
             if (Children != null)
             {
-                clone.Children = new List<GPTreeNode>();
+                clone.Children = [];
                 // clone each child gene
                 foreach (var node in Children)
                 {

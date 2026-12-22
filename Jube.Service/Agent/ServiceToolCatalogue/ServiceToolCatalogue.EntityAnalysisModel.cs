@@ -64,6 +64,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelRetract", OperationKind.Write, false, false,
                     "Retracts a rejected Model, restoring it to its last approved version without a new approval cycle.",
+                    EntityAnalysisModelService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelUnlock", OperationKind.Write, false, false,
+                    "Unlocks a locked Model in the caller's tenant so it can be edited and deleted again; refused when it is not locked.",
                     EntityAnalysisModelService.RequiredPermissions)
             ]);
         }

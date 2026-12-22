@@ -61,8 +61,7 @@ namespace Accord.MachineLearning
 
         double IMulticlassLikelihoodClassifier<TInput>.LogLikelihood(TInput input)
         {
-            int decision;
-            return LogLikelihoods(input, out decision)[decision];
+            return LogLikelihoods(input, out int decision)[decision];
         }
 
         double[] IMulticlassLikelihoodClassifier<TInput>.LogLikelihood(TInput[] input)
@@ -72,10 +71,9 @@ namespace Accord.MachineLearning
 
         double[] IMulticlassLikelihoodClassifier<TInput>.LogLikelihood(TInput[] input, double[] result)
         {
-            int d;
             for (var i = 0; i < input.Length; i++)
             {
-                result[i] = LogLikelihoods(input[i], out d)[d];
+                result[i] = LogLikelihoods(input[i], out int d)[d];
             }
 
             return result;
@@ -102,10 +100,9 @@ namespace Accord.MachineLearning
         {
             decision = createOrReuse(input, decision);
 
-            int d;
             for (var i = 0; i < input.Length; i++)
             {
-                result[i] = LogLikelihoods(input[i], out d)[d];
+                result[i] = LogLikelihoods(input[i], out int d)[d];
                 decision[i] = d;
             }
 
@@ -114,8 +111,7 @@ namespace Accord.MachineLearning
 
         double IMulticlassOutLikelihoodClassifier<TInput, double>.LogLikelihood(TInput input, out double decision)
         {
-            int d;
-            var result = LogLikelihoods(input, out d)[d];
+            var result = LogLikelihoods(input, out int d)[d];
             decision = d;
             return result;
         }
@@ -131,10 +127,9 @@ namespace Accord.MachineLearning
         {
             decision = createOrReuse(input, decision);
 
-            int d;
             for (var i = 0; i < input.Length; i++)
             {
-                result[i] = LogLikelihoods(input[i], out d)[d];
+                result[i] = LogLikelihoods(input[i], out int d)[d];
                 decision[i] = d;
             }
 
@@ -143,8 +138,7 @@ namespace Accord.MachineLearning
 
         double IMulticlassLikelihoodClassifier<TInput>.Probability(TInput input)
         {
-            int decision;
-            return Probabilities(input, out decision)[decision];
+            return Probabilities(input, out int decision)[decision];
         }
 
         double[] IMulticlassLikelihoodClassifier<TInput>.Probability(TInput[] input)
@@ -154,10 +148,9 @@ namespace Accord.MachineLearning
 
         double[] IMulticlassLikelihoodClassifier<TInput>.Probability(TInput[] input, double[] result)
         {
-            int d;
             for (var i = 0; i < input.Length; i++)
             {
-                result[i] = Probabilities(input[i], out d)[d];
+                result[i] = Probabilities(input[i], out int d)[d];
             }
 
             return result;
@@ -179,10 +172,9 @@ namespace Accord.MachineLearning
         {
             decision = createOrReuse(input, decision);
 
-            int d;
             for (var i = 0; i < input.Length; i++)
             {
-                result[i] = Probabilities(input[i], out d)[d];
+                result[i] = Probabilities(input[i], out int d)[d];
                 decision[i] = d;
             }
 
@@ -191,8 +183,7 @@ namespace Accord.MachineLearning
 
         double IMulticlassOutLikelihoodClassifier<TInput, double>.Probability(TInput input, out double decision)
         {
-            int d;
-            var result = Probabilities(input, out d)[d];
+            var result = Probabilities(input, out int d)[d];
             decision = d;
             return result;
         }
@@ -207,10 +198,9 @@ namespace Accord.MachineLearning
         {
             decision = createOrReuse(input, decision);
 
-            int d;
             for (var i = 0; i < input.Length; i++)
             {
-                result[i] = Probabilities(input[i], out d)[d];
+                result[i] = Probabilities(input[i], out int d)[d];
                 decision[i] = d;
             }
 

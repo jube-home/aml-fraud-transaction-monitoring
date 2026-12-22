@@ -35,8 +35,7 @@ namespace Jube.Test.Service.Agent
             "CaseWorkflowActionRoleService", "CaseWorkflowDisplayRoleService", "CaseWorkflowFilterRoleService",
             "CaseWorkflowFormRoleService", "CaseWorkflowMacroRoleService", "CaseWorkflowRoleService",
             "CaseWorkflowStatusRoleService", "CaseWorkflowXPathRoleService", "EntityAnalysisModelRoleService",
-            "VisualisationRegistryDatasourceRoleService", "VisualisationRegistryParameterRoleService",
-            "VisualisationRegistryRoleService"
+            "VisualisationRegistryRoleService", "GraphRegistryRoleService"
         ];
 
         private static IEnumerable<Type> ServicesWithValidators()
@@ -59,7 +58,7 @@ namespace Jube.Test.Service.Agent
         {
             var services = ServicesWithValidators().ToList();
 
-            services.Should().HaveCount(42);
+            services.Should().HaveCount(52);
 
             services.Should().OnlyContain(s => s.GetMethods().Any(m =>
                 m.Name == "ValidateAsync" && m.ReturnType == typeof(Task<ValidationResultDto>)));
@@ -121,7 +120,7 @@ namespace Jube.Test.Service.Agent
             var parse = service.GetMethod("ParseRuleAsync");
 
             parse.Should().NotBeNull();
-            parse!.ReturnType.Should().Be(typeof(Task<ValidationResultDto>));
+            parse!.ReturnType.Should().Be<Task<ValidationResultDto>>();
             var attribute = parse.GetCustomAttribute<ServiceOperationAttribute>()!;
             attribute.Name.Should().Be(area + "ParseRule");
             attribute.Kind.Should().Be(OperationKind.Read);

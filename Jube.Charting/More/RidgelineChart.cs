@@ -39,24 +39,24 @@ namespace Jube.Charting.More
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var groups = s.Groups;
+            var groups = Spec.Groups;
 
-            if (!(s.Overlap is >= 0.5 and <= 6))
+            if (Spec.Overlap is not (>= 0.5 and <= 6))
             {
                 throw new ChartSpecificationException("Ridgeline overlap must be between 0.5 and 6.");
             }
 
             ChartLimits.Categories(groups.Count);
-            var prepared = DistributionPrep.Prepare(groups, s.Bandwidth, s.BandwidthAdjust, 3);
+            var prepared = DistributionPrep.Prepare(groups, Spec.Bandwidth, Spec.BandwidthAdjust, 3);
             var colours = Guard.Colours(groups.Select(g => g.Color));
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
             var names = groups.Select(g => g.Name).ToArray();
 
             var summary = Guard.Summary("Ridgeline chart", names, string.Join(" ", prepared.Select((p, i) =>
                 TextMetrics.Truncate(names[i], 80, 12) + ": " + p.Summary.Count + " values.").Take(6)));
 
-            var canvas = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], groups.Count,
+            var canvas = new ChartCanvas(Spec.Options with { Legend = LegendPosition.None }, id, summary, [],
+                groups.Count,
                 colours);
 
             var extent = new Extent();
@@ -81,10 +81,10 @@ namespace Jube.Charting.More
             var (xs, values) = AxisFactory.Numeric(lo, hi, plot.Left, plot.Right, AxisKind.Linear,
                 (int)Math.Clamp(plot.Width / 80, 3, 12));
 
-            var ticks = AxisFactory.ToTicks(xs, values, s.ValueFormat);
+            var ticks = AxisFactory.ToTicks(xs, values, Spec.ValueFormat);
             var n = groups.Count;
-            var step = n <= 1 ? plot.Height / (1 + s.Overlap - 1) : plot.Height / (n - 1 + s.Overlap);
-            var peak = step * s.Overlap;
+            var step = n <= 1 ? plot.Height / (1 + Spec.Overlap - 1) : plot.Height / (n - 1 + Spec.Overlap);
+            var peak = step * Spec.Overlap;
 
             if (n == 1)
             {
@@ -116,7 +116,7 @@ namespace Jube.Charting.More
 
                 if (e.Density.Count > 0)
                 {
-                    var dmax = s.Scale == DensityScale.Area ? globalMax : e.Density.Max();
+                    var dmax = Spec.Scale == DensityScale.Area ? globalMax : e.Density.Max();
                     var path = new PathBuilder().Move(xs.Map(e.Grid[0]), baseline);
                     var top = baseline;
                     var topX = xs.Map(e.Grid[0]);
@@ -126,11 +126,13 @@ namespace Jube.Charting.More
                         var y = baseline - peak * e.Density[k] / dmax;
                         path.Line(xs.Map(e.Grid[k]), y);
 
-                        if (y < top)
+                        if (!(y < top))
                         {
-                            top = y;
-                            topX = xs.Map(e.Grid[k]);
+                            continue;
                         }
+
+                        top = y;
+                        topX = xs.Map(e.Grid[k]);
                     }
 
                     path.Line(xs.Map(e.Grid[^1]), baseline);

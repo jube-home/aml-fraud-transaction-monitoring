@@ -23,20 +23,20 @@ namespace Jube.Service.AskJoobyConversation.Models
 
             if (lastCompact is null)
             {
-                return priorMessages.ToList();
+                return [.. priorMessages];
             }
 
             var anchor = lastCompact.CompactedToAskJoobyMessageId ?? lastCompact.Id;
 
-            var window = new List<AskJoobyMessage> { lastCompact };
-
-            window.AddRange(priorMessages
-                .Where(message => message.Id > anchor
-                                  && message.Id != lastCompact.Id
-                                  && message.IsCompact != true)
-                .OrderBy(message => message.Id));
-
-            return window;
+            return
+            [
+                lastCompact,
+                .. priorMessages
+                    .Where(message => message.Id > anchor
+                                      && message.Id != lastCompact.Id
+                                      && message.IsCompact != true)
+                    .OrderBy(message => message.Id)
+            ];
         }
     }
 }

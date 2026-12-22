@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107160000)]
-    public class ChangeDataTypeForEntityAnalysisModelReprocessingRulePriority : Migration
+    public class ChangeDataTypeForEntityAnalysisModelReprocessingRulePriority : AnnouncedMigration
     {
         public override void Up()
         {
@@ -25,7 +26,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
 
         public override void Down()
         {
-
         }
     }
 }

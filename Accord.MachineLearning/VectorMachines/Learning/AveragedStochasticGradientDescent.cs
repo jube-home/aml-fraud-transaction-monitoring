@@ -432,7 +432,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             var s = Kernel.Function(w, x) / wDivisor + wBias;
 
             // SGD update for regularization term
-            wDivisor = wDivisor / (1 - eta * Lambda);
+            wDivisor /= 1 - eta * Lambda;
 
             // SGD update for loss term
             var d = -loss.Derivative(y, s);
@@ -457,8 +457,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     Kernel.Product(-wFraction * etd, x, a);
                 }
 
-                aDivisor = aDivisor / (1 - mu);
-                wFraction = wFraction + mu * aDivisor / wDivisor;
+                aDivisor /= 1 - mu;
+                wFraction += mu * aDivisor / wDivisor;
             }
 
             // same for the bias
@@ -591,13 +591,10 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
-            if (Model == null)
-            {
-                Model = Create(SupportVectorLearningHelper.GetNumberOfInputs(Kernel, x), Kernel);
-            }
+            Model ??= Create(SupportVectorLearningHelper.GetNumberOfInputs(Kernel, x), Kernel);
 
             if (w == null)
             {
@@ -651,8 +648,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 convergence.NewValue = loss;
             } while (!convergence.HasConverged);
 
-            Model.Weights = new[] { 1.0 };
-            Model.SupportVectors = new[] { kernel.CreateVector(w) };
+            Model.Weights = [1.0];
+            Model.SupportVectors = [kernel.CreateVector(w)];
             Model.Threshold = wBias;
 
             return Model;

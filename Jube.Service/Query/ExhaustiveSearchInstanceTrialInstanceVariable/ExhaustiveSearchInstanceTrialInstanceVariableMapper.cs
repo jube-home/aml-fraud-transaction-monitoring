@@ -62,7 +62,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceVariable
             IEnumerable<GetExhaustiveSearchInstancePromotedTrialInstanceVariableQueryDto>
                 source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

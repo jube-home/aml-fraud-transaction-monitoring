@@ -104,7 +104,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             CategoricalGuards.BinaryLabels(labels, nameof(labels));
             CategoricalGuards.SameLength(values.Length, labels.Length, nameof(values), nameof(labels));
 
-            if (bins < 2 || bins > MaximumBins)
+            if (bins is < 2 or > MaximumBins)
             {
                 throw new ArgumentException($"bins must be between 2 and {MaximumBins}.", nameof(bins));
             }
@@ -157,17 +157,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 nonEventList.Add(nonEvents[b]);
             }
 
-            if (events[binCount] + nonEvents[binCount] > 0)
+            if (events[binCount] + nonEvents[binCount] <= 0)
             {
-                labelList.Add("Missing");
-                lower.Add(double.NaN);
-                upper.Add(double.NaN);
-                eventList.Add(events[binCount]);
-                nonEventList.Add(nonEvents[binCount]);
+                return Result();
             }
 
-            return BinningMath.InformationValue(labelList.ToArray(), lower.ToArray(), upper.ToArray(),
-                eventList.ToArray(), nonEventList.ToArray(), smoothing, 0);
+            labelList.Add("Missing");
+            lower.Add(double.NaN);
+            upper.Add(double.NaN);
+            eventList.Add(events[binCount]);
+            nonEventList.Add(nonEvents[binCount]);
+
+            return Result();
+
+            InformationValueResult Result()
+            {
+                return BinningMath.InformationValue([.. labelList], [.. lower], [.. upper], [.. eventList],
+                    [.. nonEventList], smoothing, 0);
+            }
         }
 
         [AdvancedAnalyticsTool("CalculatePopulationStabilityIndexFromCounts")]
@@ -228,7 +235,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             CategoricalGuards.Required(baselineValues, nameof(baselineValues));
             CategoricalGuards.Required(currentValues, nameof(currentValues));
 
-            if (bins < 2 || bins > MaximumBins)
+            if (bins is < 2 or > MaximumBins)
             {
                 throw new ArgumentException($"bins must be between 2 and {MaximumBins}.", nameof(bins));
             }
@@ -252,14 +259,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var baselineList = baseline.Take(binCount).ToList();
             var currentList = current.Take(binCount).ToList();
 
-            if (baseline[binCount] + current[binCount] > 0)
+            if (!(baseline[binCount] + current[binCount] > 0))
             {
-                labels.Add("Missing");
-                baselineList.Add(baseline[binCount]);
-                currentList.Add(current[binCount]);
+                return Result();
             }
 
-            return BinningMath.Stability(labels.ToArray(), baselineList.ToArray(), currentList.ToArray(), shareFloor);
+            labels.Add("Missing");
+            baselineList.Add(baseline[binCount]);
+            currentList.Add(current[binCount]);
+
+            return Result();
+
+            PopulationStabilityResult Result()
+            {
+                return BinningMath.Stability([.. labels], [.. baselineList], [.. currentList], shareFloor);
+            }
         }
 
         [AdvancedAnalyticsTool("CalculatePopulationStabilityIndexForCategories")]
@@ -292,8 +306,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     nameof(baselineCategories));
             }
 
-            return BinningMath.Stability(keys, keys.Select(k => baselineTally.GetValueOrDefault(k)).ToArray(),
-                keys.Select(k => currentTally.GetValueOrDefault(k)).ToArray(), shareFloor);
+            return BinningMath.Stability(keys, [.. keys.Select(k => baselineTally.GetValueOrDefault(k))],
+                [.. keys.Select(k => currentTally.GetValueOrDefault(k))], shareFloor);
         }
 
         [AdvancedAnalyticsTool("TabulateEventRateBySegment")]
@@ -390,31 +404,38 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var df = 0;
             var pValue = double.NaN;
 
-            if (tally.Count >= 2 && totalEvents > 0 && totalEvents < total)
+            if (tally.Count < 2 || totalEvents <= 0 || totalEvents >= total)
             {
-                var table = ordered.Select(r => new[] { (double)r.Events, r.Count - r.Events }).ToArray();
-
-                var analysis = ContingencyMath.Analyse(table, ordered.Select(r => r.Segment).ToArray(),
-                    ["Event", "NonEvent"]);
-
-                chi = analysis.ChiSquare;
-                df = analysis.DegreesOfFreedom;
-                pValue = analysis.PValue;
+                return Result();
             }
 
-            return new SegmentEventRateResult
+            var table = ordered.Select(r => new[] { (double)r.Events, r.Count - r.Events }).ToArray();
+
+            var analysis = ContingencyMath.Analyse(table, [.. ordered.Select(r => r.Segment)],
+                ["Event", "NonEvent"]);
+
+            chi = analysis.ChiSquare;
+            df = analysis.DegreesOfFreedom;
+            pValue = analysis.PValue;
+
+            return Result();
+
+            SegmentEventRateResult Result()
             {
-                Segments = ordered,
-                TotalRows = total,
-                TotalEvents = totalEvents,
-                OverallEventRate = overall,
-                OverallLower = overallInterval.Lower,
-                OverallUpper = overallInterval.Upper,
-                HomogeneityChiSquare = chi,
-                HomogeneityDegreesOfFreedom = df,
-                HomogeneityPValue = pValue,
-                SkippedRows = skipped
-            };
+                return new SegmentEventRateResult
+                {
+                    Segments = ordered,
+                    TotalRows = total,
+                    TotalEvents = totalEvents,
+                    OverallEventRate = overall,
+                    OverallLower = overallInterval.Lower,
+                    OverallUpper = overallInterval.Upper,
+                    HomogeneityChiSquare = chi,
+                    HomogeneityDegreesOfFreedom = df,
+                    HomogeneityPValue = pValue,
+                    SkippedRows = skipped
+                };
+            }
         }
 
         [AdvancedAnalyticsTool("TabulateAlertHitRatesBySegment")]
@@ -539,56 +560,54 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var p = double.NaN;
             var method = "no events in either group";
 
-            if (n > 0d)
+            if (!(n > 0d))
             {
-                var proportion = exposure1 / (exposure1 + exposure2);
-
-                var interval = CategoricalIntervals.Proportion(events1, n, confidenceLevel,
-                    ProportionIntervalMethod.ClopperPearson);
-
-                var scale = exposure2 / exposure1;
-                lower = interval.Lower <= 0d ? 0d : interval.Lower / (1d - interval.Lower) * scale;
-                upper = interval.Upper >= 1d ? double.NaN : interval.Upper / (1d - interval.Upper) * scale;
-
-                if (n <= ExactBinomialLimit)
-                {
-                    var masses = CategoricalLibrary.BinomialMassFunction((int)n, proportion);
-                    var observed = masses[(int)events1];
-                    var threshold = observed * (1d + 1e-7);
-                    p = 0d;
-
-                    foreach (var mass in masses)
-                    {
-                        if (mass <= threshold)
-                        {
-                            p += mass;
-                        }
-                    }
-
-                    p = Math.Min(1d, p);
-                    method = "exact conditional binomial";
-                }
-                else
-                {
-                    var sd = Math.Sqrt(n * proportion * (1d - proportion));
-                    p = 2d * CategoricalLibrary.NormalSurvival(Math.Abs(events1 - n * proportion) / sd);
-                    method = "normal approximation to the conditional binomial";
-                }
+                return Result();
             }
 
-            return new PoissonRateComparisonResult
+            var proportion = exposure1 / (exposure1 + exposure2);
+
+            var interval = CategoricalIntervals.Proportion(events1, n, confidenceLevel,
+                ProportionIntervalMethod.ClopperPearson);
+
+            var scale = exposure2 / exposure1;
+            lower = interval.Lower <= 0d ? 0d : interval.Lower / (1d - interval.Lower) * scale;
+            upper = interval.Upper >= 1d ? double.NaN : interval.Upper / (1d - interval.Upper) * scale;
+
+            if (n <= ExactBinomialLimit)
             {
-                Rate1 = rate1,
-                Rate2 = rate2,
-                RateRatio = rate2 > 0d ? rate1 / rate2 : double.NaN,
-                RateRatioLower = lower,
-                RateRatioUpper = upper,
-                RateDifference = rate1 - rate2,
-                RateDifferenceLower = rate1 - rate2 - z * differenceSe,
-                RateDifferenceUpper = rate1 - rate2 + z * differenceSe,
-                PValue = p,
-                PValueMethod = method
-            };
+                var masses = CategoricalLibrary.BinomialMassFunction((int)n, proportion);
+                var observed = masses[(int)events1];
+                var threshold = observed * (1d + 1e-7);
+                p = masses.Where(mass => mass <= threshold).Aggregate(0d, (current, mass) => current + mass);
+                p = Math.Min(1d, p);
+                method = "exact conditional binomial";
+            }
+            else
+            {
+                var sd = Math.Sqrt(n * proportion * (1d - proportion));
+                p = 2d * CategoricalLibrary.NormalSurvival(Math.Abs(events1 - n * proportion) / sd);
+                method = "normal approximation to the conditional binomial";
+            }
+
+            return Result();
+
+            PoissonRateComparisonResult Result()
+            {
+                return new PoissonRateComparisonResult
+                {
+                    Rate1 = rate1,
+                    Rate2 = rate2,
+                    RateRatio = rate2 > 0d ? rate1 / rate2 : double.NaN,
+                    RateRatioLower = lower,
+                    RateRatioUpper = upper,
+                    RateDifference = rate1 - rate2,
+                    RateDifferenceLower = rate1 - rate2 - z * differenceSe,
+                    RateDifferenceUpper = rate1 - rate2 + z * differenceSe,
+                    PValue = p,
+                    PValueMethod = method
+                };
+            }
         }
 
         [AdvancedAnalyticsTool("TestPoissonDispersion")]

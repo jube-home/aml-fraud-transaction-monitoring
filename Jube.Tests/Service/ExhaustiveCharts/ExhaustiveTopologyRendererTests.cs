@@ -130,8 +130,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void LiveRelevanceShadesEveryLayerNotJustInputsAndTakesPrecedenceOverSensitivity()
         {
-            var json = "{\"layers\":[{\"neurons\":[{\"weights\":[1,-2],\"threshold\":0}," +
-                       "{\"weights\":[0.5,0.5],\"threshold\":0}]},{\"neurons\":[{\"weights\":[1,1],\"threshold\":0}]}]}";
+            const string json = "{\"layers\":[{\"neurons\":[{\"weights\":[1,-2],\"threshold\":0}," +
+                                "{\"weights\":[0.5,0.5],\"threshold\":0}]},{\"neurons\":[{\"weights\":[1,1],\"threshold\":0}]}]}";
 
             var sensitivities = new List<TopologyInputSensitivity> { new("0", 1), new("1", 1) };
             List<IReadOnlyList<double>> liveRelevance = [[0.8, -0.2], [0.1, 0.4], [0.5]];
@@ -152,7 +152,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void LiveRelevanceWithAMismatchedLayerCountIsIgnored()
         {
-            var json = "{\"layers\":[{\"neurons\":[{\"weights\":[1,-2],\"threshold\":0}]}]}";
+            const string json = "{\"layers\":[{\"neurons\":[{\"weights\":[1,-2],\"threshold\":0}]}]}";
             List<IReadOnlyList<double>> tooFew = [[0.8, -0.2]];
 
             var svg = ExhaustiveTopologyRenderer.Topology(json, liveRelevance: tooFew, id: "ex-tp-live-2");
@@ -257,7 +257,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void ANetworkBeyondTheLayerLimitOffersTheLayerSummaryInsteadOfADiagram()
         {
-            var neurons = "{\"weights\":[0,0],\"threshold\":0}";
+            const string neurons = "{\"weights\":[0,0],\"threshold\":0}";
 
             var layers = string.Join(",",
                 Enumerable.Range(0, 17).Select(_ => "{\"neurons\":[" + neurons + "," + neurons + "]}"));
@@ -296,7 +296,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void ATwoTwoOneNetworkIsDrawnInFull()
         {
-            var json =
+            const string json =
                 "{\"layers\":[{\"neurons\":[{\"weights\":[0.5,-0.25],\"threshold\":0.1,\"activationFunction\":{\"$type\":\"SigmoidFunction\",\"alpha\":2}}," +
                 "{\"weights\":[-1,1],\"threshold\":-0.2,\"activationFunction\":{\"$type\":\"SigmoidFunction\",\"alpha\":2}}]}," +
                 "{\"neurons\":[{\"weights\":[1.5,-2],\"threshold\":0,\"activationFunction\":{\"$type\":\"SigmoidFunction\",\"alpha\":2}}]}]}";

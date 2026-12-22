@@ -24,26 +24,24 @@ namespace Jube.Analytics.Bootstrap
 
         public double LogDensity(double u, double v)
         {
-            var t = Parameter;
-            var s = Math.Pow(u, -t) + Math.Pow(v, -t) - 1d;
+            var s = Math.Pow(u, -Parameter) + Math.Pow(v, -Parameter) - 1d;
 
-            return Math.Log(1d + t) - (1d + t) * (Math.Log(u) + Math.Log(v)) - (1d / t + 2d) * Math.Log(s);
+            return Math.Log(1d + Parameter) - (1d + Parameter) * (Math.Log(u) + Math.Log(v)) -
+                   (1d / Parameter + 2d) * Math.Log(s);
         }
 
         public double ConditionalCdf(double u, double v)
         {
-            var t = Parameter;
-            var s = Math.Pow(u, -t) + Math.Pow(v, -t) - 1d;
+            var s = Math.Pow(u, -Parameter) + Math.Pow(v, -Parameter) - 1d;
 
-            return Math.Pow(u, -t - 1d) * Math.Pow(s, -1d / t - 1d);
+            return Math.Pow(u, -Parameter - 1d) * Math.Pow(s, -1d / Parameter - 1d);
         }
 
         public double InverseConditionalCdf(double u, double w)
         {
-            var t = Parameter;
-            var s = Math.Pow(u, -t) * (Math.Pow(w, -t / (1d + t)) - 1d) + 1d;
+            var s = Math.Pow(u, -Parameter) * (Math.Pow(w, -Parameter / (1d + Parameter)) - 1d) + 1d;
 
-            return Math.Pow(Math.Max(s, 1e-12), -1d / t);
+            return Math.Pow(Math.Max(s, 1e-12), -1d / Parameter);
         }
 
         public static double TauToParameter(double tau)
@@ -62,11 +60,20 @@ namespace Jube.Analytics.Bootstrap
 
             var start = TauToParameter(tau);
 
+            var lower = Math.Max(MinimumTheta, start * 0.3);
+            var upper = start * 3d + 1d;
+            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
+            var logLikelihood = LogLikelihood(fitted);
+
+            return new FittedCopula(new ClaytonCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
+
             double LogLikelihood(double theta)
             {
                 var copula = new ClaytonCopula(theta);
+
                 var total = 0d;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var i = 0; i < u.Length; i++)
                 {
                     total += copula.LogDensity(u[i], v[i]);
@@ -74,13 +81,6 @@ namespace Jube.Analytics.Bootstrap
 
                 return total;
             }
-
-            var lower = Math.Max(MinimumTheta, start * 0.3);
-            var upper = start * 3d + 1d;
-            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
-            var logLikelihood = LogLikelihood(fitted);
-
-            return new FittedCopula(new ClaytonCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
         }
     }
 }

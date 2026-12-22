@@ -110,15 +110,9 @@ namespace Accord.MachineLearning.Boosting.Learners
         /// <returns>A model that has learned how to produce <paramref name="y" /> given <paramref name="x" />.</returns>
         public DecisionStump Learn(double[][] x, bool[] y, double[] weights = null)
         {
-            if (weights == null)
-            {
-                weights = Vector.Create(x.Length, 1.0 / x.Length);
-            }
+            weights ??= Vector.Create(x.Length, 1.0 / x.Length);
 
-            if (Model == null)
-            {
-                Model = new DecisionStump();
-            }
+            Model ??= new DecisionStump();
 
             var comparer = new ElementComparer();
             var errorMinimum = double.MaxValue;

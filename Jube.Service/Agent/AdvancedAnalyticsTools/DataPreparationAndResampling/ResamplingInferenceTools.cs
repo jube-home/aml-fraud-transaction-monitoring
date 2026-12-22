@@ -91,11 +91,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var finite = DataPreparationGuard.FiniteVector(values, nameof(values), 2);
             Validate(confidenceLevel, resamples, probability, trimFraction);
 
-            double Stat(double[] x)
-            {
-                return Compute(x, statistic, probability, trimFraction);
-            }
-
             var estimate = Stat(finite);
             var random = new Random(seed);
             var boot = new double[resamples];
@@ -118,6 +113,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 interval.StandardError, interval.Lower, interval.Upper, confidenceLevel, method, resamples,
                 finite.Length,
                 values.Length - finite.Length, interval.Z0, interval.Acceleration);
+
+            double Stat(double[] x)
+            {
+                return Compute(x, statistic, probability, trimFraction);
+            }
         }
 
         [AdvancedAnalyticsTool("BootstrapTwoSampleDifference")]
@@ -160,11 +160,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     nameof(method));
             }
 
-            double Stat(double[] x)
-            {
-                return Compute(x, statistic, probability, trimFraction);
-            }
-
             var estimate = Stat(a) - Stat(b);
             var random = new Random(seed);
             var boot = new double[resamples];
@@ -186,11 +181,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 boot[r] = Stat(bufferA) - Stat(bufferB);
             }
 
-            var interval = Interval(estimate, boot, confidenceLevel, method, () => Array.Empty<double>());
+            var interval = Interval(estimate, boot, confidenceLevel, method, Array.Empty<double>);
 
             return new BootstrapResult(estimate, interval.BootstrapMean, interval.BootstrapMean - estimate,
                 interval.StandardError, interval.Lower, interval.Upper, confidenceLevel, method, resamples,
                 a.Length + b.Length, first.Length + second.Length - a.Length - b.Length, double.NaN, double.NaN);
+
+            double Stat(double[] x)
+            {
+                return Compute(x, statistic, probability, trimFraction);
+            }
         }
 
         [AdvancedAnalyticsTool("BootstrapCorrelationInterval")]
@@ -265,10 +265,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     nameof(x));
             }
 
-            var interval = Interval(estimate, boot.ToArray(), confidenceLevel, method, () =>
-                Enumerable.Range(0, px.Length).Select(leave => Correlate(
-                        px.Where((_, i) => i != leave).ToArray(), py.Where((_, i) => i != leave).ToArray(), kind))
-                    .ToArray());
+            var interval = Interval(estimate, [.. boot], confidenceLevel, method, () =>
+            [
+                .. Enumerable.Range(0, px.Length).Select(leave => Correlate(
+                    [.. px.Where((_, i) => i != leave)], [.. py.Where((_, i) => i != leave)], kind))
+            ]);
 
             return new BootstrapResult(estimate, interval.BootstrapMean, interval.BootstrapMean - estimate,
                 interval.StandardError, interval.Lower, interval.Upper, confidenceLevel, method, boot.Count, idx.Length,
@@ -298,11 +299,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var finite = DataPreparationGuard.FiniteVector(values, nameof(values), 3);
             Validate(confidenceLevel, 100, probability, trimFraction);
 
-            double Stat(double[] x)
-            {
-                return Compute(x, statistic, probability, trimFraction);
-            }
-
             var estimate = Stat(finite);
             var loo = LeaveOneOut(finite, Stat);
             var n = finite.Length;
@@ -314,6 +310,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             return new JackknifeResult(estimate, loo, bias, estimate - bias, standardError,
                 estimate - t * standardError,
                 estimate + t * standardError, confidenceLevel, values.Length - n);
+
+            double Stat(double[] x)
+            {
+                return Compute(x, statistic, probability, trimFraction);
+            }
         }
 
         [AdvancedAnalyticsTool("PermutationTestTwoSample")]
@@ -342,23 +343,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var a = DataPreparationGuard.FiniteVector(first, nameof(first), 2);
             var b = DataPreparationGuard.FiniteVector(second, nameof(second), 2);
 
-            if (permutations < 100 || permutations > 1000000)
+            if (permutations is < 100 or > 1000000)
             {
                 throw new ArgumentException("permutations must be between 100 and 1000000.", nameof(permutations));
             }
 
             var pooled = a.Concat(b).ToArray();
             var n1 = a.Length;
-
-            double Stat(double[] group1, double[] group2)
-            {
-                return statistic switch
-                {
-                    PermutationStatistic.DifferenceInMeans => group1.Mean() - group2.Mean(),
-                    PermutationStatistic.DifferenceInMedians => group1.Median() - group2.Median(),
-                    _ => group1.StandardDeviation() - group2.StandardDeviation()
-                };
-            }
 
             var observed = Stat(a, b);
             var nulls = new List<double>();
@@ -394,6 +385,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             }
 
             return Summarise(observed, nulls, alternative, exact, first.Length + second.Length - pooled.Length);
+
+            double Stat(double[] group1, double[] group2)
+            {
+                return statistic switch
+                {
+                    PermutationStatistic.DifferenceInMeans => group1.Mean() - group2.Mean(),
+                    PermutationStatistic.DifferenceInMedians => group1.Median() - group2.Median(),
+                    _ => group1.StandardDeviation() - group2.StandardDeviation()
+                };
+            }
         }
 
         [AdvancedAnalyticsTool("PermutationTestCorrelation")]
@@ -420,7 +421,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             DataPreparationGuard.Vector(y, nameof(y));
             DataPreparationGuard.SameLength(x.Length, y.Length, nameof(y), nameof(x));
 
-            if (permutations < 100 || permutations > 1000000)
+            if (permutations is < 100 or > 1000000)
             {
                 throw new ArgumentException("permutations must be between 100 and 1000000.", nameof(permutations));
             }
@@ -451,7 +452,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 var order = DataPreparationGuard.Range(idx.Length);
 
                 EnumeratePermutations(order, 0,
-                    () => nulls.Add(Correlate(px, order.Select(k => py[k]).ToArray(), kind)));
+                    () => nulls.Add(Correlate(px, [.. order.Select(k => py[k])], kind)));
             }
             else
             {
@@ -461,11 +462,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 for (var p = 0; p < permutations; p++)
                 {
                     DataPreparationGuard.Shuffle(order, random);
-                    nulls.Add(Correlate(px, order.Select(k => py[k]).ToArray(), kind));
+                    nulls.Add(Correlate(px, [.. order.Select(k => py[k])], kind));
                 }
             }
 
-            return Summarise(observed, nulls.Where(v => !double.IsNaN(v)).ToList(), alternative, exact,
+            return Summarise(observed, [.. nulls.Where(v => !double.IsNaN(v))], alternative, exact,
                 x.Length - idx.Length);
         }
 
@@ -491,7 +492,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             DataPreparationGuard.Vector(second, nameof(second));
             DataPreparationGuard.SameLength(first.Length, second.Length, nameof(second), nameof(first));
 
-            if (permutations < 100 || permutations > 1000000)
+            if (permutations is < 100 or > 1000000)
             {
                 throw new ArgumentException("permutations must be between 100 and 1000000.", nameof(permutations));
             }
@@ -521,12 +522,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 for (var mask = 0; mask < patterns; mask++)
                 {
-                    double sum = 0;
+                    var pattern = mask;
 
-                    for (var k = 0; k < informative.Length; k++)
-                    {
-                        sum += ((mask >> k) & 1) == 1 ? -informative[k] : informative[k];
-                    }
+                    var sum = Enumerable.Range(0, informative.Length).Aggregate(0d,
+                        (current, k) => current + (((pattern >> k) & 1) == 1 ? -informative[k] : informative[k]));
 
                     nulls.Add(sum / total);
                 }
@@ -537,12 +536,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 for (var p = 0; p < permutations; p++)
                 {
-                    double sum = 0;
-
-                    foreach (var d in informative)
-                    {
-                        sum += random.Next(2) == 1 ? -d : d;
-                    }
+                    var sum = informative.Aggregate(0d,
+                        (current, d) => current + (random.Next(2) == 1 ? -d : d));
 
                     nulls.Add(sum / total);
                 }
@@ -559,7 +554,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     nameof(confidenceLevel));
             }
 
-            if (resamples < 100 || resamples > 200000)
+            if (resamples is < 100 or > 200000)
             {
                 throw new ArgumentException("resamples must be between 100 and 200000.", nameof(resamples));
             }
@@ -594,8 +589,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         private static double[] LeaveOneOut(double[] values, Func<double[], double> statistic)
         {
-            return Enumerable.Range(0, values.Length)
-                .Select(leave => statistic(values.Where((_, i) => i != leave).ToArray())).ToArray();
+            return
+            [
+                .. Enumerable.Range(0, values.Length)
+                    .Select(leave => statistic([.. values.Where((_, i) => i != leave)]))
+            ];
         }
 
         private static double Correlate(double[] x, double[] y, CorrelationKind kind)
@@ -608,7 +606,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var a = kind == CorrelationKind.Spearman ? Ranks(x) : x;
             var b = kind == CorrelationKind.Spearman ? Ranks(y) : y;
 
-            if (a.Distinct().Count() < 2 || b.Distinct().Count() < 2)
+            if (a.Distinct().Length < 2 || b.Distinct().Length < 2)
             {
                 return double.NaN;
             }
@@ -639,6 +637,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 var end = start;
 
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 while (end + 1 < order.Length && values[order[end + 1]] == values[order[start]])
                 {
                     end++;
@@ -684,6 +683,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     upper = corrected + z * standardError;
                     break;
                 case BootstrapIntervalMethod.BiasCorrectedAccelerated:
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     var below = boot.Count(v => v < estimate) + 0.5 * boot.Count(v => v == estimate);
                     var fraction = Math.Min(Math.Max(below / boot.Length, 0.5 / boot.Length), 1 - 0.5 / boot.Length);
                     z0 = Normal.Inverse(fraction);
@@ -693,16 +693,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     var denominator = 6 * Math.Pow(loo.Sum(v => (looMean - v) * (looMean - v)), 1.5);
                     acceleration = denominator > 0 ? numerator / denominator : 0;
 
-                    double Adjust(double p)
-                    {
-                        var zp = Normal.Inverse(p);
-
-                        return Normal.Function(z0 + (z0 + zp) / (1 - acceleration * (z0 + zp)));
-                    }
-
                     lower = DataPreparationGuard.Quantile(sorted, Math.Min(Math.Max(Adjust(alpha / 2), 0), 1));
                     upper = DataPreparationGuard.Quantile(sorted, Math.Min(Math.Max(Adjust(1 - alpha / 2), 0), 1));
                     break;
+                case BootstrapIntervalMethod.Percentile:
                 default:
                     lower = DataPreparationGuard.Quantile(sorted, alpha / 2);
                     upper = DataPreparationGuard.Quantile(sorted, 1 - alpha / 2);
@@ -710,6 +704,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             }
 
             return new IntervalSummary(mean, standardError, lower, upper, z0, acceleration);
+
+            double Adjust(double p)
+            {
+                var zp = Normal.Inverse(p);
+
+                return Normal.Function(z0 + (z0 + zp) / (1 - acceleration * (z0 + zp)));
+            }
         }
 
         private static PermutationTestResult Summarise(double observed, List<double> nulls, TestAlternative alternative,

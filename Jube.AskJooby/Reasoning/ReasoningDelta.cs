@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Reasoning.Models;
 using Microsoft.Extensions.AI;
 using OpenAI.Chat;
 
@@ -24,23 +25,81 @@ namespace Jube.AskJooby.Reasoning
         {
             reasoning = string.Empty;
 
-            if (update?.RawRepresentation is not StreamingChatCompletionUpdate raw)
+            if (update is null)
             {
                 return false;
             }
 
-#pragma warning disable SCME0001
+            if (update.RawRepresentation is StreamingChatCompletionUpdate raw)
+            {
+                var field = ReadField(raw, out var value);
 
-            if (!raw.Patch.TryGetValue("$.choices[0].delta.reasoning_content"u8, out string? value)
-                || string.IsNullOrEmpty(value))
+                if (field != ReasoningField.None)
+                {
+                    reasoning = value;
+
+                    return true;
+                }
+            }
+
+            var carried = string.Concat(update.Contents.OfType<TextReasoningContent>()
+                .Select(content => content.Text));
+
+            if (carried.Length == 0)
             {
                 return false;
+            }
+
+            reasoning = carried;
+
+            return true;
+        }
+
+        public static ReasoningField Field(ChatResponseUpdate? update)
+        {
+            if (update is null)
+            {
+                return ReasoningField.None;
+            }
+
+            var field = update.RawRepresentation is StreamingChatCompletionUpdate raw
+                ? ReadField(raw, out _)
+                : ReasoningField.None;
+
+            if (field != ReasoningField.None)
+            {
+                return field;
+            }
+
+            return update.Contents.OfType<TextReasoningContent>().Any(content => !string.IsNullOrEmpty(content.Text))
+                ? ReasoningField.InlineThinkTags
+                : ReasoningField.None;
+        }
+
+        private static ReasoningField ReadField(StreamingChatCompletionUpdate raw, out string value)
+        {
+#pragma warning disable SCME0001
+
+            if (raw.Patch.TryGetValue("$.choices[0].delta.reasoning_content"u8, out string? content)
+                && !string.IsNullOrEmpty(content))
+            {
+                value = content;
+
+                return ReasoningField.ReasoningContent;
+            }
+
+            if (raw.Patch.TryGetValue("$.choices[0].delta.reasoning"u8, out string? reasoning)
+                && !string.IsNullOrEmpty(reasoning))
+            {
+                value = reasoning;
+
+                return ReasoningField.Reasoning;
             }
 #pragma warning restore SCME0001
 
-            reasoning = value;
+            value = string.Empty;
 
-            return true;
+            return ReasoningField.None;
         }
     }
 }

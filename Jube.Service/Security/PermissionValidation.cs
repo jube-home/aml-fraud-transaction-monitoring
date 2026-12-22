@@ -15,6 +15,7 @@ using Jube.Data.Security.Models;
 
 namespace Jube.Service.Security
 {
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
@@ -25,7 +26,7 @@ namespace Jube.Service.Security
     public sealed class PermissionValidation
     {
         private readonly PermissionValidationDto dto;
-        private PermissionValidation(PermissionValidationDto dto) => this.dto = dto;
+        internal PermissionValidation(PermissionValidationDto dto) => this.dto = dto;
 
         public static async Task<PermissionValidation> CreateAsync(
             DbContext dbContext, string userName, ILog log, CancellationToken token = default)
@@ -36,7 +37,12 @@ namespace Jube.Service.Security
             return new PermissionValidation(loaded);
         }
 
+        public IReadOnlyList<int> Permissions => dto.Permissions;
         public bool Landlord => dto.Landlord;
+        public bool ActiveUser => dto.ActiveUser;
+        public bool InTenant => dto.TenantRegistryId > 0;
         public bool Validate(int[] specs) => specs.Any(s => dto.Permissions.Contains(s));
+        public bool Holds(int spec) => dto.Permissions.Contains(spec);
+        public bool HoldsAll(IEnumerable<int> specs) => specs.All(s => dto.Permissions.Contains(s));
     }
 }

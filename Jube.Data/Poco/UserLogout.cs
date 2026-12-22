@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,24 +20,86 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "One session ending, with how it ended, whether it was cut by another user, and how long the session had been open.")]
+    [PrimaryKeyConstraint("PK_UserLogout")]
+    [TableIndex("IX_UserLogout_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_UserLogout_CreatedUser_CreatedDate", ["CreatedUser", "CreatedDate"])]
     public class UserLogout
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(2)] public int? TenantRegistryId { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(4)] public int ReasonId { get; set; }
-        [Column] [Nullable] [Key(5)] public int OutcomeId { get; set; }
-        [Column] [Nullable] [Key(6)] public string RemoteIp { get; set; }
-        [Column] [Nullable] [Key(7)] public string LocalIp { get; set; }
-        [Column] [Nullable] [Key(8)] public string UserAgent { get; set; }
-        [Column] [Nullable] [Key(9)] public DateTime? SessionStartDate { get; set; }
-        [Column] [Nullable] [Key(10)] public string CutByUser { get; set; }
-        [Column] [Nullable] [Key(11)] public string Message { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? TenantRegistryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(3)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(4)]
+        public int ReasonId { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int OutcomeId { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(6)]
+        public string RemoteIp { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(7)]
+        public string LocalIp { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(8)]
+        public string UserAgent { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(9)]
+        public DateTime? SessionStartDate { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(10)]
+        public string CutByUser { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("character varying(512)")]
+        [Nullable]
+        [Key(11)]
+        public string Message { get; set; }
     }
 }

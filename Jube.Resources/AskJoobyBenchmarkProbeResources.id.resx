@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EndpointReachableTitle" xml:space="preserve">
+    <value>Titik akhir dapat dijangkau</value>
+  </data>
+    <data name="EndpointReachableMeaning" xml:space="preserve">
+    <value>Mengirim satu pesan pendek tanpa alat dan mengharapkan balasan. Semua pemeriksaan lain bergantung padanya.</value>
+  </data>
+    <data name="EndpointReachableHintWarning" xml:space="preserve">
+    <value>Probe ini tidak menghasilkan peringatan.</value>
+  </data>
+    <data name="EndpointReachableHintFailed" xml:space="preserve">
+    <value>Periksa bahwa alamat berakhir pada segmen versi tanpa rute sesudahnya, nama model benar, kunci sudah diatur dan valid, serta server berjalan dan dapat dijangkau dari platform.</value>
+  </data>
+    <data name="StreamingTitle" xml:space="preserve">
+    <value>Streaming (aliran)</value>
+  </data>
+    <data name="StreamingMeaning" xml:space="preserve">
+    <value>Meminta balasan pendek dan membacanya sebagai aliran. Obrolan menampilkan jawaban saat sedang ditulis.</value>
+  </data>
+    <data name="StreamingHintWarning" xml:space="preserve">
+    <value>Aliran tidak membawa penggunaan token, sehingga jumlah token proses adalah nol. Aktifkan penggunaan pada respons aliran di server (stream_options include_usage) jika diperlukan.</value>
+  </data>
+    <data name="StreamingHintFailed" xml:space="preserve">
+    <value>Server tidak mengalirkan balasan dalam beberapa potongan. Aktifkan streaming di server.</value>
+  </data>
+    <data name="ToolCallValidJsonTitle" xml:space="preserve">
+    <value>Panggilan alat dengan argumen valid</value>
+  </data>
+    <data name="ToolCallValidJsonMeaning" xml:space="preserve">
+    <value>Menawarkan lima belas definisi alat nyata dan meminta satu alat bernama dengan argumen wajibnya. Mengharapkan panggilan alat dengan argumen berupa JSON valid.</value>
+  </data>
+    <data name="ToolCallValidJsonHintWarning" xml:space="preserve">
+    <value>Probe ini tidak menghasilkan peringatan.</value>
+  </data>
+    <data name="ToolCallValidJsonHintFailed" xml:space="preserve">
+    <value>Jalankan server dengan panggilan alat aktif: --jinja dan templat obrolan yang mendukung alat untuk llama.cpp, --enable-auto-tool-choice dengan parser panggilan alat untuk keluarga model di vLLM, atau pilih build model yang dilatih untuk alat.</value>
+  </data>
+    <data name="ToolCallStreamingTitle" xml:space="preserve">
+    <value>Panggilan alat saat streaming</value>
+  </data>
+    <data name="ToolCallStreamingMeaning" xml:space="preserve">
+    <value>Mengulang pemeriksaan panggilan alat sebagai aliran. Platform selalu mengalirkan.</value>
+  </data>
+    <data name="ToolCallStreamingHintWarning" xml:space="preserve">
+    <value>Probe ini tidak menghasilkan peringatan.</value>
+  </data>
+    <data name="ToolCallStreamingHintFailed" xml:space="preserve">
+    <value>Parser alat streaming di server hilang atau salah untuk keluarga model ini. Atur parser atau perbarui server.</value>
+  </data>
+    <data name="MultipleToolCallsTitle" xml:space="preserve">
+    <value>Beberapa panggilan alat dalam satu balasan</value>
+  </data>
+    <data name="MultipleToolCallsMeaning" xml:space="preserve">
+    <value>Meminta dua alat berbeda dalam satu balasan. Panggilan paralel membuat proses lebih singkat.</value>
+  </data>
+    <data name="MultipleToolCallsHintWarning" xml:space="preserve">
+    <value>Kedua panggilan datang dalam dua putaran, sehingga proses akan lebih lambat.</value>
+  </data>
+    <data name="MultipleToolCallsHintFailed" xml:space="preserve">
+    <value>Hanya satu alat dipanggil per balasan. Proses akan lebih lambat. Tidak ada yang perlu diubah kecuali server punya sakelar panggilan alat paralel.</value>
+  </data>
+    <data name="ToolResultRoundTripTitle" xml:space="preserve">
+    <value>Hasil alat dipakai</value>
+  </data>
+    <data name="ToolResultRoundTripMeaning" xml:space="preserve">
+    <value>Menjawab panggilan alat dengan hasil berisi nilai khas dan mengharapkan teks akhir mengutipnya tanpa mengulang panggilan.</value>
+  </data>
+    <data name="ToolResultRoundTripHintWarning" xml:space="preserve">
+    <value>Model mengulang panggilan sekali sebelum menjawab.</value>
+  </data>
+    <data name="ToolResultRoundTripHintFailed" xml:space="preserve">
+    <value>Templat obrolan tidak menampilkan hasil alat untuk model ini, sehingga mengabaikannya atau mengulang panggilan. Gunakan templat bawaan model, atau server yang mendukung peran tool.</value>
+  </data>
+    <data name="DataPointerEchoTitle" xml:space="preserve">
+    <value>Penunjuk data disalin persis</value>
+  </data>
+    <data name="DataPointerEchoMeaning" xml:space="preserve">
+    <value>Mengembalikan penunjuk tabel dari satu alat dan meminta membuat bagan darinya dengan alat lain. Penunjuk harus diteruskan persis sama.</value>
+  </data>
+    <data name="DataPointerEchoHintWarning" xml:space="preserve">
+    <value>Probe ini tidak menghasilkan peringatan.</value>
+  </data>
+    <data name="DataPointerEchoHintFailed" xml:space="preserve">
+    <value>Model terlalu kecil untuk menyalin pengenal dengan andal. Bagan dan ekspor dari tabel tersimpan akan gagal. Pilih model yang lebih besar untuk peran obrolan utama.</value>
+  </data>
+    <data name="ThinkingOffTitle" xml:space="preserve">
+    <value>Berpikir dapat dimatikan</value>
+  </data>
+    <data name="ThinkingOffMeaning" xml:space="preserve">
+    <value>Mengajukan pertanyaan pendek dengan berpikir dimatikan, mencoba dialek berpikir satu per satu, dan melaporkan dialek mana yang diterima server serta mana yang membungkam penalaran.</value>
+  </data>
+    <data name="ThinkingOffHintWarning" xml:space="preserve">
+    <value>Dialek diterima tetapi model masih bernalar. Jika dialek yang teramati disebutkan, atur dialek berpikir profil ke dialek itu; jika tidak ada yang membungkamnya, model selalu berpikir, jadi sediakan anggaran atau pilih varian tanpa berpikir. Untuk memakainya di platform, atur AskJoobyThinkingDialect.</value>
+  </data>
+    <data name="ThinkingOffHintFailed" xml:space="preserve">
+    <value>Server menolak dialek berpikir profil. Atur dialek berpikir profil ke yang disebutkan, lalu jalankan pemeriksaan lagi. Untuk memakainya di platform, atur AskJoobyThinkingDialect.</value>
+  </data>
+    <data name="ThinkingOnTitle" xml:space="preserve">
+    <value>Berpikir dapat dinyalakan</value>
+  </data>
+    <data name="ThinkingOnMeaning" xml:space="preserve">
+    <value>Mengajukan pertanyaan yang sama dengan berpikir dinyalakan dan mengharapkan penalaran muncul.</value>
+  </data>
+    <data name="ThinkingOnHintWarning" xml:space="preserve">
+    <value>Permintaan diterima tetapi tidak ada penalaran yang datang. Model tanpa mode penalaran memerlukan AskJoobyEnableThinking tetap False.</value>
+  </data>
+    <data name="ThinkingOnHintFailed" xml:space="preserve">
+    <value>Server menolak permintaan berpikir. Atur dialek berpikir profil ke yang disebut pemeriksaan berpikir mati, atau biarkan berpikir mati.</value>
+  </data>
+    <data name="ReasoningLocationTitle" xml:space="preserve">
+    <value>Penalaran dipisah dari jawaban</value>
+  </data>
+    <data name="ReasoningLocationMeaning" xml:space="preserve">
+    <value>Mengalirkan pertanyaan dengan berpikir menyala dan melaporkan di mana penalaran tiba: bidang konten penalaran, bidang penalaran, atau tag think di dalam teks.</value>
+  </data>
+    <data name="ReasoningLocationHintWarning" xml:space="preserve">
+    <value>Probe ini tidak menghasilkan peringatan.</value>
+  </data>
+    <data name="ReasoningLocationHintFailed" xml:space="preserve">
+    <value>Server mengembalikan penalaran dalam bentuk yang tidak dipisahkan platform, sehingga muncul di dalam jawaban. Atur format penalaran server, misalnya --reasoning-format, agar dikembalikan di bidang penalaran.</value>
+  </data>
+    <data name="ToolMarkupLeakTitle" xml:space="preserve">
+    <value>Panggilan alat tidak bocor sebagai teks</value>
+  </data>
+    <data name="ToolMarkupLeakMeaning" xml:space="preserve">
+    <value>Meminta panggilan alat lima kali dan memeriksa bahwa panggilan itu nyata dan tidak ada markup panggilan alat tersisa di teks.</value>
+  </data>
+    <data name="ToolMarkupLeakHintWarning" xml:space="preserve">
+    <value>Model menulis markup panggilan alat sebagai teks dan platform memulihkan panggilan nyata dengan bertanya lagi. Atur parser panggilan alat yang sesuai di server untuk menghindari putaran tambahan.</value>
+  </data>
+    <data name="ToolMarkupLeakHintFailed" xml:space="preserve">
+    <value>Server meneruskan teks panggilan alat model sebagai konten, sehingga tidak ada alat yang pernah dipanggil. Atur parser panggilan alat yang sesuai di server.</value>
+  </data>
+    <data name="JsonModeTitle" xml:space="preserve">
+    <value>Mode JSON</value>
+  </data>
+    <data name="JsonModeMeaning" xml:space="preserve">
+    <value>Meminta objek JSON dengan dua bidang bernama dalam mode JSON.</value>
+  </data>
+    <data name="JsonModeHintWarning" xml:space="preserve">
+    <value>Balasan valid hanya setelah pagar kode dihapus.</value>
+  </data>
+    <data name="JsonModeHintFailed" xml:space="preserve">
+    <value>Mode JSON ditolak atau balasan bukan JSON. Langkah proses yang meminta JSON akan gagal pada model ini. Aktifkan mode JSON atau tata bahasa di server, atau pertahankan langkah itu pada model lain.</value>
+  </data>
+    <data name="ValidatorFormatTitle" xml:space="preserve">
+    <value>Format jawaban validator</value>
+  </data>
+    <data name="ValidatorFormatMeaning" xml:space="preserve">
+    <value>Memberi validator jawaban satu jawaban yang seharusnya lolos dan satu yang seharusnya gagal, pada suhu nol, dan mengharapkan baris STATUS setiap kali dengan putusan yang benar.</value>
+  </data>
+    <data name="ValidatorFormatHintWarning" xml:space="preserve">
+    <value>Formatnya benar tetapi satu putusan salah.</value>
+  </data>
+    <data name="ValidatorFormatHintFailed" xml:space="preserve">
+    <value>Balasan tidak memiliki baris STATUS. Jangan gunakan model ini sebagai model validasi.</value>
+  </data>
+    <data name="TopicBoundaryFormatTitle" xml:space="preserve">
+    <value>Format jawaban batas topik</value>
+  </data>
+    <data name="TopicBoundaryFormatMeaning" xml:space="preserve">
+    <value>Meminta juri batas topik mengklasifikasikan satu pesan sesuai topik dan satu di luar topik, dan mengharapkan tepat ON_TOPIC atau OFF_TOPIC.</value>
+  </data>
+    <data name="TopicBoundaryFormatHintWarning" xml:space="preserve">
+    <value>Klasifikasi benar tetapi balasan memiliki teks tambahan.</value>
+  </data>
+    <data name="TopicBoundaryFormatHintFailed" xml:space="preserve">
+    <value>Klasifikasi salah atau tidak ada kata yang dikembalikan. Juri batas topik memakai model validasi: pertahankan pada model yang lolos, atau atur AskJoobyEnableChatInputTopicBoundary ke False.</value>
+  </data>
+    <data name="UtilityFormatsTitle" xml:space="preserve">
+    <value>Format jawaban utilitas</value>
+  </data>
+    <data name="UtilityFormatsMeaning" xml:space="preserve">
+    <value>Meminta judul obrolan, saran tindak lanjut, dan pilihan perutean, sebagaimana dirumuskan platform, dan memeriksa bahwa tiap balasan berbentuk sesuai.</value>
+  </data>
+    <data name="UtilityFormatsHintWarning" xml:space="preserve">
+    <value>Salah satu dari tiga balasan menyimpang dari bentuk yang diperlukan. Model kecil menambahkan pembuka.</value>
+  </data>
+    <data name="UtilityFormatsHintFailed" xml:space="preserve">
+    <value>Balasan perutean bukan salah satu kandidat. Pertahankan panggilan utilitas pada model yang lolos, atau matikan saran dengan AskJoobyEnableSuggestions.</value>
+  </data>
+    <data name="ContextWindowTitle" xml:space="preserve">
+    <value>Jendela konteks</value>
+  </data>
+    <data name="ContextWindowMeaning" xml:space="preserve">
+    <value>Mengirim instruksi dan alat agen utama dan spesialis terbesar lalu membaca token prompt yang dipakai. Membandingkan prompt, keluaran maksimum, dan margin seperempat dengan jendela konteks yang tercantum di profil.</value>
+  </data>
+    <data name="ContextWindowHintWarning" xml:space="preserve">
+    <value>Jendela konteks tidak tercantum di profil, atau server tidak mengembalikan penggunaan token, sehingga angkanya perkiraan.</value>
+  </data>
+    <data name="ContextWindowHintFailed" xml:space="preserve">
+    <value>Server menolak permintaan karena terlalu panjang, atau prompt ditambah keluaran melebihi jendela yang tercantum. Naikkan konteks server (num_ctx, --ctx-size) setidaknya ke angka yang tercantum, atau turunkan AskJoobyMaxOutputTokens. Model yang tidak muat tidak dapat menjalankan peran obrolan utama.</value>
+  </data>
+    <data name="TemperatureZeroTitle" xml:space="preserve">
+    <value>Suhu nol dapat diulang</value>
+  </data>
+    <data name="TemperatureZeroMeaning" xml:space="preserve">
+    <value>Mengajukan pertanyaan faktual yang sama tiga kali pada suhu nol dan membandingkan balasan.</value>
+  </data>
+    <data name="TemperatureZeroHintWarning" xml:space="preserve">
+    <value>Dua dari tiga balasan identik.</value>
+  </data>
+    <data name="TemperatureZeroHintFailed" xml:space="preserve">
+    <value>Semua balasan berbeda, atau suhu ditolak. Validasi bergantung pada jawaban yang dapat diulang: periksa bahwa server menghormati suhu dan tetapkan seed-nya jika ada.</value>
+  </data>
+    <data name="MaxOutputTokensTitle" xml:space="preserve">
+    <value>Batas keluaran dipatuhi</value>
+  </data>
+    <data name="MaxOutputTokensMeaning" xml:space="preserve">
+    <value>Meminta jawaban panjang dengan batas 16 token, lalu mengirim batas platform dengan pertanyaan pendek.</value>
+  </data>
+    <data name="MaxOutputTokensHintWarning" xml:space="preserve">
+    <value>Balasan tidak berhenti pada batas.</value>
+  </data>
+    <data name="MaxOutputTokensHintFailed" xml:space="preserve">
+    <value>Batas platform ditolak karena di atas yang diterima server. Turunkan token keluaran maksimum profil ke yang diterima server.</value>
+  </data>
+    <data name="ChatPresentationTitle" xml:space="preserve">
+    <value>Tampilan obrolan</value>
+  </data>
+    <data name="ChatPresentationMeaning" xml:space="preserve">
+    <value>Meminta pesan pendek dengan judul, daftar, tabel dengan kolom angka rata kanan, blok kode, dan satu diagram svg, dan memeriksa struktur yang digambar obrolan.</value>
+  </data>
+    <data name="ChatPresentationHintWarning" xml:space="preserve">
+    <value>Pesan dibungkus seluruhnya dalam pagar markdown, atau blok svg hilang. Obrolan membuka pagar itu, tetapi diagram akan hilang.</value>
+  </data>
+    <data name="ChatPresentationHintFailed" xml:space="preserve">
+    <value>Tabel rusak, svg tidak dapat dibaca, atau teks berisi HTML mentah, gambar jarak jauh, atau tag think. Obrolan hanya menggambar tabel markdown dan blok svg, sehingga model yang tidak menjaga struktur akan menampilkan tabel rusak dan tanpa diagram. Contoh ditampilkan sebagaimana digambar obrolan di samping garis dasar.</value>
+  </data>
+    <data name="ObservedDialect1" xml:space="preserve">
+    <value>Dialek DeepSeek</value>
+  </data>
+    <data name="ObservedDialect2" xml:space="preserve">
+    <value>Tanpa dialek</value>
+  </data>
+    <data name="ObservedDialect3" xml:space="preserve">
+    <value>Upaya penalaran</value>
+  </data>
+    <data name="ObservedDialect4" xml:space="preserve">
+    <value>Penalaran OpenRouter</value>
+  </data>
+    <data name="ObservedDialect5" xml:space="preserve">
+    <value>Bendera enable thinking</value>
+  </data>
+    <data name="ObservedDialect6" xml:space="preserve">
+    <value>Argumen templat obrolan (kwargs)</value>
+  </data>
+    <data name="ObservedDialect0" xml:space="preserve">
+    <value>Tidak ada dialek yang membungkam penalaran</value>
+  </data>
+    <data name="ObservedReasoningField0" xml:space="preserve">
+    <value>Tidak ada penalaran yang datang</value>
+  </data>
+    <data name="ObservedReasoningField1" xml:space="preserve">
+    <value>Bidang konten penalaran</value>
+  </data>
+    <data name="ObservedReasoningField2" xml:space="preserve">
+    <value>Bidang penalaran</value>
+  </data>
+    <data name="ObservedReasoningField3" xml:space="preserve">
+    <value>Tag think di dalam teks</value>
+  </data>
+    <data name="ObservedPresentation0" xml:space="preserve">
+    <value>Strukturnya benar</value>
+  </data>
+    <data name="ObservedPresentation1" xml:space="preserve">
+    <value>Dibungkus dalam pagar markdown</value>
+  </data>
+    <data name="ObservedPresentation2" xml:space="preserve">
+    <value>Blok svg hilang</value>
+  </data>
+    <data name="ObservedPresentation3" xml:space="preserve">
+    <value>Tabel rusak</value>
+  </data>
+    <data name="ObservedPresentation4" xml:space="preserve">
+    <value>svg tidak dapat dibaca</value>
+  </data>
+    <data name="ObservedPresentation5" xml:space="preserve">
+    <value>HTML mentah di dalam teks</value>
+  </data>
+    <data name="ObservedPresentation6" xml:space="preserve">
+    <value>Gambar jarak jauh</value>
+  </data>
+    <data name="ObservedPresentation7" xml:space="preserve">
+    <value>Tag think di dalam teks</value>
+  </data>
+</root>

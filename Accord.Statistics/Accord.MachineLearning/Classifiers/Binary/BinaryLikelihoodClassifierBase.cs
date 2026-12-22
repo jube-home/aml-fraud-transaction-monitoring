@@ -255,7 +255,7 @@ namespace Accord.MachineLearning
         /// <param name="input">The input vector.</param>
         public double LogLikelihood(TInput input)
         {
-            return LogLikelihood(new[] { input })[0];
+            return LogLikelihood([input])[0];
         }
 
         /// <summary>
@@ -304,7 +304,7 @@ namespace Accord.MachineLearning
         /// <returns>System.Double[].</returns>
         public double[] LogLikelihoods(TInput input, double[] result)
         {
-            return LogLikelihoods(new[] { input }, new[] { result })[0];
+            return LogLikelihoods([input], [result])[0];
         }
 
         /// <summary>
@@ -352,7 +352,7 @@ namespace Accord.MachineLearning
         public double LogLikelihood(TInput input, out bool decision)
         {
             var d = new bool[1];
-            var s = LogLikelihood(new[] { input }, ref d)[0];
+            var s = LogLikelihood([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -367,7 +367,7 @@ namespace Accord.MachineLearning
         public double LogLikelihood(TInput input, out double decision)
         {
             var d = new double[1];
-            var s = LogLikelihood(new[] { input }, ref d)[0];
+            var s = LogLikelihood([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -382,7 +382,7 @@ namespace Accord.MachineLearning
         public double LogLikelihood(TInput input, out int decision)
         {
             var d = new int[1];
-            var s = LogLikelihood(new[] { input }, ref d)[0];
+            var s = LogLikelihood([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -490,7 +490,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -514,7 +514,7 @@ namespace Accord.MachineLearning
         {
             var d = new double[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -538,7 +538,7 @@ namespace Accord.MachineLearning
         {
             var d = new int[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -557,7 +557,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = Vector.OneHot(d[0], createOrReuse(input, decision));
             return s;
         }
@@ -577,7 +577,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = Vector.OneHot(d[0], createOrReuse(input, decision));
             return s;
         }
@@ -597,7 +597,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = Vector.OneHot(d[0], createOrReuse(input, decision));
             return s;
         }
@@ -948,7 +948,7 @@ namespace Accord.MachineLearning
         /// <param name="input">The input vector.</param>
         public double Probability(TInput input)
         {
-            return Probability(new[] { input })[0];
+            return Probability([input])[0];
         }
 
         // Input, classIndex
@@ -1040,7 +1040,7 @@ namespace Accord.MachineLearning
         /// <returns>System.Double[].</returns>
         public double[] Probabilities(TInput input, double[] result)
         {
-            return Probabilities(new[] { input }, new[] { result })[0];
+            return Probabilities([input], [result])[0];
         }
 
         /// <summary>
@@ -1093,7 +1093,7 @@ namespace Accord.MachineLearning
         public double Probability(TInput input, out bool decision)
         {
             var d = new bool[1];
-            var s = Probability(new[] { input }, ref d)[0];
+            var s = Probability([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -1108,7 +1108,7 @@ namespace Accord.MachineLearning
         public double Probability(TInput input, out double decision)
         {
             var d = new double[1];
-            var s = Probability(new[] { input }, ref d)[0];
+            var s = Probability([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -1123,7 +1123,7 @@ namespace Accord.MachineLearning
         public double Probability(TInput input, out int decision)
         {
             var d = new int[1];
-            var s = Probability(new[] { input }, ref d)[0];
+            var s = Probability([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -1229,7 +1229,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -1253,7 +1253,7 @@ namespace Accord.MachineLearning
         {
             var d = new double[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -1277,7 +1277,7 @@ namespace Accord.MachineLearning
         {
             var d = new int[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -1297,7 +1297,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = Vector.OneHot(d[0], createOrReuse(input, decision));
             return s;
         }
@@ -1317,7 +1317,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = Vector.OneHot(d[0], createOrReuse(input, decision));
             return s;
         }
@@ -1337,7 +1337,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = LogLikelihoods(new[] { input }, ref d, r)[0];
+            var s = LogLikelihoods([input], ref d, r)[0];
             decision = Vector.OneHot(d[0], createOrReuse(input, decision));
             return s;
         }

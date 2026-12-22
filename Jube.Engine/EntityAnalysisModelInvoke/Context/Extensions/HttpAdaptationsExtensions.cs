@@ -11,12 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptations;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
+using Jube.HttpAdaptationProtocol;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -26,6 +30,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
     {
         public static async Task<Context> ExecuteHttpAdaptationsAsync(this Context context)
         {
+            if (!context.Effects.Allows(ReplayEffect.HttpAdaptationCall))
+            {
+                CarryArchivedHttpAdaptations(context);
+
+                return context;
+            }
+
             context.TraceLog($"will begin processing adaptations.");
 
             var stopwatch = Stopwatch.StartNew();
@@ -52,6 +63,34 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return context;
         }
 
+        private static void CarryArchivedHttpAdaptations(Context context)
+        {
+            var payload = context.EntityAnalysisModelInstanceEntryPayload;
+            var archived = payload.ArchivedTransaction;
+
+            if (archived == null)
+            {
+                context.TraceLog(
+                    $"is reprocessing without an archived transaction, so there is no HTTP Adaptation value to carry over.");
+
+                return;
+            }
+
+            foreach (var (name, adaptation) in archived.HttpAdaptation)
+            {
+                payload.HttpAdaptation[name] = adaptation;
+            }
+
+            foreach (var modelAdaptation in context.Snapshot.EntityAnalysisModelAdaptations
+                         .Where(modelAdaptation => archived.HttpAdaptation.ContainsKey(modelAdaptation.Name)))
+            {
+                context.ArchiveHttpAdaptation(modelAdaptation);
+            }
+
+            context.TraceLog(
+                $"is reprocessing, so no HTTP Adaptation is called and {archived.HttpAdaptation.Count} archived HTTP Adaptation values are carried over unchanged.");
+        }
+
         private static async Task IterateAndProcessAsync(Context context, Dictionary<string, TaskPerformance> items)
         {
             foreach (var modelAdaptation in context.Snapshot.EntityAnalysisModelAdaptations)
@@ -64,9 +103,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     var timed = await TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HttpAdaptation,
                         async () =>
                         {
-                            var adaptation = await context.RecallHttpEndpointAsync(modelAdaptation,
-                                context.EntityAnalysisModel.JsonSerializationHelper
-                                    .DefaultJsonSerializerSettingsSettings).ConfigureAwait(false);
+                            var before = await context.RaiseBeforeAsync<Adaptation>(
+                                    InlineScriptEventKind.HttpAdaptation, modelAdaptation.Id, null,
+                                    modelAdaptation.Name)
+                                .ConfigureAwait(false);
+
+                            var adaptation = before.Cancel
+                                ? before.Value
+                                : await context.RecallHttpEndpointAsync(modelAdaptation,
+                                    context.EntityAnalysisModel.JsonSerializationHelper
+                                        .DefaultJsonSerializerSettingsSettings).ConfigureAwait(false);
+
+                            adaptation = (await context.RaiseAfterAsync(InlineScriptEventKind.HttpAdaptation,
+                                    modelAdaptation.Id, null, modelAdaptation.Name, adaptation)
+                                .ConfigureAwait(false)).Value;
+
+                            if (adaptation == null)
+                            {
+                                return;
+                            }
 
                             context.EntityAnalysisModelInstanceEntryPayload.HttpAdaptation[modelAdaptation.Name] =
                                 adaptation;

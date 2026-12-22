@@ -38,10 +38,9 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var items = s.Items;
+            var items = Spec.Items;
             ChartLimits.Categories(items.Count);
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
             var extent = new Extent();
             extent.Add(0);
 
@@ -56,12 +55,13 @@ namespace Jube.Charting.Charts
                 }
             }
 
-            var summary = (s.Thick ? "Linear gauge" : "Bullet chart") + " with " + items.Count + " measures: " +
+            var summary = (Spec.Thick ? "Linear gauge" : "Bullet chart") + " with " + items.Count + " measures: " +
                           string.Join("; ", items.Take(6).Select(i =>
                               TextMetrics.Truncate(i.Label, 100, 12) + " " + format(i.Value) +
                               (i.Target is { } tg ? " against target " + format(tg) : string.Empty))) + ".";
 
-            var canvas = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], 1, [], true);
+            var canvas = new ChartCanvas(Spec.Options with { Legend = LegendPosition.None }, id, summary, [], 1, [],
+                true);
             canvas.LimitInteractive(items.Count);
             var labelWidth = Math.Min(TextMetrics.MaxWidth(items.Select(i => i.Label), 12), canvas.Width * 0.3);
             var plot = canvas.Frame(labelWidth, 20);
@@ -70,7 +70,7 @@ namespace Jube.Charting.Charts
                 plot.Left,
                 plot.Right, AxisKind.Linear, (int)Math.Clamp(plot.Width / 80, 3, 10));
 
-            var ticks = AxisFactory.ToTicks(scale, values, s.ValueFormat);
+            var ticks = AxisFactory.ToTicks(scale, values, Spec.ValueFormat);
             canvas.Begin();
 
             foreach (var t in ticks)
@@ -81,7 +81,7 @@ namespace Jube.Charting.Charts
 
             canvas.XAxis(ticks);
             var band = new BandScale(Math.Max(items.Count, 1), plot.Top, plot.Bottom, 0.35);
-            var height = Math.Min(band.Bandwidth, s.Thick ? 40 : 30);
+            var height = Math.Min(band.Bandwidth, Spec.Thick ? 40 : 30);
 
             for (var i = 0; i < items.Count; i++)
             {
@@ -89,12 +89,13 @@ namespace Jube.Charting.Charts
                 var cy = band.Center(i);
                 canvas.Text(plot.Left - 8, cy, TextMetrics.Truncate(item.Label, labelWidth, 12), "tk end mid");
                 var top = cy - height / 2;
-                var edges = new List<double> { scale.DomainMin };
-
-                edges.AddRange((item.Thresholds ?? []).Where(double.IsFinite).OrderBy(v => v)
-                    .Where(v => v > scale.DomainMin && v < scale.DomainMax));
-
-                edges.Add(scale.DomainMax);
+                List<double> edges =
+                [
+                    scale.DomainMin,
+                    .. (item.Thresholds ?? []).Where(double.IsFinite).OrderBy(v => v)
+                    .Where(v => v > scale.DomainMin && v < scale.DomainMax),
+                    scale.DomainMax
+                ];
 
                 for (var b = 0; b + 1 < edges.Count; b++)
                 {
@@ -124,7 +125,7 @@ namespace Jube.Charting.Charts
                 canvas.OpenMark(0, string.Join(", ", rows.Select(r => r.Text)));
                 var v0 = scale.Map(0);
                 var v1 = scale.Map(item.Value);
-                var barHeight = height / (s.Thick ? 1.6 : 3);
+                var barHeight = height / (Spec.Thick ? 1.6 : 3);
 
                 canvas.W.Empty("rect", ("class", "bar m"), ("x", Num.F(Math.Min(v0, v1))),
                     ("y", Num.F(cy - barHeight / 2)),

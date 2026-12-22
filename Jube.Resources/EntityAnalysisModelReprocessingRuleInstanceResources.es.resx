@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="StatusIdInvalid" xml:space="preserve">
+    <value>El estado debe ser No asignado, Asignado, Recuento inicial, En proceso, Completado o Fallido.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="EntityAnalysisModelReprocessingRuleIdInvalid" xml:space="preserve">
+    <value>Se requiere una regla de reprocesamiento válida.</value>
+  </data>
+    <data name="EntityAnalysisModelReprocessingRuleIdNotFound" xml:space="preserve">
+    <value>No se encontró la regla de reprocesamiento.</value>
+  </data>
+    <data name="AvailableCountRange" xml:space="preserve">
+    <value>El recuento disponible no puede ser negativo.</value>
+  </data>
+    <data name="SampledCountRange" xml:space="preserve">
+    <value>El recuento muestreado no puede ser negativo.</value>
+  </data>
+    <data name="MatchedCountRange" xml:space="preserve">
+    <value>El recuento de coincidencias no puede ser negativo.</value>
+  </data>
+    <data name="ProcessedCountRange" xml:space="preserve">
+    <value>El recuento procesado no puede ser negativo.</value>
+  </data>
+    <data name="ErrorCountRange" xml:space="preserve">
+    <value>El recuento de errores no puede ser negativo.</value>
+  </data>
+    <data name="AlreadyHasActiveInstance" xml:space="preserve">
+    <value>Esta regla de reprocesamiento ya tiene una instancia de reprocesamiento sin completar.</value>
+  </data>
+    <data name="RuleInactive" xml:space="preserve">
+    <value>La regla de reprocesamiento no está activa. Actívela y guárdela antes de solicitar una ejecución.</value>
+  </data>
+    <data name="ModelInactive" xml:space="preserve">
+    <value>El modelo de esta regla de reprocesamiento no está activo.</value>
+  </data>
+    <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>Una ejecución de reprocesamiento de la regla '{0}' en este modelo no ha terminado. Solo puede haber una ejecución sin terminar por modelo a la vez.</value>
+  </data>
+    <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>Una ejecución de reprocesamiento de otra regla en este modelo no ha terminado. Solo puede haber una ejecución sin terminar por modelo a la vez.</value>
+  </data>
+    <data name="FailureUnexpected" xml:space="preserve">
+    <value>La ejecución de reprocesamiento se detuvo por un error inesperado. Consulte el registro del motor.</value>
+  </data>
+    <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>No se pudo cargar la regla de reprocesamiento.</value>
+  </data>
+    <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>La regla de reprocesamiento está vacía o no se puede analizar.</value>
+  </data>
+    <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>La regla de reprocesamiento no compila.</value>
+  </data>
+    <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>La regla de reprocesamiento compilada no expone una función Match.</value>
+  </data>
+    <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>El intervalo de reprocesamiento no es válido.</value>
+  </data>
+</root>

@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>Pekerjaan mengantre untuk thread di thread pool</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>Rata-rata jumlah item pekerjaan yang menunggu di antrean thread pool .NET sebuah node selama rentang. Node yang sehat menjaganya tetap nol; rata-rata di atas satu berarti permintaan dan timer sedang menunggu thread, yang menunda respons dan membuat batas waktu terpicu terlambat.</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>Antrean thread pool melonjak</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbesar item pekerjaan yang terlihat menunggu di antrean thread pool .NET sebuah node dalam rentang. Lonjakan sedalam ini berarti node kekurangan thread setidaknya selama satu sampel.</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>Thread sibuk jauh lebih banyak daripada core</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak worker thread pool yang sibuk bersamaan pada sebuah node, dibagi jumlah prosesornya. Jauh di atas jumlah core berarti thread sedang terblokir alih-alih bekerja.</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>Kontainer dibatasi CPU-nya</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>Jumlah periode penjadwal dalam rentang ketika kontainer sebuah node menghabiskan seluruh kuota CPU-nya dan dijeda hingga periode berikutnya. Setiap pembatasan menambahkan jeda hingga satu periode pada setiap permintaan.</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>Garbage collection menjeda node</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>Porsi rentang yang dihabiskan sebuah node dalam keadaan dijeda untuk garbage collection.</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>Node hampir menggunakan seluruh CPU-nya</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>Waktu CPU yang digunakan sebuah node selama rentang sebagai porsi dari yang diizinkan oleh core-nya, atau oleh batas kontainernya.</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>Kontainer mendekati batas memorinya</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>Penggunaan memori tertinggi kontainer sebuah node dalam rentang sebagai porsi dari batasnya. Pada batas tersebut kontainer dihentikan paksa.</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>Thread saling berebut lock</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>Berapa kali per detik sebuah thread pada node harus menunggu lock yang dipegang thread lain.</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel metrik runtime .NET telah berhenti</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel metrik runtime .NET terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan runtime .NET tidak dapat dibaca</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan runtime .NET gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>Pekerjaan latar belakang terus gagal</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>Jumlah proses berturut-turut yang gagal dari sebuah pekerjaan latar belakang pada sampel terakhirnya dalam rentang. Tiga atau lebih adalah titik ketika platform sendiri mencatat pekerjaan tersebut sebagai gagal.</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>Pekerjaan latar belakang tampak macet</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>Berapa lama sebuah pekerjaan latar belakang telah berada di dalam satu siklus pada sampel terakhirnya dalam rentang. Sepuluh menit adalah nilai bawaan platform sendiri untuk menyatakan pekerjaan macet.</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>Sebagian besar proses pekerjaan latar belakang gagal</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>Porsi proses sebuah pekerjaan latar belakang dalam rentang yang gagal.</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel penghitung pekerjaan latar belakang telah berhenti</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel penghitung pekerjaan latar belakang terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan pekerjaan latar belakang tidak dapat dibaca</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan pekerjaan latar belakang gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>Antrean latar belakang menumpuk</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>Jumlah item yang ditampung sebuah antrean latar belakang pada sampel terakhirnya dalam rentang. Sepuluh ribu adalah nilai bawaan platform sendiri untuk mencatat antrean sebagai menumpuk; pekerjaan di dalamnya menunggu lebih lama dari biasanya.</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>Antrean latar belakang membuang pekerjaan</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>Jumlah item yang dibuang sebuah antrean latar belakang dalam rentang karena antrean penuh. Pekerjaan yang dibuang hilang.</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>Pekerjaan telah lama menunggu di antrean</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>Waktu terlama sebuah item menunggu di antrean latar belakang pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>Peluncuran proses mati di outbox</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>Jumlah baris outbox proses yang berstatus Dead pada sampel terakhir dalam rentang. Baris mati adalah peluncuran proses yang hilang; baris ini tidak pernah dicoba ulang.</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>Antrean AMQP berisi pesan tanpa consumer</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>Jumlah pesan yang ditampung sebuah antrean AMQP pada sampel terakhirnya dalam rentang saat tidak memiliki consumer, sehingga tidak ada yang mengosongkannya.</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>Pool koneksi database hampir habis</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak koneksi database yang digunakan sebuah node pada suatu sampel dalam rentang sebagai porsi dari jumlah maksimum yang diizinkan pool-nya. Pada batas tersebut, permintaan menunggu koneksi.</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel penghitung antrean latar belakang telah berhenti</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel penghitung antrean latar belakang terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan antrean latar belakang tidak dapat dibaca</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan antrean latar belakang gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>Antrean pesan menumpuk</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>Jumlah pesan yang ditampung sebuah antrean milik suatu tenant dan model pada sampel terakhirnya dalam rentang. Pekerjaan di dalamnya menunggu lebih lama dari biasanya.</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>Pesan dikembalikan ke antreannya</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>Jumlah pesan yang dikembalikan node ke kepala antrean dalam rentang setelah terjadi kegagalan. Pesan tersebut dicoba lagi hingga berhasil.</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>Pesan dipindahkan ke dead letter</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>Jumlah pesan dari sebuah antrean yang ditulis ke tabel dead letter dalam rentang. Pesan tersebut tidak diproses hingga operator memutarnya ulang.</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>Antrean pesan tidak berkurang</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>Jumlah pesan yang ditampung sebuah antrean pada sampel terakhirnya dalam rentang ketika tidak ada node yang memproses satu pun pesannya sepanjang rentang.</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan penghitung antrean pesan tidak dapat dibaca</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan penghitung antrean pesan gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>Load balancer memiliki server yang tidak aktif</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>1 jika load balancer melaporkan sebuah server sebagai up, open, atau unchecked pada sampel terakhirnya dalam rentang, jika tidak, 0. Server yang tidak aktif tidak menerima lalu lintas.</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>Pemeriksaan kesehatan load balancer gagal</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>Jumlah pemeriksaan kesehatan sebuah server yang dihitung gagal oleh load balancer dalam rentang.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>Sebuah server menjawab dengan error</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>Porsi respons sebuah server dalam rentang yang berupa 5xx, dari gabungan respons 2xx dan 5xx-nya. Hanya dievaluasi jika ada setidaknya dua puluh respons.</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>Permintaan mengantre di load balancer</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak permintaan yang diantrekan load balancer untuk sebuah server pada suatu sampel dalam rentang. Adanya antrean berarti server tidak memiliki slot kosong.</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>Sebuah target tidak dapat dijangkau melalui load balancer</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>Porsi probe melalui load balancer ke sebuah target yang gagal dalam rentang.</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>Koneksi melalui load balancer lambat</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>Waktu terlama yang dibutuhkan sebuah probe untuk terhubung ke target melalui load balancer dalam rentang. Pada jaringan lokal, koneksi membutuhkan sekitar satu milidetik.</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>Jaringan overlay tidak sepakat tentang sebuah layanan</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>Porsi sampel dalam rentang ketika alamat yang di-resolve jaringan overlay untuk sebuah layanan berbeda dari alamat tugas-tugasnya yang sedang berjalan. Lalu lintas yang dikirim ke alamat tanpa tugas di baliknya akan menggantung.</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel status load balancer telah berhenti</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel status load balancer terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan load balancer dan jaringan overlay tidak dapat dibaca</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan load balancer dan jaringan overlay gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>Pembayaran tertahan melewati waktu jatuh temponya</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>Jumlah pembayaran sebuah model yang masih tertahan meskipun periode penahanan dari rentang nilai yang menahannya telah lewat pada akhir rentang. Tidak ada yang melepaskan atau menolaknya secara otomatis. Subjeknya adalah model.</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan pembayaran tertahan tidak dapat dibaca</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan pembayaran tertahan gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>Pemanggilan melewati batas waktu asinkron implisit</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>Porsi pemanggilan sebuah model pada sebuah node dalam rentang yang melewati batas waktu asinkron implisit dan dijawab dengan head record. Hanya dievaluasi jika ada setidaknya dua puluh.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>Pemanggilan gagal setelah pemanggilnya dijawab</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>Jumlah pemanggilan sebuah model pada sebuah node dalam rentang yang melewati batas waktu bagi pemanggil lalu gagal di latar belakang, sehingga transaksi tidak diproses.</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>Sebuah pemanggilan model sangat lambat</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>Waktu terlama yang dibutuhkan satu pemanggilan model pada sebuah node dalam rentang, diukur di dalam mesin.</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>Pemanggilan model rata-rata lambat</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>Rata-rata waktu yang dibutuhkan satu pemanggilan model pada sebuah node dalam rentang, diukur di dalam mesin. Hanya dievaluasi jika ada setidaknya dua puluh.</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>Pemanggilan mencatat langkah yang lambat</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>Berapa kali sebuah langkah dalam pemanggilan model pada sebuah node melampaui ambang peringatannya dalam rentang.</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>Pemanggilan asinkron menumpuk</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>Jumlah pemanggilan asinkron yang menunggu pada sebuah node pada sampel terakhir dalam rentang.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>Banyak pemanggilan yang melewati batas waktu masih berjalan</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak pemanggilan yang masih berjalan di latar belakang pada sebuah node setelah melewati batas waktu bagi pemanggilnya, pada suatu sampel dalam rentang. Node yang tidak mampu mengimbangi akan menumpuknya.</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>Pembuatan kasus menumpuk</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>Jumlah kasus yang menunggu untuk dibuat pada sebuah node pada sampel terakhir dalam rentang.</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>Notifikasi menumpuk</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>Jumlah notifikasi yang menunggu untuk dikirim pada sebuah node pada sampel terakhir dalam rentang.</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>Webhook menumpuk</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>Jumlah webhook yang menunggu untuk dikirim pada sebuah node pada sampel terakhir dalam rentang.</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>Penandaan menumpuk</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>Jumlah tag yang menunggu untuk ditulis pada sebuah node pada sampel terakhir dalam rentang.</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel penghitung model mesin telah berhenti</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel penghitung model mesin terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan penghitung model mesin tidak dapat dibaca</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan penghitung model mesin gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>Sebuah node mesin berhenti melapor</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>Jumlah detik sejak sebuah node mesin terakhir melaporkan bahwa ia masih hidup. Dua menit adalah toleransi platform sendiri untuk menyatakan node hidup. Hanya dievaluasi untuk rentang yang berakhir sekarang, dan hanya untuk node yang terdengar dalam satu jam terakhir.</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>Sinkronisasi model mencatat error</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>Jumlah error yang tercatat saat node mesin memuat atau mengompilasi konfigurasi model dalam rentang.</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan node mesin tidak dapat dibaca</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan node mesin gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>Permintaan berakhir dengan error</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>Porsi permintaan yang ditangani sebuah node dalam rentang yang berakhir dengan error. Hanya dievaluasi jika ada setidaknya lima puluh.</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>Callback melewati batas waktu</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>Porsi permintaan callback pada sebuah node dalam rentang yang menunggu hasil hingga melewati batas waktu. Hanya dievaluasi jika ada setidaknya sepuluh.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>Server web sendiri membutuhkan lebih dari satu detik untuk menjawab</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>Waktu terlama yang dibutuhkan server web sebuah node untuk menjawab permintaan ke sebuah rute dalam rentang, diukur oleh server sejak permintaan tiba hingga respons ditulis. Tidak memerlukan load balancer. Jika pemanggil mengalami batas waktu sementara nilai ini tetap rendah, waktu tersebut hilang sebelum permintaan mencapai node atau setelah respons meninggalkannya. Rute yang menahan stream tetap terbuka tidak diikutkan.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>Server web rata-rata lambat</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>Rata-rata waktu yang dibutuhkan server web sebuah node untuk menjawab permintaan ke sebuah rute dalam rentang, diukur oleh server. Hanya dievaluasi jika ada setidaknya dua puluh permintaan. Rute yang menahan stream tetap terbuka tidak diikutkan.</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>Sebuah rute menjawab dengan error server</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>Porsi permintaan ke sebuah rute pada sebuah node dalam rentang yang dijawab server web dengan status 5xx. Hanya dievaluasi jika ada setidaknya lima puluh.</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>Koneksi mengantre di server web</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak koneksi yang telah diterima server web sebuah node tetapi belum mulai dilayani, pada suatu sampel dalam rentang. Koneksi mengantre di sini ketika thread pool tidak memiliki thread kosong untuk memulainya, yang dialami pemanggil sebagai respons lambat yang tidak terlihat pada pengukuran waktu server itu sendiri.</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>Permintaan mengantre di server web</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak permintaan yang telah diterima server web sebuah node pada koneksi terbuka tetapi belum mulai dilayani, pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>Banyak permintaan berjalan bersamaan</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak permintaan yang dilayani server web sebuah node pada saat yang sama, pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel penghitung HTTP telah berhenti</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel penghitung HTTP terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan penghitung HTTP tidak dapat dibaca</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan penghitung HTTP gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>Sesi database menunggu lock</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak sesi database yang menunggu lock pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>Sebuah kueri database berjalan lama</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>Waktu terlama sebuah kueri telah berjalan pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>Database mendeteksi deadlock</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>Jumlah deadlock yang dideteksi database dalam rentang.</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>Sebuah replika tertinggal dari primary</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>Seberapa jauh terbesar sebuah replika tertinggal dari primary pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>Database membaca dari disk</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>Porsi terendah pembacaan blok yang dilayani database dari memori pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>Banyak transaksi database di-rollback</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>Porsi transaksi dalam rentang yang di-rollback. Hanya dievaluasi jika ada setidaknya seratus.</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>Sebuah standby lambat melakukan replay</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>Seberapa jauh terbesar sebuah standby tertinggal dalam me-replay apa yang telah diterimanya, pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>Database mencatat error</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>Jumlah baris yang dicatat database pada level error atau lebih parah dalam rentang.</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel metrik Postgres telah berhenti</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel metrik Postgres terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan metrik Postgres tidak dapat dibaca</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan metrik Postgres gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>Sebuah node tidak terhubung ke cache</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>1 jika sebuah node terhubung ke cache pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>Perintah cache menumpuk</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak perintah cache yang telah dikirim atau diantrekan sebuah node dan belum dijawab, pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>Koneksi cache gagal</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>Berapa kali koneksi dari sebuah node ke cache gagal dalam rentang.</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>Klien cache melaporkan error internal</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>Jumlah error internal yang dilaporkan klien cache sebuah node dalam rentang.</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>Cache mendekati batas memorinya</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>Memori terbanyak yang digunakan cache pada suatu sampel dalam rentang sebagai porsi dari batasnya, jika memiliki batas.</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>Cache mengeluarkan key</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>Jumlah key yang dikeluarkan cache karena kekurangan memori dalam rentang. State yang dikeluarkan dihitung ulang atau hilang.</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>Klien cache terblokir</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak klien yang terblokir menunggu cache pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>Cache mencatat perintah yang lambat</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>Jumlah perintah yang dicatat cache sebagai lambat dalam rentang.</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>Koneksi cache terputus atau dipulihkan</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>Jumlah kegagalan dan pemulihan koneksi cache yang dicatat sebuah node dalam rentang.</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>Tidak ada instans dengan ketersediaan tinggi RESP yang diaktifkan</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>1 jika ada instans yang mengaktifkan orkestrator RESP untuk store yang dapat dikelolanya pada suatu sampel dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>Tidak ada leader orkestrator RESP</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>1 jika sebuah instans melihat leader pada sampel terakhirnya dalam rentang, jika tidak, 0. Tanpa leader, tidak ada yang membentuk atau memperbaiki store.</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>Kuorum etcd orkestrator RESP tidak terpenuhi</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>1 jika sebuah instans memiliki kuorum etcd pada sampel terakhirnya dalam rentang, jika tidak, 0. Tanpanya, failover tidak dapat terjadi.</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>Kuorum observer orkestrator RESP tidak terpenuhi</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>1 jika cukup banyak observer yang hidup untuk menyatakan primary mati pada sampel terakhir sebuah instans dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>Cache tidak memiliki redundansi</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>1 jika sebuah instans tidak melihat replika yang mampu mengambil alih, atau tidak melihat primary, pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>Sebuah replika cache tertinggal</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>Jumlah byte terbesar sebuah replika tertinggal dari primary pada suatu sampel sebuah instans dalam rentang.</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>Cache melakukan failover</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>Jumlah failover yang dimulai orkestrator RESP dalam rentang.</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>Failover cache kehilangan penulisan</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>Perkiraan jumlah byte penulisan yang hilang akibat failover yang selesai dalam rentang.</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>Failover cache ditahan</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>Berapa kali orkestrator RESP menahan diri dari failover dalam rentang.</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel metrik cache RESP telah berhenti</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel metrik cache RESP terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan metrik cache RESP tidak dapat dibaca</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan metrik cache RESP gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>Sebuah anggota etcd tidak sehat</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>1 jika sebuah anggota etcd melaporkan dirinya sehat pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>Sebuah anggota etcd tidak melihat leader</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>1 jika sebuah anggota etcd dapat melihat leader pada sampel terakhirnya dalam rentang, jika tidak, 0. Tanpa leader, kluster tidak dapat menentukan node database mana yang menjadi primary.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>Leader etcd berganti</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>Berapa kali sebuah anggota etcd melihat leader berganti dalam rentang.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>etcd memunculkan alarm</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>Jumlah alarm yang dimunculkan sebuah anggota etcd pada sampel terakhirnya dalam rentang.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>etcd kehabisan ruang dan menolak penulisan</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>1 jika sebuah anggota etcd memunculkan alarm NOSPACE pada sampel terakhirnya dalam rentang, jika tidak, 0. Kluster database tidak dapat memegang leader lock atau melakukan failover hingga alarm dinonaktifkan.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>Database etcd tumbuh mendekati kuotanya</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>Ukuran terbesar database sebuah anggota etcd pada suatu sampel dalam rentang. Pada kuota tersebut etcd menolak penulisan. Pastikan auto-compaction berjalan dan kuota telah dinaikkan.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>Proposal etcd gagal</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>Jumlah proposal yang gagal di-commit sebuah anggota etcd dalam rentang.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd lambat menulis ke disk</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>Rata-rata waktu tertinggi yang dibutuhkan sebuah anggota etcd untuk mem-flush log-nya ke disk pada suatu sampel dalam rentang. Disk yang lambat membuat pemilihan leader lebih mungkin terjadi.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>Sebuah node database tertinggal jauh</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>Seberapa jauh terbesar sebuah node database tertinggal dari primary pada suatu sampel dalam rentang.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>Sebuah node database menunggu restart</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>1 jika sebuah node database memiliki perubahan konfigurasi yang menunggu restart pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>Kluster database tidak memiliki leader lock</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>1 jika sebuah node database melihat kluster tanpa leader lock pada sampel terakhirnya dalam rentang, jika tidak, 0. Selama kondisi ini berlangsung, tidak ada node yang menjadi primary.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>Replay dijeda pada sebuah node database</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>1 jika replay dijeda pada sebuah node database pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>Kluster database berubah keadaan</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>Jumlah perubahan peran, keadaan, atau timeline yang dicatat kluster database dalam rentang, seperti failover.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>Kluster etcd berubah keadaan</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>Jumlah perubahan leader, kesehatan, atau keanggotaan yang dicatat kluster etcd dalam rentang.</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel status etcd dan Patroni telah berhenti</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel status etcd dan Patroni terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan status etcd dan Patroni tidak dapat dibaca</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan status etcd dan Patroni gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>Sebuah kontainer dimulai ulang</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>Berapa kali sebuah kontainer dimulai ulang dalam rentang.</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>Sebuah kontainer dihentikan paksa karena memori</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>1 jika sebuah kontainer telah dihentikan paksa karena kehabisan memori pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>Sebuah kontainer mendekati batas memorinya</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>Memori terbanyak yang digunakan sebuah kontainer pada suatu sampel dalam rentang sebagai porsi dari batasnya.</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>Sebuah kontainer mendekati batas prosesnya</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>Jumlah terbanyak proses dan thread yang dimiliki sebuah kontainer pada suatu sampel dalam rentang sebagai porsi dari batasnya.</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>Sebuah kontainer tidak sehat</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>1 jika sebuah kontainer melaporkan dirinya tidak sehat pada sampel terakhirnya dalam rentang, jika tidak, 0.</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Pengambilan sampel metrik kontainer telah berhenti</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Jumlah detik antara sampel metrik kontainer terakhir yang tersimpan dan akhir rentang. Sampel ditulis setiap menit, sehingga jeda selama ini berarti pengambil sampel telah berhenti atau tidak dapat menulis, dan setiap pemeriksaan yang membacanya menjadi buta.</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan metrik kontainer tidak dapat dibaca</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan metrik kontainer gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>Pengarsip mencatat tahap yang lambat</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>Berapa kali sebuah tahap pengarsipan transaksi sebuah model melampaui ambang peringatannya dalam rentang.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Sebuah tahap pengarsip sangat lambat</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>Waktu terlama yang dibutuhkan sebuah tahap pengarsip pada sebuah node dalam rentang. Subjeknya adalah node dan nomor tahap.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>Pembuatan kasus mencatat tahap yang lambat</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>Berapa kali sebuah tahap pembuatan kasus melampaui ambang peringatannya pada sebuah node dalam rentang.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Sebuah tahap pembuatan kasus sangat lambat</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>Waktu terlama yang dibutuhkan sebuah tahap pembuatan kasus pada sebuah node dalam rentang. Subjeknya adalah node dan nomor tahap.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan penghitung pengarsip dan pembuatan kasus tidak dapat dibaca</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan penghitung pengarsip dan pembuatan kasus gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>Aplikasi mencatat error</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>Jumlah baris yang dicatat sebuah node pada level error atau lebih parah dalam rentang.</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>Sebuah kontainer banyak menulis ke stream error-nya</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>Jumlah baris yang ditulis sebuah kontainer ke stream error-nya dalam rentang.</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan log tidak dapat dibaca</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan log gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>Firewall menolak banyak lalu lintas</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>Jumlah permintaan yang dicocokkan oleh web application firewall pada sebuah node dalam rentang.</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>Banyak upaya masuk gagal</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>Jumlah upaya masuk yang gagal dalam rentang.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>Pemindai unggahan tidak menjawab. Unggahan sedang ditolak.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>Jumlah probe ke pemindai unggahan yang gagal pada sebuah node dalam rentang.</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>Unggahan ditolak karena tidak dapat dipindai</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>Jumlah unggahan yang ditolak pada sebuah node dalam rentang karena pemindai tidak tersedia, terlalu lambat, mengalami error, atau kontennya terlalu besar untuknya.</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>Pemindaian malware menolak unggahan</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>Jumlah unggahan yang ditolak sebuah node dalam rentang karena pemindai menemukan ancaman atau memblokir kontennya.</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan peristiwa keamanan tidak dapat dibaca</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan peristiwa keamanan gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>Proses yang dimulai dalam rentang memiliki insiden</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>Jumlah instans sebuah proses yang dimulai dalam rentang dan memiliki insiden, artinya sebuah langkah gagal dan instans tersebut macet.</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan proses tidak dapat dibaca</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan proses gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>Proses Ask Jooby gagal</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>Porsi proses Ask Jooby yang dimulai dalam rentang yang gagal. Hanya dievaluasi jika ada setidaknya lima.</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>Proses Ask Jooby keluar jalur</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>Jumlah proses Ask Jooby yang dimulai dalam rentang yang kesehatannya mencapai keluar jalur.</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>Pemeriksaan proses Ask Jooby tidak dapat dibaca</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>1 jika pemeriksaan proses Ask Jooby gagal atau melewati batas waktu saat membaca datanya, sehingga tidak satu pun dievaluasi dalam proses ini.</value>
+    </data>
+</root>

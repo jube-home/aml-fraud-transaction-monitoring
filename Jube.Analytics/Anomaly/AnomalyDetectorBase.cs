@@ -33,13 +33,7 @@ namespace Jube.Analytics.Anomaly
             {
                 column.Clear();
 
-                foreach (var row in data)
-                {
-                    if (Numerics.IsFinite(row[j]))
-                    {
-                        column.Add(row[j]);
-                    }
-                }
+                column.AddRange(data.Select(row => row[j]).Where(Numerics.IsFinite));
 
                 if (column.Count == 0)
                 {

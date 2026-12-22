@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using System.Text;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -92,17 +93,19 @@ namespace Jube.Service.AskJoobyConversation
 
                 var attachments = files.Where(f => f.AskJoobyMessageId == entry.Id).ToList();
 
-                if (attachments.Count > 0)
+                if (attachments.Count <= 0)
                 {
-                    sb.AppendLine("**Attachments:**");
-
-                    foreach (var file in attachments)
-                    {
-                        sb.AppendLine($"- {FileLink(file)}");
-                    }
-
-                    sb.AppendLine();
+                    continue;
                 }
+
+                sb.AppendLine("**Attachments:**");
+
+                foreach (var file in attachments)
+                {
+                    sb.AppendLine($"- {FileLink(file)}");
+                }
+
+                sb.AppendLine();
             }
         }
 
@@ -116,7 +119,8 @@ namespace Jube.Service.AskJoobyConversation
         private static string FormatDate(DateTime? date)
         {
             return date.HasValue
-                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss") + " UTC"
+                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc)
+                    .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC"
                 : "-";
         }
 

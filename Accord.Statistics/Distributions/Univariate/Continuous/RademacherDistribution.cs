@@ -133,12 +133,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 return 0.5;
             }
 
-            if (k == +1)
-            {
-                return 0.5;
-            }
-
-            return 0.0;
+            return k == +1 ? 0.5 : 0.0;
         }
 
         /// <summary>

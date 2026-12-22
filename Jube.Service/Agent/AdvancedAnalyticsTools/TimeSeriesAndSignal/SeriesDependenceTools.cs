@@ -64,7 +64,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 .ToArray();
 
             return new AutocorrelationResult(
-                Enumerable.Range(0, acf.Length).ToArray(),
+                [.. Enumerable.Range(0, acf.Length)],
                 acf,
                 bound,
                 bartlett,
@@ -102,10 +102,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 .ToArray();
 
             return new AutocorrelationResult(
-                Enumerable.Range(1, pacf.Length).ToArray(),
+                [.. Enumerable.Range(1, pacf.Length)],
                 pacf,
                 bound,
-                Enumerable.Repeat(bound, pacf.Length).ToArray(),
+                [.. Enumerable.Repeat(bound, pacf.Length)],
                 significant,
                 n,
                 confidenceLevel,
@@ -174,7 +174,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 bound,
                 bestIndex < 0 ? 0 : lags[bestIndex],
                 bestIndex < 0 ? double.NaN : correlations[bestIndex],
-                lags.Where((_, i) => !double.IsNaN(correlations[i]) && Math.Abs(correlations[i]) > bound).ToArray(),
+                [.. lags.Where((_, i) => !double.IsNaN(correlations[i]) && Math.Abs(correlations[i]) > bound)],
                 n,
                 bestIndex < 0
                     ? "One of the series is constant so the correlation is undefined."
@@ -302,6 +302,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var v = TimeSeriesGuard.Finite(values, nameof(values), 4);
             TimeSeriesGuard.Unit(alpha, nameof(alpha), false, false);
             var median = TimeSeriesGuard.Median(v);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var signs = v.Where(x => x != median).Select(x => x > median).ToArray();
             var above = signs.Count(s => s);
             var below = signs.Length - above;
@@ -380,7 +381,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var p = TimeSeriesGuard.TwoSidedNormalPValue(z);
             var slope = TimeSeriesGuard.Median(slopes);
-            var intercept = TimeSeriesGuard.Median(v.Select((x, i) => x - slope * i).ToArray());
+            var intercept = TimeSeriesGuard.Median([.. v.Select((x, i) => x - slope * i)]);
             var pairs = n * (n - 1.0) / 2.0;
             var tau = s / pairs;
             var trend = double.IsNaN(p) || p >= alpha ? "NoTrend" : s > 0 ? "Increasing" : "Decreasing";
@@ -467,7 +468,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             if (detrend)
             {
                 TimeSeriesGuard.LinearFit(v, out var intercept, out var slope);
-                work = v.Select((x, i) => x - (intercept + slope * i)).ToArray();
+                work = [.. v.Select((x, i) => x - (intercept + slope * i))];
             }
 
             var acf = TimeSeriesGuard.Autocorrelations(work, limit + 1);
@@ -484,15 +485,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (candidates.Count == 0)
             {
-                return new SeasonalPeriodEstimate(0, double.NaN, bound, Array.Empty<int>(), Array.Empty<double>(),
+                return new SeasonalPeriodEstimate(0, double.NaN, bound, [], [],
                     false,
                     "No autocorrelation peak above the white-noise bound was found.");
             }
 
             var best = candidates.OrderByDescending(k => acf[k]).First();
 
-            return new SeasonalPeriodEstimate(best, acf[best], bound, candidates.ToArray(),
-                candidates.Select(k => acf[k]).ToArray(), true,
+            return new SeasonalPeriodEstimate(best, acf[best], bound, [.. candidates],
+                [.. candidates.Select(k => acf[k])], true,
                 "Period is in observations; multiples of the true period also peak, and the shortest strong peak is usually the fundamental.");
         }
 
@@ -777,7 +778,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 indices[p] = parts.Count == 0 ? double.NaN : TimeSeriesGuard.Mean(parts);
             }
 
-            var centre = TimeSeriesGuard.Mean(indices.Where(x => !double.IsNaN(x)).ToArray());
+            var centre = TimeSeriesGuard.Mean([.. indices.Where(x => !double.IsNaN(x))]);
 
             for (var p = 0; p < period; p++)
             {

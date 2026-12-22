@@ -1,3 +1,6 @@
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
+
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -18,10 +21,9 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
-    using Microsoft.Extensions.Logging.Abstractions;
+    using LinqToDB.Async;
     using Poco;
 
     public class TenantRegistryRepository(DbContext dbContext, string userName)
@@ -45,10 +47,16 @@ namespace Jube.Data.Repository
                                                                      && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
+        public Task<List<TenantRegistry>> GetByIdsIncludingDeletedAsync(IReadOnlyCollection<int> ids,
+            CancellationToken token = default)
+        {
+            return dbContext.TenantRegistry.Where(w => ids.Contains(w.Id)).ToListAsync(token);
+        }
+
         public async Task<IEnumerable<TenantRegistry>> GetByFilterAsync(string filter,
             CancellationToken token = default)
         {
-            var lowerFilter = filter.ToLower();
+            var lowerFilter = filter.ToLowerInvariant();
 
             return await dbContext.TenantRegistry.Where(w => w.Name.ToLower().Contains(lowerFilter)
                                                              && (w.Deleted == 0 || w.Deleted == null))
@@ -65,7 +73,12 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<TenantRegistry> UpdateAsync(TenantRegistry model, CancellationToken token = default)
+        public Task<TenantRegistry> UpdateAsync(TenantRegistry model, CancellationToken token = default)
+        {
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
+        }
+
+        private async Task<TenantRegistry> UpdateVersionedAsync(TenantRegistry model, CancellationToken token)
         {
             var existing = await dbContext.TenantRegistry
                 .FirstOrDefaultAsync(w => w.Id
@@ -84,19 +97,46 @@ namespace Jube.Data.Repository
             model.Landlord = existing.Landlord;
             model.UpdatedUser = userName;
             model.UpdatedDate = DateTime.UtcNow;
-            model.Version = existing.Version + 1;
+            await OptimisticConcurrency.ClaimAsync<TenantRegistry>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+            model.Version = existing.Version.GetValueOrDefault() + 1;
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<TenantRegistry, TenantRegistryVersion>(); }, NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<TenantRegistryVersion>(existing);
+            var audit = TenantRegistryVersionMapper.ToVersion(existing);
             audit.TenantRegistryId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
 
+            if (model.Active != 1)
+            {
+                await ReturnSwitchedUsersHomeAsync(model.Id, token).ConfigureAwait(false);
+            }
+
             return model;
+        }
+
+        private async Task ReturnSwitchedUsersHomeAsync(int tenantRegistryId, CancellationToken token)
+        {
+            var stranded = await (from uit in dbContext.UserInTenant
+                    join ur in dbContext.UserRegistry on uit.User equals ur.Name
+                    join rr in dbContext.RoleRegistry on ur.RoleRegistryGuid equals rr.Guid
+                    where uit.TenantRegistryId == tenantRegistryId
+                          && rr.TenantRegistryId != tenantRegistryId
+                          && rr.TenantRegistryId != null
+                          && (rr.Deleted == 0 || rr.Deleted == null)
+                          && (ur.Deleted == 0 || ur.Deleted == null)
+                    select new { uit.Id, Home = rr.TenantRegistryId.Value })
+                .ToListAsync(token).ConfigureAwait(false);
+
+            foreach (var row in stranded)
+            {
+                await dbContext.UserInTenant.Where(w => w.Id == row.Id)
+                    .Set(s => s.TenantRegistryId, row.Home)
+                    .Set(s => s.SwitchedUser, userName)
+                    .Set(s => s.SwitchedDate, DateTime.UtcNow)
+                    .UpdateAsync(token).ConfigureAwait(false);
+            }
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -104,6 +144,7 @@ namespace Jube.Data.Repository
             var records = await dbContext.TenantRegistry
                 .Where(d => d.Id == id
                             && (d.Locked == 0 || d.Locked == null)
+                            && (d.Landlord == 0 || d.Landlord == null)
                             && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
@@ -114,6 +155,8 @@ namespace Jube.Data.Repository
             {
                 throw new KeyNotFoundException();
             }
+
+            await ReturnSwitchedUsersHomeAsync(id, token).ConfigureAwait(false);
         }
     }
 }

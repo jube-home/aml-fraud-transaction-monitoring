@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,19 +20,61 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Abstraction rule matches recorded against one distinct search key value during the background search key calculation, which is what lets an abstraction be counted without replaying the archive.")]
+    [PrimaryKeyConstraint("PK_ArchiveEntityAnalysisModelAbstractionEntry")]
+    [ForeignKeyConstraint("FK_Truncated_EAMSKCE_EAMSKDVCI",
+        ["EntityAnalysisModelSearchKeyDistinctValueCalculationInstanceId"],
+        "EntityAnalysisModelSearchKeyDistinctValueCalculationInstance", ["Id"])]
+    [TableIndex("IX_ArchiveEntityAnalysisModelAbstractionEntry_CreatedDate_Searc",
+        ["CreatedDate DESC", "SearchKey", "Value"])]
     public class ArchiveEntityAnalysisModelAbstractionEntry
     {
-        [Column] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Nullable] [Key(1)] public string SearchKey { get; set; }
-        [Column] [Nullable] [Key(2)] public string SearchValue { get; set; }
-        [Column] [Nullable] [Key(3)] public double? Value { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
 
-        [Column]
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [ColumnComment(
+            "Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
+        [Key(1)]
+        public string SearchKey { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string SearchValue { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(3)]
+        public double? Value { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
         [Nullable]
         [Key(4)]
         public long? EntityAnalysisModelSearchKeyDistinctValueCalculationInstanceId { get; set; }
 
-        [Column] [Nullable] [Key(5)] public int? EntityAnalysisModelAbstractionRuleId { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? CreatedDate { get; set; }
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int? EntityAnalysisModelAbstractionRuleId { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? CreatedDate { get; set; }
     }
 }

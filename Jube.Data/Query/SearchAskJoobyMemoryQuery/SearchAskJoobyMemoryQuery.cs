@@ -26,7 +26,7 @@ namespace Jube.Data.Query.SearchAskJoobyMemoryQuery
         private const int CandidateLimit = 40;
 
         private const string DecayFactor =
-            "POWER(0.5, EXTRACT(EPOCH FROM (now() - COALESCE(\"CreatedDate\", 'epoch'::timestamp))) " +
+            "POWER(0.5, EXTRACT(EPOCH FROM ((now() at time zone 'utc') - COALESCE(\"CreatedDate\", 'epoch'::timestamp))) " +
             "/ 86400.0 / @halfLifeDays)";
 
         private const string VisibilityPredicate = """
@@ -35,7 +35,7 @@ namespace Jube.Data.Query.SearchAskJoobyMemoryQuery
                                                          AND "CreatedUser" = @userName)
                                                      OR ("ScopeId" = 3 AND "TenantRegistryId" = @tenantRegistryId
                                                          AND "AskJoobyConversationId" = @conversationId::int))
-                                                     AND ("ExpiresAt" IS NULL OR "ExpiresAt" > now())
+                                                     AND ("ExpiresAt" IS NULL OR "ExpiresAt" > (now() at time zone 'utc'))
                                                      AND (@since::timestamp IS NULL OR "CreatedDate" >= @since::timestamp)
                                                      AND (@includeReflections = true OR "KindId" != 2)
                                                    """;

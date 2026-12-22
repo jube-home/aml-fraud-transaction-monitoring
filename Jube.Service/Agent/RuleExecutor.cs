@@ -31,7 +31,7 @@ namespace Jube.Service.Agent
 
         internal static async Task<RuleExecutionResultDto> ExecuteAsync(DbContext dbContext, int tenantRegistryId,
             int entityAnalysisModelId, int ruleParseType, string? ruleText, string propertyName,
-            bool? showOnlyCacheForPayload, bool reprocessing, InvocationContextDto? context,
+            bool? showOnlyCacheForPayload, bool reprocessing, EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token)
         {
             ArgumentNullException.ThrowIfNull(context);
@@ -55,12 +55,15 @@ namespace Jube.Service.Agent
                 {
                     Errors = parsed.ErrorSpans.Count == 0
                         ? [Error(propertyName, "RuleScriptInvalid", parsed.Message ?? "The rule did not compile.")]
-                        : parsed.ErrorSpans.Select(s => new ValidationErrorDto
-                        {
-                            PropertyName = propertyName, ErrorCode = "RuleScriptInvalid", Message = s.Message,
-                            Line = s.Line, Start = s.Start, Length = s.Length
-                        }).ToList(),
-                    NamesRead = parsed.References.Select(r => r.CompletionName).ToList()
+                        :
+                        [
+                            .. parsed.ErrorSpans.Select(s => new ValidationErrorDto
+                            {
+                                PropertyName = propertyName, ErrorCode = "RuleScriptInvalid", Message = s.Message,
+                                Line = s.Line, Start = s.Start, Length = s.Length
+                            })
+                        ],
+                    NamesRead = [.. parsed.References.Select(r => r.CompletionName)]
                 };
             }
 
@@ -83,11 +86,14 @@ namespace Jube.Service.Agent
                 TimedOut = run.TimedOut,
                 DurationMicroseconds = run.DurationMicroseconds,
                 NamesRead = namesRead,
-                UnsetNamesRead = parsed.References
-                    .Where(r => r.Namespace != RuleReference.List &&
-                                (!invocationContext.Values.TryGetValue(r.CompletionName, out var value) ||
-                                 value.Value == null))
-                    .Select(r => r.CompletionName).ToList(),
+                UnsetNamesRead =
+                [
+                    .. parsed.References
+                        .Where(r => r.Namespace != RuleReference.List &&
+                                    (!invocationContext.Values.TryGetValue(r.CompletionName, out var value) ||
+                                     value.Value == null))
+                        .Select(r => r.CompletionName)
+                ],
                 EngineBehaviour = EngineBehaviour(run, ruleParseType)
             };
         }

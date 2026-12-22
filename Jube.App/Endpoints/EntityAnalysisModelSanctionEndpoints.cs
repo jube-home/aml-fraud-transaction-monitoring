@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,40 +46,48 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelSanction");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.ListPermissions)
                 .Produces<List<EntityAnalysisModelSanctionDto>>()
                 .WithName("EntityAnalysisModelSanctionGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.ReadPermissions)
                 .Produces<List<EntityAnalysisModelSanctionDto>>()
                 .WithName("EntityAnalysisModelSanctionGetByEntityAnalysisModelId");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.ReadPermissions)
                 .Produces<EntityAnalysisModelSanctionDto>()
                 .WithName("EntityAnalysisModelSanctionGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelSanctionCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelSanctionUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelSanctionDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelSanctionResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelSanctionService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
@@ -391,6 +401,21 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

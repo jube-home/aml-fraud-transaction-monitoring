@@ -1,0 +1,1553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Executive.BoardComplianceOverview.Name" xml:space="preserve">
+        <value>ایگزیکٹو: بورڈ کمپلائنس کا جائزہ</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.Description" xml:space="preserve">
+        <value>بورڈ کے لیے ایک صفحہ: نگرانی اور کیس کی کارروائی کی صحت، ٹرانزیکشنز سے تصدیق شدہ کیسز تک کا فنل، ماہانہ رجحانات اور وہ اصول جن میں سب سے زیادہ تبدیلی آئی۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AnalystHourlyCost.Description" xml:space="preserve">
+        <value>تجزیہ کار کے ایک گھنٹے کی لاگت، جو کیسز پر صرف ہونے والے وقت کی قیمت نکالنے میں استعمال ہوتی ہے۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.MinutesPerCase.Description" xml:space="preserve">
+        <value>تجزیہ کار ایک کیس پر اوسطاً کتنے منٹ صرف کرتا ہے، جو تجزیہ کار کی محنت کا تخمینہ لگانے میں استعمال ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Name" xml:space="preserve">
+        <value>صحت کی پٹی</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Description" xml:space="preserve">
+        <value>مدت کے لیے نگرانی اور کیس کی کارروائی کے بنیادی اشاریے، ہر ایک کے ساتھ پچھلی مدت کے مقابلے میں تبدیلی اور سرخ، زرد یا سبز درجہ بندی۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Name" xml:space="preserve">
+        <value>نگرانی کا فنل</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Description" xml:space="preserve">
+        <value>مدت میں کتنی ٹرانزیکشنز الرٹس، کیسز اور تصدیق شدہ کیسز بنیں۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
+        <value>الرٹس، کیسز اور غلط مثبت شرح بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
+        <value>جاری کیے گئے الرٹس، کھولے گئے کیسز اور بند کیسز میں غلط مثبت کا حصہ، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
+        <value>زیر التوا کام بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Description" xml:space="preserve">
+        <value>ہر ماہ میں کھولے اور بند کیے گئے کیسز اور ماہ کے اختتام پر کتنے کیسز کھلے رہے۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Name" xml:space="preserve">
+        <value>نتائج کا امتزاج بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Description" xml:space="preserve">
+        <value>ہر ماہ میں بند ہونے والے کیسز کا فیصلہ کیسے ہوا۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Name" xml:space="preserve">
+        <value>کارکردگی کا اسکور کارڈ</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Description" xml:space="preserve">
+        <value>تجزیہ کار کی محنت اور کارکردگی کے اشاریے، جن کی قیمت آپ کی دی ہوئی فی گھنٹہ لاگت اور فی کیس منٹوں سے نکالی گئی ہے۔</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Name" xml:space="preserve">
+        <value>اصولوں کے لحاظ سے سب سے بڑی تبدیلیاں</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Description" xml:space="preserve">
+        <value>وہ اصول جن کے الرٹس کی تعداد پچھلی مدت کے مقابلے میں سب سے زیادہ بدلی۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Name" xml:space="preserve">
+        <value>ایگزیکٹو: SLA اور رکاوٹیں</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Description" xml:space="preserve">
+        <value>کیسز کہاں رکتے ہیں: اسٹیٹس کے لحاظ سے عمر، اہداف کے مقابلے میں جواب کا وقت، چھوٹ جانے والے اہداف، ہر اسٹیٹس میں وقت، مفوّض کے لحاظ سے قطاریں اور قریب آتی ڈیڈ لائنز۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Name" xml:space="preserve">
+        <value>زیر نگرانی فہرست</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Description" xml:space="preserve">
+        <value>سروس لیول کے وہ اشاریے جنہیں اس وقت سب سے زیادہ توجہ درکار ہے، ہر ایک کے ساتھ سرخ، زرد یا سبز درجہ بندی۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Name" xml:space="preserve">
+        <value>کھلے کیسز بلحاظ عمر اور اسٹیٹس</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Description" xml:space="preserve">
+        <value>کھلے کیسز کی گروہ بندی اس لحاظ سے کہ وہ کتنی دیر سے کھلے ہیں اور کس اسٹیٹس میں ہیں۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Name" xml:space="preserve">
+        <value>اہداف کے مقابلے میں جواب کے اوقات</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Description" xml:space="preserve">
+        <value>کیس پر کارروائی کا عمومی وقت، ہر اشاریے کے ہدف کے مقابلے میں۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Name" xml:space="preserve">
+        <value>چھوٹ جانے والے اہداف بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Description" xml:space="preserve">
+        <value>وہ کیسز جو ہر ماہ سروس لیول کا ہدف پورا نہ کر سکے۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Name" xml:space="preserve">
+        <value>ہر اسٹیٹس میں وقت</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Description" xml:space="preserve">
+        <value>ہر اسٹیٹس میں کیسز کے گزارے ہوئے وقت کا پھیلاؤ: کم از کم، چوتھائیاں اور زیادہ سے زیادہ۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Name" xml:space="preserve">
+        <value>مفوّض کے لحاظ سے قطار</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Description" xml:space="preserve">
+        <value>مفوّض کے لحاظ سے کھلے کیسز، کتنے ہدف سے تجاوز کر چکے ہیں اور سب سے پرانا کیس کتنی دیر سے منتظر ہے۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>تجزیہ کار اور ہفتے کے لحاظ سے کیسز کی بندش</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>ہر تجزیہ کار نے ہر ہفتے میں کتنے کیسز بند کیے۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Name" xml:space="preserve">
+        <value>خودکار ایسکیلیشنز بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Description" xml:space="preserve">
+        <value>وہ کیسز جنہیں ورک فلو نے ہر ماہ خودکار طور پر ایسکیلیٹ کیا۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Name" xml:space="preserve">
+        <value>چیک لسٹ کی رکاوٹیں اور SLA کی خلاف ورزیاں بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Description" xml:space="preserve">
+        <value>وہ چیک لسٹ گیٹس جنہوں نے کیسز کو روکا اور سروس لیول کی خلاف ورزیاں، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Name" xml:space="preserve">
+        <value>قریب آتی ڈیڈ لائنز</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Description" xml:space="preserve">
+        <value>قریب ترین ڈیڈ لائنز والے کھلے کیسز، بچے ہوئے گھنٹوں کے ساتھ۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Name" xml:space="preserve">
+        <value>ایگزیکٹو: نگرانی کی تاثیر اور جغرافیہ</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Description" xml:space="preserve">
+        <value>نگرانی کتنی مؤثر ہے: اصولوں کے لحاظ سے ہٹ اور تصدیق کی شرحیں، الرٹس کی تعداد، ٹائپولوجی کے لحاظ سے تصدیق شدہ مالیت، ردعمل کی بلندی اور ہر اصول کا جائزہ۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Name" xml:space="preserve">
+        <value>نگرانی کا خلاصہ</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
+        <value>مدت کے لیے نگرانی کے بنیادی اشاریے، ہر ایک کے ساتھ سرخ، زرد یا سبز درجہ بندی۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
+        <value>اصولوں کے لحاظ سے ہٹ ریٹ بمقابلہ تصدیق کی شرح</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
+        <value>ہر اصول کے لیے، وہ کتنی بار فعال ہوتا ہے اور اس کے الرٹس کتنی بار تصدیق ہوتے ہیں۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
+        <value>الرٹس کی تعداد بلحاظ اصول اور ماہ</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
+        <value>ہر اصول نے ہر ماہ میں کتنے الرٹس جاری کیے۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
+        <value>تصدیق شدہ مالیت بلحاظ ٹائپولوجی اور ماہ</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
+        <value>تصدیق شدہ کیسز کی مالیت ٹائپولوجی کے لحاظ سے، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
+        <value>الرٹس کی ردعمل کی بلندی</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
+        <value>الرٹس میں ردعمل کی بلندی کا پھیلاؤ، ہسٹوگرام کی صورت میں۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>شیڈو اصول بمقابلہ فعال اصول</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
+        <value>شیڈو اصول فعال اصولوں سے کتنا ملتے ہیں اور وہ کیا اضافہ کریں گے۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
+        <value>اصولوں کا جائزہ</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
+        <value>ہر اصول اپنے الرٹس، کیسز اور تصدیقوں کے ساتھ، اور اس بارے میں نتیجہ کہ آیا اس کا جائزہ درکار ہے۔</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
+        <value>اصولوں کے لحاظ سے غلط مثبت شرح 30، 90 اور 365 دنوں میں</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
+        <value>ہر اصول کی غلط مثبت شرح تین مدتوں میں، تاکہ معلوم ہو کہ وہ بہتر ہو رہا ہے یا نہیں۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
+        <value>ایگزیکٹو: اصول اور ماڈل کی گورننس</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Description" xml:space="preserve">
+        <value>آیا اصول اور ماڈل کنٹرول میں ہیں: اسکور کا استحکام، میکر چیکر کی سالمیت، منظوریاں اور جائزے کی تاریخیں، اصولوں کی ہٹ شرحیں، AI ٹریاج کی نگرانی اور بیک ٹیسٹ۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ReviewIntervalDays.Description" xml:space="preserve">
+        <value>وہ دن جن کے بعد کسی اصول یا ماڈل کا جائزہ واجب ہو جاتا ہے۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Name" xml:space="preserve">
+        <value>اسکور کا استحکام</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Description" xml:space="preserve">
+        <value>ماڈل اسکورز کتنے مستحکم ہیں، اس کے بنیادی اشاریے، سرخ، زرد یا سبز درجہ بندی کے ساتھ۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Name" xml:space="preserve">
+        <value>میکر چیکر کی سالمیت</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Description" xml:space="preserve">
+        <value>جانچ کہ ہر زیر انتظام تبدیلی کی منظوری اس کے بنانے والے کے علاوہ کسی اور نے دی۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Name" xml:space="preserve">
+        <value>گورننس میٹرکس</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Description" xml:space="preserve">
+        <value>ہر اصول اور ماڈل اپنی حالت، ورژن، آخری منظوری، جائزے کی مقررہ تاریخ اور منظوری کے منتظر ہر معاملے کے ساتھ۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Name" xml:space="preserve">
+        <value>تبدیلیاں بلحاظ ماہ اور قسم</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Description" xml:space="preserve">
+        <value>ہر ماہ میں کنفیگریشن کی تبدیلیاں، اینٹٹی کی قسم کے لحاظ سے۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Name" xml:space="preserve">
+        <value>اسکور کا استحکام بلحاظ ہفتہ</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Description" xml:space="preserve">
+        <value>ہر ہفتے میں اسکور کا پاپولیشن اسٹیبلٹی انڈیکس۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Name" xml:space="preserve">
+        <value>اصول کی ہٹ شرح بلحاظ ہفتہ</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Description" xml:space="preserve">
+        <value>ہر اصول نے جتنی جانچ کی اس کے مقابلے میں کتنی بار فعال ہوا، بلحاظ ہفتہ۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Name" xml:space="preserve">
+        <value>AI ٹریاج کی نگرانی</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Description" xml:space="preserve">
+        <value>AI ٹریاج کی سفارشات بلحاظ ماہ اور کتنی کو تجزیہ کاروں نے قبول کیا یا مسترد کیا۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Name" xml:space="preserve">
+        <value>مشین لرننگ ماڈلز</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Description" xml:space="preserve">
+        <value>مشین لرننگ ماڈلز اپنی حالت، اسکور اور کنفیوژن میٹرکس کی گنتی کے ساتھ۔</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Name" xml:space="preserve">
+        <value>بیک ٹیسٹ</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Description" xml:space="preserve">
+        <value>اصولوں کے بیک ٹیسٹ رنز، جن میں اسکین کی گئی ٹرانزیکشنز، ہٹس، پریسیژن اور ریکال شامل ہیں۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Name" xml:space="preserve">
+        <value>ایگزیکٹو: اسکریننگ کا جائزہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Description" xml:space="preserve">
+        <value>پابندیوں اور نگرانی کی فہرستوں کی اسکریننگ کی صورت حال: رکھی گئی فہرستیں، ہر ماخذ کتنا تازہ ہے، امپورٹ کے نتائج، میچ کے فاصلے کے لحاظ سے ہٹس اور اسکریننگ سے کھلنے والے کیسز۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Name" xml:space="preserve">
+        <value>اسکریننگ کا خلاصہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Description" xml:space="preserve">
+        <value>مدت کے لیے پابندیوں کی اسکریننگ کے بنیادی اشاریے، سرخ، زرد یا سبز درجہ بندی کے ساتھ۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>درج اندراجات بلحاظ ماخذ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>پابندیوں یا نگرانی کی فہرست کے ہر ماخذ میں کتنے اندراجات ہیں۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Name" xml:space="preserve">
+        <value>ماخذ کی تازگی</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Description" xml:space="preserve">
+        <value>ہر ماخذ آخری بار کب کامیابی سے امپورٹ ہوا اور حال میں کتنی امپورٹس ناکام رہیں۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Name" xml:space="preserve">
+        <value>امپورٹ کے نتائج بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Description" xml:space="preserve">
+        <value>پابندیوں کی فہرست کی امپورٹس میں ہر ماہ پڑھی گئی قطاریں، نتیجے کے لحاظ سے۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>مسترد قطاریں بلحاظ وجہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>فہرست کی امپورٹس میں قطاریں کیوں مسترد ہوئیں۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>ہٹس بلحاظ میچ کا فاصلہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>اسکریننگ ہٹس کی گروہ بندی اس لحاظ سے کہ میچ کتنا قریبی تھا۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Name" xml:space="preserve">
+        <value>اسکریننگ شدہ ٹرانزیکشنز اور ہٹس بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Description" xml:space="preserve">
+        <value>اسکریننگ کی گئی ٹرانزیکشنز اور ان سے پیدا ہونے والے ہٹس، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Name" xml:space="preserve">
+        <value>اسکریننگ کیسز کے نتائج بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Description" xml:space="preserve">
+        <value>اسکریننگ سے کھلنے والے کیسز کا فیصلہ کیسے ہوا، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>اسکریننگ کی کنفیگریشن</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>ہر اسکریننگ کیسے ترتیب دی گئی ہے: اسکرین کیا جانے والا فیلڈ، الگورتھم اور حدیں۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.Name" xml:space="preserve">
+        <value>ایگزیکٹو: آڈٹ کی تیاری</value>
+    </data>
+    <data name="Executive.AuditReadiness.Description" xml:space="preserve">
+        <value>جو کچھ آڈیٹر مانگے گا: تیاری کی جانچیں، بغیر کیس کے الرٹس، منظوری کے منتظر اصول، نافذ اووررائیڈز، کنفیگریشن تبدیلیوں کا لاگ، سپریشنز اور قانونی روکیں۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Name" xml:space="preserve">
+        <value>تیاری کی جانچیں</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Description" xml:space="preserve">
+        <value>وہ جانچیں جو آڈیٹر کرے گا، ہر ایک کے ساتھ سرخ، زرد یا سبز درجہ بندی۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Name" xml:space="preserve">
+        <value>الرٹس اور ان سے کھولے گئے کیسز</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Description" xml:space="preserve">
+        <value>ہر اصول کے لیے، وہ الرٹس جو کیس تک پہنچے اور جو نہیں پہنچے، نتیجے کے ساتھ۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Name" xml:space="preserve">
+        <value>منظوری کے منتظر اصول</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Description" xml:space="preserve">
+        <value>وہ اصول جن کا تازہ ترین ورژن منظور نہیں ہوا، اور کتنی مدت سے۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Name" xml:space="preserve">
+        <value>نافذ اووررائیڈز</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Description" xml:space="preserve">
+        <value>فعال اووررائیڈز جو کسی کلید کے لیے اصول کا اثر بدلتے ہیں، درخواست کرنے والے اور منظور کرنے والے کے ساتھ۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Name" xml:space="preserve">
+        <value>کنفیگریشن تبدیلیوں کا لاگ</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Description" xml:space="preserve">
+        <value>کنفیگریشن کی تبدیلی پر ہر منظوری کا فیصلہ۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Name" xml:space="preserve">
+        <value>کیس سپریشن کی درخواستیں</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Description" xml:space="preserve">
+        <value>کسی کیس کے الرٹس دبانے کی درخواستیں، ان کی حالت اور فیصلہ کرنے والے کے ساتھ۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Name" xml:space="preserve">
+        <value>لگائی اور ہٹائی گئی قانونی روکیں</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Description" xml:space="preserve">
+        <value>کیسز پر لگائی گئی قانونی روکیں اور وہ کیسز جن سے وہ ہٹائی گئیں۔</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Name" xml:space="preserve">
+        <value>معیار کے جائزے کے لیے منتخب کیسز بلحاظ ماہ</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Description" xml:space="preserve">
+        <value>بند کیسز اور جائزے کے لیے کتنے منتخب کیے گئے، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Name" xml:space="preserve">
+        <value>اصول: ایکٹیویشن اصول کی کارکردگی</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Description" xml:space="preserve">
+        <value>ہر ایکٹیویشن اصول کا طرز عمل: وقت کے ساتھ ایکٹیویشنز اور ہٹ شرحیں، اصول، ہفتے کے دن اور گھنٹے کے لحاظ سے الرٹس، سب سے زیادہ الرٹس والی اینٹٹیز، خاموش اصول اور لیگ ٹیبل۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleName.Description" xml:space="preserve">
+        <value>دکھایا جانے والا ایکٹیویشن اصول، یا ہر اصول کے لیے %۔ نام میں % بطور وائلڈ کارڈ آ سکتا ہے۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Name" xml:space="preserve">
+        <value>ایکٹیویشنز اور ہٹ شرح بلحاظ دن</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Description" xml:space="preserve">
+        <value>ایکٹیویشنز اور جانچ میں سے فعال ہونے والوں کا حصہ، بلحاظ دن۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Name" xml:space="preserve">
+        <value>ہٹ شرح بلحاظ اصول</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Description" xml:space="preserve">
+        <value>ہر اصول کی جانچیں، ایکٹیویشنز اور ہٹ شرح۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Name" xml:space="preserve">
+        <value>ہٹ شرح بلحاظ اصول اور ہفتہ</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Description" xml:space="preserve">
+        <value>ہر اصول کی ہر ہفتے میں ہٹ شرح۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Name" xml:space="preserve">
+        <value>الرٹس بلحاظ اصول اور دن</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Description" xml:space="preserve">
+        <value>ہر اصول نے ہر دن کتنے الرٹس جاری کیے۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Name" xml:space="preserve">
+        <value>غالب اصول بمقابلہ تمام ایکٹیویشنز</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Description" xml:space="preserve">
+        <value>ہر اصول کتنی بار الرٹ کا غالب اصول بنا اور کتنی بار فعال ہوا۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Name" xml:space="preserve">
+        <value>ردعمل کی بلندی بلحاظ اصول</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے الرٹس کی اوسط اور سب سے زیادہ ردعمل کی بلندی۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>الرٹس بلحاظ ہفتے کا دن اور گھنٹہ</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>ہفتے کے دن اور گھنٹے کے لحاظ سے الرٹس کا ہیٹ میپ۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>سب سے زیادہ الرٹس والی اینٹٹیز</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>وہ اینٹٹیز جنہوں نے سب سے زیادہ الرٹس پیدا کیے، اصول اور تازہ ترین الرٹ کے ساتھ۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Name" xml:space="preserve">
+        <value>وہ اصول جو فعال نہیں ہوئے</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Description" xml:space="preserve">
+        <value>وہ چالو اصول جنہوں نے مدت میں کوئی الرٹ جاری نہیں کیا۔</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Name" xml:space="preserve">
+        <value>اصولوں کی لیگ ٹیبل</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Description" xml:space="preserve">
+        <value>ہر اصول الرٹس کے لحاظ سے درجہ بند، اپنی ہٹ شرح، کیسز اور پریسیژن کے ساتھ۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Name" xml:space="preserve">
+        <value>اصول: نتائج اور پریسیژن</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Description" xml:space="preserve">
+        <value>ہر اصول کے جاری کردہ الرٹس کا کیا بنا: پریسیژن، بندش کی وجوہات، بندش میں لگنے والا وقت، غلط مثبت پر ضائع ہونے والے تجزیہ کار گھنٹے، تصدیق شدہ مالیت اور مجموعی فوائد۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.RuleName.Description" xml:space="preserve">
+        <value>دکھایا جانے والا ایکٹیویشن اصول، یا ہر اصول کے لیے %۔ نام میں % بطور وائلڈ کارڈ آ سکتا ہے۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MinutesPerCase.Description" xml:space="preserve">
+        <value>تجزیہ کار ایک کیس پر اوسطاً کتنے منٹ صرف کرتا ہے، جو تجزیہ کار کی محنت کا تخمینہ لگانے میں استعمال ہوتا ہے۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Name" xml:space="preserve">
+        <value>پریسیژن بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے بند کیسز میں سے تصدیق ہونے والوں کا حصہ۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Name" xml:space="preserve">
+        <value>بندش کی وجوہات بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے کیسز کیوں بند کیے گئے۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Name" xml:space="preserve">
+        <value>کھولے اور بند کیے گئے کیسز بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے لیے کھولے اور بند کیے گئے کیسز۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Name" xml:space="preserve">
+        <value>بندش کے وسطانی دن بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے کیسز کو بند ہونے میں لگنے والے دنوں کا وسطانیہ۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Name" xml:space="preserve">
+        <value>غلط مثبت پر صرف ہونے والے تجزیہ کار گھنٹے بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے غلط مثبت پر ضائع ہونے والے تجزیہ کار گھنٹوں کا تخمینہ۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Name" xml:space="preserve">
+        <value>تصدیق شدہ مالیت بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے لیے مشکوک ثابت ہونے والی مالیت۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Name" xml:space="preserve">
+        <value>ایک اصول کی پریسیژن بلحاظ ماہ</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Description" xml:space="preserve">
+        <value>منتخب اصول کی ہر ماہ میں پریسیژن۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Name" xml:space="preserve">
+        <value>مجموعی فوائد بلحاظ ردعمل کی بلندی</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Description" xml:space="preserve">
+        <value>الرٹس کو ردعمل کی بلندی کی ترتیب سے لینے پر تصدیق شدہ سرگرمی کا کتنا حصہ پکڑا جاتا ہے۔</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Name" xml:space="preserve">
+        <value>نتائج بلحاظ اصول</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے بند کیسز کے نتائج، پہلی اور آخری بندش کے ساتھ۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Name" xml:space="preserve">
+        <value>اصول: اوورلیپ اور تکرار</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Description" xml:space="preserve">
+        <value>کون سے اصول ایک جیسے الرٹس جاری کرتے ہیں: ساتھ فعال ہونے والے اصول، وہ الرٹس جو صرف ایک اصول نے جاری کیے اور اوورلیپ کے لحاظ سے درجہ بند اصولوں کے جوڑے، تاکہ معلوم ہو کون سے اصول غیر ضروری ہیں۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Name" xml:space="preserve">
+        <value>ساتھ فعال ہونے والے اصول</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Description" xml:space="preserve">
+        <value>اصولوں کے جوڑے کتنی بار ایک ہی الرٹ پر فعال ہوتے ہیں۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Name" xml:space="preserve">
+        <value>وہ الرٹس جو صرف اسی اصول نے جاری کیے</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Description" xml:space="preserve">
+        <value>وہ الرٹس جو صرف ایک اصول نے جاری کیے، تعداد اور حصے کی صورت میں۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
+        <value>ہر اصول کے وہ الرٹس جو کسی دوسرے اصول نے بھی پکڑے، کا حصہ</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
+        <value>ہر اصول کے لیے، اس کے الرٹس کا وہ حصہ جو کسی دوسرے اصول نے بھی جاری کیا۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">
+        <value>اوورلیپ کے لحاظ سے درجہ بند اصولوں کے جوڑے</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Description" xml:space="preserve">
+        <value>اصولوں کے جوڑے اس لحاظ سے درجہ بند کہ ان کے الرٹس کتنے ملتے ہیں، نتیجے کے ساتھ۔</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Name" xml:space="preserve">
+        <value>الرٹس بلحاظ فعال ہونے والے اصولوں کی تعداد</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Description" xml:space="preserve">
+        <value>کتنے الرٹس ایک، دو یا زیادہ اصولوں نے جاری کیے۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Name" xml:space="preserve">
+        <value>اصول: شیڈو اور ٹیوننگ کے شواہد</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Description" xml:space="preserve">
+        <value>کسی اصول کو چالو کرنے سے پہلے اس کی ٹیوننگ کے شواہد: شیڈو اصول کے میچ، فعال اصولوں سے ان کا اوورلیپ، بیک ٹیسٹ کے نتائج اور اصولوں کے لحاظ سے الرٹس کے نتائج۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.RuleName.Description" xml:space="preserve">
+        <value>دکھایا جانے والا ایکٹیویشن اصول، یا ہر اصول کے لیے %۔ نام میں % بطور وائلڈ کارڈ آ سکتا ہے۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Name" xml:space="preserve">
+        <value>شیڈو میچ بلحاظ دن</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Description" xml:space="preserve">
+        <value>ہر شیڈو اصول کے میچ بلحاظ دن۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>شیڈو اصول بمقابلہ فعال اصول</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>شیڈو اصول فعال اصولوں سے کتنا ملتے ہیں اور وہ کیا اضافہ کریں گے۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Name" xml:space="preserve">
+        <value>ان اینٹٹیز پر شیڈو میچ جو بعد میں تصدیق ہوئیں</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Description" xml:space="preserve">
+        <value>ان اینٹٹیز پر شیڈو اصول کے میچ جن کا بعد میں کوئی کیس تصدیق ہوا۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Name" xml:space="preserve">
+        <value>بیک ٹیسٹ رجسٹر</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Description" xml:space="preserve">
+        <value>ہر بیک ٹیسٹ رن اسکین کی گئی قطاروں، ہٹس، پریسیژن اور ریکال کے ساتھ۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Name" xml:space="preserve">
+        <value>ایک اصول کی بیک ٹیسٹ پریسیژن اور ریکال</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Description" xml:space="preserve">
+        <value>منتخب اصول کی پریسیژن اور ریکال اس کے بیک ٹیسٹ رنز میں۔</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Name" xml:space="preserve">
+        <value>لکیر سے اوپر: الرٹس کے نتائج بلحاظ اصول</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Description" xml:space="preserve">
+        <value>ہر اصول کے الرٹس کے نتائج، تاکہ لکیر کہاں لگائی جائے اس کا فیصلہ ہو سکے۔</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Name" xml:space="preserve">
+        <value>اصول: گیٹ وے اور نمونہ بندی</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Description" xml:space="preserve">
+        <value>وہ گیٹ وے اصول جو طے کرتے ہیں کہ کون سی ٹرانزیکشنز کی جانچ ہو، وہ کتنی بار میچ کرتے ہیں اور چلائے گئے نمونہ رنز۔</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Name" xml:space="preserve">
+        <value>گیٹ وے اصولوں کی فہرست</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Description" xml:space="preserve">
+        <value>گیٹ وے اصول اپنے نمونے کے حجم، ورژن اور ایکٹیویشنز کے ساتھ۔</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Name" xml:space="preserve">
+        <value>گیٹ وے کی جانچیں اور میچ بلحاظ دن</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Description" xml:space="preserve">
+        <value>گیٹ وے میچ اور میچ کی شرح بلحاظ دن۔</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Name" xml:space="preserve">
+        <value>نمونہ رنز</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Description" xml:space="preserve">
+        <value>نمونہ رنز اپنی مدت، واپس آنے والی قطاروں، جواب کے وقت اور نتیجے کے ساتھ۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Name" xml:space="preserve">
+        <value>نگرانی: ٹرانزیکشنز کی تعداد</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Description" xml:space="preserve">
+        <value>پلیٹ فارم کو کتنی ٹرانزیکشنز نظر آتی ہیں اور وہ دن، ہفتے کے دن اور گھنٹے کے لحاظ سے کیسے تقسیم ہیں، سب سے زیادہ ردعمل کی بلندی اور لگائے گئے ٹیگز کے ساتھ۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Name" xml:space="preserve">
+        <value>ٹرانزیکشنز بلحاظ دن</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Description" xml:space="preserve">
+        <value>ہر دن موصول ہونے والی ٹرانزیکشنز۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>ٹرانزیکشنز بلحاظ ہفتے کا دن اور گھنٹہ</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>ہفتے کے دن اور گھنٹے کے لحاظ سے ٹرانزیکشنز کا ہیٹ میپ۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Name" xml:space="preserve">
+        <value>ردعمل کی بلندی بلحاظ دن</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Description" xml:space="preserve">
+        <value>ہر دن کی ٹرانزیکشنز ردعمل کی بلندی کے درجے کے لحاظ سے۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Name" xml:space="preserve">
+        <value>سب سے زیادہ ردعمل کی بلندی</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Description" xml:space="preserve">
+        <value>وہ ٹرانزیکشنز جن کی ردعمل کی بلندی سب سے زیادہ ہے۔</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Name" xml:space="preserve">
+        <value>لگائے گئے ٹیگز بلحاظ دن</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Description" xml:space="preserve">
+        <value>ہر دن ٹرانزیکشنز پر لگائے گئے ٹیگز۔</value>
+    </data>
+    <data name="Monitoring.Entities.Name" xml:space="preserve">
+        <value>نگرانی: اینٹٹیز</value>
+    </data>
+    <data name="Monitoring.Entities.Description" xml:space="preserve">
+        <value>کون سی اینٹٹیز سب سے زیادہ توجہ کھینچتی ہیں: سب سے زیادہ الرٹس، سب سے زیادہ کیسز اور بار بار کیسز، ایک اینٹٹی کی ٹرانزیکشنز اور الرٹس کی تاریخ اور ایکٹیویشن واچر کی فیڈ اور نقشہ۔</value>
+    </data>
+    <data name="Monitoring.Entities.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Monitoring.Entities.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Monitoring.Entities.KeyValue.Description" xml:space="preserve">
+        <value>تلاش کی جانے والی اینٹٹی کی کلید، جیسے اکاؤنٹ یا کسٹمر کی شناخت۔</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>سب سے زیادہ الرٹس والی اینٹٹیز</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>سب سے زیادہ الرٹس والی اینٹٹیز اور شامل مختلف اصولوں کی تعداد۔</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Name" xml:space="preserve">
+        <value>سب سے زیادہ کیسز والی اینٹٹیز</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Description" xml:space="preserve">
+        <value>سب سے زیادہ کیسز والی اینٹٹیز اور ان میں سے کتنے کھلے یا تصدیق شدہ ہیں۔</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Name" xml:space="preserve">
+        <value>بار بار کیسز والی اینٹٹیز</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Description" xml:space="preserve">
+        <value>وہ اینٹٹیز جن کا ایک سے زیادہ کیس رہا اور ان کے درمیان کے دن۔</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Name" xml:space="preserve">
+        <value>ایک اینٹٹی کی ٹرانزیکشنز</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Description" xml:space="preserve">
+        <value>آپ کی درج کردہ اینٹٹی کی ٹرانزیکشنز، فعال ہونے والے اصولوں کے ساتھ۔</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Name" xml:space="preserve">
+        <value>ایک اینٹٹی کے الرٹس بلحاظ ماہ</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Description" xml:space="preserve">
+        <value>آپ کی درج کردہ اینٹٹی کے الرٹس، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Name" xml:space="preserve">
+        <value>پہلی بار نظر آنے والی اینٹٹیز بلحاظ دن</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Description" xml:space="preserve">
+        <value>ہر دن پہلی بار نظر آنے والی نئی اینٹٹیز۔</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Name" xml:space="preserve">
+        <value>ایکٹیویشن واچر فیڈ</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Description" xml:space="preserve">
+        <value>ایکٹیویشن واچر کو نظر آنے والی تازہ ترین ایکٹیویشنز۔</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Name" xml:space="preserve">
+        <value>ایکٹیویشن واچر نقشہ</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Description" xml:space="preserve">
+        <value>ایکٹیویشن واچر کو نظر آنے والی ایکٹیویشنز نقشے پر۔</value>
+    </data>
+    <data name="Cases.Registers.Name" xml:space="preserve">
+        <value>کیسز: رجسٹرز</value>
+    </data>
+    <data name="Cases.Registers.Description" xml:space="preserve">
+        <value>کیس مینجمنٹ کے کارآمد رجسٹرز: اسٹیٹس، لین اور درجہ بندی کے لحاظ سے کھلے کیسز، کھولے اور بند کیے گئے کیسز، کھلے اور بند کیسز کے رجسٹر، ڈائری کے اندراجات، ادائیگی کی روکیں، قانونی روکیں اور معیار کے نمونے۔</value>
+    </data>
+    <data name="Cases.Registers.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Cases.Registers.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Name" xml:space="preserve">
+        <value>کھلے کیسز بلحاظ اسٹیٹس</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Description" xml:space="preserve">
+        <value>ورک فلو اسٹیٹس کے لحاظ سے کھلے کیسز۔</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Name" xml:space="preserve">
+        <value>کھلے کیسز بلحاظ رسک لین</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Description" xml:space="preserve">
+        <value>رسک لین کے لحاظ سے کھلے کیسز۔</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Name" xml:space="preserve">
+        <value>کھلے کیسز کی درجہ بندی</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Description" xml:space="preserve">
+        <value>تجزیہ کار کی درجہ بندی کے لحاظ سے کھلے کیسز۔</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Name" xml:space="preserve">
+        <value>کھولے اور بند کیے گئے کیسز بلحاظ دن</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Description" xml:space="preserve">
+        <value>ہر دن کھولے اور بند کیے گئے کیسز۔</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Name" xml:space="preserve">
+        <value>کیسز بلحاظ ابتدائی اصول</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Description" xml:space="preserve">
+        <value>کیسز اس اصول کے لحاظ سے جس نے انہیں کھولا۔</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Name" xml:space="preserve">
+        <value>کھلے کیسز کا رجسٹر</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Description" xml:space="preserve">
+        <value>ہر کھلا کیس اپنے اسٹیٹس، عمر، مفوّض، لین، ڈیڈ لائن اور قانونی روک کے ساتھ۔</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Name" xml:space="preserve">
+        <value>بند کیسز کا رجسٹر</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Description" xml:space="preserve">
+        <value>بند کیسز اصول، بند کرنے والے، کھلے رہنے کے وقت اور وجہ کے ساتھ۔</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Name" xml:space="preserve">
+        <value>واجب الادا ڈائری اندراجات</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Description" xml:space="preserve">
+        <value>کیسز پر لگائے گئے ڈائری اندراجات جن کا وقت آ گیا ہے۔</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Name" xml:space="preserve">
+        <value>نافذ ادائیگی کی روکیں</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Description" xml:space="preserve">
+        <value>کیس کے جائزے کے دوران روکی گئی ادائیگیاں، جائزے کی ڈیڈ لائن کے ساتھ۔</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Name" xml:space="preserve">
+        <value>قانونی روک کا رجسٹر</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Description" xml:space="preserve">
+        <value>قانونی روک کے تحت کیسز، روک لگانے والا اور وجہ۔</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Name" xml:space="preserve">
+        <value>معیار کے نمونوں کا رجسٹر</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Description" xml:space="preserve">
+        <value>معیار کے جائزے کے لیے منتخب کیے گئے بند کیسز۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.Name" xml:space="preserve">
+        <value>کیسز: تجزیہ کاروں کی سرگرمی</value>
+    </data>
+    <data name="Cases.AnalystActivity.Description" xml:space="preserve">
+        <value>تجزیہ کار کیا کرتے ہیں: قسم اور دن کے لحاظ سے سرگرمی، جھلکیاں بمقابلہ مکمل کھولنا، تجزیہ کار کے لحاظ سے کارروائیاں، بندشیں اور نوٹس، روزانہ اہداف، موجودہ لاکس، تفویضات اور ایک کیس کا سرگرمی لاگ۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseId.Description" xml:space="preserve">
+        <value>اس کیس کی شناخت جس کا سرگرمی لاگ دکھایا جائے۔ 0 پر کچھ نہیں دکھایا جاتا۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Name" xml:space="preserve">
+        <value>کیس کی سرگرمی بلحاظ قسم اور دن</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Description" xml:space="preserve">
+        <value>ہر دن قسم کے لحاظ سے کیس کے واقعات۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Name" xml:space="preserve">
+        <value>جھلکیاں بمقابلہ مکمل کھولنا</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Description" xml:space="preserve">
+        <value>کیسز کو کتنی بار صرف پیش منظر میں دیکھا گیا اور کتنی بار مکمل کھولا گیا، بلحاظ دن۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Name" xml:space="preserve">
+        <value>کارروائیاں بلحاظ تجزیہ کار</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Description" xml:space="preserve">
+        <value>ہر تجزیہ کار کی کی گئی کارروائیاں قسم کے لحاظ سے۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>تجزیہ کار اور ہفتے کے لحاظ سے کیسز کی بندش</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>ہر تجزیہ کار نے ہر ہفتے کتنے کیسز بند کیے۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Name" xml:space="preserve">
+        <value>نوٹس بلحاظ تجزیہ کار اور قسم</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Description" xml:space="preserve">
+        <value>ہر تجزیہ کار کے لکھے ہوئے نوٹس قسم کے لحاظ سے۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Name" xml:space="preserve">
+        <value>نوٹس بلحاظ کارروائی</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Description" xml:space="preserve">
+        <value>نوٹس اس کارروائی کے لحاظ سے جو انہوں نے درج کی۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Name" xml:space="preserve">
+        <value>روزانہ بندشیں بمقابلہ روزانہ ہدف</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Description" xml:space="preserve">
+        <value>ہر تجزیہ کار کی روزانہ اوسط بندشیں، روزانہ ہدف کے مقابلے میں۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Name" xml:space="preserve">
+        <value>موجودہ لاکس</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Description" xml:space="preserve">
+        <value>وہ کیسز جو اس وقت کسی تجزیہ کار کے لاک میں ہیں اور کتنی دیر سے۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Name" xml:space="preserve">
+        <value>تفویضات</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Description" xml:space="preserve">
+        <value>ایک شخص سے دوسرے کو تفویض کیے گئے کیسز۔</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Name" xml:space="preserve">
+        <value>ایک کیس کا سرگرمی لاگ</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Description" xml:space="preserve">
+        <value>اس کیس کا ہر واقعہ جس کی شناخت آپ درج کریں۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Name" xml:space="preserve">
+        <value>کیسز: بہاؤ اور حوالگیاں</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Description" xml:space="preserve">
+        <value>کیسز ورک فلو میں کیسے آگے بڑھتے ہیں: ایک اسٹیٹس سے دوسرے میں منتقلیاں، ہر اسٹیٹس میں وقت، خودکار ایسکیلیشنز، کیس کی عمر، معطلیاں، دوبارہ کھولنا اور ورک فلو کی تبدیلیاں۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Name" xml:space="preserve">
+        <value>اسٹیٹس سے اسٹیٹس منتقلیاں</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Description" xml:space="preserve">
+        <value>کتنے کیسز ہر اسٹیٹس سے ہر دوسرے اسٹیٹس میں منتقل ہوئے۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Name" xml:space="preserve">
+        <value>ہر اسٹیٹس سے گزرنے والے کیسز</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Description" xml:space="preserve">
+        <value>کتنے کیسز ہر اسٹیٹس سے گزرے۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Name" xml:space="preserve">
+        <value>ہر اسٹیٹس میں وقت</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Description" xml:space="preserve">
+        <value>ہر اسٹیٹس میں کیسز کے گزارے ہوئے وقت کا پھیلاؤ۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Name" xml:space="preserve">
+        <value>خودکار ایسکیلیشنز بلحاظ اسٹیٹس</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Description" xml:space="preserve">
+        <value>ہر اسٹیٹس سے نکلنے والی خودکار ایسکیلیشنز۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Name" xml:space="preserve">
+        <value>کیس کی عمر</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Description" xml:space="preserve">
+        <value>ہسٹوگرام کہ کیسز کتنے دن کھلے رہتے ہیں۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Name" xml:space="preserve">
+        <value>معطل اور دوبارہ کھولے گئے کیسز بلحاظ ماہ</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Description" xml:space="preserve">
+        <value>ہر ماہ معطل اور دوبارہ کھولے گئے کیسز۔</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Name" xml:space="preserve">
+        <value>ورک فلو کی تبدیلیاں</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Description" xml:space="preserve">
+        <value>کیس کی اسٹیٹس کے درمیان ہر منتقلی اور اسے کرنے والا۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Name" xml:space="preserve">
+        <value>کیسز: سپریشنز اور اووررائیڈز</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Description" xml:space="preserve">
+        <value>نگرانی سے منظم استثنا: حالت اور ماہ کے لحاظ سے سپریشن کی درخواستیں، فیصلے میں لگنے والا وقت، ختم ہونے کے قریب سپریشنز، ان کا وسیع تر اثر اور نافذ اووررائیڈز۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Name" xml:space="preserve">
+        <value>سپریشن کی درخواستیں بلحاظ حالت</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Description" xml:space="preserve">
+        <value>سپریشن کی درخواستیں ان کی حالت کے لحاظ سے۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Name" xml:space="preserve">
+        <value>سپریشن کی درخواستیں بلحاظ ماہ</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Description" xml:space="preserve">
+        <value>ہر ماہ سپریشن کی درخواستیں حالت کے لحاظ سے۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Name" xml:space="preserve">
+        <value>سپریشن کے فیصلے میں لگنے والے گھنٹے</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Description" xml:space="preserve">
+        <value>سپریشن کی درخواستوں کا فیصلہ ہونے میں لگنے والے گھنٹوں کا ہسٹوگرام۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Name" xml:space="preserve">
+        <value>30 دنوں میں ختم ہونے والے سپریشنز</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Description" xml:space="preserve">
+        <value>منظور شدہ سپریشنز جو تیس دنوں کے اندر ختم ہو جائیں گے۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Name" xml:space="preserve">
+        <value>سپریشنز کا وسیع تر اثر</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Description" xml:space="preserve">
+        <value>ہر سپریشن کتنی دوسری ٹرانزیکشنز اور کلیدوں کا بھی احاطہ کرتا ہے۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Name" xml:space="preserve">
+        <value>نافذ اووررائیڈز بلحاظ اصول اور اثر</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Description" xml:space="preserve">
+        <value>اصول اور اثر کے لحاظ سے نافذ اووررائیڈز، قریب ترین اختتام کے ساتھ۔</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Name" xml:space="preserve">
+        <value>بنائے گئے اووررائیڈز بلحاظ ماہ</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Description" xml:space="preserve">
+        <value>ہر ماہ میں بنائے گئے اووررائیڈز۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.Name" xml:space="preserve">
+        <value>اسکریننگ: پابندیوں کی فہرستیں</value>
+    </data>
+    <data name="Screening.SanctionsLists.Description" xml:space="preserve">
+        <value>پابندیوں کی فہرستیں تفصیل سے: ماخذ کے لحاظ سے اندراجات، امپورٹ رنز اور مسترد قطاریں، سٹاپ ٹوکنز، میچ کے فاصلے اور ماہ کے لحاظ سے ہٹس اور اسکریننگ کی کنفیگریشن۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>درج اندراجات بلحاظ ماخذ</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>ہر ماخذ میں کتنے اندراجات ہیں۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Name" xml:space="preserve">
+        <value>امپورٹ سے شامل اور حذف کیے گئے اندراجات</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Description" xml:space="preserve">
+        <value>ہر امپورٹ میں داخل، حذف اور مسترد کیے گئے اندراجات۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Name" xml:space="preserve">
+        <value>امپورٹ رنز</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Description" xml:space="preserve">
+        <value>پابندیوں کی فہرست کی ہر امپورٹ اپنی گنتی، دورانیے اور نتیجے کے ساتھ۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>مسترد قطاریں بلحاظ وجہ</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>فہرست کی امپورٹ کی قطاریں کیوں مسترد ہوئیں۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Name" xml:space="preserve">
+        <value>مسترد قطاریں</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Description" xml:space="preserve">
+        <value>امپورٹس میں مسترد ہونے والی انفرادی قطاریں، وجہ کے ساتھ۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Name" xml:space="preserve">
+        <value>سٹاپ ٹوکنز</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Description" xml:space="preserve">
+        <value>ناموں کی اسکریننگ کے دوران نظر انداز کیے جانے والے الفاظ، زمرے کے لحاظ سے۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>ہٹس بلحاظ میچ کا فاصلہ</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>اسکریننگ ہٹس اس لحاظ سے کہ میچ کتنا قریبی تھا۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Name" xml:space="preserve">
+        <value>ہٹس بلحاظ ماہ</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Description" xml:space="preserve">
+        <value>ہر ماہ میں اسکریننگ ہٹس۔</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>اسکریننگ کی کنفیگریشن</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>ہر اسکریننگ کیسے ترتیب دی گئی ہے: اسکرین کیا جانے والا فیلڈ، الگورتھم اور حدیں۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Name" xml:space="preserve">
+        <value>کنفیگریشن: فہرست اور تبدیلیوں کا آڈٹ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Description" xml:space="preserve">
+        <value>کیا ترتیب دیا گیا ہے اور کس نے بدلا: ماڈل اور قسم کے لحاظ سے کنفیگریشن، صارف کے لحاظ سے تبدیلیاں، منظوریوں کا رجسٹر، منظوری کے منتظر معاملات، مقفل کنفیگریشن، کاؤنٹرز اور فہرستیں۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Name" xml:space="preserve">
+        <value>کنفیگریشن بلحاظ ماڈل اور قسم</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Description" xml:space="preserve">
+        <value>ہر ماڈل میں ہر قسم کے کتنے کنفیگریشن آئٹم ہیں۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Name" xml:space="preserve">
+        <value>تبدیلیاں بلحاظ صارف اور ماہ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Description" xml:space="preserve">
+        <value>ہر صارف نے ہر ماہ میں کنفیگریشن کی کتنی تبدیلیاں کیں۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Name" xml:space="preserve">
+        <value>تبدیلیوں کا لاگ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Description" xml:space="preserve">
+        <value>حالیہ کنفیگریشن تبدیلیاں اور انہیں کرنے والے۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Name" xml:space="preserve">
+        <value>منظوریوں کا رجسٹر</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Description" xml:space="preserve">
+        <value>کنفیگریشن تبدیلیوں پر منظوری کے فیصلے، نوٹ کے ساتھ۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Name" xml:space="preserve">
+        <value>منظوری کے منتظر بلحاظ قسم</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Description" xml:space="preserve">
+        <value>منظوری کی منتظر تبدیلیاں اور کتنی دیر سے۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Name" xml:space="preserve">
+        <value>مسترد اور واپس کی گئی تبدیلیاں</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Description" xml:space="preserve">
+        <value>وہ تبدیلیاں جو مسترد ہوئیں یا ان کے بنانے والے کو واپس کی گئیں۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Name" xml:space="preserve">
+        <value>اصول کی منظوری کا دورانیہ بلحاظ ماہ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Description" xml:space="preserve">
+        <value>اصولوں کو منظور ہونے میں لگنے والے وقت کا پھیلاؤ، بلحاظ ماہ۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Name" xml:space="preserve">
+        <value>بنانے والے کی اپنی منظور کردہ تبدیلیاں</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Description" xml:space="preserve">
+        <value>وہ تبدیلیاں جن کی منظوری بنانے والے نے خود دی، جسے گورننس کو روکنا چاہیے۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Name" xml:space="preserve">
+        <value>غیر فعال اور مقفل کنفیگریشن</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Description" xml:space="preserve">
+        <value>وہ کنفیگریشن جو غیر فعال یا مقفل ہے۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Name" xml:space="preserve">
+        <value>درخواست کے فیلڈز اور رپورٹنگ</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Description" xml:space="preserve">
+        <value>درخواست پے لوڈ کے فیلڈز اور آیا وہ رپورٹس اور تلاش کے لیے دستیاب ہیں۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Name" xml:space="preserve">
+        <value>TTL کاؤنٹرز کی فہرست</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Description" xml:space="preserve">
+        <value>ہر ٹائم ٹو لائیو کاؤنٹر اپنی مدت اور حالت کے ساتھ۔</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Name" xml:space="preserve">
+        <value>ختم ہونے والی فہرستیں اور قدریں</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Description" xml:space="preserve">
+        <value>وہ فہرستیں جن کی قدریں اگلے تیس دنوں میں ختم ہو جائیں گی۔</value>
+    </data>
+    <data name="Models.MachineLearning.Name" xml:space="preserve">
+        <value>ماڈلز: مشین لرننگ</value>
+    </data>
+    <data name="Models.MachineLearning.Description" xml:space="preserve">
+        <value>مشین لرننگ ماڈلز: Exhaustive سرچ ماڈلز اور ان کے ترقی یافتہ ماڈل کا کنفیوژن میٹرکس، ROC کرو اور متغیرات کا باہمی تعلق، اور ایڈوانسڈ اینالیٹکس کے ٹریننگ رنز اور میٹرکس۔</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Name" xml:space="preserve">
+        <value>Exhaustive ماڈلز</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Description" xml:space="preserve">
+        <value>Exhaustive سرچ ماڈلز اپنی حالت، اسکور اور ٹریننگ کو گزرے دنوں کے ساتھ۔</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Name" xml:space="preserve">
+        <value>ترقی یافتہ ماڈل کا کنفیوژن میٹرکس</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Description" xml:space="preserve">
+        <value>ترقی یافتہ ماڈل کے لیے پیش گوئی بمقابلہ حقیقی۔</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Name" xml:space="preserve">
+        <value>ترقی یافتہ ماڈل کا ROC کرو</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Description" xml:space="preserve">
+        <value>ترقی یافتہ ماڈل کا ROC کرو۔</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Name" xml:space="preserve">
+        <value>متغیرات کا نتیجے سے باہمی تعلق</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Description" xml:space="preserve">
+        <value>ہر متغیر کا نتیجے سے تعلق کتنا مضبوط ہے۔</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Name" xml:space="preserve">
+        <value>تلاش کے دوران ہر ٹرائل کا اسکور</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Description" xml:space="preserve">
+        <value>تلاش کے دوران ہر ٹرائل کا اسکور۔</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Name" xml:space="preserve">
+        <value>پیش گوئی بمقابلہ حقیقی</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Description" xml:space="preserve">
+        <value>ترقی یافتہ ماڈل کی پیش گوئی کردہ قدر بمقابلہ حقیقی قدر۔</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Name" xml:space="preserve">
+        <value>ایڈوانسڈ اینالیٹکس کے ٹریننگ رنز</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Description" xml:space="preserve">
+        <value>ایڈوانسڈ اینالیٹکس کا ہر ٹریننگ رن حالت اور پیش رفت کے ساتھ۔</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Name" xml:space="preserve">
+        <value>ایڈوانسڈ اینالیٹکس کے میٹرکس بلحاظ رن</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Description" xml:space="preserve">
+        <value>منتخب ٹریننگ رن کے میٹرکس۔</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Name" xml:space="preserve">
+        <value>ایڈوانسڈ اینالیٹکس میں متغیرات کی اہمیت</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Description" xml:space="preserve">
+        <value>منتخب ٹریننگ رن میں ہر متغیر کی اہمیت۔</value>
+    </data>
+    <data name="Network.Graph.Name" xml:space="preserve">
+        <value>نیٹ ورک: گراف</value>
+    </data>
+    <data name="Network.Graph.Description" xml:space="preserve">
+        <value>منسلک اینٹٹیز کا نیٹ ورک تجزیہ: کمیونٹیز، شناخت شدہ پیٹرنز، PageRank کے لحاظ سے سب سے زیادہ جڑے نوڈز، تصدیق شدہ کیسز کے قریب نوڈز، ایجز اور کمپونینٹس کے سائز۔</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Name" xml:space="preserve">
+        <value>کمیونٹیز بلحاظ سائز اور تصدیق کی شرح</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Description" xml:space="preserve">
+        <value>کمیونٹیز کا سائز بمقابلہ اس کے کہ ان کے کیسز کتنی بار تصدیق ہوئے۔</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Name" xml:space="preserve">
+        <value>کمیونٹیز کی لیگ ٹیبل</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Description" xml:space="preserve">
+        <value>کمیونٹیز درجہ بند، کثافت اور تصدیق کی شرح کے ساتھ۔</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Name" xml:space="preserve">
+        <value>پیٹرنز بلحاظ قسم اور حالت</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Description" xml:space="preserve">
+        <value>شناخت شدہ پیٹرنز قسم اور حالت کے لحاظ سے۔</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Name" xml:space="preserve">
+        <value>شناخت شدہ پیٹرنز بلحاظ ہفتہ</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Description" xml:space="preserve">
+        <value>ہر ہفتے شناخت ہونے والے پیٹرنز۔</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Name" xml:space="preserve">
+        <value>پیٹرن رجسٹر</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Description" xml:space="preserve">
+        <value>ہر شناخت شدہ پیٹرن اپنے اسکور، ارکان اور کیس کے ساتھ۔</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Name" xml:space="preserve">
+        <value>PageRank کے لحاظ سے سب سے زیادہ جڑے نوڈز</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Description" xml:space="preserve">
+        <value>سب سے زیادہ جڑے نوڈز PageRank کے لحاظ سے درجہ بند، قریبی تصدیق شدہ کیسز کے ساتھ۔</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Name" xml:space="preserve">
+        <value>تصدیق شدہ کیسز کے قریب نوڈز</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Description" xml:space="preserve">
+        <value>نوڈز تصدیق شدہ کیس سے فاصلے کے لحاظ سے۔</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Name" xml:space="preserve">
+        <value>ایجز بلحاظ قسم</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Description" xml:space="preserve">
+        <value>ایجز قسم کے لحاظ سے، ان کی کل رقم کے ساتھ۔</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Name" xml:space="preserve">
+        <value>کمپونینٹس کے سائز</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Description" xml:space="preserve">
+        <value>جڑے ہوئے کمپونینٹس کے سائز کا ہسٹوگرام۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Name" xml:space="preserve">
+        <value>پلیٹ فارم: صحت اور کارکردگی</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Description" xml:space="preserve">
+        <value>پلیٹ فارم کیسے چل رہا ہے: انووکیشنز، جواب کا وقت، مرحلے کے لحاظ سے وقت اور میموری، قطاروں کے توازن، آرکائیور کے اوقات اور انتباہات، نوڈز اور سنکرونائزیشن، اور ری پروسیسنگ رنز۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Name" xml:space="preserve">
+        <value>انووکیشنز بلحاظ گھنٹہ</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Description" xml:space="preserve">
+        <value>ہر گھنٹے کی انووکیشنز اور الرٹس۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Name" xml:space="preserve">
+        <value>جواب کا وقت</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Description" xml:space="preserve">
+        <value>ہر دن کا اوسط اور سست ترین جواب کا وقت۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Name" xml:space="preserve">
+        <value>مرحلے کے لحاظ سے صرف ہونے والا وقت</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Description" xml:space="preserve">
+        <value>ہر پروسیسنگ مرحلے میں صرف ہونے والا وقت بلحاظ دن۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Name" xml:space="preserve">
+        <value>مرحلے کے لحاظ سے مختص میموری</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Description" xml:space="preserve">
+        <value>ہر پروسیسنگ مرحلے کی مختص کردہ میموری۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Name" xml:space="preserve">
+        <value>قطاروں کے توازن</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Description" xml:space="preserve">
+        <value>آرکائیو اور ایکٹیویشن واچر کی قطاروں کے توازن ہر گھنٹے۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Name" xml:space="preserve">
+        <value>غیر اعلانیہ غیر ہم وقت ٹائم آؤٹس</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Description" xml:space="preserve">
+        <value>وہ انووکیشنز جن کا وقت ختم ہوا اور جو غیر ہم وقت ہو گئیں۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Name" xml:space="preserve">
+        <value>آرکائیور کے مراحل کے اوقات</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Description" xml:space="preserve">
+        <value>آرکائیور کے ہر مرحلے میں صرف ہونے والا وقت بلحاظ دن۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Name" xml:space="preserve">
+        <value>آرکائیور اور کیس بنانے کے انتباہات</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Description" xml:space="preserve">
+        <value>آرکائیور اور کیس بنانے کی طرف سے انتباہات۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Name" xml:space="preserve">
+        <value>نوڈز اور سنکرونائزیشن</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Description" xml:space="preserve">
+        <value>ہر نوڈ اپنے آخری ہارٹ بیٹ اور آخری سنکرونائزیشن کے ساتھ۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Name" xml:space="preserve">
+        <value>سنکرونائزیشن کا شیڈول</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Description" xml:space="preserve">
+        <value>مطلوبہ سنکرونائزیشنز اور ان کے طے شدہ اوقات۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Name" xml:space="preserve">
+        <value>ری پروسیسنگ رنز</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Description" xml:space="preserve">
+        <value>ری پروسیسنگ رنز، نمونہ لی گئی، میچ ہونے والی اور پروسیس شدہ قطاروں کے ساتھ۔</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Name" xml:space="preserve">
+        <value>ایکسپورٹس، امپورٹس، اسنیپ شاٹس اور موازنے</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Description" xml:space="preserve">
+        <value>چلائے گئے ایکسپورٹس، امپورٹس، اسنیپ شاٹس اور موازنے۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.Name" xml:space="preserve">
+        <value>پلیٹ فارم: رپورٹنگ کا استعمال</value>
+    </data>
+    <data name="Platform.ReportingUsage.Description" xml:space="preserve">
+        <value>ڈیش بورڈز خود کیسے استعمال ہوتے ہیں: دن اور صارف کے لحاظ سے چلائی گئی رپورٹس، ناکام ہونے والے ڈیٹا سورسز، سب سے سست ڈیٹا سورسز اور وہ جو کبھی نہیں چلے۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.From.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت کا آغاز ہوتا ہے۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.To.Description" xml:space="preserve">
+        <value>آج سے کتنے دن پہلے مدت ختم ہوتی ہے۔ 0 کا مطلب آج ہے۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Name" xml:space="preserve">
+        <value>چلائی گئی رپورٹس بلحاظ دن</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Description" xml:space="preserve">
+        <value>ہر دن رپورٹ رنز۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Name" xml:space="preserve">
+        <value>چلائی گئی رپورٹس بلحاظ صارف</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Description" xml:space="preserve">
+        <value>ہر صارف کے رپورٹ رنز۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Name" xml:space="preserve">
+        <value>ناکامیاں بلحاظ ڈیٹا سورس</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Description" xml:space="preserve">
+        <value>وہ ڈیٹا سورسز جو ناکام ہوئے اور کتنی بار۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Name" xml:space="preserve">
+        <value>سب سے سست ڈیٹا سورسز</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Description" xml:space="preserve">
+        <value>ڈیٹا سورسز اس لحاظ سے درجہ بند کہ انہیں چلنے میں کتنا وقت لگتا ہے۔</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Name" xml:space="preserve">
+        <value>مدت میں کبھی نہ چلنے والے ڈیٹا سورسز</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Description" xml:space="preserve">
+        <value>وہ ڈیٹا سورسز جو مدت میں نہیں چلائے گئے۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Name" xml:space="preserve">
+        <value>کیس: ورک فلو ڈیش بورڈ</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Description" xml:space="preserve">
+        <value>ایک کیس پر دکھایا جانے والا ڈیش بورڈ: ایک نظر میں کیس، اس کے سروس لیولز، ورک فلو میں اس کا مقام، اسے کس نے کھولا، اس کے ساتھ کیا ہوا، نوٹس، اس کی کلید کی تاریخ، دیگر کیسز اور نیٹ ورک کے اشارے۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Name" xml:space="preserve">
+        <value>ایک نظر میں کیس</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Description" xml:space="preserve">
+        <value>کیس اپنے اسٹیٹس، ورک فلو، عمر، لین، ترجیح، مفوّض اور ڈیڈ لائن کے ساتھ۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Name" xml:space="preserve">
+        <value>ورک فلو کے سروس لیولز</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Description" xml:space="preserve">
+        <value>ورک فلو کا ہر سروس لیول، گزرے ہوئے وقت اور ہدف کے ساتھ۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Name" xml:space="preserve">
+        <value>ورک فلو میں کیس کا مقام</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Description" xml:space="preserve">
+        <value>ورک فلو کے اسٹیٹس، موجودہ اسٹیٹس کی نشاندہی کے ساتھ۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Name" xml:space="preserve">
+        <value>اسٹیٹس میں وقت اور اسے ایسکیلیٹ کرنے والی شرط</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Description" xml:space="preserve">
+        <value>کیس اپنے اسٹیٹس میں کتنی دیر سے ہے اور اسے کیا ایسکیلیٹ کرے گا۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Name" xml:space="preserve">
+        <value>قطار میں مقام</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Description" xml:space="preserve">
+        <value>کیس کا اپنے اسٹیٹس کی قطار میں مقام۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Name" xml:space="preserve">
+        <value>کیس کھولنے والا اصول</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Description" xml:space="preserve">
+        <value>وہ اصول جس نے کیس کھولا اور اس کی منظوری۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Name" xml:space="preserve">
+        <value>کیس کھولنے والی ٹرانزیکشن</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Description" xml:space="preserve">
+        <value>وہ ٹرانزیکشن جس نے کیس کھولا، اپنے اصولوں، ٹیگز اور میچز کے ساتھ۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Name" xml:space="preserve">
+        <value>کیس کے ساتھ کیا ہوا</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Description" xml:space="preserve">
+        <value>کیس کا ہر واقعہ۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Name" xml:space="preserve">
+        <value>نوٹس</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Description" xml:space="preserve">
+        <value>کیس پر لکھے گئے نوٹس۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Name" xml:space="preserve">
+        <value>اس کلید کی تاریخ</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Description" xml:space="preserve">
+        <value>کیس کی کلید کی ٹرانزیکشنز اور الرٹس بلحاظ ماہ۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Name" xml:space="preserve">
+        <value>اس کلید کے دیگر کیسز</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Description" xml:space="preserve">
+        <value>اسی کلید کے دیگر کیسز۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Name" xml:space="preserve">
+        <value>اس کلید کے نیٹ ورک اشارے</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Description" xml:space="preserve">
+        <value>کیس کی کلید کے گراف اشارے۔</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Name" xml:space="preserve">
+        <value>اس کیس پر سپریشنز</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Description" xml:space="preserve">
+        <value>کیس پر سپریشن کی درخواستیں۔</value>
+    </data>
+</root>

@@ -73,10 +73,8 @@ namespace Accord.Neuro.Learning
             var totalNumberOfWeights = 0;
 
             // asign new weights and thresholds to network from the given chromosome
-            for (int i = 0, layersCount = network.Layers.Length; i < layersCount; i++)
+            foreach (var layer in network.Layers)
             {
-                var layer = network.Layers[i];
-
                 for (var j = 0; j < layer.Neurons.Length; j++)
                 {
                     var neuron = layer.Neurons[j] as ActivationNeuron;

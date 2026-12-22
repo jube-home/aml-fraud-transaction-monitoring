@@ -12,7 +12,9 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cryptography;
@@ -28,6 +30,8 @@ using Jube.Service.Repository.PreservationSnapshot;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
+using log4net;
 using MessagePack;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -43,7 +47,6 @@ namespace Jube.Test.Preservation
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        public const string Salt = "ZzTestPreservationSalt";
         public const string Password = "correct horse";
         public DatabaseFixture Fixture { get; } = fx;
 
@@ -122,6 +125,44 @@ namespace Jube.Test.Preservation
             return new PreservationTenant(tenantId, userName, roleName, roleGuid);
         }
 
+        public async Task<string> AddUserAsync(PreservationTenant tenant, string label, Guid roleGuid)
+        {
+            await using var dbContext = Fixture.GetDbContext();
+            var userName = $"{DatabaseFixture.Prefix}Pa{label}U{Guid.NewGuid().ToString("N")[..8]}";
+
+            await dbContext.InsertAsync(new UserRegistry
+            {
+                Guid = Guid.NewGuid(),
+                RoleRegistryGuid = roleGuid,
+                Name = userName,
+                Email = $"{userName}@example.invalid",
+                Password = "not-used-by-permission-checks",
+                Active = 1,
+                PasswordLocked = 0,
+                Deleted = 0,
+                Version = 1,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            await dbContext.InsertAsync(new UserInTenant { User = userName, TenantRegistryId = tenant.Id });
+
+            return userName;
+        }
+
+        public async Task<List<string>> UsersOnRoleAsync(PreservationTenant tenant, string roleName)
+        {
+            await using var dbContext = Fixture.GetDbContext();
+
+            var roleGuids = await dbContext.RoleRegistry
+                .Where(w => w.TenantRegistryId == tenant.Id && w.Name == roleName && (w.Deleted ?? 0) == 0)
+                .Select(s => s.Guid).ToListAsync();
+
+            return await dbContext.UserRegistry
+                .Where(w => roleGuids.Contains(w.RoleRegistryGuid) && (w.Deleted ?? 0) == 0)
+                .Select(s => s.Name!).ToListAsync();
+        }
+
         public async Task<int> CreateModelAsync(PreservationTenant tenant, string tag)
         {
             await using var dbContext = Fixture.GetDbContext();
@@ -140,70 +181,126 @@ namespace Jube.Test.Preservation
             });
         }
 
-        public static ImportExportOptionsDto ExportOptionsFor(bool exhaustive = false, bool advancedAnalytics = true,
-            bool roles = false)
+        public static PreservationImportExportOptionsDto ExportOptionsFor(bool exhaustive = false,
+            bool advancedAnalytics = true,
+            bool roles = false, bool trainingDetail = false, bool uploadContent = false, bool datasetRows = false)
         {
-            return new ImportExportOptionsDto
+            return new PreservationImportExportOptionsDto
             {
                 Password = Password,
                 Exhaustive = exhaustive,
+                Lists = false,
+                Dictionaries = false,
+                Visualisations = false,
                 AdvancedAnalytics = advancedAnalytics,
-                Roles = roles
+                Roles = roles,
+                ExhaustiveTrainingDetail = trainingDetail,
+                DatasetUploadContent = uploadContent,
+                ExhaustiveDatasetRows = datasetRows
             };
         }
 
-        public async Task<byte[]> ExportAsync(PreservationTenant tenant, ImportExportOptionsDto options)
+        public async Task<byte[]> ExportAsync(PreservationTenant tenant, PreservationImportExportOptionsDto options)
         {
-            await using var dbContext = Fixture.GetDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
 
-            return (await service.ExportAsync(options)).EncryptedBytes;
+            return (await ExportStoredAsync(service, options)).EncryptedBytes;
         }
 
-        public async Task ImportAsync(PreservationTenant tenant, byte[] bytes, CancellationToken token = default,
-            IServiceChangeBus? bus = null)
+        public static async Task<PreservationExportDto> ExportStoredAsync(PreservationService service,
+            PreservationImportExportOptionsDto options, CancellationToken token = default)
         {
-            await using var dbContext = Fixture.GetDbContext();
-            var service = await BuildServiceAsync(dbContext, tenant.UserName, bus);
+            var header = JempAesEncryption.CreateHeader();
+            var key = JempAesEncryption.DeriveKey(options.Password ?? string.Empty, header);
+
+            return (await service.ExportStoredAsync(options, key, header, token)).Export;
+        }
+
+        public async Task<PreservationImportResultDto> ImportAsync(PreservationTenant tenant, byte[] bytes,
+            IServiceChangeBus? bus = null,
+            bool skipInvalidProcessDefinitions = false, ILog? auditLog = null,
+            CancellationToken token = default)
+        {
+            await using var dbContext = Fixture.GetApplicationDbContext();
+            var service = await BuildServiceAsync(dbContext, tenant.UserName, bus, auditLog);
             await using var stream = new MemoryStream(bytes);
 
-            await service.ImportAsync([new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
-                Password, token);
+            return await service.ImportAsync([new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
+                Password, skipInvalidProcessDefinitions, token);
+        }
+
+        public async Task<PreservationImportPreviewDto> PreviewAsync(PreservationTenant tenant, byte[] bytes,
+            bool skipInvalidProcessDefinitions = false)
+        {
+            await using var dbContext = Fixture.GetApplicationDbContext();
+            var service = await BuildServiceAsync(dbContext, tenant.UserName);
+            await using var stream = new MemoryStream(bytes);
+
+            return await service.ImportPreviewAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = stream }], Password,
+                skipInvalidProcessDefinitions);
         }
 
         public async Task<string> SnapshotBodyAsync(PreservationTenant tenant, PreservationSnapshotRequestDto request)
         {
-            await using var dbContext = Fixture.GetDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             var service = await PreservationSnapshotService.CreateAsync(dbContext, tenant.UserName, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), Salt, false);
+                localizers, new NullServiceChangeBus());
 
             var snapshot = await service.CreateAsync(request);
 
             return await service.GetBodyAsync(snapshot.Id);
         }
 
+        public static Task<PreservationSnapshotService> BuildSnapshotServiceAsync(DbContext dbContext,
+            string userName, ILog? auditLog = null)
+        {
+            return PreservationSnapshotService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
+        }
+
         public static Task<PreservationService> BuildServiceAsync(DbContext dbContext, string userName,
-            IServiceChangeBus? bus = null)
+            IServiceChangeBus? bus = null, ILog? auditLog = null)
         {
             return PreservationService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
-                bus ?? new NullServiceChangeBus(), TestLog.NoOp, Salt, false);
+                bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
+        }
+
+        public static async Task<string> LiveJsonAsync(DbContext dbContext, string userName,
+            bool exhaustive = true, bool lists = true, bool dictionaries = true, bool visualisations = true,
+            bool roles = false, bool advancedAnalytics = false)
+        {
+            var library = new Jube.Preservation.Preservation(dbContext, userName);
+
+            var payload = await library.LivePayloadAsync(new ExportOptions
+            {
+                Exhaustive = exhaustive,
+                Lists = lists,
+                Dictionaries = dictionaries,
+                Visualisations = visualisations,
+                Roles = roles,
+                AdvancedAnalytics = advancedAnalytics
+            });
+
+            return Jube.Preservation.Preservation.PayloadJson(payload);
         }
 
         public static Wrapper Decrypt(byte[] encrypted)
         {
-            return MessagePackSerializer.Deserialize<Wrapper>(new JempAesEncryption(Password, Salt).Decrypt(encrypted),
+            return MessagePackSerializer.Deserialize<Wrapper>(new JempAesEncryption(Password).Decrypt(encrypted),
                 Lz4);
         }
 
         public static byte[] Encrypt(Wrapper wrapper)
         {
-            return new JempAesEncryption(Password, Salt).Encrypt(MessagePackSerializer.Serialize(wrapper, Lz4));
+            return new JempAesEncryption(Password).Encrypt(MessagePackSerializer.Serialize(wrapper, Lz4));
         }
 
         public static byte[] DecryptToBytes(byte[] encrypted)
         {
-            return new JempAesEncryption(Password, Salt).Decrypt(encrypted);
+            return new JempAesEncryption(Password).Decrypt(encrypted);
         }
     }
 }

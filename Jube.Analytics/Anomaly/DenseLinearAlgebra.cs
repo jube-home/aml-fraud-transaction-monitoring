@@ -238,6 +238,7 @@ namespace Jube.Analytics.Anomaly
         {
             var sum = 0d;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var i = 0; i < a.Length; i++)
             {
                 var diff = a[i] - b[i];

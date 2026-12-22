@@ -128,7 +128,7 @@ namespace Jube.Service.Query.Completions
                      "case workflow in the caller's tenant, looked up by the workflow's integer Id. Deleted " +
                      "workflows are not found.")]
         [ServiceOperation("CompletionsGetByCaseWorkflowId", OperationKind.Read, Idempotent = true)]
-        public Task<List<CompletionDto>> GetByCaseWorkflowIdAsync(
+        public Task<List<CompletionsDto>> GetByCaseWorkflowIdAsync(
             [Description("Integer Id of the case workflow.")]
             int caseWorkflowId, CancellationToken token = default)
         {
@@ -144,7 +144,7 @@ namespace Jube.Service.Query.Completions
                      "case workflow in the caller's tenant, looked up by the workflow's Guid, including deleted " +
                      "workflows (but not those of deleted models).")]
         [ServiceOperation("CompletionsGetByCaseWorkflowGuidIncludingDeleted", OperationKind.Read, Idempotent = true)]
-        public Task<List<CompletionDto>> GetByCaseWorkflowGuidIncludingDeletedAsync(
+        public Task<List<CompletionsDto>> GetByCaseWorkflowGuidIncludingDeletedAsync(
             [Description("Guid of the case workflow.")]
             Guid caseWorkflowGuid, CancellationToken token = default)
         {
@@ -161,7 +161,7 @@ namespace Jube.Service.Query.Completions
                      "case workflow in the caller's tenant, looked up by the workflow's integer Id, including " +
                      "deleted workflows.")]
         [ServiceOperation("CompletionsGetByCaseWorkflowIdIncludingDeleted", OperationKind.Read, Idempotent = true)]
-        public Task<List<CompletionDto>> GetByCaseWorkflowIdIncludingDeletedAsync(
+        public Task<List<CompletionsDto>> GetByCaseWorkflowIdIncludingDeletedAsync(
             [Description("Integer Id of the case workflow.")]
             int caseWorkflowId, CancellationToken token = default)
         {
@@ -177,7 +177,7 @@ namespace Jube.Service.Query.Completions
         [Description("Gets the payload field completions (parse type 6, reporting) for an entity analysis model " +
                      "in the caller's tenant.")]
         [ServiceOperation("CompletionsGetByEntityAnalysisModelId", OperationKind.Read, Idempotent = true)]
-        public Task<List<CompletionDto>> GetByEntityAnalysisModelIdAsync(
+        public Task<List<CompletionsDto>> GetByEntityAnalysisModelIdAsync(
             [Description("Integer Id of the entity analysis model.")]
             int entityAnalysisModelId,
             CancellationToken token = default)
@@ -190,7 +190,7 @@ namespace Jube.Service.Query.Completions
                      "and a given parse type Id (a parse type of zero or less yields no completions). The " +
                      "non-reporting variant is used.")]
         [ServiceOperation("CompletionsGetByEntityAnalysisModelIdParseTypeId", OperationKind.Read, Idempotent = true)]
-        public Task<List<CompletionDto>> GetByEntityAnalysisModelIdParseTypeIdAsync(
+        public Task<List<CompletionsDto>> GetByEntityAnalysisModelIdParseTypeIdAsync(
             [Description("Integer Id of the entity analysis model.")]
             int entityAnalysisModelId,
             [Description("Integer Id of the parse type.")]
@@ -204,7 +204,7 @@ namespace Jube.Service.Query.Completions
                      "Exhaustive dataset in the caller's tenant, by dataset kind and Id. Used to build a Class " +
                      "Definition filter over an uploaded dataset's raw columns.")]
         [ServiceOperation("CompletionsGetByExhaustiveInstanceDataset", OperationKind.Read, Idempotent = true)]
-        public Task<List<CompletionDto>> GetByExhaustiveInstanceDatasetAsync(
+        public Task<List<CompletionsDto>> GetByExhaustiveInstanceDatasetAsync(
             [Description("Kind of the dataset store, Csv or Json.")]
             DatasetKind kind,
             [Description("Integer Id of the dataset.")]
@@ -232,7 +232,7 @@ namespace Jube.Service.Query.Completions
             }, token);
         }
 
-        private Task<List<CompletionDto>> ByWorkflowAsync(CaseWorkflow? workflow,
+        private Task<List<CompletionsDto>> ByWorkflowAsync(CaseWorkflow? workflow,
             CancellationToken token)
         {
             if (workflow is null)
@@ -245,20 +245,20 @@ namespace Jube.Service.Query.Completions
                 throw new CaseWorkflowNotFoundException(strings[CompletionsResources.CaseWorkflowNotFound]);
             }
 
-            if (workflow.EntityAnalysisModelId is null)
+            if (workflow.EntityAnalysisModelId is not null)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"Completions: case workflow {workflow.Id} has no model user={userName}");
-                }
-
-                throw new NotFoundException(strings[CompletionsResources.NotFound]);
+                return CompletionsAsync(workflow.EntityAnalysisModelId.Value, WorkflowParseTypeId, true, token);
             }
 
-            return CompletionsAsync(workflow.EntityAnalysisModelId.Value, WorkflowParseTypeId, true, token);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"Completions: case workflow {workflow.Id} has no model user={userName}");
+            }
+
+            throw new NotFoundException(strings[CompletionsResources.NotFound]);
         }
 
-        private async Task<List<CompletionDto>> CompletionsAsync(int entityAnalysisModelId, int parseTypeId,
+        private async Task<List<CompletionsDto>> CompletionsAsync(int entityAnalysisModelId, int parseTypeId,
             bool reporting, CancellationToken token)
         {
             var fields = await query.ExecuteAsync(entityAnalysisModelId, parseTypeId, reporting, token)
@@ -267,8 +267,8 @@ namespace Jube.Service.Query.Completions
             return CompletionsMapper.ToDtos(fields);
         }
 
-        private async Task<List<CompletionDto>> RunAsync(string operation, int[] permissions,
-            Func<Task<List<CompletionDto>>> body, CancellationToken token)
+        private async Task<List<CompletionsDto>> RunAsync(string operation, int[] permissions,
+            Func<Task<List<CompletionsDto>>> body, CancellationToken token)
         {
             using var op = OperationScope.Start("Completions", operation, userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);

@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
@@ -28,7 +29,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                 context.Services.Parser.EntityAnalysisModelRequestXPaths =
                     new Dictionary<string, EntityAnalysisModelRequestXPath>();
 
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
@@ -47,17 +48,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await
-                        repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key, context.ApprovalsRequired,
+                        repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
                                 context.Services.CancellationToken)
                             .ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelRequestXPath =
                         new List<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.
                             EntityAnalysisModelRequestXPath>();
-
-                    var archivePayloadSqlSelect = "select a.\"EntityAnalysisModelInstanceEntryGuid\"," +
-                                                  "a.\"CreatedDate\"," +
-                                                  $"a.\"ReferenceDate\" AS \"{value.References.ReferenceDateName}\"";
 
                     foreach (var record in records)
                     {
@@ -86,7 +83,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 new Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.
                                     EntityAnalysisModelRequestXPath
                                     {
-                                        Id = record.Id
+                                        Id = record.Id,
+                                        Guid = record.Guid
                                     };
 
                             if (record.Name == null)
@@ -102,7 +100,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             }
                             else
                             {
-                                entityAnalysisModelRequestXPath.Name = record.Name.Replace(" ", "_");
+                                entityAnalysisModelRequestXPath.Name = TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -155,7 +153,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             if (record.XPath == null)
                             {
-                                entityAnalysisModelRequestXPath.XPath = "$." + record.Name.Replace(" ", "_");
+                                entityAnalysisModelRequestXPath.XPath = "$." + TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -185,6 +183,16 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                         {
                                             context.Services.Log.Debug(
                                                 $"Entity Start: Entity Model {key} and Default Value {entityAnalysisModelRequestXPath.Id} set DEFAULT Default String value as {entityAnalysisModelRequestXPath.DefaultValue}.");
+                                        }
+
+                                        break;
+                                    case 8:
+                                        entityAnalysisModelRequestXPath.DefaultValue = "default";
+
+                                        if (context.Services.Log.IsDebugEnabled)
+                                        {
+                                            context.Services.Log.Debug(
+                                                $"Entity Start: Entity Model {key} and Default Value {entityAnalysisModelRequestXPath.Id} set DEFAULT Default IP value as {entityAnalysisModelRequestXPath.DefaultValue}.");
                                         }
 
                                         break;
@@ -583,20 +591,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 }
                             }
 
-                            var databaseType = entityAnalysisModelRequestXPath.DataTypeId switch
-                            {
-                                2 => "::int",
-                                3 => "::float8",
-                                4 => "::timestamp",
-                                5 => "::boolean",
-                                6 => "::float8",
-                                7 => "::float8",
-                                _ => ""
-                            };
-
-                            archivePayloadSqlSelect +=
-                                $",(a.\"Json\" -> 'payload' ->> '{entityAnalysisModelRequestXPath.Name}'){databaseType} AS \"{entityAnalysisModelRequestXPath.Name}\"";
-
                             shadowEntityAnalysisModelRequestXPath.Add(entityAnalysisModelRequestXPath);
 
                             if (context.Services.Log.IsDebugEnabled)
@@ -631,8 +625,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 $"Entity Start: XPath ID {record.Id} returned for model {key} has created an error as {ex}.");
                         }
                     }
-
-                    value.References.ArchivePayloadSqlSelect = archivePayloadSqlSelect;
 
                     value.References.ArchivePayloadSqlBody = " From \"Archive\" a" +
                                                              " inner join \"EntityAnalysisModel\" m on a.\"EntityAnalysisModelId\" = m.\"Id\"  where "

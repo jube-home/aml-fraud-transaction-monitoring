@@ -11,13 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 using FluentMigrator.Postgres;
 
 namespace Jube.Migrations.Branches
 {
     [Migration(2024050107041100)]
-    public class GitHubIssueBranch32 : Migration
+    public class GitHubIssueBranch32 : AnnouncedMigration
     {
         public override void Up()
         {
@@ -53,19 +54,19 @@ namespace Jube.Migrations.Branches
                 .Ascending().WithOptions().Unique().Include("ReferenceDate");
 
             Alter.Table("EntityAnalysisModelRequestXpath").AddColumn("SearchKeyTtlInterval").AsString().Nullable();
-            Update.Table("EntityAnalysisModelRequestXpath").Set(new {SearchKeyTtlInterval = "d"}).AllRows();
+            Update.Table("EntityAnalysisModelRequestXpath").Set(new { SearchKeyTtlInterval = "d" }).AllRows();
 
             Alter.Table("EntityAnalysisModelRequestXpath").AddColumn("SearchKeyTtlIntervalValue").AsInt32().Nullable();
-            Update.Table("EntityAnalysisModelRequestXpath").Set(new {SearchKeyTtlIntervalValue = 1}).AllRows();
+            Update.Table("EntityAnalysisModelRequestXpath").Set(new { SearchKeyTtlIntervalValue = 1 }).AllRows();
 
             Alter.Table("EntityAnalysisModelRequestXpath").AddColumn("SearchKeyFetchLimit").AsInt32().Nullable();
-            Update.Table("EntityAnalysisModelRequestXpath").Set(new {SearchKeyFetchLimit = 100}).AllRows();
+            Update.Table("EntityAnalysisModelRequestXpath").Set(new { SearchKeyFetchLimit = 100 }).AllRows();
 
             Alter.Table("EntityAnalysisModel").AddColumn("CacheTtlInterval").AsString().Nullable();
-            Update.Table("EntityAnalysisModel").Set(new {CacheTtlInterval = "d"}).AllRows();
+            Update.Table("EntityAnalysisModel").Set(new { CacheTtlInterval = "d" }).AllRows();
 
             Alter.Table("EntityAnalysisModel").AddColumn("CacheTtlIntervalValue").AsInt32().Nullable();
-            Update.Table("EntityAnalysisModel").Set(new {CacheTtlIntervalValue = 1}).AllRows();
+            Update.Table("EntityAnalysisModel").Set(new { CacheTtlIntervalValue = 1 }).AllRows();
         }
 
         public override void Down()

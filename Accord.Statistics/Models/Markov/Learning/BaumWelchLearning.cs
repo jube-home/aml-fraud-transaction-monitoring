@@ -119,7 +119,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         [Obsolete("Please use Learn(x, y) instead.")]
         public double Run(int[] observations)
         {
-            Learn(new[] { observations });
+            Learn([observations]);
             return LogLikelihood;
         }
 

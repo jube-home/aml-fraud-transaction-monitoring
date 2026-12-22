@@ -34,20 +34,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double UnitDeviance(GlmFamily family, double y, double mu)
         {
-            switch (family)
+            return family switch
             {
-                case GlmFamily.Gaussian:
-                    return (y - mu) * (y - mu);
-                case GlmFamily.Poisson:
-                    return 2 * ((y > 0 ? y * Math.Log(y / mu) : 0) - (y - mu));
-                case GlmFamily.Binomial:
-                    return 2 * ((y > 0 ? y * Math.Log(y / mu) : 0) +
-                                (y < 1 ? (1 - y) * Math.Log((1 - y) / (1 - mu)) : 0));
-                case GlmFamily.Gamma:
-                    return 2 * (-Math.Log(y / mu) + (y - mu) / mu);
-                default:
-                    return (y - mu) * (y - mu) / (y * mu * mu);
-            }
+                GlmFamily.Gaussian => (y - mu) * (y - mu),
+                GlmFamily.Poisson => 2 * ((y > 0 ? y * Math.Log(y / mu) : 0) - (y - mu)),
+                GlmFamily.Binomial => 2 * ((y > 0 ? y * Math.Log(y / mu) : 0) +
+                                           (y < 1 ? (1 - y) * Math.Log((1 - y) / (1 - mu)) : 0)),
+                GlmFamily.Gamma => 2 * (-Math.Log(y / mu) + (y - mu) / mu),
+                _ => (y - mu) * (y - mu) / (y * mu * mu)
+            };
         }
 
         public static bool ValidMean(GlmFamily family, double mu)
@@ -60,7 +55,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             return family switch
             {
                 GlmFamily.Gaussian => true,
-                GlmFamily.Binomial => mu > 0 && mu < 1,
+                GlmFamily.Binomial => mu is > 0 and < 1,
                 _ => mu > 0
             };
         }
@@ -69,11 +64,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             for (var i = 0; i < y.Length; i++)
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (family)
                 {
                     case GlmFamily.Poisson when y[i] < 0:
                         throw new ArgumentException(
                             $"outputs[{i}] is {y[i]}; Poisson counts must be zero or more.", outputsName);
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     case GlmFamily.Binomial when y[i] != 0 && y[i] != 1:
                         throw new ArgumentException(
                             $"{outputsName}[{i}] is {y[i]}; the Binomial family here needs 0/1 outcomes. Expand grouped counts into one row per case.",
@@ -92,7 +89,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             GlmFamily family, GlmLink link, bool estimateDispersion, int maximumIterations, bool computeNull = true,
             string outputsName = "outputs")
         {
-            if (!Enum.IsDefined(typeof(GlmFamily), family))
+            if (!Enum.IsDefined(family))
             {
                 throw new ArgumentException(
                     "Unknown family. Use Gaussian, Poisson, Binomial, Gamma or InverseGaussian.",
@@ -108,10 +105,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             if (n <= k)
             {
                 throw new ArgumentException(
+                    // ReSharper disable once NotResolvedInText
                     $"There are {n} usable row(s) for {k} coefficients. Supply more rows than coefficients.", "inputs");
             }
 
-            var prior = priorWeights ?? Enumerable.Repeat(1d, n).ToArray();
+            var prior = priorWeights ?? [.. Enumerable.Repeat(1d, n)];
             var off = offset ?? new double[n];
             var totalPrior = prior.Sum();
             var warnings = new List<string>();
@@ -198,19 +196,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 catch (ArgumentException e)
                 {
                     throw new ArgumentException(
+                        // ReSharper disable once NotResolvedInText
                         "The weighted least squares step failed: " + e.Message, "inputs");
                 }
 
                 var proposal = fit.Beta;
                 var newEta = Eta(x, proposal, off);
-                var newMu = newEta.Select(e => Clamp(family, linkFunction.Inverse(e))).ToArray();
+                double[] newMu = [.. newEta.Select(e => Clamp(family, linkFunction.Inverse(e)))];
                 var halvings = 0;
 
                 while (newMu.Any(m => !ValidMean(family, m)) && halvings < 30)
                 {
-                    proposal = proposal.Select((b, j) => (b + beta[j]) / 2).ToArray();
+                    proposal = [.. proposal.Zip(beta, (b, c) => (b + c) / 2)];
                     newEta = Eta(x, proposal, off);
-                    newMu = newEta.Select(e => Clamp(family, linkFunction.Inverse(e))).ToArray();
+                    newMu = [.. newEta.Select(e => Clamp(family, linkFunction.Inverse(e)))];
                     halvings++;
                 }
 
@@ -228,17 +227,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 var change = Math.Abs(newDeviance - deviance) / (Math.Abs(newDeviance) + 0.1);
                 deviance = newDeviance;
 
-                if (change < 1e-10 && iteration > 1)
+                if (!(change < 1e-10 && (iteration > 1 || deviance == 0)))
                 {
-                    converged = true;
-                    break;
+                    continue;
                 }
 
-                if (change < 1e-10 && deviance == 0)
-                {
-                    converged = true;
-                    break;
-                }
+                converged = true;
+                break;
             }
 
             if (!converged)
@@ -275,7 +270,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 pearson += prior[i] * (y[i] - mu[i]) * (y[i] - mu[i]) / Variance(family, mu[i]);
             }
 
-            var fixedDispersion = family == GlmFamily.Poisson || family == GlmFamily.Binomial;
+            var fixedDispersion = family is GlmFamily.Poisson or GlmFamily.Binomial;
             var estimated = !fixedDispersion || estimateDispersion;
             var dispersion = estimated ? pearson / (n - k) : 1d;
             var covariance = final.XtXInverse.Select(r => r.Select(v => v * dispersion).ToArray()).ToArray();
@@ -284,7 +279,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 ? NullDeviance(family, y, prior, off, link, maximumIterations, n)
                 : double.NaN;
 
-            if (family == GlmFamily.Binomial && mu.Any(m => m < 1e-8 || m > 1 - 1e-8))
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
+            if (family == GlmFamily.Binomial && mu.Any(m => m is < 1e-8 or > 1 - 1e-8))
             {
                 warnings.Add(
                     "Some fitted probabilities are numerically 0 or 1, which usually means the classes are (nearly) perfectly separated by the predictors; coefficients and standard errors are then unreliable. Consider ridge-penalised TrainLogisticRegression.");
@@ -360,14 +356,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         private static double Deviance(GlmFamily family, double[] y, double[] mu, double[] prior)
         {
-            var sum = 0d;
-
-            for (var i = 0; i < y.Length; i++)
-            {
-                sum += prior[i] * UnitDeviance(family, y[i], mu[i]);
-            }
-
-            return sum;
+            return Enumerable.Range(0, y.Length)
+                .Aggregate(0d, (sum, i) => sum + prior[i] * UnitDeviance(family, y[i], mu[i]));
         }
 
         private static double NullDeviance(GlmFamily family, double[] y, double[] prior, double[] offset,
@@ -379,19 +369,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 var mean = y.Select((v, i) => v * prior[i]).Sum() / prior.Sum();
 
-                if (!ValidMean(family, mean))
-                {
-                    return double.NaN;
-                }
-
-                return prior.Select((w, i) => w * UnitDeviance(family, y[i], mean)).Sum();
+                return !ValidMean(family, mean)
+                    ? double.NaN
+                    : prior.Select((w, i) => w * UnitDeviance(family, y[i], mean)).Sum();
             }
 
             try
             {
                 var empty = Enumerable.Range(0, n).Select(_ => Array.Empty<double>()).ToArray();
 
-                var solution = Fit(empty, y, Array.Empty<string>(), prior, offset, family, link, false,
+                var solution = Fit(empty, y, [], prior, offset, family, link, false,
                     maximumIterations,
                     false);
 
@@ -447,6 +434,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
                     return sum;
                 }
+                case GlmFamily.InverseGaussian:
                 default:
                 {
                     if (!(phi > 0))
@@ -503,7 +491,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var dispersionParameters = fixedDispersion ? 0 : 1;
             var parameters = s.K + dispersionParameters;
-            var aic = -2 * s.LogLikelihood + 2 * parameters;
+            var aic = -2 * s.LogLikelihood + (double)2 * parameters;
             var bic = -2 * s.LogLikelihood + parameters * Math.Log(s.N);
             var lr = (s.NullDeviance - s.Deviance) / s.Dispersion;
 
@@ -530,9 +518,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 RowsDropped = dropped,
                 FittedMeans = includeSeries ? s.Mean : null,
                 DevianceResiduals = includeSeries ? s.DevianceResiduals : null,
-                Warnings = (dropped > 0
-                    ? s.Warnings.Append($"{dropped} row(s) with missing values were dropped before fitting.")
-                    : s.Warnings).ToArray()
+                Warnings =
+                [
+                    .. dropped > 0
+                        ? s.Warnings.Append($"{dropped} row(s) with missing values were dropped before fitting.")
+                        : s.Warnings
+                ]
             };
         }
     }

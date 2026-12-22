@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class BandChartTests
     {
         private static readonly double[] anscombeX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
@@ -104,9 +105,9 @@ namespace Jube.Test.Charting.More
                 .Interval("b", [0.0, 1, double.NaN, 3, 4, 5], [2.0, 3, double.NaN, 5, 6, 7]).Render();
             SvgAssert.IsSafe(svg);
             var line = Regex.Match(svg, "<path class=\"ln\" d=\"([^\"]+)\"").Groups[1].Value;
-            Regex.Matches(line, "M").Count.Should().Be(2);
+            Regex.Count(line, "M").Should().Be(2);
             var band = Regex.Match(svg, "<path class=\"cib\" d=\"([^\"]+)\"").Groups[1].Value;
-            Regex.Matches(band, "Z").Count.Should().Be(2);
+            Regex.Count(band, "Z").Should().Be(2);
         }
 
         [Fact]
@@ -138,7 +139,7 @@ namespace Jube.Test.Charting.More
         {
             var svg = Chart.StepChart().Series("s", [0.0, 1, 2], [1.0, 3, 2]).Render();
             var path = Regex.Match(svg, "<path class=\"ln\" d=\"([^\"]+)\"").Groups[1].Value;
-            Regex.Matches(path, "L").Count.Should().Be(4);
+            Regex.Count(path, "L").Should().Be(4);
         }
 
         [Fact]

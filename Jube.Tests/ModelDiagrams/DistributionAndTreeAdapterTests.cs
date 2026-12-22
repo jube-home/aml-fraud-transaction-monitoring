@@ -25,6 +25,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class DistributionAndTreeAdapterTests
     {
         private const string TwoByTwo =
@@ -63,7 +64,7 @@ namespace Jube.Test.ModelDiagrams
 
         private static string Forest(int trees)
         {
-            var tree =
+            const string tree =
                 "{\"root\":{\"attributeIndex\":0,\"branches\":[{\"comparison\":\"LessThanOrEqual\",\"value\":1.0,\"output\":0}," +
                 "{\"comparison\":\"GreaterThan\",\"value\":1.0,\"attributeIndex\":1,\"branches\":[" +
                 "{\"comparison\":\"LessThanOrEqual\",\"value\":3.0,\"output\":0},{\"comparison\":\"GreaterThan\",\"value\":3.0,\"output\":1}]}]}}";
@@ -117,7 +118,7 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void MoreFeaturesThanPanelsIsTooLarge()
         {
-            var feature = "{\"mean\":0.0,\"standardDeviation\":1.0}";
+            const string feature = "{\"mean\":0.0,\"standardDeviation\":1.0}";
             var row = "[" + string.Join(",", Enumerable.Repeat(feature, 30)) + "]";
 
             Action act = () =>
@@ -268,7 +269,7 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void ATreeDeeperThanTheChartTakesIsCollapsedNotRejected()
         {
-            var leaf = "{\"comparison\":\"Equal\",\"value\":0,\"output\":0}";
+            const string leaf = "{\"comparison\":\"Equal\",\"value\":0,\"output\":0}";
             var json = leaf;
 
             for (var i = 0; i < 40; i++)

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EndpointReachableTitle" xml:space="preserve">
+    <value>एंडपॉइंट तक पहुँच</value>
+  </data>
+    <data name="EndpointReachableMeaning" xml:space="preserve">
+    <value>बिना टूल के एक छोटा संदेश भेजता है और उत्तर की अपेक्षा करता है। बाकी सब कुछ इसी पर निर्भर है।</value>
+  </data>
+    <data name="EndpointReachableHintWarning" xml:space="preserve">
+    <value>यह प्रोब कोई चेतावनी नहीं देता।</value>
+  </data>
+    <data name="EndpointReachableHintFailed" xml:space="preserve">
+    <value>जाँचें कि पता संस्करण खंड पर बिना किसी रूट के समाप्त होता है, मॉडल का नाम सही है, कुंजी सेट और वैध है, और सर्वर चल रहा है तथा प्लेटफ़ॉर्म से पहुँच योग्य है।</value>
+  </data>
+    <data name="StreamingTitle" xml:space="preserve">
+    <value>स्ट्रीमिंग</value>
+  </data>
+    <data name="StreamingMeaning" xml:space="preserve">
+    <value>एक छोटा उत्तर माँगता है और उसे स्ट्रीम के रूप में पढ़ता है। चैट उत्तर को लिखे जाते समय दिखाती है।</value>
+  </data>
+    <data name="StreamingHintWarning" xml:space="preserve">
+    <value>स्ट्रीम में कोई टोकन उपयोग नहीं है, इसलिए रन की टोकन गिनती शून्य है। चाहें तो सर्वर पर स्ट्रीम किए गए उत्तरों में उपयोग सक्षम करें (stream_options include_usage)।</value>
+  </data>
+    <data name="StreamingHintFailed" xml:space="preserve">
+    <value>सर्वर ने उत्तर को कई टुकड़ों में स्ट्रीम नहीं किया। सर्वर पर स्ट्रीमिंग सक्षम करें।</value>
+  </data>
+    <data name="ToolCallValidJsonTitle" xml:space="preserve">
+    <value>वैध तर्कों के साथ टूल कॉल</value>
+  </data>
+    <data name="ToolCallValidJsonMeaning" xml:space="preserve">
+    <value>पंद्रह असली टूल परिभाषाएँ देता है और एक नामित टूल उसके आवश्यक तर्कों के साथ माँगता है। ऐसे टूल कॉल की अपेक्षा करता है जिसके तर्क वैध JSON हों।</value>
+  </data>
+    <data name="ToolCallValidJsonHintWarning" xml:space="preserve">
+    <value>यह प्रोब कोई चेतावनी नहीं देता।</value>
+  </data>
+    <data name="ToolCallValidJsonHintFailed" xml:space="preserve">
+    <value>सर्वर को टूल कॉल चालू करके शुरू करें: llama.cpp के लिए --jinja और टूल-सक्षम चैट टेम्पलेट, vLLM के लिए मॉडल परिवार के टूल कॉल पार्सर के साथ --enable-auto-tool-choice, या टूल के लिए प्रशिक्षित मॉडल बिल्ड चुनें।</value>
+  </data>
+    <data name="ToolCallStreamingTitle" xml:space="preserve">
+    <value>स्ट्रीमिंग के दौरान टूल कॉल</value>
+  </data>
+    <data name="ToolCallStreamingMeaning" xml:space="preserve">
+    <value>टूल कॉल जाँच को स्ट्रीम के रूप में दोहराता है। प्लेटफ़ॉर्म हमेशा स्ट्रीम करता है।</value>
+  </data>
+    <data name="ToolCallStreamingHintWarning" xml:space="preserve">
+    <value>यह प्रोब कोई चेतावनी नहीं देता।</value>
+  </data>
+    <data name="ToolCallStreamingHintFailed" xml:space="preserve">
+    <value>इस मॉडल परिवार के लिए सर्वर का स्ट्रीमिंग टूल पार्सर अनुपस्थित या गलत है। पार्सर सेट करें या सर्वर अपग्रेड करें।</value>
+  </data>
+    <data name="MultipleToolCallsTitle" xml:space="preserve">
+    <value>एक उत्तर में कई टूल कॉल</value>
+  </data>
+    <data name="MultipleToolCallsMeaning" xml:space="preserve">
+    <value>एक ही उत्तर में दो अलग टूल माँगता है। समानांतर कॉल रन को छोटा बनाते हैं।</value>
+  </data>
+    <data name="MultipleToolCallsHintWarning" xml:space="preserve">
+    <value>दोनों कॉल दो टर्न में आए, इसलिए रन धीमे होंगे।</value>
+  </data>
+    <data name="MultipleToolCallsHintFailed" xml:space="preserve">
+    <value>प्रति उत्तर केवल एक टूल बुलाया गया। रन धीमे होंगे। कुछ बदलने की ज़रूरत नहीं, जब तक सर्वर में समानांतर टूल कॉल का स्विच न हो।</value>
+  </data>
+    <data name="ToolResultRoundTripTitle" xml:space="preserve">
+    <value>टूल परिणाम का उपयोग होता है</value>
+  </data>
+    <data name="ToolResultRoundTripMeaning" xml:space="preserve">
+    <value>टूल कॉल का उत्तर एक विशिष्ट मान वाले परिणाम से देता है और अपेक्षा करता है कि अंतिम पाठ कॉल दोहराए बिना उसे उद्धृत करे।</value>
+  </data>
+    <data name="ToolResultRoundTripHintWarning" xml:space="preserve">
+    <value>मॉडल ने उत्तर देने से पहले कॉल एक बार दोहराई।</value>
+  </data>
+    <data name="ToolResultRoundTripHintFailed" xml:space="preserve">
+    <value>चैट टेम्पलेट इस मॉडल के लिए टूल परिणाम प्रस्तुत नहीं करता, इसलिए वह उन्हें अनदेखा करता है या कॉल दोहराता है। मॉडल का अपना टेम्पलेट या tool भूमिका का समर्थन करने वाला सर्वर उपयोग करें।</value>
+  </data>
+    <data name="DataPointerEchoTitle" xml:space="preserve">
+    <value>डेटा पॉइंटर हू-ब-हू कॉपी हुआ</value>
+  </data>
+    <data name="DataPointerEchoMeaning" xml:space="preserve">
+    <value>एक टूल से तालिका पॉइंटर लौटाता है और दूसरे से उससे चार्ट बनाने को कहता है। पॉइंटर बिल्कुल वैसा ही आगे जाना चाहिए।</value>
+  </data>
+    <data name="DataPointerEchoHintWarning" xml:space="preserve">
+    <value>यह प्रोब कोई चेतावनी नहीं देता।</value>
+  </data>
+    <data name="DataPointerEchoHintFailed" xml:space="preserve">
+    <value>मॉडल पहचानकर्ताओं को भरोसेमंद ढंग से कॉपी करने के लिए बहुत छोटा है। कैश की गई तालिकाओं से चार्ट और एक्सपोर्ट विफल होंगे। मुख्य चैट भूमिका के लिए बड़ा मॉडल चुनें।</value>
+  </data>
+    <data name="ThinkingOffTitle" xml:space="preserve">
+    <value>थिंकिंग बंद की जा सकती है</value>
+  </data>
+    <data name="ThinkingOffMeaning" xml:space="preserve">
+    <value>थिंकिंग बंद करके एक छोटा प्रश्न पूछता है, थिंकिंग बोलियाँ बारी-बारी से आज़माता है, और बताता है कि सर्वर कौन सी बोली स्वीकार करता है और कौन सी तर्क को शांत करती है।</value>
+  </data>
+    <data name="ThinkingOffHintWarning" xml:space="preserve">
+    <value>बोली स्वीकार की गई है पर मॉडल अब भी तर्क करता है। यदि देखी गई बोली का नाम दिया गया है, तो प्रोफ़ाइल की थिंकिंग बोली उसी पर सेट करें; यदि कोई भी उसे शांत नहीं करती, तो मॉडल हमेशा सोचता है, इसलिए उसका बजट रखें या बिना थिंकिंग वाला संस्करण चुनें। प्लेटफ़ॉर्म पर अपनाने के लिए AskJoobyThinkingDialect सेट करें।</value>
+  </data>
+    <data name="ThinkingOffHintFailed" xml:space="preserve">
+    <value>सर्वर ने प्रोफ़ाइल की थिंकिंग बोली अस्वीकार कर दी। प्रोफ़ाइल की थिंकिंग बोली बताई गई बोली पर सेट करें और जाँच फिर चलाएँ। प्लेटफ़ॉर्म पर अपनाने के लिए AskJoobyThinkingDialect सेट करें।</value>
+  </data>
+    <data name="ThinkingOnTitle" xml:space="preserve">
+    <value>थिंकिंग चालू की जा सकती है</value>
+  </data>
+    <data name="ThinkingOnMeaning" xml:space="preserve">
+    <value>थिंकिंग चालू करके वही प्रश्न पूछता है और तर्क के आने की अपेक्षा करता है।</value>
+  </data>
+    <data name="ThinkingOnHintWarning" xml:space="preserve">
+    <value>अनुरोध स्वीकार हुआ पर कोई तर्क नहीं आया। जिस मॉडल में तर्क मोड नहीं है, उसके लिए AskJoobyEnableThinking को False रहने देना आवश्यक है।</value>
+  </data>
+    <data name="ThinkingOnHintFailed" xml:space="preserve">
+    <value>सर्वर ने थिंकिंग अनुरोध अस्वीकार कर दिया। प्रोफ़ाइल की थिंकिंग बोली उस पर सेट करें जिसका नाम थिंकिंग-बंद जाँच बताती है, या थिंकिंग बंद रहने दें।</value>
+  </data>
+    <data name="ReasoningLocationTitle" xml:space="preserve">
+    <value>तर्क उत्तर से बाहर रहता है</value>
+  </data>
+    <data name="ReasoningLocationMeaning" xml:space="preserve">
+    <value>थिंकिंग चालू करके एक प्रश्न स्ट्रीम करता है और बताता है कि तर्क कहाँ आता है: तर्क सामग्री फ़ील्ड, तर्क फ़ील्ड, या पाठ में think टैग।</value>
+  </data>
+    <data name="ReasoningLocationHintWarning" xml:space="preserve">
+    <value>यह प्रोब कोई चेतावनी नहीं देता।</value>
+  </data>
+    <data name="ReasoningLocationHintFailed" xml:space="preserve">
+    <value>सर्वर तर्क को ऐसे रूप में लौटाता है जिसे प्लेटफ़ॉर्म अलग नहीं करता, इसलिए वह उत्तर में दिखता है। सर्वर का तर्क प्रारूप सेट करें, जैसे --reasoning-format, ताकि वह तर्क फ़ील्ड में लौटे।</value>
+  </data>
+    <data name="ToolMarkupLeakTitle" xml:space="preserve">
+    <value>टूल कॉल पाठ के रूप में लीक नहीं होते</value>
+  </data>
+    <data name="ToolMarkupLeakMeaning" xml:space="preserve">
+    <value>टूल कॉल पाँच बार माँगता है और जाँचता है कि कॉल असली हैं और पाठ में कोई टूल कॉल मार्कअप नहीं बचा।</value>
+  </data>
+    <data name="ToolMarkupLeakHintWarning" xml:space="preserve">
+    <value>मॉडल ने टूल कॉल मार्कअप पाठ के रूप में लिखा और प्लेटफ़ॉर्म ने दोबारा पूछकर असली कॉल पा ली। अतिरिक्त टर्न से बचने के लिए सर्वर पर सही टूल कॉल पार्सर सेट करें।</value>
+  </data>
+    <data name="ToolMarkupLeakHintFailed" xml:space="preserve">
+    <value>सर्वर मॉडल का टूल कॉल पाठ सामग्री के रूप में आगे भेजता है, इसलिए कोई टूल कभी नहीं बुलाया जाता। सर्वर पर सही टूल कॉल पार्सर सेट करें।</value>
+  </data>
+    <data name="JsonModeTitle" xml:space="preserve">
+    <value>JSON मोड</value>
+  </data>
+    <data name="JsonModeMeaning" xml:space="preserve">
+    <value>JSON मोड में दो नामित फ़ील्ड वाला एक JSON ऑब्जेक्ट माँगता है।</value>
+  </data>
+    <data name="JsonModeHintWarning" xml:space="preserve">
+    <value>उत्तर कोड फ़ेंस हटाने के बाद ही वैध था।</value>
+  </data>
+    <data name="JsonModeHintFailed" xml:space="preserve">
+    <value>JSON मोड अस्वीकार हुआ या उत्तर JSON नहीं था। JSON माँगने वाले प्रक्रिया चरण इस मॉडल के साथ विफल होंगे। सर्वर पर JSON या ग्रामर मोड सक्षम करें, या उन चरणों को किसी अन्य मॉडल पर रखें।</value>
+  </data>
+    <data name="ValidatorFormatTitle" xml:space="preserve">
+    <value>वैलिडेटर का उत्तर प्रारूप</value>
+  </data>
+    <data name="ValidatorFormatMeaning" xml:space="preserve">
+    <value>उत्तर वैलिडेटर को एक उत्तर जो पास होना चाहिए और एक जो विफल होना चाहिए, शून्य तापमान पर देता है, और हर बार सही निर्णय के साथ STATUS पंक्ति की अपेक्षा करता है।</value>
+  </data>
+    <data name="ValidatorFormatHintWarning" xml:space="preserve">
+    <value>प्रारूप सही है पर एक निर्णय गलत था।</value>
+  </data>
+    <data name="ValidatorFormatHintFailed" xml:space="preserve">
+    <value>उत्तर में STATUS पंक्ति नहीं थी। इस मॉडल को सत्यापन मॉडल के रूप में उपयोग न करें।</value>
+  </data>
+    <data name="TopicBoundaryFormatTitle" xml:space="preserve">
+    <value>विषय सीमा का उत्तर प्रारूप</value>
+  </data>
+    <data name="TopicBoundaryFormatMeaning" xml:space="preserve">
+    <value>विषय सीमा निर्णायक से एक विषय के भीतर और एक विषय से बाहर के संदेश का वर्गीकरण करने को कहता है और ठीक ON_TOPIC या OFF_TOPIC की अपेक्षा करता है।</value>
+  </data>
+    <data name="TopicBoundaryFormatHintWarning" xml:space="preserve">
+    <value>वर्गीकरण सही था पर उत्तर में अतिरिक्त पाठ था।</value>
+  </data>
+    <data name="TopicBoundaryFormatHintFailed" xml:space="preserve">
+    <value>वर्गीकरण गलत था या दोनों में से कोई शब्द नहीं लौटा। विषय सीमा निर्णायक सत्यापन मॉडल का उपयोग करता है: उसे ऐसे मॉडल पर रखें जो पास हो, या AskJoobyEnableChatInputTopicBoundary को False सेट करें।</value>
+  </data>
+    <data name="UtilityFormatsTitle" xml:space="preserve">
+    <value>सहायक उत्तर प्रारूप</value>
+  </data>
+    <data name="UtilityFormatsMeaning" xml:space="preserve">
+    <value>चैट शीर्षक, अनुवर्ती सुझाव और रूटिंग चयन माँगता है, जैसे प्लेटफ़ॉर्म उन्हें शब्दबद्ध करता है, और जाँचता है कि हर उत्तर अपेक्षित आकार का है।</value>
+  </data>
+    <data name="UtilityFormatsHintWarning" xml:space="preserve">
+    <value>तीन में से एक उत्तर अपेक्षित आकार से भटका। छोटे मॉडल भूमिका जोड़ देते हैं।</value>
+  </data>
+    <data name="UtilityFormatsHintFailed" xml:space="preserve">
+    <value>रूटिंग उत्तर उम्मीदवारों में से कोई नहीं था। सहायक कॉल ऐसे मॉडल पर रखें जो पास हो, या AskJoobyEnableSuggestions से सुझाव बंद करें।</value>
+  </data>
+    <data name="ContextWindowTitle" xml:space="preserve">
+    <value>संदर्भ विंडो</value>
+  </data>
+    <data name="ContextWindowMeaning" xml:space="preserve">
+    <value>मुख्य एजेंट और सबसे बड़े विशेषज्ञ के निर्देश और टूल भेजता है और उपयोग हुए प्रॉम्प्ट टोकन पढ़ता है। प्रॉम्प्ट, अधिकतम आउटपुट और चौथाई मार्जिन की तुलना प्रोफ़ाइल पर बताई गई संदर्भ विंडो से करता है।</value>
+  </data>
+    <data name="ContextWindowHintWarning" xml:space="preserve">
+    <value>प्रोफ़ाइल पर संदर्भ विंडो नहीं बताई गई है, या सर्वर ने टोकन उपयोग नहीं लौटाया, इसलिए संख्या अनुमान है।</value>
+  </data>
+    <data name="ContextWindowHintFailed" xml:space="preserve">
+    <value>सर्वर ने अनुरोध को बहुत लंबा बताकर अस्वीकार किया, या प्रॉम्प्ट और आउटपुट मिलकर बताई गई विंडो से अधिक हैं। सर्वर का संदर्भ (num_ctx, --ctx-size) कम से कम बताई गई संख्या तक बढ़ाएँ, या AskJoobyMaxOutputTokens घटाएँ। जो मॉडल इसे समा नहीं सकता, वह मुख्य चैट भूमिका नहीं निभा सकता।</value>
+  </data>
+    <data name="TemperatureZeroTitle" xml:space="preserve">
+    <value>शून्य तापमान दोहराने योग्य है</value>
+  </data>
+    <data name="TemperatureZeroMeaning" xml:space="preserve">
+    <value>शून्य तापमान पर वही तथ्यात्मक प्रश्न तीन बार पूछता है और उत्तरों की तुलना करता है।</value>
+  </data>
+    <data name="TemperatureZeroHintWarning" xml:space="preserve">
+    <value>तीन में से दो उत्तर एक जैसे थे।</value>
+  </data>
+    <data name="TemperatureZeroHintFailed" xml:space="preserve">
+    <value>सभी उत्तर अलग हैं, या तापमान अस्वीकार हुआ। सत्यापन दोहराने योग्य उत्तरों पर निर्भर है: जाँचें कि सर्वर तापमान का सम्मान करता है और यदि सीड हो तो उसे तय करें।</value>
+  </data>
+    <data name="MaxOutputTokensTitle" xml:space="preserve">
+    <value>आउटपुट सीमा का पालन होता है</value>
+  </data>
+    <data name="MaxOutputTokensMeaning" xml:space="preserve">
+    <value>16 टोकन की सीमा के साथ लंबा उत्तर माँगता है, फिर प्लेटफ़ॉर्म की सीमा के साथ एक छोटा प्रश्न भेजता है।</value>
+  </data>
+    <data name="MaxOutputTokensHintWarning" xml:space="preserve">
+    <value>उत्तर सीमा पर नहीं रुका।</value>
+  </data>
+    <data name="MaxOutputTokensHintFailed" xml:space="preserve">
+    <value>प्लेटफ़ॉर्म की सीमा अस्वीकार हुई, क्योंकि वह सर्वर की स्वीकृत सीमा से ऊपर है। प्रोफ़ाइल के अधिकतम आउटपुट टोकन को सर्वर की स्वीकृत सीमा तक घटाएँ।</value>
+  </data>
+    <data name="ChatPresentationTitle" xml:space="preserve">
+    <value>चैट प्रस्तुति</value>
+  </data>
+    <data name="ChatPresentationMeaning" xml:space="preserve">
+    <value>शीर्षक, सूची, दाईं ओर संरेखित संख्यात्मक स्तंभ वाली तालिका, कोड ब्लॉक और एक svg आरेख वाला छोटा संदेश माँगता है और चैट द्वारा बनाई गई संरचना जाँचता है।</value>
+  </data>
+    <data name="ChatPresentationHintWarning" xml:space="preserve">
+    <value>पूरा संदेश markdown फ़ेंस में लिपटा था, या svg ब्लॉक गायब था। चैट फ़ेंस हटा देती है, पर आरेख गायब होंगे।</value>
+  </data>
+    <data name="ChatPresentationHintFailed" xml:space="preserve">
+    <value>तालिका विकृत है, svg पढ़ा नहीं जा सकता, या पाठ में कच्चा HTML, दूरस्थ छवि या think टैग हैं। चैट केवल markdown तालिकाएँ और svg ब्लॉक बनाती है, इसलिए संरचना न बनाए रख पाने वाला मॉडल टूटी तालिकाएँ दिखाएगा और कोई आरेख नहीं। नमूना आधार रेखा के बगल में वैसे ही दिखाया जाता है जैसा चैट उसे बनाती है।</value>
+  </data>
+    <data name="ObservedDialect1" xml:space="preserve">
+    <value>DeepSeek बोली</value>
+  </data>
+    <data name="ObservedDialect2" xml:space="preserve">
+    <value>कोई बोली नहीं</value>
+  </data>
+    <data name="ObservedDialect3" xml:space="preserve">
+    <value>तर्क प्रयास</value>
+  </data>
+    <data name="ObservedDialect4" xml:space="preserve">
+    <value>OpenRouter तर्क</value>
+  </data>
+    <data name="ObservedDialect5" xml:space="preserve">
+    <value>enable thinking फ़्लैग</value>
+  </data>
+    <data name="ObservedDialect6" xml:space="preserve">
+    <value>चैट टेम्पलेट तर्क (kwargs)</value>
+  </data>
+    <data name="ObservedDialect0" xml:space="preserve">
+    <value>कोई बोली तर्क को शांत नहीं करती</value>
+  </data>
+    <data name="ObservedReasoningField0" xml:space="preserve">
+    <value>कोई तर्क नहीं आया</value>
+  </data>
+    <data name="ObservedReasoningField1" xml:space="preserve">
+    <value>तर्क सामग्री फ़ील्ड</value>
+  </data>
+    <data name="ObservedReasoningField2" xml:space="preserve">
+    <value>तर्क फ़ील्ड</value>
+  </data>
+    <data name="ObservedReasoningField3" xml:space="preserve">
+    <value>पाठ में think टैग</value>
+  </data>
+    <data name="ObservedPresentation0" xml:space="preserve">
+    <value>संरचना सही है</value>
+  </data>
+    <data name="ObservedPresentation1" xml:space="preserve">
+    <value>markdown फ़ेंस में लिपटा</value>
+  </data>
+    <data name="ObservedPresentation2" xml:space="preserve">
+    <value>svg ब्लॉक गायब है</value>
+  </data>
+    <data name="ObservedPresentation3" xml:space="preserve">
+    <value>तालिका विकृत है</value>
+  </data>
+    <data name="ObservedPresentation4" xml:space="preserve">
+    <value>svg पढ़ा नहीं जा सकता</value>
+  </data>
+    <data name="ObservedPresentation5" xml:space="preserve">
+    <value>पाठ में कच्चा HTML</value>
+  </data>
+    <data name="ObservedPresentation6" xml:space="preserve">
+    <value>दूरस्थ छवि</value>
+  </data>
+    <data name="ObservedPresentation7" xml:space="preserve">
+    <value>पाठ में think टैग</value>
+  </data>
+</root>

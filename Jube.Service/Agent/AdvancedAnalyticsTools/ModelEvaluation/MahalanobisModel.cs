@@ -47,10 +47,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 for (var a = 0; a < d.Length; a++)
                 {
-                    for (var b = 0; b < d.Length; b++)
-                    {
-                        sum += d[a] * inverse[a][b] * d[b];
-                    }
+                    sum = Enumerable.Range(0, d.Length).Aggregate(sum, (acc, b) => acc + d[a] * inverse[a][b] * d[b]);
                 }
 
                 result[i] = Math.Sqrt(Math.Max(sum, 0d));

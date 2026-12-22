@@ -124,7 +124,7 @@ namespace Jube.Analytics.Datasets
                         {
                             return report;
                         }
-                    } while (scanner.StoppedForFlush && !scanner.Done);
+                    } while (scanner is { StoppedForFlush: true, Done: false });
 
                     if (scanner.Done)
                     {
@@ -154,18 +154,17 @@ namespace Jube.Analytics.Datasets
                         return report;
                     }
 
-                    if (consumedTotal == 0 && filled == buffer.Length)
+                    switch (consumedTotal)
                     {
-                        report.Errors.Add(new DatasetParseError("TokenTooLong",
-                            "A single JSON value or name is larger than the permitted size."));
+                        case 0 when filled == buffer.Length:
+                            report.Errors.Add(new DatasetParseError("TokenTooLong",
+                                "A single JSON value or name is larger than the permitted size."));
 
-                        return report;
-                    }
-
-                    if (consumedTotal > 0)
-                    {
-                        Buffer.BlockCopy(buffer, consumedTotal, buffer, 0, filled - consumedTotal);
-                        filled -= consumedTotal;
+                            return report;
+                        case > 0:
+                            Buffer.BlockCopy(buffer, consumedTotal, buffer, 0, filled - consumedTotal);
+                            filled -= consumedTotal;
+                            break;
                     }
                 }
 
@@ -237,18 +236,16 @@ namespace Jube.Analytics.Datasets
 
             for (var i = 0; i < length; i++)
             {
-                if (head[i] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n')
+                switch (head[i])
                 {
-                    continue;
+                    case (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n':
+                        continue;
+                    case (byte)'{' or (byte)'[':
+                        return null;
+                    default:
+                        return new DatasetParseError("NotJson",
+                            "The content is not JSON; the top level must be an array of objects or an object with columns and rows.");
                 }
-
-                if (head[i] is (byte)'{' or (byte)'[')
-                {
-                    return null;
-                }
-
-                return new DatasetParseError("NotJson",
-                    "The content is not JSON; the top level must be an array of objects or an object with columns and rows.");
             }
 
             return length >= 8 ? new DatasetParseError("Empty", "The content is empty.") : null;
@@ -369,7 +366,7 @@ namespace Jube.Analytics.Datasets
                     a.Missing = rowNumber - a.Numbers - a.Texts;
                 }
 
-                DatasetProfile.Finish(columns, accumulators.ToArray(), report);
+                DatasetProfile.Finish(columns, [.. accumulators], report);
             }
 
             public void Run(ref Utf8JsonReader reader, List<DatasetRow> pending)
@@ -386,12 +383,14 @@ namespace Jube.Analytics.Datasets
                         return;
                     }
 
-                    if (pending.Count >= FlushRows)
+                    if (pending.Count < FlushRows)
                     {
-                        StoppedForFlush = true;
-
-                        return;
+                        continue;
                     }
+
+                    StoppedForFlush = true;
+
+                    return;
                 }
             }
 
@@ -418,6 +417,7 @@ namespace Jube.Analytics.Datasets
                         break;
 
                     case State.TopArray:
+                        // ReSharper disable once ConvertIfStatementToSwitchStatement
                         if (type == JsonTokenType.EndArray)
                         {
                             state = State.Done;
@@ -459,38 +459,41 @@ namespace Jube.Analytics.Datasets
                         {
                             var name = ReadName(ref reader);
 
-                            if (name == "columns")
+                            switch (name)
                             {
-                                if (columnsSeen)
+                                case "columns":
                                 {
-                                    throw new DatasetJsonException("DuplicateKey",
-                                        "The key 'columns' appears more than once.");
-                                }
+                                    if (columnsSeen)
+                                    {
+                                        throw new DatasetJsonException("DuplicateKey",
+                                            "The key 'columns' appears more than once.");
+                                    }
 
-                                columnsSeen = true;
-                                state = State.AfterColumnsName;
-                            }
-                            else if (name == "rows")
-                            {
-                                if (rowsSeen)
+                                    columnsSeen = true;
+                                    state = State.AfterColumnsName;
+                                    break;
+                                }
+                                case "rows":
                                 {
-                                    throw new DatasetJsonException("DuplicateKey",
-                                        "The key 'rows' appears more than once.");
-                                }
+                                    if (rowsSeen)
+                                    {
+                                        throw new DatasetJsonException("DuplicateKey",
+                                            "The key 'rows' appears more than once.");
+                                    }
 
-                                if (!columnsSeen)
-                                {
-                                    throw new DatasetJsonException("ColumnsFirst",
-                                        "The 'columns' array must come before 'rows'.");
-                                }
+                                    if (!columnsSeen)
+                                    {
+                                        throw new DatasetJsonException("ColumnsFirst",
+                                            "The 'columns' array must come before 'rows'.");
+                                    }
 
-                                rowsSeen = true;
-                                state = State.AfterRowsName;
-                            }
-                            else
-                            {
-                                throw new DatasetJsonException("UnexpectedKey",
-                                    $"The key '{Safe(name)}' is not allowed; the object form has only 'columns' and 'rows'.");
+                                    rowsSeen = true;
+                                    state = State.AfterRowsName;
+                                    break;
+                                }
+                                default:
+                                    throw new DatasetJsonException("UnexpectedKey",
+                                        $"The key '{Safe(name)}' is not allowed; the object form has only 'columns' and 'rows'.");
                             }
                         }
                         else
@@ -516,6 +519,7 @@ namespace Jube.Analytics.Datasets
                         break;
 
                     case State.ColumnsArray:
+                        // ReSharper disable once ConvertIfStatementToSwitchStatement
                         if (type == JsonTokenType.String)
                         {
                             columnHeaders.Add(ReadString(ref reader, limits.MaxHeaderLength + 1,
@@ -550,6 +554,7 @@ namespace Jube.Analytics.Datasets
                         break;
 
                     case State.RowsArray:
+                        // ReSharper disable once ConvertIfStatementToSwitchStatement
                         if (type == JsonTokenType.EndArray)
                         {
                             state = State.TopObjectKey;
@@ -595,11 +600,12 @@ namespace Jube.Analytics.Datasets
                         break;
 
                     case State.Done:
+                    default:
                         throw Shape();
                 }
             }
 
-            private DatasetJsonException Shape()
+            private static DatasetJsonException Shape()
             {
                 return new DatasetJsonException("BadShape",
                     "The top level must be an array of flat objects or an object with 'columns' and 'rows'.");
@@ -689,7 +695,7 @@ namespace Jube.Analytics.Datasets
                 return ReadString(ref reader, limits.MaxHeaderLength + 1, "the property name");
             }
 
-            private string ReadString(ref Utf8JsonReader reader, int maxLength, string where)
+            private static string ReadString(ref Utf8JsonReader reader, int maxLength, string where)
             {
                 var text = reader.GetString() ?? string.Empty;
 
@@ -699,6 +705,7 @@ namespace Jube.Analytics.Datasets
                         $"A value at {where} exceeds the permitted {maxLength} characters.");
                 }
 
+                // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                 foreach (var c in text)
                 {
                     if ((c < 0x20 && c != '\t') || c == 0x7F)
@@ -716,6 +723,7 @@ namespace Jube.Analytics.Datasets
                 var accumulator = accumulators[index];
                 DatasetCell cell;
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (reader.TokenType)
                 {
                     case JsonTokenType.Number:
@@ -769,7 +777,7 @@ namespace Jube.Analytics.Datasets
 
             private void EmitColumnarRow()
             {
-                Emit(rowCells.ToArray());
+                Emit([.. rowCells]);
             }
 
             private void Emit(DatasetCell[] cells)

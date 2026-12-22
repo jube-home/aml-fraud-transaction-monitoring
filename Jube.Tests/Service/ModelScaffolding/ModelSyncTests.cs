@@ -16,11 +16,13 @@ using System.Threading.Tasks;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Jube.Test.Infrastructure.ModelScaffolding.Exceptions;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class ModelSyncTests(ModelScaffoldFixture fixture) : IClassFixture<ModelScaffoldFixture>
     {
@@ -67,7 +69,7 @@ namespace Jube.Test.Service.ModelScaffolding
 
             await using (var connection = new NpgsqlConnection(ModelScaffold.ConnectionString))
             {
-                await connection.OpenAsync();
+                await TransientStep.OpenAsync(connection);
 
                 await using var update = new NpgsqlCommand(
                     "UPDATE \"EntityAnalysisModel\" SET \"Name\" = @name WHERE \"Id\" = @id", connection);

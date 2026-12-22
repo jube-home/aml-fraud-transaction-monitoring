@@ -156,7 +156,7 @@ namespace Accord.MachineLearning.Rules
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
             Frequent.Clear();
@@ -167,7 +167,7 @@ namespace Accord.MachineLearning.Rules
             {
                 foreach (var s in t)
                 {
-                    L.Add(new SortedSet<T> { s });
+                    L.Add([s]);
                 }
             }
 
@@ -183,8 +183,7 @@ namespace Accord.MachineLearning.Rules
                     {
                         if (candidate.IsSubsetOf(transaction))
                         {
-                            int count;
-                            if (counts.TryGetValue(candidate, out count))
+                            if (counts.TryGetValue(candidate, out var count))
                             {
                                 counts[candidate] = count + 1;
                             }
@@ -237,7 +236,7 @@ namespace Accord.MachineLearning.Rules
                 }
             }
 
-            return new AssociationRuleMatcher<T>(items, rules.ToArray());
+            return new AssociationRuleMatcher<T>(items, [.. rules]);
         }
 
         /// <summary>

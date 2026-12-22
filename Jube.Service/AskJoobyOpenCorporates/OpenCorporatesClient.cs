@@ -138,27 +138,36 @@ namespace Jube.Service.AskJoobyOpenCorporates
             var companies = new List<OpenCorporatesCompany>();
             var totalCount = 0;
 
-            if (root.TryGetProperty("results", out var results) && results.ValueKind == JsonValueKind.Object)
+            if (!root.TryGetProperty("results", out var results) || results.ValueKind != JsonValueKind.Object)
             {
-                if (results.TryGetProperty("total_count", out var totalCountElement)
-                    && totalCountElement.TryGetInt32(out var parsedTotal))
-                {
-                    totalCount = parsedTotal;
-                }
-
-                if (results.TryGetProperty("companies", out var companiesElement)
-                    && companiesElement.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var entry in companiesElement.EnumerateArray())
-                    {
-                        var companyElement = entry.TryGetProperty("company", out var wrapped) ? wrapped : entry;
-                        companies.Add(ReadCompany(companyElement));
-                    }
-                }
+                return Response();
             }
 
-            return new OpenCorporatesCompanySearchResponse(companies, totalCount == 0 ? companies.Count : totalCount,
-                rawJson);
+            if (results.TryGetProperty("total_count", out var totalCountElement)
+                && totalCountElement.TryGetInt32(out var parsedTotal))
+            {
+                totalCount = parsedTotal;
+            }
+
+            if (!results.TryGetProperty("companies", out var companiesElement)
+                || companiesElement.ValueKind != JsonValueKind.Array)
+            {
+                return Response();
+            }
+
+            foreach (var entry in companiesElement.EnumerateArray())
+            {
+                var companyElement = entry.TryGetProperty("company", out var wrapped) ? wrapped : entry;
+                companies.Add(ReadCompany(companyElement));
+            }
+
+            return Response();
+
+            OpenCorporatesCompanySearchResponse Response()
+            {
+                return new OpenCorporatesCompanySearchResponse(companies,
+                    totalCount == 0 ? companies.Count : totalCount, rawJson);
+            }
         }
 
         private static OpenCorporatesCompanyResponse ReadCompanyResponse(JsonElement root, string rawJson)
@@ -206,30 +215,39 @@ namespace Jube.Service.AskJoobyOpenCorporates
         {
             var statements = new List<OpenCorporatesBeneficialOwnerStatement>();
 
-            if (root.TryGetProperty("results", out var results) && results.ValueKind == JsonValueKind.Object)
+            if (!root.TryGetProperty("results", out var results) || results.ValueKind != JsonValueKind.Object)
             {
-                var statementsElement = results.TryGetProperty("control_statements", out var named)
-                    ? named
-                    : results.TryGetProperty("statements", out var fallback)
-                        ? fallback
-                        : default;
-
-                if (statementsElement.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var entry in statementsElement.EnumerateArray())
-                    {
-                        var statementElement = entry.TryGetProperty("control_statement", out var wrapped)
-                            ? wrapped
-                            : entry.TryGetProperty("statement", out var wrapped2)
-                                ? wrapped2
-                                : entry;
-
-                        statements.Add(ReadStatement(statementElement));
-                    }
-                }
+                return Response();
             }
 
-            return new OpenCorporatesBeneficialOwnerSearchResponse(statements, rawJson);
+            var statementsElement = results.TryGetProperty("control_statements", out var named)
+                ? named
+                : results.TryGetProperty("statements", out var fallback)
+                    ? fallback
+                    : default;
+
+            if (statementsElement.ValueKind != JsonValueKind.Array)
+            {
+                return Response();
+            }
+
+            foreach (var entry in statementsElement.EnumerateArray())
+            {
+                var statementElement = entry.TryGetProperty("control_statement", out var wrapped)
+                    ? wrapped
+                    : entry.TryGetProperty("statement", out var wrapped2)
+                        ? wrapped2
+                        : entry;
+
+                statements.Add(ReadStatement(statementElement));
+            }
+
+            return Response();
+
+            OpenCorporatesBeneficialOwnerSearchResponse Response()
+            {
+                return new OpenCorporatesBeneficialOwnerSearchResponse(statements, rawJson);
+            }
         }
 
         private static OpenCorporatesBeneficialOwnerStatement ReadStatement(JsonElement element)
@@ -257,24 +275,29 @@ namespace Jube.Service.AskJoobyOpenCorporates
 
             var provenances = new List<OpenCorporatesProvenance>();
 
-            if (element.TryGetProperty("provenances", out var provenancesElement)
-                && provenancesElement.ValueKind == JsonValueKind.Array)
+            if (!element.TryGetProperty("provenances", out var provenancesElement)
+                || provenancesElement.ValueKind != JsonValueKind.Array)
             {
-                foreach (var entry in provenancesElement.EnumerateArray())
-                {
-                    provenances.Add(new OpenCorporatesProvenance(
-                        ReadString(entry, "source_url"),
-                        entry.TryGetProperty("confidence", out var confidence) &&
-                        confidence.TryGetDouble(out var parsed)
-                            ? parsed
-                            : null,
-                        ReadString(entry, "source_type"), ReadString(entry, "actor_type"),
-                        ReadString(entry, "created_at")));
-                }
+                return Statement();
             }
 
-            return new OpenCorporatesBeneficialOwnerStatement(controllingEntityName, controllingEntityType,
-                controlledEntityName, isUltimateBeneficialOwner, startDate, provenances);
+            provenances.AddRange(provenancesElement.EnumerateArray().Select(entry =>
+                new OpenCorporatesProvenance(
+                    ReadString(entry, "source_url"),
+                    entry.TryGetProperty("confidence", out var confidence) &&
+                    confidence.TryGetDouble(out var parsed)
+                        ? parsed
+                        : null,
+                    ReadString(entry, "source_type"), ReadString(entry, "actor_type"),
+                    ReadString(entry, "created_at"))));
+
+            return Statement();
+
+            OpenCorporatesBeneficialOwnerStatement Statement()
+            {
+                return new OpenCorporatesBeneficialOwnerStatement(controllingEntityName, controllingEntityType,
+                    controlledEntityName, isUltimateBeneficialOwner, startDate, provenances);
+            }
         }
 
         private static string? ReadString(JsonElement element, string name)
@@ -297,17 +320,9 @@ namespace Jube.Service.AskJoobyOpenCorporates
                 return null;
             }
 
-            foreach (var entry in array.EnumerateArray())
-            {
-                var value = ReadString(entry, fieldName);
-
-                if (value is not null)
-                {
-                    return value;
-                }
-            }
-
-            return null;
+            return array.EnumerateArray()
+                .Select(entry => ReadString(entry, fieldName))
+                .FirstOrDefault(value => value is not null);
         }
 
         private static string? ReadNestedField(JsonElement element, string objectName, string fieldName)
@@ -317,13 +332,13 @@ namespace Jube.Service.AskJoobyOpenCorporates
                 : null;
         }
 
-        private static IReadOnlyList<string> ReadStringArray(JsonElement element, string arrayName,
+        private static List<string> ReadStringArray(JsonElement element, string arrayName,
             params string[] candidateFields)
         {
             return ReadOptionalStringArray(element, arrayName, candidateFields) ?? [];
         }
 
-        private static IReadOnlyList<string>? ReadOptionalStringArray(JsonElement element, string arrayName,
+        private static List<string>? ReadOptionalStringArray(JsonElement element, string arrayName,
             params string[] candidateFields)
         {
             if (!element.TryGetProperty(arrayName, out var array) || array.ValueKind != JsonValueKind.Array)
@@ -331,27 +346,15 @@ namespace Jube.Service.AskJoobyOpenCorporates
                 return null;
             }
 
-            var values = new List<string>();
-
-            foreach (var entry in array.EnumerateArray())
-            {
-                if (entry.ValueKind == JsonValueKind.String)
-                {
-                    values.Add(entry.GetString() ?? "");
-
-                    continue;
-                }
-
-                var matched = candidateFields.Select(field => ReadString(entry, field))
-                    .FirstOrDefault(value => value is not null);
-
-                if (matched is not null)
-                {
-                    values.Add(matched);
-                }
-            }
-
-            return values;
+            return
+            [
+                .. array.EnumerateArray()
+                    .Select(entry => entry.ValueKind == JsonValueKind.String
+                        ? entry.GetString() ?? ""
+                        : candidateFields.Select(field => ReadString(entry, field))
+                            .FirstOrDefault(value => value is not null))
+                    .OfType<string>()
+            ];
         }
 
         private static string Shorten(string value)

@@ -17,6 +17,8 @@ namespace Jube.Resources
     {
         public const string PermissionDenied = nameof(PermissionDenied);
         public const string NotAuthenticated = nameof(NotAuthenticated);
+        public const string ModelNotFound = nameof(ModelNotFound);
+        public const string XPathRegexNotPermitted = nameof(XPathRegexNotPermitted);
         public const string NameRequired = nameof(NameRequired);
         public const string NameMaxLength = nameof(NameMaxLength);
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
@@ -28,6 +30,15 @@ namespace Jube.Resources
         public const string EntryNameMaxLength = nameof(EntryNameMaxLength);
         public const string ReferenceDateNameRequired = nameof(ReferenceDateNameRequired);
         public const string ReferenceDateNameMaxLength = nameof(ReferenceDateNameMaxLength);
+
+        public const string EntryPayloadLocationTypeIdInvalid = nameof(EntryPayloadLocationTypeIdInvalid);
+        public const string XPathInvalid = nameof(XPathInvalid);
+        public const string JsonPathInvalid = nameof(JsonPathInvalid);
+        public const string PayloadFormatRequestPathsInvalid = nameof(PayloadFormatRequestPathsInvalid);
+        public const string ApprovalRequirementKindInvalid = nameof(ApprovalRequirementKindInvalid);
+        public const string ApprovalRequirementRange = nameof(ApprovalRequirementRange);
+        public const string ApprovalRequirementDuplicate = nameof(ApprovalRequirementDuplicate);
+        public const string ApprovalRequirementLoweredWhilePending = nameof(ApprovalRequirementLoweredWhilePending);
 
         public const string ReferenceDatePayloadLocationTypeIdInvalid =
             nameof(ReferenceDatePayloadLocationTypeIdInvalid);
@@ -46,5 +57,6 @@ namespace Jube.Resources
         public const string ImplicitAsyncTimeoutMillisecondsRange = nameof(ImplicitAsyncTimeoutMillisecondsRange);
         public const string LogsWarnThresholdMillisecondsRange = nameof(LogsWarnThresholdMillisecondsRange);
         public const string SamplePercentageRange = nameof(SamplePercentageRange);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

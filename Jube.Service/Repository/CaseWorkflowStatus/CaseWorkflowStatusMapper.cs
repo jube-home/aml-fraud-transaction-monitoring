@@ -12,6 +12,7 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Data.Helpers;
 using Jube.Dto.Repository.CaseWorkflowStatus;
 using RulePoco = Jube.Data.Poco.CaseWorkflowStatus;
 
@@ -26,9 +27,22 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
+                Sql = rulePoco.Sql,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 Priority = rulePoco.Priority.GetValueOrDefault(),
+                OutcomeId = rulePoco.OutcomeId,
+                MaxDwellMinutes = rulePoco.MaxDwellMinutes,
+                MaxDwellInterval = rulePoco.MaxDwellValue is null
+                    ? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Interval ??
+                      rulePoco.MaxDwellInterval ?? "h"
+                    : rulePoco.MaxDwellInterval,
+                MaxDwellValue = rulePoco.MaxDwellValue ?? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Value,
+                EscalationTriggerId = rulePoco.EscalationTriggerId,
+                EscalationThreshold = rulePoco.EscalationThreshold,
+                EscalationTargetCaseWorkflowStatusGuid = rulePoco.EscalationTargetCaseWorkflowStatusGuid,
+                EscalationReleaseLock = rulePoco.EscalationReleaseLock == 1,
                 ForeColor = rulePoco.ForeColor,
                 BackColor = rulePoco.BackColor,
                 EnableHttpEndpoint = rulePoco.EnableHttpEndpoint == 1,
@@ -51,15 +65,29 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             };
 
         public static List<CaseWorkflowStatusDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowStatusDto dto) => new()
         {
+            Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
+            Sql = dto.Sql,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0),
             Priority = (byte)dto.Priority,
+            OutcomeId = (byte)dto.OutcomeId,
+            MaxDwellMinutes = IntervalDuration.WholeMinutes(dto.MaxDwellInterval, dto.MaxDwellValue),
+            MaxDwellInterval = dto.MaxDwellInterval,
+            MaxDwellValue = dto.MaxDwellValue,
+            EscalationTriggerId = dto.EscalationTriggerId.HasValue ? (byte)dto.EscalationTriggerId.Value : null,
+            EscalationThreshold = dto.EscalationThreshold,
+            EscalationTargetCaseWorkflowStatusGuid = dto.EscalationTargetCaseWorkflowStatusGuid is { } target
+                                                     && target != Guid.Empty
+                ? target
+                : null,
+            EscalationReleaseLock = (byte)(dto.EscalationReleaseLock ? 1 : 0),
             ForeColor = dto.ForeColor,
             BackColor = dto.BackColor,
             EnableHttpEndpoint = (byte)(dto.EnableHttpEndpoint ? 1 : 0),

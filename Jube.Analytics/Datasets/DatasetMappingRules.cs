@@ -16,17 +16,17 @@ using Jube.Analytics.Datasets.Models;
 
 namespace Jube.Analytics.Datasets
 {
-    public static class DatasetMappingRules
+    public static partial class DatasetMappingRules
     {
         public const int MaxNameLength = 64;
 
-        private static readonly Regex namePattern = new("^[A-Za-z][A-Za-z0-9_]{0,63}$",
-            RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
         public static bool IsSafeName(string? name)
         {
-            return name != null && namePattern.IsMatch(name);
+            return name != null && NamePattern().IsMatch(name);
         }
+
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant)]
+        private static partial Regex NamePattern();
 
         public static List<DatasetMappingIssue> Validate(IReadOnlyList<DatasetColumnDefinition> profile,
             DatasetMappingInput input)
@@ -80,7 +80,7 @@ namespace Jube.Analytics.Datasets
                 included++;
                 var definition = profile.First(p => p.Index == column.Index);
 
-                if (!definition.IsNumeric && !definition.IsCategorical)
+                if (definition is { IsNumeric: false, IsCategorical: false })
                 {
                     issues.Add(new DatasetMappingIssue(DatasetMappingCodes.VariableNotNumeric, column.Index));
                 }

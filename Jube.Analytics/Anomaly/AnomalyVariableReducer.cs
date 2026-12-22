@@ -32,11 +32,6 @@ namespace Jube.Analytics.Anomaly
                 throw new ArgumentException($"{names.Count} names were supplied for {d} variables.");
             }
 
-            string Name(int j)
-            {
-                return names?[j] ?? $"V{j}";
-            }
-
             var reasons = new string?[d];
             var details = new string?[d];
             var fill = new double[d];
@@ -56,12 +51,14 @@ namespace Jube.Analytics.Anomaly
 
                 missing[j] = (n - finite.Count) / (double)n;
 
-                if (finite.Count > 0)
+                if (finite.Count == 0)
                 {
-                    var sorted = finite.ToArray();
-                    Array.Sort(sorted);
-                    fill[j] = Numerics.Median(sorted);
+                    continue;
                 }
+
+                var sorted = finite.ToArray();
+                Array.Sort(sorted);
+                fill[j] = Numerics.Median(sorted);
             }
 
             var filled = new double[n][];
@@ -80,11 +77,13 @@ namespace Jube.Analytics.Anomaly
             {
                 for (var j = 0; j < d; j++)
                 {
-                    if (missing[j] > options.MissingRateThreshold)
+                    if (!(missing[j] > options.MissingRateThreshold))
                     {
-                        reasons[j] = "MissingRate";
-                        details[j] = $"missing rate {missing[j]:0.####} exceeds {options.MissingRateThreshold:0.####}";
+                        continue;
                     }
+
+                    reasons[j] = "MissingRate";
+                    details[j] = $"missing rate {missing[j]:0.####} exceeds {options.MissingRateThreshold:0.####}";
                 }
 
                 for (var j = 0; j < d; j++)
@@ -112,13 +111,15 @@ namespace Jube.Analytics.Anomaly
                     var ratio = ordered[0] / (double)ordered[1];
                     var percentUnique = 100d * counts.Count / n;
 
-                    if (ratio > options.FrequencyRatioCutoff && percentUnique < options.UniqueValuePercentCutoff)
+                    if (!(ratio > options.FrequencyRatioCutoff && percentUnique < options.UniqueValuePercentCutoff))
                     {
-                        reasons[j] = "NearZeroVariance";
-
-                        details[j] =
-                            $"frequency ratio {ratio:0.###} exceeds {options.FrequencyRatioCutoff:0.###} and unique values {percentUnique:0.###}% is below {options.UniqueValuePercentCutoff:0.###}%";
+                        continue;
                     }
+
+                    reasons[j] = "NearZeroVariance";
+
+                    details[j] =
+                        $"frequency ratio {ratio:0.###} exceeds {options.FrequencyRatioCutoff:0.###} and unique values {percentUnique:0.###}% is below {options.UniqueValuePercentCutoff:0.###}%";
                 }
 
                 if (options.DropZeroMedianAbsoluteDeviation)
@@ -134,11 +135,13 @@ namespace Jube.Analytics.Anomaly
                         var median = Numerics.Median(sorted);
                         var deviations = sorted.Select(v => Math.Abs(v - median)).OrderBy(v => v).ToArray();
 
-                        if (Numerics.Median(deviations) == 0d)
+                        if (Numerics.Median(deviations) != 0d)
                         {
-                            reasons[j] = "ZeroMedianAbsoluteDeviation";
-                            details[j] = "more than half of the rows equal the median";
+                            continue;
                         }
+
+                        reasons[j] = "ZeroMedianAbsoluteDeviation";
+                        details[j] = "more than half of the rows equal the median";
                     }
                 }
 
@@ -217,7 +220,7 @@ namespace Jube.Analytics.Anomaly
                 }
 
                 k = Math.Clamp(k, 1, Math.Min(kept.Length, n - 1));
-                projection = vectors.Take(k).ToArray();
+                projection = [.. vectors.Take(k)];
             }
 
             var decisions = new List<VariableDecision>(d);
@@ -230,10 +233,16 @@ namespace Jube.Analytics.Anomaly
             }
 
             return new ReducerModel(d, kept, keptFill, centre, scale, projection, projectionMean, decisions, options);
+
+            string Name(int j)
+            {
+                return names?[j] ?? $"V{j}";
+            }
         }
 
         private static (double Centre, double Scale) Scale(double[] column, ReductionScaling scaling)
         {
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (scaling == ReductionScaling.None)
             {
                 return (0d, 1d);
@@ -291,7 +300,7 @@ namespace Jube.Analytics.Anomaly
                 var column = sample.Select(r => r[alive[a]]).ToArray();
                 var mean = column.Average();
                 var sd = Math.Sqrt(column.Sum(v => (v - mean) * (v - mean)));
-                x[a] = column.Select(v => sd > 0 ? (v - mean) / sd : 0d).ToArray();
+                x[a] = [.. column.Select(v => sd > 0 ? (v - mean) / sd : 0d)];
             }
 
             var rho = new double[m, m];
@@ -337,9 +346,10 @@ namespace Jube.Analytics.Anomaly
 
         private static bool IdenticalColumns(double[][] data, int a, int b)
         {
-            for (var i = 0; i < data.Length; i++)
+            // ReSharper disable once LoopCanBeConvertedToQuery
+            foreach (var row in data)
             {
-                if (Math.Abs(data[i][a] - data[i][b]) > 0.0001)
+                if (Math.Abs(row[a] - row[b]) > 0.0001)
                 {
                     return false;
                 }
@@ -377,12 +387,14 @@ namespace Jube.Analytics.Anomaly
                     {
                         var l = linkage[active[ai], active[bi]];
 
-                        if (l < best)
+                        if (!(l < best))
                         {
-                            best = l;
-                            bestA = active[ai];
-                            bestB = active[bi];
+                            continue;
                         }
+
+                        best = l;
+                        bestA = active[ai];
+                        bestB = active[bi];
                     }
                 }
 
@@ -408,7 +420,7 @@ namespace Jube.Analytics.Anomaly
                 active.Remove(bestB);
             }
 
-            return active.Select(a => members[a].OrderBy(v => v).ToList()).ToList();
+            return [.. active.Select(a => members[a].OrderBy(v => v).ToList())];
         }
 
         private static List<List<int>> VariableClustering(double[,] rho, double eigenvalueThreshold)
@@ -459,12 +471,14 @@ namespace Jube.Analytics.Anomaly
                         {
                             var r = Math.Abs(sub[a, b]);
 
-                            if (r < weakest)
+                            if (!(r < weakest))
                             {
-                                weakest = r;
-                                seedA = a;
-                                seedB = b;
+                                continue;
                             }
+
+                            weakest = r;
+                            seedA = a;
+                            seedB = b;
                         }
                     }
 
@@ -496,7 +510,8 @@ namespace Jube.Analytics.Anomaly
 
                         for (var g = 0; g < 2; g++)
                         {
-                            r2[g] = cluster.Select(v => ExplainedByFirstComponent(rho, pair[g], v)).ToArray();
+                            var members = pair[g];
+                            r2[g] = [.. cluster.Select(v => ExplainedByFirstComponent(rho, members, v))];
                         }
 
                         var newFirst = new List<int>();
@@ -537,7 +552,7 @@ namespace Jube.Analytics.Anomaly
                 clusters = next;
             }
 
-            return clusters.Select(c => c.OrderBy(v => v).ToList()).ToList();
+            return [.. clusters.Select(c => c.OrderBy(v => v).ToList())];
         }
 
         private static double ExplainedByFirstComponent(double[,] rho, List<int> cluster, int variable)
@@ -560,6 +575,7 @@ namespace Jube.Analytics.Anomaly
             var (values, vectors) = DenseLinearAlgebra.SymmetricEigen(sub);
             var covariance = 0d;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var a = 0; a < cluster.Count; a++)
             {
                 covariance += vectors[0][a] * rho[variable, cluster[a]];

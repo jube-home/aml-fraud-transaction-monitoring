@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107650000)]
-    public class AddSchemaTableComments : Migration
+    public class AddSchemaTableComments : AnnouncedMigration
     {
         public override void Up()
         {
@@ -1182,14 +1183,6 @@ namespace Jube.Migrations.Branches.AskJooby
             Set("VisualisationRegistryDatasourceExecutionLogParameter",
                 "The parameter values one dashboard tile execution was given.");
 
-            Set("VisualisationRegistryDatasourceRole",
-                "Grants one role sight of one VisualisationRegistryDatasource. This is an allow-list and not a " +
-                "restriction list: a VisualisationRegistryDatasource with no row here is visible to nobody, " +
-                "because every query that reads it requires a matching row for a role the caller holds. Joins " +
-                "VisualisationRegistryDatasource by VisualisationRegistryDatasourceGuid and RoleRegistry by " +
-                "RoleRegistryGuid, both on Guid rather than on Id, so that a configuration export carries the " +
-                "grant with it.");
-
             Set("VisualisationRegistryDatasourceSeries",
                 "A named, typed series a dashboard tile's query is expected to return, which is what the chart " +
                 "binds to.");
@@ -1204,14 +1197,6 @@ namespace Jube.Migrations.Branches.AskJooby
             Set("VisualisationRegistryParameter",
                 "A parameter a dashboard prompts for, with its datatype, default and whether it is required.");
 
-            Set("VisualisationRegistryParameterRole",
-                "Grants one role sight of one VisualisationRegistryParameter. This is an allow-list and not a " +
-                "restriction list: a VisualisationRegistryParameter with no row here is visible to nobody, " +
-                "because every query that reads it requires a matching row for a role the caller holds. Joins " +
-                "VisualisationRegistryParameter by VisualisationRegistryParameterGuid and RoleRegistry by " +
-                "RoleRegistryGuid, both on Guid rather than on Id, so that a configuration export carries the " +
-                "grant with it.");
-
             Set("VisualisationRegistryParameterVersion",
                 "Audit history for VisualisationRegistryParameter. On update the superseded " +
                 "VisualisationRegistryParameter row is copied here before the live row is overwritten, so this " +
@@ -1220,9 +1205,10 @@ namespace Jube.Migrations.Branches.AskJooby
                 "VisualisationRegistryParameter for what the columns mean.");
 
             Set("VisualisationRegistryRole",
-                "Grants one role sight of one VisualisationRegistry. This is an allow-list and not a restriction " +
-                "list: a VisualisationRegistry with no row here is visible to nobody, because every query that " +
-                "reads it requires a matching row for a role the caller holds. Joins VisualisationRegistry by " +
+                "Grants one role sight of one VisualisationRegistry, and so of all of its tiles and parameters, " +
+                "which carry no grants of their own. This is an allow-list and not a restriction list: a " +
+                "VisualisationRegistry with no row here for a live role is visible to nobody but a user of the " +
+                "landlord tenant, who can then grant a role to it. Joins VisualisationRegistry by " +
                 "VisualisationRegistryGuid and RoleRegistry by RoleRegistryGuid, both on Guid rather than on Id, " +
                 "so that a configuration export carries the grant with it.");
 
@@ -1258,8 +1244,8 @@ namespace Jube.Migrations.Branches.AskJooby
                          DO $$
                          BEGIN
                            IF EXISTS (SELECT 1 FROM information_schema.tables
-                                      WHERE table_schema = 'public' AND table_name = '{table}') THEN
-                             EXECUTE format('COMMENT ON TABLE public."{table}" IS %L', '{quoted}');
+                                      WHERE table_schema = current_schema() AND table_name = '{table}') THEN
+                             EXECUTE format('COMMENT ON TABLE "{table}" IS %L', '{quoted}');
                            END IF;
                          END $$;
                          """);

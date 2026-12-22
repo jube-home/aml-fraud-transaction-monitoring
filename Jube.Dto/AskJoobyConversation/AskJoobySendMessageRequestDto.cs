@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -21,10 +22,22 @@ using System.ComponentModel;
 namespace Jube.Dto.AskJoobyConversation
 {
     [Description("The body of a streamed AskJooby send-message request.")]
+    [MessagePackObject]
     public class AskJoobySendMessageRequestDto
     {
-        public string Text { get; set; } = string.Empty;
-        public string PageContext { get; set; } = string.Empty;
-        public List<int> AttachmentFileIds { get; set; } = [];
+        [Key(0)] public string Text { get; set; } = string.Empty;
+        [Key(1)] public string PageContext { get; set; } = string.Empty;
+        [Key(2)] public List<int> AttachmentFileIds { get; set; } = [];
+
+        [Description("The Id of an earlier top level run that stopped before it finished, as given by the Resume " +
+                     "item of its reply. Sent by the Continue action so the new run picks up that run's plan and " +
+                     "evidence digest.")]
+        [Key(3)]
+        public int? ResumeFromRunId { get; set; }
+
+        [Description("The Id of an approval the caller has just approved. The server adds the approved change's " +
+                     "arguments to the message, so the browser never has to send them back.")]
+        [Key(4)]
+        public string? ApprovalId { get; set; }
     }
 }

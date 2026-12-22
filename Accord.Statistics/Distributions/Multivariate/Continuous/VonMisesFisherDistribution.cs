@@ -107,7 +107,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (concentration < 0)
             {
-                throw new ArgumentOutOfRangeException("concentration",
+                throw new ArgumentOutOfRangeException(nameof(concentration),
                     "Concentration parameter kappa must be non-negative.");
             }
 
@@ -127,21 +127,21 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (concentration < 0)
             {
-                throw new ArgumentOutOfRangeException("concentration",
+                throw new ArgumentOutOfRangeException(nameof(concentration),
                     "Concentration parameter kappa must be non-negative.");
             }
 
             if (!mean.Euclidean().IsEqual(1, 1e-10))
             {
-                throw new ArgumentOutOfRangeException("mean", "The mean vector must have unit length.");
+                throw new ArgumentOutOfRangeException(nameof(mean), "The mean vector must have unit length.");
             }
 
             this.mean = mean;
             kappa = concentration;
 
-            var p = Dimension;
-            var num = System.Math.Pow(concentration, p / 2 - 1);
-            var den = System.Math.Pow(2 * System.Math.PI, p / 2) * Bessel.I(p / 2 - 1, concentration);
+            var halfDimension = Dimension / 2;
+            var num = System.Math.Pow(concentration, halfDimension - 1);
+            var den = System.Math.Pow(2 * System.Math.PI, halfDimension) * Bessel.I(halfDimension - 1, concentration);
             constant = num / den;
         }
 
@@ -176,10 +176,12 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public override object Clone()
         {
-            var clone = new VonMisesFisherDistribution(Dimension);
-            clone.constant = constant;
-            clone.mean = (double[])mean.Clone();
-            clone.kappa = kappa;
+            var clone = new VonMisesFisherDistribution(Dimension)
+            {
+                constant = constant,
+                mean = (double[])mean.Clone(),
+                kappa = kappa
+            };
 
             return clone;
         }
@@ -263,7 +265,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (x.Length != Dimension)
             {
-                throw new DimensionMismatchException("x",
+                throw new DimensionMismatchException(nameof(x),
                     "The vector should have the same dimension as the distribution.");
             }
 
@@ -297,16 +299,15 @@ namespace Accord.Statistics.Distributions.Multivariate
             // originally written by Yu-Hui Chen,  University of Michigan.
             // https://github.com/yuhuichen1015/SphericalDistributionsRand
 
-            var p = Dimension;
-            var g1 = Gamma.Function((p - 1.0) / 2.0);
+            var g1 = Gamma.Function((Dimension - 1.0) / 2.0);
             var g2 = Gamma.Function(1.0 / 2.0);
-            var bi = Bessel.I(p / 2 - 1, kappa);
-            var num = System.Math.Pow(kappa / 2.0, p / 2.0 - 1.0);
+            var bi = Bessel.I(Dimension / 2 - 1, kappa);
+            var num = System.Math.Pow(kappa / 2.0, Dimension / 2.0 - 1.0);
             var den = g1 * g2 * bi;
             var c = num / den;
 
             var a = System.Math.Exp(kappa * x);
-            var b = System.Math.Pow(1.0 - x * x, (p - 3.0) / 2.0);
+            var b = System.Math.Pow(1.0 - x * x, (Dimension - 3.0) / 2.0);
             var y = c * a * b;
             return y;
         }

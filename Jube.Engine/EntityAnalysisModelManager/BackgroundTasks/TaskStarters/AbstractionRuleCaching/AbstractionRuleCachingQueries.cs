@@ -36,17 +36,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ab
                 var getArchiveDistinctEntryKeyValue =
                     new GetArchiveDistinctEntryKeyValue(dbContext, entityAnalysisModel.Services.Log);
 
-                if (entityAnalysisModel.Dependencies.LastAbstractionRuleCache.ContainsKey(distinctSearchKey.SearchKey))
+                if (entityAnalysisModel.Dependencies.LastAbstractionRuleCache.TryGetValue(distinctSearchKey.SearchKey,
+                        out var lastCalculated))
                 {
                     if (entityAnalysisModel.Services.Log.IsDebugEnabled)
                     {
                         entityAnalysisModel.Services.Log.Info(
-                            $"Abstraction Rule Caching: For model {entityAnalysisModel.Instance.Id} and grouping key {distinctSearchKey.SearchKey} has been set to a ready state and will now check if there has been any new records since it was last calculated on {entityAnalysisModel.Dependencies.LastAbstractionRuleCache[distinctSearchKey.SearchKey]} then bring back a distinct list of all grouping keys.");
+                            $"Abstraction Rule Caching: For model {entityAnalysisModel.Instance.Id} and grouping key {distinctSearchKey.SearchKey} has been set to a ready state and will now check if there has been any new records since it was last calculated on {lastCalculated} then bring back a distinct list of all grouping keys.");
                     }
 
                     value = await getArchiveDistinctEntryKeyValue.ExecuteAsync(entityAnalysisModel.Instance.Guid,
                         distinctSearchKey.SearchKey,
-                        entityAnalysisModel.Dependencies.LastAbstractionRuleCache[distinctSearchKey.SearchKey], toDate,
+                        lastCalculated, toDate,
                         token).ConfigureAwait(false);
 
                     entityAnalysisModel.Dependencies.LastAbstractionRuleCache[distinctSearchKey.SearchKey] = toDate;

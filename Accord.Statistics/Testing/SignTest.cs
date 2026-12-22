@@ -128,9 +128,9 @@ namespace Accord.Statistics.Testing
             var positive = 0;
             var negative = 0;
 
-            for (var i = 0; i < sample.Length; i++)
+            foreach (var observation in sample)
             {
-                var d = sample[i] - hypothesizedMedian;
+                var d = observation - hypothesizedMedian;
 
                 if (d > 0)
                 {

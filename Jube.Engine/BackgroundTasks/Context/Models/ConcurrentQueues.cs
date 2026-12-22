@@ -18,17 +18,21 @@
 
 namespace Jube.Engine.BackgroundTasks.Context.Models
 {
-    using System.Collections.Concurrent;
-    using EntityAnalysisModelInvoke.Context;
     using EntityAnalysisModelInvoke.Models;
     using EntityAnalysisModelInvoke.Models.CaseManagement;
+    using RespMessageQueue;
     using TaskStarters.Models;
+    using Jube.Engine.Graph.Models;
 
     public class ConcurrentQueues
     {
-        public readonly ConcurrentQueue<Context> PendingEntityInvoke = new ConcurrentQueue<Context>();
-        public ConcurrentQueue<TagMessage> PendingTagging { get; } = new ConcurrentQueue<TagMessage>();
-        public ConcurrentQueue<Notification> PendingNotifications { get; } = new ConcurrentQueue<Notification>();
-        public ConcurrentQueue<CreateCase> PendingCases { get; } = new ConcurrentQueue<CreateCase>();
+        public RespMessageQueue<AsyncInvokeMessage> PendingEntityInvoke { get; set; }
+        public RespMessageQueue<TagMessage> PendingTagging { get; set; }
+        public RespMessageQueue<Notification> PendingNotifications { get; set; }
+        public RespMessageQueue<Webhook> PendingWebhooks { get; set; }
+        public RespMessageQueue<ActivationProcess> PendingProcesses { get; set; }
+        public RespMessageQueue<CreateCase> PendingCases { get; set; }
+        public RespMessageQueue<GraphBuildMessage> PendingGraphBuilds { get; set; }
+        public RespMessageQueue<HoldLegMessage> PendingHoldLegs { get; set; }
     }
 }

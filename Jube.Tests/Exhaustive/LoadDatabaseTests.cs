@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -23,6 +24,7 @@ using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
 
@@ -281,6 +283,7 @@ namespace Jube.Test.Exhaustive
                 TestLog.NoOp, ConnectionString);
 
             data.Should().HaveCount(10000);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             outputs.Should().HaveCount(10000).And.OnlyContain(o => o == 1);
         }
 
@@ -321,6 +324,7 @@ namespace Jube.Test.Exhaustive
             positives.Select(r => r[0]).Should().Equal(Enumerable.Range(22, 9).Select(i => (double)i));
             negatives.Select(r => r[0]).Intersect(positives.Select(r => r[0])).Should().BeEmpty();
             negatives.Length.Should().Be(21);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             labels.Should().OnlyContain(l => l == 1);
         }
 
@@ -410,7 +414,7 @@ namespace Jube.Test.Exhaustive
         public async Task LoadMock_PopulatesMockArchiveOncePerModelFromTheEmbeddedCsvAsync()
         {
             var (modelId, tenantId) = await seed.CreateModelAsync();
-            var expected = Mock.Get().Split("\n").Skip(1).Count(l => l.Split(",").All(c => double.TryParse(c, out _)));
+            var expected = Mock.Get().Split("\n").Skip(1).Count(l => l.Split(",").All(IsNumber));
 
             await LoadMockAsync(modelId);
 
@@ -433,8 +437,8 @@ namespace Jube.Test.Exhaustive
             var (variables, rows) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, true);
 
             var csvRows = Mock.Get().Split("\n").Skip(1)
-                .Select(l => l.Split(",")).Where(p => p.All(c => double.TryParse(c, out _)))
-                .Select(p => p.Skip(1).Select(double.Parse).ToArray()).ToList();
+                .Select(l => l.Split(",")).Where(p => p.All(IsNumber))
+                .Select(p => p.Skip(1).Select(c => double.Parse(c, CultureInfo.InvariantCulture)).ToArray()).ToList();
 
             variables.Should().HaveCount(26);
             rows.Should().HaveCount(csvRows.Count);
@@ -449,7 +453,7 @@ namespace Jube.Test.Exhaustive
             await LoadMockAsync(modelId, log);
 
             var csv = Mock.Get().Split("\n").Skip(1).Select(l => l.Split(","))
-                .Where(p => p.All(c => double.TryParse(c, out _))).ToList();
+                .Where(p => p.All(IsNumber)).ToList();
 
             await using var db = fx.GetDbContext();
             var total = await db.MockArchive.CountAsync(m => m.EntityAnalysisModelId == modelId);
@@ -460,7 +464,7 @@ namespace Jube.Test.Exhaustive
             var errors = log.Entries.Where(e => e.Level == "ERROR").Select(e => e.Message).ToList();
             errors.Should().BeEmpty();
             total.Should().Be(csv.Count);
-            fraud.Should().Be(csv.Count(p => double.Parse(p[0]) > 0));
+            fraud.Should().Be(csv.Count(p => double.Parse(p[0], CultureInfo.InvariantCulture) > 0));
         }
 
         [Fact]
@@ -491,9 +495,15 @@ namespace Jube.Test.Exhaustive
             (await db.MockArchive.CountAsync(m => m.EntityAnalysisModelId == modelId)).Should().Be(1);
         }
 
+        private static bool IsNumber(string value)
+        {
+            return double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands,
+                CultureInfo.InvariantCulture, out _);
+        }
+
         private static IEnumerable<string> Canonical(IEnumerable<double[]> rows)
         {
-            return rows.Select(r => string.Join(",", r.Select(v => v.ToString("R"))))
+            return rows.Select(r => string.Join(",", r.Select(v => v.ToString("R", CultureInfo.InvariantCulture))))
                 .OrderBy(s => s, StringComparer.Ordinal);
         }
 

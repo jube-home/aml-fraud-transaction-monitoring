@@ -59,18 +59,18 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var format = s.ValueFormat ?? NumberFormat.Value;
-            var min = s.Min;
-            var max = s.Max > s.Min ? s.Max : s.Min + 1;
-            var value = double.IsFinite(s.Value) ? s.Value : min;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
+            var min = Spec.Min;
+            var max = Spec.Max > Spec.Min ? Spec.Max : Spec.Min + 1;
+            var value = double.IsFinite(Spec.Value) ? Spec.Value : min;
             var t = Math.Clamp((value - min) / (max - min), 0, 1);
 
             var summary = "Gauge showing " + format(value) + " on a scale from " + format(min) + " to " + format(max) +
                           "." +
-                          (s.Target is { } tg ? " Target " + format(tg) + "." : string.Empty);
+                          (Spec.Target is { } tg ? " Target " + format(tg) + "." : string.Empty);
 
-            var canvas = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], 1, [], true);
+            var canvas = new ChartCanvas(Spec.Options with { Legend = LegendPosition.None }, id, summary, [], 1, [],
+                true);
             canvas.LimitInteractive(1);
             canvas.FramePlain(8);
             var plot = canvas.Plot;
@@ -81,23 +81,23 @@ namespace Jube.Charting.Charts
             var inner = radius - thickness;
             canvas.Begin();
 
-            var rows = new List<TipRow> { new(s.Label ?? "Value", true, 0), new("Value: " + format(value)) };
+            var rows = new List<TipRow> { new(Spec.Label ?? "Value", true, 0), new("Value: " + format(value)) };
 
-            if (s.Target is { } target)
+            if (Spec.Target is { } target)
             {
                 rows.Add(new TipRow("Target: " + format(target)));
             }
 
-            if (s.Ranges.Count > 0)
+            if (Spec.Ranges.Count > 0)
             {
-                var current = s.Ranges.FirstOrDefault(r => value >= r.From && value <= r.To);
+                var current = Spec.Ranges.FirstOrDefault(r => value >= r.From && value <= r.To);
 
                 if (current?.Label is { } lbl)
                 {
                     rows.Add(new TipRow("Range: " + lbl));
                 }
 
-                var ordered = s.Ranges.OrderBy(r => r.From).ToArray();
+                var ordered = Spec.Ranges.OrderBy(r => r.From).ToArray();
 
                 for (var i = 0; i < ordered.Length; i++)
                 {
@@ -130,7 +130,7 @@ namespace Jube.Charting.Charts
             canvas.OpenSeries(0);
             canvas.OpenMark(0, string.Join(", ", rows.Select(r => r.Text)));
 
-            if (s.Ranges.Count == 0)
+            if (Spec.Ranges.Count == 0)
             {
                 if (t > 0)
                 {
@@ -154,7 +154,7 @@ namespace Jube.Charting.Charts
             canvas.CloseMark();
             canvas.W.Close();
 
-            if (s.Target is { } tv && double.IsFinite(tv))
+            if (Spec.Target is { } tv && double.IsFinite(tv))
             {
                 var tt = Math.Clamp((tv - min) / (max - min), 0, 1);
                 var (tx0, ty0) = Point(cx, cy, radius + 5, StartAngle + tt * Sweep);
@@ -173,12 +173,12 @@ namespace Jube.Charting.Charts
             canvas.Text(rx, ry + 16, format(max), "tk ctr");
 
             canvas.W.Element("text", TextMetrics.Truncate(format(value), inner * 1.6, 28, true), ("class", "big ctr"),
-                ("x", Num.F(cx)), ("y", Num.F(cy + (s.Ranges.Count > 0 ? radius * 0.5 : 8))));
+                ("x", Num.F(cx)), ("y", Num.F(cy + (Spec.Ranges.Count > 0 ? radius * 0.5 : 8))));
 
-            if (!string.IsNullOrWhiteSpace(s.Label))
+            if (!string.IsNullOrWhiteSpace(Spec.Label))
             {
-                canvas.W.Element("text", TextMetrics.Truncate(s.Label, inner * 1.8, 12), ("class", "tk ctr"),
-                    ("x", Num.F(cx)), ("y", Num.F(cy + (s.Ranges.Count > 0 ? radius * 0.5 + 18 : 28))));
+                canvas.W.Element("text", TextMetrics.Truncate(Spec.Label, inner * 1.8, 12), ("class", "tk ctr"),
+                    ("x", Num.F(cx)), ("y", Num.F(cy + (Spec.Ranges.Count > 0 ? radius * 0.5 + 18 : 28))));
             }
 
             return canvas.End();

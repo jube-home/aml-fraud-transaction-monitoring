@@ -80,10 +80,7 @@ namespace Accord.MachineLearning
             public virtual int[] Randomize(TData[] points, Seeding strategy = Seeding.KMeansPlusPlus,
                 ParallelOptions parallelOptions = null)
             {
-                if (points == null)
-                {
-                    throw new ArgumentNullException("points");
-                }
+                ArgumentNullException.ThrowIfNull(points);
 
                 Owner.NumberOfInputs = Tools.GetNumberOfInputs(points);
 
@@ -211,11 +208,11 @@ namespace Accord.MachineLearning
 
 #if DEBUG
                 // Make sure that centroids are not datapoints
-                for (var i = 0; i < Centroids.Length; i++)
+                foreach (var centroid in Centroids)
                 {
-                    for (var j = 0; j < points.Length; j++)
+                    foreach (var point in points)
                     {
-                        if (Equals(Centroids[i], points[j]))
+                        if (Equals(centroid, point))
                         {
                             throw new Exception();
                         }
@@ -228,17 +225,14 @@ namespace Accord.MachineLearning
 
             private int[] DoPamBuildSeeding(TData[] points, ParallelOptions parallelOptions)
             {
-                if (parallelOptions == null)
-                {
-                    parallelOptions = new ParallelOptions();
-                }
+                parallelOptions ??= new ParallelOptions();
 
                 var firstMedoidIndex = SelectFirstMedoid(points);
 
                 if (Centroids.Length == 1)
                 {
                     Centroids[0] = (TData)points[firstMedoidIndex].Clone();
-                    return new[] { firstMedoidIndex };
+                    return [firstMedoidIndex];
                 }
 
                 var medoids = new HashSet<int> { firstMedoidIndex };
@@ -310,9 +304,9 @@ namespace Accord.MachineLearning
                 for (var i = 0; i < points.Length; i++)
                 {
                     var cost = 0.0;
-                    for (var j = 0; j < points.Length; j++)
+                    foreach (var point in points)
                     {
-                        cost += Distance.Distance(points[i], points[j]);
+                        cost += Distance.Distance(points[i], point);
                     }
 
                     costs[i] = cost;

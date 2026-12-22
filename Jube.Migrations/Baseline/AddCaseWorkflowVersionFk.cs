@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220813080900)]
-    public class AddCaseWorkflowVersionFk : Migration
+    public class AddCaseWorkflowVersionFk : AnnouncedMigration
     {
         public override void Up()
         {
@@ -26,7 +27,8 @@ namespace Jube.Migrations.Baseline
             Create.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("CaseWorkflowId")
                 .ToTable("CaseWorkflow").PrimaryColumn("Id");
 
-            Create.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId").ToTable("TenantRegistry")
+            Create.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId")
+                .ToTable("TenantRegistry")
                 .PrimaryColumn("Id");
         }
 
@@ -38,7 +40,8 @@ namespace Jube.Migrations.Baseline
             Delete.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("CaseWorkflowId")
                 .ToTable("CaseWorkflow").PrimaryColumn("Id");
 
-            Delete.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId").ToTable("TenantRegistry")
+            Delete.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId")
+                .ToTable("TenantRegistry")
                 .PrimaryColumn("Id");
         }
     }

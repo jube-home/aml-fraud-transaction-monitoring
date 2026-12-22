@@ -79,12 +79,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
         public static int AtLeast(int value, int minimum, string name)
         {
-            if (value < minimum)
-            {
-                throw new ArgumentException($"{name} must be at least {minimum} but was {value}.", name);
-            }
-
-            return value;
+            return value < minimum
+                ? throw new ArgumentException($"{name} must be at least {minimum} but was {value}.", name)
+                : value;
         }
 
         public static double Positive(double value, string name)
@@ -102,14 +99,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var low = includeZero ? value >= 0 : value > 0;
             var high = includeOne ? value <= 1 : value < 1;
 
-            if (double.IsNaN(value) || !low || !high)
+            if (!double.IsNaN(value) && low && high)
             {
-                var left = includeZero ? "[" : "(";
-                var right = includeOne ? "]" : ")";
-                throw new ArgumentException($"{name} must be within {left}0, 1{right} but was {value}.", name);
+                return value;
             }
 
-            return value;
+            var left = includeZero ? "[" : "(";
+            var right = includeOne ? "]" : ")";
+            throw new ArgumentException($"{name} must be within {left}0, 1{right} but was {value}.", name);
         }
 
         public static double Confidence(double level, string name)
@@ -128,16 +125,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var values = Finite(epochSeconds, name, minimumLength);
 
-            if (requireSorted)
+            if (!requireSorted)
             {
-                for (var i = 1; i < values.Length; i++)
+                return values;
+            }
+
+            for (var i = 1; i < values.Length; i++)
+            {
+                if (values[i] < values[i - 1])
                 {
-                    if (values[i] < values[i - 1])
-                    {
-                        throw new ArgumentException(
-                            $"{name} is not in time order: position {i} ({values[i]}) is earlier than position {i - 1} ({values[i - 1]}). Sort the events by time, keeping any value array aligned, before calling.",
-                            name);
-                    }
+                    throw new ArgumentException(
+                        $"{name} is not in time order: position {i} ({values[i]}) is earlier than position {i - 1} ({values[i - 1]}). Sort the events by time, keeping any value array aligned, before calling.",
+                        name);
                 }
             }
 
@@ -211,13 +210,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var median = Median(values);
 
-            return Median(values.Select(v => Math.Abs(v - median)).ToArray());
+            return Median([.. values.Select(v => Math.Abs(v - median))]);
         }
 
         public static bool IsConstant(double[] values)
         {
             for (var i = 1; i < values.Length; i++)
             {
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (values[i] != values[0])
                 {
                     return false;
@@ -318,7 +318,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
         public static double[] LeastSquares(double[,] design, double[] target)
         {
-            return Matrix.Solve(design, target, true);
+            return design.Solve(target, true);
         }
 
         public static double ResidualSumOfSquares(double[,] design, double[] target, double[] coefficients)

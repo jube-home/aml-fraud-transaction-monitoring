@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using Accord.Neuro;
 
 namespace Jube.Engine.Exhaustive.Utilities
@@ -124,12 +125,8 @@ namespace Jube.Engine.Exhaustive.Utilities
                     var neuronEdgeRelevance = new double[weights.Length];
                     layerEdgeRelevance[n] = neuronEdgeRelevance;
 
-                    var z = neuron.Threshold;
-
-                    for (var j = 0; j < weights.Length; j++)
-                    {
-                        z += weights[j] * layerInput[j];
-                    }
+                    var z = weights.Select((weight, j) => weight * layerInput[j])
+                        .Aggregate(neuron.Threshold, (sum, term) => sum + term);
 
                     var denominator = z + (z >= 0 ? LrpEpsilon : -LrpEpsilon);
 

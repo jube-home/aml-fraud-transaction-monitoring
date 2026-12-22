@@ -18,11 +18,14 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance
 {
+    using MessagePack;
+
+    [MessagePackObject]
     public class InvokeTaskPerformance
     {
-        public long TotalDurationMicroseconds { get; set; }
-        public long? Memory { get; set; }
-        public TaskWrapperStats TaskWrapperStats { get; set; }
-        public InvokeStagePerformance Stages { get; set; }
+        [Key(0)] public long TotalDurationMicroseconds { get; set; }
+        [Key(1)] public long? Memory { get; set; }
+        [Key(2)] public TaskWrapperStats TaskWrapperStats { get; set; }
+        [Key(3)] public InvokeStagePerformance Stages { get; set; }
     }
 }

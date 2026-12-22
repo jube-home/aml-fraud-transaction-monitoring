@@ -59,7 +59,7 @@ namespace Accord.Math.Optimization
         public LineSearchFailedException(int info, string message)
             : base(message)
         {
-            this.Information = info;
+            Information = info;
         }
 
         /// <summary>

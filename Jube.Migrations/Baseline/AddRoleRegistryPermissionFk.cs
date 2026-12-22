@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220430125453)]
-    public class AddRoleRegistryPermissionFk : Migration
+    public class AddRoleRegistryPermissionFk : AnnouncedMigration
     {
         public override void Up()
         {

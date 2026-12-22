@@ -16,14 +16,17 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using MessagePack;
+
 namespace Jube.Dto.Invoke
 {
+    [MessagePackObject]
     public class ExhaustiveBatchRecallRowDto
     {
-        public long RowNumber { get; set; }
-        public double? Score { get; set; }
-        public double? BaseValue { get; set; }
-        public List<ExhaustiveRecallVariableRelevanceDto> Relevance { get; set; } = [];
-        public string? Error { get; set; }
+        [Key(0)] public long RowNumber { get; set; }
+        [Key(1)] public double? Score { get; set; }
+        [Key(2)] public double? BaseValue { get; set; }
+        [Key(3)] public List<ExhaustiveRecallVariableRelevanceDto> Relevance { get; set; } = [];
+        [Key(4)] public string? Error { get; set; }
     }
 }

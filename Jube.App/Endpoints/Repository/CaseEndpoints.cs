@@ -11,11 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.Case;
 using Jube.Service.Repository.Case;
@@ -38,6 +41,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseService.RequiredPermissions)
                 .WithTags("Case");
 
             group.MapGet("", GetAsync)
@@ -416,9 +420,77 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.BadRequest(ex.Result);
             }
-            catch (ConflictException)
+            catch (ChecklistIncompleteException ex)
             {
-                return TypedResults.Conflict();
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(
+                        $"PUT {Base}: 409 (checklist incomplete) user={user} open={ex.OpenItems.Count} steps={ex.OpenSteps.Count}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = ex.Code,
+                    message = ex.Message,
+                    openItems = ex.OpenItems,
+                    openSteps = ex.OpenSteps.Select(step => new
+                    {
+                        taskId = step.TaskId,
+                        stepName = step.StepName,
+                        processName = step.ProcessName,
+                        assignee = step.Assignee
+                    })
+                });
+            }
+            catch (ProcessBlocksActionException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 (process blocks the {ex.Action}) user={user}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = ex.Code,
+                    message = ex.Message,
+                    processes = ex.Processes,
+                    action = ex.Action
+                });
+            }
+            catch (DecisionPendingException ex)
+            {
+                if (log.IsInfoEnabled)
+                {
+                    log.Info($"PUT {Base}: 202 (decision pending) user={user} request={ex.RequestId}");
+                }
+
+                return TypedResults.Json(
+                    new { code = ex.Code, message = ex.Message, requestId = ex.RequestId, kind = ex.Kind },
+                    statusCode: StatusCodes.Status202Accepted);
+            }
+            catch (ProcessStepGateUnavailableException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 503 (process step gate unavailable) user={user}");
+                }
+
+                return TypedResults.Json(new { code = ex.Code, message = ex.Message },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+            catch (DecisionGateUnavailableException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 503 (decision gate unavailable) user={user}");
+                }
+
+                return TypedResults.Json(new { code = ex.Code, message = ex.Message },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+            catch (ConflictException ex)
+            {
+                return TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message });
             }
             catch (NotFoundException)
             {
@@ -428,6 +500,21 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

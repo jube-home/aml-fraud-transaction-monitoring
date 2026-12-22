@@ -40,22 +40,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsBracketResult
     {
-        public double[] Lower { get; init; } = Array.Empty<double>();
-        public double[] Upper { get; init; } = Array.Empty<double>();
+        public double[] Lower { get; init; } = [];
+        public double[] Upper { get; init; } = [];
         public int Count { get; init; }
-        public double[] ExactZeros { get; init; } = Array.Empty<double>();
+        public double[] ExactZeros { get; init; } = [];
     }
 
     public sealed record NumericsPolynomialRootsResult
     {
-        public double[] RealParts { get; init; } = Array.Empty<double>();
-        public double[] ImaginaryParts { get; init; } = Array.Empty<double>();
+        public double[] RealParts { get; init; } = [];
+        public double[] ImaginaryParts { get; init; } = [];
         public int Degree { get; init; }
     }
 
     public sealed record NumericsPolynomialFitResult
     {
-        public double[] Coefficients { get; init; } = Array.Empty<double>();
+        public double[] Coefficients { get; init; } = [];
         public double ResidualSumOfSquares { get; init; }
         public int Degree { get; init; }
     }
@@ -109,7 +109,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var f = NumericsFunctions.Univariate(function, parameters, nameof(parameters));
             NumericsGuard.RequireVector(x, nameof(x));
 
-            return NumericsGuard.ToVectorResult(x.Select(v => f(v)).ToArray());
+            return NumericsGuard.ToVectorResult([.. x.Select(f)]);
         }
 
         [AdvancedAnalyticsTool("IntegrateTrapezoidalRule")]
@@ -191,7 +191,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var f = NumericsFunctions.Univariate(function, parameters, nameof(parameters));
             RequireInterval(lower, upper);
 
-            if (!(relativeTolerance >= 1e-14 && relativeTolerance <= 0.1))
+            if (relativeTolerance is not (>= 1e-14 and <= 0.1))
             {
                 throw new ArgumentException("'relativeTolerance' must be between 1e-14 and 0.1.",
                     nameof(relativeTolerance));
@@ -236,7 +236,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var f = NumericsFunctions.Univariate(function, parameters, nameof(parameters));
             NumericsGuard.RequireInRange(subintervals, nameof(subintervals), 1, 2000);
 
-            if (!(relativeTolerance >= 1e-13 && relativeTolerance <= 0.1))
+            if (relativeTolerance is not (>= 1e-13 and <= 0.1))
             {
                 throw new ArgumentException("'relativeTolerance' must be between 1e-13 and 0.1.",
                     nameof(relativeTolerance));
@@ -299,10 +299,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var integrator = new MonteCarloIntegration(1, x => f(x[0]))
             {
                 Random = new Random(seed),
-                Iterations = samples
+                Iterations = samples,
+                Range = { [0] = new DoubleRange(lower, upper) }
             };
 
-            integrator.Range[0] = new DoubleRange(lower, upper);
             integrator.Compute();
 
             return new NumericsIntegrationResult
@@ -401,7 +401,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             RequirePoints(points, order);
             var differences = new FiniteDifferences(1, v => f(v[0]), order, stepSize) { NumberOfPoints = points };
 
-            return differences.Gradient(new[] { x })[0];
+            return differences.Gradient([x])[0];
         }
 
         [AdvancedAnalyticsTool("NumericalGradientOfObjective")]
@@ -454,7 +454,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             NumericsGuard.RequireVector(point, nameof(point), 1, 20);
 
-            if (!(stepSize >= 1e-6 && stepSize <= 1))
+            if (stepSize is not (>= 1e-6 and <= 1))
             {
                 throw new ArgumentException("'stepSize' for the Hessian must be between 1e-6 and 1.", nameof(stepSize));
             }
@@ -482,7 +482,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             NumericsGuard.RequireVector(point, nameof(point), 1, NumericsGuard.MaxVariables);
 
-            if (!(stepSize >= 1e-6 && stepSize <= 1))
+            if (stepSize is not (>= 1e-6 and <= 1))
             {
                 throw new ArgumentException("'stepSize' must be between 1e-6 and 1.", nameof(stepSize));
             }
@@ -493,29 +493,30 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             {
                 case NumericsVectorFunction.PolarToCartesian:
                     RequireLength(point, 2, function);
-                    vector = p => new[] { p[0] * Math.Cos(p[1]), p[0] * Math.Sin(p[1]) };
+                    vector = p => [p[0] * Math.Cos(p[1]), p[0] * Math.Sin(p[1])];
                     break;
                 case NumericsVectorFunction.SphericalToCartesian:
                     RequireLength(point, 3, function);
 
-                    vector = p => new[]
-                    {
+                    vector = p =>
+                    [
                         p[0] * Math.Sin(p[1]) * Math.Cos(p[2]),
                         p[0] * Math.Sin(p[1]) * Math.Sin(p[2]),
                         p[0] * Math.Cos(p[1])
-                    };
+                    ];
 
                     break;
                 case NumericsVectorFunction.Softmax:
-                    vector = p => Special.Softmax(p);
+                    vector = Special.Softmax;
                     break;
                 case NumericsVectorFunction.RosenbrockResiduals:
                     RequireLength(point, 2, function);
-                    vector = p => new[] { 10 * (p[1] - p[0] * p[0]), 1 - p[0] };
+                    vector = p => [10 * (p[1] - p[0] * p[0]), 1 - p[0]];
                     break;
+                case NumericsVectorFunction.HimmelblauResiduals:
                 default:
                     RequireLength(point, 2, function);
-                    vector = p => new[] { p[0] * p[0] + p[1] - 11, p[0] + p[1] * p[1] - 7 };
+                    vector = p => [p[0] * p[0] + p[1] - 11, p[0] + p[1] * p[1] - 7];
                     break;
             }
 
@@ -627,10 +628,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             return new NumericsBracketResult
             {
-                Lower = lowers.ToArray(),
-                Upper = uppers.ToArray(),
+                Lower = [.. lowers],
+                Upper = [.. uppers],
                 Count = lowers.Count,
-                ExactZeros = zeros.ToArray()
+                ExactZeros = [.. zeros]
             };
         }
 
@@ -684,7 +685,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             NumericsGuard.RequireVector(x, nameof(x));
 
-            return NumericsGuard.ToVectorResult(x.Select(v => f(v)).ToArray());
+            return NumericsGuard.ToVectorResult([.. x.Select(f)]);
         }
 
         [AdvancedAnalyticsTool("PolynomialDerivativeOrAntiderivative")]
@@ -706,19 +707,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             NumericsGuard.RequireFinite(constant, nameof(constant));
 
-            if (operation == NumericsPolynomialCalculus.Derivative)
+            if (operation != NumericsPolynomialCalculus.Derivative)
             {
-                if (coefficients.Length == 1)
-                {
-                    return NumericsGuard.ToVectorResult(new[] { 0.0 });
-                }
-
-                return NumericsGuard.ToVectorResult(Enumerable.Range(1, coefficients.Length - 1)
-                    .Select(i => i * coefficients[i]).ToArray());
+                return NumericsGuard.ToVectorResult([
+                    constant,
+                    .. Enumerable.Range(0, coefficients.Length).Select(i => coefficients[i] / (i + 1))
+                ]);
             }
 
-            return NumericsGuard.ToVectorResult(new[] { constant }
-                .Concat(Enumerable.Range(0, coefficients.Length).Select(i => coefficients[i] / (i + 1))).ToArray());
+            if (coefficients.Length == 1)
+            {
+                return NumericsGuard.ToVectorResult([0.0]);
+            }
+
+            return NumericsGuard.ToVectorResult([
+                .. Enumerable.Range(1, coefficients.Length - 1).Select(i => i * coefficients[i])
+            ]);
         }
 
         [AdvancedAnalyticsTool("PolynomialMultiply")]
@@ -792,8 +796,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             return new NumericsPolynomialRootsResult
             {
-                RealParts = order.Select(i => eigen.RealEigenvalues[i]).ToArray(),
-                ImaginaryParts = order.Select(i => eigen.ImaginaryEigenvalues[i]).ToArray(),
+                RealParts = [.. order.Select(i => eigen.RealEigenvalues[i])],
+                ImaginaryParts = [.. order.Select(i => eigen.ImaginaryEigenvalues[i])],
                 Degree = degree
             };
         }
@@ -837,13 +841,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             var coefficients = design.Solve(y, true);
             var f = NumericsFunctions.Univariate(NumericsUnivariateFunction.Polynomial, coefficients, nameof(x));
-            var residual = 0.0;
 
-            for (var i = 0; i < x.Length; i++)
+            var residual = Enumerable.Range(0, x.Length).Aggregate(0.0, (current, i) =>
             {
                 var difference = y[i] - f(x[i]);
-                residual += difference * difference;
-            }
+
+                return current + difference * difference;
+            });
 
             return new NumericsPolynomialFitResult
                 { Coefficients = coefficients, ResidualSumOfSquares = residual, Degree = degree };
@@ -862,7 +866,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(x, nameof(x), 2, 20);
             NumericsGuard.RequireVector(y, nameof(y), x.Length, x.Length);
 
-            if (x.Distinct().Count() != x.Length)
+            if (new HashSet<double>(x).Count != x.Length)
             {
                 throw new ArgumentException(
                     "The x values must all be different; a polynomial cannot pass through two points with the same x.",
@@ -916,8 +920,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 }
             }
 
-            return NumericsGuard.ToVectorResult(queries.Select(q =>
-                q == x[^1] ? y[^1] : Tools.Interpolate1D(q, x, y, belowValue, aboveValue)).ToArray());
+            return NumericsGuard.ToVectorResult([
+                .. queries.Select(q =>
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
+                    q == x[^1] ? y[^1] : Tools.Interpolate1D(q, x, y, belowValue, aboveValue))
+            ]);
         }
 
         [AdvancedAnalyticsTool("ExtrapolateLinearly")]
@@ -948,31 +955,34 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             var n = x.Length;
 
-            return NumericsGuard.ToVectorResult(queries.Select(q =>
-            {
-                int segment;
+            return NumericsGuard.ToVectorResult([
+                .. queries.Select(q =>
+                {
+                    int segment;
 
-                if (q <= x[0])
-                {
-                    segment = 0;
-                }
-                else if (q >= x[n - 1])
-                {
-                    segment = n - 2;
-                }
-                else
-                {
-                    segment = Array.BinarySearch(x, q);
-                    segment = segment >= 0 ? Math.Min(segment, n - 2) : ~segment - 1;
-                }
+                    if (q <= x[0])
+                    {
+                        segment = 0;
+                    }
+                    else if (q >= x[n - 1])
+                    {
+                        segment = n - 2;
+                    }
+                    else
+                    {
+                        segment = Array.BinarySearch(x, q);
+                        segment = segment >= 0 ? Math.Min(segment, n - 2) : ~segment - 1;
+                    }
 
-                return y[segment] + (y[segment + 1] - y[segment]) * (q - x[segment]) / (x[segment + 1] - x[segment]);
-            }).ToArray());
+                    return y[segment] + (y[segment + 1] - y[segment]) * (q - x[segment]) /
+                        (x[segment + 1] - x[segment]);
+                })
+            ]);
         }
 
         private static void RequireStep(double stepSize)
         {
-            if (!(stepSize >= 1e-8 && stepSize <= 1))
+            if (stepSize is not (>= 1e-8 and <= 1))
             {
                 throw new ArgumentException("'stepSize' must be between 1e-8 and 1.", nameof(stepSize));
             }
@@ -995,7 +1005,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
         private static void RequireTolerance(double tolerance)
         {
-            if (!(tolerance >= 1e-14 && tolerance <= 1))
+            if (tolerance is not (>= 1e-14 and <= 1))
             {
                 throw new ArgumentException("'tolerance' must be between 1e-14 and 1.", nameof(tolerance));
             }

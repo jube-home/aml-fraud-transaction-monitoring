@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class DataSplitTests
     {
         private static double[] Labels(int n, int positives)
@@ -71,8 +72,11 @@ namespace Jube.Test.Analytics
             var labels = Labels(1000, 100);
             var split = DataSplit.Split(labels, 0.6, 0.2, 0.2, 5);
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             split.Train.Count(i => labels[i] == 1).Should().Be(60);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             split.Validation.Count(i => labels[i] == 1).Should().Be(20);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             split.Test.Count(i => labels[i] == 1).Should().Be(20);
         }
 

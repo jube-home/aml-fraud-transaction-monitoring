@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Dto.Repository.EntityAnalysisModelSynchronisationSchedule;
 using Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule;
 using Jube.Service.Exceptions.Repository.EntityAnalysisModelSynchronisationSchedule;
@@ -40,6 +40,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelSynchronisationScheduleService.RequiredPermissions)
                 .WithTags("EntityAnalysisModelSynchronisationSchedule");
 
             group.MapGet("ByCurrent", GetCurrentAsync)
@@ -47,12 +48,13 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityAnalysisModelSynchronisationScheduleGetCurrent");
 
             group.MapPost("", InsertAsync)
-                .Produces<EntityAnalysisModelSynchronisationSchedule>()
+                .Produces<EntityAnalysisModelSynchronisationScheduleDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelSynchronisationScheduleCreate");
         }
 
-        private static async Task<IResult> GetCurrentAsync(HttpContext httpContext, ILog log,
+        private static async Task<IResult> GetCurrentAsync(HttpContext httpContext, int? entityAnalysisModelId,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -71,7 +73,7 @@ namespace Jube.App.Endpoints.Repository
                 var service = await EntityAnalysisModelSynchronisationScheduleService.CreateAsync(dbContext, user,
                     log, stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.GetCurrentAsync(token));
+                return TypedResults.Ok(await service.GetCurrentAsync(entityAnalysisModelId, token));
             }
             catch (NotAuthenticatedException)
             {
@@ -126,7 +128,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await EntityAnalysisModelSynchronisationScheduleService.CreateAsync(dbContext, user,
-                    log, stringLocalizerFactory, serviceChangeBus, token);
+                    log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
 
                 return TypedResults.Ok(await service.InsertAsync(model, token));
             }
@@ -156,6 +158,15 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.BadRequest(ex.Result);
+            }
+            catch (RateLimitedException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}: 429 user={user}");
+                }
+
+                return TypedResults.Json(new { ex.Message }, statusCode: (int)HttpStatusCode.TooManyRequests);
             }
             catch (OperationCanceledException)
             {

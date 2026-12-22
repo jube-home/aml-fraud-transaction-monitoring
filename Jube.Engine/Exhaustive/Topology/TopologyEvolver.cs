@@ -314,7 +314,7 @@ namespace Jube.Engine.Exhaustive.Topology
             }
         }
 
-        private Task RecordFinalisationAsync(
+        private Task<ExhaustiveSearchInstanceTrialInstanceTopologyTrial> RecordFinalisationAsync(
             ExhaustiveSearchInstanceTrialInstance exhaustiveSearchInstanceTrialInstance,
             int topologiesSinceNoImproveCounter, int topologyTrials, List<int> layers, double bestScore,
             CancellationToken token)

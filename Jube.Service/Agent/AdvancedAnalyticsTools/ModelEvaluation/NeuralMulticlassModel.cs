@@ -21,7 +21,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
     internal sealed class NeuralMulticlassModel : IMulticlassModel
     {
         private readonly int epochs;
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly int[] layers;
         private readonly ActivationNetwork network;
 
@@ -40,8 +40,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 for (var i = 0; i < rows.Length; i++)
                 {
-                    result[i] = MulticlassMath.Normalise(network.Compute(rows[i]).Select(v => Math.Max(v, 1e-9))
-                        .ToArray());
+                    result[i] = MulticlassMath.Normalise([.. network.Compute(rows[i]).Select(v => Math.Max(v, 1e-9))]);
                 }
             }
 

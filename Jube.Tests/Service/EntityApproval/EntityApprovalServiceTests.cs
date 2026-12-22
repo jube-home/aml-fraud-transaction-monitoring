@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -21,10 +22,12 @@ using FluentAssertions.Execution;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Service.EntityApproval;
+using Jube.Service.EntityApproval.Models;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Service.EntityApproval
@@ -148,7 +151,8 @@ namespace Jube.Test.Service.EntityApproval
 
         private static Task<EntityApprovalService> ServiceAsync(string user, DbContext dbContext)
         {
-            return EntityApprovalService.CreateAsync(dbContext, user, TestLog.NoOp, 1);
+            return EntityApprovalService.CreateAsync(dbContext, user, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new Jube.Service.Reactivity.NullServiceChangeBus());
         }
 
         [Fact]
@@ -732,7 +736,9 @@ namespace Jube.Test.Service.EntityApproval
             var act = async () =>
             {
                 await using var dbContext = fx.GetDbContext();
-                await EntityApprovalService.CreateAsync(dbContext, "ZzNoSuchUser", TestLog.NoOp, 1);
+                await EntityApprovalService.CreateAsync(dbContext, "ZzNoSuchUser", TestLog.NoOp,
+                    ApprovalRequirements.Defaults,
+                    new Jube.Service.Reactivity.NullServiceChangeBus());
             };
 
             return act.Should().ThrowAsync<EntityApprovalNotAuthenticatedException>();
@@ -789,7 +795,7 @@ namespace Jube.Test.Service.EntityApproval
             var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2);
 
             using var scope = new AssertionScope();
-            changes.HasEarlierVersion.Should().BeTrue();
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Changed);
             changes.Changes.Select(c => c.PropertyName).Should().Equal("XPath");
             changes.Changes[0].FromValue.Should().Be("$.a / b");
             changes.Changes[0].ToValue.Should().Be("$.a * b");
@@ -807,7 +813,7 @@ namespace Jube.Test.Service.EntityApproval
             var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2);
 
             using var scope = new AssertionScope();
-            changes.HasEarlierVersion.Should().BeTrue();
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Changed);
             changes.Changes.Should().BeEmpty();
         }
 
@@ -822,12 +828,12 @@ namespace Jube.Test.Service.EntityApproval
 
             var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 1);
 
-            changes.HasEarlierVersion.Should().BeFalse();
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Created);
             changes.Changes.Should().BeEmpty();
         }
 
         [Fact]
-        public async Task ChangesForAVersionThatIsNoLongerCurrentAreRefusedAsync()
+        public async Task AnEarlierVersionIsComparedWithItsPredecessorNotRefusedAsync()
         {
             var modelId = await SeedModelAsync();
             var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
@@ -835,9 +841,121 @@ namespace Jube.Test.Service.EntityApproval
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(fx.Seed.UserWithPermission, dbContext);
 
-            var act = () => service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 1);
+            var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 1);
+
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Created);
+        }
+
+        [Fact]
+        public async Task ChangesAgainstAnEarlierVersionNameThatVersionAndKeepTheWholeValueAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var original = "$.a / b" + new string('x', 400);
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, original, "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ServiceAsync(fx.Seed.UserWithPermission, dbContext);
+
+            var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2, 1);
+
+            using var scope = new AssertionScope();
+            changes.Against.Should().Be(1);
+            changes.Changes[0].FromValue.Should().Be(original);
+        }
+
+        [Fact]
+        public async Task ChangesAgainstAVersionThatIsNotEarlierAreRefusedAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ServiceAsync(fx.Seed.UserWithPermission, dbContext);
+
+            var act = () => service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2, 2);
 
             await act.Should().ThrowAsync<ApprovalRefusedException>();
+        }
+
+        [Fact]
+        public async Task ChangesRequireTheApprovalViewPermissionAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ServiceAsync(fx.Seed.UserWithoutPermission, dbContext);
+
+            var act = () => service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2);
+
+            await act.Should().ThrowAsync<EntityApprovalForbiddenException>();
+        }
+
+        [Fact]
+        public async Task ChangesOfARecordOfAnotherTenantAreNotFoundAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ServiceAsync(fx.Seed.UserTenantB, dbContext);
+
+            var act = () => service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2);
+
+            await act.Should().ThrowAsync<KeyNotFoundException>();
+        }
+
+        [Fact]
+        public async Task ChangesThatDeleteARecordSayDeletedAndListNoFieldsAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            await dbContext.EntityAnalysisModelRequestXpath.Where(w => w.Id == id)
+                .Set(w => w.Deleted, (byte?)1).UpdateAsync();
+
+            var service = await ServiceAsync(fx.Seed.UserWithPermission, dbContext);
+
+            var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2);
+
+            using var scope = new AssertionScope();
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Deleted);
+            changes.Against.Should().Be(1);
+            changes.Changes.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ChangesThatRestoreARecordSayRestoredAndListWhatDiffersAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            await dbContext.GetTable<EntityAnalysisModelRequestXpathVersion>()
+                .Where(w => w.EntityAnalysisModelRequestXpathId == id).Set(w => w.Deleted, (byte?)1).UpdateAsync();
+
+            var service = await ServiceAsync(fx.Seed.UserWithPermission, dbContext);
+
+            var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 2);
+
+            using var scope = new AssertionScope();
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Restored);
+            changes.Changes.Select(c => c.PropertyName).Should().Equal("XPath");
+        }
+
+        [Fact]
+        public async Task ChangesForAVersionThatDoesNotExistAreNotFoundAsync()
+        {
+            var modelId = await SeedModelAsync();
+            var id = await SeedRequestXPathWithEarlierVersionAsync(modelId, "$.a / b", "$.a * b");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ServiceAsync(fx.Seed.UserWithPermission, dbContext);
+
+            var act = () => service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelRequestXPath, id, 9);
+
+            await act.Should().ThrowAsync<KeyNotFoundException>();
         }
     }
 }

@@ -51,7 +51,7 @@ namespace Jube.Data.Helpers
 
                         value[prop.Identifier.Text] = new SyntaxTreeProperty
                         {
-                            DataTypeId = typeSyntax.ToString().ToLower() switch
+                            DataTypeId = typeSyntax.ToString().ToLowerInvariant() switch
                             {
                                 "string" => 1,
                                 "int" or "int32" => 2,
@@ -62,7 +62,10 @@ namespace Jube.Data.Helpers
                             },
                             SearchKey = prop.AttributeLists
                                 .SelectMany(a => a.Attributes)
-                                .Any(attr => attr?.Name.ToString() == "SearchKey")
+                                .Any(attr => attr?.Name.ToString() == "SearchKey"),
+                            ReportTable = prop.AttributeLists
+                                .SelectMany(a => a.Attributes)
+                                .Any(attr => attr?.Name.ToString() == "ReportTable")
                         };
                     }
                 }
@@ -94,7 +97,7 @@ namespace Jube.Data.Helpers
 
                         value[prop.Identifier.Text] = new SyntaxTreeProperty
                         {
-                            DataTypeId = typeSyntax?.ToString().ToLower() switch
+                            DataTypeId = typeSyntax?.ToString().ToLowerInvariant() switch
                             {
                                 "string" => 1,
                                 "integer" => 2,
@@ -105,7 +108,10 @@ namespace Jube.Data.Helpers
                             },
                             SearchKey = prop.AttributeLists
                                 .SelectMany(a => a.Attributes)
-                                .Any(attr => attr?.Name.ToString() == "SearchKey")
+                                .Any(attr => attr?.Name.ToString() == "SearchKey"),
+                            ReportTable = prop.AttributeLists
+                                .SelectMany(a => a.Attributes)
+                                .Any(attr => attr?.Name.ToString() == "ReportTable")
                         };
                     }
                 }

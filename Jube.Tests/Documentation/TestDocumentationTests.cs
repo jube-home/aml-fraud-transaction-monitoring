@@ -42,7 +42,7 @@ namespace Jube.Test.Documentation
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "docs", "Testing");
+            return Path.Combine(directory.Required().FullName, "docs", "Developers", "Testing");
         }
 
         private static Dictionary<string, List<Section>> DocumentedSections()
@@ -65,7 +65,7 @@ namespace Jube.Test.Documentation
 
                         if (!sections.TryGetValue(klass.Groups["name"].Value, out var list))
                         {
-                            sections[klass.Groups["name"].Value] = list = new List<Section>();
+                            sections[klass.Groups["name"].Value] = list = [];
                         }
 
                         list.Add(current);
@@ -90,7 +90,7 @@ namespace Jube.Test.Documentation
             var live = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
             foreach (var type in typeof(TestDocumentationTests).Assembly.GetTypes()
-                         .Where(t => t.IsClass && !t.IsAbstract && (t.IsPublic || t.IsNestedPublic)))
+                         .Where(t => t is { IsClass: true, IsAbstract: false } && (t.IsPublic || t.IsNestedPublic)))
             {
                 var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
                     .Where(m => m.IsDefined(typeof(FactAttribute), true)).Select(m => m.Name)
@@ -114,7 +114,7 @@ namespace Jube.Test.Documentation
                 .OrderBy(name => name, StringComparer.Ordinal).ToList();
 
             missing.Should().BeEmpty(
-                "every test class needs a section in docs/Testing, with the fully qualified name on the line "
+                "every test class needs a section in docs/Developers/Testing, with the fully qualified name on the line "
                 + "under its heading, and a table row per test: " + string.Join(", ", missing));
 
             var duplicated = documented.Where(pair => pair.Value.Count > 1)
@@ -141,19 +141,15 @@ namespace Jube.Test.Documentation
 
                 var rows = list[0].Methods;
 
-                foreach (var method in methods.Where(m => !rows.Contains(m)).OrderBy(m => m, StringComparer.Ordinal))
-                {
-                    differences.Add($"{name}.{method} has no row on {list[0].Page}");
-                }
+                differences.AddRange(methods.Where(m => !rows.Contains(m)).OrderBy(m => m, StringComparer.Ordinal)
+                    .Select(method => $"{name}.{method} has no row on {list[0].Page}"));
 
-                foreach (var row in rows.Where(r => !methods.Contains(r)).OrderBy(r => r, StringComparer.Ordinal))
-                {
-                    differences.Add($"{name}.{row} is documented on {list[0].Page} but no longer exists");
-                }
+                differences.AddRange(rows.Where(r => !methods.Contains(r)).OrderBy(r => r, StringComparer.Ordinal)
+                    .Select(row => $"{name}.{row} is documented on {list[0].Page} but no longer exists"));
             }
 
             differences.Should().BeEmpty(
-                "the tables in docs/Testing must hold exactly one row per live test: "
+                "the tables in docs/Developers/Testing must hold exactly one row per live test: "
                 + string.Join("; ", differences));
         }
 

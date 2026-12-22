@@ -140,9 +140,9 @@ namespace Accord.Statistics.Models.Markov.Learning
 
             // 5. Compute log-likelihood
             var logLikelihood = double.NegativeInfinity;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                logLikelihood = Special.LogSum(logLikelihood, Model.Evaluate(observations[i]));
+                logLikelihood = Special.LogSum(logLikelihood, Model.Evaluate(observation));
             }
 
             return logLikelihood;
@@ -160,9 +160,9 @@ namespace Accord.Statistics.Models.Markov.Learning
             var emissions = new int[states, symbols];
 
             // 1. Count first state occurrences
-            for (var i = 0; i < paths.Length; i++)
+            foreach (var path in paths)
             {
-                initial[paths[i][0]]++;
+                initial[path[0]]++;
             }
 
             // 2. Count all state transitions

@@ -30,8 +30,7 @@ public static class SensitiveRouteRegistry
         "ByParent/{parentId:int}",
         "ByDateRange/{parentId:int}",
         "ById/{id:int}/ByDateRange",
-        "Latest/{parentId:int}",
-        "Compare"
+        "Latest/{parentId:int}"
     ];
 
     public static readonly string[] Covered =
@@ -39,6 +38,7 @@ public static class SensitiveRouteRegistry
         "api/EntityApproval/Approve",
         "api/EntityApproval/Reject",
         "api/EntityApproval/ApproveValues",
+        "api/EntityApproval/ApproveOverrides",
         "api/EntityApproval/History",
         "api/EntityApproval/Pending",
         "api/EntityApproval/Changes",

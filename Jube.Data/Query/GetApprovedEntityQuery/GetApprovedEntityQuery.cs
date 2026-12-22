@@ -22,10 +22,9 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
     using System.Reflection;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
-    using Microsoft.Extensions.Logging.Abstractions;
+    using LinqToDB.Async;
     using Repository;
 
     public class GetApprovedEntityQuery<TEntity, TVersion>(
@@ -40,10 +39,6 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
         private const string VersionPropertyName = "Version";
         private const string DeletedPropertyName = "Deleted";
 
-        private static readonly IMapper mapper = new Mapper(new MapperConfiguration(
-            cfg => { cfg.CreateMap<TVersion, TEntity>().ForMember(IdPropertyName, o => o.Ignore()); },
-            NullLoggerFactory.Instance));
-
         private readonly EntityApprovalRepository repository = tenantRegistryId.HasValue
             ? new EntityApprovalRepository(dbContext, tenantRegistryId.Value)
             : new EntityApprovalRepository(dbContext);
@@ -54,7 +49,7 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
                 string.Concat(typeof(TVersion).Name, " has no property ",
                     versionParentIdPropertyName), nameof(versionParentIdPropertyName));
 
-        public async Task<List<TEntity>> ExecuteAsync(IReadOnlyList<TEntity> current, int approvalsRequired = 1,
+        public async Task<List<TEntity>> ExecuteAsync(IReadOnlyList<TEntity> current,
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(current);
@@ -75,8 +70,7 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
                 .GetRowsByKindAndEntityIdsAsync(kind, [.. currentVersionByEntityId.Keys], token)
                 .ConfigureAwait(false);
 
-            var effective = EntityApprovalResolver.EffectiveVersionsByEntity(approvals, currentVersionByEntityId,
-                approvalsRequired);
+            var effective = EntityApprovalResolver.EffectiveVersionsByEntity(approvals, currentVersionByEntityId);
 
             var substitutions = effective
                 .Where(w => w.Value != currentVersionByEntityId[w.Key])
@@ -118,7 +112,7 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
 
         public static TEntity MapVersionToEntity(TVersion version, int parentId)
         {
-            var entity = mapper.Map<TEntity>(version);
+            var entity = VersionMappers.ToEntity<TEntity, TVersion>(version);
             typeof(TEntity).GetProperty(IdPropertyName)?.SetValue(entity, parentId);
 
             return entity;
@@ -138,8 +132,8 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
                 ? property
                 : Expression.Property(property, "Value");
 
-            var hasValue = property.Type == typeof(int)
-                ? (Expression)Expression.Constant(true)
+            Expression hasValue = property.Type == typeof(int)
+                ? Expression.Constant(true)
                 : Expression.Property(property, "HasValue");
 
             var contains = Expression.Call(

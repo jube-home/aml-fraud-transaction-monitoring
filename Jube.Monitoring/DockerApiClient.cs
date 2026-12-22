@@ -14,7 +14,6 @@
 using Jube.Data.Repository.Models;
 using System.Net.Sockets;
 using System.Text;
-using Jube.Data.Repository;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -163,23 +162,20 @@ namespace Jube.Monitoring
                     break;
                 }
 
-                (streamTypeByte == 2 ? stderrBytes : stdoutBytes).Write(raw, offset, length);
+                await (streamTypeByte == 2 ? stderrBytes : stdoutBytes).WriteAsync(raw.AsMemory(offset, length))
+                    .ConfigureAwait(false);
                 offset += length;
             }
 
-            var results = new List<(ContainerLogStreamType StreamType, string Line)>();
-
-            foreach (var line in Encoding.UTF8.GetString(stdoutBytes.ToArray())
-                         .Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            {
-                results.Add((ContainerLogStreamType.Stdout, line));
-            }
-
-            foreach (var line in Encoding.UTF8.GetString(stderrBytes.ToArray())
-                         .Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            {
-                results.Add((ContainerLogStreamType.Stderr, line));
-            }
+            List<(ContainerLogStreamType StreamType, string Line)> results =
+            [
+                .. Encoding.UTF8.GetString(stdoutBytes.ToArray())
+                    .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(line => (ContainerLogStreamType.Stdout, line)),
+                .. Encoding.UTF8.GetString(stderrBytes.ToArray())
+                    .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(line => (ContainerLogStreamType.Stderr, line))
+            ];
 
             return results;
         }

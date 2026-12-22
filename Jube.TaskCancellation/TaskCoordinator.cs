@@ -14,32 +14,56 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.TaskCancellation.Interfaces;
 using Jube.TaskCancellation.Models;
 using log4net;
 
 namespace Jube.TaskCancellation
 {
-    public class TaskCoordinator(ICancellationTokenProvider cancellationProvider, ILog? log = null) : ITaskCoordinator
+    public class TaskCoordinator(
+        ICancellationTokenProvider cancellationProvider,
+        ILog? log = null,
+        IBackgroundJobRegistry? backgroundJobs = null) : ITaskCoordinator
     {
+        private readonly CancellationTokenSource stopping = new();
+
         private readonly ConcurrentBag<NamedTask> tasks =
         [
         ];
 
+        private readonly ConcurrentBag<NamedTask> yielding =
+        [
+        ];
+
+        public IBackgroundJobRegistry BackgroundJobs { get; } = backgroundJobs ?? new BackgroundJobRegistry();
+
         public CancellationToken CancellationToken => cancellationProvider.Token;
+
+        public CancellationToken StoppingToken => stopping.Token;
 
         public Task RunAsync(string name, Func<CancellationToken, Task> work, CancellationToken? token = null)
         {
             var effectiveToken = token ?? cancellationProvider.Token;
 
+            // ReSharper disable once InlineTemporaryVariable
+            var registry = BackgroundJobs;
+            var job = registry.Register(name);
+            job.Started();
+
             var task = Task.Run(async () =>
             {
+                Exception? ended = null;
+
                 try
                 {
                     await work(effectiveToken);
                 }
-                catch (Exception ex) when (!(ex is OperationCanceledException))
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    ended = ex;
+
                     var message = $"Task '{name}' threw an exception and will not be restarted: {ex}";
 
                     if (log != null)
@@ -51,11 +75,37 @@ namespace Jube.TaskCancellation
                         Console.WriteLine(message);
                     }
                 }
+                catch (OperationCanceledException ex)
+                {
+                    ended = ex;
+
+                    throw;
+                }
+                finally
+                {
+                    job.Ended(ended, effectiveToken.IsCancellationRequested);
+                }
             }, effectiveToken);
 
             tasks.Add(new NamedTask(name, task));
 
             return task;
+        }
+
+        public Task RunUntilStoppingAsync(string name, Func<CancellationToken, Task> work)
+        {
+            var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationProvider.Token, stopping.Token);
+            var task = RunAsync(name, work, linked.Token);
+            yielding.Add(new NamedTask(name, task));
+
+            return task;
+        }
+
+        public Task<IReadOnlyList<string>> RaiseStoppingAsync(TimeSpan budget, CancellationToken token)
+        {
+            var raised = new NamedTask("StoppingSignal", stopping.CancelAsync());
+
+            return WaitForCompletionAsync(() => yielding.Append(raised), budget, token);
         }
 
         public IEnumerator<NamedTask> GetEnumerator()
@@ -73,34 +123,33 @@ namespace Jube.TaskCancellation
             return Task.WhenAll(tasks.Select(t => t.Task));
         }
 
-        public async Task StillRunningAsync()
+        public Task<IReadOnlyList<string>> StillRunningAsync(TimeSpan budget, IReadOnlyCollection<NamedTask> others,
+            CancellationToken token)
         {
-            var stopwatch = new Stopwatch();
-            stopwatch.Start();
+            return WaitForCompletionAsync(() => tasks.Concat(others), budget, token);
+        }
 
-            while (tasks.Any(t => t.Task is { IsCompleted: false, IsCanceled: false, IsFaulted: false }))
+        private static async Task<IReadOnlyList<string>> WaitForCompletionAsync(Func<IEnumerable<NamedTask>> watched,
+            TimeSpan budget, CancellationToken token)
+        {
+            var stopwatch = Stopwatch.StartNew();
+
+            while (true)
             {
-                // ReSharper disable once MethodSupportsCancellation
-                await Task.Delay(200);
+                var running = watched().Where(w => !w.Task.IsCompleted).ToList();
 
-                if (stopwatch.ElapsedMilliseconds < 1000)
+                if (running.Count == 0 || stopwatch.Elapsed >= budget)
                 {
-                    continue;
+                    return [.. running.Select(s => s.Name).Order(StringComparer.Ordinal)];
                 }
 
-                var blockingTasks = tasks
-                    .Where(w => w.Task is { IsCompleted: false, IsCanceled: false, IsFaulted: false })
-                    .ToList();
+                var pause = budget - stopwatch.Elapsed;
 
-                if (blockingTasks.Any())
-                {
-                    foreach (var blockingTask in blockingTasks)
-                    {
-                        Console.WriteLine($"Blocking task: {blockingTask.Name}");
-                    }
-                }
+                await Task.WhenAny(Task.WhenAll(running.Select(s => s.Task)),
+                    Task.Delay(pause < TimeSpan.FromMilliseconds(100) ? pause : TimeSpan.FromMilliseconds(100),
+                        token)).ConfigureAwait(false);
 
-                stopwatch.Restart();
+                token.ThrowIfCancellationRequested();
             }
         }
     }

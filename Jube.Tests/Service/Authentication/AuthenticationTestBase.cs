@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Localization;
+using Jube.Resources;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,13 +23,16 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.ResetUserRegistryTotpByIdQuery;
 using Jube.Dto.Authentication;
+using Jube.Mfa.Totp;
 using Jube.Service.Authentication;
 using Jube.Service.Authentication.Interfaces;
 using Jube.Service.Authentication.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 using AuthService = Jube.Service.Authentication.AuthenticationLoginService;
 
@@ -145,7 +152,7 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
                 { User = name, TenantRegistryId = tenantB ? TenantBId : TenantAId });
         }
 
-        return new TestUser(name, password ?? String.Empty, id, hash ?? String.Empty);
+        return new TestUser(name, password ?? string.Empty, id, hash ?? string.Empty);
     }
 
     protected AuthService Service(DbContext db, params (string Key, string Value)[] env)
@@ -153,11 +160,31 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
         return Service(db, Hash, env);
     }
 
+    protected static readonly IStringLocalizer Localiser =
+        new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
+            .Create(typeof(AuthenticationResources));
+
     protected AuthService Service(DbContext db, IPasswordHashScheme scheme, params (string Key, string Value)[] env)
     {
         var dynamicEnvironment = TestDynamicEnvironment.Create(env.ToDictionary(e => e.Key, e => e.Value));
 
-        return new AuthService(db, dynamicEnvironment, Log, Cookies, Mfa, scheme, Clock, Audit);
+        return new AuthService(db, dynamicEnvironment, Log, Cookies, Mfa, Localiser, scheme, Clock, Audit);
+    }
+
+    protected AuthService ServiceWithVerifier(DbContext db, IMfaVerifier verifier,
+        params (string Key, string Value)[] env)
+    {
+        var dynamicEnvironment = TestDynamicEnvironment.Create(env.ToDictionary(e => e.Key, e => e.Value));
+
+        return new AuthService(db, dynamicEnvironment, Log, Cookies, verifier, Localiser, Hash, Clock, Audit);
+    }
+
+    protected AuthService ServiceWithThrottle(DbContext db, LoginSourceIpThrottle throttle,
+        params (string Key, string Value)[] env)
+    {
+        var dynamicEnvironment = TestDynamicEnvironment.Create(env.ToDictionary(e => e.Key, e => e.Value));
+
+        return new AuthService(db, dynamicEnvironment, Log, Cookies, Mfa, Localiser, Hash, Clock, Audit, throttle);
     }
 
     protected AuthenticationRequestContext Context(NegotiateIdentity? identity = null, string? localIp = "10.0.0.1",
@@ -177,6 +204,16 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
         return await Service(db, env).ByUserNamePasswordAsync(dto, Context(identity), token);
     }
 
+    protected async Task<string> IssueEnrolmentCodeAsync(TestUser user)
+    {
+        var code = TotpEnrolmentCode.Generate();
+        await using var db = Fx.GetDbContext();
+        await new ResetUserRegistryTotpByIdQuery(db).ExecuteAsync(user.Id, TotpEnrolmentCode.Hash(code)!,
+            Clock.GetUtcNow().UtcDateTime);
+
+        return code;
+    }
+
     protected async Task<UserRegistry> ReloadAsync(TestUser user)
     {
         await using var db = Fx.GetDbContext();
@@ -193,7 +230,7 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
 
     protected string AllLogText()
     {
-        return String.Join("\n", Log.Entries.Concat(Audit.Entries)
+        return string.Join("\n", Log.Entries.Concat(Audit.Entries)
             .Select(e => $"{e.Level} {e.Message} {e.Exception}"));
     }
 

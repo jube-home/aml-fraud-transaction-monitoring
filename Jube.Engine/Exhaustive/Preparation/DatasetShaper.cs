@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Analytics.Preparation;
 using System;
 using System.Linq;
 
@@ -63,14 +64,7 @@ namespace Jube.Engine.Exhaustive.Preparation
             out double[][] newData,
             out double[] outputs)
         {
-            var shuffleArray = new int[existingOutputs.Length];
-
-            for (var i = 0; i < shuffleArray.Length; i++)
-            {
-                shuffleArray[i] = i;
-            }
-
-            shuffleArray = [.. shuffleArray.OrderBy(_ => r.Next())];
+            var shuffleArray = RowShuffle.Order(existingOutputs.Length, r);
 
             var newDataAfterShuffle = new double[shuffleArray.Length][];
             var outputsAfterShuffle = new double[shuffleArray.Length];

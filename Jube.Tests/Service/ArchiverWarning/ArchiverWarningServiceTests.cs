@@ -11,7 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Repository.Models;
+using Jube.Data.Helpers.Exceptions;
+using Jube.Dto.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -343,39 +344,35 @@ namespace Jube.Test.Service.ArchiverWarning
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
-            var lowId = await CreateWarningAsync(dbContext, modelGuid, "Model", durationMicroseconds: 1000);
-            var highId = await CreateWarningAsync(dbContext, modelGuid, "Model", durationMicroseconds: 2000);
-            var ids = new HashSet<int> { lowId, highId };
+            await CreateWarningAsync(dbContext, modelGuid, "Model", durationMicroseconds: 1000);
+            await CreateWarningAsync(dbContext, modelGuid, "Model", durationMicroseconds: 2000);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "durationMicroseconds", sortDirection: "banana");
+            var act = () => service.ListAsync(sortField: "durationMicroseconds", sortDirection: "banana");
 
-            result.Rows.Where(r => ids.Contains(r.Id)).Select(r => r.DurationMicroseconds)
-                .Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
 
-            var firstId = await CreateWarningAsync(dbContext, modelGuid, "Model",
+            await CreateWarningAsync(dbContext, modelGuid, "Model",
                 occurredDate: DateTime.UtcNow.AddMinutes(-30));
 
-            var secondId = await CreateWarningAsync(dbContext, modelGuid, "Model",
+            await CreateWarningAsync(dbContext, modelGuid, "Model",
                 occurredDate: DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "notARealColumn");
+            var act = () => service.ListAsync(sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -416,7 +413,7 @@ namespace Jube.Test.Service.ArchiverWarning
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
     }
 }

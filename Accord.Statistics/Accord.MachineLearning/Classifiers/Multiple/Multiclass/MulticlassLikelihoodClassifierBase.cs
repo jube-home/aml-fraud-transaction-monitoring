@@ -395,8 +395,7 @@ namespace Accord.MachineLearning
         /// <param name="input">The input vector.</param>
         public virtual double LogLikelihood(TInput input)
         {
-            int value;
-            var result = LogLikelihoods(input, out value);
+            var result = LogLikelihoods(input, out int value);
             return result[value];
         }
 
@@ -490,8 +489,7 @@ namespace Accord.MachineLearning
         /// <param name="decision">The class label predicted by the classifier.</param>
         public double LogLikelihood(TInput input, out double decision)
         {
-            int value;
-            var result = LogLikelihoods(input, out value);
+            var result = LogLikelihoods(input, out int value);
             decision = value;
             return result[value];
         }
@@ -587,8 +585,7 @@ namespace Accord.MachineLearning
         /// </param>
         public double[] LogLikelihoods(TInput input, out double decision, double[] result)
         {
-            int value;
-            LogLikelihoods(input, out value, result);
+            LogLikelihoods(input, out int value, result);
             decision = value;
             return result;
         }
@@ -597,8 +594,7 @@ namespace Accord.MachineLearning
             double[] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            LogLikelihoods(input, out value, result);
+            LogLikelihoods(input, out int value, result);
             Vector.OneHot(value, decision);
             return result;
         }
@@ -607,8 +603,7 @@ namespace Accord.MachineLearning
             double[] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            LogLikelihoods(input, out value, result);
+            LogLikelihoods(input, out int value, result);
             Vector.OneHot(value, decision);
             return result;
         }
@@ -617,8 +612,7 @@ namespace Accord.MachineLearning
             ref double[] decision, double[] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            LogLikelihoods(input, out value, result);
+            LogLikelihoods(input, out int value, result);
             Vector.OneHot<double>(value, decision);
             return result;
         }
@@ -861,10 +855,9 @@ namespace Accord.MachineLearning
             ref int[][] decision, double[][] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
             for (var i = 0; i < input.Length; i++)
             {
-                LogLikelihoods(input[i], out value, result[i]);
+                LogLikelihoods(input[i], out int value, result[i]);
                 decision[i] = Vector.OneHot(value, decision[i]);
             }
 
@@ -875,10 +868,9 @@ namespace Accord.MachineLearning
             ref double[][] decision, double[][] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
             for (var i = 0; i < input.Length; i++)
             {
-                LogLikelihoods(input[i], out value, result[i]);
+                LogLikelihoods(input[i], out int value, result[i]);
                 decision[i] = Vector.OneHot<double>(value, decision[i]);
             }
 
@@ -901,8 +893,7 @@ namespace Accord.MachineLearning
         /// <param name="input">The input vector.</param>
         public virtual double Probability(TInput input)
         {
-            int value;
-            var result = Probabilities(input, out value);
+            var result = Probabilities(input, out int value);
             return result[value];
         }
 
@@ -998,8 +989,7 @@ namespace Accord.MachineLearning
         /// <param name="decision">The class label predicted by the classifier.</param>
         public double Probability(TInput input, out double decision)
         {
-            int value;
-            var result = Probability(input, out value);
+            var result = Probability(input, out int value);
             decision = value;
             return result;
         }
@@ -1052,8 +1042,7 @@ namespace Accord.MachineLearning
         private double Probability(TInput input, ref double[] decision)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            var result = Probability(input, out value);
+            var result = Probability(input, out int value);
             Vector.OneHot<double>(value, decision);
             return result;
         }
@@ -1061,8 +1050,7 @@ namespace Accord.MachineLearning
         private double Probability(TInput input, ref bool[] decision)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            var result = Probability(input, out value);
+            var result = Probability(input, out int value);
             Vector.OneHot(value, decision);
             return result;
         }
@@ -1070,8 +1058,7 @@ namespace Accord.MachineLearning
         private double Probability(TInput input, ref int[] decision)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            var result = Probability(input, out value);
+            var result = Probability(input, out int value);
             Vector.OneHot(value, decision);
             return result;
         }
@@ -1094,8 +1081,7 @@ namespace Accord.MachineLearning
         /// </param>
         public double[] Probabilities(TInput input, out double decision, double[] result)
         {
-            int value;
-            Probabilities(input, out value, result);
+            Probabilities(input, out int value, result);
             decision = value;
             return result;
         }
@@ -1104,8 +1090,7 @@ namespace Accord.MachineLearning
             double[] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            Probabilities(input, out value, result);
+            Probabilities(input, out int value, result);
             Vector.OneHot(value, decision);
             return result;
         }
@@ -1114,8 +1099,7 @@ namespace Accord.MachineLearning
             double[] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            Probabilities(input, out value, result);
+            Probabilities(input, out int value, result);
             Vector.OneHot(value, decision);
             return result;
         }
@@ -1124,8 +1108,7 @@ namespace Accord.MachineLearning
             double[] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
-            Probabilities(input, out value, result);
+            Probabilities(input, out int value, result);
             Vector.OneHot<double>(value, decision);
             return result;
         }
@@ -1369,10 +1352,9 @@ namespace Accord.MachineLearning
             ref int[][] decision, double[][] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
             for (var i = 0; i < input.Length; i++)
             {
-                Probabilities(input[i], out value, result[i]);
+                Probabilities(input[i], out int value, result[i]);
                 decision[i] = Vector.OneHot(value, decision[i]);
             }
 
@@ -1383,10 +1365,9 @@ namespace Accord.MachineLearning
             ref double[][] decision, double[][] result)
         {
             decision = createOrReuse(input, decision);
-            int value;
             for (var i = 0; i < input.Length; i++)
             {
-                Probabilities(input[i], out value, result[i]);
+                Probabilities(input[i], out int value, result[i]);
                 decision[i] = Vector.OneHot<double>(value, decision[i]);
             }
 

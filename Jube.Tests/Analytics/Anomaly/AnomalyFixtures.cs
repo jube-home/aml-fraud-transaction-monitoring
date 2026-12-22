@@ -60,7 +60,7 @@ namespace Jube.Test.Analytics.Anomaly
         public static (double[][] Data, int[] Labels) CorrelationBreak(int seed, int rows = 800)
         {
             var rng = new Random(seed);
-            var outliers = 24;
+            const int outliers = 24;
             var data = new double[rows][];
             var labels = new int[rows];
 
@@ -97,7 +97,7 @@ namespace Jube.Test.Analytics.Anomaly
         public static double[][] ReferenceRows()
         {
             var rows = Enumerable.Range(1, 15)
-                .Select(i => new[] { Math.Sin(i), Math.Sin(i) * 0.6 + Math.Cos(2 * i) * 0.5, Math.Cos(3 * i) })
+                .Select(i => new[] { Math.Sin(i), Math.Sin(i) * 0.6 + Math.Cos((double)2 * i) * 0.5, Math.Cos((double)3 * i) })
                 .ToList();
             rows.Add([4.0, 3.5, -3.0]);
 

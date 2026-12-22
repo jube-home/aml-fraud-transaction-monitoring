@@ -36,12 +36,9 @@ namespace Jube.Service.Agent
         {
             var text = Text(value, parameterName, maximumLength);
 
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                throw new ArgumentException($"{parameterName} is required.", parameterName);
-            }
-
-            return text;
+            return string.IsNullOrWhiteSpace(text)
+                ? throw new ArgumentException($"{parameterName} is required.", parameterName)
+                : text;
         }
 
         public static string[] List(string[]? values, string parameterName, int maximumItemLength = MaximumNameLength)
@@ -64,32 +61,23 @@ namespace Jube.Service.Agent
 
         public static double Finite(double value, string parameterName)
         {
-            if (!double.IsFinite(value))
-            {
-                throw new ArgumentException($"{parameterName} must be a finite number.", parameterName);
-            }
-
-            return value;
+            return !double.IsFinite(value)
+                ? throw new ArgumentException($"{parameterName} must be a finite number.", parameterName)
+                : value;
         }
 
         public static double Defined(double result, string reason)
         {
-            if (!double.IsFinite(result))
-            {
-                throw new ArgumentException($"The result is undefined: {reason}");
-            }
-
-            return result;
+            return !double.IsFinite(result)
+                ? throw new ArgumentException($"The result is undefined: {reason}")
+                : result;
         }
 
         public static string Found(string result, string reason)
         {
-            if (string.IsNullOrEmpty(result))
-            {
-                throw new ArgumentException($"No result: {reason}");
-            }
-
-            return result;
+            return string.IsNullOrEmpty(result)
+                ? throw new ArgumentException($"No result: {reason}")
+                : result;
         }
 
         public static DateTime Utc(DateTime value)

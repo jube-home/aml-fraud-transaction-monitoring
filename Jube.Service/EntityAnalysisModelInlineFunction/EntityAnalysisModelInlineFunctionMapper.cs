@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                     Guid = inlineFunction.Guid,
                     EntityAnalysisModelId = inlineFunction.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = inlineFunction.Name,
+                    Description = inlineFunction.Description,
                     Active = inlineFunction.Active == 1,
                     Locked = inlineFunction.Locked == 1,
                     ReturnDataTypeId = inlineFunction.ReturnDataTypeId.GetValueOrDefault(),
@@ -50,16 +51,18 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
 
         public static List<EntityAnalysisModelInlineFunctionDto> ToDto(IEnumerable<InlineFunctionPoco>? source)
         {
-            return (source ?? Enumerable.Empty<InlineFunctionPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static InlineFunctionPoco ToPoco(EntityAnalysisModelInlineFunctionDto dto)
         {
             return new InlineFunctionPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 ReturnDataTypeId = dto.ReturnDataTypeId,

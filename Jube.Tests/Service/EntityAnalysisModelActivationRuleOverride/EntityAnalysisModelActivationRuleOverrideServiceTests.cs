@@ -34,6 +34,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModelActivationRuleOverride.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -290,7 +291,7 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRuleOverride
             var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var key = "IP";
+            const string key = "IP";
             var keyValue = UniqueValue("Toggle");
 
             var toggleOn = NewDto(modelGuid, key, keyValue, ruleName);
@@ -316,7 +317,7 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRuleOverride
             var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var key = "IP";
+            const string key = "IP";
             var keyValue = UniqueValue("Expiry");
             var saved = await service.UpdateAsync(NewDto(modelGuid, key, keyValue, ruleName));
             createdIds.Add(saved.Id);
@@ -331,6 +332,51 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRuleOverride
         }
 
         [Fact]
+        public async Task TheOverrideKeyIsStoredAsTheTokenOfTheRequestFieldTheRuleNamesAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (modelId, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId,
+                overrideKey: "Account_Id");
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var keyValue = UniqueValue("Token");
+
+            (await service.ValidateAsync(NewDto(modelGuid, " Account Id ", keyValue, ruleName))).Errors.Should()
+                .BeEmpty();
+
+            var saved = await service.InsertAsync(NewDto(modelGuid, " Account Id ", keyValue, ruleName));
+            createdIds.Add(saved.Id);
+
+            saved.OverrideKey.Should().Be("Account_Id");
+            (await dbContext.EntityAnalysisModelActivationRuleOverride.Where(w => w.Id == saved.Id)
+                .Select(s => s.OverrideKey).FirstAsync()).Should().Be("Account_Id");
+
+            var expiry = NewDto(modelGuid, "Account-Id", keyValue, ruleName);
+            expiry.DeleteExpiryDate = DateTimeOffset.UtcNow.AddDays(1);
+
+            (await service.UpdateDeleteExpiryDateAsync(expiry)).Id.Should().Be(saved.Id);
+        }
+
+        [Fact]
+        public async Task TheActivationRuleNameIsStoredAsTheTokenTheEngineComparesWithAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (modelId, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var identity = Guid.NewGuid().ToString("N");
+            var token = $"Rule_{identity}";
+            var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId, token);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var keyValue = UniqueValue("RuleToken");
+
+            var saved = await service.InsertAsync(NewDto(modelGuid, "IP", keyValue, $" Rule {identity} "));
+            createdIds.Add(saved.Id);
+
+            saved.EntityAnalysisModelActivationRuleName.Should().Be(ruleName);
+            (await dbContext.EntityAnalysisModelActivationRuleOverride.Where(w => w.Id == saved.Id)
+                .Select(s => s.EntityAnalysisModelActivationRuleName).FirstAsync()).Should().Be(ruleName);
+        }
+
+        [Fact]
         public async Task UpdateDeleteExpiryDateForMissingRowThrowsNotFoundAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -342,6 +388,72 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRuleOverride
             dto.DeleteExpiryDate = DateTimeOffset.UtcNow.AddDays(1);
 
             await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateDeleteExpiryDateAsync(dto));
+        }
+
+        [Fact]
+        public async Task UpdateDeleteExpiryDateOfAForceRowIsRefusedWithoutTheForceOverridePermissionAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (modelId, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var keyValue = UniqueValue("ForceExpiry");
+
+            var forced = await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext,
+                    fx.Seed.UserWithPermission)
+                .InsertAsync(new Data.Poco.EntityAnalysisModelActivationRuleOverride
+                {
+                    EntityAnalysisModelGuid = modelGuid,
+                    OverrideKey = "IP",
+                    OverrideKeyValue = keyValue,
+                    EntityAnalysisModelActivationRuleName = ruleName,
+                    OverrideKind = (byte)EntityAnalysisModelOverrideKind.Force
+                });
+            createdIds.Add(forced.Id);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelGuid, "IP", keyValue, ruleName);
+            dto.DeleteExpiryDate = DateTimeOffset.UtcNow.AddDays(30);
+
+            var act = async () => await service.UpdateDeleteExpiryDateAsync(dto);
+
+            await act.Should().ThrowAsync<ForbiddenException>(
+                "extending or clearing the expiry of a Force override is widening it, so it needs the Force permission");
+        }
+
+        [Fact]
+        public async Task InsertKeepsTheDeleteExpiryDateTheCallerSuppliedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (modelId, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var expiry = DateTimeOffset.UtcNow.AddDays(2);
+            var dto = NewDto(modelGuid, "IP", UniqueValue("InsertExpiry"), ruleName);
+            dto.DeleteExpiryDate = expiry;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.DeleteExpiryDate.Should().NotBeNull();
+            saved.DeleteExpiryDate!.Value.Should().BeCloseTo(expiry.UtcDateTime, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public async Task UpdateWithAnIdThatMatchesNoVisibleRowThrowsNotFoundAndCreatesNothingAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (modelId, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleName = await CreateActivationRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = NewDto(modelGuid, "IP", UniqueValue("UnknownId"), ruleName);
+            dto.Id = int.MaxValue - 1;
+
+            await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
+
+            var rows = await service.GetByEntityAnalysisModelGuidAsync(modelGuid);
+            rows.Should().BeEmpty();
         }
 
         [Fact]

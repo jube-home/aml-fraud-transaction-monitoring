@@ -27,7 +27,7 @@ namespace Jube.Service.AskJoobyDataCache
             var repository = new AdvancedAnalyticsCacheRepository(dbContext, tenantRegistryId, userName);
             var entry = await repository.GetAsync(pointer, token).ConfigureAwait(false);
 
-            if (entry == null)
+            if (entry == null || entry.PackingVersion == AdvancedAnalyticsPacking.MetadataVersion)
             {
                 return null;
             }

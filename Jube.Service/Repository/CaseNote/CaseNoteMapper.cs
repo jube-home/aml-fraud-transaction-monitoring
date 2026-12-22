@@ -12,6 +12,7 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseNote;
 using RulePoco = Jube.Data.Poco.CaseNote;
 
@@ -33,11 +34,17 @@ namespace Jube.Service.Repository.CaseNote
                 CreatedUser = rulePoco.CreatedUser,
                 CaseKeyValue = rulePoco.CaseKeyValue,
                 CaseId = rulePoco.CaseId.GetValueOrDefault(),
-                Payload = null
+                IsFinding = rulePoco.IsFinding,
+                SourceId = rulePoco.SourceId,
+                KindId = rulePoco.KindId,
+                Version = rulePoco.Version,
+                Payload = null,
+                FixedUser = rulePoco.FixedUser,
+                FixedDate = ToOffset(rulePoco.FixedDate)
             };
 
         public static List<CaseNoteDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseNoteDto caseNoteDto) => new()
         {
@@ -46,7 +53,11 @@ namespace Jube.Service.Repository.CaseNote
             PriorityId = caseNoteDto.PriorityId,
             CaseKey = caseNoteDto.CaseKey,
             CaseKeyValue = caseNoteDto.CaseKeyValue,
-            CaseId = caseNoteDto.CaseId
+            CaseId = caseNoteDto.CaseId,
+            IsFinding = caseNoteDto.IsFinding,
+            SourceId = (int)CaseNoteSource.User,
+            KindId = (int)CaseNoteKind.Note,
+            Version = 1
         };
 
         private static DateTimeOffset? ToOffset(DateTime? value) =>

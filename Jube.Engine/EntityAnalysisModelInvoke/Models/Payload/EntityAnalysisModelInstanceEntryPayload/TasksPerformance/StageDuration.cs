@@ -18,8 +18,11 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance
 {
+    using MessagePack;
+
+    [MessagePackObject]
     public class StageDuration
     {
-        public long DurationMicroseconds { get; set; }
+        [Key(0)] public long DurationMicroseconds { get; set; }
     }
 }

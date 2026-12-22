@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetDockerContainerMetricStatisticsQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using Poco;
     using Dto.Payload;
 
@@ -31,9 +30,9 @@ namespace Jube.Data.Query.GetDockerContainerMetricStatisticsQuery
         {
             var query = BuildFilteredQuery(from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap);
+                .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToListAsync(token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var restartCount = rows.Select(s => (double)s.RestartCount.GetValueOrDefault())
                 .ToArray();
@@ -105,7 +104,7 @@ namespace Jube.Data.Query.GetDockerContainerMetricStatisticsQuery
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.Name != null && w.Name.ToLower().Contains(lowerSearch)) ||

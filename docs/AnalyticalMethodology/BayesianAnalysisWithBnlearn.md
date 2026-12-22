@@ -420,7 +420,8 @@ and "either" causing an abnormal X-ray and dyspnoea) — general-purpose structu
 dragging of links, essentially the causal skeleton the original chapter built by hand in its Procedures 3 and 11.
 
 **Tool equivalent:** none. General Bayesian-network structure search over an arbitrary set of nodes was
-researched and explicitly dropped (`docs/AnalyticalMethodology/Reference/ModelCatalogue.md`, "General Bayesian network with structure
+researched and explicitly dropped (`docs/AnalyticalMethodology/Reference/ModelCatalogue.md`, "General Bayesian network
+with structure
 search... Drop: KDB, TAN, AODE and HNB give most of the benefit"). Structure learning is only shipped in the one
 classifier-shaped form that survived that research: TAN, over a fixed class variable, in Procedure 7.
 

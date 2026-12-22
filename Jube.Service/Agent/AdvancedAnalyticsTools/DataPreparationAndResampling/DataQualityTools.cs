@@ -36,8 +36,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var columns = DataPreparationGuard.Table(data, nameof(data));
             var names = DataPreparationGuard.Names(columnNames, columns, nameof(columnNames));
 
-            return new DatasetShape(data.Length, columns, Enumerable.Range(0, columns)
-                .Select(j => Summarise(names[j], data, j)).ToArray(), (long)data.Length * columns * sizeof(double));
+            return new DatasetShape(data.Length, columns, [
+                .. Enumerable.Range(0, columns)
+                    .Select(j => Summarise(names[j], data, j))
+            ], (long)data.Length * columns * sizeof(double));
         }
 
         [AdvancedAnalyticsTool("DescribeCategoricalTable")]
@@ -58,7 +60,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var names = DataPreparationGuard.Names(columnNames, columns, nameof(columnNames));
             DataPreparationGuard.Positive(topValues, nameof(topValues));
 
-            return Enumerable.Range(0, columns).Select(j => ProfileCategorical(names[j], data, j, topValues)).ToArray();
+            return [.. Enumerable.Range(0, columns).Select(j => ProfileCategorical(names[j], data, j, topValues))];
         }
 
         [AdvancedAnalyticsTool("FindDuplicateRows")]
@@ -71,10 +73,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         {
             DataPreparationGuard.Table(data, nameof(data));
 
-            return Duplicates(data.Select(r => string.Join("|",
+            return Duplicates([
+                .. data.Select(r => string.Join("|",
                     r.Select(v =>
                         double.IsNaN(v) ? "NaN" : v.ToString("R", CultureInfo.InvariantCulture))))
-                .ToArray());
+            ]);
         }
 
         [AdvancedAnalyticsTool("FindDuplicateCategoricalRows")]
@@ -87,7 +90,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         {
             Categorical(data, nameof(data));
 
-            return Duplicates(data.Select(r => string.Join("\u001f", r.Select(v => v ?? string.Empty))).ToArray());
+            return Duplicates([.. data.Select(r => string.Join("\u001f", r.Select(v => v ?? string.Empty)))]);
         }
 
         [AdvancedAnalyticsTool("CheckTargetBalance")]
@@ -177,15 +180,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 var missingFraction = shape.Missing / (double)n;
 
-                if (missingFraction > 0.5)
+                switch (missingFraction)
                 {
-                    issues.Add(new DataQualityIssue("Warning", "Missing", names[j],
-                        $"{missingFraction:P0} of values are missing.", "DropSparseRowsAndColumns"));
-                }
-                else if (missingFraction > 0.2)
-                {
-                    issues.Add(new DataQualityIssue("Info", "Missing", names[j],
-                        $"{missingFraction:P0} of values are missing.", "ImputeMissingValues"));
+                    case > 0.5:
+                        issues.Add(new DataQualityIssue("Warning", "Missing", names[j],
+                            $"{missingFraction:P0} of values are missing.", "DropSparseRowsAndColumns"));
+                        break;
+                    case > 0.2:
+                        issues.Add(new DataQualityIssue("Info", "Missing", names[j],
+                            $"{missingFraction:P0} of values are missing.", "ImputeMissingValues"));
+                        break;
                 }
 
                 if (shape.Type == "Constant")
@@ -239,37 +243,41 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     }
                 }
 
-                if (hasLabels || hasNumeric)
+                if (!hasLabels && !hasNumeric)
                 {
-                    var suspect = LeakageCheck(names[j], column,
-                        hasLabels ? labels!.Select(l => (double)l).ToArray() : numericTarget!,
-                        hasLabels && labels!.Distinct().Count() == 2, leakageThreshold);
+                    continue;
+                }
 
-                    if (suspect != null)
-                    {
-                        leakage.Add(suspect);
+                var suspect = LeakageCheck(names[j], column,
+                    hasLabels ? [.. labels!.Select(l => (double)l)] : numericTarget!,
+                    hasLabels && labels!.Distinct().Count() == 2, leakageThreshold);
 
-                        issues.Add(new DataQualityIssue("Error", "Leakage", names[j],
-                            $"{suspect.Measure} is {suspect.Value:F3} against the target: check that this column is not derived from the outcome.",
-                            "SelectTableColumns"));
-                    }
+                if (suspect != null)
+                {
+                    leakage.Add(suspect);
 
-                    if (hasLabels && labels!.Distinct().Count() == 2 && shape.Missing >= 5 && shape.Missing < n)
-                    {
-                        var indicator = column.Select(v => DataPreparationGuard.IsMissing(v) ? 1d : 0d).ToArray();
-                        var r = SimpleCorrelation(indicator, labels!.Select(l => (double)l).ToArray());
+                    issues.Add(new DataQualityIssue("Error", "Leakage", names[j],
+                        $"{suspect.Measure} is {suspect.Value:F3} against the target: check that this column is not derived from the outcome.",
+                        "SelectTableColumns"));
+                }
 
-                        if (!double.IsNaN(r) && Math.Abs(r) >= 0.5)
-                        {
-                            issues.Add(new DataQualityIssue("Warning", "InformativeMissingness", names[j],
-                                $"Whether the value is missing correlates {r:F2} with the target: missingness may leak the outcome, or may be a useful signal.",
-                                "ImputeMissingValues with missing indicators"));
-                        }
-                    }
+                if (!(hasLabels && labels!.Distinct().Count() == 2 && shape.Missing >= 5 && shape.Missing < n))
+                {
+                    continue;
+                }
+
+                var indicator = column.Select(v => DataPreparationGuard.IsMissing(v) ? 1d : 0d).ToArray();
+                var r = SimpleCorrelation(indicator, [.. labels!.Select(l => (double)l)]);
+
+                if (!double.IsNaN(r) && Math.Abs(r) >= 0.5)
+                {
+                    issues.Add(new DataQualityIssue("Warning", "InformativeMissingness", names[j],
+                        $"Whether the value is missing correlates {r:F2} with the target: missingness may leak the outcome, or may be a useful signal.",
+                        "ImputeMissingValues with missing indicators"));
                 }
             }
 
-            var sds = shapes.Where(s => s.Type == "Continuous" || s.Type == "Integer")
+            var sds = shapes.Where(s => s.Type is "Continuous" or "Integer")
                 .Select((s, _) => DataPreparationGuard.FiniteColumn(data, Array.IndexOf(names, s.Name)))
                 .Where(c => c.Length > 1).Select(c => Math.Sqrt(c.Variance())).Where(sd => sd > 0).ToArray();
 
@@ -295,20 +303,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     "SelectByVarianceThreshold or FilterCorrelatedFeatures"));
             }
 
-            TargetBalanceResult? balance = null;
+            var balance = hasLabels ? Balance(labels!) : null;
 
-            if (hasLabels)
-            {
-                balance = Balance(labels!);
+            issues.AddRange(balance?.Warnings.Select(warning =>
+                new DataQualityIssue("Warning", "TargetBalance", null, warning, "ComputeClassWeights")) ?? []);
 
-                foreach (var warning in balance.Warnings)
-                {
-                    issues.Add(new DataQualityIssue("Warning", "TargetBalance", null, warning, "ComputeClassWeights"));
-                }
-            }
-
-            return new DataQualityReportResult(n, columns, shapes, duplicates.DuplicateRows, balance, leakage.ToArray(),
-                issues.ToArray());
+            return new DataQualityReportResult(n, columns, shapes, duplicates.DuplicateRows, balance, [.. leakage],
+                [.. issues]);
         }
 
         [AdvancedAnalyticsTool("DataQualityReportCategorical")]
@@ -368,17 +369,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                         $"{profile.Missing / (double)n:P0} of values are missing.", "FitRareCategoryGrouping"));
                 }
 
-                if (profile.Distinct == 1)
+                switch (profile)
                 {
-                    issues.Add(new DataQualityIssue("Warning", "Constant", names[j], "The column has a single value.",
-                        "SelectTableColumns"));
-                }
-
-                if (profile.Distinct > 50 && profile.CardinalityRatio > 0.5)
-                {
-                    issues.Add(new DataQualityIssue("Warning", "HighCardinality", names[j],
-                        $"{profile.Distinct} distinct values over {n} rows: identifier-like.",
-                        "FitFrequencyEncoder or FitRareCategoryGrouping"));
+                    case { Distinct: 1 }:
+                        issues.Add(new DataQualityIssue("Warning", "Constant", names[j],
+                            "The column has a single value.",
+                            "SelectTableColumns"));
+                        break;
+                    case { Distinct: > 50, CardinalityRatio: > 0.5 }:
+                        issues.Add(new DataQualityIssue("Warning", "HighCardinality", names[j],
+                            $"{profile.Distinct} distinct values over {n} rows: identifier-like.",
+                            "FitFrequencyEncoder or FitRareCategoryGrouping"));
+                        break;
                 }
 
                 var singles = values.GroupBy(v => v, StringComparer.Ordinal).Count(g => g.Count() == 1);
@@ -400,16 +402,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                         "FitRareCategoryGrouping"));
                 }
 
-                if (hasLabels && profile.Distinct > 1 && labels!.Distinct().Count() > 1)
+                if (!hasLabels || profile.Distinct <= 1 || labels!.Distinct().Count() <= 1)
                 {
-                    var v = CramersV(data.Select(r => r[j] ?? string.Empty).ToArray(), labels!);
+                    continue;
+                }
 
-                    if (v >= leakageThreshold)
-                    {
-                        issues.Add(new DataQualityIssue("Error", "Leakage", names[j],
-                            $"Cramer's V is {v:F3} against the target: check that this column is not derived from the outcome.",
-                            "SelectTableColumns"));
-                    }
+                var columnIndex = j;
+                var cramersV = CramersV([.. data.Select(r => r[columnIndex] ?? string.Empty)], labels!);
+
+                if (cramersV >= leakageThreshold)
+                {
+                    issues.Add(new DataQualityIssue("Error", "Leakage", names[j],
+                        $"Cramer's V is {cramersV:F3} against the target: check that this column is not derived from the outcome.",
+                        "SelectTableColumns"));
                 }
             }
 
@@ -422,7 +427,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     "FindDuplicateCategoricalRows"));
             }
 
-            return new CategoricalQualityReportResult(n, columns, profiles, duplicates.DuplicateRows, issues.ToArray());
+            return new CategoricalQualityReportResult(n, columns, profiles, duplicates.DuplicateRows, [.. issues]);
         }
 
         private static int Categorical(string?[]?[]? data, string parameterName)
@@ -478,7 +483,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             return new CategoricalProfile(name, groups.Length, data.Length - values.Length,
                 groups.Length == 0 ? string.Empty : groups[0].Key!, groups.Length == 0 ? 0 : groups[0].Count(),
                 groups.Length / (double)data.Length, values.Length == 0 ? double.NaN : entropy,
-                groups.Take(top).Select(g => new ValueCount(g.Key!, g.Count())).ToArray());
+                [.. groups.Take(top).Select(g => new ValueCount(g.Key!, g.Count()))]);
         }
 
         private static DuplicateRowsResult Duplicates(string[] keys)
@@ -493,7 +498,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 {
                     if (!repeats.TryGetValue(f, out var list))
                     {
-                        list = new List<int>();
+                        list = [];
                         repeats[f] = list;
                     }
 
@@ -507,8 +512,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             }
 
             return new DuplicateRowsResult(repeats.Values.Sum(l => l.Count),
-                repeats.OrderBy(r => r.Key).Select(r => new DuplicateGroup(r.Key, r.Value.ToArray())).ToArray(),
-                keep.ToArray());
+                [.. repeats.OrderBy(r => r.Key).Select(r => new DuplicateGroup(r.Key, [.. r.Value]))],
+                [.. keep]);
         }
 
         private static TargetBalanceResult Balance(int[] labels)
@@ -526,15 +531,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 warnings.Add("The target has a single class, so no model can be trained on it.");
             }
-            else if (smallest / n < 0.01)
+            else
             {
-                warnings.Add(
-                    $"The rarest class is {smallest / n:P2} of rows: accuracy is misleading, use stratified splits, class weights and precision/recall or AUC.");
-            }
-            else if (smallest / n < 0.1)
-            {
-                warnings.Add(
-                    $"The rarest class is {smallest / n:P1} of rows: use stratified splitting and consider class weights.");
+                switch (smallest / n)
+                {
+                    case < 0.01:
+                        warnings.Add(
+                            $"The rarest class is {smallest / n:P2} of rows: accuracy is misleading, use stratified splits, class weights and precision/recall or AUC.");
+                        break;
+                    case < 0.1:
+                        warnings.Add(
+                            $"The rarest class is {smallest / n:P1} of rows: use stratified splitting and consider class weights.");
+                        break;
+                }
             }
 
             if (smallest < 30 && counts.Length > 1)
@@ -544,7 +553,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             }
 
             return new TargetBalanceResult(counts, largest / (double)smallest, relative, smallest / n,
-                counts.Length == 2, warnings.ToArray());
+                counts.Length == 2, [.. warnings]);
         }
 
         private static LeakageSuspect? LeakageCheck(string name, double[] column, double[] target, bool binary,
@@ -568,44 +577,48 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 return new LeakageSuspect(name, "Correlation", r);
             }
 
-            if (binary)
+            if (!binary)
             {
-                var lo = y.Min();
-                var positives = idx.Count(i => Math.Abs(target[i] - lo) > 0.0001);
-                var negatives = idx.Length - positives;
+                return null;
+            }
 
-                if (positives > 0 && negatives > 0)
+            var lo = y.Min();
+            var positives = idx.Count(i => Math.Abs(target[i] - lo) > 0.0001);
+            var negatives = idx.Length - positives;
+
+            if (positives <= 0 || negatives <= 0)
+            {
+                return null;
+            }
+
+            var order = Enumerable.Range(0, x.Length).OrderBy(i => x[i]).ToArray();
+            var ranks = new double[x.Length];
+            var start = 0;
+
+            while (start < order.Length)
+            {
+                var end = start;
+
+                while (end + 1 < order.Length && Math.Abs(x[order[end + 1]] - x[order[start]]) < 0.0001)
                 {
-                    var order = Enumerable.Range(0, x.Length).OrderBy(i => x[i]).ToArray();
-                    var ranks = new double[x.Length];
-                    var start = 0;
-
-                    while (start < order.Length)
-                    {
-                        var end = start;
-
-                        while (end + 1 < order.Length && Math.Abs(x[order[end + 1]] - x[order[start]]) < 0.0001)
-                        {
-                            end++;
-                        }
-
-                        for (var k = start; k <= end; k++)
-                        {
-                            ranks[order[k]] = (start + end) / 2d + 1;
-                        }
-
-                        start = end + 1;
-                    }
-
-                    var rankSum = Enumerable.Range(0, x.Length).Where(i => Math.Abs(y[i] - lo) > 0.0001)
-                        .Sum(i => ranks[i]);
-                    var auc = (rankSum - positives * (positives + 1) / 2d) / ((double)positives * negatives);
-
-                    if (auc >= threshold || auc <= 1 - threshold)
-                    {
-                        return new LeakageSuspect(name, "Auc", auc);
-                    }
+                    end++;
                 }
+
+                for (var k = start; k <= end; k++)
+                {
+                    ranks[order[k]] = (start + end) / 2d + 1;
+                }
+
+                start = end + 1;
+            }
+
+            var rankSum = Enumerable.Range(0, x.Length).Where(i => Math.Abs(y[i] - lo) > 0.0001)
+                .Sum(i => ranks[i]);
+            var auc = (rankSum - (double)positives * (positives + 1) / 2d) / ((double)positives * negatives);
+
+            if (auc >= threshold || auc <= 1 - threshold)
+            {
+                return new LeakageSuspect(name, "Auc", auc);
             }
 
             return null;
@@ -644,21 +657,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var categories = feature.Distinct(StringComparer.Ordinal).ToArray();
             var classes = labels.Distinct().ToArray();
             var n = (double)feature.Length;
-            double chi = 0;
 
-            foreach (var category in categories)
+            var chi = categories.Aggregate(0d, (total, category) =>
             {
                 var rowTotal = feature.Count(f => f == category);
 
-                foreach (var c in classes)
+                return classes.Aggregate(total, (current, c) =>
                 {
                     var observed = Enumerable.Range(0, feature.Length)
                         .Count(i => feature[i] == category && labels[i] == c);
 
                     var expected = rowTotal * (double)labels.Count(l => l == c) / n;
-                    chi += (observed - expected) * (observed - expected) / expected;
-                }
-            }
+
+                    return current + (observed - expected) * (observed - expected) / expected;
+                });
+            });
 
             return Math.Sqrt(chi / (n * (Math.Min(categories.Length, classes.Length) - 1)));
         }

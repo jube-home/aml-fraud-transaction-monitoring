@@ -182,16 +182,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             for (var column = 0; column < columns; column++)
             {
                 var first = data[0][column];
-                var varies = false;
-
-                for (var row = 1; row < data.Length; row++)
-                {
-                    if (data[row][column] != first)
-                    {
-                        varies = true;
-                        break;
-                    }
-                }
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
+                var varies = Enumerable.Range(1, Math.Max(0, data.Length - 1)).Any(row => data[row][column] != first);
 
                 if (!varies)
                 {
@@ -206,7 +198,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
         {
             if (names == null || names.Length == 0)
             {
-                return Enumerable.Range(0, expected).Select(i => "V" + i).ToArray();
+                return [.. Enumerable.Range(0, expected).Select(i => "V" + i)];
             }
 
             if (names.Length != expected)

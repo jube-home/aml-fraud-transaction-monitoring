@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.AskJoobyConversation.Models;
 using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -30,7 +31,8 @@ namespace Jube.Service.AskJoobyExport
                 Name = fileName,
                 ContentType = contentType,
                 Extension = Path.GetExtension(fileName).ToLowerInvariant(),
-                Size = content.LongLength
+                Size = content.LongLength,
+                KindId = (short)AskJoobyFileKind.Export
             }, token).ConfigureAwait(false);
 
             return saved.Id;

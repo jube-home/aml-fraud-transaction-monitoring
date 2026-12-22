@@ -1,0 +1,18 @@
+{
+ "AccountId": "ACC-NG",
+ "TxnId": "ZZT0010",
+ "TxnDateTime": "2026-12-01T10:10:00",
+ "Amount": "60",
+ "card": {
+  "bin": "400010"
+ },
+ "Email": "person@example.com",
+ "MerchantId": "M-100",
+ "Country": "NG",
+ "Latitude": "51.5",
+ "Longitude": "-0.12",
+ "IP": "10.0.0.10",
+ "DeviceId": "DEV-NG-1",
+ "FirstName": "Alex",
+ "LastName": "Client10"
+}

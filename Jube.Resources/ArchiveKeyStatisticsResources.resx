@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Only the platform owner can read the statistics of the Archive Keys.</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>The index {0} on the Archive Keys is invalid or still being built, so lookups cannot use it.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>The unique index of the Archive Keys is missing or invalid, so a duplicate key is not prevented and the engine takes its slower path.</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>The index {0} is not limited to live keys, so it is larger than it needs to be.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>The earlier unique index {0} remains beside the one that replaces it and only adds to the cost of every write.</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>The index {0} has not been scanned since the statistics were last reset.</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>The statistics of the {0} table are old or out of date, so the estimates here may be wrong.</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>The {0} table has a high share of dead rows waiting to be vacuumed.</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} field(s) failed to build their Archive Keys and need to be requested again.</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} field(s) have been awaiting synchronisation for more than {1} minutes; an engine node may not have loaded the approved model.</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>Lookups that would use it read more of the table until it is valid.</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>If an upgrade or an index build is still running, wait for it to finish. Otherwise ask a database administrator to rebuild it in the form that does not block writes to the table.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>Nothing in the database stops the same key being written twice for one transaction.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>The upgrade builds this index. Ask a database administrator to find out why it is missing or invalid and to run the upgrade again.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>It indexes retired keys as well as live ones, so it takes more room and costs more on every write. Lookups still work.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>The upgrade builds a filtered index beside it under the same name ending in _Partial. Run the upgrade again; nothing is urgent.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>The platform no longer reads it, but the database still maintains it on every write.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>The platform never removes an index. A database administrator may remove it directly in the database, choosing the form of removal that does not block writes to the table.</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>The filtered index {1} beside it answers the same lookups from fewer rows, so the database reads that one instead. This one still takes room and is maintained on every write.</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>Nothing is needed for the platform to work. The platform never removes an index; a database administrator may remove this one directly in the database, choosing the form of removal that does not block writes to the table.</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>The platform keeps this index for a kind of lookup or delete that has not happened since the statistics of the database were last reset, for example because no Archive Key holds a value of that type yet or the statistics were reset recently.</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>Nothing. Keep the index; it is used as soon as such a lookup is made.</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>The platform does not create this index, and nothing has read it since the statistics of the database were last reset. It takes room and is maintained on every write.</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>Ask whoever created it whether it is still needed.</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>The figures on this page and the way the database plans its lookups rely on these statistics.</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>The database normally gathers them by itself. If this stays, ask a database administrator to run ANALYZE on the table and to check that autovacuum is on.</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>Dead rows take room and slow lookups until they are vacuumed.</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>The database normally vacuums by itself. If the share stays high, ask a database administrator to check autovacuum and to run VACUUM on the table.</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>Lookups on those fields miss the transactions archived before the field became an Archive Key.</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>Open the Archive Keys of each model concerned, narrow the status to Failed, open the field to read why, put it right and choose Write history again.</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>The history of a field is not written until every live engine node has taken up the approved model, so lookups on it miss older transactions.</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>Check that every engine node is running and has loaded the approved model. The history starts by itself once they have.</value>
+  </data>
+</root>

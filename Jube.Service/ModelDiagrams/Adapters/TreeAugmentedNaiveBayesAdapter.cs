@@ -56,13 +56,15 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             for (var i = 0; i < count; i++)
             {
-                if (parents[i] >= 0)
+                if (parents[i] < 0)
                 {
-                    var weight = information[i][parents[i]];
-
-                    builder.Edge(BayesStructure.Feature(parents[i]), BayesStructure.Feature(i),
-                        double.IsFinite(weight) && weight >= 0 ? weight : null);
+                    continue;
                 }
+
+                var weight = information[i][parents[i]];
+
+                builder.Edge(BayesStructure.Feature(parents[i]), BayesStructure.Feature(i),
+                    double.IsFinite(weight) && weight >= 0 ? weight : null);
             }
 
             return BayesStructure.Finish(builder, options, "Tree-augmented naive Bayes",

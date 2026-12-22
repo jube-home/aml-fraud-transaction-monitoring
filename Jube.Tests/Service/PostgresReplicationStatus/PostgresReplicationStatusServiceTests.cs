@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.PostgresReplicationStatus;
 using Jube.Service.PostgresReplicationStatus;
 using Jube.Service.Reactivity;
@@ -302,7 +303,7 @@ namespace Jube.Test.Service.PostgresReplicationStatus
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var applicationName = $"{DatabaseFixture.Prefix}App{Guid.NewGuid():N}";
@@ -311,29 +312,27 @@ namespace Jube.Test.Service.PostgresReplicationStatus
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: applicationName, sortField: "replayLagSeconds",
+            var act = () => service.ListAsync(search: applicationName, sortField: "replayLagSeconds",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.ReplayLagSeconds).Should().Equal(2, 1);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var applicationName = $"{DatabaseFixture.Prefix}App{Guid.NewGuid():N}";
 
-            var firstId = await CreateEntryAsync(dbContext, 7008, applicationName,
+            await CreateEntryAsync(dbContext, 7008, applicationName,
                 DateTime.UtcNow.AddMinutes(-30));
 
-            var secondId = await CreateEntryAsync(dbContext, 7009, applicationName, DateTime.UtcNow);
+            await CreateEntryAsync(dbContext, 7009, applicationName, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: applicationName, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: applicationName, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -376,7 +375,7 @@ namespace Jube.Test.Service.PostgresReplicationStatus
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

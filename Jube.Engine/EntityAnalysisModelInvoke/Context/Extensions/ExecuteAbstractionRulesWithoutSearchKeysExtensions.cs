@@ -15,18 +15,24 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
+using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
     public static class ExecuteAbstractionRulesWithoutSearchKeysExtensions
     {
-        public static Context ExecuteAbstractionRulesWithoutSearchKeys(this Context context)
+        public static async ValueTask<Context> ExecuteAbstractionRulesWithoutSearchKeysAsync(this Context context)
         {
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
+            var cursor = new AbstractionCursor();
 
             foreach (var evaluateAbstractionRule in
                      from evaluateAbstractionRuleLinq in context.Snapshot.ModelAbstractionRules
@@ -37,15 +43,23 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     $"abstraction rule {evaluateAbstractionRule.Id} is being processed as a basic rule.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
+                    var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.AbstractionRule,
+                        evaluateAbstractionRule.Id, null, evaluateAbstractionRule.Name).ConfigureAwait(false);
+
                     double abstractionValue;
 
-                    if (ReflectRuleHelper.Execute(evaluateAbstractionRule, context.Snapshot,
-                            context.EntityAnalysisModelInstanceEntryPayload.Payload,
-                            context.EntityAnalysisModelInstanceEntryPayload.Dictionary, context.Log))
+                    if (before.Cancel)
+                    {
+                        abstractionValue = before.Value;
+                    }
+                    else if (ReflectRuleHelper.Execute(evaluateAbstractionRule, context.Snapshot,
+                                 context.EntityAnalysisModelInstanceEntryPayload.Payload,
+                                 context.EntityAnalysisModelInstanceEntryPayload.Dictionary,
+                                 context.EntityAnalysisModelInstanceEntryPayload.Svirfd, cursor, context.Log))
                     {
                         abstractionValue = 1;
 
@@ -60,6 +74,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                             $"abstraction rule {evaluateAbstractionRule.Id} has returned false and set abstraction value to {abstractionValue}.");
                     }
 
+                    abstractionValue = (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule,
+                            evaluateAbstractionRule.Id, null, evaluateAbstractionRule.Name, abstractionValue)
+                        .ConfigureAwait(false)).Value;
+
                     context.EntityAnalysisModelInstanceEntryPayload.Abstraction.Add(evaluateAbstractionRule.Name,
                         abstractionValue);
 
@@ -70,7 +88,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     {
                         context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                         {
-                            ProcessingTypeId = 5,
+                            ProcessingTypeId = (byte)ArchiveKeyProcessingType.AbstractionRule,
                             Key = evaluateAbstractionRule.Name,
                             KeyValueFloat = abstractionValue,
                             EntityAnalysisModelInstanceEntryGuid =
@@ -91,7 +109,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[evaluateAbstractionRule.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),

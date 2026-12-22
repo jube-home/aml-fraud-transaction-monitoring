@@ -115,12 +115,7 @@ namespace Accord.Collections
         /// </returns>
         public override string ToString()
         {
-            if (color == RedBlackTreeNodeType.Black)
-            {
-                return "Black: {0)".Format(Value);
-            }
-
-            return "Red: {0)".Format(Value);
+            return color == RedBlackTreeNodeType.Black ? "Black: {0}".Format(Value) : "Red: {0}".Format(Value);
         }
     }
 

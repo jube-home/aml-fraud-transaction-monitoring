@@ -34,6 +34,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Query.CaseBySessionCaseSearchCompile.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -49,8 +50,8 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
     [Collection("Database")]
     public sealed class CaseBySessionCaseSearchCompileServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly string connectionString = Environment.GetEnvironmentVariable("JubeTestConnectionString")
@@ -62,7 +63,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = connectionString,
-                ["ReportConnectionString"] = connectionString,
+                ["ReportConnectionString"] = connectionString
             });
 
         private readonly List<int> createdCaseIds = [];
@@ -110,6 +111,8 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
                 .Where(w => createdModelIds.Contains(w.EntityAnalysisModelId)).DeleteAsync();
 
+            await ArchiveKeySeed.CleanupAsync(dbContext, createdModelIds);
+
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
         }
 
@@ -133,7 +136,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -153,7 +156,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -164,7 +167,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var statusGuid = Guid.NewGuid();
@@ -181,7 +184,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 Deleted = 0,
                 Priority = 1,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -192,7 +195,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             if (withXPath)
@@ -204,7 +207,9 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     Guid = xPathGuid,
                     CaseWorkflowId = workflowId,
                     Name = "Amount",
-                    XPath = "$.payload.Amount",
+                    SourceKindId = 6,
+                    SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                        ArchiveKeySeed.NameOf("$.payload.Amount"), archiveKey: true),
                     Active = 1,
                     Locked = 0,
                     Deleted = 0,
@@ -215,7 +220,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     ForeRowColorScope = 1,
                     BackRowColorScope = 0,
                     CreatedUser = ownerUser,
-                    CreatedDate = DateTime.UtcNow,
+                    CreatedDate = DateTime.UtcNow
                 });
 
                 createdXPathGuids.Add(xPathGuid);
@@ -227,7 +232,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     RoleRegistryGuid = roleRegistryGuid,
                     CreatedUser = ownerUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -255,23 +260,25 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     {
                         ["RuleVisible"] = new JObject { ["visible"] = 1 },
                         ["RuleHidden"] = new JObject { ["visible"] = 0 },
-                    },
-                }.ToString(Formatting.None),
+                        ["RuleVisibleBoolean"] = new JObject { ["visible"] = true },
+                        ["RuleHiddenBoolean"] = new JObject { ["visible"] = false }
+                    }
+                }.ToString(Formatting.None)
             });
             createdCaseIds.Add(caseId);
 
             var tokens = new List<object> { caseKeyValue, workflowGuid, ownerUser };
 
-            var whereSql = "from \"Case\",\"CaseWorkflow\",\"EntityAnalysisModel\",\"TenantRegistry\"," +
-                           "\"CaseWorkflowStatus\",\"UserInTenant\"" +
-                           " where \"EntityAnalysisModel\".\"Id\" = \"CaseWorkflow\".\"EntityAnalysisModelId\"" +
-                           " and \"EntityAnalysisModel\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
-                           " and \"UserInTenant\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
-                           " and \"Case\".\"CaseWorkflowGuid\" = \"CaseWorkflow\".\"Guid\"" +
-                           " and \"Case\".\"CaseWorkflowStatusGuid\" = \"CaseWorkflowStatus\".\"Guid\"" +
-                           " and \"Case\".\"CaseKeyValue\" = (@1)" +
-                           " and \"CaseWorkflow\".\"Guid\" = uuid(@2)" +
-                           " and \"UserInTenant\".\"User\" = (@3)";
+            const string whereSql = "from \"Case\",\"CaseWorkflow\",\"EntityAnalysisModel\",\"TenantRegistry\"," +
+                                    "\"CaseWorkflowStatus\",\"UserInTenant\"" +
+                                    " where \"EntityAnalysisModel\".\"Id\" = \"CaseWorkflow\".\"EntityAnalysisModelId\"" +
+                                    " and \"EntityAnalysisModel\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
+                                    " and \"UserInTenant\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
+                                    " and \"Case\".\"CaseWorkflowGuid\" = \"CaseWorkflow\".\"Guid\"" +
+                                    " and \"Case\".\"CaseWorkflowStatusGuid\" = \"CaseWorkflowStatus\".\"Guid\"" +
+                                    " and \"Case\".\"CaseKeyValue\" = (@1)" +
+                                    " and \"CaseWorkflow\".\"Guid\" = uuid(@2)" +
+                                    " and \"UserInTenant\".\"User\" = (@3)";
 
             var compiledGuid = Guid.NewGuid();
 
@@ -284,7 +291,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 CaseWorkflowGuid = workflowGuid,
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Prepared = 1,
+                Prepared = 1
             });
             createdCompiledIds.Add(compiledId);
 
@@ -380,7 +387,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
             dto.VisualisationRegistryGuid.Should().NotBeEmpty();
             dto.EntityAnalysisModelId.Should().Be(seeded.ModelId);
 
-            dto.Activation.Should().ContainSingle().Which.Name.Should().Be("RuleVisible");
+            (dto.Activation ?? []).Select(s => s.Name).Should().Equal("RuleVisible", "RuleVisibleBoolean");
             var field = dto.FormattedPayload.Should().ContainSingle().Subject;
             field.Name.Should().Be("Amount");
             field.Value.Should().Be("1234");
@@ -422,6 +429,23 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 .Should().ContainSingle().Subject;
             execution.Records.Should().Be(1);
             execution.CreatedUser.Should().Be(user);
+        }
+
+        [Fact]
+        public async Task GetRecordsTheResponseTimeAsTotalMillisecondsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var user = fx.Seed.UserWithPermission;
+            var seeded = await SeedAsync(dbContext, user);
+            var service = await BuildServiceAsync(dbContext, user);
+
+            var elapsed = await SlowCaseQuery.RunAsync(fx.ConnectionString,
+                () => service.GetAsync(seeded.CompiledGuid));
+
+            var execution = await dbContext.GetTable<Data.Poco.SessionCaseSearchCompiledSqlExecution>()
+                .SingleAsync(e => e.SessionCaseSearchCompiledSqlId == seeded.CompiledId);
+
+            execution.ResponseTime.Should().BeInRange(SlowCaseQuery.HeldMilliseconds, elapsed);
         }
 
         [Fact]

@@ -84,24 +84,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var importance = new double[names.Length];
             var leaves = 0;
             var depth = 0;
-            Text(tree.Root, names, builder, 0, new List<string>(), rules, importance, ref leaves, ref depth);
+            Text(tree.Root, names, builder, 0, [], rules, importance, ref leaves, ref depth);
 
             var sum = importance.Sum();
 
-            if (sum > 0)
-            {
-                for (var i = 0; i < importance.Length; i++)
-                {
-                    importance[i] /= sum;
-                }
-            }
+            var normalised = sum > 0 ? [.. importance.Select(v => v / sum)] : importance;
 
             return new ModelDescription(
                 $"A {algorithm} tree using information gain ratio; leaf values are the training share of the positive class with light smoothing.",
                 [ModelText.Fact("Depth", depth), ModelText.Fact("Leaves", leaves)],
-                rules.Take(25).ToArray(),
+                [.. rules.Take(25)],
                 builder.ToString().TrimEnd(),
-                ModelText.Rank(names, importance));
+                ModelText.Rank(names, normalised));
         }
 
         public void Prune(double[][] validationX, int[] validationY)
@@ -122,16 +116,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var attribute = node.Branches.AttributeIndex;
                 var value = input[attribute];
-                DecisionNode? next = null;
-
-                foreach (var child in node.Branches)
-                {
-                    if (child.Compute(value))
-                    {
-                        next = child;
-                        break;
-                    }
-                }
+                var next = node.Branches.FirstOrDefault(child => child.Compute(value));
 
                 if (next == null)
                 {
@@ -158,12 +143,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         private double Prune(DecisionNode node, int[] rows, double[][] inputs, int[] labels)
         {
             var p = Probability(node);
-            var leafError = 0d;
-
-            foreach (var i in rows)
-            {
-                leafError += (labels[i] - p) * (labels[i] - p);
-            }
+            var leafError = rows.Aggregate(0d, (current, i) => current + (labels[i] - p) * (labels[i] - p));
 
             if (node.IsLeaf)
             {
@@ -175,44 +155,37 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             foreach (var child in node.Branches)
             {
-                assigned[child] = new List<int>();
+                assigned[child] = [];
             }
 
             var subtreeError = 0d;
 
             foreach (var i in rows)
             {
-                var routed = false;
+                var routed = node.Branches.FirstOrDefault(child => child.Compute(inputs[i][attribute]));
 
-                foreach (var child in node.Branches)
-                {
-                    if (child.Compute(inputs[i][attribute]))
-                    {
-                        assigned[child].Add(i);
-                        routed = true;
-                        break;
-                    }
-                }
-
-                if (!routed)
+                if (routed == null)
                 {
                     subtreeError += (labels[i] - p) * (labels[i] - p);
                 }
+                else
+                {
+                    assigned[routed].Add(i);
+                }
             }
 
-            foreach (var child in node.Branches.ToArray())
+            subtreeError = node.Branches.ToArray()
+                .Aggregate(subtreeError,
+                    (current, child) => current + Prune(child, [.. assigned[child]], inputs, labels));
+
+            if (!(leafError <= subtreeError))
             {
-                subtreeError += Prune(child, assigned[child].ToArray(), inputs, labels);
+                return subtreeError;
             }
 
-            if (leafError <= subtreeError)
-            {
-                node.Branches = null!;
+            node.Branches = null!;
 
-                return leafError;
-            }
-
-            return subtreeError;
+            return leafError;
         }
 
         private static string Operator(ComparisonKind kind)

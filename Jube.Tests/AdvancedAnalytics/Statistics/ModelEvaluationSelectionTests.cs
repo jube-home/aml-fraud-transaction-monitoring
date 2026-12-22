@@ -21,6 +21,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class ModelEvaluationSelectionTests
     {
         private static readonly string[] names = ModelEvaluationData.Names;

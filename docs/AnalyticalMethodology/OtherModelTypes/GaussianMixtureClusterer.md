@@ -65,7 +65,7 @@ or as a density/likelihood surface for anomaly scoring (`Kind = DensityEstimator
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsGaussianMixtureClustererTrainingService.cs`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsGaussianMixtureClustererTrainingService.cs`)
 queues the run; `AdvancedAnalyticsTrainingWorker` constructs a `GaussianMixtureClustererTrainingExecutor`
 (`Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs:563-564`) and calls its
 `ExecuteAsync` (line 573), which runs `GaussianMixtureClustererTrainer.TrainWithSplit`/`Train`

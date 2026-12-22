@@ -15,6 +15,7 @@ namespace Jube.Engine.Attributes.Properties
 {
     using System;
 
+    [AttributeUsage(AttributeTargets.Property)]
     public class SearchKey : Attribute
     {
         public bool SearchKeyCache { get; set; }

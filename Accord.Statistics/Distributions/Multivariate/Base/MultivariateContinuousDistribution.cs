@@ -113,7 +113,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <param name="dimension">The number of dimensions in the distribution.</param>
         protected MultivariateContinuousDistribution(int dimension)
         {
-            this.Dimension = dimension;
+            Dimension = dimension;
         }
 
         /// <summary>
@@ -204,10 +204,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double DistributionFunction(params double[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerDistributionFunction(x);
         }
@@ -228,10 +225,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double ComplementaryDistributionFunction(params double[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerComplementaryDistributionFunction(x);
         }
@@ -311,10 +305,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random vector of observations drawn from this distribution.</returns>
         public virtual double[][] Generate(int samples, double[][] result, Random source)
         {
-            if (generator == null)
-            {
-                generator = new MetropolisHasting(Dimension, LogProbabilityDensityFunction);
-            }
+            generator ??= new MetropolisHasting(Dimension, LogProbabilityDensityFunction);
 
             if (generator.RandomSource != source)
             {
@@ -393,10 +384,7 @@ namespace Accord.Statistics.Distributions.Multivariate
 #endif
             double ProbabilityDensityFunction(params double[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerProbabilityDensityFunction(x);
         }
@@ -467,10 +455,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         protected internal virtual double InnerLogProbabilityDensityFunction(params double[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return System.Math.Log(ProbabilityDensityFunction(x));
         }
@@ -660,40 +645,36 @@ namespace Accord.Statistics.Distributions.Multivariate
 
         void IDistribution.Fit(Array observations, double[] weights, IFittingOptions options)
         {
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate, weights, options);
                 return;
             }
 
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate.Split(Dimension), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Unsupported parameter type.", "observations");
+            throw new ArgumentException("Unsupported parameter type.", nameof(observations));
         }
 
         void IDistribution.Fit(Array observations, int[] weights, IFittingOptions options)
         {
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate, weights, options);
                 return;
             }
 
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate.Split(Dimension), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Unsupported parameter type.", "observations");
+            throw new ArgumentException("Unsupported parameter type.", nameof(observations));
         }
 
         #endregion

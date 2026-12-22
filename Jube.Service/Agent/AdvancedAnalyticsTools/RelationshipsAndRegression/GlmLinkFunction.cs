@@ -69,6 +69,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             }
 
             throw new ArgumentException(
+                // ReSharper disable once NotResolvedInText
                 "Unknown link. Use Identity, Log, Logit, Probit, ComplementaryLogLog, Cauchit or Inverse.", "link");
         }
 

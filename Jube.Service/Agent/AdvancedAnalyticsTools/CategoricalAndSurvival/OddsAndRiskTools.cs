@@ -141,17 +141,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 unexposedNonEvents, confidenceLevel);
 
             var rd = difference.RiskDifference;
-            var spans = difference.NewcombeLower <= 0d && difference.NewcombeUpper >= 0d;
-            var lower = double.NaN;
-            var upper = double.NaN;
-
-            if (!spans)
-            {
-                var first = 1d / Math.Abs(difference.NewcombeLower);
-                var second = 1d / Math.Abs(difference.NewcombeUpper);
-                lower = Math.Min(first, second);
-                upper = Math.Max(first, second);
-            }
+            var spans = difference is { NewcombeLower: <= 0d, NewcombeUpper: >= 0d };
+            var first = 1d / Math.Abs(difference.NewcombeLower);
+            var second = 1d / Math.Abs(difference.NewcombeUpper);
+            var lower = spans ? double.NaN : Math.Min(first, second);
+            var upper = spans ? double.NaN : Math.Max(first, second);
 
             return new NumberNeededResult
             {
@@ -384,12 +378,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             CategoricalGuards.NonNegativeCount(events, nameof(events));
             CategoricalGuards.NonNegativeCount(trials, nameof(trials));
 
-            if (events > trials)
-            {
-                throw new ArgumentException("events cannot exceed trials.", nameof(events));
-            }
-
-            return CategoricalIntervals.Proportion(events, trials, confidenceLevel, method);
+            return events > trials
+                ? throw new ArgumentException("events cannot exceed trials.", nameof(events))
+                : CategoricalIntervals.Proportion(events, trials, confidenceLevel, method);
         }
     }
 }

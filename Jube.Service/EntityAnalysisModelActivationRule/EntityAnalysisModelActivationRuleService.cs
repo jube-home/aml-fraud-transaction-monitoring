@@ -11,13 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelActivationRule;
 using Jube.Dto.Filter;
 using Jube.Dto.Query.EntityAnalysisModelInvocationContext;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Dto.RuleExecution;
 using Jube.Dto.Validation;
 using Jube.Parser;
@@ -39,6 +42,9 @@ using Microsoft.Extensions.Localization;
 namespace Jube.Service.EntityAnalysisModelActivationRule
 {
     using ActivationRulePoco = Data.Poco.EntityAnalysisModelActivationRule;
+    using Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery;
+    using Jube.Process.Abstractions;
+    using Jube.Process.Abstractions.Models;
 
     public sealed class EntityAnalysisModelActivationRuleService
     {
@@ -73,7 +79,17 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             repository = new EntityAnalysisModelActivationRuleRepository(dbContext, userName);
 
             validator = new EntityAnalysisModelActivationRuleDtoValidator(repository, strings,
-                new RuleScriptParser(dbContext, tenantRegistryId));
+                new RuleScriptParser(dbContext, tenantRegistryId),
+                new EntityAnalysisModelResponseElevationRangeRepository(dbContext, userName),
+                async (key, cancellation) =>
+                    (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(cancellation).ConfigureAwait(false))
+                    .Any(a => string.Equals(a.DefinitionKey, key, StringComparison.Ordinal)),
+                async (key, cancellation) =>
+                    (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(cancellation).ConfigureAwait(false))
+                    .Where(a => string.Equals(a.DefinitionKey, key, StringComparison.Ordinal))
+                    .All(a => ProcessTypeRules.IsOffered(a.ProcessTypeId, ProcessOfferPlace.ActivationRule)));
 
             deleteValidator = new ModelEntityDeleteValidator(dbContext, tenantRegistryId, userName,
                 dependencyStrings);
@@ -245,6 +261,30 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
 
                 throw;
             }
+        }
+
+        [Description(
+            "Lists the approved BPMN process definitions of the calling user's tenant, by definition key and " +
+            "name, that an Activation Rule can start when it fires.")]
+        [ServiceOperation("EntityAnalysisModelActivationRuleProcesses", OperationKind.Read, Idempotent = true)]
+        public async Task<List<ProcessBindingProcessDto>> ProcessesAsync(CancellationToken token = default)
+        {
+            EnsurePermitted(readPermissions, "EntityAnalysisModelActivationRule.Processes");
+
+            var approved = await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(token).ConfigureAwait(false);
+
+            return
+            [
+                .. approved
+                    .Where(item => ProcessTypeRules.IsOffered(item.ProcessTypeId, ProcessOfferPlace.ActivationRule))
+                    .Select(item => new ProcessBindingProcessDto
+                    {
+                        DefinitionKey = item.DefinitionKey,
+                        Name = string.IsNullOrWhiteSpace(item.Name) ? item.DefinitionKey : item.Name,
+                        ProcessTypeId = item.ProcessTypeId
+                    })
+            ];
         }
 
         [Description("Returns one Activation Rule by its numeric identifier, scoped to the calling user's " +
@@ -480,7 +520,9 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                      "EntityAnalysisModelActivationRuleFilterFields), ordered by id and capped " +
                      "at 'take' rows (max 200). If 'more' is true, call again with 'afterId' " +
                      "set to the last returned Id to continue. Invalid JSON is not an error: " +
-                     "Valid is false and Errors gives each problem with its JSON path.")]
+                     "Valid is false and Errors gives each problem with its JSON path. " +
+                     "Rules whose name starts with Example on the demonstration model are worked " +
+                     "examples of the rule language; filter Description for the construct wanted.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<EntityAnalysisModelActivationRuleDto>> FilterAsync(
             [Description(
@@ -588,7 +630,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                      "calling twice creates two rows. The rule is not loaded by the engine until a checker " +
                      "approves the version this creates.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<ActivationRulePoco> InsertAsync(
+        public async Task<EntityAnalysisModelActivationRuleDto> InsertAsync(
             [Description("The Activation Rule to create.")]
             EntityAnalysisModelActivationRuleDto? model,
             CancellationToken token = default)
@@ -606,6 +648,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted(writePermissions, "EntityAnalysisModelActivationRule.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -620,9 +663,13 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                     throw new DtoValidationException(results);
                 }
 
-                var saved = await repository
-                    .InsertAsync(EntityAnalysisModelActivationRuleMapper.ToPoco(model), token)
-                    .ConfigureAwait(false);
+                var toInsert = EntityAnalysisModelActivationRuleMapper.ToPoco(model);
+                toInsert.EvaluationCounter = 0;
+                toInsert.ActivationCounter = 0;
+                toInsert.ForcedActivationCounter = 0;
+                toInsert.ActivationCounterDate = null;
+
+                var saved = await repository.InsertAsync(toInsert, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -635,7 +682,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                         $"user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelActivationRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -669,6 +716,64 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             }
         }
 
+        [Description("Saves one chosen threshold variant of an Activation Rule as a new Shadow rule. The new rule " +
+                     "copies the settings of the base rule, takes the tuned coder rule text with the placeholder " +
+                     "replaced by the chosen value, is named after the base rule with ' shadow <value>' added and stored as a token, so " +
+                     "'Rule shadow 2500.5' is saved as 'Rule_shadow_2500_5', " +
+                     "is Active and Shadow (it records what it would have done without changing the response), " +
+                     "and is created through the same path as any new Activation Rule, so it goes through " +
+                     "approval before it runs. Calling it twice with the same value creates a second rule, so " +
+                     "it is not idempotent. Refused when the rule text does not contain the placeholder, when " +
+                     "the value is not a plain number, or when the base rule is not found.")]
+        [ServiceOperation("EntityAnalysisModelActivationRuleSaveShadowVariant", OperationKind.Write,
+            Idempotent = false)]
+        public async Task<ShadowVariantResultDto> SaveShadowVariantAsync(
+            [Description("The base rule, the tuned rule text, the placeholder in it and the chosen value.")]
+            ShadowVariantRequestDto? request,
+            CancellationToken token = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            EnsurePermitted(writePermissions, "EntityAnalysisModelActivationRule.SaveShadowVariant");
+
+            if (string.IsNullOrEmpty(request.Placeholder) || string.IsNullOrWhiteSpace(request.RuleText)
+                                                          || !request.RuleText.Contains(request.Placeholder,
+                                                              StringComparison.Ordinal))
+            {
+                throw new ArgumentException("The rule text must contain the placeholder.");
+            }
+
+            if (!decimal.TryParse(request.Value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out _))
+            {
+                throw new ArgumentException("The chosen value must be a plain number.");
+            }
+
+            var baseRule = await GetByIdAsync(request.BaseRuleId, token).ConfigureAwait(false)
+                           ?? throw new NotFoundException("The rule the variant is based on was not found.");
+
+            var suffix = $" shadow {request.Value.Trim()}";
+            var baseName = baseRule.Name ?? string.Empty;
+            const int limit = 256;
+
+            baseRule.Id = 0;
+            baseRule.Guid = Guid.Empty;
+            baseRule.Name = (baseName.Length + suffix.Length > limit ? baseName[..(limit - suffix.Length)] : baseName)
+                            + suffix;
+            baseRule.RuleScriptTypeId = 2;
+            baseRule.CoderRuleScript = request.RuleText.Replace(request.Placeholder, request.Value.Trim(),
+                StringComparison.Ordinal);
+            baseRule.BuilderRuleScript = string.Empty;
+            baseRule.Json = string.Empty;
+            baseRule.Shadow = true;
+            baseRule.Active = true;
+            baseRule.Locked = false;
+            baseRule.EnableReprocessing = false;
+
+            var saved = await InsertAsync(baseRule, token).ConfigureAwait(false);
+
+            return new ShadowVariantResultDto { Id = saved.Id, Guid = saved.Guid, Name = saved.Name ?? string.Empty };
+        }
+
         [Description("Validates an Activation Rule without saving it, running every check a create (Id 0) or " +
                      "an update (any other Id) would run, and returns each failure. Nothing is stored or " +
                      "changed.")]
@@ -690,6 +795,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelActivationRule.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -774,7 +880,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                 "The Activation Rule to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelActivationRuleDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelActivationRule", "Execute", userName,
@@ -876,7 +982,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                      "Idempotent -- repeating the same update has no further effect beyond incrementing Version. " +
                      "The engine keeps running the last approved version until a checker approves the new one.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<ActivationRulePoco> UpdateAsync(
+        public async Task<EntityAnalysisModelActivationRuleDto> UpdateAsync(
             [Description("The Activation Rule to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             EntityAnalysisModelActivationRuleDto? model,
@@ -894,6 +1000,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelActivationRule.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -937,7 +1044,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                         $"EntityAnalysisModelActivationRule.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelActivationRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -954,6 +1061,12 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -1157,7 +1270,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                      "approval cycle without requiring an edit. Use after a rejection was explained and the " +
                      "maker still wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<ActivationRulePoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelActivationRuleDto> ResubmitAsync(
             [Description("Numeric identifier of the Activation Rule to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1199,7 +1312,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                         $"EntityAnalysisModelActivationRule.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelActivationRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1234,7 +1347,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<ActivationRulePoco> RetractAsync(
+        public async Task<EntityAnalysisModelActivationRuleDto> RetractAsync(
             [Description("Numeric identifier of the Activation Rule to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1276,7 +1389,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                         $"EntityAnalysisModelActivationRule.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelActivationRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1310,6 +1423,26 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelActivationRuleDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+
+            if (model.OverrideKey != null)
+            {
+                model.OverrideKey = TokenName.Escape(model.OverrideKey);
+            }
+
+            if (model.CaseKey != null)
+            {
+                model.CaseKey = TokenName.Escape(model.CaseKey);
+            }
+
+            if (model.ResponseElevationKey != null)
+            {
+                model.ResponseElevationKey = TokenName.Escape(model.ResponseElevationKey);
+            }
         }
 
         private void EnsurePermitted(int[] specs, string op)

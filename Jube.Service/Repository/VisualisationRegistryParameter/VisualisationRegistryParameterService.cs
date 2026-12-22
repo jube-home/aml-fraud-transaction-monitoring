@@ -11,8 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
+using Jube.Data.Query.RenameVisualisationRegistryParameterQuery;
+using Jube.Data.Query.RenameVisualisationRegistryParameterQuery.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Filter;
 using Jube.Dto.Repository.VisualisationRegistryParameter;
@@ -26,6 +30,7 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Repository.VisualisationRegistryParameter;
+using FluentValidation.Results;
 using log4net;
 using Microsoft.Extensions.Localization;
 using RuleRepository = Jube.Data.Repository.VisualisationRegistryParameterRepository;
@@ -39,6 +44,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         private static readonly int[] permissions = [32];
         private static readonly int[] activeOnlyPermissions = [32, 28, 1];
         private readonly ILog auditLog;
+        private readonly DbContext dbContext;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly RuleRepository repository;
@@ -52,6 +58,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IStringLocalizer strings)
         {
+            this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -290,7 +297,9 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         }
 
         [Description("Lists the Parameters belonging to a given Visualisation Registry, ordered by Id, scoped " +
-                     "to the calling user's tenant. Includes inactive Parameters.")]
+                     "to the calling user's tenant. An author of parameters sees every Parameter, inactive ones " +
+                     "included; a viewer sees only the active Parameters, and only when the caller holds a role " +
+                     "granted on the parent Visualisation Registry.")]
         [ServiceOperation("VisualisationRegistryParameterGetByVisualisationRegistryId", OperationKind.Read,
             Idempotent = true)]
         public async Task<List<VisualisationRegistryParameterDto>> GetByVisualisationRegistryIdAsync(
@@ -311,9 +320,13 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
             {
                 EnsurePermitted("VisualisationRegistryParameter.ListByVisualisationRegistryId", activeOnlyPermissions);
 
-                var dtos = VisualisationRegistryParameterMapper.ToDto(await repository
-                    .GetByVisualisationRegistryIdOrderByIdAsync(visualisationRegistryId, token)
-                    .ConfigureAwait(false));
+                var rows = permissionValidation.Validate(permissions)
+                    ? await repository.GetByVisualisationRegistryIdOrderByIdAsync(visualisationRegistryId, token)
+                        .ConfigureAwait(false)
+                    : (await repository.GetByVisualisationRegistryIdActiveOnlyAsync(visualisationRegistryId, token)
+                        .ConfigureAwait(false)).OrderBy(o => o.Id);
+
+                var dtos = VisualisationRegistryParameterMapper.ToDto(rows);
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -354,8 +367,8 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         }
 
         [Description("Lists the active Parameters belonging to a given Visualisation Registry, ordered by Id, " +
-                     "visible only when the caller holds a role grant on both the parent Visualisation Registry " +
-                     "and the Parameter itself, scoped to the calling user's tenant.")]
+                     "visible only when the caller holds a role granted on the parent Visualisation Registry, " +
+                     "scoped to the calling user's tenant.")]
         [ServiceOperation("VisualisationRegistryParameterGetByVisualisationRegistryIdActiveOnly", OperationKind.Read,
             Idempotent = true)]
         public async Task<List<VisualisationRegistryParameterDto>> GetByVisualisationRegistryIdActiveOnlyAsync(
@@ -639,7 +652,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         [Description("Registers a new Parameter under a Visualisation Registry in the caller's tenant. Not " +
                      "idempotent -- calling twice creates two rows.")]
         [ServiceOperation("VisualisationRegistryParameterCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<VisualisationRegistryParameterPoco> InsertAsync(
+        public async Task<VisualisationRegistryParameterDto> InsertAsync(
             [Description("The Parameter to create.")]
             VisualisationRegistryParameterDto? model,
             CancellationToken token = default)
@@ -656,6 +669,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("VisualisationRegistryParameter.Create", permissions);
+                model.Name = TokenName.Escape(model.Name);
 
                 using var nameGate = await NameGate.EnterAsync(
                         $"{tenantRegistryId}|VisualisationRegistryParameter|{model.VisualisationRegistryId}|{model.Name}",
@@ -690,7 +704,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
                     log.Info($"VisualisationRegistryParameter.Create: created Id={saved.Id} user={userName}");
                 }
 
-                return saved;
+                return VisualisationRegistryParameterMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -742,6 +756,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("VisualisationRegistryParameter.Validate", permissions);
+                model.Name = TokenName.Escape(model.Name);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -768,9 +783,11 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
 
         [Description("Updates an existing Parameter in the caller's tenant, identified by its Id. Idempotent -- " +
                      "repeating the same update has no further effect beyond incrementing Version. Fails when " +
-                     "the Parameter is locked.")]
+                     "the Parameter is locked. The name is stored as its SQL token; a change of token rewrites " +
+                     "@name in the SQL of every tile of the same visualisation in the same transaction, and is " +
+                     "refused when a locked tile uses it or a tile already uses the new name undeclared.")]
         [ServiceOperation("VisualisationRegistryParameterUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<VisualisationRegistryParameterPoco> UpdateAsync(
+        public async Task<VisualisationRegistryParameterDto> UpdateAsync(
             [Description("The Parameter to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             VisualisationRegistryParameterDto? model,
@@ -788,6 +805,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("VisualisationRegistryParameter.Update", permissions);
+                model.Name = TokenName.Escape(model.Name);
 
                 using var nameGate = await NameGate.EnterAsync(
                         $"{tenantRegistryId}|VisualisationRegistryParameter|{model.VisualisationRegistryId}|{model.Name}",
@@ -812,7 +830,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
                 try
                 {
                     saved = await UniqueViolation.GuardAsync(
-                            () => repository.UpdateAsync(VisualisationRegistryParameterMapper.ToPoco(model), token),
+                            () => SaveAsync(model, token),
                             r => new DtoValidationException(r),
                             strings[VisualisationRegistryParameterResources.NameAlreadyExists])
                         .ConfigureAwait(false);
@@ -838,7 +856,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
                         $"VisualisationRegistryParameter.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return VisualisationRegistryParameterMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -855,6 +873,12 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -950,6 +974,59 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
                 log.Error($"VisualisationRegistryParameter.Delete: unexpected failure id={id} user={userName}", ex);
                 throw;
             }
+        }
+
+        private async Task<VisualisationRegistryParameterPoco> SaveAsync(VisualisationRegistryParameterDto model,
+            CancellationToken token)
+        {
+            var existing = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
+
+            if (existing == null ||
+                string.Equals(TokenName.Escape(existing.Name), model.Name, StringComparison.Ordinal))
+            {
+                return await repository.UpdateAsync(VisualisationRegistryParameterMapper.ToPoco(model), token)
+                    .ConfigureAwait(false);
+            }
+
+            var renamed = await new RenameVisualisationRegistryParameterQuery(dbContext, tenantRegistryId, userName)
+                .ExecuteAsync(VisualisationRegistryParameterMapper.ToPoco(model), token).ConfigureAwait(false);
+
+            if (renamed.Refusal == RenameVisualisationRegistryParameterRefusal.None)
+            {
+                if (renamed.RewrittenTileIds.Count > 0 && log.IsInfoEnabled)
+                {
+                    log.Info($"VisualisationRegistryParameter.Update: renamed Id={model.Id} " +
+                             $"tiles=[{string.Join(",", renamed.RewrittenTileIds)}] user={userName}");
+                }
+
+                return renamed.Parameter;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"VisualisationRegistryParameter.Update: rename refused id={model.Id} " +
+                         $"reason={renamed.Refusal} user={userName}");
+            }
+
+            throw new DtoValidationException(new ValidationResult([
+                new ValidationFailure(nameof(model.Name), RefusalMessage(renamed, model.Name))
+                {
+                    ErrorCode = "Name" + renamed.Refusal
+                }
+            ]));
+        }
+
+        private string RefusalMessage(RenameVisualisationRegistryParameterQueryDto renamed, string? name)
+        {
+            return renamed.Refusal switch
+            {
+                RenameVisualisationRegistryParameterRefusal.LockedTile => string.Format(
+                    strings[VisualisationRegistryParameterResources.RenameLockedTile], renamed.TileName),
+                RenameVisualisationRegistryParameterRefusal.TokenInUse => string.Format(
+                    strings[VisualisationRegistryParameterResources.RenameTokenInUse], renamed.TileName, name),
+                _ => string.Format(strings[VisualisationRegistryParameterResources.RenameTileNotRewritable],
+                    renamed.TileName)
+            };
         }
 
         private void EnsurePermitted(string op, int[] specs)

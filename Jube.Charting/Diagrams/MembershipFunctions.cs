@@ -114,13 +114,10 @@ namespace Jube.Charting.Diagrams
 
                         var memberships = variable.Sets.Select(set => set.Membership(x)).ToArray();
 
-                        for (var j = 0; j < memberships.Length; j++)
-                        {
-                            rows.Add(new TipRow(
-                                TextMetrics.Truncate(variable.Sets[j].Label, 160, 12) + ": " +
-                                NumberFormat.Value(Math.Round(memberships[j], 3)),
-                                Math.Abs(memberships[j] - memberships.Max()) < 0.0001 && memberships[j] > 0, j));
-                        }
+                        rows.AddRange(memberships.Select((membership, j) => new TipRow(
+                            TextMetrics.Truncate(variable.Sets[j].Label, 160, 12) + ": " +
+                            NumberFormat.Value(Math.Round(membership, 3)),
+                            Math.Abs(membership - memberships.Max()) < 0.0001 && membership > 0, j)));
 
                         var key = "m" + v + "c" + k;
 
@@ -167,11 +164,13 @@ namespace Jube.Charting.Diagrams
                             line.Line(px, py);
                             area.Line(px, py);
 
-                            if (values[k] >= peak - 1e-9)
+                            if (!(values[k] >= peak - 1e-9))
                             {
-                                peakX += px;
-                                peakCount++;
+                                continue;
                             }
+
+                            peakX += px;
+                            peakCount++;
                         }
 
                         area.Line(right, baseline).Close();
@@ -211,12 +210,14 @@ namespace Jube.Charting.Diagrams
 
                         foreach (var lift in new[] { 0.0, -14, -28 })
                         {
-                            if (!placed.Any(p =>
+                            if (placed.Any(p =>
                                     Math.Abs(p.Y - (ly + lift)) < 13 && peakX - half < p.X1 && peakX + half > p.X0))
                             {
-                                ly += lift;
-                                break;
+                                continue;
                             }
+
+                            ly += lift;
+                            break;
                         }
 
                         ly = Math.Max(ly, top + 8);
@@ -297,32 +298,28 @@ namespace Jube.Charting.Diagrams
 
         private void Validate()
         {
-            var s = Spec;
-
-            if (s.Variables.Count == 0)
+            switch (Spec.Variables.Count)
             {
-                throw new ChartSpecificationException("Membership functions need at least one variable.");
+                case 0:
+                    throw new ChartSpecificationException("Membership functions need at least one variable.");
+                case > DiagramLimits.MaxFuzzyVariables:
+                    throw new DiagramTooLargeException("fuzzy variables", Spec.Variables.Count,
+                        DiagramLimits.MaxFuzzyVariables,
+                        "Draw the variables that matter.");
             }
 
-            if (s.Variables.Count > DiagramLimits.MaxFuzzyVariables)
+            if (Spec.Rules.Count > DiagramLimits.MaxFuzzyRules)
             {
-                throw new DiagramTooLargeException("fuzzy variables", s.Variables.Count,
-                    DiagramLimits.MaxFuzzyVariables,
-                    "Draw the variables that matter.");
-            }
-
-            if (s.Rules.Count > DiagramLimits.MaxFuzzyRules)
-            {
-                throw new DiagramTooLargeException("fuzzy rules", s.Rules.Count, DiagramLimits.MaxFuzzyRules,
+                throw new DiagramTooLargeException("fuzzy rules", Spec.Rules.Count, DiagramLimits.MaxFuzzyRules,
                     "Show the highest weighted rules only.");
             }
 
-            if (s.MaxColumns < 1 || s.MaxColumns > 6)
+            if (Spec.MaxColumns is < 1 or > 6)
             {
                 throw new ChartSpecificationException("MaxColumns must be between 1 and 6.");
             }
 
-            foreach (var v in s.Variables)
+            foreach (var v in Spec.Variables)
             {
                 if (!double.IsFinite(v.Min) || !double.IsFinite(v.Max) || !(v.Min < v.Max))
                 {
@@ -330,16 +327,14 @@ namespace Jube.Charting.Diagrams
                                                           ": the universe needs finite bounds with min below max.");
                 }
 
-                if (v.Sets.Count == 0)
+                switch (v.Sets.Count)
                 {
-                    throw new ChartSpecificationException(v.Name + ": a variable needs at least one set.");
-                }
-
-                if (v.Sets.Count > DiagramLimits.MaxFuzzySets)
-                {
-                    throw new DiagramTooLargeException("fuzzy sets per variable", v.Sets.Count,
-                        DiagramLimits.MaxFuzzySets,
-                        "Merge the minor sets.");
+                    case 0:
+                        throw new ChartSpecificationException(v.Name + ": a variable needs at least one set.");
+                    case > DiagramLimits.MaxFuzzySets:
+                        throw new DiagramTooLargeException("fuzzy sets per variable", v.Sets.Count,
+                            DiagramLimits.MaxFuzzySets,
+                            "Merge the minor sets.");
                 }
 
                 foreach (var set in v.Sets)
@@ -348,11 +343,11 @@ namespace Jube.Charting.Diagrams
                 }
             }
 
-            foreach (var r in s.Rules)
+            foreach (var r in Spec.Rules)
             {
                 foreach (var t in r.If.Append(r.Then))
                 {
-                    if (!s.Variables.Any(v => v.Name == t.Variable && v.Sets.Any(x => x.Label == t.Set)))
+                    if (!Spec.Variables.Any(v => v.Name == t.Variable && v.Sets.Any(x => x.Label == t.Set)))
                     {
                         throw new ChartSpecificationException("A rule refers to " + t.Variable + " is " + t.Set +
                                                               ", which is not declared.");

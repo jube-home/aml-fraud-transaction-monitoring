@@ -15,11 +15,11 @@ namespace Jube.Tokenisation
 {
     using System.Text.RegularExpressions;
 
-    public static class Tokenisation
+    public static partial class Tokenisation
     {
         public static List<string> ReturnTokens(string message)
         {
-            var matches = Regex.Matches(message, @"\[@(.*?)\]");
+            var matches = TokenPattern().Matches(message);
             var returnList = new List<string>();
 
             foreach (var match in matches)
@@ -37,5 +37,8 @@ namespace Jube.Tokenisation
 
             return returnList;
         }
+
+        [GeneratedRegex(@"\[@(.*?)\]")]
+        private static partial Regex TokenPattern();
     }
 }

@@ -31,19 +31,15 @@ namespace Jube.Service.AskJoobyConversation
             IReadOnlyList<AskJoobyWebSearchCall> webSearchCalls,
             IReadOnlyList<AskJoobyOpenCorporatesCall> openCorporatesCalls)
         {
-            var files = new List<AuditArtifactFile>();
-
-            foreach (var call in toolCalls.Where(AskJoobyChatAuditArtifacts.HasToolCallPayload))
-            {
-                files.Add(new AuditArtifactFile(AskJoobyChatAuditArtifacts.ToolCallFilePath(call),
-                    BuildToolCallFile(call)));
-            }
-
-            foreach (var entry in dataCacheEntries)
-            {
-                files.Add(new AuditArtifactFile(AskJoobyChatAuditArtifacts.DataCacheFilePath(entry),
-                    BuildDataCacheCsv(entry)));
-            }
+            List<AuditArtifactFile> files =
+            [
+                .. toolCalls.Where(AskJoobyChatAuditArtifacts.HasToolCallPayload)
+                    .Select(call => new AuditArtifactFile(AskJoobyChatAuditArtifacts.ToolCallFilePath(call),
+                        BuildToolCallFile(call))),
+                .. dataCacheEntries.Select(entry =>
+                    new AuditArtifactFile(AskJoobyChatAuditArtifacts.DataCacheFilePath(entry),
+                        BuildDataCacheCsv(entry)))
+            ];
 
             foreach (var compaction in compactions)
             {
@@ -60,17 +56,13 @@ namespace Jube.Service.AskJoobyConversation
                 }
             }
 
-            foreach (var call in webSearchCalls.Where(c => !string.IsNullOrEmpty(c.ResponseJson)))
-            {
-                files.Add(new AuditArtifactFile(AskJoobyChatAuditArtifacts.WebSearchFilePath(call),
-                    BuildJsonFile(call.ResponseJson)));
-            }
+            files.AddRange(webSearchCalls.Where(c => !string.IsNullOrEmpty(c.ResponseJson))
+                .Select(call => new AuditArtifactFile(AskJoobyChatAuditArtifacts.WebSearchFilePath(call),
+                    BuildJsonFile(call.ResponseJson))));
 
-            foreach (var call in openCorporatesCalls.Where(c => !string.IsNullOrEmpty(c.ResponseJson)))
-            {
-                files.Add(new AuditArtifactFile(AskJoobyChatAuditArtifacts.OpenCorporatesFilePath(call),
-                    BuildJsonFile(call.ResponseJson)));
-            }
+            files.AddRange(openCorporatesCalls.Where(c => !string.IsNullOrEmpty(c.ResponseJson))
+                .Select(call => new AuditArtifactFile(AskJoobyChatAuditArtifacts.OpenCorporatesFilePath(call),
+                    BuildJsonFile(call.ResponseJson))));
 
             return files;
         }

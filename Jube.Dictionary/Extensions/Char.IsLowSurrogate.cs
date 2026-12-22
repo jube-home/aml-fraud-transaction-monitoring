@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 namespace Jube.Dictionary.Extensions
 {
     using Boolean = bool;
@@ -7,6 +8,7 @@ namespace Jube.Dictionary.Extensions
 
     public static partial class Extensions
     {
+        [Description("Checks if the character is a low surrogate.")]
         public static Boolean IsLowSurrogate(this Char c)
         {
             return char.IsLowSurrogate(c);

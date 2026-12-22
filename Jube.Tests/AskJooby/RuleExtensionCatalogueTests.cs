@@ -54,7 +54,7 @@ namespace Jube.Test.AskJooby
         public void AParameterlessExtensionRendersAsTheCallARuleActuallyWrites()
         {
             var distance = RuleExtensionCatalogue.All.Single(signature =>
-                signature.Name == "LevenshteinDistance" && signature.Instance == "String");
+                signature is { Name: "LevenshteinDistance", Instance: "String" });
 
             distance.Declaration.Should().Be("<String>.LevenshteinDistance(other As String) As Integer");
         }
@@ -63,8 +63,7 @@ namespace Jube.Test.AskJooby
         public void AParamArrayIsAdvertisedAsOneRatherThanAsAnArrayArgument()
         {
             var containsAny = RuleExtensionCatalogue.All.First(signature =>
-                signature.Name == "ContainsAny" && signature.Instance == "String"
-                                                && signature.Parameters.Count == 1);
+                signature is { Name: "ContainsAny", Instance: "String", Parameters.Count: 1 });
 
             containsAny.Declaration.Should().Contain("ParamArray",
                 "a rule author passing one array where the method takes a list of values writes a "
@@ -95,7 +94,7 @@ namespace Jube.Test.AskJooby
         public void WhatTheModelActuallyReceivesIsTheVisualBasicDeclarationAndNotTheSameThingTwice()
         {
             var signature = RuleExtensionCatalogue.All.First(candidate =>
-                candidate.Name == "LevenshteinDistance" && candidate.Instance == "String");
+                candidate is { Name: "LevenshteinDistance", Instance: "String" });
 
             var json = JsonSerializer.Serialize(signature);
 

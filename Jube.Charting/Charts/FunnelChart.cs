@@ -37,10 +37,9 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var stages = s.Stages.Where(t => double.IsFinite(t.Value) && t.Value >= 0).ToList();
+            var stages = Spec.Stages.Where(t => double.IsFinite(t.Value) && t.Value >= 0).ToList();
             ChartLimits.Categories(stages.Count);
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
             var first = stages.Count > 0 ? stages[0].Value : 0;
 
             var summary = "Funnel chart with " + stages.Count + " stages" + (stages.Count > 0
@@ -48,7 +47,8 @@ namespace Jube.Charting.Charts
                   TextMetrics.Truncate(stages[^1].Label, 100, 12) + " (" + format(stages[^1].Value) + ")."
                 : ".");
 
-            var canvas = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], 0, [], true);
+            var canvas = new ChartCanvas(Spec.Options with { Legend = LegendPosition.None }, id, summary, [], 0, [],
+                true);
             canvas.LimitInteractive(stages.Count);
             canvas.FramePlain(8);
             var plot = canvas.Plot;
@@ -62,7 +62,7 @@ namespace Jube.Charting.Charts
             }
 
             var n = stages.Count;
-            var gap = 4.0;
+            const double gap = 4.0;
             var height = (plot.Height - gap * (n - 1)) / n;
             var maxWidth = Math.Min(plot.Width, 720);
             var cx = plot.CenterX;
@@ -99,20 +99,28 @@ namespace Jube.Charting.Charts
                 var narrow = Math.Min(w0, w1);
                 var label = TextMetrics.Truncate(stages[i].Label, narrow - 12, 12, true);
 
-                if (height >= 30 && label.Length > 0)
+                if (label.Length > 0)
                 {
-                    canvas.W.Element("text", label, ("class", "lbl ctr mid qt" + bin), ("x", Num.F(cx)),
-                        ("y", Num.F(top + height / 2 - 7)));
+                    switch (height)
+                    {
+                        case >= 30:
+                            canvas.W.Element("text", label, ("class", "lbl ctr mid qt" + bin), ("x", Num.F(cx)),
+                                ("y", Num.F(top + height / 2 - 7)));
 
-                    canvas.W.Element("text",
-                        TextMetrics.Truncate(format(stages[i].Value) + " (" + NumberFormat.Percent(ofFirst, 0) + ")",
-                            narrow - 12, 11),
-                        ("class", "lbl ctr mid qt" + bin), ("x", Num.F(cx)), ("y", Num.F(top + height / 2 + 8)));
-                }
-                else if (height >= 16 && label.Length > 0)
-                {
-                    canvas.W.Element("text", label, ("class", "lbl ctr mid qt" + bin), ("x", Num.F(cx)),
-                        ("y", Num.F(top + height / 2)));
+                            canvas.W.Element("text",
+                                TextMetrics.Truncate(
+                                    format(stages[i].Value) + " (" + NumberFormat.Percent(ofFirst, 0) + ")",
+                                    narrow - 12, 11),
+                                ("class", "lbl ctr mid qt" + bin), ("x", Num.F(cx)),
+                                ("y", Num.F(top + height / 2 + 8)));
+
+                            break;
+                        case >= 16:
+                            canvas.W.Element("text", label, ("class", "lbl ctr mid qt" + bin), ("x", Num.F(cx)),
+                                ("y", Num.F(top + height / 2)));
+
+                            break;
+                    }
                 }
 
                 canvas.Tooltip(cx, top + height / 2, rows);

@@ -102,7 +102,7 @@ namespace Accord.MachineLearning.DecisionTrees
         public RandomForest(int trees, int classes)
             : this()
         {
-            this.Trees = new DecisionTree[trees];
+            Trees = new DecisionTree[trees];
             NumberOfOutputs = classes;
             NumberOfClasses = classes;
         }
@@ -140,24 +140,24 @@ namespace Accord.MachineLearning.DecisionTrees
 
         private void init(DecisionTree[] trees)
         {
-            this.Trees = trees;
+            Trees = trees;
             NumberOfInputs = trees[0].NumberOfInputs;
             NumberOfOutputs = trees[0].NumberOfOutputs;
             NumberOfClasses = trees[0].NumberOfClasses;
 
-            for (var i = 0; i < trees.Length; i++)
+            foreach (var tree in trees)
             {
-                if (trees[i].NumberOfInputs != NumberOfInputs)
+                if (tree.NumberOfInputs != NumberOfInputs)
                 {
                     throw new Exception("The decision tree accepts less inputs than {0}".Format(NumberOfInputs));
                 }
 
-                if (trees[i].NumberOfClasses != NumberOfClasses)
+                if (tree.NumberOfClasses != NumberOfClasses)
                 {
                     throw new Exception("The decision tree recognizes less classes than {0}".Format(NumberOfClasses));
                 }
 
-                if (trees[i].NumberOfOutputs != NumberOfOutputs)
+                if (tree.NumberOfOutputs != NumberOfOutputs)
                 {
                     throw new Exception("The decision tree produces less outputs than {0}".Format(NumberOfOutputs));
                 }
@@ -191,9 +191,9 @@ namespace Accord.MachineLearning.DecisionTrees
             var responses = new int[NumberOfOutputs];
             if (ParallelOptions.MaxDegreeOfParallelism == 1)
             {
-                for (var i = 0; i < Trees.Length; i++)
+                foreach (var tree in Trees)
                 {
-                    var j = Trees[i].Decide(input);
+                    var j = tree.Decide(input);
                     if (j >= 0)
                     {
                         Interlocked.Increment(ref responses[j]);

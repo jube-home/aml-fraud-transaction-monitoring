@@ -25,7 +25,7 @@ namespace Jube.Validations.EntityAnalysisModelDictionaryKvp
         private const int MaxKvpKeyLength = 256;
 
         public EntityAnalysisModelDictionaryKvpDtoValidator(EntityAnalysisModelDictionaryRepository parentRepository,
-            EntityAnalysisModelDictionaryKvpRepository repository, int approvalsRequired,
+            EntityAnalysisModelDictionaryKvpRepository repository,
             IStringLocalizer localiser)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelDictionaryKvpDto>());
@@ -56,7 +56,7 @@ namespace Jube.Validations.EntityAnalysisModelDictionaryKvp
                     !await repository.ExistsLiveDuplicateAsync(model.EntityAnalysisModelDictionaryId, model.Id,
                         value, cancellation) &&
                     !await repository.ExistsUnresolvedDeletionAsync(model.EntityAnalysisModelDictionaryId, model.Id,
-                        value, approvalsRequired, cancellation))
+                        value, cancellation))
                 .WithMessage(_ => localiser[EntityAnalysisModelDictionaryKvpResources.KvpKeyDuplicate])
                 .WithErrorCode("KvpKeyDuplicate")
                 .When(p => !string.IsNullOrWhiteSpace(p.KvpKey));

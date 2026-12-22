@@ -259,9 +259,9 @@ namespace Accord.Statistics
 
             // compute skewness
             double b = 0; // Pewsey, Metrika, 2004
-            for (var i = 0; i < angles.Length; i++)
+            foreach (var angle in angles)
             {
-                b += System.Math.Sin(2 * Distance(angles[i], theta));
+                b += System.Math.Sin(2 * Distance(angle, theta));
             }
 
             b /= angles.Length;
@@ -291,9 +291,9 @@ namespace Accord.Statistics
 
             // compute skewness
             double k = 0;
-            for (var i = 0; i < angles.Length; i++) // Pewsey, Metrika, 2004
+            foreach (var angle in angles) // Pewsey, Metrika, 2004
             {
-                k += System.Math.Cos(2 * Distance(angles[i], theta));
+                k += System.Math.Cos(2 * Distance(angle, theta));
             }
 
             k /= angles.Length;
@@ -336,10 +336,10 @@ namespace Accord.Statistics
             double cbar = 0;
             double sbar = 0;
 
-            for (var i = 0; i < angles.Length; i++)
+            foreach (var angle in angles)
             {
-                cbar += System.Math.Cos(angles[i] * order);
-                sbar += System.Math.Sin(angles[i] * order);
+                cbar += System.Math.Cos(angle * order);
+                sbar += System.Math.Sin(angle * order);
             }
 
             return new Complex(cbar, sbar);
@@ -358,10 +358,10 @@ namespace Accord.Statistics
             cos = 0;
             sin = 0;
 
-            for (var i = 0; i < angles.Length; i++)
+            foreach (var angle in angles)
             {
-                cos += System.Math.Cos(angles[i]);
-                sin += System.Math.Sin(angles[i]);
+                cos += System.Math.Cos(angle);
+                sin += System.Math.Sin(angle);
             }
         }
 
@@ -372,8 +372,7 @@ namespace Accord.Statistics
         /// <returns>The mean direction of the given angles.</returns>
         public static double Mean(double[] angles)
         {
-            double cos, sin;
-            Sum(angles, out cos, out sin);
+            Sum(angles, out var cos, out var sin);
             return Mean(angles.Length, cos, sin);
         }
 
@@ -409,8 +408,7 @@ namespace Accord.Statistics
         /// <returns>The mean resultant vector length of the given angles.</returns>
         public static double Resultant(double[] angles)
         {
-            double cos, sin;
-            Sum(angles, out cos, out sin);
+            Sum(angles, out var cos, out var sin);
             return Resultant(angles.Length, cos, sin);
         }
 
@@ -462,8 +460,7 @@ namespace Accord.Statistics
         /// <returns>The variance of the given angles.</returns>
         public static double Variance(double[] angles)
         {
-            double cos, sin;
-            Sum(angles, out cos, out sin);
+            Sum(angles, out var cos, out var sin);
             return Variance(angles.Length, cos, sin);
         }
 
@@ -502,8 +499,7 @@ namespace Accord.Statistics
         /// <returns>The standard deviation of the given angles.</returns>
         public static double StandardDeviation(double[] angles)
         {
-            double cos, sin;
-            Sum(angles, out cos, out sin);
+            Sum(angles, out var cos, out var sin);
             return StandardDeviation(angles.Length, cos, sin);
         }
 
@@ -541,8 +537,7 @@ namespace Accord.Statistics
         /// <returns>The angular deviation of the given angles.</returns>
         public static double AngularDeviation(double[] angles)
         {
-            double cos, sin;
-            Sum(angles, out cos, out sin);
+            Sum(angles, out var cos, out var sin);
             return AngularDeviation(angles.Length, cos, sin);
         }
 
@@ -583,8 +578,7 @@ namespace Accord.Statistics
         /// <returns>The standard error of the given angles.</returns>
         public static double StandardError(double[] angles, double alpha)
         {
-            double cos, sin;
-            Sum(angles, out cos, out sin);
+            Sum(angles, out var cos, out var sin);
             return StandardError(angles.Length, cos, sin, alpha);
         }
 
@@ -614,11 +608,11 @@ namespace Accord.Statistics
 
             if (r < 0.9 && r > System.Math.Sqrt(c2 / 2 / n))
             {
-                t = System.Math.Sqrt(2 * n * (2 * R * R - n * c2) / (4 * n - c2)); // equ. 26.24
+                t = System.Math.Sqrt((double)2 * n * (2 * R * R - n * c2) / ((double)4 * n - c2)); // equ. 26.24
             }
             else if (r >= 0.9)
             {
-                t = System.Math.Sqrt(n * n - (n * n - R * R) * System.Math.Exp(c2 / n)); // equ. 26.25
+                t = System.Math.Sqrt((double)n * n - ((double)n * n - R * R) * System.Math.Exp(c2 / n)); // equ. 26.25
             }
             else
             {
@@ -927,8 +921,7 @@ namespace Accord.Statistics
         public static double Quartiles(double[] angles, out DoubleRange range, double median, bool wrap = true,
             QuantileMethod type = QuantileMethod.Default)
         {
-            double q1, q3;
-            var q2 = Quartiles(angles, out q1, out q3, median, wrap, type);
+            var q2 = Quartiles(angles, out var q1, out var q3, median, wrap, type);
 
             Debug.Assert(q2 == median);
 
@@ -966,8 +959,8 @@ namespace Accord.Statistics
 
             x.Quartiles(out q1, out q3, false, type, true);
 
-            q1 = q1 + median;
-            q3 = q3 + median;
+            q1 += median;
+            q3 += median;
 
             if (wrap)
             {
@@ -1003,9 +996,9 @@ namespace Accord.Statistics
         public static double Concentration(double[] angles, double mean)
         {
             double cos = 0;
-            for (var i = 0; i < angles.Length; i++)
+            foreach (var angle in angles)
             {
-                cos += System.Math.Cos(angles[i] - mean);
+                cos += System.Math.Cos(angle - mean);
             }
 
             return estimateKappa(cos / angles.Length);

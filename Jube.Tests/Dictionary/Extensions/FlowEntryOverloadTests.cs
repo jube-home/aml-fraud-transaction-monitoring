@@ -23,9 +23,10 @@ using Xunit;
 namespace Jube.Test.Dictionary.Extensions
 {
     [Trait("Category", "Unit")]
-    public sealed class FlowEntryOverloadTests
+    public sealed partial class FlowEntryOverloadTests
     {
-        private static readonly Regex stepName = new("^(Match|Reject|Break|Require|Ensure)[A-Z]");
+        [GeneratedRegex("^(Match|Reject|Break|Require|Ensure)[A-Z]")]
+        private static partial Regex StepName();
 
         private static readonly Type[] rawTypes =
             [typeof(double), typeof(int), typeof(string), typeof(DateTime), typeof(bool)];
@@ -43,7 +44,7 @@ namespace Jube.Test.Dictionary.Extensions
 
         private static IEnumerable<MethodInfo> TypedFlowSteps()
         {
-            return Extension().Where(m => !m.IsGenericMethodDefinition && stepName.IsMatch(m.Name) &&
+            return Extension().Where(m => !m.IsGenericMethodDefinition && StepName().IsMatch(m.Name) &&
                                           IsFlow(m.GetParameters()[0].ParameterType) &&
                                           rawTypes.Contains(m.GetParameters()[0].ParameterType
                                               .GetGenericArguments()[0]));
@@ -51,7 +52,7 @@ namespace Jube.Test.Dictionary.Extensions
 
         private static IEnumerable<MethodInfo> RawSteps()
         {
-            return Extension().Where(m => !m.IsGenericMethodDefinition && stepName.IsMatch(m.Name) &&
+            return Extension().Where(m => !m.IsGenericMethodDefinition && StepName().IsMatch(m.Name) &&
                                           rawTypes.Contains(m.GetParameters()[0].ParameterType));
         }
 
@@ -130,18 +131,13 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void NoRawOverloadNameCollidesWithAnInstanceOrStaticMemberOfItsReceiver()
         {
-            var collisions = new List<string>();
-
-            foreach (var overload in RawSteps())
-            {
-                var receiver = overload.GetParameters()[0].ParameterType;
-
-                if (receiver.GetMember(overload.Name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
-                        .Length > 0)
-                {
-                    collisions.Add(receiver.Name + "." + overload.Name);
-                }
-            }
+            var collisions = RawSteps()
+                .Select(overload => (Overload: overload, Receiver: overload.GetParameters()[0].ParameterType))
+                .Where(w => w.Receiver
+                    .GetMember(w.Overload.Name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
+                    .Length > 0)
+                .Select(w => w.Receiver.Name + "." + w.Overload.Name)
+                .ToList();
 
             collisions.Should().BeEmpty();
         }
@@ -150,7 +146,7 @@ namespace Jube.Test.Dictionary.Extensions
         public void NoRawOverloadNameCollidesWithAPlainExtensionOfTheSameReceiverAndShape()
         {
             var plain = Extension().Where(m => !IsFlow(m.GetParameters()[0].ParameterType))
-                .Where(m => !stepName.IsMatch(m.Name) || !rawTypes.Contains(m.GetParameters()[0].ParameterType))
+                .Where(m => !StepName().IsMatch(m.Name) || !rawTypes.Contains(m.GetParameters()[0].ParameterType))
                 .Select(m => m.Name + "/" + m.GetParameters()[0].ParameterType.Name)
                 .ToHashSet();
 
@@ -190,7 +186,7 @@ namespace Jube.Test.Dictionary.Extensions
             var overloads = Extension().Where(m => m.Name == name).ToList();
 
             overloads.Single(m => m.GetParameters()[0].ParameterType == typeof(double)).ReturnType
-                .Should().Be(typeof(double));
+                .Should().Be<double>();
 
             IsFlow(overloads.Single(m => m.GetParameters()[0].ParameterType == typeof(Flow<double>)).ReturnType)
                 .Should().BeTrue();
@@ -360,7 +356,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void StartOfAFlowIsTheSameTypeNotANestedFlow()
         {
-            Flow<double> flow = 5d.Start().Start().Start();
+            var flow = 5d.Start().Start().Start();
 
             flow.Value.Should().Be(5d);
         }

@@ -44,16 +44,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     name);
             }
 
-            if (finite)
+            if (!finite)
             {
-                for (var i = 0; i < values.Length; i++)
+                return;
+            }
+
+            for (var i = 0; i < values.Length; i++)
+            {
+                if (!double.IsFinite(values[i]))
                 {
-                    if (!double.IsFinite(values[i]))
-                    {
-                        throw new ArgumentException(
-                            $"'{name}' contains a NaN or infinite value at index {i}; remove or replace it before calling.",
-                            name);
-                    }
+                    throw new ArgumentException(
+                        $"'{name}' contains a NaN or infinite value at index {i}; remove or replace it before calling.",
+                        name);
                 }
             }
         }
@@ -93,16 +95,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                         name);
                 }
 
-                if (finite)
+                if (!finite)
                 {
-                    for (var j = 0; j < columns; j++)
+                    continue;
+                }
+
+                for (var j = 0; j < columns; j++)
+                {
+                    if (!double.IsFinite(matrix[i][j]))
                     {
-                        if (!double.IsFinite(matrix[i][j]))
-                        {
-                            throw new ArgumentException(
-                                $"'{name}' contains a NaN or infinite value at row {i}, column {j}; remove or replace it before calling.",
-                                name);
-                        }
+                        throw new ArgumentException(
+                            $"'{name}' contains a NaN or infinite value at row {i}, column {j}; remove or replace it before calling.",
+                            name);
                     }
                 }
             }
@@ -112,19 +116,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 throw new ArgumentException($"'{name}' must be square but is {rows} by {columns}.", name);
             }
 
-            if (symmetric)
+            if (!symmetric)
             {
-                for (var i = 0; i < rows; i++)
-                {
-                    for (var j = i + 1; j < columns; j++)
-                    {
-                        var scale = Math.Max(1.0, Math.Max(Math.Abs(matrix[i][j]), Math.Abs(matrix[j][i])));
+                return;
+            }
 
-                        if (Math.Abs(matrix[i][j] - matrix[j][i]) > 1e-9 * scale)
-                        {
-                            throw new ArgumentException(
-                                $"'{name}' must be symmetric but element ({i},{j}) differs from ({j},{i}).", name);
-                        }
+            for (var i = 0; i < rows; i++)
+            {
+                for (var j = i + 1; j < columns; j++)
+                {
+                    var scale = Math.Max(1.0, Math.Max(Math.Abs(matrix[i][j]), Math.Abs(matrix[j][i])));
+
+                    if (Math.Abs(matrix[i][j] - matrix[j][i]) > 1e-9 * scale)
+                    {
+                        throw new ArgumentException(
+                            $"'{name}' must be symmetric but element ({i},{j}) differs from ({j},{i}).", name);
                     }
                 }
             }

@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Jube.Analytics.Categorical;
 using Jube.Analytics.Categorical.Models;
+using Jube.Data.Helpers;
 using Jube.Engine.Exhaustive.Algorithms.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -108,14 +109,14 @@ namespace Jube.Engine.Exhaustive.Utilities
 
         internal static bool IsCandidateType(int dataTypeId, CategoricalOptions options, string name)
         {
-            return dataTypeId is 0 or 1 || options.Include.Contains(name, StringComparer.Ordinal);
+            return dataTypeId is 0 or 1 or 8 || options.Include.Contains(name, StringComparer.Ordinal);
         }
 
         internal static JToken SelectToken(JObject jObject, string path)
         {
             try
             {
-                return jObject.SelectToken(path);
+                return BoundedJsonPath.Select(jObject, path);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException)
             {

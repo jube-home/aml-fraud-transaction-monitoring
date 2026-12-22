@@ -34,16 +34,15 @@ namespace Jube.Charting.Charts
 
         public string Render()
         {
-            var s = Spec;
-            ChartLimits.Series(s.Curves.Count);
+            ChartLimits.Series(Spec.Curves.Count);
             var series = new List<PointSeries>();
             var legend = new List<string>();
             var highlights = new List<PointHighlight>();
             var refs = new List<ReferenceLine>();
 
-            for (var ci = 0; ci < s.Curves.Count; ci++)
+            for (var ci = 0; ci < Spec.Curves.Count; ci++)
             {
-                var c = s.Curves[ci];
+                var c = Spec.Curves[ci];
 
                 if (c.Recall.Count != c.Precision.Count)
                 {
@@ -75,26 +74,28 @@ namespace Jube.Charting.Charts
                         "No skill (prevalence " + NumberFormat.Value(prev) + ")"));
                 }
 
-                if (s.ShowThresholdPoints && c.Thresholds is not null && points.Length > 2)
+                if (!Spec.ShowThresholdPoints || c.Thresholds is null || points.Length <= 2)
                 {
-                    var step = Math.Max(1, (points.Length - 1) / HoverPoints);
+                    continue;
+                }
 
-                    for (var i = step; i < points.Length - 1; i += step)
-                    {
-                        var t = c.Thresholds[i];
+                var step = Math.Max(1, (points.Length - 1) / HoverPoints);
 
-                        highlights.Add(new PointHighlight(ci, points[i].X, points[i].Y,
-                            "Threshold " + (double.IsInfinity(t) ? "none" : NumberFormat.Value(t)) + "\nRecall " +
-                            NumberFormat.Value(points[i].X) + "\nPrecision " + NumberFormat.Value(points[i].Y), false));
-                    }
+                for (var i = step; i < points.Length - 1; i += step)
+                {
+                    var t = c.Thresholds[i];
+
+                    highlights.Add(new PointHighlight(ci, points[i].X, points[i].Y,
+                        "Threshold " + (double.IsInfinity(t) ? "none" : NumberFormat.Value(t)) + "\nRecall " +
+                        NumberFormat.Value(points[i].X) + "\nPrecision " + NumberFormat.Value(points[i].Y), false));
                 }
             }
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
-                XAxisTitle = s.Options.XAxisTitle ?? "Recall",
-                YAxisTitle = s.Options.YAxisTitle ?? "Precision",
-                Legend = s.Options.Legend == LegendPosition.Auto ? LegendPosition.Top : s.Options.Legend
+                XAxisTitle = Spec.Options.XAxisTitle ?? "Recall",
+                YAxisTitle = Spec.Options.YAxisTitle ?? "Precision",
+                Legend = Spec.Options.Legend == LegendPosition.Auto ? LegendPosition.Top : Spec.Options.Legend
             };
 
             return ChartRun.Execute(options, id => XyRenderer.Render(new XyModel

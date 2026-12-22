@@ -262,10 +262,7 @@ namespace Accord.Statistics.Models.Markov.Learning
             samples = x.Concatenate();
             Observations = x;
 
-            if (Model == null)
-            {
-                Model = Create(x);
-            }
+            Model ??= Create(x);
 
             MarkovHelperMethods.CheckObservationDimensions(x, Model);
 
@@ -285,10 +282,7 @@ namespace Accord.Statistics.Models.Markov.Learning
             LogKsi = new double[N][][,];
             LogGamma = new double[N][,];
             LogWeights = new double[N];
-            if (weights != null)
-            {
-                weights.Log(LogWeights);
-            }
+            weights?.Log(LogWeights);
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -344,9 +338,9 @@ namespace Accord.Statistics.Models.Markov.Learning
 #endif
                 {
                     var lnsum = double.NegativeInfinity;
-                    for (var k = 0; k < LogGamma.Length; k++)
+                    foreach (var gamma in LogGamma)
                     {
-                        lnsum = Special.LogSum(lnsum, LogGamma[k][0, i]);
+                        lnsum = Special.LogSum(lnsum, gamma[0, i]);
                     }
 
                     logP[i] = lnsum - logN;
@@ -454,7 +448,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                     {
                         for (var k = 0; k < states; k++)
                         {
-                            logGamma[t, k] = logGamma[t, k] - lnsum;
+                            logGamma[t, k] -= lnsum;
                         }
                     }
                 }
@@ -495,7 +489,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                 if (observations[i].Length == 0)
                 {
                     throw new ArgumentException("The observation at position {0} has zero length.".Format(i),
-                        "observations");
+                        nameof(observations));
                 }
             }
 
@@ -503,7 +497,7 @@ namespace Accord.Statistics.Models.Markov.Learning
             {
                 if (weights.Length != observations.Length)
                 {
-                    throw new DimensionMismatchException("weights");
+                    throw new DimensionMismatchException(nameof(weights));
                 }
             }
         }
@@ -553,7 +547,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                     {
                         for (var j = 0; j < states; j++)
                         {
-                            logKsi[t][i, j] = logKsi[t][i, j] - lnsum;
+                            logKsi[t][i, j] -= lnsum;
                         }
                     }
                 }
@@ -602,7 +596,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                 {
                     for (var w = 0; w < sampleWeights.Length; w++)
                     {
-                        sampleWeights[w] = sampleWeights[w] - lnsum;
+                        sampleWeights[w] -= lnsum;
                     }
 
                     // Convert to probabilities

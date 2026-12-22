@@ -254,7 +254,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             // Regress using Lower-Bound Newton-Raphson estimation

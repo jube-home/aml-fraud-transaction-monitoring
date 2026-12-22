@@ -42,40 +42,40 @@ namespace Jube.ResilientNpgsqlConnection
         }
 
         [AllowNull]
-        public override sealed string CommandText
+        public sealed override string CommandText
         {
-            get { return inner.CommandText; }
-            set { inner.CommandText = value; }
+            get => inner.CommandText;
+            set => inner.CommandText = value;
         }
 
         public override int CommandTimeout
         {
-            get { return inner.CommandTimeout; }
-            set { inner.CommandTimeout = value; }
+            get => inner.CommandTimeout;
+            set => inner.CommandTimeout = value;
         }
 
         public override CommandType CommandType
         {
-            get { return inner.CommandType; }
-            set { inner.CommandType = value; }
+            get => inner.CommandType;
+            set => inner.CommandType = value;
         }
 
         public override UpdateRowSource UpdatedRowSource
         {
-            get { return inner.UpdatedRowSource; }
-            set { inner.UpdatedRowSource = value; }
+            get => inner.UpdatedRowSource;
+            set => inner.UpdatedRowSource = value;
         }
 
         public override bool DesignTimeVisible
         {
-            get { return inner.DesignTimeVisible; }
-            set { inner.DesignTimeVisible = value; }
+            get => inner.DesignTimeVisible;
+            set => inner.DesignTimeVisible = value;
         }
 
         [AllowNull]
         protected override DbConnection DbConnection
         {
-            get { return inner.Connection!; }
+            get => inner.Connection!;
             set
             {
                 inner.Connection = value switch
@@ -89,16 +89,13 @@ namespace Jube.ResilientNpgsqlConnection
             }
         }
 
-        protected override DbParameterCollection DbParameterCollection
-        {
-            get { return inner.Parameters; }
-        }
+        protected override DbParameterCollection DbParameterCollection => inner.Parameters;
 
         [AllowNull]
         protected override DbTransaction DbTransaction
         {
-            get { return inner.Transaction!; }
-            set { inner.Transaction = (NpgsqlTransaction)value!; }
+            get => inner.Transaction!;
+            set => inner.Transaction = (NpgsqlTransaction)value!;
         }
 
         public override void Prepare()
@@ -106,29 +103,23 @@ namespace Jube.ResilientNpgsqlConnection
             inner.Prepare();
         }
 
-        public override async Task PrepareAsync(CancellationToken ct = default)
+        public override Task PrepareAsync(CancellationToken ct = default)
         {
-            await inner.PrepareAsync(ct).ConfigureAwait(false);
+            return inner.PrepareAsync(ct);
         }
 
-        public override async Task<int> ExecuteNonQueryAsync(CancellationToken ct)
+        public override Task<int> ExecuteNonQueryAsync(CancellationToken ct)
         {
-            if (inner.Transaction != null)
-            {
-                return await inner.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
-            }
-
-            return await policy.ExecuteAsync(_ => inner.ExecuteNonQueryAsync(ct), new Context()).ConfigureAwait(false);
+            return inner.Transaction != null
+                ? inner.ExecuteNonQueryAsync(ct)
+                : policy.ExecuteAsync(_ => inner.ExecuteNonQueryAsync(ct), new Context());
         }
 
-        public override async Task<object?> ExecuteScalarAsync(CancellationToken ct)
+        public override Task<object?> ExecuteScalarAsync(CancellationToken ct)
         {
-            if (inner.Transaction != null)
-            {
-                return await inner.ExecuteScalarAsync(ct).ConfigureAwait(false);
-            }
-
-            return await policy.ExecuteAsync(_ => inner.ExecuteScalarAsync(ct), new Context()).ConfigureAwait(false);
+            return inner.Transaction != null
+                ? inner.ExecuteScalarAsync(ct)
+                : policy.ExecuteAsync(_ => inner.ExecuteScalarAsync(ct), new Context());
         }
 
         protected override async Task<DbDataReader> ExecuteDbDataReaderAsync(CommandBehavior behavior,
@@ -146,17 +137,23 @@ namespace Jube.ResilientNpgsqlConnection
 
         public override int ExecuteNonQuery()
         {
+#pragma warning disable VSTHRD002
             return ExecuteNonQueryAsync(CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public override object? ExecuteScalar()
         {
+#pragma warning disable VSTHRD002
             return ExecuteScalarAsync(CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior)
         {
+#pragma warning disable VSTHRD002
             return ExecuteDbDataReaderAsync(behavior, CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public override void Cancel()
@@ -181,6 +178,8 @@ namespace Jube.ResilientNpgsqlConnection
 
         public override ValueTask DisposeAsync()
         {
+            GC.SuppressFinalize(this);
+
             return inner.DisposeAsync();
         }
     }

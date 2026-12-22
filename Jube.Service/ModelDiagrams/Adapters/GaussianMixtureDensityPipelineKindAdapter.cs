@@ -65,7 +65,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
                 groups.Add(new GaussianGroup(
                     "Component " + (k + 1) + " (" + ModelJson.Format(Math.Round(weight * 100, 1)) + "%)", weight, mean,
-                    GaussianPanels.Deviations(covariance.Select((r, i) => r[i]).ToArray(), "the component variances")));
+                    GaussianPanels.Deviations([.. covariance.Select((r, i) => r[i])], "the component variances")));
             }
 
             var standardise = ModelJson.Get(payload, "standardise") is { Type: JTokenType.Boolean } s &&
@@ -77,7 +77,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 ? " " + omitted + " constant variable" + (omitted == 1 ? " is" : "s are") + " not part of the density."
                 : "";
 
-            return GaussianPanels.Build(active.Select(i => names[i]).ToArray(), groups, true, options,
+            return GaussianPanels.Build([.. active.Select(i => names[i])], groups, true, options,
                 "Gaussian mixture density",
                 groups.Count + " components; each variable's density split into its weighted components",
                 "A Gaussian mixture density of " + groups.Count + " components over " + active.Length +

@@ -175,14 +175,9 @@ namespace Jube.Charting.More
             return p < 0.001 ? "< 0.001" : "= " + NumberFormat.Value(Math.Round(p, 3));
         }
 
-        private void DrawGroup(ChartCanvas canvas, SurvivalChartSpec s, SurvivalCurve curve, int gi, string name,
+        private static void DrawGroup(ChartCanvas canvas, SurvivalChartSpec s, SurvivalCurve curve, int gi, string name,
             IScale xs, IScale ys, Rect plot)
         {
-            double V(double v)
-            {
-                return s.Cumulative ? 1 - v : v;
-            }
-
             var steps = curve.Steps;
             var endTime = Math.Max(curve.MaxTime, steps.Count > 0 ? steps[^1].Time : 0);
             var px = new List<double>();
@@ -204,11 +199,6 @@ namespace Jube.Charting.More
             }
 
             var xEnd = Math.Min(xs.Map(endTime), plot.Right);
-
-            double Next(int k)
-            {
-                return k + 1 < px.Count ? px[k + 1] : Math.Max(xEnd, px[k]);
-            }
 
             canvas.OpenSeries(gi);
 
@@ -330,6 +320,18 @@ namespace Jube.Charting.More
             }
 
             canvas.W.Close();
+
+            return;
+
+            double V(double v)
+            {
+                return s.Cumulative ? 1 - v : v;
+            }
+
+            double Next(int k)
+            {
+                return k + 1 < px.Count ? px[k + 1] : Math.Max(xEnd, px[k]);
+            }
         }
     }
 }

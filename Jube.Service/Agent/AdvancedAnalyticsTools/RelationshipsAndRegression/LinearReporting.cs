@@ -37,25 +37,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             var p = x.Length == 0 ? 0 : x[0].Length;
 
-            if (p == 0)
+            switch (p)
             {
-                return Array.Empty<double>();
-            }
-
-            if (p == 1)
-            {
-                return new[] { 1d };
+                case 0:
+                    return [];
+                case 1:
+                    return [1d];
             }
 
             try
             {
                 var inverse = x.Correlation().Inverse();
 
-                return Enumerable.Range(0, p).Select(i => inverse[i][i]).ToArray();
+                return [.. Enumerable.Range(0, p).Select(i => inverse[i][i])];
             }
             catch (Exception)
             {
-                return Enumerable.Repeat(double.NaN, p).ToArray();
+                return [.. Enumerable.Repeat(double.NaN, p)];
             }
         }
 
@@ -159,7 +157,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 Residuals = includeSeries ? fit.Residuals : null,
                 Predictions = predictions,
                 XCentre = xCentre,
-                Warnings = warnings.ToArray()
+                Warnings = [.. warnings]
             };
         }
 
@@ -206,35 +204,35 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double[][] PolynomialDesign(double[] x, int degree, double centre)
         {
-            return x.Select(v =>
-            {
-                var row = new double[degree];
-                var t = v - centre;
-
-                for (var k = 0; k < degree; k++)
+            return
+            [
+                .. x.Select(v =>
                 {
-                    row[k] = Math.Pow(t, k + 1);
-                }
+                    var row = new double[degree];
+                    var t = v - centre;
 
-                return row;
-            }).ToArray();
+                    for (var k = 0; k < degree; k++)
+                    {
+                        row[k] = Math.Pow(t, k + 1);
+                    }
+
+                    return row;
+                })
+            ];
         }
 
         public static string[] PolynomialTerms(int degree, bool centred)
         {
             var baseName = centred ? "(x-centre)" : "x";
 
-            return Enumerable.Range(1, degree).Select(k => k == 1 ? baseName : $"{baseName}^{k}").ToArray();
+            return [.. Enumerable.Range(1, degree).Select(k => k == 1 ? baseName : $"{baseName}^{k}")];
         }
 
         public static void RequireAll(double[][] rows, string name)
         {
-            foreach (var row in rows)
+            if (rows.Any(row => row.Any(v => double.IsNaN(v) || double.IsInfinity(v))))
             {
-                if (row.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
-                {
-                    throw new ArgumentException($"{name} must contain finite numbers only.", name);
-                }
+                throw new ArgumentException($"{name} must contain finite numbers only.", name);
             }
         }
     }

@@ -169,7 +169,7 @@ namespace Accord.Math.Optimization
         {
             if (!quadraticTerms.IsSquare())
             {
-                throw new DimensionMismatchException("quadraticTerms", "The matrix must be square.");
+                throw new DimensionMismatchException(nameof(quadraticTerms), "The matrix must be square.");
             }
 
             if (!quadraticTerms.IsSymmetric(rtol: 1e-6))
@@ -179,7 +179,7 @@ namespace Accord.Math.Optimization
 
             if (quadraticTerms.Rows() != linearTerms.Length)
             {
-                throw new DimensionMismatchException("linearTerms",
+                throw new DimensionMismatchException(nameof(linearTerms),
                     "The vector of linear terms must have the same length as the Hessian matrix side.");
             }
 
@@ -193,7 +193,7 @@ namespace Accord.Math.Optimization
             }
             else if (variables.Length != linearTerms.Length)
             {
-                throw new DimensionMismatchException("variables",
+                throw new DimensionMismatchException(nameof(variables),
                     "The vector of variable names must have the same length as the vector of linear terms.");
             }
 
@@ -382,7 +382,7 @@ namespace Accord.Math.Optimization
         /// </returns>
         public override string ToString()
         {
-            var simpleString = string.Format("{0}-dimensional quadratic objective function", NumberOfVariables);
+            var simpleString = $"{NumberOfVariables}-dimensional quadratic objective function";
 
             const int MaxTerms = 15;
             var terms = 0;
@@ -592,19 +592,13 @@ namespace Accord.Math.Optimization
         /// </returns>
         public static QuadraticObjectiveFunction operator +(QuadraticObjectiveFunction a, QuadraticObjectiveFunction b)
         {
-            if (a == null)
-            {
-                throw new ArgumentNullException("a");
-            }
+            ArgumentNullException.ThrowIfNull(a);
 
-            if (b == null)
-            {
-                throw new ArgumentNullException("b");
-            }
+            ArgumentNullException.ThrowIfNull(b);
 
             if (a.NumberOfVariables != b.NumberOfVariables)
             {
-                throw new DimensionMismatchException("b",
+                throw new DimensionMismatchException(nameof(b),
                     "The quadratic objective functions must have the same number of variables.");
             }
 
@@ -623,7 +617,7 @@ namespace Accord.Math.Optimization
             }
             else
             {
-                variables = new string[0];
+                variables = [];
             }
 
             return new QuadraticObjectiveFunction(quadraticTerms, linearTerms, variables)
@@ -644,19 +638,13 @@ namespace Accord.Math.Optimization
         /// </returns>
         public static QuadraticObjectiveFunction operator -(QuadraticObjectiveFunction a, QuadraticObjectiveFunction b)
         {
-            if (a == null)
-            {
-                throw new ArgumentNullException("a");
-            }
+            ArgumentNullException.ThrowIfNull(a);
 
-            if (b == null)
-            {
-                throw new ArgumentNullException("b");
-            }
+            ArgumentNullException.ThrowIfNull(b);
 
             if (a.NumberOfVariables != b.NumberOfVariables)
             {
-                throw new DimensionMismatchException("b",
+                throw new DimensionMismatchException(nameof(b),
                     "The quadratic objective functions must have the same number of variables.");
             }
 
@@ -675,7 +663,7 @@ namespace Accord.Math.Optimization
             }
             else
             {
-                variables = new string[0];
+                variables = [];
             }
 
             return new QuadraticObjectiveFunction(quadraticTerms, linearTerms, variables)

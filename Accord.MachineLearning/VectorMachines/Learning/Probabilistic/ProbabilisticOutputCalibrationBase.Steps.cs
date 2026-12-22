@@ -41,9 +41,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             positives = 0;
             negatives = 0;
 
-            for (var i = 0; i < outputs.Length; i++)
+            foreach (var output in outputs)
             {
-                if (outputs[i])
+                if (output)
                 {
                     positives++;
                 }

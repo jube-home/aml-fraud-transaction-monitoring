@@ -21,6 +21,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository.Interfaces;
 using Jube.Data.Repository.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 
 namespace Jube.Data.Repository
@@ -187,7 +188,7 @@ namespace Jube.Data.Repository
         public async Task<bool> NameExistsAsync(string name, DatasetKind? exceptKind = null, int? exceptId = null,
             CancellationToken token = default)
         {
-            var lower = name.ToLower();
+            var lower = name.ToLowerInvariant();
             var csvExcept = exceptKind == DatasetKind.Csv ? exceptId : null;
             var jsonExcept = exceptKind == DatasetKind.Json ? exceptId : null;
 
@@ -215,8 +216,6 @@ namespace Jube.Data.Repository
                 return false;
             }
 
-            await DeleteRowsAsync(kind, [id], token).ConfigureAwait(false);
-
             if (kind == DatasetKind.Csv)
             {
                 await SoftDeleteAsync<ExhaustiveInstanceCsv>([id], null, token).ConfigureAwait(false);
@@ -229,23 +228,8 @@ namespace Jube.Data.Repository
             return true;
         }
 
-        public async Task PurgeAsync(DatasetKind kind, int id, CancellationToken token = default)
-        {
-            await DeleteRowsAsync(kind, [id], token).ConfigureAwait(false);
-
-            if (kind == DatasetKind.Csv)
-            {
-                await dbContext.ExhaustiveInstanceCsv.Where(w => w.Id == id).DeleteAsync(token).ConfigureAwait(false);
-            }
-            else
-            {
-                await dbContext.ExhaustiveInstanceJson.Where(w => w.Id == id).DeleteAsync(token)
-                    .ConfigureAwait(false);
-            }
-        }
-
         public async Task<List<(IDatasetStore Dataset, List<IDatasetRow> Rows)>> GetForExportAsync(DatasetKind kind,
-            int maxRowsPerClass = ExportMaxRowsPerClass, CancellationToken token = default)
+            int maxRowsPerClass = ExportMaxRowsPerClass, bool includeRows = true, CancellationToken token = default)
         {
             var result = new List<(IDatasetStore, List<IDatasetRow>)>();
 
@@ -254,6 +238,13 @@ namespace Jube.Data.Repository
 
             foreach (var dataset in datasets)
             {
+                if (!includeRows)
+                {
+                    result.Add((dataset, []));
+
+                    continue;
+                }
+
                 var reference = DatasetStores.ReferenceOf(dataset);
 
                 var sql =
@@ -304,7 +295,6 @@ namespace Jube.Data.Repository
                             && (d.Deleted == 0 || d.Deleted == null))
                 .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
 
-            await DeleteRowsAsync(DatasetKind.Csv, csvIds, token).ConfigureAwait(false);
             await SoftDeleteAsync<ExhaustiveInstanceCsv>(csvIds, importId, token).ConfigureAwait(false);
 
             var jsonIds = await dbContext.ExhaustiveInstanceJson
@@ -312,7 +302,6 @@ namespace Jube.Data.Repository
                             && (d.Deleted == 0 || d.Deleted == null))
                 .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
 
-            await DeleteRowsAsync(DatasetKind.Json, jsonIds, token).ConfigureAwait(false);
             await SoftDeleteAsync<ExhaustiveInstanceJson>(jsonIds, importId, token).ConfigureAwait(false);
         }
 
@@ -368,20 +357,6 @@ namespace Jube.Data.Repository
             return importId.HasValue
                 ? query.Set(s => s.ImportId, importId).UpdateAsync(token)
                 : query.UpdateAsync(token);
-        }
-
-        private async Task DeleteRowsAsync(DatasetKind kind, List<int> ids, CancellationToken token)
-        {
-            if (kind == DatasetKind.Csv)
-            {
-                await dbContext.ExhaustiveInstanceCsvRow.Where(w => ids.Contains(w.DatasetId)).DeleteAsync(token)
-                    .ConfigureAwait(false);
-            }
-            else
-            {
-                await dbContext.ExhaustiveInstanceJsonRow.Where(w => ids.Contains(w.DatasetId)).DeleteAsync(token)
-                    .ConfigureAwait(false);
-            }
         }
     }
 }

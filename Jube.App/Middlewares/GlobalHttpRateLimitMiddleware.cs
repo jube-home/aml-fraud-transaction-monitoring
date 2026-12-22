@@ -14,6 +14,7 @@
 namespace Jube.App.Middlewares
 {
     using System;
+    using System.Globalization;
     using System.Threading.Tasks;
     using Jube.Cache;
     using Microsoft.AspNetCore.Http;
@@ -65,7 +66,10 @@ namespace Jube.App.Middlewares
 
         private static TimeSpan ComputeWindow(string interval, string intervalValue)
         {
-            var parsedValue = double.TryParse(intervalValue, out var value) ? value : 60;
+            var parsedValue = double.TryParse(intervalValue, NumberStyles.Float | NumberStyles.AllowThousands,
+                CultureInfo.InvariantCulture, out var value)
+                ? value
+                : 60;
 
             return interval switch
             {

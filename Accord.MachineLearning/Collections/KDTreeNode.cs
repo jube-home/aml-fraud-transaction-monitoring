@@ -111,6 +111,16 @@ namespace Accord.Collections
             return this == other;
         }
 
+        public override bool Equals(object obj)
+        {
+            return base.Equals(obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
         /// <summary>
         ///     Returns a <see cref="System.String" /> that represents this instance.
         /// </summary>

@@ -182,7 +182,7 @@ namespace Jube.Test.Service.Query.Icons
 
             var result = await service.GetAsync();
 
-            result.Should().AllBeOfType<IconDto>();
+            result.Should().AllBeOfType<IconsDto>();
             result.Select(r => r.Name).Should().BeEquivalentTo("a.png", "b.svg", "c.ico");
 
             result.Select(r => r.Name).Should().Equal(

@@ -46,14 +46,10 @@ namespace Jube.Data.Query.EntityApproval
 
             var selected = new HashSet<int>();
 
-            foreach (var subject in subjects)
+            foreach (var subject in subjects.Where(subject =>
+                         matches([.. rows.Where(r => r.EntityId == subject.EntityId)], subject)))
             {
-                var entityRows = rows.Where(r => r.EntityId == subject.EntityId).ToList();
-
-                if (matches(entityRows, subject))
-                {
-                    selected.Add(subject.EntityId);
-                }
+                selected.Add(subject.EntityId);
             }
 
             return selected;

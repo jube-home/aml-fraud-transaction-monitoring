@@ -20,7 +20,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Models;
     using Poco;
 
@@ -39,7 +39,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                     s.EntityAnalysisModelGuid, s.EntityAnalysisModel.Name, s.CreatedDate, s.Instance,
                     s.ModelInvoke, s.GatewayMatch, s.ResponseElevation, s.ResponseElevationSum,
                     s.ActivationWatcher, s.ResponseElevationLimit, s.ModelTotalResponseTime,
-                    s.MinResponseTimeMicroseconds, s.MaxResponseTimeMicroseconds, s.ArchiveWalPendingCount))
+                    s.MinResponseTimeMicroseconds, s.MaxResponseTimeMicroseconds,
+                    s.ResponseElevationValueGatewayLimit, s.ResponseElevationValueLimit))
                 .ToListAsync(token).ConfigureAwait(false);
 
             var total = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
@@ -47,8 +48,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
 
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var modelInvoke = statisticsRows.Select(s => (double)s.ModelInvoke.GetValueOrDefault())
                 .ToArray();
@@ -73,6 +74,14 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 .Select(s => (double)s.ResponseElevationLimit.GetValueOrDefault())
                 .ToArray();
 
+            var responseElevationValueGatewayLimit = statisticsRows
+                .Select(s => (double)s.ResponseElevationValueGatewayLimit.GetValueOrDefault())
+                .ToArray();
+
+            var responseElevationValueLimit = statisticsRows
+                .Select(s => (double)s.ResponseElevationValueLimit.GetValueOrDefault())
+                .ToArray();
+
             var modelTotalResponseTime = statisticsRows.Select(s => (double)s.ModelTotalResponseTime)
                 .ToArray();
 
@@ -84,10 +93,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 .Select(s => (double)s.MaxResponseTimeMicroseconds.GetValueOrDefault())
                 .ToArray();
 
-            var archiveWalPendingCount = statisticsRows
-                .Select(s => (double)s.ArchiveWalPendingCount.GetValueOrDefault())
-                .ToArray();
-
             var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
             {
                 ["modelInvoke"] = modelInvoke,
@@ -96,10 +101,11 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 ["responseElevationSum"] = responseElevationSum,
                 ["activationWatcher"] = activationWatcher,
                 ["responseElevationLimit"] = responseElevationLimit,
+                ["responseElevationValueGatewayLimit"] = responseElevationValueGatewayLimit,
+                ["responseElevationValueLimit"] = responseElevationValueLimit,
                 ["modelTotalResponseTime"] = modelTotalResponseTime,
                 ["minResponseTimeMicroseconds"] = minResponseTimeMicroseconds,
-                ["maxResponseTimeMicroseconds"] = maxResponseTimeMicroseconds,
-                ["archiveWalPendingCount"] = archiveWalPendingCount
+                ["maxResponseTimeMicroseconds"] = maxResponseTimeMicroseconds
             });
 
             return new GetEntityAnalysisModelProcessingCounterListQueryDto
@@ -128,6 +134,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
 
             if (!string.IsNullOrWhiteSpace(search))
             {
+                // ReSharper disable once CA1862
                 query = query.Where(w => w.EntityAnalysisModel.Name.ToLower().Contains(search.ToLower()));
             }
 
@@ -142,7 +149,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
         private static IOrderedQueryable<EntityAnalysisModelProcessingCounter> ApplySort(
             IQueryable<EntityAnalysisModelProcessingCounter> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -155,11 +162,14 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 "responseElevationSum" => query.OrderByField(o => o.ResponseElevationSum, descending),
                 "activationWatcher" => query.OrderByField(o => o.ActivationWatcher, descending),
                 "responseElevationLimit" => query.OrderByField(o => o.ResponseElevationLimit, descending),
+                "responseElevationValueGatewayLimit" => query.OrderByField(o => o.ResponseElevationValueGatewayLimit,
+                    descending),
+                "responseElevationValueLimit" => query.OrderByField(o => o.ResponseElevationValueLimit, descending),
                 "modelTotalResponseTime" => query.OrderByField(o => o.ModelTotalResponseTime, descending),
                 "minResponseTimeMicroseconds" => query.OrderByField(o => o.MinResponseTimeMicroseconds, descending),
                 "maxResponseTimeMicroseconds" => query.OrderByField(o => o.MaxResponseTimeMicroseconds, descending),
-                "archiveWalPendingCount" => query.OrderByField(o => o.ArchiveWalPendingCount, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

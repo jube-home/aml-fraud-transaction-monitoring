@@ -26,7 +26,8 @@ namespace Jube.Test.AskJooby
         public void TheRequestExposesEverySwitchTheExportItselfSupports()
         {
             var exported = typeof(ExportOptions).GetProperties()
-                .Where(property => property.PropertyType == typeof(bool))
+                .Where(property =>
+                    property.PropertyType == typeof(bool) && property.Name != nameof(ExportOptions.Exhaustive))
                 .Select(property => property.Name);
 
             var requestable = typeof(PreservationSnapshotRequestDto).GetProperties()
@@ -38,10 +39,13 @@ namespace Jube.Test.AskJooby
                 "a snapshot body that cannot be asked to include something is a rollback that deletes it: "
                 + "recovery removes whatever the body does not hold, so an export switch with no way to "
                 + "request it is silent data loss rather than a smaller snapshot");
+
+            requestable.Should().NotContain(nameof(ExportOptions.Exhaustive),
+                "a snapshot always carries Exhaustive, as one without it could not restore what it recorded");
         }
 
         [Fact]
-        public void EverythingButTheLargestIsIncludedUnlessTheCallerSaysOtherwise()
+        public void EverythingIsIncludedUnlessTheCallerSaysOtherwise()
         {
             var request = new PreservationSnapshotRequestDto();
 
@@ -51,6 +55,9 @@ namespace Jube.Test.AskJooby
             request.Roles.Should().BeTrue("a rollback without roles loses the permission model");
             request.AdvancedAnalytics.Should().BeTrue(
                 "a rollback without them loses trained models and their training history");
+            request.ExhaustiveTrainingDetail.Should().BeTrue();
+            request.DatasetUploadContent.Should().BeTrue();
+            request.ExhaustiveDatasetRows.Should().BeTrue();
         }
     }
 }

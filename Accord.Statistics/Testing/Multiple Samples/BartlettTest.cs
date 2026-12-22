@@ -83,10 +83,10 @@ namespace Accord.Statistics.Testing
             var Sp = Measures.PooledVariance(samples);
 
             double sum1 = 0; // Numerator sum
-            for (var i = 0; i < samples.Length; i++)
+            foreach (var sample in samples)
             {
-                var n = samples[i].Length;
-                var s = samples[i].Variance();
+                var n = sample.Length;
+                var s = sample.Variance();
                 var logs = System.Math.Log(s);
 
                 sum1 += (n - 1.0) * logs;
@@ -94,9 +94,9 @@ namespace Accord.Statistics.Testing
             }
 
             double sum2 = 0; // Denominator sum
-            for (var i = 0; i < samples.Length; i++)
+            foreach (var sample in samples)
             {
-                var n = samples[i].Length;
+                var n = sample.Length;
                 sum2 += 1.0 / (n - 1);
             }
 

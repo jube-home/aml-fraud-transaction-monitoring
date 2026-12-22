@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró el caso o no tiene acceso a él.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>El caso está cerrado, por lo que su lista de verificación ya no se puede modificar.</value>
+  </data>
+    <data name="NotLockHolder" xml:space="preserve">
+    <value>Solo el usuario que tiene asignado el caso puede marcar o desmarcar los elementos de su lista de verificación.</value>
+  </data>
+    <data name="ItemNotFound" xml:space="preserve">
+    <value>No se encontró el elemento de la lista de verificación en este caso.</value>
+  </data>
+    <data name="ItemNotShown" xml:space="preserve">
+    <value>Este elemento no se muestra actualmente en el caso, por lo que no se puede marcar.</value>
+  </data>
+    <data name="ItemAlreadyDone" xml:space="preserve">
+    <value>Este elemento ya se ha marcado.</value>
+  </data>
+    <data name="ItemNotDone" xml:space="preserve">
+    <value>Este elemento no se ha marcado, por lo que no hay nada que desmarcar.</value>
+  </data>
+    <data name="ValidationFailedDefault" xml:space="preserve">
+    <value>No se cumple la condición para marcar este elemento.</value>
+  </data>
+    <data name="OverrideForbidden" xml:space="preserve">
+    <value>No tiene permiso para anular el control de la lista de verificación.</value>
+  </data>
+    <data name="OverrideReasonRequired" xml:space="preserve">
+    <value>Se requiere un motivo para anular el control de la lista de verificación.</value>
+  </data>
+    <data name="OverrideReasonTooLong" xml:space="preserve">
+    <value>El motivo no debe superar los 1000 caracteres.</value>
+  </data>
+    <data name="OverrideHolderCannotOverride" xml:space="preserve">
+    <value>El usuario que tiene asignado el caso no puede anular el control de su lista de verificación; debe hacerlo un supervisor.</value>
+  </data>
+    <data name="OverrideNothingOpen" xml:space="preserve">
+    <value>No hay elementos abiertos en la lista de verificación, por lo que no hay nada que anular.</value>
+  </data>
+    <data name="OverrideAlreadyGranted" xml:space="preserve">
+    <value>Ya se ha concedido una anulación para el estado en el que se encuentra el caso.</value>
+  </data>
+</root>

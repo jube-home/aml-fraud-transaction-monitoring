@@ -49,17 +49,20 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceVariableStatistics
             IEnumerable<Jube.Data.Query.GetExhaustiveSearchInstanceVariableStatisticsQuery.
                 GetExhaustiveSearchInstanceVariableStatisticsQueryDto> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
 
         private static List<ExhaustiveSearchInstanceVariableStatisticsBinDto> Bins(
             IEnumerable<Jube.Data.Query.GetExhaustiveSearchInstanceVariableStatisticsQuery.HistogramBin>
                 source)
         {
-            return source.Select(b => new ExhaustiveSearchInstanceVariableStatisticsBinDto
-            {
-                Start = FiniteNumber.Of(b.Start), End = FiniteNumber.Of(b.End), Frequency = b.Frequency
-            }).ToList();
+            return
+            [
+                .. source.Select(b => new ExhaustiveSearchInstanceVariableStatisticsBinDto
+                {
+                    Start = FiniteNumber.Of(b.Start), End = FiniteNumber.Of(b.End), Frequency = b.Frequency
+                })
+            ];
         }
 
         private static ExhaustiveSearchInstanceVariableStatisticsSummaryDto? Summary(

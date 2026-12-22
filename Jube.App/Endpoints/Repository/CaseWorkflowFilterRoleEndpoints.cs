@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -39,6 +40,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseWorkflowFilterRoleService.RequiredPermissions)
                 .WithTags("CaseWorkflowFilterRole");
 
             group.MapGet("ByCaseWorkflowFilterGuid/{guid:guid}", ByCaseWorkflowFilterGuidAsync)

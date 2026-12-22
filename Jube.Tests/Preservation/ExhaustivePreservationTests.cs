@@ -19,7 +19,7 @@ using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Preservation
@@ -38,7 +38,7 @@ namespace Jube.Test.Preservation
                 : 1 + parentIndex % 2;
         }
 
-        private static async Task<Dictionary<Type, List<object>>> SeedTreeAsync(DbContext db, int modelId, int counter)
+        internal static async Task<Dictionary<Type, List<object>>> SeedTreeAsync(DbContext db, int modelId, int counter)
         {
             var rows = new Dictionary<Type, List<object>>();
 
@@ -87,16 +87,17 @@ namespace Jube.Test.Preservation
             return rows;
         }
 
-        private static async Task<Dictionary<Type, List<object>>> CollectAsync(DbContext db, int modelId)
+        internal static async Task<Dictionary<Type, List<object>>> CollectAsync(DbContext db, int modelId)
         {
-            var rows = new Dictionary<Type, List<object>>();
-
-            rows[typeof(ExhaustiveSearchInstance)] =
-            [
-                .. (await db.ExhaustiveSearchInstance
-                    .Where(w => w.EntityAnalysisModelId == modelId && (w.Deleted == 0 || w.Deleted == null))
-                    .OrderBy(o => o.Id).ToListAsync()).Cast<object>()
-            ];
+            var rows = new Dictionary<Type, List<object>>
+            {
+                [typeof(ExhaustiveSearchInstance)] =
+                [
+                    .. await db.ExhaustiveSearchInstance
+                        .Where(w => w.EntityAnalysisModelId == modelId && (w.Deleted == 0 || w.Deleted == null))
+                        .OrderBy(o => o.Id).ToListAsync()
+                ]
+            };
 
             foreach (var primary in ExhaustiveTreeSpec.Links.Where(w => w.Primary))
             {
@@ -109,7 +110,7 @@ namespace Jube.Test.Preservation
             return rows;
         }
 
-        private static List<string> Signatures(Dictionary<Type, List<object>> rows, Type type)
+        internal static List<string> Signatures(Dictionary<Type, List<object>> rows, Type type)
         {
             return [.. rows[type].Select(ExhaustiveTreeSpec.Signature).Order(StringComparer.Ordinal)];
         }
@@ -168,7 +169,7 @@ namespace Jube.Test.Preservation
             var sourceBefore = await CollectAsync(db, sourceModel);
 
             var bytes = await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor(true,
-                false));
+                false, trainingDetail: true));
 
             await harness.ImportAsync(target, bytes);
 
@@ -203,7 +204,7 @@ namespace Jube.Test.Preservation
             var seeded = await SeedTreeAsync(db, sourceModel, 0);
 
             var wrapper = PreservationHarness.Decrypt(await harness.ExportAsync(source,
-                PreservationHarness.ExportOptionsFor(true, false)));
+                PreservationHarness.ExportOptionsFor(true, false, trainingDetail: true)));
 
             var instance = wrapper.Payload!.EntityAnalysisModel!.Single().ExhaustiveSearchInstance.Single();
 
@@ -265,17 +266,16 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task PeekCarriesTheExhaustiveAndAnalyticsCollectionsAsync()
+        public async Task LivePayloadCarriesTheExhaustiveAndAnalyticsCollectionsAsync()
         {
             var tenant = await harness.CreateTenantAsync("Pk");
             var modelId = await harness.CreateModelAsync(tenant, "Pk");
             await using var db = fx.GetDbContext();
             await SeedTreeAsync(db, modelId, 0);
             await AdvancedAnalyticsSeed.SeedAsync(db, tenant.Id, modelId, "Pk");
-            var service = await PreservationHarness.BuildServiceAsync(db, tenant.UserName);
-
-            var json = await service.ExportPeekAsync(true, false, false, false, true);
-            var without = await service.ExportPeekAsync(true, false, false, false);
+            var json = await PreservationHarness.LiveJsonAsync(db, tenant.UserName, true, false, false, false,
+                advancedAnalytics: true);
+            var without = await PreservationHarness.LiveJsonAsync(db, tenant.UserName, true, false, false, false);
 
             json.Should().Contain("ExhaustiveSearchInstancePrescriptionHistogram");
             json.Should().Contain("TrainedModelVersions");

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260126115400)]
-    public class GitHubIssueBranch104 : Migration
+    public class GitHubIssueBranch104 : AnnouncedMigration
     {
         public override void Up()
         {
@@ -29,8 +30,6 @@ namespace Jube.Migrations.Branches
             CreateCaseWorkflowXPathRole();
             CreateCaseWorkflowFilterRole();
             CreateVisualisationRegistryRole();
-            CreateVisualisationRegistryDatasourceRole();
-            CreateVisualisationRegistryParameterRole();
             InvalidateSessionCaseSearchCompiledSql();
         }
 
@@ -42,88 +41,6 @@ namespace Jube.Migrations.Branches
         {
             Execute.Sql(
                 "UPDATE \"SessionCaseSearchCompiledSql\" SET \"Rebuild\" = 1 WHERE \"Rebuild\" = 0 OR \"Rebuild\" IS NULL;");
-        }
-
-        private void CreateVisualisationRegistryParameterRole()
-        {
-            Create.Table("VisualisationRegistryParameterRole")
-                .WithColumn("Id").AsInt64().PrimaryKey().Identity()
-                .WithColumn("Guid").AsGuid().Nullable()
-                .WithColumn("VisualisationRegistryParameterGuid").AsGuid().Nullable()
-                .WithColumn("RoleRegistryGuid").AsGuid().Nullable()
-                .WithColumn("CreatedDate").AsDateTime2().Nullable()
-                .WithColumn("CreatedUser").AsString().Nullable()
-                .WithColumn("Deleted").AsByte().Nullable()
-                .WithColumn("DeletedDate").AsDateTime2().Nullable()
-                .WithColumn("DeletedUser").AsString().Nullable()
-                .WithColumn("Version").AsInt32().Nullable()
-                .WithColumn("ImportId").AsInt32().Nullable();
-
-            Create.Index().OnTable("VisualisationRegistryParameterRole").OnColumn("VisualisationRegistryParameterGuid")
-                .Ascending().OnColumn("RoleRegistryGuid");
-
-            Execute.Sql(""" 
-                        insert into "VisualisationRegistryParameterRole"("RoleRegistryGuid", 
-                                                                "VisualisationRegistryParameterGuid", 
-                                                                "Guid",
-                                                                "CreatedDate",
-                                                                "CreatedUser",
-                                                                "Version")
-                        select r."Guid" as "RoleRegistryGuid", 
-                               w."Guid" as "VisualisationRegistryParameterGuid", 
-                               gen_random_uuid() as "Guid",
-                               now() as "CreatedDate",
-                               'Administrator' as "CreatedUser",
-                               1 as "Version"
-                        FROM "RoleRegistry" r,
-                             "VisualisationRegistryParameter" w
-                        where r."Id" = 1
-                         and w."Deleted" is null
-                        or w."Deleted" = 0
-                         and r."Deleted" is null
-                        or r."Deleted" = 0
-                        """);
-        }
-
-        private void CreateVisualisationRegistryDatasourceRole()
-        {
-            Create.Table("VisualisationRegistryDatasourceRole")
-                .WithColumn("Id").AsInt64().PrimaryKey().Identity()
-                .WithColumn("Guid").AsGuid().Nullable()
-                .WithColumn("VisualisationRegistryDatasourceGuid").AsGuid().Nullable()
-                .WithColumn("RoleRegistryGuid").AsGuid().Nullable()
-                .WithColumn("CreatedDate").AsDateTime2().Nullable()
-                .WithColumn("CreatedUser").AsString().Nullable()
-                .WithColumn("Deleted").AsByte().Nullable()
-                .WithColumn("DeletedDate").AsDateTime2().Nullable()
-                .WithColumn("DeletedUser").AsString().Nullable()
-                .WithColumn("Version").AsInt32().Nullable()
-                .WithColumn("ImportId").AsInt32().Nullable();
-
-            Create.Index().OnTable("VisualisationRegistryDatasourceRole")
-                .OnColumn("VisualisationRegistryDatasourceGuid").Ascending().OnColumn("RoleRegistryGuid");
-
-            Execute.Sql(""" 
-                        insert into "VisualisationRegistryDatasourceRole"("RoleRegistryGuid", 
-                                                                "VisualisationRegistryDatasourceGuid", 
-                                                                "Guid",
-                                                                "CreatedDate",
-                                                                "CreatedUser",
-                                                                "Version")
-                        select r."Guid" as "RoleRegistryGuid", 
-                               w."Guid" as "VisualisationRegistryDatasourceGuid", 
-                               gen_random_uuid() as "Guid",
-                               now() as "CreatedDate",
-                               'Administrator' as "CreatedUser",
-                               1 as "Version"
-                        FROM "RoleRegistry" r,
-                             "VisualisationRegistryDatasource" w
-                        where r."Id" = 1
-                         and w."Deleted" is null
-                        or w."Deleted" = 0
-                         and r."Deleted" is null
-                        or r."Deleted" = 0
-                        """);
         }
 
         private void CreateVisualisationRegistryRole()

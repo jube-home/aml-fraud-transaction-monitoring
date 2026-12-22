@@ -88,7 +88,7 @@ namespace Jube.Service.ModelDiagrams
 
             foreach (var adapter in adapters)
             {
-                if (adapter.Detect(model) is { } confidence && confidence > 0)
+                if (adapter.Detect(model) is { } confidence and > 0)
                 {
                     scored.Add((adapter, confidence));
                 }
@@ -103,12 +103,9 @@ namespace Jube.Service.ModelDiagrams
             var best = scored.Max(s => s.Confidence);
             var winners = scored.Where(s => s.Confidence >= best).ToArray();
 
-            if (winners.Length > 1)
-            {
-                throw new ModelDiagramAmbiguousException(winners.Select(w => w.Adapter.Name).ToArray());
-            }
-
-            return winners[0].Adapter;
+            return winners.Length > 1
+                ? throw new ModelDiagramAmbiguousException([.. winners.Select(w => w.Adapter.Name)])
+                : winners[0].Adapter;
         }
 
         public static ModelDiagramInfo Describe(string json, ModelDiagramOptions? options = null)

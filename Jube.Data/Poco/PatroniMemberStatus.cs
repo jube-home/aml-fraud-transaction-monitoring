@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,34 +20,151 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "A sample of one Patroni member: its role and state, its timeline, its replication lag, and whether it is waiting on a restart.")]
+    [PrimaryKeyConstraint("PK_PatroniMemberStatus")]
+    [TableIndex("IX_PatroniMemberStatus_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_PatroniMemberStatus_Host_Trgm", ["(lower(\"Host\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniMemberStatus_Name_Trgm", ["(lower(\"Name\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniMemberStatus_OccurredDate", ["OccurredDate"])]
+    [TableIndex("IX_PatroniMemberStatus_Role_Trgm", ["(lower(\"Role\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniMemberStatus_Scope_Trgm", ["(lower(\"Scope\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniMemberStatus_State_Trgm", ["(lower(\"State\")) gin_trgm_ops"], Method = "gin")]
     public class PatroniMemberStatus
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public DateTime? OccurredDate { get; set; }
-        [Column] [Nullable] [Key(2)] public string Name { get; set; }
-        [Column] [Nullable] [Key(3)] public string Host { get; set; }
-        [Column] [Nullable] [Key(4)] public int? Port { get; set; }
-        [Column] [Nullable] [Key(5)] public string ApiUrl { get; set; }
-        [Column] [Nullable] [Key(6)] public string Role { get; set; }
-        [Column] [Nullable] [Key(7)] public string State { get; set; }
-        [Column] [Nullable] [Key(8)] public int? TimelineId { get; set; }
-        [Column] [Nullable] [Key(9)] public long? LagBytes { get; set; }
-        [Column] [Nullable] [Key(10)] public bool? PendingRestart { get; set; }
-        [Column] [Nullable] [Key(11)] public string PatroniVersion { get; set; }
-        [Column] [Nullable] [Key(12)] public string Scope { get; set; }
-        [Column] [Nullable] [Key(13)] public int? PostgresServerVersion { get; set; }
-        [Column] [Nullable] [Key(14)] public string DatabaseSystemIdentifier { get; set; }
-        [Column] [Nullable] [Key(15)] public long? XlogLocationBytes { get; set; }
-        [Column] [Nullable] [Key(16)] public long? ReceivedLocationBytes { get; set; }
-        [Column] [Nullable] [Key(17)] public bool? ReplayPaused { get; set; }
-        [Column] [Nullable] [Key(18)] public bool? ClusterUnlocked { get; set; }
-        [Column] [Nullable] [Key(19)] public bool? SyncStandby { get; set; }
-        [Column] [Nullable] [Key(20)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(21)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(1)]
+        public DateTime? OccurredDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(2)]
+        public string Name { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(3)]
+        public string Host { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(4)]
+        public int? Port { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(5)]
+        public string ApiUrl { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("character varying(32)")]
+        [Nullable]
+        [Key(6)]
+        public string Role { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("character varying(32)")]
+        [Nullable]
+        [Key(7)]
+        public string State { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(8)]
+        public int? TimelineId { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(9)]
+        public long? LagBytes { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("boolean")]
+        [Nullable]
+        [Key(10)]
+        public bool? PendingRestart { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("character varying(32)")]
+        [Nullable]
+        [Key(11)]
+        public string PatroniVersion { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(12)]
+        public string Scope { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(13)]
+        public int? PostgresServerVersion { get; set; }
+
+        [Column(Order = 15)]
+        [ColumnType("character varying(32)")]
+        [Nullable]
+        [Key(14)]
+        public string DatabaseSystemIdentifier { get; set; }
+
+        [Column(Order = 16)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(15)]
+        public long? XlogLocationBytes { get; set; }
+
+        [Column(Order = 17)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(16)]
+        public long? ReceivedLocationBytes { get; set; }
+
+        [Column(Order = 18)]
+        [ColumnType("boolean")]
+        [Nullable]
+        [Key(17)]
+        public bool? ReplayPaused { get; set; }
+
+        [Column(Order = 19)]
+        [ColumnType("boolean")]
+        [Nullable]
+        [Key(18)]
+        public bool? ClusterUnlocked { get; set; }
+
+        [Column(Order = 20)]
+        [ColumnType("boolean")]
+        [Nullable]
+        [Key(19)]
+        public bool? SyncStandby { get; set; }
+
+        [Column(Order = 21)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(20)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 22)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(21)]
+        public string Instance { get; set; }
     }
 }

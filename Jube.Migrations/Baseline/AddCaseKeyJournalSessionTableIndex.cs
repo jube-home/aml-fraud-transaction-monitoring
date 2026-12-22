@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220613092000)]
-    public class AddCaseKeyJournalSessionTableIndex : Migration
+    public class AddCaseKeyJournalSessionTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

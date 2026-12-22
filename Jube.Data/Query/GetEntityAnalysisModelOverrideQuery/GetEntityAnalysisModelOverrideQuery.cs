@@ -19,8 +19,9 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Models;
+    using Repository;
 
     public class GetEntityAnalysisModelOverrideQuery
     {
@@ -119,7 +120,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                                 : new DateTimeOffset(DateTime.SpecifyKind(lastCreated.Value, DateTimeKind.Utc))
                         };
                     })
-                    .OrderBy(o => o.OverrideKey)
+                    .OrderBy(o => o.OverrideKey, StringComparer.InvariantCulture)
             ];
         }
 
@@ -172,8 +173,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                 .. modelRows.Concat(activationRuleRows)
                     .GroupBy(g => new { g.OverrideKeyValue, g.EntityAnalysisModelGuid })
                     .Select(Reduce)
-                    .OrderBy(o => o.OverrideKeyValue)
-                    .ThenBy(o => o.Name)
+                    .OrderBy(o => o.OverrideKeyValue, StringComparer.InvariantCulture)
+                    .ThenBy(o => o.Name, StringComparer.InvariantCulture)
                     .Take(limit)
             ];
         }
@@ -182,7 +183,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
             string overrideKeyValue,
             CancellationToken token = default)
         {
-            var overrideRows = await dbContext.EntityAnalysisModelOverride
+            var liveRows = await dbContext.EntityAnalysisModelOverride
                 .Where(w => w.OverrideKey == overrideKey && w.OverrideKeyValue == overrideKeyValue
                                                          && (w.Deleted == 0 || w.Deleted == null)
                                                          && (w.DeleteExpiryDate == null ||
@@ -191,10 +192,26 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                                                          tenantRegistryId)
                 .Select(s => new
                 {
+                    s.Id,
                     s.EntityAnalysisModelGuid,
                     s.DeleteExpiryDate,
-                    s.OverrideKind
+                    s.OverrideKind,
+                    PendingRemoval = false
                 }).ToListAsync(token: token);
+
+            var pendingRemovals = (await new EntityAnalysisModelOverrideRepository(dbContext, tenantRegistryId)
+                    .GetPendingRemovalAsync(overrideKey, overrideKeyValue, token)
+                    .ConfigureAwait(false))
+                .Select(s => new
+                {
+                    s.Id,
+                    s.EntityAnalysisModelGuid,
+                    s.DeleteExpiryDate,
+                    s.OverrideKind,
+                    PendingRemoval = true
+                });
+
+            var overrideRows = liveRows.Concat(pendingRemovals).ToList();
 
             var models = await
                 (from m in dbContext.EntityAnalysisModel
@@ -215,9 +232,12 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                     return new EntityAnalysisModelOverrideQueryRow
                     {
                         Name = model.Name,
+                        EntityAnalysisModelId = model.Id,
                         EntityAnalysisModelGuid = model.Guid,
                         HasOverride = overrideRow != null,
                         OverrideKind = overrideRow?.OverrideKind ?? 0,
+                        OverrideId = overrideRow?.Id ?? 0,
+                        PendingRemoval = overrideRow?.PendingRemoval ?? false,
                         DeleteExpiryDate = overrideRow?.DeleteExpiryDate == null
                             ? null
                             : new DateTimeOffset(DateTime.SpecifyKind(overrideRow.DeleteExpiryDate.Value,

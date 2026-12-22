@@ -19,9 +19,12 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance
 {
+    using MessagePack;
+
+    [MessagePackObject]
     public class TaskPerformance(long computeTime, long memory)
     {
-        public long ComputeTimeMicroseconds { get; set; } = computeTime;
-        public long Memory { get; set; } = memory;
+        [Key(0)] public long ComputeTimeMicroseconds { get; set; } = computeTime;
+        [Key(1)] public long Memory { get; set; } = memory;
     }
 }

@@ -30,6 +30,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRule
                     Id = reprocessingRule.Id,
                     EntityAnalysisModelId = reprocessingRule.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = reprocessingRule.Name,
+                    Description = reprocessingRule.Description,
                     Priority = reprocessingRule.Priority.GetValueOrDefault(),
                     Active = reprocessingRule.Active == 1,
                     Locked = reprocessingRule.Locked == 1,
@@ -50,16 +51,18 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRule
 
         public static List<EntityAnalysisModelReprocessingRuleDto> ToDto(IEnumerable<ReprocessingRulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ReprocessingRulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ReprocessingRulePoco ToPoco(EntityAnalysisModelReprocessingRuleDto dto)
         {
             return new ReprocessingRulePoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Priority = dto.Priority,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),

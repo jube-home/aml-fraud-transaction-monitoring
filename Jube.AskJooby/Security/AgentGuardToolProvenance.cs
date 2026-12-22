@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Agents.Basic.Models;
 using Jube.AskJooby.Security.Models;
 
 namespace Jube.AskJooby.Security
@@ -30,27 +31,31 @@ namespace Jube.AskJooby.Security
                 ["SearchWeb"] = SingleArgument("query", ToolArgumentProvenance.NaturalLanguage)
             };
 
-        private static readonly IReadOnlyDictionary<string, ToolResultProvenance> resultsByTool =
-            new Dictionary<string, ToolResultProvenance>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["AskClarifyingQuestion"] = ToolResultProvenance.PlatformGenerated,
-                ["SearchRag"] = ToolResultProvenance.PreScreened
-            };
-
         public static IDictionary<string, ISet<string>> AllowedCallArguments()
         {
             return argumentsByTool.ToDictionary(
                 tool => tool.Key,
-                tool => (ISet<string>)new HashSet<string>(tool.Value.Keys, StringComparer.OrdinalIgnoreCase),
+                ISet<string> (tool) => new HashSet<string>(tool.Value.Keys, StringComparer.OrdinalIgnoreCase),
                 StringComparer.OrdinalIgnoreCase);
         }
 
-        public static ISet<string> SkippedResultTools()
+        public static bool SkipsResultScreening(ToolResultProvenance provenance)
         {
-            return new HashSet<string>(resultsByTool.Keys, StringComparer.OrdinalIgnoreCase);
+            return provenance is ToolResultProvenance.PlatformGenerated
+                or ToolResultProvenance.PreScreened
+                or ToolResultProvenance.PlatformData
+                or ToolResultProvenance.DelegateReport;
         }
 
-        private static IReadOnlyDictionary<string, ToolArgumentProvenance> SingleArgument(
+        public static IReadOnlySet<string> UnscreenedResultTools(IEnumerable<AgentToolDefinition> tools)
+        {
+            return tools
+                .Where(tool => SkipsResultScreening(tool.ResultProvenance))
+                .Select(tool => tool.Function.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static Dictionary<string, ToolArgumentProvenance> SingleArgument(
             string argumentName, ToolArgumentProvenance provenance)
         {
             return new Dictionary<string, ToolArgumentProvenance>(StringComparer.OrdinalIgnoreCase)

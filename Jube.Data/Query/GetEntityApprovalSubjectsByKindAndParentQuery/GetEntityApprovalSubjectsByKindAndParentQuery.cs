@@ -21,7 +21,7 @@ namespace Jube.Data.Query.GetEntityApprovalSubjectsByKindAndParentQuery
     using System.Threading.Tasks;
     using Context;
     using EntityApproval;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Models;
 
     public sealed class GetEntityApprovalSubjectsByKindAndParentQuery(DbContext dbContext, int tenantRegistryId)

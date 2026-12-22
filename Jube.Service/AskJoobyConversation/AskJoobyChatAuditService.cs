@@ -12,9 +12,13 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using Jube.AskJooby.Reasoning;
+using Jube.AskJooby.Reasoning.Models;
+using Jube.AskJooby.Settings;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Query.GetAskJoobyRagChunkByQualifiedNameQuery;
 using Jube.Data.Query.GetAskJoobyWorkflowProgressQuery;
@@ -40,6 +44,7 @@ namespace Jube.Service.AskJoobyConversation
         private readonly int analysisCodeBudgetCharacters;
         private readonly bool analysisEnabled;
         private readonly int analysisThinkingEffort;
+        private readonly ThinkingDialect analysisThinkingDialect;
         private readonly bool analysisThinkingEnabled;
         private readonly int analysisTimeoutSeconds;
         private readonly ILog auditLog;
@@ -56,6 +61,8 @@ namespace Jube.Service.AskJoobyConversation
         private readonly AskJoobyMessageRepository messageRepository;
         private readonly AskJoobyModelCallRepository modelCallRepository;
         private readonly AskJoobyOpenCorporatesCallRepository openCorporatesCallRepository;
+        private readonly bool oversight;
+        private readonly string ownerName;
         private readonly PermissionValidation permissionValidation;
         private readonly IRagReranker? ragReranker;
         private readonly AskJoobyRoutingRepository routingRepository;
@@ -71,8 +78,12 @@ namespace Jube.Service.AskJoobyConversation
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IStringLocalizer strings, IChatClient? analysisChatClient,
             IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator, IRagReranker? ragReranker,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment)
+            AskJoobySettingsSnapshot settings, int? ownerTenantRegistryId, string? conversationOwner)
         {
+            oversight = ownerTenantRegistryId is not null;
+            ownerName = conversationOwner ?? userName;
+            var scopeTenantRegistryId = ownerTenantRegistryId ?? tenantRegistryId;
+
             this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
@@ -85,42 +96,24 @@ namespace Jube.Service.AskJoobyConversation
             this.embeddingGenerator = embeddingGenerator;
             this.ragReranker = ragReranker;
 
-            analysisEnabled = !"False".Equals(dynamicEnvironment?.AppSettings("AskJoobyEnableAiAnalysis"),
-                StringComparison.OrdinalIgnoreCase);
+            analysisEnabled = settings.Flag("AskJoobyEnableAiAnalysis");
+            analysisTimeoutSeconds = settings.Int32("AskJoobyAiAnalysisTimeoutSeconds");
+            analysisThinkingEnabled = settings.Flag("AskJoobyAiAnalysisEnableThinking");
+            analysisThinkingEffort = settings.Int32("AskJoobyAiAnalysisThinkingEffort");
+            analysisThinkingDialect = ThinkingDialects.Resolve(settings, "AskJoobyAiAnalysisThinkingDialect");
+            analysisCodeBudgetCharacters = settings.Int32("AskJoobyAiAnalysisCodeBudgetCharacters");
 
-            analysisTimeoutSeconds = int.TryParse(
-                                         dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisTimeoutSeconds"),
-                                         out var parsedTimeoutSeconds)
-                                     && parsedTimeoutSeconds > 0
-                ? parsedTimeoutSeconds
-                : 60;
-
-            analysisThinkingEnabled = "True".Equals(
-                dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisEnableThinking"),
-                StringComparison.OrdinalIgnoreCase);
-
-            analysisThinkingEffort = int.TryParse(
-                dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisThinkingEffort"), out var parsedThinkingEffort)
-                ? parsedThinkingEffort
-                : 0;
-
-            analysisCodeBudgetCharacters = int.TryParse(
-                dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisCodeBudgetCharacters"),
-                out var parsedCodeBudgetCharacters) && parsedCodeBudgetCharacters > 0
-                ? parsedCodeBudgetCharacters
-                : 16000;
-
-            conversationRepository = new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName);
+            conversationRepository = new AskJoobyConversationRepository(dbContext, scopeTenantRegistryId, ownerName);
             messageRepository = new AskJoobyMessageRepository(dbContext);
             routingRepository = new AskJoobyRoutingRepository(dbContext);
             runRepository = new AskJoobyRunRepository(dbContext);
             toolCallRepository = new AskJoobyToolCallRepository(dbContext);
             modelCallRepository = new AskJoobyModelCallRepository(dbContext);
-            memoryRepository = new AskJoobyMemoryRepository(dbContext, tenantRegistryId, userName);
-            dataCacheRepository = new AskJoobyDataCacheRepository(dbContext, tenantRegistryId, userName);
-            compactionRepository = new AskJoobyCompactionRepository(dbContext, tenantRegistryId, userName);
+            memoryRepository = new AskJoobyMemoryRepository(dbContext, scopeTenantRegistryId, ownerName);
+            dataCacheRepository = new AskJoobyDataCacheRepository(dbContext, scopeTenantRegistryId, ownerName);
+            compactionRepository = new AskJoobyCompactionRepository(dbContext, scopeTenantRegistryId, ownerName);
             dynamicSqlQueryLogRepository = new DynamicSqlQueryLogRepository(dbContext);
-            fileRepository = new AskJoobyFileRepository(dbContext, tenantRegistryId, userName);
+            fileRepository = new AskJoobyFileRepository(dbContext, scopeTenantRegistryId, ownerName);
             guardRejectionRepository = new AskJoobyAgentGuardRejectionRepository(dbContext);
             webSearchCallRepository = new AskJoobyWebSearchCallRepository(dbContext);
             openCorporatesCallRepository = new AskJoobyOpenCorporatesCallRepository(dbContext);
@@ -128,16 +121,18 @@ namespace Jube.Service.AskJoobyConversation
 
         private ChatOptions AnalysisChatOptions()
         {
-            return analysisThinkingEnabled
-                ? new ChatOptions { RawRepresentationFactory = _ => ThinkingOptions.RawOptions(analysisThinkingEffort) }
-                : new ChatOptions { RawRepresentationFactory = _ => ThinkingOptions.DisabledOptions() };
+            return new ChatOptions
+            {
+                RawRepresentationFactory = ThinkingOptions.Factory(analysisThinkingDialect,
+                    analysisThinkingEnabled, analysisThinkingEffort, true)
+            };
         }
 
         private static string BuildFileName(Data.Poco.AskJoobyConversation conversation, DateTime generatedAtUtc)
         {
             var guidPart = (conversation.Guid ?? Guid.NewGuid()).ToString("N");
             var descriptionPart = SanitizeForFileName(conversation.Title);
-            var datePart = generatedAtUtc.ToString("yyyyMMddTHHmmssZ");
+            var datePart = generatedAtUtc.ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture);
 
             return string.IsNullOrEmpty(descriptionPart)
                 ? $"{guidPart}-ChatAudit-{datePart}.zip"
@@ -228,20 +223,24 @@ namespace Jube.Service.AskJoobyConversation
 
         public static Task<AskJoobyChatAuditService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            CancellationToken token = default, IChatClient? analysisChatClient = null,
+            IChatClient? analysisChatClient = null,
             IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator = null,
-            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            IAskJoobySettings? settingsResolver = null,
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token, analysisChatClient, embeddingGenerator, ragReranker,
-                dynamicEnvironment);
+                LogManager.GetLogger("Jube.Audit"), analysisChatClient, embeddingGenerator, ragReranker,
+                dynamicEnvironment, settingsResolver, token: token);
         }
 
         internal static async Task<AskJoobyChatAuditService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            ILog auditLog, CancellationToken token = default, IChatClient? analysisChatClient = null,
+            ILog auditLog, IChatClient? analysisChatClient = null,
             IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator = null,
-            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            IAskJoobySettings? settingsResolver = null, int? ownerTenantRegistryId = null,
+            string? conversationOwner = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyConversationResources));
 
@@ -271,9 +270,14 @@ namespace Jube.Service.AskJoobyConversation
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
+            var settings = settingsResolver is null
+                ? AskJoobySettingsSnapshot.FromEnvironment(
+                    dynamicEnvironment is null ? null : dynamicEnvironment.TryGetExplicit)
+                : await settingsResolver.SnapshotAsync(resolvedTenantRegistryId.Value, token).ConfigureAwait(false);
+
             return new AskJoobyChatAuditService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, analysisChatClient,
-                embeddingGenerator, ragReranker, dynamicEnvironment);
+                embeddingGenerator, ragReranker, settings, ownerTenantRegistryId, conversationOwner);
         }
 
         [Description("Renders one AskJooby conversation's complete background-table footprint (transcript, " +
@@ -298,7 +302,9 @@ namespace Jube.Service.AskJoobyConversation
             {
                 EnsurePermitted("AskJoobyChatAudit.Generate");
 
-                var conversation = await conversationRepository.GetByIdAsync(conversationId, token)
+                var conversation = await (oversight
+                        ? conversationRepository.GetByIdIncludingDeletedAsync(conversationId, token)
+                        : conversationRepository.GetByIdAsync(conversationId, token))
                     .ConfigureAwait(false);
 
                 if (conversation is null)
@@ -306,7 +312,7 @@ namespace Jube.Service.AskJoobyConversation
                     throw new NotFoundException(strings[AskJoobyConversationResources.NotFound]);
                 }
 
-                if (!string.Equals(conversation.CreatedUser, userName, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(conversation.CreatedUser, ownerName, StringComparison.OrdinalIgnoreCase))
                 {
                     if (log.IsWarnEnabled)
                     {

@@ -38,7 +38,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models
         public double? ConfidenceUpper { get; set; }
         public int? SampleSize1 { get; set; }
         public int? SampleSize2 { get; set; }
-        public string[] Warnings { get; set; } = Array.Empty<string>();
+        public string[] Warnings { get; set; } = [];
         public string Interpretation { get; set; } = string.Empty;
     }
 }

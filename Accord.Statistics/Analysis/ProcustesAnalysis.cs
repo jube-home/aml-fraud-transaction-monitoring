@@ -135,14 +135,11 @@ namespace Accord.Statistics.Analysis
 
         private void CheckSampleDataArgument(params double[][,] samples)
         {
-            if (samples == null)
-            {
-                throw new ArgumentNullException("samples");
-            }
+            ArgumentNullException.ThrowIfNull(samples);
 
             if (samples.Length <= 1)
             {
-                throw new ArgumentException("Samples matrix must contain at least two datasets.", "samples");
+                throw new ArgumentException("Samples matrix must contain at least two datasets.", nameof(samples));
             }
 
             for (var i = 1; i < samples.Length; i++)
@@ -150,7 +147,7 @@ namespace Accord.Statistics.Analysis
                 if (samples[i].GetLength(1) != samples[0].GetLength(1))
                 {
                     throw new ArgumentException("All datasets within the samples matrix must be the same dimension.",
-                        "samples");
+                        nameof(samples));
                 }
             }
         }
@@ -207,12 +204,12 @@ namespace Accord.Statistics.Analysis
         {
             var sqr = 0.0;
             var norm = samples.SquareEuclidean(0);
-            for (var i = 0; i < norm.Length; i++)
+            foreach (var value in norm)
             {
-                sqr += norm[i];
+                sqr += value;
             }
 
-            sqr = sqr / samples.Length;
+            sqr /= samples.Length;
             sqr = System.Math.Sqrt(sqr);
 
             return sqr;

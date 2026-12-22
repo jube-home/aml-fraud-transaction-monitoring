@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                     Guid = activationRule.Guid,
                     EntityAnalysisModelId = activationRule.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = activationRule.Name,
+                    Description = activationRule.Description,
                     Active = activationRule.Active == 1,
                     Locked = activationRule.Locked == 1,
                     Priority = activationRule.Priority.GetValueOrDefault(),
@@ -47,7 +48,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                     CaseKey = activationRule.CaseKey,
                     EnableBypass = activationRule.EnableBypass == 1,
                     BypassSuspendSample = activationRule.BypassSuspendSample.GetValueOrDefault(),
-                    BypassSuspendInterval = activationRule.BypassSuspendInterval.GetValueOrDefault(),
+                    BypassSuspendInterval = activationRule.BypassSuspendInterval.GetValueOrDefault('h'),
                     BypassSuspendValue = activationRule.BypassSuspendValue.GetValueOrDefault(),
                     EnableResponseElevation = activationRule.EnableResponseElevation == 1,
                     ResponseElevation = activationRule.ResponseElevation.GetValueOrDefault(),
@@ -57,16 +58,14 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                     ResponseElevationKey = activationRule.ResponseElevationKey,
                     ResponseElevationForeColor = activationRule.ResponseElevationForeColor,
                     ResponseElevationBackColor = activationRule.ResponseElevationBackColor,
-                    EnableNotification = activationRule.EnableNotification == 1,
-                    NotificationTypeId = activationRule.NotificationTypeId.GetValueOrDefault(),
-                    NotificationDestination = activationRule.NotificationDestination,
-                    NotificationSubject = activationRule.NotificationSubject,
-                    NotificationBody = activationRule.NotificationBody,
                     EnableTtlCounter = activationRule.EnableTtlCounter == 1,
                     EntityAnalysisModelGuidTtlCounter = activationRule.EntityAnalysisModelGuidTtlCounter,
                     EntityAnalysisModelTtlCounterGuid = activationRule.EntityAnalysisModelTtlCounterGuid,
                     ActivationSample = activationRule.ActivationSample.GetValueOrDefault(),
                     Visible = activationRule.Visible == 1,
+                    Shadow = activationRule.Shadow == 1,
+                    EnableProcess = activationRule.EnableProcess == 1,
+                    ProcessDefinitionKey = activationRule.ProcessDefinitionKey,
                     EnableReprocessing = activationRule.EnableReprocessing == 1,
                     ReportTable = activationRule.ReportTable == 1,
                     ResponsePayload = activationRule.ResponsePayload == 1,
@@ -85,16 +84,18 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
 
         public static List<EntityAnalysisModelActivationRuleDto> ToDto(IEnumerable<ActivationRulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ActivationRulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ActivationRulePoco ToPoco(EntityAnalysisModelActivationRuleDto dto)
         {
             return new ActivationRulePoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 Priority = dto.Priority,
@@ -121,16 +122,14 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                 ResponseElevationKey = dto.ResponseElevationKey,
                 ResponseElevationForeColor = dto.ResponseElevationForeColor,
                 ResponseElevationBackColor = dto.ResponseElevationBackColor,
-                EnableNotification = (byte)(dto.EnableNotification ? 1 : 0),
-                NotificationTypeId = (byte)dto.NotificationTypeId,
-                NotificationDestination = dto.NotificationDestination,
-                NotificationSubject = dto.NotificationSubject,
-                NotificationBody = dto.NotificationBody,
                 EnableTtlCounter = (byte)(dto.EnableTtlCounter ? 1 : 0),
                 EntityAnalysisModelGuidTtlCounter = dto.EntityAnalysisModelGuidTtlCounter,
                 EntityAnalysisModelTtlCounterGuid = dto.EntityAnalysisModelTtlCounterGuid,
                 ActivationSample = dto.ActivationSample,
                 Visible = (byte)(dto.Visible ? 1 : 0),
+                Shadow = (byte)(dto.Shadow ? 1 : 0),
+                EnableProcess = (byte)(dto.EnableProcess ? 1 : 0),
+                ProcessDefinitionKey = dto.EnableProcess ? dto.ProcessDefinitionKey?.Trim() : null,
                 EnableReprocessing = (byte)(dto.EnableReprocessing ? 1 : 0),
                 ReportTable = (byte)(dto.ReportTable ? 1 : 0),
                 ResponsePayload = (byte)(dto.ResponsePayload ? 1 : 0),

@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 
 namespace Jube.Engine.AdvancedAnalytics.Regression
 {
@@ -35,12 +36,10 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 throw new ArgumentException("Minimum leaf size must be at least 1.");
             }
 
-            foreach (var fraction in new[] { ValidationFraction, TestFraction })
+            if (new[] { ValidationFraction, TestFraction }.Any(fraction =>
+                    !double.IsFinite(fraction) || fraction < 0 || fraction >= 1))
             {
-                if (!double.IsFinite(fraction) || fraction < 0 || fraction >= 1)
-                {
-                    throw new ArgumentException("Validation and test fractions must be between 0 and 1 (exclusive).");
-                }
+                throw new ArgumentException("Validation and test fractions must be between 0 and 1 (exclusive).");
             }
 
             if (ValidationFraction + TestFraction > 0.9)

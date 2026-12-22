@@ -163,15 +163,12 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// </returns>
         protected double Run(Array[] observations)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             if (observations.Length == 0)
             {
                 throw new ArgumentException("Observation sequence vector must " +
-                                            "contain at least one observation sequence.", "observations");
+                                            "contain at least one observation sequence.", nameof(observations));
             }
 
             for (var i = 0; i < observations.Length; i++)
@@ -180,7 +177,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                 {
                     throw new ArgumentException("The observation sequence at position "
                                                 + i + " is empty. Observation sequences must contain at least "
-                                                + " one observation.", "observations");
+                                                + " one observation.", nameof(observations));
                 }
             }
 
@@ -210,15 +207,12 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// </returns>
         protected double Run(Array[] observations, double[] weights)
         {
-            if (observations == null)
-            {
-                throw new ArgumentNullException("observations");
-            }
+            ArgumentNullException.ThrowIfNull(observations);
 
             if (observations.Length == 0)
             {
                 throw new ArgumentException(
-                    "Observations vector must contain at least one observation", "observations");
+                    "Observations vector must contain at least one observation", nameof(observations));
             }
 
             LogWeights = new double[observations.Length];

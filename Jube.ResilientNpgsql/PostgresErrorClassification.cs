@@ -14,11 +14,14 @@
 namespace Jube.ResilientNpgsqlConnection
 {
     using System;
+    using System.IO;
+    using System.Net.Sockets;
     using Npgsql;
 
     public static class PostgresErrorClassification
     {
         public const string ReadOnlyTransaction = "25006";
+        public const string ConfigurationLimitExceeded = "53400";
         private const string ConnectionExceptionClass = "08";
         private const string InsufficientResourcesClass = "53";
 
@@ -26,8 +29,26 @@ namespace Jube.ResilientNpgsqlConnection
         {
             return exception.SqlState.StartsWith(ConnectionExceptionClass)
                    || exception.SqlState.StartsWith(InsufficientResourcesClass)
+                   && exception.SqlState != ConfigurationLimitExceeded
                    || exception.SqlState is "57P01" or "57P02" or "57P03" or "40001" or "40P01" or "55P03"
                    || exception.SqlState == ReadOnlyTransaction;
+        }
+
+        public static bool IsUnavailable(Exception exception)
+        {
+            return exception switch
+            {
+                PostgresException postgresException =>
+                    postgresException.SqlState.StartsWith(ConnectionExceptionClass)
+                    || postgresException.SqlState is "57P01" or "57P02" or "57P03",
+                NpgsqlException => exception.InnerException is SocketException or TimeoutException or IOException,
+                _ => exception is SocketException or TimeoutException
+            };
+        }
+
+        public static bool IsConfigurationLimitExceeded(Exception exception)
+        {
+            return exception is PostgresException { SqlState: ConfigurationLimitExceeded };
         }
 
         public static bool IsConnectionAcquisitionTimeout(Exception exception)

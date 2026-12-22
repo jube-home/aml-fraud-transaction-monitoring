@@ -14,6 +14,7 @@
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable RedundantAttributeUsageProperty
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;
@@ -23,6 +24,8 @@ namespace Jube.Dto.Forms
     {
         public string Id { get; init; } = "Id";
         public string? Parent { get; init; }
+        public string? ParentArea { get; init; }
+        public string[]? ParentAreas { get; init; }
         public string? NaturalKey { get; init; }
     }
 }

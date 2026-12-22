@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Performance
 {
+    [Trait("Category", "Unit")]
     public class PerformanceGoldenTests
     {
         private const string GenerateEnvironmentVariable = "CHARTING_PERFORMANCE_GOLDEN_GENERATE_DIR";

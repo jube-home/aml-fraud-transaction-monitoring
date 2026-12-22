@@ -27,16 +27,16 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         public PrincipalComponentTrainingValidator(IStringLocalizer localiser,
             Func<int, CancellationToken, Task<bool>> instanceVisible)
         {
-            RuleFor(p => p.AdvancedAnalyticsInstanceId)
+            RuleFor(p => p.AskJoobyAnalyticsInstanceId)
                 .GreaterThan(0)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.InstanceIdInvalid])
                 .WithErrorCode("InstanceIdInvalid");
 
-            RuleFor(p => p.AdvancedAnalyticsInstanceId)
-                .MustAsync((id, cancellation) => instanceVisible(id, cancellation))
+            RuleFor(p => p.AskJoobyAnalyticsInstanceId)
+                .MustAsync(instanceVisible)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.InstanceNotFound])
                 .WithErrorCode("InstanceNotFound")
-                .When(p => p.AdvancedAnalyticsInstanceId > 0);
+                .When(p => p.AskJoobyAnalyticsInstanceId > 0);
 
             RuleFor(p => p.ModelName)
                 .NotEmpty()
@@ -96,7 +96,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 .WithErrorCode("RowLengthMismatch");
 
             RuleFor(p => p.VarianceThreshold)
-                .Must(v => double.IsFinite(v) && v > 0 && v <= 1)
+                .Must(v => double.IsFinite(v) && v is > 0 and <= 1)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.VarianceThresholdInvalid])
                 .WithErrorCode("VarianceThresholdInvalid");
 
@@ -124,7 +124,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
         private static bool Fraction(double value)
         {
-            return double.IsFinite(value) && value >= 0 && value < 1;
+            return double.IsFinite(value) && value is >= 0 and < 1;
         }
     }
 }

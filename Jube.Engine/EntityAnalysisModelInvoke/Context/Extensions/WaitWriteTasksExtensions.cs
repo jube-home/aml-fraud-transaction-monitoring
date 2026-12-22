@@ -47,6 +47,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     continue;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault
                 switch (pendingWriteTasksResult.TaskType)
                 {
                     case TaskType.CachePayloadLatestUpsertAsync:

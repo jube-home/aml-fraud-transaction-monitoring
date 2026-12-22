@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Net;
 using System.Threading;
@@ -42,6 +44,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstance");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
@@ -107,6 +110,30 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (ConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 (instance is live) user={user}");
+                }
+
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

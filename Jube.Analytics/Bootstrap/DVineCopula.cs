@@ -110,20 +110,19 @@ namespace Jube.Analytics.Bootstrap
         public double[][] Sample(int count, Random random)
         {
             ArgumentNullException.ThrowIfNull(random);
-            var d = Dimension;
             var result = new double[count][];
 
             for (var row = 0; row < count; row++)
             {
-                var rightWin = new double[Math.Max(d, 1), Math.Max(d, 1)];
-                var leftWin = new double[Math.Max(d, 1), Math.Max(d, 1)];
+                var rightWin = new double[Math.Max(Dimension, 1), Math.Max(Dimension, 1)];
+                var leftWin = new double[Math.Max(Dimension, 1), Math.Max(Dimension, 1)];
 
-                var x = new double[d];
+                var x = new double[Dimension];
                 x[0] = random.NextDouble();
                 rightWin[0, 0] = x[0];
                 leftWin[0, 0] = x[0];
 
-                for (var i = 1; i < d; i++)
+                for (var i = 1; i < Dimension; i++)
                 {
                     leftWin[i, 0] = random.NextDouble();
 
@@ -139,7 +138,7 @@ namespace Jube.Analytics.Bootstrap
                     x[i] = leftWin[0, i];
                     rightWin[0, i] = x[i];
 
-                    if (i == d - 1)
+                    if (i == Dimension - 1)
                     {
                         break;
                     }
@@ -154,9 +153,9 @@ namespace Jube.Analytics.Bootstrap
                     }
                 }
 
-                var sampled = new double[d];
+                var sampled = new double[Dimension];
 
-                for (var pos = 0; pos < d; pos++)
+                for (var pos = 0; pos < Dimension; pos++)
                 {
                     sampled[order[pos]] = margins[pos].Inverse(x[pos]);
                 }

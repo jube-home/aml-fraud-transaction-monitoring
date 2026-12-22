@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,21 +20,48 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Which tenant a user is currently working in. This single row per user is what every tenant scoped query in the system resolves the caller's tenancy through, so a user with no row here sees nothing at all.")]
+    [PrimaryKeyConstraint("PK_UserInTenant")]
+    [ForeignKeyConstraint("FK_UserInTenant_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
+    [TableIndex("IX_UserInTenant_User", ["User"])]
     public class UserInTenant
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string User { get; set; }
-        [Column] [Nullable] [Key(2)] public int TenantRegistryId { get; set; }
-        [Column] [Nullable] [Key(3)] public string SwitchedUser { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime SwitchedDate { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string User { get; set; }
 
-        [Association(ThisKey = "TenantRegistryId", OtherKey = "Id", CanBeNull = false,
-            Relationship = Relationship.ManyToOne)]
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int TenantRegistryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string SwitchedUser { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime SwitchedDate { get; set; }
+
+        [Association(ThisKey = "TenantRegistryId", OtherKey = "Id", CanBeNull = false)]
         [Key(5)]
         public TenantRegistry TenantRegistry { get; set; }
     }

@@ -16,6 +16,7 @@ namespace Jube.Resources
     public sealed class UserRegistryApiKeyResources
     {
         public const string PermissionDenied = nameof(PermissionDenied);
+        public const string InsufficientPrivilege = nameof(InsufficientPrivilege);
         public const string NotAuthenticated = nameof(NotAuthenticated);
         public const string UserRegistryIdInvalid = nameof(UserRegistryIdInvalid);
         public const string UserRegistryNotFound = nameof(UserRegistryNotFound);
@@ -23,5 +24,6 @@ namespace Jube.Resources
         public const string NameMaxLength = nameof(NameMaxLength);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
         public const string KeyIntegrityFailure = nameof(KeyIntegrityFailure);
+        public const string ApiHmacKeyNotSet = nameof(ApiHmacKeyNotSet);
     }
 }

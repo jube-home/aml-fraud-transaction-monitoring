@@ -90,4 +90,46 @@
     <data name="ColorInvalid" xml:space="preserve">
     <value>La couleur doit être une valeur hexadécimale telle que #FF0000, un nom de couleur ou une valeur rgb().</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>Un champ source est requis : choisissez le champ du modèle que l’extraction lit.</value>
+  </data>
+    <data name="SourceNotFound" xml:space="preserve">
+    <value>Le champ source n’est pas un champ du modèle du flux de travail.</value>
+  </data>
+    <data name="RoleIdInvalid" xml:space="preserve">
+    <value>Le rôle du champ doit être compris entre 0 et 6.</value>
+  </data>
+    <data name="RegularExpressionInvalid" xml:space="preserve">
+    <value>L'expression régulière n'est pas valide. Les références arrière et les assertions de contexte ne sont pas prises en charge.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>Le nombre de lignes à prévisualiser doit être compris entre 1 et {0}.</value>
+  </data>
+    <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>Le type de composition n'est pas reconnu.</value>
+  </data>
+    <data name="CompositionRequired" xml:space="preserve">
+    <value>Une extraction composée nécessite une composition.</value>
+  </data>
+    <data name="CompositionInvalid" xml:space="preserve">
+    <value>La composition n'est pas un JSON valide de la forme attendue.</value>
+  </data>
+    <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>Le nombre d'entrées n'est pas autorisé pour ce type de composition : Calcul en prend une, Cas aucune, les autres de 1 à 8.</value>
+  </data>
+    <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>L'étape {0} n'est pas autorisée ici, ne convient pas au type de la valeur ou n'a pas d'opérande utilisable (0 désigne le nombre d'étapes).</value>
+  </data>
+    <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>Le cas {0} n'a pas de condition utilisable (0 désigne le nombre de cas).</value>
+  </data>
+    <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>L'élément {0} désigne un champ qui n'est pas un champ du modèle du flux de travail.</value>
+  </data>
+    <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>Un libellé, la valeur sinon ou le séparateur est vide, trop long, contient des caractères de contrôle ou n'est pas autorisé pour ce type (élément {0}).</value>
+  </data>
 </root>

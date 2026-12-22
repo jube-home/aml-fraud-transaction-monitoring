@@ -45,7 +45,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 z[i] = (x[i] - mean) / scale;
             }
 
-            double a;
             var b = 0d;
             var totalWeight = weights?.Sum() ?? n;
             var positives = 0d;
@@ -60,7 +59,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 return default;
             }
 
-            a = Math.Log(positives / (totalWeight - positives));
+            var a = Math.Log(positives / (totalWeight - positives));
 
             var current = Objective(z, y, weights, a, b);
             var converged = false;
@@ -120,11 +119,13 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     break;
                 }
 
-                if (Math.Max(Math.Abs(da), Math.Abs(db)) * step < tolerance)
+                if (!(Math.Max(Math.Abs(da), Math.Abs(db)) * step < tolerance))
                 {
-                    converged = true;
-                    break;
+                    continue;
                 }
+
+                converged = true;
+                break;
             }
 
             if (!converged)

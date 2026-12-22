@@ -62,7 +62,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 rows[i] = ShapeAndTailEngine.Row(values, levels[i], thresholds[i], direction);
             }
 
-            return new TailExceedanceResult(values.Length, rows, Array.Empty<string>());
+            return new TailExceedanceResult(values.Length, rows, []);
         }
 
         [AdvancedAnalyticsTool("TailExceedanceByThreshold")]
@@ -93,7 +93,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 rows[i] = ShapeAndTailEngine.Row(values, level, thresholds[i], direction);
             }
 
-            return new TailExceedanceResult(values.Length, rows, Array.Empty<string>());
+            return new TailExceedanceResult(values.Length, rows, []);
         }
 
         [AdvancedAnalyticsTool("FitGeneralizedParetoTail")]
@@ -113,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             DistributionGuard.Values(values, nameof(values), 100);
             DistributionGuard.Probability(thresholdQuantile, nameof(thresholdQuantile), false);
-            returnProbabilities ??= Array.Empty<double>();
+            returnProbabilities ??= [];
 
             foreach (var p in returnProbabilities)
             {
@@ -136,7 +136,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
 
             var entry = DistributionCatalogue.Get(DistributionKind.GeneralizedPareto);
-            var outcome = DistributionFitter.Fit(entry, excesses, new[] { 0.0, double.NaN, double.NaN });
+            var outcome = DistributionFitter.Fit(entry, excesses, [0.0, double.NaN, double.NaN]);
             var fraction = (double)excesses.Length / values.Length;
 
             var levels = returnProbabilities
@@ -162,11 +162,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 returnProbabilities,
                 DistributionGuard.N(levels),
                 kind,
-                new[]
-                {
+                [
                     "The excesses over the threshold were fitted with the location held at 0.",
                     "The tail is judged reliable only if the threshold is high enough that excesses are independent and few enough to be a true tail."
-                });
+                ]);
         }
     }
 }

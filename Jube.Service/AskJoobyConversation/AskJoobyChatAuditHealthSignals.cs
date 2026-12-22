@@ -14,29 +14,12 @@
 using System.Text;
 using System.Text.Json;
 using Jube.Data.Poco;
-using Jube.Data.Repository.Models;
 
 namespace Jube.Service.AskJoobyConversation
 {
     internal static class AskJoobyChatAuditHealthSignals
     {
-        private const int RetryLoopThreshold = 3;
-        private const int FanOutThreshold = 5;
-        private const int GuardRejectionClusterThreshold = 3;
-        private const int EffortfulModelCallThreshold = 3;
-
         private static readonly JsonSerializerOptions prettyJsonOptions = new() { WriteIndented = true };
-
-        private sealed record HealthResult(
-            List<string> RetryLoops,
-            List<string> HandoffBounces,
-            List<string> FanOuts,
-            int MaxRunDepth,
-            int RoutingTotal,
-            int RoutingFallbackCount,
-            List<string> GuardClusters,
-            List<string> EffortWithoutOutput,
-            List<string> AnomalousFinishReasons);
 
         internal static string BuildMarkdownSection(
             IReadOnlyList<AskJoobyRun> runs,
@@ -45,7 +28,7 @@ namespace Jube.Service.AskJoobyConversation
             IReadOnlyList<AskJoobyRouting> routings,
             IReadOnlyList<AskJoobyAgentGuardRejection> agentGuardRejections)
         {
-            var result = Compute(runs, toolCalls, modelCalls, routings, agentGuardRejections);
+            var result = RunHealthEvaluator.Evaluate(runs, toolCalls, modelCalls, routings, agentGuardRejections);
             var sb = new StringBuilder();
 
             sb.AppendLine("## Health Signals");
@@ -59,9 +42,7 @@ namespace Jube.Service.AskJoobyConversation
 
             sb.AppendLine();
 
-            var totalFlags = result.RetryLoops.Count + result.HandoffBounces.Count + result.FanOuts.Count +
-                             result.GuardClusters.Count + result.EffortWithoutOutput.Count +
-                             result.AnomalousFinishReasons.Count;
+            var totalFlags = result.TotalFlags;
 
             sb.AppendLine(totalFlags == 0
                 ? "**Overall**: no anomalies flagged by the checks below."
@@ -78,7 +59,7 @@ namespace Jube.Service.AskJoobyConversation
                 "the hierarchy to where it started, rather than making forward progress", result.HandoffBounces);
 
             AppendSignalGroup(sb, "Delegation fan-out",
-                $"a single run spawning more than {FanOutThreshold} child runs -- check for runaway delegation",
+                $"a single run spawning more than {RunHealthEvaluator.FanOutThreshold} child runs -- check for runaway delegation",
                 result.FanOuts);
 
             sb.AppendLine($"- **Routing fallback rate**: {result.RoutingFallbackCount} of {result.RoutingTotal} " +
@@ -86,12 +67,12 @@ namespace Jube.Service.AskJoobyConversation
                           "Pattern/Embedding/Continuity.");
 
             AppendSignalGroup(sb, "AgentGuard rejection clusters",
-                $"a single rule firing {GuardRejectionClusterThreshold} or more times -- worth checking " +
+                $"a single rule firing {RunHealthEvaluator.GuardRejectionClusterThreshold} or more times -- worth checking " +
                 "whether it is structurally blocking normal flow rather than catching rare abuse",
                 result.GuardClusters);
 
             AppendSignalGroup(sb, "Effort without output",
-                $"a run that made {EffortfulModelCallThreshold} or more model calls but produced no Result",
+                $"a run that made {RunHealthEvaluator.EffortfulModelCallThreshold} or more model calls but produced no Result",
                 result.EffortWithoutOutput);
 
             AppendSignalGroup(sb, "Anomalous model finish reasons",
@@ -115,19 +96,18 @@ namespace Jube.Service.AskJoobyConversation
             IReadOnlyList<AskJoobyRouting> routings,
             IReadOnlyList<AskJoobyAgentGuardRejection> agentGuardRejections)
         {
-            var result = Compute(runs, toolCalls, modelCalls, routings, agentGuardRejections);
+            var result = RunHealthEvaluator.Evaluate(runs, toolCalls, modelCalls, routings, agentGuardRejections);
 
             var payload = new
             {
-                overallFlagCount = result.RetryLoops.Count + result.HandoffBounces.Count + result.FanOuts.Count +
-                                   result.GuardClusters.Count + result.EffortWithoutOutput.Count +
-                                   result.AnomalousFinishReasons.Count,
+                overallFlagCount = result.TotalFlags,
                 toolCallRetryLoops = result.RetryLoops,
                 handoffBounces = result.HandoffBounces,
                 delegationFanOuts = result.FanOuts,
                 routing = new
                 {
-                    total = result.RoutingTotal, fallbackCount = result.RoutingFallbackCount,
+                    total = result.RoutingTotal,
+                    fallbackCount = result.RoutingFallbackCount,
                     fallbackRate = result.RoutingTotal > 0
                         ? (double)result.RoutingFallbackCount / result.RoutingTotal
                         : 0
@@ -151,96 +131,6 @@ namespace Jube.Service.AskJoobyConversation
             {
                 sb.AppendLine($"  - {item}");
             }
-        }
-
-        private static HealthResult Compute(
-            IReadOnlyList<AskJoobyRun> runs,
-            IReadOnlyList<AskJoobyToolCall> toolCalls,
-            IReadOnlyList<AskJoobyModelCall> modelCalls,
-            IReadOnlyList<AskJoobyRouting> routings,
-            IReadOnlyList<AskJoobyAgentGuardRejection> agentGuardRejections)
-        {
-            var runsById = runs.Where(r => r.Id != 0).ToDictionary(r => r.Id);
-
-            var retryLoops = toolCalls
-                .Where(c => c.AskJoobyRunId is not null && !string.IsNullOrEmpty(c.Arguments))
-                .GroupBy(c => (c.AskJoobyRunId, c.ToolName, c.Arguments))
-                .Where(g => g.Count() >= RetryLoopThreshold)
-                .Select(g => $"Run #{g.Key.AskJoobyRunId} called **{g.Key.ToolName}** {g.Count()} times with " +
-                             "identical arguments.")
-                .ToList();
-
-            var handoffBounces = new List<string>();
-
-            foreach (var run in runs)
-            {
-                if (run.ParentAskJoobyRunId is not { } parentId || !runsById.TryGetValue(parentId, out var parent))
-                {
-                    continue;
-                }
-
-                if (parent.ParentAskJoobyRunId is not { } grandparentId ||
-                    !runsById.TryGetValue(grandparentId, out var grandparent))
-                {
-                    continue;
-                }
-
-                if (string.Equals(run.AgentType, grandparent.AgentType, StringComparison.Ordinal))
-                {
-                    handoffBounces.Add($"Run #{run.Id} ({run.AgentType}) bounced back to the same agent type as " +
-                                       $"grandparent run #{grandparentId}, via run #{parentId} " +
-                                       $"({parent.AgentType}).");
-                }
-            }
-
-            var fanOuts = runs
-                .GroupBy(r => r.ParentAskJoobyRunId ?? 0)
-                .Where(g => g.Key != 0 && g.Count() > FanOutThreshold)
-                .Select(g => $"Run #{g.Key} spawned {g.Count()} child runs.")
-                .ToList();
-
-            var routingFallbackCount = routings.Count(r => r.Stage is 3 or 5);
-
-            var guardClusters = agentGuardRejections
-                .Where(r => !string.IsNullOrEmpty(r.RuleName))
-                .GroupBy(r => r.RuleName)
-                .Where(g => g.Count() >= GuardRejectionClusterThreshold)
-                .Select(g => $"**{g.Key}** fired {g.Count()} time(s).")
-                .ToList();
-
-            var modelCallCountByRunId = modelCalls
-                .Where(m => m.AskJoobyRunId is not null)
-                .GroupBy(m => m.AskJoobyRunId!.Value)
-                .ToDictionary(g => g.Key, g => g.Count());
-
-            var effortWithoutOutput = runs
-                .Where(r => modelCallCountByRunId.TryGetValue(r.Id, out var count) &&
-                            count >= EffortfulModelCallThreshold && string.IsNullOrEmpty(r.Result))
-                .Select(r => $"Run #{r.Id} ({r.AgentType}) made {modelCallCountByRunId[r.Id]} model call(s) but " +
-                             "produced no Result.")
-                .ToList();
-
-            var anomalousFinishReasons = modelCalls
-                .Where(m => m.FinishReasonId is (byte)AskJoobyFinishReason.Length or
-                    (byte)AskJoobyFinishReason.ContentFilter)
-                .Select(m =>
-                {
-                    var agentType = m.AskJoobyRunId is { } runId && runsById.TryGetValue(runId, out var run)
-                        ? run.AgentType
-                        : "-";
-
-                    var reason = (AskJoobyFinishReason)m.FinishReasonId!.Value == AskJoobyFinishReason.Length
-                        ? "Length (token limit)"
-                        : "ContentFilter (safety filter)";
-
-                    return $"Run #{m.AskJoobyRunId?.ToString() ?? "-"} ({agentType})'s model call ended with " +
-                           $"{reason}.";
-                })
-                .ToList();
-
-            return new HealthResult(retryLoops, handoffBounces, fanOuts,
-                runs.Count == 0 ? 0 : runs.Max(r => r.Depth ?? 0), routings.Count, routingFallbackCount,
-                guardClusters, effortWithoutOutput, anomalousFinishReasons);
         }
     }
 }

@@ -29,7 +29,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     "All values are identical, so skewness and kurtosis are undefined. Supply values with some spread.",
-                    "values");
+                    nameof(values));
             }
 
             var skew = values.Skewness();
@@ -85,20 +85,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             return new NormalityShapeResult(n, mean, sd, skew, seSkew, zs, kurt, seKurt, zk,
                 DistributionGuard.N(jb ?? double.NaN), DistributionGuard.N(jbp ?? double.NaN), verdict,
-                notes.ToArray());
+                [.. notes]);
         }
 
         public static TailExceedanceRow Row(double[] values, double level, double threshold, TailDirection direction)
         {
-            var excess = new List<double>();
-
-            foreach (var v in values)
-            {
-                if (direction == TailDirection.Upper ? v > threshold : v < threshold)
-                {
-                    excess.Add(direction == TailDirection.Upper ? v - threshold : threshold - v);
-                }
-            }
+            var excess = values
+                .Where(v => direction == TailDirection.Upper ? v > threshold : v < threshold)
+                .Select(v => direction == TailDirection.Upper ? v - threshold : threshold - v)
+                .ToList();
 
             var count = excess.Count;
 

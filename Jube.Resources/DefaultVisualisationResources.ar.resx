@@ -1,0 +1,1553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Executive.BoardComplianceOverview.Name" xml:space="preserve">
+        <value>التنفيذي: نظرة مجلس الإدارة على الامتثال</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.Description" xml:space="preserve">
+        <value>صفحة واحدة لمجلس الإدارة: سلامة الكشف ومعالجة الحالات، والمسار من المعاملات إلى الحالات المؤكدة، والاتجاهات الشهرية، والقواعد الأكثر تغيّرًا.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AnalystHourlyCost.Description" xml:space="preserve">
+        <value>تكلفة ساعة عمل المحلل الواحدة، وتُستخدم لتسعير الوقت المستغرق في الحالات.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.MinutesPerCase.Description" xml:space="preserve">
+        <value>متوسط الدقائق التي يقضيها المحلل في الحالة الواحدة، ويُستخدم لتقدير جهد المحللين.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Name" xml:space="preserve">
+        <value>شريط السلامة</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Description" xml:space="preserve">
+        <value>مؤشرات رئيسية للكشف ومعالجة الحالات في الفترة، لكل منها تغيّره مقارنة بالفترة السابقة وتقييم أحمر أو كهرماني أو أخضر.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Name" xml:space="preserve">
+        <value>قمع الكشف</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Description" xml:space="preserve">
+        <value>عدد المعاملات التي تحولت إلى تنبيهات وحالات وحالات مؤكدة في الفترة.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
+        <value>التنبيهات والحالات ونسبة الإيجابيات الكاذبة حسب الشهر</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
+        <value>التنبيهات المُصدَرة والحالات المفتوحة وحصة الحالات المغلقة التي كانت إيجابيات كاذبة، حسب الشهر.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
+        <value>الحالات المتراكمة حسب الشهر</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Description" xml:space="preserve">
+        <value>الحالات المفتوحة والمغلقة في كل شهر وعدد ما بقي مفتوحًا في نهاية الشهر.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Name" xml:space="preserve">
+        <value>توزيع النتائج حسب الشهر</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Description" xml:space="preserve">
+        <value>كيف جرى البت في الحالات المغلقة في كل شهر.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Name" xml:space="preserve">
+        <value>بطاقة أداء الكفاءة</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Description" xml:space="preserve">
+        <value>مقاييس جهد المحللين وكفاءتهم، مسعّرة بتكلفة الساعة والدقائق لكل حالة اللتين تقدمهما.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Name" xml:space="preserve">
+        <value>أكبر التغيرات حسب القاعدة</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Description" xml:space="preserve">
+        <value>القواعد التي تغير حجم تنبيهاتها أكثر من غيرها مقارنة بالفترة السابقة.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Name" xml:space="preserve">
+        <value>التنفيذي: اتفاقية مستوى الخدمة والاختناقات</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Description" xml:space="preserve">
+        <value>أين تنتظر الحالات: تقادم الحالات حسب الوضع، وأزمنة الاستجابة مقابل المستهدفات، والمستهدفات الفائتة، والزمن في كل وضع، والطوابير حسب المكلّف، والمواعيد النهائية المستحقة.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Name" xml:space="preserve">
+        <value>قائمة المتابعة</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Description" xml:space="preserve">
+        <value>مقاييس مستوى الخدمة الأكثر حاجة إلى الانتباه الآن، لكل منها تقييم أحمر أو كهرماني أو أخضر.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Name" xml:space="preserve">
+        <value>الحالات المفتوحة حسب العمر والوضع</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Description" xml:space="preserve">
+        <value>الحالات المفتوحة مجمّعة حسب مدة بقائها مفتوحة والوضع الذي هي فيه.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Name" xml:space="preserve">
+        <value>أزمنة الاستجابة مقابل المستهدفات</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Description" xml:space="preserve">
+        <value>الزمن المعتاد للتصرف في الحالة مقارنة بالمستهدف لكل مقياس.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Name" xml:space="preserve">
+        <value>المستهدفات الفائتة حسب الشهر</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Description" xml:space="preserve">
+        <value>الحالات التي فاتها مستهدف مستوى الخدمة في كل شهر.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Name" xml:space="preserve">
+        <value>الزمن في كل وضع</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Description" xml:space="preserve">
+        <value>توزيع الزمن الذي تقضيه الحالات في كل وضع: الحد الأدنى والرُّبيعات والحد الأقصى.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Name" xml:space="preserve">
+        <value>الطابور حسب المكلّف</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Description" xml:space="preserve">
+        <value>الحالات المفتوحة حسب المكلّف، وعدد ما تجاوز المستهدف، ومدة انتظار أقدمها.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>الإغلاقات حسب المحلل والأسبوع</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>الحالات التي أغلقها كل محلل في كل أسبوع.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Name" xml:space="preserve">
+        <value>التصعيدات التلقائية حسب الشهر</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Description" xml:space="preserve">
+        <value>الحالات التي صعّدها سير العمل تلقائيًا في كل شهر.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Name" xml:space="preserve">
+        <value>بوابات قوائم التحقق وخروقات اتفاقية مستوى الخدمة حسب الشهر</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Description" xml:space="preserve">
+        <value>بوابات قوائم التحقق التي حجبت الحالات وخروقات مستوى الخدمة، حسب الشهر.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Name" xml:space="preserve">
+        <value>المواعيد النهائية المستحقة</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Description" xml:space="preserve">
+        <value>الحالات المفتوحة ذات المواعيد النهائية الأقرب، مع الساعات المتبقية.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Name" xml:space="preserve">
+        <value>التنفيذي: فعالية الكشف والجغرافيا</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Description" xml:space="preserve">
+        <value>مدى جودة الكشف: معدلات الإصابة والتأكيد حسب القاعدة، وحجم التنبيهات، والقيمة المؤكدة حسب النمط، وارتفاع الاستجابة، ومراجعة كل قاعدة.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Name" xml:space="preserve">
+        <value>ملخص الكشف</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
+        <value>مؤشرات رئيسية للكشف في الفترة، لكل منها تقييم أحمر أو كهرماني أو أخضر.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
+        <value>معدل الإصابة مقابل معدل التأكيد حسب القاعدة</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
+        <value>لكل قاعدة، عدد مرات إطلاقها مقابل عدد مرات تأكيد تنبيهاتها.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
+        <value>حجم التنبيهات حسب القاعدة والشهر</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
+        <value>التنبيهات التي أصدرتها كل قاعدة في كل شهر.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
+        <value>القيمة المؤكدة حسب النمط والشهر</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
+        <value>قيمة الحالات المؤكدة حسب النمط، لكل شهر.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
+        <value>ارتفاع الاستجابة للتنبيهات</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
+        <value>توزيع ارتفاع الاستجابة عبر التنبيهات، على شكل مخطط تكراري.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>قواعد الظل مقابل القواعد الفعلية</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
+        <value>مدى تداخل قواعد الظل مع القواعد الفعلية وما ستضيفه.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
+        <value>مراجعة القواعد</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
+        <value>كل قاعدة مع تنبيهاتها وحالاتها وتأكيداتها، وخلاصة عما إذا كانت تحتاج إلى مراجعة.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
+        <value>نسبة الإيجابيات الكاذبة حسب القاعدة على مدى 30 و90 و365 يومًا</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
+        <value>نسبة الإيجابيات الكاذبة لكل قاعدة عبر ثلاث نوافذ زمنية، لبيان ما إذا كانت تتحسن.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
+        <value>التنفيذي: حوكمة القواعد والنماذج</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Description" xml:space="preserve">
+        <value>هل القواعد والنماذج تحت السيطرة: ثبات الدرجات، وسلامة المُعِد والمراجِع، والموافقات وتواريخ المراجعة، ومعدلات إصابة القواعد، والإشراف على فرز الذكاء الاصطناعي، والاختبارات الرجعية.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ReviewIntervalDays.Description" xml:space="preserve">
+        <value>عدد الأيام التي يحين بعدها موعد مراجعة القاعدة أو النموذج.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Name" xml:space="preserve">
+        <value>ثبات الدرجات</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Description" xml:space="preserve">
+        <value>مؤشرات رئيسية لمدى ثبات درجات النماذج، مع تقييم أحمر أو كهرماني أو أخضر.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Name" xml:space="preserve">
+        <value>سلامة المُعِد والمراجِع</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Description" xml:space="preserve">
+        <value>فحوصات تتأكد من أن كل تغيير خاضع للحوكمة اعتمده شخص غير من أعدّه.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Name" xml:space="preserve">
+        <value>مصفوفة الحوكمة</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Description" xml:space="preserve">
+        <value>كل قاعدة ونموذج مع حالته وإصداره وآخر موافقة وتاريخ استحقاق المراجعة وأي شيء ينتظر الموافقة.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Name" xml:space="preserve">
+        <value>التغييرات حسب الشهر والنوع</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Description" xml:space="preserve">
+        <value>تغييرات الإعدادات في كل شهر حسب نوع الكيان.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Name" xml:space="preserve">
+        <value>ثبات الدرجات حسب الأسبوع</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Description" xml:space="preserve">
+        <value>مؤشر ثبات المجتمع الإحصائي للدرجة في كل أسبوع.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Name" xml:space="preserve">
+        <value>معدل إصابة القاعدة حسب الأسبوع</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Description" xml:space="preserve">
+        <value>عدد مرات إطلاق كل قاعدة مقابل ما قيّمته، حسب الأسبوع.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Name" xml:space="preserve">
+        <value>الإشراف على فرز الذكاء الاصطناعي</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Description" xml:space="preserve">
+        <value>توصيات الفرز بالذكاء الاصطناعي حسب الشهر وعدد ما قبله المحللون أو تجاوزوه.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Name" xml:space="preserve">
+        <value>نماذج تعلّم الآلة</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Description" xml:space="preserve">
+        <value>نماذج تعلّم الآلة مع حالتها ودرجتها وأعداد مصفوفة الالتباس.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Name" xml:space="preserve">
+        <value>الاختبارات الرجعية</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Description" xml:space="preserve">
+        <value>تشغيلات الاختبار الرجعي للقواعد مع المعاملات المفحوصة والإصابات والدقة والاسترجاع.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Name" xml:space="preserve">
+        <value>التنفيذي: نظرة على الفحص</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Description" xml:space="preserve">
+        <value>حالة فحص العقوبات وقوائم المراقبة: القوائم المحتفظ بها، ومدى حداثة كل مصدر، ونتائج الاستيراد، والإصابات حسب مسافة المطابقة، والحالات التي فتحها الفحص.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Name" xml:space="preserve">
+        <value>ملخص الفحص</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Description" xml:space="preserve">
+        <value>مؤشرات رئيسية لفحص العقوبات في الفترة، مع تقييم أحمر أو كهرماني أو أخضر.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>الإدخالات المدرجة حسب المصدر</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>عدد الإدخالات التي يحتفظ بها كل مصدر من مصادر العقوبات أو قوائم المراقبة.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Name" xml:space="preserve">
+        <value>حداثة المصادر</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Description" xml:space="preserve">
+        <value>وقت آخر استيراد ناجح لكل مصدر وعدد عمليات الاستيراد التي فشلت مؤخرًا.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Name" xml:space="preserve">
+        <value>نتائج الاستيراد حسب الشهر</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Description" xml:space="preserve">
+        <value>الصفوف التي قرأتها عمليات استيراد قوائم العقوبات في كل شهر، حسب النتيجة.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>الصفوف المرفوضة حسب السبب</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>سبب رفض الصفوف في عمليات استيراد القوائم.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>الإصابات حسب مسافة المطابقة</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>إصابات الفحص مجمّعة حسب مدى قرب المطابقة.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Name" xml:space="preserve">
+        <value>المعاملات المفحوصة والإصابات حسب الشهر</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Description" xml:space="preserve">
+        <value>المعاملات التي فُحصت والإصابات الناتجة عنها، حسب الشهر.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Name" xml:space="preserve">
+        <value>نتائج حالات الفحص حسب الشهر</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Description" xml:space="preserve">
+        <value>كيف جرى البت في الحالات التي فتحها الفحص، حسب الشهر.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>إعدادات الفحص</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>كيفية إعداد كل فحص: الحقل المفحوص والخوارزمية والعتبات.</value>
+    </data>
+    <data name="Executive.AuditReadiness.Name" xml:space="preserve">
+        <value>التنفيذي: جاهزية التدقيق</value>
+    </data>
+    <data name="Executive.AuditReadiness.Description" xml:space="preserve">
+        <value>ما قد يطلبه المدقق: فحوصات الجاهزية، والتنبيهات دون حالات، والقواعد المنتظرة للموافقة، والتجاوزات السارية، وسجل تغييرات الإعدادات، وعمليات الكتم، والحجوزات القانونية.</value>
+    </data>
+    <data name="Executive.AuditReadiness.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Executive.AuditReadiness.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Name" xml:space="preserve">
+        <value>فحوصات الجاهزية</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Description" xml:space="preserve">
+        <value>فحوصات قد يجريها المدقق، لكل منها تقييم أحمر أو كهرماني أو أخضر.</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Name" xml:space="preserve">
+        <value>التنبيهات والحالات المفتوحة منها</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Description" xml:space="preserve">
+        <value>لكل قاعدة، التنبيهات التي أدت إلى حالة والتي لم تؤدِّ إليها، مع خلاصة.</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Name" xml:space="preserve">
+        <value>القواعد المنتظرة للموافقة</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Description" xml:space="preserve">
+        <value>القواعد التي لم يُوافَق على أحدث إصدار منها، ومنذ متى.</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Name" xml:space="preserve">
+        <value>التجاوزات السارية</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Description" xml:space="preserve">
+        <value>التجاوزات النشطة التي تغيّر أثر القاعدة على مفتاح، مع من طلبها ومن وافق عليها.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Name" xml:space="preserve">
+        <value>سجل تغييرات الإعدادات</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Description" xml:space="preserve">
+        <value>كل قرار موافقة على تغيير في الإعدادات.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Name" xml:space="preserve">
+        <value>طلبات كتم الحالات</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Description" xml:space="preserve">
+        <value>طلبات كتم التنبيهات عن حالة، مع وضعها ومن قرر فيها.</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Name" xml:space="preserve">
+        <value>الحجوزات القانونية المفروضة والمرفوعة</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Description" xml:space="preserve">
+        <value>الحجوزات القانونية المفروضة على الحالات والحالات التي رُفعت عنها.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Name" xml:space="preserve">
+        <value>الحالات المأخوذة عينةً لمراجعة الجودة حسب الشهر</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Description" xml:space="preserve">
+        <value>الحالات المغلقة وعدد ما أُخذ منها عينةً للمراجعة، حسب الشهر.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Name" xml:space="preserve">
+        <value>القواعد: أداء قواعد التفعيل</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Description" xml:space="preserve">
+        <value>كيف تتصرف كل قاعدة تفعيل: التفعيلات ومعدلات الإصابة عبر الزمن، والتنبيهات حسب القاعدة ويوم الأسبوع والساعة، والكيانات الأكثر تنبيهًا، والقواعد الصامتة، وجدول الترتيب.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleName.Description" xml:space="preserve">
+        <value>قاعدة التفعيل المطلوب عرضها، أو % لكل القواعد. يجوز أن يتضمن الاسم % كحرف بدل.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Name" xml:space="preserve">
+        <value>التفعيلات ومعدل الإصابة حسب اليوم</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Description" xml:space="preserve">
+        <value>التفعيلات وحصة التقييمات التي أدت إلى تفعيل، حسب اليوم.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Name" xml:space="preserve">
+        <value>معدل الإصابة حسب القاعدة</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Description" xml:space="preserve">
+        <value>التقييمات والتفعيلات ومعدل الإصابة لكل قاعدة.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Name" xml:space="preserve">
+        <value>معدل الإصابة حسب القاعدة والأسبوع</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Description" xml:space="preserve">
+        <value>معدل إصابة كل قاعدة في كل أسبوع.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Name" xml:space="preserve">
+        <value>التنبيهات حسب القاعدة واليوم</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Description" xml:space="preserve">
+        <value>التنبيهات التي أصدرتها كل قاعدة في كل يوم.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Name" xml:space="preserve">
+        <value>القاعدة السائدة مقابل كل مرات الإطلاق</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Description" xml:space="preserve">
+        <value>عدد مرات كون كل قاعدة هي السائدة في تنبيه مقابل عدد مرات إطلاقها.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Name" xml:space="preserve">
+        <value>ارتفاع الاستجابة حسب القاعدة</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Description" xml:space="preserve">
+        <value>متوسط ارتفاع الاستجابة وأعلاه لتنبيهات كل قاعدة.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>التنبيهات حسب يوم الأسبوع والساعة</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>خريطة حرارية للتنبيهات حسب يوم الأسبوع والساعة.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>الكيانات الأكثر تنبيهًا</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>الكيانات التي أطلقت أكبر عدد من التنبيهات، مع القاعدة وآخر تنبيه.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Name" xml:space="preserve">
+        <value>القواعد التي لم تُطلَق</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Description" xml:space="preserve">
+        <value>القواعد النشطة التي لم تصدر أي تنبيه في الفترة.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Name" xml:space="preserve">
+        <value>جدول ترتيب القواعد</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Description" xml:space="preserve">
+        <value>كل القواعد مرتبة حسب التنبيهات مع معدل إصابتها وحالاتها ودقتها.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Name" xml:space="preserve">
+        <value>القواعد: النتائج والدقة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Description" xml:space="preserve">
+        <value>ما آلت إليه التنبيهات التي أصدرتها كل قاعدة: الدقة وأسباب الإغلاق وزمن الإغلاق وساعات المحللين الضائعة على الإيجابيات الكاذبة والقيمة المؤكدة والمكاسب التراكمية.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.RuleName.Description" xml:space="preserve">
+        <value>قاعدة التفعيل المطلوب عرضها، أو % لكل القواعد. يجوز أن يتضمن الاسم % كحرف بدل.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MinutesPerCase.Description" xml:space="preserve">
+        <value>متوسط الدقائق التي يقضيها المحلل في الحالة الواحدة، ويُستخدم لتقدير جهد المحللين.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Name" xml:space="preserve">
+        <value>الدقة حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Description" xml:space="preserve">
+        <value>حصة الحالات المغلقة لكل قاعدة التي جرى تأكيدها.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Name" xml:space="preserve">
+        <value>أسباب الإغلاق حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Description" xml:space="preserve">
+        <value>سبب إغلاق حالات كل قاعدة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Name" xml:space="preserve">
+        <value>الحالات المفتوحة والمغلقة حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Description" xml:space="preserve">
+        <value>الحالات المفتوحة والمغلقة لكل قاعدة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Name" xml:space="preserve">
+        <value>وسيط أيام الإغلاق حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Description" xml:space="preserve">
+        <value>وسيط الأيام التي استغرقها إغلاق حالات كل قاعدة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Name" xml:space="preserve">
+        <value>ساعات المحللين المنفقة على الإيجابيات الكاذبة حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Description" xml:space="preserve">
+        <value>تقدير ساعات المحللين الضائعة على الإيجابيات الكاذبة لكل قاعدة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Name" xml:space="preserve">
+        <value>القيمة المؤكدة حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Description" xml:space="preserve">
+        <value>القيمة التي جرى تأكيدها كمشبوهة لكل قاعدة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Name" xml:space="preserve">
+        <value>الدقة حسب الشهر لقاعدة واحدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Description" xml:space="preserve">
+        <value>دقة القاعدة المختارة في كل شهر.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Name" xml:space="preserve">
+        <value>المكاسب التراكمية حسب ارتفاع الاستجابة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Description" xml:space="preserve">
+        <value>مقدار النشاط المؤكد الذي يُلتقط عند تناول التنبيهات بترتيب ارتفاع الاستجابة.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Name" xml:space="preserve">
+        <value>النتائج حسب القاعدة</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Description" xml:space="preserve">
+        <value>نتائج الحالات المغلقة لكل قاعدة مع أول إغلاق وآخره.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Name" xml:space="preserve">
+        <value>القواعد: التداخل والتكرار</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Description" xml:space="preserve">
+        <value>أي القواعد تصدر التنبيهات نفسها: القواعد التي تُطلَق معًا، والتنبيهات التي أصدرتها قاعدة واحدة فقط، وأزواج القواعد مرتبة حسب التداخل، لبيان القواعد المكررة.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Name" xml:space="preserve">
+        <value>القواعد التي تُطلَق معًا</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Description" xml:space="preserve">
+        <value>عدد مرات إطلاق أزواج القواعد على التنبيه نفسه.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Name" xml:space="preserve">
+        <value>التنبيهات التي أصدرتها هذه القاعدة وحدها</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Description" xml:space="preserve">
+        <value>التنبيهات التي أصدرتها قاعدة واحدة فقط، عددًا وحصة.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
+        <value>حصة تنبيهات كل قاعدة التي التقطتها قاعدة أخرى أيضًا</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
+        <value>لكل قاعدة، حصة تنبيهاتها التي أصدرتها قاعدة أخرى أيضًا.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">
+        <value>أزواج القواعد مرتبة حسب التداخل</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Description" xml:space="preserve">
+        <value>أزواج القواعد مرتبة حسب مقدار تداخل تنبيهاتها، مع خلاصة.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Name" xml:space="preserve">
+        <value>التنبيهات حسب عدد القواعد المُطلَقة</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Description" xml:space="preserve">
+        <value>عدد التنبيهات التي أصدرتها قاعدة واحدة أو اثنتان أو أكثر.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Name" xml:space="preserve">
+        <value>القواعد: أدلة الظل والضبط</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Description" xml:space="preserve">
+        <value>الأدلة اللازمة لضبط القاعدة قبل تشغيلها الفعلي: مطابقات قاعدة الظل وتداخلها مع القواعد الفعلية ونتائج الاختبار الرجعي ونتائج التنبيهات حسب القاعدة.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.RuleName.Description" xml:space="preserve">
+        <value>قاعدة التفعيل المطلوب عرضها، أو % لكل القواعد. يجوز أن يتضمن الاسم % كحرف بدل.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Name" xml:space="preserve">
+        <value>مطابقات الظل حسب اليوم</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Description" xml:space="preserve">
+        <value>مطابقات كل قاعدة ظل حسب اليوم.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>قواعد الظل مقابل القواعد الفعلية</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>مدى تداخل قواعد الظل مع القواعد الفعلية وما ستضيفه.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Name" xml:space="preserve">
+        <value>مطابقات الظل على كيانات أُكدت لاحقًا</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Description" xml:space="preserve">
+        <value>مطابقات قاعدة الظل على كيانات كانت لها لاحقًا حالة مؤكدة.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Name" xml:space="preserve">
+        <value>سجل الاختبارات الرجعية</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Description" xml:space="preserve">
+        <value>كل تشغيل لاختبار رجعي مع صفوفه المفحوصة وإصاباته ودقته واسترجاعه.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Name" xml:space="preserve">
+        <value>دقة واسترجاع الاختبار الرجعي لقاعدة واحدة</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Description" xml:space="preserve">
+        <value>دقة القاعدة المختارة واسترجاعها عبر تشغيلات اختباراتها الرجعية.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Name" xml:space="preserve">
+        <value>فوق الخط: نتائج التنبيهات حسب القاعدة</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Description" xml:space="preserve">
+        <value>نتائج تنبيهات كل قاعدة، للحكم على موضع وضع الخط.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Name" xml:space="preserve">
+        <value>القواعد: البوابة وأخذ العينات</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Description" xml:space="preserve">
+        <value>قواعد البوابة التي تحدد المعاملات التي تُقيَّم، وعدد مرات مطابقتها، وتنفيذات العينات التي جرى تشغيلها.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Name" xml:space="preserve">
+        <value>جرد قواعد البوابة</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Description" xml:space="preserve">
+        <value>قواعد البوابة مع حجم عينتها وإصدارها وتفعيلاتها.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Name" xml:space="preserve">
+        <value>تقييمات البوابة ومطابقاتها حسب اليوم</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Description" xml:space="preserve">
+        <value>مطابقات البوابة ومعدل المطابقة حسب اليوم.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Name" xml:space="preserve">
+        <value>تنفيذات العينات</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Description" xml:space="preserve">
+        <value>تشغيلات العينات مع فترتها والصفوف المُعادة وزمن الاستجابة والنتيجة.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Name" xml:space="preserve">
+        <value>المراقبة: أحجام المعاملات</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Description" xml:space="preserve">
+        <value>عدد المعاملات التي تراها المنصة وكيفية توزعها حسب اليوم ويوم الأسبوع والساعة، مع أعلى ارتفاعات الاستجابة والوسوم المطبقة.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Name" xml:space="preserve">
+        <value>المعاملات حسب اليوم</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Description" xml:space="preserve">
+        <value>المعاملات الواردة في كل يوم.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>المعاملات حسب يوم الأسبوع والساعة</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>خريطة حرارية للمعاملات حسب يوم الأسبوع والساعة.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Name" xml:space="preserve">
+        <value>ارتفاع الاستجابة حسب اليوم</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Description" xml:space="preserve">
+        <value>المعاملات في كل يوم حسب نطاق ارتفاع الاستجابة.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Name" xml:space="preserve">
+        <value>أعلى ارتفاعات الاستجابة</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Description" xml:space="preserve">
+        <value>المعاملات ذات أعلى ارتفاع في الاستجابة.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Name" xml:space="preserve">
+        <value>الوسوم المطبقة حسب اليوم</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Description" xml:space="preserve">
+        <value>الوسوم المطبقة على المعاملات في كل يوم.</value>
+    </data>
+    <data name="Monitoring.Entities.Name" xml:space="preserve">
+        <value>المراقبة: الكيانات</value>
+    </data>
+    <data name="Monitoring.Entities.Description" xml:space="preserve">
+        <value>الكيانات الأكثر استحواذًا على الاهتمام: الأكثر تنبيهات والأكثر حالات والحالات المتكررة، ومعاملات كيان واحد وسجل تنبيهاته، وتغذية مراقب التفعيل وخريطته.</value>
+    </data>
+    <data name="Monitoring.Entities.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Monitoring.Entities.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Monitoring.Entities.KeyValue.Description" xml:space="preserve">
+        <value>مفتاح الكيان المطلوب البحث عنه، مثل معرّف الحساب أو العميل.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>الكيانات الأكثر تنبيهات</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>الكيانات الأكثر تنبيهات وعدد القواعد المختلفة المعنية.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Name" xml:space="preserve">
+        <value>الكيانات الأكثر حالات</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Description" xml:space="preserve">
+        <value>الكيانات الأكثر حالات وعدد ما كان منها مفتوحًا أو مؤكدًا.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Name" xml:space="preserve">
+        <value>الكيانات ذات الحالات المتكررة</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Description" xml:space="preserve">
+        <value>الكيانات التي كانت لها أكثر من حالة والأيام الفاصلة بينها.</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Name" xml:space="preserve">
+        <value>معاملات كيان واحد</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Description" xml:space="preserve">
+        <value>معاملات الكيان الذي تدخله، مع القواعد المُطلَقة.</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Name" xml:space="preserve">
+        <value>تنبيهات كيان واحد حسب الشهر</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Description" xml:space="preserve">
+        <value>تنبيهات الكيان الذي تدخله، حسب الشهر.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Name" xml:space="preserve">
+        <value>الكيانات المرصودة لأول مرة حسب اليوم</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Description" xml:space="preserve">
+        <value>الكيانات الجديدة المرصودة لأول مرة في كل يوم.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Name" xml:space="preserve">
+        <value>تغذية مراقب التفعيل</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Description" xml:space="preserve">
+        <value>أحدث التفعيلات التي رصدها مراقب التفعيل.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Name" xml:space="preserve">
+        <value>خريطة مراقب التفعيل</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Description" xml:space="preserve">
+        <value>التفعيلات التي رصدها مراقب التفعيل موضوعةً على خريطة.</value>
+    </data>
+    <data name="Cases.Registers.Name" xml:space="preserve">
+        <value>الحالات: السجلات</value>
+    </data>
+    <data name="Cases.Registers.Description" xml:space="preserve">
+        <value>سجلات العمل في إدارة الحالات: الحالات المفتوحة حسب الوضع والمسار والتقييم، والحالات المفتوحة والمغلقة، وسجلات الحالات المفتوحة والمغلقة، وإدخالات اليومية، وتعليقات الدفع، والحجوزات القانونية، وعينات الجودة.</value>
+    </data>
+    <data name="Cases.Registers.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Cases.Registers.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Name" xml:space="preserve">
+        <value>الحالات المفتوحة حسب الوضع</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Description" xml:space="preserve">
+        <value>الحالات المفتوحة حسب وضع سير العمل.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Name" xml:space="preserve">
+        <value>الحالات المفتوحة حسب مسار المخاطر</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Description" xml:space="preserve">
+        <value>الحالات المفتوحة حسب مسار المخاطر.</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Name" xml:space="preserve">
+        <value>تقييم الحالات المفتوحة</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Description" xml:space="preserve">
+        <value>الحالات المفتوحة حسب تقييم المحلل.</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Name" xml:space="preserve">
+        <value>الحالات المفتوحة والمغلقة حسب اليوم</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Description" xml:space="preserve">
+        <value>الحالات المفتوحة والمغلقة في كل يوم.</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Name" xml:space="preserve">
+        <value>الحالات حسب القاعدة المنشئة</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Description" xml:space="preserve">
+        <value>الحالات حسب القاعدة التي فتحتها.</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Name" xml:space="preserve">
+        <value>سجل الحالات المفتوحة</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Description" xml:space="preserve">
+        <value>كل حالة مفتوحة مع وضعها وعمرها والمكلّف بها ومسارها وموعدها النهائي وحجزها القانوني.</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Name" xml:space="preserve">
+        <value>سجل الحالات المغلقة</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Description" xml:space="preserve">
+        <value>الحالات المغلقة مع القاعدة ومن أغلقها ومدة بقائها مفتوحة والسبب.</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Name" xml:space="preserve">
+        <value>إدخالات اليومية المستحقة</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Description" xml:space="preserve">
+        <value>إدخالات اليومية المحددة على الحالات التي حان موعدها.</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Name" xml:space="preserve">
+        <value>تعليقات الدفع السارية</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Description" xml:space="preserve">
+        <value>المدفوعات المعلقة أثناء مراجعة حالة، مع الموعد النهائي للمراجعة.</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Name" xml:space="preserve">
+        <value>سجل الحجوزات القانونية</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Description" xml:space="preserve">
+        <value>الحالات الخاضعة لحجز قانوني، ومن فرض الحجز ولماذا.</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Name" xml:space="preserve">
+        <value>سجل عينات الجودة</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Description" xml:space="preserve">
+        <value>الحالات المغلقة المأخوذة عينةً لمراجعة الجودة.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Name" xml:space="preserve">
+        <value>الحالات: نشاط المحللين</value>
+    </data>
+    <data name="Cases.AnalystActivity.Description" xml:space="preserve">
+        <value>ما يفعله المحللون: النشاط حسب النوع واليوم، والمعاينات مقابل الفتح الكامل، والإجراءات والإغلاقات والملاحظات حسب المحلل، والأهداف اليومية، والأقفال الحالية، والتخصيصات، وسجل نشاط حالة واحدة.</value>
+    </data>
+    <data name="Cases.AnalystActivity.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Cases.AnalystActivity.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseId.Description" xml:space="preserve">
+        <value>معرّف الحالة التي يُعرض سجل نشاطها. القيمة 0 لا تعرض شيئًا.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Name" xml:space="preserve">
+        <value>نشاط الحالات حسب النوع واليوم</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Description" xml:space="preserve">
+        <value>أحداث الحالات حسب النوع في كل يوم.</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Name" xml:space="preserve">
+        <value>المعاينات مقابل الفتح الكامل</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Description" xml:space="preserve">
+        <value>عدد مرات الاكتفاء بمعاينة الحالات مقابل فتحها كاملة، حسب اليوم.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Name" xml:space="preserve">
+        <value>الإجراءات حسب المحلل</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Description" xml:space="preserve">
+        <value>الإجراءات التي اتخذها كل محلل حسب النوع.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>الإغلاقات حسب المحلل والأسبوع</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>الحالات التي أغلقها كل محلل في كل أسبوع.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Name" xml:space="preserve">
+        <value>الملاحظات حسب المحلل والنوع</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Description" xml:space="preserve">
+        <value>الملاحظات التي كتبها كل محلل حسب النوع.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Name" xml:space="preserve">
+        <value>الملاحظات حسب الإجراء</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Description" xml:space="preserve">
+        <value>الملاحظات حسب الإجراء الذي سجلته.</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Name" xml:space="preserve">
+        <value>الإغلاقات اليومية مقابل الهدف اليومي</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Description" xml:space="preserve">
+        <value>متوسط إغلاقات كل محلل في اليوم مقابل الهدف اليومي.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Name" xml:space="preserve">
+        <value>الأقفال الحالية</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Description" xml:space="preserve">
+        <value>الحالات المقفلة حاليًا من محلل ومدة ذلك.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Name" xml:space="preserve">
+        <value>التخصيصات</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Description" xml:space="preserve">
+        <value>الحالات المخصصة من شخص إلى آخر.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Name" xml:space="preserve">
+        <value>سجل النشاط لحالة واحدة</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Description" xml:space="preserve">
+        <value>كل حدث على الحالة التي تدخل معرّفها.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Name" xml:space="preserve">
+        <value>الحالات: التدفق والتسليم</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Description" xml:space="preserve">
+        <value>كيف تتنقل الحالات عبر سير العمل: الانتقالات من وضع إلى وضع، والزمن في كل وضع، والتصعيدات التلقائية، وعمر الحالة، وحالات التعليق، وإعادة الفتح، وتغييرات سير العمل.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Name" xml:space="preserve">
+        <value>الانتقالات من وضع إلى وضع</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Description" xml:space="preserve">
+        <value>عدد الحالات التي انتقلت من كل وضع إلى كل وضع آخر.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Name" xml:space="preserve">
+        <value>الحالات التي مرت بكل وضع</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Description" xml:space="preserve">
+        <value>عدد الحالات التي مرت عبر كل وضع.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Name" xml:space="preserve">
+        <value>الزمن في كل وضع</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Description" xml:space="preserve">
+        <value>توزيع الزمن الذي قضته الحالات في كل وضع.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Name" xml:space="preserve">
+        <value>التصعيدات التلقائية حسب الوضع</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Description" xml:space="preserve">
+        <value>التصعيدات التلقائية الخارجة من كل وضع.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Name" xml:space="preserve">
+        <value>عمر الحالة</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Description" xml:space="preserve">
+        <value>مخطط تكراري لعدد الأيام التي تبقى فيها الحالات مفتوحة.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Name" xml:space="preserve">
+        <value>الحالات المعلّقة والمعاد فتحها حسب الشهر</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Description" xml:space="preserve">
+        <value>الحالات التي عُلّقت وأُعيد فتحها في كل شهر.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Name" xml:space="preserve">
+        <value>تغييرات سير العمل</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Description" xml:space="preserve">
+        <value>كل انتقال لحالة بين الأوضاع ومن أجراه.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Name" xml:space="preserve">
+        <value>الحالات: عمليات الكتم والتجاوزات</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Description" xml:space="preserve">
+        <value>الاستثناءات الخاضعة للحوكمة من الكشف: طلبات الكتم حسب الوضع والشهر، وزمن البت، وعمليات الكتم القاربة على الانتهاء، وأثرها الأوسع، والتجاوزات السارية.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Name" xml:space="preserve">
+        <value>طلبات الكتم حسب الوضع</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Description" xml:space="preserve">
+        <value>طلبات الكتم حسب وضعها.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Name" xml:space="preserve">
+        <value>طلبات الكتم حسب الشهر</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Description" xml:space="preserve">
+        <value>طلبات الكتم في كل شهر حسب الوضع.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Name" xml:space="preserve">
+        <value>ساعات البت في طلب الكتم</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Description" xml:space="preserve">
+        <value>مخطط تكراري للساعات المستغرقة في البت في طلبات الكتم.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Name" xml:space="preserve">
+        <value>عمليات الكتم المنتهية خلال 30 يومًا</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Description" xml:space="preserve">
+        <value>عمليات الكتم المعتمدة التي تنتهي خلال ثلاثين يومًا.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Name" xml:space="preserve">
+        <value>الأثر الأوسع لعمليات الكتم</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Description" xml:space="preserve">
+        <value>عدد المعاملات والمفاتيح الأخرى التي يشملها كل كتم أيضًا.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Name" xml:space="preserve">
+        <value>التجاوزات السارية حسب القاعدة والأثر</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Description" xml:space="preserve">
+        <value>التجاوزات السارية حسب القاعدة والأثر، مع أقرب انتهاء.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Name" xml:space="preserve">
+        <value>التجاوزات المنشأة حسب الشهر</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Description" xml:space="preserve">
+        <value>التجاوزات التي أُنشئت في كل شهر.</value>
+    </data>
+    <data name="Screening.SanctionsLists.Name" xml:space="preserve">
+        <value>الفحص: قوائم العقوبات</value>
+    </data>
+    <data name="Screening.SanctionsLists.Description" xml:space="preserve">
+        <value>قوائم العقوبات بالتفصيل: الإدخالات حسب المصدر، وتشغيلات الاستيراد والصفوف المرفوضة، وكلمات الإيقاف، والإصابات حسب مسافة المطابقة والشهر، وإعدادات الفحص.</value>
+    </data>
+    <data name="Screening.SanctionsLists.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Screening.SanctionsLists.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>الإدخالات المدرجة حسب المصدر</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>عدد الإدخالات التي يحتفظ بها كل مصدر.</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Name" xml:space="preserve">
+        <value>الإدخالات المضافة والمزالة حسب الاستيراد</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Description" xml:space="preserve">
+        <value>الإدخالات التي أُدرجت وأُزيلت ورُفضت في كل عملية استيراد.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Name" xml:space="preserve">
+        <value>تشغيلات الاستيراد</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Description" xml:space="preserve">
+        <value>كل عملية استيراد لقوائم العقوبات مع أعدادها ومدتها ونتيجتها.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>الصفوف المرفوضة حسب السبب</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>سبب رفض صفوف استيراد القوائم.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Name" xml:space="preserve">
+        <value>الصفوف المرفوضة</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Description" xml:space="preserve">
+        <value>الصفوف المفردة التي رفضتها عمليات الاستيراد مع السبب.</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Name" xml:space="preserve">
+        <value>كلمات الإيقاف</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Description" xml:space="preserve">
+        <value>الكلمات التي يتجاهلها فحص الأسماء، حسب الفئة.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>الإصابات حسب مسافة المطابقة</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>إصابات الفحص حسب مدى قرب المطابقة.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Name" xml:space="preserve">
+        <value>الإصابات حسب الشهر</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Description" xml:space="preserve">
+        <value>إصابات الفحص في كل شهر.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>إعدادات الفحص</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>كيفية إعداد كل فحص: الحقل المفحوص والخوارزمية والعتبات.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Name" xml:space="preserve">
+        <value>الإعدادات: الجرد وتدقيق التغييرات</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Description" xml:space="preserve">
+        <value>ما هو مُعدّ ومن غيّره: الإعدادات حسب النموذج والنوع، والتغييرات حسب المستخدم، وسجل الموافقات، والعناصر المنتظرة للموافقة، والإعدادات المقفلة، والعدّادات والقوائم.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Name" xml:space="preserve">
+        <value>الإعدادات حسب النموذج والنوع</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Description" xml:space="preserve">
+        <value>عدد عناصر الإعدادات من كل نوع التي يحتفظ بها كل نموذج.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Name" xml:space="preserve">
+        <value>التغييرات حسب المستخدم والشهر</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Description" xml:space="preserve">
+        <value>تغييرات الإعدادات التي أجراها كل مستخدم في كل شهر.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Name" xml:space="preserve">
+        <value>سجل التغييرات</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Description" xml:space="preserve">
+        <value>أحدث تغييرات الإعدادات مع من أجراها.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Name" xml:space="preserve">
+        <value>سجل الموافقات</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Description" xml:space="preserve">
+        <value>قرارات الموافقة على تغييرات الإعدادات مع الملاحظة.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Name" xml:space="preserve">
+        <value>المنتظر للموافقة حسب النوع</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Description" xml:space="preserve">
+        <value>التغييرات المنتظرة للموافقة ومدة انتظارها.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Name" xml:space="preserve">
+        <value>التغييرات المرفوضة والمعادة</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Description" xml:space="preserve">
+        <value>التغييرات التي رُفضت أو أُعيدت إلى من أعدّها.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Name" xml:space="preserve">
+        <value>زمن إنجاز الموافقة على القواعد حسب الشهر</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Description" xml:space="preserve">
+        <value>توزيع الزمن الذي استغرقته الموافقة على القواعد، حسب الشهر.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Name" xml:space="preserve">
+        <value>التغييرات التي اعتمدها من أعدّها</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Description" xml:space="preserve">
+        <value>التغييرات التي اعتمدها معدّها أيضًا، وهو ما ينبغي أن تمنعه الحوكمة.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Name" xml:space="preserve">
+        <value>الإعدادات غير النشطة والمقفلة</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Description" xml:space="preserve">
+        <value>الإعدادات غير النشطة أو المقفلة.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Name" xml:space="preserve">
+        <value>حقول الطلب والتقارير</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Description" xml:space="preserve">
+        <value>حقول حمولة الطلب وما إذا كانت متاحة للتقارير والبحث.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Name" xml:space="preserve">
+        <value>جرد عدّادات TTL</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Description" xml:space="preserve">
+        <value>كل عدّاد مدة البقاء مع نافذته وحالته.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Name" xml:space="preserve">
+        <value>القوائم والقيم المنتهية</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Description" xml:space="preserve">
+        <value>القوائم ذات القيم التي تنتهي خلال الثلاثين يومًا القادمة.</value>
+    </data>
+    <data name="Models.MachineLearning.Name" xml:space="preserve">
+        <value>النماذج: تعلّم الآلة</value>
+    </data>
+    <data name="Models.MachineLearning.Description" xml:space="preserve">
+        <value>نماذج تعلّم الآلة: نماذج البحث Exhaustive ومصفوفة الالتباس ومنحنى ROC وارتباط المتغيرات للنموذج المُرقّى فيها، وتشغيلات التدريب والمقاييس في التحليلات المتقدمة.</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Name" xml:space="preserve">
+        <value>نماذج Exhaustive</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Description" xml:space="preserve">
+        <value>نماذج البحث Exhaustive مع الحالة والدرجة والأيام منذ التدريب.</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Name" xml:space="preserve">
+        <value>مصفوفة الالتباس للنموذج المُرقّى</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Description" xml:space="preserve">
+        <value>المتوقَّع مقابل الفعلي للنموذج المُرقّى.</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Name" xml:space="preserve">
+        <value>منحنى ROC للنموذج المُرقّى</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Description" xml:space="preserve">
+        <value>منحنى ROC للنموذج المُرقّى.</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Name" xml:space="preserve">
+        <value>ارتباط المتغيرات بالنتيجة</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Description" xml:space="preserve">
+        <value>مدى قوة ارتباط كل متغير بالنتيجة.</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Name" xml:space="preserve">
+        <value>درجة كل تجربة عبر البحث</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Description" xml:space="preserve">
+        <value>درجة كل تجربة على امتداد البحث.</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Name" xml:space="preserve">
+        <value>المتوقَّع مقابل الفعلي</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Description" xml:space="preserve">
+        <value>القيمة المتوقعة مقابل الفعلية للنموذج المُرقّى.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Name" xml:space="preserve">
+        <value>تشغيلات تدريب التحليلات المتقدمة</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Description" xml:space="preserve">
+        <value>كل تشغيل تدريب في التحليلات المتقدمة مع حالته وتقدمه.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Name" xml:space="preserve">
+        <value>مقاييس التحليلات المتقدمة حسب التشغيل</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Description" xml:space="preserve">
+        <value>مقاييس تشغيل التدريب المختار.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Name" xml:space="preserve">
+        <value>أهمية المتغيرات في التحليلات المتقدمة</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Description" xml:space="preserve">
+        <value>أهمية كل متغير في تشغيل التدريب المختار.</value>
+    </data>
+    <data name="Network.Graph.Name" xml:space="preserve">
+        <value>الشبكة: الرسم البياني</value>
+    </data>
+    <data name="Network.Graph.Description" xml:space="preserve">
+        <value>تحليل شبكة الكيانات المرتبطة: المجتمعات، والأنماط المكتشفة، والعُقد الأكثر ترابطًا حسب PageRank، والعُقد القريبة من الحالات المؤكدة، والحواف، وأحجام المكوّنات.</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Name" xml:space="preserve">
+        <value>المجتمعات حسب الحجم ومعدل التأكيد</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Description" xml:space="preserve">
+        <value>المجتمعات حسب الحجم مقابل عدد مرات تأكيد حالاتها.</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Name" xml:space="preserve">
+        <value>جدول ترتيب المجتمعات</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Description" xml:space="preserve">
+        <value>المجتمعات مرتبة مع الكثافة ومعدل التأكيد.</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Name" xml:space="preserve">
+        <value>الأنماط حسب النوع والوضع</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Description" xml:space="preserve">
+        <value>الأنماط المكتشفة حسب النوع والوضع.</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Name" xml:space="preserve">
+        <value>الأنماط المكتشفة حسب الأسبوع</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Description" xml:space="preserve">
+        <value>الأنماط المكتشفة في كل أسبوع.</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Name" xml:space="preserve">
+        <value>سجل الأنماط</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Description" xml:space="preserve">
+        <value>كل نمط مكتشف مع درجته وأعضائه وحالته.</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Name" xml:space="preserve">
+        <value>العُقد الأكثر ترابطًا حسب PageRank</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Description" xml:space="preserve">
+        <value>العُقد الأكثر ترابطًا مرتبة حسب PageRank مع الحالات المؤكدة القريبة منها.</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Name" xml:space="preserve">
+        <value>العُقد القريبة من الحالات المؤكدة</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Description" xml:space="preserve">
+        <value>العُقد حسب بعدها عن حالة مؤكدة.</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Name" xml:space="preserve">
+        <value>الحواف حسب النوع</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Description" xml:space="preserve">
+        <value>الحواف حسب النوع مع إجمالي مبلغها.</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Name" xml:space="preserve">
+        <value>أحجام المكوّنات</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Description" xml:space="preserve">
+        <value>مخطط تكراري لأحجام المكوّنات المتصلة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Name" xml:space="preserve">
+        <value>المنصة: السلامة والأداء</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Description" xml:space="preserve">
+        <value>كيف تعمل المنصة: الاستدعاءات، وزمن الاستجابة، والزمن والذاكرة حسب المرحلة، وأرصدة الطوابير، وأزمنة المؤرشِف وتحذيراته، والعُقد والمزامنة، وتشغيلات إعادة المعالجة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Name" xml:space="preserve">
+        <value>الاستدعاءات حسب الساعة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Description" xml:space="preserve">
+        <value>الاستدعاءات والتنبيهات في كل ساعة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Name" xml:space="preserve">
+        <value>زمن الاستجابة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Description" xml:space="preserve">
+        <value>متوسط زمن الاستجابة وأبطؤه في كل يوم.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Name" xml:space="preserve">
+        <value>الزمن المستغرق حسب المرحلة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Description" xml:space="preserve">
+        <value>الزمن المستغرق في كل مرحلة معالجة حسب اليوم.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Name" xml:space="preserve">
+        <value>الذاكرة المخصصة حسب المرحلة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Description" xml:space="preserve">
+        <value>الذاكرة التي خصصتها كل مرحلة معالجة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Name" xml:space="preserve">
+        <value>أرصدة الطوابير</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Description" xml:space="preserve">
+        <value>أرصدة طوابير الأرشفة ومراقب التفعيل في كل ساعة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Name" xml:space="preserve">
+        <value>انتهاءات المهلة غير المتزامنة الضمنية</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Description" xml:space="preserve">
+        <value>الاستدعاءات التي انتهت مهلتها وتحولت إلى غير متزامنة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Name" xml:space="preserve">
+        <value>أزمنة مراحل المؤرشِف</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Description" xml:space="preserve">
+        <value>الزمن المستغرق في كل مرحلة من مراحل المؤرشِف حسب اليوم.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Name" xml:space="preserve">
+        <value>تحذيرات المؤرشِف وإنشاء الحالات</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Description" xml:space="preserve">
+        <value>التحذيرات الصادرة عن المؤرشِف وإنشاء الحالات.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Name" xml:space="preserve">
+        <value>العُقد والمزامنة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Description" xml:space="preserve">
+        <value>كل عقدة مع آخر نبضة وآخر مزامنة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Name" xml:space="preserve">
+        <value>جدول المزامنة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Description" xml:space="preserve">
+        <value>المزامنات المطلوبة وموعد جدولتها.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Name" xml:space="preserve">
+        <value>تشغيلات إعادة المعالجة</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Description" xml:space="preserve">
+        <value>تشغيلات إعادة المعالجة مع الصفوف المأخوذة عينةً والمطابقة والمعالجة.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Name" xml:space="preserve">
+        <value>التصدير والاستيراد واللقطات والمقارنات</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Description" xml:space="preserve">
+        <value>عمليات التصدير والاستيراد واللقطات والمقارنات التي جرى تشغيلها.</value>
+    </data>
+    <data name="Platform.ReportingUsage.Name" xml:space="preserve">
+        <value>المنصة: استخدام التقارير</value>
+    </data>
+    <data name="Platform.ReportingUsage.Description" xml:space="preserve">
+        <value>كيف تُستخدم لوحات المعلومات نفسها: التقارير المشغّلة حسب اليوم والمستخدم، ومصادر البيانات التي تفشل، وأبطأ مصادر البيانات، وتلك التي لم تُشغَّل قط.</value>
+    </data>
+    <data name="Platform.ReportingUsage.From.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تبدأ منها الفترة.</value>
+    </data>
+    <data name="Platform.ReportingUsage.To.Description" xml:space="preserve">
+        <value>عدد الأيام قبل اليوم التي تنتهي عندها الفترة. القيمة 0 تعني اليوم.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Name" xml:space="preserve">
+        <value>التقارير المشغّلة حسب اليوم</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Description" xml:space="preserve">
+        <value>تشغيلات التقارير في كل يوم.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Name" xml:space="preserve">
+        <value>التقارير المشغّلة حسب المستخدم</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Description" xml:space="preserve">
+        <value>تشغيلات التقارير لكل مستخدم.</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Name" xml:space="preserve">
+        <value>حالات الفشل حسب مصدر البيانات</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Description" xml:space="preserve">
+        <value>مصادر البيانات التي فشلت وعدد مرات فشلها.</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Name" xml:space="preserve">
+        <value>أبطأ مصادر البيانات</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Description" xml:space="preserve">
+        <value>مصادر البيانات مرتبة حسب مدة تشغيلها.</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Name" xml:space="preserve">
+        <value>مصادر البيانات التي لم تُشغَّل في النافذة</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Description" xml:space="preserve">
+        <value>مصادر البيانات التي لم تُشغَّل في الفترة.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Name" xml:space="preserve">
+        <value>الحالة: لوحة سير العمل</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Description" xml:space="preserve">
+        <value>اللوحة المعروضة على حالة واحدة: الحالة في لمحة، ومستويات خدمتها، وموضعها في سير العمل، وما فتحها، وما جرى لها، والملاحظات، وتاريخ مفتاحها، والحالات الأخرى، وإشارات الشبكة.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Name" xml:space="preserve">
+        <value>الحالة في لمحة</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Description" xml:space="preserve">
+        <value>الحالة مع وضعها وسير عملها وعمرها ومسارها وأولويتها والمكلّف بها وموعدها النهائي.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Name" xml:space="preserve">
+        <value>مستويات خدمة سير العمل</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Description" xml:space="preserve">
+        <value>كل مستوى خدمة في سير العمل مع الزمن المنقضي مقابل المستهدف.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Name" xml:space="preserve">
+        <value>موضع الحالة في سير العمل</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Description" xml:space="preserve">
+        <value>أوضاع سير العمل مع تمييز الوضع الحالي.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Name" xml:space="preserve">
+        <value>الزمن في الوضع وما يصعّده</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Description" xml:space="preserve">
+        <value>مدة بقاء الحالة في وضعها وما الذي سيصعّدها.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Name" xml:space="preserve">
+        <value>موضع الحالة في الطابور</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Description" xml:space="preserve">
+        <value>ترتيب الحالة في طابور وضعها.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Name" xml:space="preserve">
+        <value>القاعدة التي فتحت الحالة</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Description" xml:space="preserve">
+        <value>القاعدة التي فتحت الحالة وموافقتها.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Name" xml:space="preserve">
+        <value>المعاملة التي فتحت الحالة</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Description" xml:space="preserve">
+        <value>المعاملة التي فتحت الحالة مع قواعدها ووسومها ومطابقاتها.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Name" xml:space="preserve">
+        <value>ما جرى للحالة</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Description" xml:space="preserve">
+        <value>كل حدث على الحالة.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Name" xml:space="preserve">
+        <value>الملاحظات</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Description" xml:space="preserve">
+        <value>الملاحظات المكتوبة على الحالة.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Name" xml:space="preserve">
+        <value>تاريخ هذا المفتاح</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Description" xml:space="preserve">
+        <value>معاملات مفتاح الحالة وتنبيهاته حسب الشهر.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Name" xml:space="preserve">
+        <value>حالات أخرى لهذا المفتاح</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Description" xml:space="preserve">
+        <value>الحالات الأخرى للمفتاح نفسه.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Name" xml:space="preserve">
+        <value>إشارات الشبكة لهذا المفتاح</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Description" xml:space="preserve">
+        <value>إشارات الرسم البياني لمفتاح الحالة.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Name" xml:space="preserve">
+        <value>عمليات الكتم على هذه الحالة</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Description" xml:space="preserve">
+        <value>طلبات الكتم على الحالة.</value>
+    </data>
+</root>

@@ -100,7 +100,8 @@ remains is genuinely a tail.
 
 Four tools build an ordinary one-dimensional histogram, differing only in how the bin boundaries are chosen; all four
 return the same shape of result — edges, centres, widths, raw counts, relative frequencies, densities and the values
-on a requested display scale, optionally accumulated — and all accept up to 1,000,000 values. **"HistogramFixedBinCount"**
+on a requested display scale, optionally accumulated — and all accept up to 1,000,000 values.
+**"HistogramFixedBinCount"**
 spans the sample's minimum to maximum with a caller-chosen number of equal-width bins (1 to 100,000); a sample where
 every value is identical collapses to a single bin of width 1 around that value, with a note explaining why.
 **"HistogramFixedBinWidth"** instead takes a caller-chosen bin width (which must be positive and small enough to
@@ -225,8 +226,8 @@ Beta), useful for uncertainty about category shares such as the mix of transacti
 takes the positive concentration parameters (at least 2; a larger total concentration means less uncertainty around
 the mean) and returns the mean share of each component, each component's variance, the full covariance matrix (shares
 are negatively correlated with each other because they must sum to 1), and the total concentration.
-**"DirichletDensity"** evaluates the density at given proportion vectors, which must lie strictly inside the simplex
-(every entry in (0,1), summing to 1) or the call is rejected. **"FitDirichlet"** estimates the concentration
+**"DirichletDensity"** evaluates the density at given proportion vectors, which must lie strictly inside the simplex (every
+entry in (0,1), summing to 1) or the call is rejected. **"FitDirichlet"** estimates the concentration
 parameters from observed proportion rows (each strictly summing to 1, 2 to 12 components) by numerical maximum
 likelihood, returning the concentrations, the implied mean proportions, the total concentration (a precision
 measure), and the log-likelihood — counts should be converted to shares and exact zeros avoided before calling it.
@@ -265,7 +266,8 @@ useful for simulating isotropic directions, or points scattered evenly within a 
 
 ## Univariate distribution evaluation (`UnivariateDistributionTools`)
 
-**"ListDistributions"** is the catalogue entry point for every other tool in this group and in `DistributionFittingTools`
+**"ListDistributions"** is the catalogue entry point for every other tool in this group and in
+`DistributionFittingTools`
 and `MixtureModelTools`: for every supported univariate distribution, continuous or discrete, it returns the name to
 pass as the `distribution` argument, whether it is discrete, a plain-language description, its support, typical uses,
 the ordered parameter names and descriptions (a variadic distribution such as a general discrete probability vector
@@ -292,7 +294,8 @@ survival function directly (rather than as 1 minus the CDF), so it stays numeric
 subtracting from 1 would round to zero; this is the one to use for p-values and exceedance probabilities.
 **"DistributionHazardRate"** evaluates the hazard function — the instantaneous failure rate at a point given survival
 to that point, i.e. density divided by the survival function — which is how to see whether risk under a lifetime
-model (Weibull, Exponential, Gamma and similar) rises, falls, or stays flat over time. **"DistributionCumulativeHazard"**
+model (Weibull, Exponential, Gamma and similar) rises, falls, or stays flat over time.
+**"DistributionCumulativeHazard"**
 evaluates the cumulative hazard, the negative log of the survival function, which gives the expected event count by a
 given point under a repairable process or a common scale for comparing survival curves.
 
@@ -308,7 +311,8 @@ integers 3, 4 and 5, while continuous distributions are unaffected by whether th
 range — from the `lowerProbability` quantile to the `upperProbability` quantile, default 0.001 to 0.999, which trims
 heavy tails — and returns the density, cumulative probability and survival probability at every grid point, ready to
 plot directly or to overlay against a histogram; if the requested quantile range is not finite it falls back to the
-distribution's actual support, or to an arbitrary unit interval if that too is unbounded. **"DistributionProbabilityTable"**
+distribution's actual support, or to an arbitrary unit interval if that too is unbounded.
+**"DistributionProbabilityTable"**
 is the discrete-only counterpart: given a first and last whole number (at most 10,000 apart), it lists the probability
 mass of every integer in that range along with the running cumulative probability and the total probability mass
 covered, which is how to read off an exact chance such as "exactly 3 events" or to see how much mass lies outside a

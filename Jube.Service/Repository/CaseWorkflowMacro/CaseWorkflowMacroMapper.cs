@@ -26,9 +26,10 @@ namespace Jube.Service.Repository.CaseWorkflowMacro
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
+                Sql = rulePoco.Sql,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
-                Javascript = rulePoco.Javascript,
                 ImageLocation = rulePoco.ImageLocation,
                 EnableHttpEndpoint = rulePoco.EnableHttpEndpoint == 1,
                 HttpEndpoint = rulePoco.HttpEndpoint,
@@ -38,6 +39,8 @@ namespace Jube.Service.Repository.CaseWorkflowMacro
                 NotificationDestination = rulePoco.NotificationDestination,
                 NotificationSubject = rulePoco.NotificationSubject,
                 NotificationBody = rulePoco.NotificationBody,
+                SuccessMessage = rulePoco.SuccessMessage,
+                FailureMessage = rulePoco.FailureMessage,
                 CaseWorkflowId = rulePoco.CaseWorkflowId.GetValueOrDefault(),
                 Guid = rulePoco.Guid,
                 CreatedDate = ToOffset(rulePoco.CreatedDate),
@@ -50,15 +53,17 @@ namespace Jube.Service.Repository.CaseWorkflowMacro
             };
 
         public static List<CaseWorkflowMacroDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowMacroDto dto) => new()
         {
+            Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
+            Sql = dto.Sql,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0),
-            Javascript = dto.Javascript,
             ImageLocation = dto.ImageLocation,
             EnableHttpEndpoint = (byte)(dto.EnableHttpEndpoint ? 1 : 0),
             HttpEndpoint = dto.HttpEndpoint,
@@ -68,6 +73,8 @@ namespace Jube.Service.Repository.CaseWorkflowMacro
             NotificationDestination = dto.NotificationDestination,
             NotificationSubject = dto.NotificationSubject,
             NotificationBody = dto.NotificationBody,
+            SuccessMessage = dto.SuccessMessage,
+            FailureMessage = dto.FailureMessage,
             CaseWorkflowId = dto.CaseWorkflowId
         };
 

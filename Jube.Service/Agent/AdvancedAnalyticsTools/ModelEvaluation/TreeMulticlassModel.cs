@@ -72,12 +72,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var single = trees.Length == 1;
 
-            string Leaf(double[] values)
-            {
-                return "class " + labels[Array.IndexOf(values, values.Max())] + " (p=" +
-                       values.Max().ToString("0.###", CultureInfo.InvariantCulture) + ")";
-            }
-
             return new ModelDescription(
                 $"A {kind} of multiclass CART trees splitting on Gini impurity; the class probabilities are the leaf class shares averaged over the trees.",
                 [
@@ -88,6 +82,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 single ? trees[0].Rules(names, Leaf, 25) : [],
                 single ? trees[0].ToText(names, Leaf) : null,
                 ModelText.Rank(names, importance));
+
+            string Leaf(double[] values)
+            {
+                return "class " + labels[Array.IndexOf(values, values.Max())] + " (p=" +
+                       values.Max().ToString("0.###", CultureInfo.InvariantCulture) + ")";
+            }
         }
 
         public static TreeMulticlassModel Fit(MulticlassConfig c, double[][] x, int[] y, double[]? w, int classes,
@@ -106,7 +106,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var options = new CartTree.Options(c.MaxDepth, c.MinLeaf, Math.Max(2, 2 * c.MinLeaf), p);
 
-                var tree = CartTree.Fit(x, flat, w, Enumerable.Range(0, n).ToArray(), options, new Random(seed),
+                var tree = CartTree.Fit(x, flat, w, [.. Enumerable.Range(0, n)], options, new Random(seed),
                     classes);
 
                 return new TreeMulticlassModel([tree], classes, labels, "decision tree");

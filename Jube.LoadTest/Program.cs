@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.LoadTest.Models;
 
 namespace Jube.LoadTest
@@ -40,13 +41,14 @@ namespace Jube.LoadTest
             var responseSampleOutputPath = "ResponseTimeSample.csv";
             var keyPoolSize = 1_000_000L;
             var keySkew = 0.8;
+            var duplicateRate = 0.0;
             var useUniformKeyDistribution = false;
             List<ContainerRole>? containerRoles = null;
             var containerNamePatternsAreRegex = false;
             var sampleContainerStats = true;
             var sampleHostStats = true;
             string? postgresConnectionString = null;
-            string? redisConnectionString = null;
+            string? respConnectionString = null;
 
             for (var i = 0; i < args.Length; i++)
             {
@@ -83,7 +85,7 @@ namespace Jube.LoadTest
                         outputPath = args[++i];
                         break;
                     case "-response-sample-rate":
-                        responseSampleRate = double.Parse(args[++i]);
+                        responseSampleRate = double.Parse(args[++i], CultureInfo.InvariantCulture);
                         break;
                     case "-response-sample-output":
                         responseSampleOutputPath = args[++i];
@@ -92,7 +94,10 @@ namespace Jube.LoadTest
                         keyPoolSize = long.Parse(args[++i]);
                         break;
                     case "-key-skew":
-                        keySkew = double.Parse(args[++i]);
+                        keySkew = double.Parse(args[++i], CultureInfo.InvariantCulture);
+                        break;
+                    case "-duplicate-rate":
+                        duplicateRate = double.Parse(args[++i], CultureInfo.InvariantCulture);
                         break;
                     case "-uniform-keys":
                         useUniformKeyDistribution = true;
@@ -113,7 +118,7 @@ namespace Jube.LoadTest
                         postgresConnectionString = args[++i];
                         break;
                     case "-redisconn":
-                        redisConnectionString = args[++i];
+                        respConnectionString = args[++i];
                         break;
                 }
             }
@@ -150,13 +155,14 @@ namespace Jube.LoadTest
                 ResponseSampleOutputPath = responseSampleOutputPath,
                 KeyPoolSize = keyPoolSize,
                 KeySkew = keySkew,
+                DuplicateRate = duplicateRate,
                 UseUniformKeyDistribution = useUniformKeyDistribution,
                 SampleContainerStats = sampleContainerStats,
                 SampleHostStats = sampleHostStats,
                 ContainerNamePatternsAreRegex = containerNamePatternsAreRegex,
                 ContainerRoles = containerRoles ?? LoadSettings.DefaultContainerRoles,
                 PostgresConnectionString = postgresConnectionString,
-                RedisConnectionString = redisConnectionString
+                RespConnectionString = respConnectionString
             };
 
             var runner = new LoadRunner(settings);
@@ -248,6 +254,14 @@ namespace Jube.LoadTest
                                                         the top 1% of keys at ~36% of volume for a 1,000,000-key pool;
                                                         reasonable test range 0.8-1.3). Higher values concentrate more
                                                         volume onto fewer keys. Ignored with -uniform-keys.
+                                -duplicate-rate <fraction>
+                                                        Fraction of requests that resend the previous request body
+                                                        byte for byte, as a load balancer retry would (default 0).
+                                                        With InvokeIdempotency on, these are answered with the original
+                                                        response or with 409 and are reported as Duplicates answered
+                                                        in the summary, not as errors. Run once with the server's
+                                                        InvokeIdempotency set to True and once set to False, at
+                                                        -duplicate-rate 0, to measure what the stage costs.
                                 -uniform-keys           Select AccountId uniformly at random over the key pool instead of
                                                         Zipfian - a baseline mode for isolated rules-correctness testing
                                                         where hot keys and lock contention would be a confound.
@@ -256,7 +270,7 @@ namespace Jube.LoadTest
                                                         TPS report; containers matching more than one pattern for a role are
                                                         summed into it. Default covers both the single-node dev compose and
                                                         the HA swarm stack's container/service names:
-                                                          Postgres=postgres,patroni;Redis=redis;Sentinel=sentinel;
+                                                          Postgres=postgres,patroni;RESP=resp;Sentinel=sentinel;
                                                           Etcd=etcd;HAProxy=haproxy;
                                                           Jube.Jobs=jube.jobs,jube-jobs;
                                                           Jube.WebApi=jube.webapi,jube-api,jube-ui
@@ -269,8 +283,8 @@ namespace Jube.LoadTest
                                                         Postgres_TempMiBPerSec, Postgres_ReplicationLagSeconds,
                                                         Postgres_ReplicaCount. Omit to leave those columns blank.
                                 -redisconn <connstring> StackExchange.Redis connection string to sample INFO from, e.g. redis:6379
-                                                        Adds Redis_ConnectedClients, Redis_UsedMemMiB, Redis_OpsPerSec,
-                                                        Redis_HitRatePct. Omit to leave those columns blank.
+                                                        Adds Resp_ConnectedClients, Resp_UsedMemMiB, Resp_OpsPerSec,
+                                                        Resp_HitRatePct. Omit to leave those columns blank.
 
                               Container stats require the docker CLI and /var/run/docker.sock to be reachable from
                               wherever this runs (e.g. bind-mount the socket when running this tool itself in a container).
@@ -279,7 +293,7 @@ namespace Jube.LoadTest
                               this tool runs inside a container (Docker doesn't namespace /proc), but skipped rather
                               than failing the run if unavailable (e.g. non-Linux hosts).
 
-                              Postgres/Redis stats connect directly to the database, independent of container/host
+                              Postgres/RESP stats connect directly to the database, independent of container/host
                               sampling, so they still work against a managed or remote instance with no docker access.
 
                               Postgres_ReplicationLagSeconds reads whichever side of a primary/standby pair -pgconn

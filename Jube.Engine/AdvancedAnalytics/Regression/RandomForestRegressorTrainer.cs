@@ -139,18 +139,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             var validationDesign = validationX.Select(Design).ToArray();
             var testDesign = testX.Select(Design).ToArray();
@@ -212,11 +200,13 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             for (var t = 0; t < trees.Length; t++)
             for (var i = 0; i < trainDesign.Length; i++)
             {
-                if (!built[t].InBag[i])
+                if (built[t].InBag[i])
                 {
-                    oobSums[i] += trees[t].Predict(trainDesign[i]);
-                    oobCounts[i]++;
+                    continue;
                 }
+
+                oobSums[i] += trees[t].Predict(trainDesign[i]);
+                oobCounts[i]++;
             }
 
             var covered = Enumerable.Range(0, trainDesign.Length).Where(i => oobCounts[i] > 0).ToArray();
@@ -233,25 +223,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 warnings.Add(new AdvancedAnalyticsWarning(RandomForestRegressorWarningCodes.OutOfBagUnavailable,
                     "Too few training rows were left out of every tree's bootstrap sample to compute an honest " +
                     "out-of-bag estimate."));
-            }
-
-            double[] RawScores(double[][] design)
-            {
-                var scores = new double[design.Length];
-
-                for (var i = 0; i < design.Length; i++)
-                {
-                    var sum = 0d;
-
-                    foreach (var tree in trees)
-                    {
-                        sum += tree.Predict(design[i]);
-                    }
-
-                    scores[i] = sum / trees.Length;
-                }
-
-                return scores;
             }
 
             var trainPredicted = RawScores(trainDesign);
@@ -344,6 +315,32 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     validationPredicted),
                 TestPredictions = new RandomForestRegressorPredictions((int[])testRows.Clone(), testY, testPredicted)
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return design;
+            }
+
+            double[] RawScores(double[][] design)
+            {
+                var scores = new double[design.Length];
+
+                for (var i = 0; i < design.Length; i++)
+                {
+                    var sum = trees.Sum(tree => tree.Predict(design[i]));
+
+                    scores[i] = sum / trees.Length;
+                }
+
+                return scores;
+            }
         }
 
         private static RandomForestRegressorTree BuildTree(double[][] design, double[] y, int[] sampleRows,
@@ -354,6 +351,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var left = new List<int>();
             var right = new List<int>();
             var value = new List<double>();
+
+            BuildNode(sampleRows, 0);
+
+            return new RandomForestRegressorTree([.. featureIndex], [.. threshold], [.. left],
+                [.. right], [.. value]);
 
             int BuildNode(int[] rows, int depth)
             {
@@ -407,14 +409,16 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         var weightedImpurity = (leftSse + rightSse) / rows.Length;
                         var gain = parentImpurity - weightedImpurity;
 
-                        if (gain > bestGain + 1e-12)
+                        if (!(gain > bestGain + 1e-12))
                         {
-                            bestGain = gain;
-                            bestFeature = feature;
-                            bestThreshold = candidateThreshold;
-                            bestLeftRows = leftRows;
-                            bestRightRows = rightRows;
+                            continue;
                         }
+
+                        bestGain = gain;
+                        bestFeature = feature;
+                        bestThreshold = candidateThreshold;
+                        bestLeftRows = leftRows;
+                        bestRightRows = rightRows;
                     }
                 }
 
@@ -434,11 +438,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
                 return nodeIndex;
             }
-
-            BuildNode(sampleRows, 0);
-
-            return new RandomForestRegressorTree([.. featureIndex], [.. threshold], [.. left],
-                [.. right], [.. value]);
         }
 
         private static int[] SampleFeatures(Random random, int total, int count)

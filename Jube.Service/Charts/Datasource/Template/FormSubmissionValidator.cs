@@ -1,0 +1,96 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System.Globalization;
+using System.Net.Mail;
+using System.Text.RegularExpressions;
+using Jube.Service.Charts.Datasource.Template.Models;
+
+namespace Jube.Service.Charts.Datasource.Template
+{
+    public static class FormSubmissionValidator
+    {
+        public const string Unknown = "unknown";
+        public const string Type = "type";
+        public const string Option = "option";
+        public const string Length = "length";
+
+        private const int MaximumTextLength = 4000;
+        private const int MaximumTextAreaLength = 20000;
+
+        private static readonly Regex telephone = new(@"^\+?[0-9 ()\-]{3,32}$", RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
+
+        private static readonly string[] dateTimeFormats =
+            ["yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.FFF"];
+
+        public static FormSubmissionResult Validate(FormSchema schema, IReadOnlyCollection<string> visibleFields,
+            IReadOnlyDictionary<string, string?> submitted)
+        {
+            var accepted = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var fields = schema.Fields.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
+            List<FormFieldError> errors =
+                [.. submitted.Keys.Where(k => !fields.ContainsKey(k)).Select(key => new FormFieldError(key, Unknown))];
+
+            foreach (var field in schema.Fields.Where(f =>
+                         visibleFields.Contains(f.Name, StringComparer.OrdinalIgnoreCase)))
+            {
+                if (!submitted.TryGetValue(field.Name, out var raw) || string.IsNullOrEmpty(raw))
+                {
+                    continue;
+                }
+
+                var code = Check(field, raw);
+
+                if (code == null)
+                {
+                    accepted[field.Name] = raw;
+                }
+                else
+                {
+                    errors.Add(new FormFieldError(field.Name, code));
+                }
+            }
+
+            return new FormSubmissionResult(accepted, errors);
+        }
+
+        private static string? Check(FormField field, string value)
+        {
+            return field.Kind switch
+            {
+                FormFieldKind.Text => value.Length > MaximumTextLength ? Length : null,
+                FormFieldKind.TextArea => value.Length > MaximumTextAreaLength ? Length : null,
+                FormFieldKind.Number => decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture,
+                    out _)
+                    ? null
+                    : Type,
+                FormFieldKind.Date => DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _)
+                    ? null
+                    : Type,
+                FormFieldKind.DateTime => DateTime.TryParseExact(value, dateTimeFormats, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _)
+                    ? null
+                    : Type,
+                FormFieldKind.Email => value.Length <= 320 && MailAddress.TryCreate(value, out var address) &&
+                                       address.Address == value
+                    ? null
+                    : Type,
+                FormFieldKind.Telephone => telephone.IsMatch(value) ? null : Type,
+                FormFieldKind.Checkbox => value is "true" or "false" ? null : Type,
+                _ => field.Options.Contains(value, StringComparer.Ordinal) ? null : Option
+            };
+        }
+    }
+}

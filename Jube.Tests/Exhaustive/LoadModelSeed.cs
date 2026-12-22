@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using Jube.Data.Poco;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 
 namespace Jube.Test.Exhaustive
@@ -86,7 +87,9 @@ namespace Jube.Test.Exhaustive
         public async Task DisposeAsync()
         {
             await using var db = fx.GetDbContext();
+            db.CommandTimeout = 1800;
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var modelId in modelIds)
             {
                 var parameter = new DataParameter("m", modelId);

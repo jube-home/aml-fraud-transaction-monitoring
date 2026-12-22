@@ -106,14 +106,6 @@ namespace Jube.Analytics.Anomaly
         {
             var errors = new List<string>();
 
-            void Range(string name, double? value, double min, double max)
-            {
-                if (value.HasValue && !(value.Value >= min && value.Value <= max))
-                {
-                    errors.Add($"{name} must be between {min} and {max}.");
-                }
-            }
-
             Range(nameof(Contamination), Contamination, 1e-4, 0.5);
             Range(nameof(Trees), Trees, 1, 1000);
             Range(nameof(SubsampleSize), SubsampleSize, 2, 100000);
@@ -170,28 +162,40 @@ namespace Jube.Analytics.Anomaly
                 }
             }
 
-            if (Auto != null)
+            if (Auto == null)
             {
-                Range("Auto.TimeBudgetSeconds", Auto.TimeBudgetSeconds, 1, 3600);
-                Range("Auto.EvaluationRowCap", Auto.EvaluationRowCap, 200, 20000);
-                Range("Auto.Resamples", Auto.Resamples, 2, 20);
-                Range("Auto.Subspaces", Auto.Subspaces, 1, 20);
+                return errors;
+            }
 
-                if (Auto.Candidates != null)
-                {
-                    if (Auto.Candidates.Count == 0)
-                    {
-                        errors.Add("Auto.Candidates must not be empty when supplied.");
-                    }
+            Range("Auto.TimeBudgetSeconds", Auto.TimeBudgetSeconds, 1, 3600);
+            Range("Auto.EvaluationRowCap", Auto.EvaluationRowCap, 200, 20000);
+            Range("Auto.Resamples", Auto.Resamples, 2, 20);
+            Range("Auto.Subspaces", Auto.Subspaces, 1, 20);
 
-                    if (Auto.Candidates.Any(c => !Enum.IsDefined(c) || c == AnomalyAlgorithm.Automatic))
-                    {
-                        errors.Add("Auto.Candidates contains an unknown or non-selectable algorithm.");
-                    }
-                }
+            if (Auto.Candidates == null)
+            {
+                return errors;
+            }
+
+            if (Auto.Candidates.Count == 0)
+            {
+                errors.Add("Auto.Candidates must not be empty when supplied.");
+            }
+
+            if (Auto.Candidates.Any(c => !Enum.IsDefined(c) || c == AnomalyAlgorithm.Automatic))
+            {
+                errors.Add("Auto.Candidates contains an unknown or non-selectable algorithm.");
             }
 
             return errors;
+
+            void Range(string name, double? value, double min, double max)
+            {
+                if (value.HasValue && !(value.Value >= min && value.Value <= max))
+                {
+                    errors.Add($"{name} must be between {min} and {max}.");
+                }
+            }
         }
     }
 }

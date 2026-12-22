@@ -21,6 +21,16 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "AskJooby")]
     public sealed class ResponseValidatorTests
     {
+        [Theory]
+        [InlineData("", "No tool was called against the platform this turn.")]
+        [InlineData("RunSqlQuery() -> 1", "did on the platform only what a tool call listed above did")]
+        public void TheCheckerIsToldThatOnlyAListedCallCanHaveDoneSomething(string evidence, string expected)
+        {
+            var task = ResponseValidator.BuildTask("q", "", "A training run is in flight.", evidence);
+
+            task.Should().Contain(expected).And.Contain("it is invented");
+        }
+
         [Fact]
         public void IsApprovedWhenStatusIsPassed()
         {

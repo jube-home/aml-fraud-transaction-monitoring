@@ -206,19 +206,13 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </param>
         public EmpiricalHazardDistribution(double[] times, double[] lambdas, SurvivalEstimator estimator)
         {
-            if (times == null)
-            {
-                throw new ArgumentNullException("times");
-            }
+            ArgumentNullException.ThrowIfNull(times);
 
-            if (lambdas == null)
-            {
-                throw new ArgumentNullException("lambdas");
-            }
+            ArgumentNullException.ThrowIfNull(lambdas);
 
             if (times.Length != lambdas.Length)
             {
-                throw new DimensionMismatchException("times",
+                throw new DimensionMismatchException(nameof(times),
                     "The time steps and value vectors must have the same length.");
             }
 
@@ -396,23 +390,16 @@ namespace Accord.Statistics.Distributions.Univariate
             if (options != null)
             {
                 outcome = options.Outcome;
-                var hazardOps = options as EmpiricalHazardOptions;
-                if (hazardOps != null)
+                if (options is EmpiricalHazardOptions hazardOps)
                 {
                     hazardEstimator = hazardOps.Estimator;
                     ties = hazardOps.Ties;
                 }
             }
 
-            if (outcome == null)
-            {
-                outcome = Vector.Create(observations.Length, SurvivalOutcome.Failed);
-            }
+            outcome ??= Vector.Create(observations.Length, SurvivalOutcome.Failed);
 
-            if (output == null)
-            {
-                output = Vector.Create(observations.Length, 1.0);
-            }
+            output ??= Vector.Create(observations.Length, 1.0);
 
 
             if (hazardEstimator == HazardEstimator.KaplanMeier)
@@ -539,15 +526,9 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void init(double[] times, double[] hazards, SurvivalEstimator estimator)
         {
-            if (times == null)
-            {
-                times = new double[0];
-            }
+            times ??= [];
 
-            if (hazards == null)
-            {
-                hazards = new double[0];
-            }
+            hazards ??= [];
 
             times = (double[])times.Clone();
             hazards = (double[])hazards.Clone();
@@ -574,9 +555,9 @@ namespace Accord.Statistics.Distributions.Univariate
                 }
             }
 
-            this.Times = times;
-            this.Hazards = hazards;
-            this.Estimator = estimator;
+            Times = times;
+            Hazards = hazards;
+            Estimator = estimator;
 
             mean = null;
             variance = null;

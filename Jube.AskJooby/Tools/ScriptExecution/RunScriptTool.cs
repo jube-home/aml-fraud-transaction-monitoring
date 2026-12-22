@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 using Jube.AskJooby.Tools.ScriptExecution.Interfaces;
 using Jube.AskJooby.ScriptExecution.Models;
@@ -23,7 +24,9 @@ namespace Jube.AskJooby.Tools.ScriptExecution
         [Description(
             "Reads the liveness, version and current script-safety rules (size limit, nesting depth limit, forbidden functions) of the sandboxed R execution server. " +
             "Use it to confirm the server is reachable and to learn its real, current limits before writing a script against it.")]
+#pragma warning disable VSTHRD200
         public async Task<string> CheckRServerHealth(CancellationToken cancellationToken = default)
+#pragma warning restore VSTHRD200
         {
             RServerHealthResult health;
 
@@ -38,27 +41,31 @@ namespace Jube.AskJooby.Tools.ScriptExecution
 
             var builder = new StringBuilder();
             builder.Append($"Status: {health.Status}. R {health.RVersion}, Plumber {health.PlumberVersion}, ");
-            builder.Append($"up since {health.UpSinceUtc} ({health.UptimeSeconds:0.#}s). ");
+            builder.Append(CultureInfo.CurrentCulture, $"up since {health.UpSinceUtc} ({health.UptimeSeconds:0.#}s). ");
 
-            builder.Append(
+            builder.Append(CultureInfo.CurrentCulture,
                 $"Timeout default {health.DefaultTimeoutSeconds:0.#}s, max {health.MaxTimeoutSeconds:0.#}s.");
 
-            if (health.ScriptRules is { } rules)
+            if (health.ScriptRules is not { } rules)
             {
-                builder.Append($" Script rules: max {rules.MaxScriptChars:N0} characters, max nesting depth ");
-                builder.Append($"{rules.MaxNestingDepth}, forbidden functions: ");
-
-                builder.Append(rules.ForbiddenFunctions.Count == 0
-                    ? "none."
-                    : string.Join(", ", rules.ForbiddenFunctions) + ".");
+                return builder.ToString();
             }
+
+            builder.Append($" Script rules: max {rules.MaxScriptChars:N0} characters, max nesting depth ");
+            builder.Append($"{rules.MaxNestingDepth}, forbidden functions: ");
+
+            builder.Append(rules.ForbiddenFunctions.Count == 0
+                ? "none."
+                : string.Join(", ", rules.ForbiddenFunctions) + ".");
 
             return builder.ToString();
         }
 
         [Description(
             "Lists every package already installed on the sandboxed R execution server, so a script can be written around what is actually available with library(<name>) rather than discovering a missing package only when it is run.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ListRPackages(CancellationToken cancellationToken = default)
+#pragma warning restore VSTHRD200
         {
             RServerPackagesResult packages;
 
@@ -82,9 +89,12 @@ namespace Jube.AskJooby.Tools.ScriptExecution
         }
 
         [Description(
+            "CALL THIS BEFORE RunScript, always: RunScript validates the script itself and refuses one that fails, so a script you have not already fixed here only costs a round trip. Findings are authoritative: fix exactly what each names and validate again until it is clean. " +
             "Checks an R script's shape, syntax and use of disallowed functions without running it, plus non-blocking style feedback. " +
             "This is cheap and meant to be called repeatedly in a validate-then-fix loop, the same way a compiler error would be read and corrected, before ever running the script.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ValidateRScript(
+#pragma warning restore VSTHRD200
             [Description("The R source to check.")]
             string script,
             CancellationToken cancellationToken = default)
@@ -116,13 +126,15 @@ namespace Jube.AskJooby.Tools.ScriptExecution
             "Runs an R script in the sandbox and blocks until the real result is back: nothing is queued and nothing is taken as done until this call returns. " +
             "Never use this to train, fit or search for a classifier, regressor, clusterer or anomaly model -- that is what Advanced Analytics and Exhaustive are for, and fitting one here instead skips the instance, the promotion evidence and the Exhaustive comparison those platforms give you for free. This tool is for exploring, shaping and summarising data the platform does not already have a tool for -- a dirty, quick, one-off or exploratory look, or a small cross-cutting program no purpose-built tool covers -- not for building a model that has to end up in production. " +
             "Confirm with the caller before running, unless they have already asked for exactly this kind of ad-hoc or exploratory work, or have already said as much as a standing preference. It is valuable precisely because it is unrestricted, so never reach for it as a quiet workaround -- not because a model-risk or model-admin specialist declined a production request, and not to skip the extra steps Advanced Analytics or Exhaustive would otherwise ask for. " +
-            "Validate the script first with ValidateRScript, because a script that fails validation is never worth running. " +
+            "Validate the script first with ValidateRScript and loop on its findings until it is clean; this tool validates again itself and refuses a script that fails. " +
             "To work on real data, pass pointers (never raw rows) in dataframes -- each one is hydrated into a same-named data.frame in the script's own environment before it runs, scoped to your own tenant automatically; you cannot choose whose data it reads. " +
             "Plain values that are not worth caching a pointer for (a threshold, a label, a short list) can be passed in variables instead, bound as ordinary R variables. " +
             "If any dataframe pointer cannot be resolved, nothing runs and you get a single generic error -- it does not say whether the pointer was wrong, expired, or never yours. " +
             "The sandbox has no graphics device of any kind: a script that calls a plotting function, or opens a png/pdf/svg device itself, fails on that call rather than on the fit that came before it. Never write a script that plots -- print a tree, a table or a summary as text instead, because no image this produces can ever reach the caller. " +
             "The result carries whether it succeeded, the complete console output, any warnings, how long it took, the R version it ran on, the structured result extracted from between its result markers when the script printed one, and, on failure, the error and whether it was a timeout.")]
+#pragma warning disable VSTHRD200
         public async Task<string> RunScript(
+#pragma warning restore VSTHRD200
             [Description("The R source to run.")] string script,
             [Description(
                 "Wall-clock and CPU limit for the run in seconds, from 1 to 300, enforced by the R server itself. Leave empty to use the R server's own default.")]

@@ -25,9 +25,10 @@ namespace Jube.Test.Repository
     public class EntityApprovalResolverTests
     {
         private static EntityApprovalRow Approved(int version, string user = "checker", int entityId = 1,
-            string? note = null, string? returnedNote = null)
+            string? note = null, string? returnedNote = null, int? required = null)
         {
-            return new EntityApprovalRow(entityId, version, EntityApprovalState.Approved, user, note, returnedNote);
+            return new EntityApprovalRow(entityId, version, EntityApprovalState.Approved, user, note, returnedNote,
+                required);
         }
 
         private static EntityApprovalRow Rejected(int version, string user = "checker", int entityId = 1,
@@ -93,27 +94,55 @@ namespace Jube.Test.Repository
         [Fact]
         public void OneApprovalIsNotEnoughWhenTwoAreRequired()
         {
-            EntityApprovalResolver.EffectiveVersion([Approved(3)], 3, 2).Should().BeNull();
+            EntityApprovalResolver.EffectiveVersion([Approved(3, required: 2)], 3).Should().BeNull();
         }
 
         [Fact]
         public void TwoDistinctApproversSatisfyATwoApproverThreshold()
         {
-            EntityApprovalResolver.EffectiveVersion([Approved(3, "first"), Approved(3, "second")], 3, 2)
+            EntityApprovalResolver
+                .EffectiveVersion([Approved(3, "first", required: 2), Approved(3, "second", required: 2)], 3)
                 .Should().Be(3);
         }
 
         [Fact]
         public void TheSameApproverTwiceDoesNotSatisfyATwoApproverThreshold()
         {
-            EntityApprovalResolver.EffectiveVersion([Approved(3), Approved(3, "CHECKER")], 3, 2)
+            EntityApprovalResolver.EffectiveVersion([Approved(3, required: 2), Approved(3, "CHECKER", required: 2)], 3)
                 .Should().BeNull();
         }
 
         [Fact]
-        public void AThresholdBelowOneIsTreatedAsOne()
+        public void ARequirementOfNoneIsMetByTheOneRecordedRow()
         {
-            EntityApprovalResolver.EffectiveVersion([Approved(3)], 3, 0).Should().Be(3);
+            EntityApprovalResolver.EffectiveVersion([Approved(3, "maker", required: 0)], 3).Should().Be(3);
+        }
+
+        [Fact]
+        public void ARowWithoutARecordedRequirementIsReadAsNeedingOne()
+        {
+            using var scope = new AssertionScope();
+            EntityApprovalResolver.EffectiveVersion([Approved(3)], 3).Should().Be(3);
+            EntityApprovalResolver.RequiredApprovals([Approved(3)], 3).Should().Be(1);
+            EntityApprovalResolver.RequiredApprovals([], 3).Should().Be(1);
+        }
+
+        [Fact]
+        public void TheHighestRequirementRecordedOnAVersionGoverns()
+        {
+            EntityApprovalRow[] approvals = [Approved(3, "first", required: 1), Approved(3, "second", required: 3)];
+
+            using var scope = new AssertionScope();
+            EntityApprovalResolver.RequiredApprovals(approvals, 3).Should().Be(3);
+            EntityApprovalResolver.EffectiveVersion(approvals, 3).Should().BeNull();
+        }
+
+        [Fact]
+        public void AVersionApprovedUnderItsRecordedRequirementStaysApprovedWhateverIsRequiredLater()
+        {
+            EntityApprovalRow[] approvals = [Approved(2, required: 1), Approved(3, "first", required: 2)];
+
+            EntityApprovalResolver.EffectiveVersion(approvals, 3).Should().Be(2);
         }
 
         [Fact]
@@ -121,11 +150,11 @@ namespace Jube.Test.Repository
         {
             EntityApprovalRow[] approvals =
             [
-                Approved(2, "first"), Approved(2, "second"),
-                Approved(3, "first")
+                Approved(2, "first", required: 2), Approved(2, "second", required: 2),
+                Approved(3, "first", required: 2)
             ];
 
-            EntityApprovalResolver.EffectiveVersion(approvals, 3, 2).Should().Be(2);
+            EntityApprovalResolver.EffectiveVersion(approvals, 3).Should().Be(2);
         }
 
         [Fact]
@@ -190,7 +219,7 @@ namespace Jube.Test.Repository
         [Fact]
         public void AVersionShortOfItsApproverThresholdIsStillPending()
         {
-            EntityApprovalResolver.IsPending([Approved(4, "first")], 4, 2).Should().BeTrue();
+            EntityApprovalResolver.IsPending([Approved(4, "first", required: 2)], 4).Should().BeTrue();
         }
 
         [Fact]

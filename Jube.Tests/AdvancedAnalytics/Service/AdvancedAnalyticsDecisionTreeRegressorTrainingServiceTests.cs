@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetActiveAskJoobyAnalyticsTrainedModelVersionQuery;
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -29,7 +31,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
 using Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models;
-using Jube.Service.Repository.AdvancedAnalyticsModel.Models;
+using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;
 using Jube.Engine.AdvancedAnalytics.Recall.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Service
@@ -87,7 +89,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
 
             var submission = await service.SubmitTrainingAsync(new AdvancedAnalyticsDecisionTreeRegressorTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instance.Id,
+                AskJoobyAnalyticsInstanceId = instance.Id,
                 ModelName = modelName,
                 VariableNames = data.Names,
                 ProcessingTypeIds = processingTypeIds,
@@ -111,7 +113,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsDecisionTreeRegressorTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var executed = await executor.ExecuteAsync(run, arguments, default);
+            var executed = await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Result.Should().NotBeNull();
@@ -129,7 +131,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var trainedModelId = executed.Model!.Id;
             var versionId = executed.Version.Id;
 
-            var trainedModelRepository = new AdvancedAnalyticsTrainedModelRepository(Db, TenantA, Permitted);
+            var trainedModelRepository = new AskJoobyAnalyticsTrainedModelRepository(Db, TenantA, Permitted);
             await trainedModelRepository.SetActiveVersionAsync(trainedModelId, versionId);
             await trainedModelRepository.SetActiveAsync(trainedModelId, true);
 
@@ -137,11 +139,11 @@ namespace Jube.Test.AdvancedAnalytics.Service
             trainedModel!.ActiveVersionId.Should().Be(versionId);
             trainedModel.Active.Should().Be(1);
 
-            var version = await new AdvancedAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted)
-                .GetActiveByModelIdAsync(trainedModelId);
+            var version = await new GetActiveAskJoobyAnalyticsTrainedModelVersionQuery(Db, TenantA)
+                .ExecuteAsync(trainedModelId);
             version.Should().NotBeNull();
 
-            var syncedModel = SyncAdvancedAnalyticsInstancesExtensions.BuildAdvancedAnalyticsModel(instance,
+            var syncedModel = SyncAskJoobyAnalyticsInstancesExtensions.BuildAdvancedAnalyticsModel(instance,
                 trainedModel, version!);
 
             syncedModel.Should().NotBeNull();

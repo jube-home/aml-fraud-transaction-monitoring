@@ -21,10 +21,17 @@ namespace Jube.Validations.Repository.RoleRegistry
 {
     public sealed class RoleRegistryDtoValidator : AbstractValidator<RoleRegistryDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
 
         public RoleRegistryDtoValidator(RoleRegistryRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[RoleRegistryResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

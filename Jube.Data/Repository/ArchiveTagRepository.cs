@@ -18,10 +18,9 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
-    using Microsoft.Extensions.Logging.Abstractions;
+    using LinqToDB.Async;
     using Poco;
 
     public class ArchiveTagRepository(DbContext dbContext, string userName)
@@ -33,7 +32,7 @@ namespace Jube.Data.Repository
 
             try
             {
-                await LinqToDB.Data.DataConnectionExtensions.ExecuteAsync(dbContext,
+                await LinqToDB.Data.DataContextExtensions.ExecuteAsync(dbContext,
                     "SELECT pg_advisory_xact_lock(hashtext(@guid))", token,
                     new LinqToDB.Data.DataParameter("guid", entityAnalysisModelInstanceEntryGuid.ToString()));
 
@@ -59,12 +58,12 @@ namespace Jube.Data.Repository
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
         }
 
-        private Task DeleteWhereNotInListAsync(Guid entityAnalysisModelInstanceEntryGuid,
+        private Task<int> DeleteWhereNotInListAsync(Guid entityAnalysisModelInstanceEntryGuid,
             List<ArchiveTag> archiveTags, CancellationToken token = default)
         {
             var ids = archiveTags
@@ -94,19 +93,26 @@ namespace Jube.Data.Repository
             }
             else
             {
-                model.Version = existing.Version + 1;
+                model.Version = existing.Version.GetValueOrDefault() + 1;
                 model.Id = existing.Id;
 
                 await dbContext.UpdateAsync(model, token: token);
 
-                var mapper = new Mapper(new MapperConfiguration(
-                    cfg => { cfg.CreateMap<ArchiveTag, ArchiveTagVersion>(); }, NullLoggerFactory.Instance));
-
-                var audit = mapper.Map<ArchiveTagVersion>(existing);
+                var audit = ArchiveTagVersionMapper.ToVersion(existing);
                 audit.ArchiveTagId = existing.Id;
 
                 await dbContext.InsertAsync(audit, token: token);
             }
+        }
+
+        public Task<List<string>> ListNameByEntityAnalysisModelInstanceEntryGuidsAsync(
+            IReadOnlyCollection<Guid> entityAnalysisModelInstanceEntryGuids, CancellationToken token = default)
+        {
+            return dbContext.ArchiveTag
+                .Where(w => entityAnalysisModelInstanceEntryGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid)
+                            && (w.Deleted == null || w.Deleted == 0) && w.Name != null)
+                .Select(s => s.Name).Distinct()
+                .ToListAsync(token);
         }
     }
 }

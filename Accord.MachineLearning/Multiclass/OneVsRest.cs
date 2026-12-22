@@ -193,13 +193,9 @@ namespace Accord.MachineLearning
         /// </param>
         public override double LogLikelihood(TInput input, int classIndex, out bool decision)
         {
-            var model = models[classIndex] as IBinaryLikelihoodClassifier<TInput>;
-            if (model == null)
-            {
-                throw new NotSupportedException();
-            }
-
-            return model.LogLikelihood(input, out decision);
+            return models[classIndex] is IBinaryLikelihoodClassifier<TInput> model
+                ? model.LogLikelihood(input, out decision)
+                : throw new NotSupportedException();
         }
     }
 

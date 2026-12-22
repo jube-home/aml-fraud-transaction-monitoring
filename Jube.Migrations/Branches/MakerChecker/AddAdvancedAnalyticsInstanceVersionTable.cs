@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.MakerChecker
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260929120500)]
-    public class AddAdvancedAnalyticsInstanceVersionTable : Migration
+    public class AddAdvancedAnalyticsInstanceVersionTable : AnnouncedMigration
     {
         public override void Up()
         {

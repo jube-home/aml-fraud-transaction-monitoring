@@ -174,15 +174,9 @@ namespace Accord.Statistics.Analysis
         public StepwiseLogisticRegressionAnalysis(double[][] inputs, double[] outputs)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
@@ -216,15 +210,9 @@ namespace Accord.Statistics.Analysis
             string outputName)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
@@ -374,7 +362,7 @@ namespace Accord.Statistics.Analysis
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             inputData = x;
@@ -472,10 +460,7 @@ namespace Accord.Statistics.Analysis
                 var test = new ChiSquareTest(ratio, inputNames.Length - variables.Length)
                     { Size = threshold };
 
-                if (tests != null)
-                {
-                    tests[i + 1] = test;
-                }
+                tests?[i + 1] = test;
 
                 // Store the nested model
                 nestedModels[i] = new StepwiseLogisticRegressionModel(this, regression, variables, test, null);
@@ -712,18 +697,7 @@ namespace Accord.Statistics.Analysis
         /// <summary>
         ///     Gets the name for the current coefficient.
         /// </summary>
-        public string Name
-        {
-            get
-            {
-                if (index == 0)
-                {
-                    return "Intercept";
-                }
-
-                return analysis.Inputs[index - 1];
-            }
-        }
+        public string Name => index == 0 ? "Intercept" : analysis.Inputs[index - 1];
 
         /// <summary>
         ///     Gets the Odds ratio for the current coefficient.
@@ -771,18 +745,7 @@ namespace Accord.Statistics.Analysis
         ///     Gets the Likelihood-Ratio test performed for this coefficient.
         /// </summary>
         [DisplayName("Likelihood-Ratio p-value")]
-        public ChiSquareTest LikelihoodRatio
-        {
-            get
-            {
-                if (analysis.LikelihoodRatioTests == null)
-                {
-                    return null;
-                }
-
-                return analysis.LikelihoodRatioTests[index];
-            }
-        }
+        public ChiSquareTest LikelihoodRatio => analysis.LikelihoodRatioTests?[index];
     }
 
     /// <summary>

@@ -20,16 +20,19 @@ using FluentAssertions;
 using Jube.Data.Repository.Interfaces;
 using Jube.Engine.Exhaustive;
 using Jube.Engine.Exhaustive.Algorithms.Models;
+using Jube.Test.Infrastructure;
 using log4net;
 using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainingRepairTests
     {
-        private static Training NewTraining(int seed = 1)
+        private static Training NewTraining(int seed = 1,
+            Jube.DynamicEnvironment.DynamicEnvironment? environment = null)
         {
-            return new Training(LogManager.GetLogger(typeof(TrainingRepairTests)), null!, null!)
+            return new Training(LogManager.GetLogger(typeof(TrainingRepairTests)), environment, null!)
             {
                 seeded = new Random(seed)
             };
@@ -68,6 +71,104 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
+        public void NormaliseDataExtremeOutlierIsClampedToTheConfiguredBoundInBothDirections()
+        {
+            var variables = new Dictionary<int, Variable>
+            {
+                [0] = new() { Mean = 10, Sd = 2, NormalisationType = 2 }
+            };
+            double[][] data = [[10 + 2 * 50], [10 - 2 * 50]];
+
+            var result = NewTraining().NormaliseData(variables, data);
+
+            result.Select(r => r[0]).Should().Equal(5, -5);
+        }
+
+        [Fact]
+        public void NormaliseDataValueExactlyAtTheBoundIsUnaffected()
+        {
+            var variables = new Dictionary<int, Variable>
+            {
+                [0] = new() { Mean = 10, Sd = 2, NormalisationType = 2 }
+            };
+            double[][] data = [[10 + 2 * 5], [10 - 2 * 5]];
+
+            var result = NewTraining().NormaliseData(variables, data);
+
+            result.Select(r => r[0]).Should().Equal(5, -5);
+        }
+
+        [Fact]
+        public void NormaliseDataValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore()
+        {
+            var variables = new Dictionary<int, Variable>
+            {
+                [0] = new() { Mean = 10, Sd = 2, NormalisationType = 2 }
+            };
+            double[][] data = [[10 + 2 * 4.9]];
+
+            var result = NewTraining().NormaliseData(variables, data);
+
+            result[0][0].Should().Be(4.9);
+        }
+
+        [Fact]
+        public void NormaliseDataNonStandardisedVariableIsNeverClampedEvenWhenLarge()
+        {
+            var variables = new Dictionary<int, Variable>
+            {
+                [0] = new() { Mean = 0, Sd = 1, NormalisationType = 1 }
+            };
+            double[][] data = [[999]];
+
+            var result = NewTraining().NormaliseData(variables, data);
+
+            result[0][0].Should().Be(999);
+        }
+
+        [Fact]
+        public void NormaliseDataUsesTheConfiguredClipBoundNotAHardcodedFive()
+        {
+            var environment = TestDynamicEnvironment.Create(
+                new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = "3" });
+            var variables = new Dictionary<int, Variable>
+            {
+                [0] = new() { Mean = 10, Sd = 2, NormalisationType = 2 }
+            };
+            double[][] data = [[10 + 2 * 50], [10 - 2 * 50]];
+
+            var result = NewTraining(environment: environment).NormaliseData(variables, data);
+
+            result.Select(r => r[0]).Should().Equal(3, -3);
+        }
+
+        [Fact]
+        public void NormaliseDataAndThePromotedRecallVariableClampToTheSameConfiguredBound()
+        {
+            var environment = TestDynamicEnvironment.Create(
+                new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = "3" });
+            var variables = new Dictionary<int, Variable>
+            {
+                [0] = new() { Mean = 10, Sd = 2, NormalisationType = 2 }
+            };
+            double[][] data = [[10 + 2 * 50]];
+
+            var trainingResult = NewTraining(environment: environment).NormaliseData(variables, data)[0][0];
+
+            var recallVariable = new Jube.Engine.Exhaustive.Models.ExhaustiveSearchInstancePromotedTrialInstanceVariable
+            {
+                Mean = 10,
+                Sd = 2,
+                NormalisationTypeId = 2,
+                ZScoreClipBound = ExhaustiveZScoreClipBoundResolver.Resolve(environment)
+            };
+            var recallResult = recallVariable.ZScore(10 + 2 * 50);
+
+            trainingResult.Should().Be(recallResult);
+            trainingResult.Should().Be(3);
+        }
+
+        [Fact]
         public void DatasetSymmetry_BalancesClassesExactlyAndCanKeepTheLastRow()
         {
             var outputs = Enumerable.Repeat(0d, 8).Concat(Enumerable.Repeat(1d, 3)).ToArray();
@@ -77,6 +178,7 @@ namespace Jube.Test.Exhaustive
             {
                 NewTraining(seed).DatasetSymmetry(data, outputs, out var outData, out var outOutputs);
 
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 outOutputs.Count(o => o == 1).Should().Be(3, "no positive row may be dropped (seed {0})", seed);
                 outOutputs.Count(o => o == 0).Should().Be(3, "exactly the surplus is removed (seed {0})", seed);
                 outData.Select(r => r[0]).Should().Contain(10, "the last row is a positive and is kept");

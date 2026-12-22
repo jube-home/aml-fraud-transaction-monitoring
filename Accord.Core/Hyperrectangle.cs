@@ -32,6 +32,7 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 
 namespace Accord.Math
 {
@@ -98,8 +99,8 @@ namespace Accord.Math
         /// <param name="height">The height of the rectangle.</param>
         public Hyperrectangle(double x, double y, double width, double height)
         {
-            Min = new[] { x, y };
-            Max = new[] { x + width, y + height };
+            Min = [x, y];
+            Max = [x + width, y + height];
         }
 
         /// <summary>
@@ -116,18 +117,18 @@ namespace Accord.Math
         {
             if (min.Length != max.Length)
             {
-                throw new DimensionMismatchException("max");
+                throw new DimensionMismatchException(nameof(max));
             }
 
             if (copy)
             {
-                this.Min = (double[])min.Clone();
-                this.Max = (double[])max.Clone();
+                Min = (double[])min.Clone();
+                Max = (double[])max.Clone();
             }
             else
             {
-                this.Min = min;
-                this.Max = max;
+                Min = min;
+                Max = max;
             }
         }
 
@@ -275,21 +276,23 @@ namespace Accord.Math
         /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public string ToString(string format, IFormatProvider formatProvider = null)
         {
-            if (formatProvider == null)
-            {
-                formatProvider = CultureInfo.CurrentCulture;
-            }
+            formatProvider ??= CultureInfo.CurrentCulture;
 
             if (NumberOfDimensions == 2)
             {
-                return string.Format(formatProvider, format,
-                    "X = {0} Y = {1} Width = {2} Height = {3}",
-                    Min[0], Min[1], Max[0] - Min[0], Max[1] - Min[1]);
+                return string.Format(formatProvider, "X = {0} Y = {1} Width = {2} Height = {3}",
+                    Min[0].ToString(format, formatProvider), Min[1].ToString(format, formatProvider),
+                    (Max[0] - Min[0]).ToString(format, formatProvider),
+                    (Max[1] - Min[1]).ToString(format, formatProvider));
             }
 
-            return string.Format(formatProvider, format,
-                "Min = {0} Max = {1} (Length = {2})",
-                Min, Max, GetLength());
+            return string.Format(formatProvider, "Min = {0} Max = {1} (Length = {2})",
+                Format(Min), Format(Max), Format(GetLength()));
+
+            string Format(double[] values)
+            {
+                return string.Join("; ", values.Select(value => value.ToString(format, formatProvider)));
+            }
         }
     }
 }

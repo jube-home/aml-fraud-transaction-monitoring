@@ -22,6 +22,7 @@ using Jube.Data.Poco;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Security.PenTest;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Test.Security.Visualisation;
 
@@ -102,7 +103,7 @@ internal static class VisSupport
             Active = (byte)(active ? 1 : 0),
             Locked = (byte)(locked ? 1 : 0),
             Deleted = (byte)(deleted ? 1 : 0),
-            ShowInDirectory = (byte)(showInDirectory ? 1 : 0),
+            ContextKindId = (byte)(showInDirectory ? 1 : 2),
             Columns = 2,
             ColumnWidth = 100,
             RowHeight = 100,
@@ -153,7 +154,6 @@ internal static class VisSupport
             Active = 1,
             Locked = 0,
             Deleted = 0,
-            VisualisationTypeId = 1,
             Command = "select 1",
             Priority = 1,
             Version = 1,
@@ -184,21 +184,11 @@ internal static class VisSupport
         var datasourceIds = db.GetTable<VisualisationRegistryDatasource>()
             .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => (int?)w.Id);
 
-        var datasourceGuids = db.GetTable<VisualisationRegistryDatasource>()
-            .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => w.Guid);
-
         var parameterIds = db.GetTable<VisualisationRegistryParameter>()
             .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => (int?)w.Id);
 
-        var parameterGuids = db.GetTable<VisualisationRegistryParameter>()
-            .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => w.Guid);
-
         await db.GetTable<VisualisationRegistryDatasourceSeries>()
             .Where(w => datasourceIds.Contains(w.VisualisationRegistryDatasourceId)).DeleteAsync();
-        await db.GetTable<VisualisationRegistryDatasourceRole>()
-            .Where(w => datasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid)).DeleteAsync();
-        await db.GetTable<VisualisationRegistryParameterRole>()
-            .Where(w => parameterGuids.Contains(w.VisualisationRegistryParameterGuid)).DeleteAsync();
         await db.GetTable<VisualisationRegistryDatasourceVersion>()
             .Where(w => datasourceIds.Contains(w.VisualisationRegistryDatasourceId)).DeleteAsync();
         await db.GetTable<VisualisationRegistryParameterVersion>()
@@ -247,12 +237,10 @@ internal static class VisSupport
             return null;
         }
 
-        foreach (var property in element.EnumerateObject())
+        foreach (var property in element.EnumerateObject()
+                     .Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
-            {
-                return property.Value;
-            }
+            return property.Value;
         }
 
         return null;

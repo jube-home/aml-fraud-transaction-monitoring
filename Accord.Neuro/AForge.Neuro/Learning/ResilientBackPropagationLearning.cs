@@ -68,10 +68,10 @@ namespace Accord.Neuro.Learning
     /// </remarks>
     public class ResilientBackpropagationLearning : ISupervisedLearning
     {
-        private const double etaMinus = 0.5;
-        private readonly double deltaMax = 50.0;
-        private readonly double deltaMin = 1e-6;
-        private readonly double etaPlus = 1.2;
+        private const double EtaMinus = 0.5;
+        private const double DeltaMax = 50.0;
+        private const double DeltaMin = 1e-6;
+        private const double EtaPlus = 1.2;
         private readonly ActivationNetwork network;
 
         private readonly double[][] neuronErrors;
@@ -239,17 +239,17 @@ namespace Accord.Neuro.Learning
         /// </summary>
         private void ResetGradient()
         {
-            for (var i = 0; i < weightsDerivatives.Length; i++)
+            foreach (var layerDerivatives in weightsDerivatives)
             {
-                for (var j = 0; j < weightsDerivatives[i].Length; j++)
+                foreach (var neuronDerivatives in layerDerivatives)
                 {
-                    Array.Clear(weightsDerivatives[i][j], 0, weightsDerivatives[i][j].Length);
+                    Array.Clear(neuronDerivatives, 0, neuronDerivatives.Length);
                 }
             }
 
-            for (var i = 0; i < thresholdsDerivatives.Length; i++)
+            foreach (var layerDerivatives in thresholdsDerivatives)
             {
-                Array.Clear(thresholdsDerivatives[i], 0, thresholdsDerivatives[i].Length);
+                Array.Clear(layerDerivatives, 0, layerDerivatives.Length);
             }
         }
 
@@ -258,22 +258,22 @@ namespace Accord.Neuro.Learning
         /// </summary>
         private void ResetUpdates(double rate)
         {
-            for (var i = 0; i < weightsUpdates.Length; i++)
+            foreach (var layerUpdates in weightsUpdates)
             {
-                for (var j = 0; j < weightsUpdates[i].Length; j++)
+                foreach (var neuronUpdates in layerUpdates)
                 {
-                    for (var k = 0; k < weightsUpdates[i][j].Length; k++)
+                    for (var k = 0; k < neuronUpdates.Length; k++)
                     {
-                        weightsUpdates[i][j][k] = rate;
+                        neuronUpdates[k] = rate;
                     }
                 }
             }
 
-            for (var i = 0; i < thresholdsUpdates.Length; i++)
+            foreach (var layerUpdates in thresholdsUpdates)
             {
-                for (var j = 0; j < thresholdsUpdates[i].Length; j++)
+                for (var j = 0; j < layerUpdates.Length; j++)
                 {
-                    thresholdsUpdates[i][j] = rate;
+                    layerUpdates[j] = rate;
                 }
             }
         }
@@ -327,13 +327,13 @@ namespace Accord.Neuro.Learning
 
                         if (S > 0)
                         {
-                            neuronWeightUpdates[k] = System.Math.Min(neuronWeightUpdates[k] * etaPlus, deltaMax);
+                            neuronWeightUpdates[k] = System.Math.Min(neuronWeightUpdates[k] * EtaPlus, DeltaMax);
                             neuron.Weights[k] -= System.Math.Sign(neuronWeightDerivatives[k]) * neuronWeightUpdates[k];
                             neuronPreviousWeightDerivatives[k] = neuronWeightDerivatives[k];
                         }
                         else if (S < 0)
                         {
-                            neuronWeightUpdates[k] = System.Math.Max(neuronWeightUpdates[k] * etaMinus, deltaMin);
+                            neuronWeightUpdates[k] = System.Math.Max(neuronWeightUpdates[k] * EtaMinus, DeltaMin);
                             neuronPreviousWeightDerivatives[k] = 0;
                         }
                         else
@@ -348,13 +348,13 @@ namespace Accord.Neuro.Learning
 
                     if (S > 0)
                     {
-                        layerThresholdUpdates[j] = System.Math.Min(layerThresholdUpdates[j] * etaPlus, deltaMax);
+                        layerThresholdUpdates[j] = System.Math.Min(layerThresholdUpdates[j] * EtaPlus, DeltaMax);
                         neuron.Threshold -= System.Math.Sign(layerThresholdDerivatives[j]) * layerThresholdUpdates[j];
                         layerPreviousThresholdDerivatives[j] = layerThresholdDerivatives[j];
                     }
                     else if (S < 0)
                     {
-                        layerThresholdUpdates[j] = System.Math.Max(layerThresholdUpdates[j] * etaMinus, deltaMin);
+                        layerThresholdUpdates[j] = System.Math.Max(layerThresholdUpdates[j] * EtaMinus, DeltaMin);
                         layerThresholdDerivatives[j] = 0;
                     }
                     else

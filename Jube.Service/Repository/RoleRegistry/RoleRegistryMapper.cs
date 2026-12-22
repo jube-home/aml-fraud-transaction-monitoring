@@ -26,6 +26,7 @@ namespace Jube.Service.Repository.RoleRegistry
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 Guid = rulePoco.Guid,
@@ -39,12 +40,14 @@ namespace Jube.Service.Repository.RoleRegistry
             };
 
         public static List<RoleRegistryDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(RoleRegistryDto dto) => new()
         {
+            Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0)
         };

@@ -25,5 +25,10 @@ namespace Jube.Resources
         public const string DefaultValueRequired = nameof(DefaultValueRequired);
         public const string DefaultValueMaxLength = nameof(DefaultValueMaxLength);
         public const string DefaultValueFormatInvalid = nameof(DefaultValueFormatInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string NameNotReferable = nameof(NameNotReferable);
+        public const string RenameLockedTile = nameof(RenameLockedTile);
+        public const string RenameTokenInUse = nameof(RenameTokenInUse);
+        public const string RenameTileNotRewritable = nameof(RenameTileNotRewritable);
     }
 }

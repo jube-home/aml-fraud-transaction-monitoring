@@ -83,34 +83,13 @@ namespace Jube.Test.Service.VersionHistory
         }
 
         [Fact]
-        public void PreviewKeepsTheFirstTwoHundredCharactersThenAnEllipsis()
+        public void TextRendersNonTextValuesAndNeverCutsALongOne()
         {
-            var text = new string('a', 200) + "tail";
-
-            VersionText.Preview(text).Should().Be(new string('a', 200) + "...");
-        }
-
-        [Fact]
-        public void PreviewLeavesTextOfTwoHundredCharactersOrFewerWhole()
-        {
-            var text = new string('b', 200);
-
-            VersionText.Preview(text).Should().Be(text);
-        }
-
-        [Fact]
-        public void PreviewRendersNonTextValues()
-        {
-            VersionText.Preview(true).Should().Be("true");
-            VersionText.Preview(false).Should().Be("false");
-            VersionText.Preview(42).Should().Be("42");
-            VersionText.Preview(null).Should().Be("");
-        }
-
-        [Fact]
-        public void ShortenLeavesNonTextValuesAlone()
-        {
-            VersionText.Shorten(7).Should().Be(7);
+            VersionText.Text(true).Should().Be("true");
+            VersionText.Text(false).Should().Be("false");
+            VersionText.Text(42).Should().Be("42");
+            VersionText.Text(null).Should().Be("");
+            VersionText.Text(new string('a', 5000)).Should().HaveLength(5000);
         }
     }
 }

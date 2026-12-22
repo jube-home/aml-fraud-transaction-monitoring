@@ -20,6 +20,7 @@ using Jube.Data.Repository;
 using Jube.Engine.AdvancedAnalytics.Interfaces;
 using Jube.Engine.AdvancedAnalytics.Training.Exceptions;
 using Jube.Engine.AdvancedAnalytics.Training.Models;
+using Jube.Analytics.Preparation;
 
 namespace Jube.Engine.AdvancedAnalytics.Training
 {
@@ -105,13 +106,29 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 }
 
                 var values = AdvancedAnalyticsPacking.Unpack(entry.Data, entry.PackingVersion);
+                var metadata = AdvancedAnalyticsPacking.ReadMetadata(entry.Data, entry.PackingVersion);
+
+                if (metadata?.Partitions is { } partitions)
+                {
+                    if (context.Partition == null)
+                    {
+                        throw new AdvancedAnalyticsTrainingInputException(
+                            "The cached input is split, balanced or bootstrapped, which only the classifiers train " +
+                            "on. Prepare the data again without splitting it.");
+                    }
+
+                    context.Partition.Split = TrainingPartitioner.Indices(partitions);
+                }
 
                 try
                 {
                     var (inputs, labels) = CachedTableRows.Split(values, entry.Columns, entry.Rows,
                         context.Input.LabelColumn, context.VariableCount, token);
 
-                    return new AdvancedAnalyticsResolvedTrainingData { Inputs = inputs, Labels = labels };
+                    return new AdvancedAnalyticsResolvedTrainingData
+                    {
+                        Inputs = inputs, Labels = labels, PopulationRate = metadata?.PopulationRate
+                    };
                 }
                 catch (InvalidOperationException ex)
                 {

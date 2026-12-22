@@ -137,19 +137,6 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
 
             var standardise = options.Standardise;
 
-            double[] Standardised(double[] row)
-            {
-                var result = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    result[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value - means[j];
-                }
-
-                return result;
-            }
-
             var design = new double[trainX.Length][];
 
             for (var i = 0; i < trainX.Length; i++)
@@ -214,11 +201,13 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
 
             for (var c = 0; c < available; c++)
             {
-                if (cumulative[c] >= options.VarianceThreshold)
+                if (!(cumulative[c] >= options.VarianceThreshold))
                 {
-                    retained = c + 1;
-                    break;
+                    continue;
                 }
+
+                retained = c + 1;
+                break;
             }
 
             if (options.MaximumComponents is { } cap)
@@ -243,59 +232,20 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
             var retainedVectors = vectors.Take(retained).ToArray();
             var pipeline = new PrincipalComponentPipeline(standardise, fill, means, deviations, retainedVectors);
 
-            double? ReconstructionError(double[][] rows)
-            {
-                if (rows.Length == 0)
-                {
-                    return null;
-                }
-
-                var total = 0d;
-
-                foreach (var row in rows)
-                {
-                    var prepared = pipeline.Prepare(row);
-                    var scores = pipeline.Project(row);
-                    var reconstructed = new double[variableCount];
-
-                    for (var c = 0; c < retained; c++)
-                    {
-                        var vector = retainedVectors[c];
-                        var score = scores[c];
-
-                        for (var j = 0; j < variableCount; j++)
-                        {
-                            reconstructed[j] += vector[j] * score;
-                        }
-                    }
-
-                    var sumOfSquares = 0d;
-
-                    for (var j = 0; j < variableCount; j++)
-                    {
-                        var difference = prepared[j] - reconstructed[j];
-                        sumOfSquares += difference * difference;
-                    }
-
-                    total += Math.Sqrt(sumOfSquares / variableCount);
-                }
-
-                return total / rows.Length;
-            }
-
             var trainReconstruction = ReconstructionError(trainX) ?? 0d;
             var validationReconstruction = ReconstructionError(validationX);
             var testReconstruction = ReconstructionError(testX);
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(PrincipalComponentWarningCodes.NoTestSet,
-                    "There is no test split, so there is no held-out reconstruction check; do not promote on training diagnostics alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(PrincipalComponentWarningCodes.TinyTestSet,
-                    $"The test split has only {testX.Length} rows; the held-out reconstruction error will be noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(PrincipalComponentWarningCodes.NoTestSet,
+                        "There is no test split, so there is no held-out reconstruction check; do not promote on training diagnostics alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(PrincipalComponentWarningCodes.TinyTestSet,
+                        $"The test split has only {testX.Length} rows; the held-out reconstruction error will be noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -359,6 +309,59 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Standardised(double[] row)
+            {
+                var result = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    result[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value - means[j];
+                }
+
+                return result;
+            }
+
+            double? ReconstructionError(double[][] rows)
+            {
+                if (rows.Length == 0)
+                {
+                    return null;
+                }
+
+                var total = 0d;
+
+                foreach (var row in rows)
+                {
+                    var prepared = pipeline.Prepare(row);
+                    var scores = pipeline.Project(row);
+                    var reconstructed = new double[variableCount];
+
+                    for (var c = 0; c < retained; c++)
+                    {
+                        var vector = retainedVectors[c];
+                        var score = scores[c];
+
+                        for (var j = 0; j < variableCount; j++)
+                        {
+                            reconstructed[j] += vector[j] * score;
+                        }
+                    }
+
+                    var sumOfSquares = 0d;
+
+                    for (var j = 0; j < variableCount; j++)
+                    {
+                        var difference = prepared[j] - reconstructed[j];
+                        sumOfSquares += difference * difference;
+                    }
+
+                    total += Math.Sqrt(sumOfSquares / variableCount);
+                }
+
+                return total / rows.Length;
+            }
         }
 
         private static void ValidateData(double[][] inputs, string[] variableNames)

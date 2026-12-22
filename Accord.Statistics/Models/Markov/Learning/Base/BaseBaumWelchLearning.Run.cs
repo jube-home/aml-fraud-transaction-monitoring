@@ -138,7 +138,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                         {
                             for (var k = 0; k < states; k++)
                             {
-                                logGamma[t, k] = logGamma[t, k] - lnsum;
+                                logGamma[t, k] -= lnsum;
                             }
                         }
                     }
@@ -160,9 +160,9 @@ namespace Accord.Statistics.Models.Markov.Learning
                 for (var i = 0; i < logP.Length; i++)
                 {
                     var lnsum = double.NegativeInfinity;
-                    for (var k = 0; k < owner.LogGamma.Length; k++)
+                    foreach (var gamma in owner.LogGamma)
                     {
-                        lnsum = Special.LogSum(lnsum, owner.LogGamma[k][0, i]);
+                        lnsum = Special.LogSum(lnsum, gamma[0, i]);
                     }
 
                     logP[i] = lnsum - logN;

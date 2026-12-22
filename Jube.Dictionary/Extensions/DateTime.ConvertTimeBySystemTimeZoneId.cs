@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 namespace Jube.Dictionary.Extensions
 {
     using DateTime = DateTime;
@@ -10,12 +11,19 @@ namespace Jube.Dictionary.Extensions
     {
         extension(DateTime dateTime)
         {
-            public DateTime ConvertTimeBySystemTimeZoneId(String destinationTimeZoneId)
+            [Description("Converts the time using time zone identifiers.")]
+            public DateTime ConvertTimeBySystemTimeZoneId(
+                [Description("The identifier of the destination time zone.")]
+                String destinationTimeZoneId)
             {
                 return TimeZoneInfo.ConvertTimeBySystemTimeZoneId(dateTime, destinationTimeZoneId);
             }
 
-            public DateTime ConvertTimeBySystemTimeZoneId(String sourceTimeZoneId,
+            [Description("Converts the time between time zones using identifiers.")]
+            public DateTime ConvertTimeBySystemTimeZoneId(
+                [Description("The identifier of the source time zone.")]
+                String sourceTimeZoneId,
+                [Description("The identifier of the destination time zone.")]
                 String destinationTimeZoneId)
             {
                 return TimeZoneInfo.ConvertTimeBySystemTimeZoneId(dateTime, sourceTimeZoneId, destinationTimeZoneId);

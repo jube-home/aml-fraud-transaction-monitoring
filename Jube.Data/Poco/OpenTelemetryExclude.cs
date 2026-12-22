@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,24 +20,99 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Names excluded from OpenTelemetry collection, which is how a noisy instrument is silenced without changing code.")]
+    [PrimaryKeyConstraint("PK_OpenTelemetryExclude")]
+    [TableIndex("IX_OpenTelemetryExclude_Name", ["Name"])]
     public class OpenTelemetryExclude
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Name { get; set; }
-        [Column] [Nullable] [Key(2)] public byte? Active { get; set; }
-        [Column] [Nullable] [Key(3)] public byte? Locked { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(5)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? UpdatedDate { get; set; }
-        [Column] [Nullable] [Key(7)] public string UpdatedUser { get; set; }
-        [Column] [Nullable] [Key(8)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(9)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(10)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(11)] public int? Version { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(1)]
+        public string Name { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [Key(2)]
+        public byte? Active { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [Key(3)]
+        public byte? Locked { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(5)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(7)]
+        public string UpdatedUser { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(8)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(9)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(10)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(11)]
+        public int? Version { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("character varying(500)")]
+        [Nullable]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Open Telemetry Exclude is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [Key(12)]
+        public string Description { get; set; }
     }
 }

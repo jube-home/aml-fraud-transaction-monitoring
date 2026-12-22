@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading;
 using Jube.Cache;
 using Jube.Cryptography;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
@@ -31,6 +32,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         public DynamicEnvironment.DynamicEnvironment JubeEnvironment { get; set; }
         public IModel RabbitMqChannel { get; set; }
         public AesEncryption AesEncryption { get; set; }
+        public Jube.Svirfd.Interfaces.ISvirfdLookup Svirfd { get; set; }
         public IImplicitAsyncInvocationTracker ImplicitAsyncInvocationTracker { get; set; }
+        public CancellationToken CancellationToken { get; set; } = CancellationToken.None;
     }
 }

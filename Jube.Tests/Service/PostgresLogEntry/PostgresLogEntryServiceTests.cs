@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.PostgresLogEntry;
 using Jube.Service.PostgresLogEntry;
 using Jube.Service.Reactivity;
@@ -288,7 +289,7 @@ namespace Jube.Test.Service.PostgresLogEntry
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var prefix = $"{DatabaseFixture.Prefix}{Guid.NewGuid():N}";
@@ -296,13 +297,13 @@ namespace Jube.Test.Service.PostgresLogEntry
             await CreateEntryAsync(dbContext, "LOG", prefix);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: prefix, sortField: "level", sortDirection: "banana");
+            var act = () => service.ListAsync(search: prefix, sortField: "level", sortDirection: "banana");
 
-            result.Rows.Select(r => r.Level).Should().Equal("LOG", "ERROR");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var uniqueMessage = $"{DatabaseFixture.Prefix}first{Guid.NewGuid():N}";
@@ -311,11 +312,9 @@ namespace Jube.Test.Service.PostgresLogEntry
             await CreateEntryAsync(dbContext, "LOG", uniqueMessage2, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: DatabaseFixture.Prefix, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: DatabaseFixture.Prefix, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Message == uniqueMessage || r.Message == uniqueMessage2).ToList();
-            mine[0].Message.Should().Be(uniqueMessage2);
-            mine[1].Message.Should().Be(uniqueMessage);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

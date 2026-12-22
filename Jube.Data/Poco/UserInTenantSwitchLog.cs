@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,17 +20,45 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "The history of a user switching between tenants, which is the audit trail behind UserInTenant holding only the current one.")]
+    [PrimaryKeyConstraint("PK_UserInTenantSwitchLog")]
+    [ForeignKeyConstraint("FK_UserInTenantSwitchLog_UserInTenantId_UserInTenant_Id", ["UserInTenantId"], "UserInTenant",
+        ["Id"])]
+    [TableIndex("IX_UserInTenantSwitchLog_SwitchedDate", ["SwitchedDate"])]
     public class UserInTenantSwitchLog
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int UserInTenantId { get; set; }
-        [Column] [Nullable] [Key(2)] public int TenantRegistryId { get; set; }
-        [Column] [Nullable] [Key(3)] public string SwitchedUser { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime SwitchedDate { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int UserInTenantId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int TenantRegistryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string SwitchedUser { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime SwitchedDate { get; set; }
     }
 }

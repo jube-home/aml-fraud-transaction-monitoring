@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -25,11 +26,12 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive.Datasets
 {
+    [Trait("Category", "Unit")]
     public class DatasetCsvParserTests
     {
         private static readonly DatasetLimits limits = DatasetLimits.Default;
 
-        private static Stream Bytes(string text, bool bom = false)
+        private static MemoryStream Bytes(string text, bool bom = false)
         {
             var body = Encoding.UTF8.GetBytes(text);
 
@@ -281,8 +283,7 @@ namespace Jube.Test.Exhaustive.Datasets
         [Fact]
         public async Task NonUtf8Bytes_AreRejectedAsync()
         {
-            var bytes = Encoding.ASCII.GetBytes("A,B\n1,").Concat(new byte[] { 0xC3, 0x28, 0xFF })
-                .Concat(Encoding.ASCII.GetBytes("\n")).ToArray();
+            byte[] bytes = [.. "A,B\n1,"u8, 0xC3, 0x28, 0xFF, .. "\n"u8];
 
             var (report, _) = await ParseAsync(new MemoryStream(bytes));
 
@@ -320,7 +321,7 @@ namespace Jube.Test.Exhaustive.Datasets
         [Fact]
         public async Task ControlCharacters_AreRejectedAsync()
         {
-            var (report, _) = await ParseAsync("A,B\n1,2\n3,\u0000\n");
+            var (report, _) = await ParseAsync("A,B\n1,2\n3,\0\n");
 
             report.Success.Should().BeFalse();
             report.Errors[0].Code.Should().Be("BinaryContent");
@@ -389,8 +390,10 @@ namespace Jube.Test.Exhaustive.Datasets
             {
                 if (++seen == 10)
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     await cts.CancelAsync();
                 }
+                // ReSharper disable once AccessToDisposedClosure
             }, cts.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
@@ -404,7 +407,8 @@ namespace Jube.Test.Exhaustive.Datasets
 
             for (var i = 0; i < 20000; i++)
             {
-                builder.Append(i).Append(',').Append(i * 0.5).Append(',').Append(i % 2).Append('\n');
+                builder.Append(i).Append(',').Append((i * 0.5).ToString(CultureInfo.InvariantCulture)).Append(',')
+                    .Append(i % 2).Append('\n');
             }
 
             long count = 0;

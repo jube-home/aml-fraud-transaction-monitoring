@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att hantera sanktionsundantag.</value>
+  </data>
+    <data name="ScreenedNameRequired" xml:space="preserve">
+    <value>Det kontrollerade namnet måste anges.</value>
+  </data>
+    <data name="ScreenedNameMaxLength" xml:space="preserve">
+    <value>Det kontrollerade namnet får vara högst {0} tecken.</value>
+  </data>
+    <data name="ScreenedNameNothingToMatch" xml:space="preserve">
+    <value>Det kontrollerade namnet har inget att matcha mot.</value>
+  </data>
+    <data name="SanctionEntryReferenceRequired" xml:space="preserve">
+    <value>Postens referens måste anges.</value>
+  </data>
+    <data name="SanctionEntryReferenceMaxLength" xml:space="preserve">
+    <value>Postens referens får vara högst {0} tecken.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>Skälet måste anges.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Skälet får vara högst {0} tecken.</value>
+  </data>
+    <data name="ExpiryDateNotInFuture" xml:space="preserve">
+    <value>Utgångsdatumet måste ligga i framtiden.</value>
+  </data>
+    <data name="SanctionEntrySourceIdInvalid" xml:space="preserve">
+    <value>Sanktionslistan finns inte.</value>
+  </data>
+    <data name="ExemptionAlreadyExists" xml:space="preserve">
+    <value>Ett undantag för detta namn och denna post väntar redan eller är godkänt.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>Anteckningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="ExemptionNotFound" xml:space="preserve">
+    <value>Undantaget hittades inte.</value>
+  </data>
+    <data name="ExemptionAlreadyDecided" xml:space="preserve">
+    <value>Undantaget har redan avgjorts.</value>
+  </data>
+    <data name="DecideOwnRequestDenied" xml:space="preserve">
+    <value>Ingen kan besluta om sin egen begäran.</value>
+  </data>
+    <data name="RetractDenied" xml:space="preserve">
+    <value>Endast den som begärde eller en godkännare kan dra tillbaka.</value>
+  </data>
+    <data name="ExemptionNotPendingOrApproved" xml:space="preserve">
+    <value>Undantaget är inte längre väntande eller godkänt.</value>
+  </data>
+</root>

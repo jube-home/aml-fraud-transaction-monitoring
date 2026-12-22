@@ -42,8 +42,11 @@ namespace Jube.Service.Agent
             {
                 return new BuilderRuleResultDto
                 {
-                    Errors = parsed.Errors.Select(e => new ValidationErrorDto
-                        { PropertyName = e.Path, ErrorCode = e.Code, Message = e.Message }).ToList()
+                    Errors =
+                    [
+                        .. parsed.Errors.Select(e => new ValidationErrorDto
+                            { PropertyName = e.Path, ErrorCode = e.Code, Message = e.Message })
+                    ]
                 };
             }
 

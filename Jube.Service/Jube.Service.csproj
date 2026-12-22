@@ -8,19 +8,26 @@
 
     <ItemGroup>
         <EmbeddedResource Include="DemoDataset\Mock.csv"/>
+        <EmbeddedResource Include="Query\AskJoobyBenchmark\Corpus\golden-asks.json"/>
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Jube.ApiTokensCache\Jube.ApiTokensCache.csproj"/>
         <ProjectReference Include="..\Jube.AskJooby\Jube.AskJooby.csproj"/>
         <ProjectReference Include="..\Jube.Charting\Jube.Charting.csproj"/>
         <ProjectReference Include="..\Jube.Data\Jube.Data.csproj"/>
         <ProjectReference Include="..\Jube.DynamicEnvironment\Jube.DynamicEnvironment.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
+        <ProjectReference Include="..\Jube.Process\Jube.Process.csproj"/>
+        <ProjectReference Include="..\Jube.Schema\Jube.Schema.csproj"/>
+        <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
+        <ProjectReference Include="..\Jube.GraphRecallProtocol\Jube.GraphRecallProtocol.csproj"/>
+        <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>
         <ProjectReference Include="..\Jube.Engine\Jube.Engine.csproj"/>
         <ProjectReference Include="..\Jube.Preservation\Jube.Preservation.csproj"/>
+        <ProjectReference Include="..\Jube.Rag\Jube.Rag.csproj"/>
         <ProjectReference Include="..\Jube.Resources\Jube.Resources.csproj"/>
         <ProjectReference Include="..\Jube.Validations\Jube.Validations.csproj"/>
+        <ProjectReference Include="..\Jube.UploadScan\Jube.UploadScan.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -30,11 +37,11 @@
         </PackageReference>
         <PackageReference Include="AgentGuard" Version="0.11.0"/>
         <PackageReference Include="AgentGuard.Pii" Version="0.11.0"/>
-        <PackageReference Include="AutoMapper" Version="15.1.3"/>
         <PackageReference Include="TasmanianDevil" Version="0.2.1"/>
         <PackageReference Include="FluentValidation" Version="10.3.6"/>
         <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.0"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
+        <PackageReference Include="PdfPig" Version="0.1.16"/>
         <PackageReference Include="OpenTelemetry" Version="1.18.0"/>
         <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15">
             <PrivateAssets>all</PrivateAssets>

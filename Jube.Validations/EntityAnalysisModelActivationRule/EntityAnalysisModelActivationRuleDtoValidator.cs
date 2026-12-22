@@ -22,22 +22,38 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.EntityAnalysisModelActivationRule
 {
-    public sealed partial class
+    public sealed class
         EntityAnalysisModelActivationRuleDtoValidator : AbstractValidator<EntityAnalysisModelActivationRuleDto>
     {
+        private const int MaxDescriptionLength = 500;
+
+        private static readonly Regex hexColour = new(@"^#[0-9A-Fa-f]{6}\z",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
+
         private const int MaxNameLength = 256;
         private const int MaxRuleScriptLength = 65536;
         private const int MaxFreeTextLength = 65536;
         private const int MaxShortTextLength = 512;
+        private const int MaxProcessDefinitionKeyLength = 64;
         private static readonly int[] allowedRuleScriptTypeIds = [1, 2];
-        private static readonly int[] allowedNotificationTypeIds = [1, 2];
         private static readonly char[] allowedBypassSuspendIntervals = ['n', 'h', 'd', 'm'];
 
         public EntityAnalysisModelActivationRuleDtoValidator(EntityAnalysisModelActivationRuleRepository repository,
             IStringLocalizer localiser,
-            RuleScriptParser? ruleScriptParser = null)
+            RuleScriptParser? ruleScriptParser = null,
+            EntityAnalysisModelResponseElevationRangeRepository? responseElevationRangeRepository = null,
+            Func<string, CancellationToken, Task<bool>>? approvedProcessExistsAsync = null,
+            Func<string, CancellationToken, Task<bool>>? processTypeAllowedAsync = null)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelActivationRuleDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelActivationRuleResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)
@@ -133,6 +149,49 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                 .WithErrorCode("CaseWorkflowStatusGuidNotEmpty")
                 .When(w => w.EnableCaseWorkflow);
 
+            RuleFor(p => p.CaseWorkflowStatusGuid)
+                .MustAsync((dto, statusGuid, cancellation) =>
+                    repository.ExistsCaseWorkflowStatusAsync(dto.EntityAnalysisModelId, dto.CaseWorkflowGuid,
+                        statusGuid, cancellation))
+                .WithMessage(_ =>
+                    localiser[EntityAnalysisModelActivationRuleResources.CaseWorkflowStatusGuidNotFound])
+                .WithErrorCode("CaseWorkflowStatusGuidNotFound")
+                .When(w => w.EnableCaseWorkflow && w.EntityAnalysisModelId > 0
+                                                && w.CaseWorkflowGuid != Guid.Empty
+                                                && w.CaseWorkflowStatusGuid != Guid.Empty);
+
+            RuleFor(p => p.ProcessDefinitionKey)
+                .NotEmpty()
+                .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.ProcessDefinitionKeyRequired])
+                .WithErrorCode("ProcessDefinitionKeyNotEmpty")
+                .MaximumLength(MaxProcessDefinitionKeyLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelActivationRuleResources.ProcessDefinitionKeyMaxLength],
+                        MaxProcessDefinitionKeyLength))
+                .WithErrorCode("ProcessDefinitionKeyMaximumLength")
+                .When(w => w.EnableProcess);
+
+            if (approvedProcessExistsAsync is not null)
+            {
+                RuleFor(p => p.ProcessDefinitionKey)
+                    .MustAsync((key, cancellation) => approvedProcessExistsAsync(key!.Trim(), cancellation))
+                    .WithMessage(_ =>
+                        localiser[EntityAnalysisModelActivationRuleResources.ProcessDefinitionKeyNotApproved])
+                    .WithErrorCode("ProcessDefinitionKeyNotApproved")
+                    .When(w => w.EnableProcess && !string.IsNullOrWhiteSpace(w.ProcessDefinitionKey)
+                                               && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
+            }
+
+            if (processTypeAllowedAsync is not null)
+            {
+                RuleFor(p => p.ProcessDefinitionKey)
+                    .MustAsync((key, cancellation) => processTypeAllowedAsync(key!.Trim(), cancellation))
+                    .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.ProcessTypeMismatch])
+                    .WithErrorCode("ProcessTypeMismatch")
+                    .When(w => w.EnableProcess && !string.IsNullOrWhiteSpace(w.ProcessDefinitionKey)
+                                               && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
+            }
+
             RuleFor(p => p.CaseKey)
                 .NotEmpty()
                 .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.CaseKeyRequired])
@@ -168,6 +227,16 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                 .WithErrorCode("ResponseElevationRange")
                 .When(w => w.EnableResponseElevation);
 
+            RuleFor(p => p.ResponseElevation)
+                .MustAsync(async (dto, level, cancellation) =>
+                    await responseElevationRangeRepository!.GetActiveContainingAsync(dto.EntityAnalysisModelId, level,
+                        cancellation) != null)
+                .WithMessage(_ =>
+                    localiser[EntityAnalysisModelActivationRuleResources.ResponseElevationRangeNotFound])
+                .WithErrorCode("ResponseElevationRangeNotFound")
+                .When(w => w is { EnableResponseElevation: true, ResponseElevation: >= 0, EntityAnalysisModelId: > 0 }
+                           && responseElevationRangeRepository != null);
+
             RuleFor(p => p.ResponseElevationContent)
                 .MaximumLength(MaxFreeTextLength)
                 .WithMessage(_ =>
@@ -195,7 +264,7 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelActivationRuleResources.ResponseElevationForeColorRequired])
                 .WithErrorCode("ResponseElevationForeColorNotEmpty")
-                .Must(m => string.IsNullOrEmpty(m) || HexColor().IsMatch(m))
+                .Must(m => string.IsNullOrEmpty(m) || hexColour.IsMatch(m))
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelActivationRuleResources.ResponseElevationForeColorInvalid])
                 .WithErrorCode("ResponseElevationForeColorInvalid")
@@ -206,44 +275,11 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelActivationRuleResources.ResponseElevationBackColorRequired])
                 .WithErrorCode("ResponseElevationBackColorNotEmpty")
-                .Must(m => string.IsNullOrEmpty(m) || HexColor().IsMatch(m))
+                .Must(m => string.IsNullOrEmpty(m) || hexColour.IsMatch(m))
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelActivationRuleResources.ResponseElevationBackColorInvalid])
                 .WithErrorCode("ResponseElevationBackColorInvalid")
                 .When(w => w.EnableResponseElevation && w.SendToActivationWatcher);
-
-            RuleFor(p => p.NotificationTypeId)
-                .Must(m => allowedNotificationTypeIds.Contains(m))
-                .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.NotificationTypeIdInvalid])
-                .WithErrorCode("NotificationTypeIdInvalid")
-                .When(w => w.EnableNotification);
-
-            RuleFor(p => p.NotificationDestination)
-                .NotEmpty()
-                .WithMessage(_ =>
-                    localiser[EntityAnalysisModelActivationRuleResources.NotificationDestinationRequired])
-                .WithErrorCode("NotificationDestinationNotEmpty")
-                .MaximumLength(MaxShortTextLength)
-                .WithMessage(_ =>
-                    string.Format(
-                        localiser[EntityAnalysisModelActivationRuleResources.NotificationDestinationMaxLength],
-                        MaxShortTextLength))
-                .WithErrorCode("NotificationDestinationMaximumLength")
-                .When(w => w.EnableNotification);
-
-            RuleFor(p => p.NotificationSubject)
-                .MaximumLength(MaxShortTextLength)
-                .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelActivationRuleResources.NotificationSubjectMaxLength],
-                        MaxShortTextLength))
-                .WithErrorCode("NotificationSubjectMaximumLength");
-
-            RuleFor(p => p.NotificationBody)
-                .MaximumLength(MaxFreeTextLength)
-                .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelActivationRuleResources.NotificationBodyMaxLength],
-                        MaxFreeTextLength))
-                .WithErrorCode("NotificationBodyMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelGuidTtlCounter)
                 .NotEmpty()
@@ -258,6 +294,17 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                     localiser[EntityAnalysisModelActivationRuleResources.EntityAnalysisModelTtlCounterGuidRequired])
                 .WithErrorCode("EntityAnalysisModelTtlCounterGuidNotEmpty")
                 .When(w => w.EnableTtlCounter);
+
+            RuleFor(p => p.EntityAnalysisModelTtlCounterGuid)
+                .MustAsync((dto, counterGuid, cancellation) =>
+                    repository.ExistsEntityAnalysisModelTtlCounterAsync(dto.EntityAnalysisModelGuidTtlCounter,
+                        counterGuid,
+                        cancellation))
+                .WithMessage(_ =>
+                    localiser[EntityAnalysisModelActivationRuleResources.EntityAnalysisModelTtlCounterGuidNotFound])
+                .WithErrorCode("EntityAnalysisModelTtlCounterGuidNotFound")
+                .When(w => w.EnableTtlCounter && w.EntityAnalysisModelGuidTtlCounter != Guid.Empty
+                                              && w.EntityAnalysisModelTtlCounterGuid != Guid.Empty);
 
             RuleFor(p => p.ActivationSample)
                 .InclusiveBetween(0d, 1d)
@@ -281,8 +328,5 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                 });
             }
         }
-
-        [GeneratedRegex("^#[0-9A-Fa-f]{6}$")]
-        private static partial Regex HexColor();
     }
 }

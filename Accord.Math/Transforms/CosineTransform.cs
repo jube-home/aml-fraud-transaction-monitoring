@@ -104,7 +104,7 @@ namespace Accord.Math
                 var sum = data[0] / Constants.Sqrt2;
                 for (var n = 1; n < data.Length; n++)
                 {
-                    sum += data[n] * System.Math.Cos((2 * k + 1) * n * c);
+                    sum += data[n] * System.Math.Cos((2.0 * k + 1) * n * c);
                 }
 
                 result[k] = scale * sum;

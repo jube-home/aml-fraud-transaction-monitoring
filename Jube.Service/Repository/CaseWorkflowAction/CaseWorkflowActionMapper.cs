@@ -26,6 +26,8 @@ namespace Jube.Service.Repository.CaseWorkflowAction
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
+                Sql = rulePoco.Sql,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 EnableHttpEndpoint = rulePoco.EnableHttpEndpoint == 1,
@@ -48,12 +50,15 @@ namespace Jube.Service.Repository.CaseWorkflowAction
             };
 
         public static List<CaseWorkflowActionDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowActionDto dto) => new()
         {
+            Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
+            Sql = dto.Sql,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0),
             EnableHttpEndpoint = (byte)(dto.EnableHttpEndpoint ? 1 : 0),

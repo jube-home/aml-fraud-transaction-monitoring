@@ -59,6 +59,7 @@ namespace Jube.Charting.Core
         public string? ExtraCss { get; set; }
         public StyleFamily Family { get; set; }
         public bool External => Options.StyleMode == ChartStyleMode.External;
+        public const string CustomPropertiesAttribute = "data-custom-properties";
         public string K => "." + Id;
 
         public double EstimatedPlotHeight => Math.Max(60, Height - TopBlock() - Pad - 40);
@@ -164,7 +165,7 @@ namespace Jube.Charting.Core
             if (External)
             {
                 var custom = ChartCss.ExternalCustomColours(colours, seriesCount);
-                attrs.Add(("style", custom.Length == 0 ? null : custom));
+                attrs.Add(StyleAttribute(custom.Length == 0 ? null : custom));
             }
 
             attrs.Add(("role", "img"));
@@ -223,17 +224,21 @@ namespace Jube.Charting.Core
                     ("class", "sub"), ("x", Num.F(Pad)), ("y", Num.F(y)));
             }
 
-            if (legendPosition == LegendPosition.Top)
+            switch (legendPosition)
             {
-                DrawLegend(Pad, TopBlock() - 8 - LegendLayoutFor().Height);
-            }
-            else if (legendPosition == LegendPosition.Bottom)
-            {
-                DrawLegend(Pad, Height - Pad - LegendLayoutFor().Height);
-            }
-            else if (legendPosition == LegendPosition.Right)
-            {
-                DrawLegend(Width - Pad - LegendLayoutFor().Width, Plot.Top);
+                case LegendPosition.Top:
+                    DrawLegend(Pad, TopBlock() - 8 - LegendLayoutFor().Height);
+                    break;
+                case LegendPosition.Bottom:
+                    DrawLegend(Pad, Height - Pad - LegendLayoutFor().Height);
+                    break;
+                case LegendPosition.Right:
+                    DrawLegend(Width - Pad - LegendLayoutFor().Width, Plot.Top);
+                    break;
+                case LegendPosition.Auto:
+                case LegendPosition.None:
+                default:
+                    break;
             }
         }
 
@@ -322,14 +327,16 @@ namespace Jube.Charting.Core
                 Text(Plot.CenterX, Plot.Bottom + bottomLabelHeight + 14, text, "at ctr");
             }
 
-            if (!string.IsNullOrWhiteSpace(Options.YAxisTitle))
+            if (string.IsNullOrWhiteSpace(Options.YAxisTitle))
             {
-                var text = TextMetrics.Truncate(Options.YAxisTitle, Plot.Height, 12);
-                var x = Pad + 8;
-
-                W.Element("text", text, ("class", "at ctr"), ("x", "0"), ("y", "0"),
-                    ("transform", "translate(" + Num.F(x) + " " + Num.F(Plot.CenterY) + ") rotate(-90)"));
+                return;
             }
+
+            var yText = TextMetrics.Truncate(Options.YAxisTitle, Plot.Height, 12);
+            const double x = Pad + 8;
+
+            W.Element("text", yText, ("class", "at ctr"), ("x", "0"), ("y", "0"),
+                ("transform", "translate(" + Num.F(x) + " " + Num.F(Plot.CenterY) + ") rotate(-90)"));
         }
 
         public void OpenSeries(int series)
@@ -337,7 +344,8 @@ namespace Jube.Charting.Core
             W.Open("g", ("class", "sr s" + series % ChartLimits.MaxSeries));
         }
 
-        public void OpenMark(int series, string label, string? extraClass = null, string? style = null)
+        public void OpenMark(int series, string label, string? extraClass = null, string? style = null,
+            (string Name, string? Value)[]? attributes = null)
         {
             var cls = "mk" + (series >= 0 ? " s" + series % ChartLimits.MaxSeries : string.Empty) +
                       (extraClass is null ? string.Empty : " " + extraClass);
@@ -349,13 +357,18 @@ namespace Jube.Charting.Core
 
             if (!Interactive)
             {
-                W.Open("g", ("class", series >= 0 ? "s" + series % ChartLimits.MaxSeries : null), ("style", style));
+                W.Open("g", [
+                    ("class", series >= 0 ? "s" + series % ChartLimits.MaxSeries : null), StyleAttribute(style),
+                    .. attributes ?? []
+                ]);
 
                 return;
             }
 
-            W.Open("g", ("class", cls), ("tabindex", "0"), ("role", "graphics-symbol"),
-                ("aria-label", XmlText.Clean(label, 300)), ("style", style));
+            W.Open("g", [
+                ("class", cls), ("tabindex", "0"), ("role", "graphics-symbol"),
+                ("aria-label", XmlText.Clean(label, 300)), StyleAttribute(style), .. attributes ?? []
+            ]);
 
             W.Element("title", XmlText.Clean(label, 300));
         }
@@ -370,13 +383,10 @@ namespace Jube.Charting.Core
 
             const double fontSize = 12;
             var texts = rows.Select(r => TextMetrics.Truncate(r.Text, 260, fontSize, r.Bold)).ToArray();
-            var textWidth = 0.0;
 
-            for (var i = 0; i < rows.Count; i++)
-            {
-                var w = TextMetrics.Width(texts[i], fontSize, rows[i].Bold) + (rows[i].Series.HasValue ? 14 : 0);
-                textWidth = Math.Max(textWidth, w);
-            }
+            var textWidth = Enumerable.Range(0, rows.Count)
+                .Select(i => TextMetrics.Width(texts[i], fontSize, rows[i].Bold) + (rows[i].Series.HasValue ? 14 : 0))
+                .Aggregate(0.0, Math.Max);
 
             var boxWidth = textWidth + 20;
             var boxHeight = rows.Count * 17 + 10;
@@ -419,7 +429,7 @@ namespace Jube.Charting.Core
 
             for (var i = 0; i < rows.Count; i++)
             {
-                var ty = y + 18 + i * 17;
+                var ty = y + 18 + (double)i * 17;
                 var tx = x + 10;
 
                 if (rows[i].Series.HasValue)
@@ -454,6 +464,11 @@ namespace Jube.Charting.Core
         private readonly int seriesCount;
         private readonly string summary;
         private LegendLayout? legendLayout;
+
+        private (string Name, string? Value) StyleAttribute(string? declarations)
+        {
+            return (External ? CustomPropertiesAttribute : "style", declarations);
+        }
 
         private double TopBlock()
         {

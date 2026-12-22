@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelActivationRuleOverrideQuery");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleOverrideQueryService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelActivationRuleOverrideQueryDto>>()
                 .WithName("EntityAnalysisModelActivationRuleOverrideQueryGet");
         }
@@ -66,6 +68,7 @@ namespace Jube.App.Endpoints.Query
                 var service = await EntityAnalysisModelActivationRuleOverrideQueryService.CreateAsync(dbContext,
                     user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
+
 
                 return TypedResults.Ok(await service.GetAsync(entityAnalysisModelGuid ?? Guid.Empty, overrideKey,
                     overrideKeyValue, token));

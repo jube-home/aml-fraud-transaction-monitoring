@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Net.Http.Headers;
 
 namespace Jube.App.Middlewares
 {
@@ -31,21 +32,34 @@ namespace Jube.App.Middlewares
             "/api/Invoke/EntityAnalysisModel/Callback", "/api/Session/Extend"
         ];
 
+        private const int MaximumSortNameLength = 128;
+
+        private static readonly string[] rewriteHeaders = ["X-Original-URL", "X-Rewrite-URL"];
+
         public async Task InvokeAsync(HttpContext context)
         {
             var request = context.Request;
+            var api = request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
 
             context.Response.OnStarting(() =>
             {
                 if (!context.Response.Headers.ContainsKey("X-Content-Type-Options"))
                 {
-                    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                    context.Response.Headers.XContentTypeOptions = "nosniff";
+                }
+
+                if (api && !context.Response.Headers.ContainsKey(HeaderNames.CacheControl))
+                {
+                    context.Response.Headers.CacheControl = "no-store";
                 }
 
                 return Task.CompletedTask;
             });
 
-            if (ContainsNul(request.QueryString.Value) || ContainsNul(request.Path.Value))
+            if (ContainsNul(request.QueryString.Value) || ContainsNul(request.Path.Value)
+                                                       || rewriteHeaders.Any(name =>
+                                                           RedirectsToAnotherApiPath(request, name))
+                                                       || (api && HasMalformedSort(request.Query)))
             {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
@@ -73,12 +87,27 @@ namespace Jube.App.Middlewares
                 return;
             }
 
-            if (IsStateChanging(request.Method) && IsJsonRequest(request) && !IsExemptFromNullCheck(request)
-                && await IsJsonNullLiteralAsync(request))
+            if (IsStateChanging(request.Method) && IsJsonRequest(request) && !IsExemptFromNullCheck(request))
             {
-                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                bool nullLiteral;
 
-                return;
+                try
+                {
+                    nullLiteral = await IsJsonNullLiteralAsync(request);
+                }
+                catch (BadHttpRequestException ex)
+                {
+                    context.Response.StatusCode = ex.StatusCode;
+
+                    return;
+                }
+
+                if (nullLiteral)
+                {
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+
+                    return;
+                }
             }
 
             try
@@ -202,7 +231,7 @@ namespace Jube.App.Middlewares
                        || contentType.Contains("+json", StringComparison.OrdinalIgnoreCase));
         }
 
-        private static bool IsExemptFromNullCheck(HttpRequest request)
+        internal static bool IsExemptFromNullCheck(HttpRequest request)
         {
             var path = request.Path.Value;
 
@@ -249,6 +278,35 @@ namespace Jube.App.Middlewares
         {
             return HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsPatch(method)
                    || HttpMethods.IsDelete(method);
+        }
+
+        private static bool RedirectsToAnotherApiPath(HttpRequest request, string headerName)
+        {
+            var value = request.Headers[headerName].ToString();
+
+            if (string.IsNullOrEmpty(value))
+            {
+                return false;
+            }
+
+            var target = value.Split('?', 2)[0];
+
+            return Code.ClientShellPath.NamesApi(target)
+                   && !string.Equals(target, request.PathBase.Add(request.Path).Value,
+                       StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool HasMalformedSort(IQueryCollection query)
+        {
+            return query["sortField"].Any(field => !IsSortName(field))
+                   || query["sortDirection"].Any(direction => !IsSortName(direction));
+        }
+
+        private static bool IsSortName(string name)
+        {
+            return string.IsNullOrEmpty(name)
+                   || (name.Length <= MaximumSortNameLength && char.IsAsciiLetter(name[0])
+                                                            && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'));
         }
 
         private static bool ContainsNul(string value)

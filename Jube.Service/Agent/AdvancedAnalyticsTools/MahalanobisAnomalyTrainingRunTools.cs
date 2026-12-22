@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Service.Query.JobAwait;
 using Jube.Service.Repository.AdvancedAnalyticsTrainingRun;
 using Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models;
 
@@ -34,11 +35,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "classes represented in the validation split, the raw distance is calibrated into a probability by " +
             "fitting a logistic (Platt) curve from distance to label; without usable labels the model instead " +
             "reports the raw distance, since manufacturing a probability with no evidence for its scale would be " +
-            "dishonest. To follow the run, call GetMahalanobisAnomalyTrainingRunStatus with the returned run id " +
-            "until it reports Succeeded, Failed or Cancelled, then call GetMahalanobisAnomalyTrainingRunResult. " +
+            "dishonest. To get the outcome, call GetMahalanobisAnomalyTrainingRunResult with the returned run id: " +
+            "it waits for the run to finish and returns the result in one call, so there is no need to poll " +
+            "GetMahalanobisAnomalyTrainingRunStatus. " +
             "Training never makes the resulting version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitMahalanobisAnomalyTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -80,7 +82,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         {
             return service.SubmitTrainingAsync(new AdvancedAnalyticsMahalanobisAnomalyTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instanceId,
+                AskJoobyAnalyticsInstanceId = instanceId,
                 ModelName = modelName,
                 CorrelationKey = correlationKey,
                 VariableNames = variableNames,
@@ -102,8 +104,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [Description(
             "Reads where a queued Mahalanobis anomaly training run has got to: Pending while it waits for a worker, " +
             "Running while it trains, then Succeeded, Failed or Cancelled, which are final. It also returns the " +
-            "elapsed seconds and, for a failed or cancelled run, the reason. Poll it every few seconds until Finished " +
-            "is true.")]
+            "elapsed seconds and, for a failed or cancelled run, the reason. There is no need to poll it: the result " +
+            "tool waits for the run to finish.")]
         public Task<AdvancedAnalyticsTrainingRunStatusDto> GetTrainingRunStatusAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
@@ -133,12 +135,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "produced and its complete evidence: distance percentiles, the covariance condition number, calibration " +
             "and warnings. Read the warnings before deciding whether the version deserves promotion; a run that is " +
             "not finished, or that failed or was cancelled, carries no evidence.")]
-        public Task<AdvancedAnalyticsMahalanobisAnomalyTrainingRunResultDto> GetTrainingRunResultAsync(
+        public async Task<AdvancedAnalyticsMahalanobisAnomalyTrainingRunResultDto> GetTrainingRunResultAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
+            [Description(
+                "How many seconds to wait for the run to finish before answering; 0 answers at once. Defaults to " +
+                "120 and is at most 150. A run still unfinished after the wait is returned as it stands.")]
+            int waitSeconds = JobAwaiter.DefaultWaitSeconds,
             CancellationToken cancellationToken = default)
         {
-            return service.GetRunResultAsync(runId, cancellationToken);
+            await service.WaitForRunAsync(runId, waitSeconds, cancellationToken).ConfigureAwait(false);
+
+            return await service.GetRunResultAsync(runId, cancellationToken).ConfigureAwait(false);
         }
     }
 }

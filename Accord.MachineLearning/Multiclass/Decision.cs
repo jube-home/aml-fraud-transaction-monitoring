@@ -174,11 +174,11 @@ namespace Accord.MachineLearning
         {
             if (winner != i && winner != j)
             {
-                throw new ArgumentOutOfRangeException("winner");
+                throw new ArgumentOutOfRangeException(nameof(winner));
             }
 
             Pair = new ClassPair(i, j);
-            this.Winner = winner;
+            Winner = winner;
         }
 
         /// <summary>

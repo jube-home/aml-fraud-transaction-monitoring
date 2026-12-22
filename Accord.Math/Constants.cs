@@ -146,7 +146,7 @@ namespace Accord.Math
         ///   Fixed-precision small value.
         /// </summary>
         /// 
-        public const decimal DecimalSmall = Decimal.MinValue;
+        public const decimal DecimalSmall = decimal.MinValue;
 
         /// <summary>
         ///   Maximum log on the machine.
@@ -264,6 +264,5 @@ namespace Accord.Math
         /// </remarks>
         /// 
         public const double Sqrt2H = 7.07106781186547524401E-1;
-
     }
 }

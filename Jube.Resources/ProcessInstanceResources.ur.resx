@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو یہ کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey 1 سے 64 حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey زیادہ سے زیادہ {0} حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>انسٹینس منسوخ کرنے کے لیے 1 سے 2000 حروف کی وجہ درکار ہے۔</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>ایسا کوئی عمل انسٹینس نہیں ہے۔</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>انسٹینس اب نہیں چل رہا، اس لیے اسے منسوخ نہیں کیا جا سکتا۔</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>انجن نے اس انسٹینس کی تصدیق نہیں کی، اس لیے اس کا کوئی واقعہ نہیں ہے۔</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>اس انسٹینس پر ایسا کوئی واقعہ نہیں ہے۔</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>صرف ناکام مرحلے کا کھلا واقعہ ہی دوبارہ آزمایا جا سکتا ہے۔</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>کیس بند ہے، اس لیے Ask Jooby اس پر عمل شروع نہیں کرے گا۔</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>کیس {0} کے لیے مقفل ہے، اس لیے Ask Jooby کسی اور کے لیے اس پر عمل شروع نہیں کرے گا۔</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' اس بزنس کلید کے لیے پہلے سے چل رہا ہے، اور یہ بیک وقت دوسرے کو چلنے نہیں دیتا۔</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>یہ عمل ان انسٹینسوں کی تعداد تک پہنچ گیا ہے جو ہاتھ سے یا کسی ٹول کے ذریعے شروع کیے جا سکتے ہیں، اس لیے فی الحال مزید شروع نہیں کیے جا سکتے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>یہ عمل ابتدائی فارم نہیں لیتا۔</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>ابتدائی فارم صرف اسی کیس کے لیے جمع کرایا جا سکتا ہے جس پر عمل شروع کیا جاتا ہے۔</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>جمع کرایا گیا مواد اس عمل کے ابتدائی فارم کے لیے نہیں ہے۔</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>ابتدائی فارم اس طریقے سے جمع نہیں کرایا جا سکتا۔</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>زیادہ سے زیادہ {0} متغیرات فراہم کیے جا سکتے ہیں۔</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>متغیر کا ایک نام قابل قبول نہیں: ایک حرف پھر حروف، ہندسے یا انڈر سکور استعمال کریں، زیادہ سے زیادہ 64 حروف، اور 'jube' سے شروع ہونے والا نام نہیں۔</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>متغیر '{0}' {1} حروف سے لمبا ہے۔</value>
+  </data>
+</root>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>Peristiwa kasus ini dikelola oleh pengikatan pada formulir, makro, atau status. Ubah pengikatannya.</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>Peristiwa kasus ini dikelola oleh pengikatan pada formulir, makro, atau status. Hapus pengikatannya.</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>Name harus 1 hingga {0} karakter.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Description harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind bukan peristiwa yang dideklarasikan.</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode harus 1 untuk memulai atau 2 untuk mengorelasikan pesan.</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>Peristiwa kasus yang mengorelasikan memerlukan MessageName hingga {0} karakter.</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute harus dari 1 hingga {0}.</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances harus dari 1 hingga {0}.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy harus 0 (tidak ada) atau 1 (kasus tidak boleh ditutup selama berjalan).</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>Hanya peristiwa kasus yang memulai proses yang dapat menahan kasus sampai selesai.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Nama variabel yang dipetakan '{0}' tidak diizinkan.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>Peristiwa tidak mengekspos '{0}'. Yang diekspos: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Tidak ada proses dengan kunci '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Proses '{0}' tidak memiliki versi yang disetujui, sehingga peristiwa kasus tidak dapat menyebutnya.</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>Tidak ada peristiwa kasus {0}.</value>
+  </data>
+    <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Proses {0} bertipe yang tidak dapat digunakan di sini.</value>
+  </data>
+    <data name="CaseWorkflowRequired" xml:space="preserve">
+    <value>Peristiwa kasus milik alur kerja kasus: buatlah pada alur kerja kasus.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>Alur kerja kasus tidak ada.</value>
+  </data>
+    <data name="EventSetOnActivationRule" xml:space="preserve">
+    <value>Aturan aktivasi cocok diatur pada aturan, bukan sebagai peristiwa kasus.</value>
+  </data>
+    <data name="EventKindFixed" xml:space="preserve">
+    <value>Peristiwanya tidak dapat diubah. Buat peristiwa kasus baru.</value>
+  </data>
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <value>Semua alur kerja kasus</value>
+  </data>
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <value>Alur kerja kasus ini</value>
+  </data>
+</root>

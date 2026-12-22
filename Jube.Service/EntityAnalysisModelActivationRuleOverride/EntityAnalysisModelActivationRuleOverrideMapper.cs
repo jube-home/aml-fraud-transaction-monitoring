@@ -48,19 +48,21 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
         public static List<EntityAnalysisModelActivationRuleOverrideDto> ToDto(
             IEnumerable<ActivationRuleOverridePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ActivationRuleOverridePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ActivationRuleOverridePoco ToPoco(EntityAnalysisModelActivationRuleOverrideDto dto)
         {
             return new ActivationRuleOverridePoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelGuid = dto.EntityAnalysisModelGuid,
                 OverrideKey = dto.OverrideKey,
                 OverrideKeyValue = dto.OverrideKeyValue,
                 EntityAnalysisModelActivationRuleName = dto.EntityAnalysisModelActivationRuleName,
-                OverrideKind = (byte)dto.OverrideKind
+                OverrideKind = (byte)dto.OverrideKind,
+                DeleteExpiryDate = dto.DeleteExpiryDate?.UtcDateTime
             };
         }
 

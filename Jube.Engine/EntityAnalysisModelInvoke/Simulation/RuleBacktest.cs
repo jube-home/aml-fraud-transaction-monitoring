@@ -278,6 +278,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                     Result.FalseNegatives++;
                     AddSample(Result.FalseNegativeSamples, row, false, true, error);
                     break;
+                case BacktestOutcome.TrueNegative:
                 default:
                     Result.TrueNegatives++;
                     break;

@@ -80,12 +80,15 @@ namespace Jube.Service.Etcd
                 return [];
             }
 
-            return members.Select(member => new EtcdMember(
-                (string?)member["ID"] ?? string.Empty,
-                (string?)member["name"],
-                member["peerURLs"]?.Select(u => (string)u!).ToArray() ?? [],
-                member["clientURLs"]?.Select(u => (string)u!).ToArray() ?? [],
-                (bool?)member["isLearner"] ?? false)).ToList();
+            return
+            [
+                .. members.Select(member => new EtcdMember(
+                    (string?)member["ID"] ?? string.Empty,
+                    (string?)member["name"],
+                    member["peerURLs"]?.Select(u => (string)u!).ToArray() ?? [],
+                    member["clientURLs"]?.Select(u => (string)u!).ToArray() ?? [],
+                    (bool?)member["isLearner"] ?? false))
+            ];
         }
 
         public async Task<EtcdMaintenanceStatus?> MaintenanceStatusAsync(string endpoint,
@@ -122,17 +125,14 @@ namespace Jube.Service.Etcd
             var payload = await PostJsonAsync(baseUrl, $"{baseUrl}/v3/maintenance/hashkv", "{\"revision\":0}", token)
                 .ConfigureAwait(false);
 
-            if (payload is null)
-            {
-                return null;
-            }
-
-            return new EtcdKeyspaceHash(endpoint, (long?)payload["hash"], (long?)payload["compact_revision"]);
+            return payload is null
+                ? null
+                : new EtcdKeyspaceHash(endpoint, (long?)payload["hash"], (long?)payload["compact_revision"]);
         }
 
         private async Task<string> AuthenticateAsync(string baseUrl, CancellationToken token)
         {
-            var body = $"{{\"name\":\"{username}\",\"password\":\"{password}\"}}";
+            var body = EtcdAuthenticateBody.Create(username!, password!);
             using var content = new StringContent(body, Encoding.UTF8, "application/json");
 
             using var response = await httpClient.PostAsync($"{baseUrl}/v3/auth/authenticate", content, token)
@@ -140,14 +140,14 @@ namespace Jube.Service.Etcd
 
             var text = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
 
-            if (!EtcdApiResponse.TryRead(response.StatusCode, text, out var payload, out var error))
+            if (EtcdApiResponse.TryRead(response.StatusCode, text, out var payload, out var error))
             {
-                LastError ??= $"authenticating as {username} at {baseUrl} returned {error}";
-
-                return null!;
+                return (string)payload["token"]!;
             }
 
-            return (string)payload["token"]!;
+            LastError ??= $"authenticating as {username} at {baseUrl} returned {error}";
+
+            return null!;
         }
 
         private async Task<JObject?> PostJsonAsync(string baseUrl, string url, string body,

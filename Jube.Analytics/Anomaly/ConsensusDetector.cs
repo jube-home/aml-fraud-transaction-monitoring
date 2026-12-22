@@ -40,7 +40,7 @@ namespace Jube.Analytics.Anomaly
                 token.ThrowIfCancellationRequested();
                 var detector = factories[m]();
                 detector.Fit(data, AnomalyInput.DeriveSeed(seed, 200 + m), token);
-                var scores = AnomalyInput.ScoreAll(detector, data, token);
+                var scores = AnomalyInput.ScoreAll(detector, data, token: token);
                 detectors[m] = detector;
                 calibration[m] = new MemberCalibration(scores);
             }

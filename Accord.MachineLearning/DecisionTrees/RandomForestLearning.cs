@@ -166,15 +166,12 @@ namespace Accord.MachineLearning.DecisionTrees
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
             if (forest == null)
             {
-                if (attributes == null)
-                {
-                    attributes = DecisionVariable.FromData(x);
-                }
+                attributes ??= DecisionVariable.FromData(x);
 
                 forest = CreateTree(y);
             }
@@ -194,15 +191,12 @@ namespace Accord.MachineLearning.DecisionTrees
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
             if (forest == null)
             {
-                if (attributes == null)
-                {
-                    attributes = DecisionVariable.FromData(x);
-                }
+                attributes ??= DecisionVariable.FromData(x);
 
                 forest = CreateTree(y);
             }
@@ -294,8 +288,11 @@ namespace Accord.MachineLearning.DecisionTrees
             else
             {
                 var sampleSize = (int)System.Math.Floor(SampleRatio * output.Length);
-                idx = Enumerable.Range(0, sampleSize)
-                    .Select(i => Generator.Random.Next(0, output.Length)).ToArray();
+                idx =
+                [
+                    .. Enumerable.Range(0, sampleSize)
+                        .Select(i => Generator.Random.Next(0, output.Length))
+                ];
             }
 
             teacher.Learn(inputs.Get(idx), output.Get(idx));

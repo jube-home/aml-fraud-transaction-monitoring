@@ -129,6 +129,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                                     DataPreparationGuard.Quantile(sorted, 0.25);
 
                         break;
+                    case TableScalingMethod.MaxAbs:
                     default:
                         centers[j] = 0;
                         scales[j] = Math.Max(Math.Abs(sorted[0]), Math.Abs(sorted[^1]));
@@ -139,7 +140,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var table = Scale(data, centers, scales);
 
             return new ScalingResult(method, names, centers, scales, table,
-                names.Where((_, j) => scales[j] == 0 || !double.IsFinite(scales[j])).ToArray());
+                [.. names.Where((_, j) => scales[j] == 0 || !double.IsFinite(scales[j]))]);
         }
 
         [AdvancedAnalyticsTool("ApplyTableScaler")]
@@ -265,9 +266,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 var sorted = finite.OrderBy(v => v).ToArray();
                 var count = Math.Min(quantileCount, Math.Max(sorted.Length, 2));
 
-                references[j] = Enumerable.Range(0, count)
-                    .Select(q => DataPreparationGuard.Quantile(sorted, q / (double)(count - 1)))
-                    .ToArray();
+                references[j] =
+                [
+                    .. Enumerable.Range(0, count)
+                        .Select(q => DataPreparationGuard.Quantile(sorted, q / (double)(count - 1)))
+                ];
             }
 
             return new QuantileTransformResult(output, names, references, TransformQuantiles(data, references, output));
@@ -282,7 +285,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 "Table rows to transform: one array of numbers per case, in the same column order used for fitting.")]
             double[][] data,
             [Description("The ReferenceQuantiles returned by FitQuantileTransformer: one ascending array per column.")]
-            double[][] referenceQuantiles,
+            double[]?[] referenceQuantiles,
             [Description("Uniform or Normal; must match the choice made when fitting. Default Uniform.")]
             QuantileOutputDistribution output = QuantileOutputDistribution.Uniform)
         {
@@ -296,7 +299,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     nameof(referenceQuantiles));
             }
 
-            return TransformQuantiles(data, referenceQuantiles, output);
+            return TransformQuantiles(data, [.. referenceQuantiles.OfType<double[]>()], output);
         }
 
         [AdvancedAnalyticsTool("FitPowerTransformer")]
@@ -516,6 +519,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                         lower[j] = z.Mean - multiplier * z.StandardDeviation;
                         upper[j] = z.Mean + multiplier * z.StandardDeviation;
                         break;
+                    case OutlierBoundsMethod.MedianAbsoluteDeviations:
                     default:
                         var robust = RobustScaler.Fit(finite);
                         lower[j] = robust.Median - multiplier * robust.Scale;
@@ -639,6 +643,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 low--;
             }
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var lower = references[low] == x
                 ? low
                 : low - 1 + (x - references[low - 1]) / (references[low] - references[low - 1]);
@@ -682,7 +687,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             }
 
             var jacobian = method == PowerTransformMethod.BoxCox
-                ? values.Sum(v => Math.Log(v))
+                ? values.Sum(Math.Log)
                 : values.Sum(v => Math.Sign(v) * Math.Log(1 + Math.Abs(v)));
 
             return -values.Length / 2d * Math.Log(variance) + (lambda - 1) * jacobian;
@@ -715,14 +720,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     return lower[j];
                 }
 
-                if (x > upper[j])
+                if (!(x > upper[j]))
                 {
-                    high[j]++;
-
-                    return upper[j];
+                    return x;
                 }
 
-                return x;
+                high[j]++;
+
+                return upper[j];
             });
 
             return new ClippingResult(names, lower, upper, table, low, high, low.Sum() + high.Sum());

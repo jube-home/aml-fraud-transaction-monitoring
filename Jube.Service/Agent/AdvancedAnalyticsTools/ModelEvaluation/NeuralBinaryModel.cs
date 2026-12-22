@@ -21,7 +21,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
     internal sealed class NeuralBinaryModel : IBinaryModel
     {
         private readonly int epochsRun;
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly int[] layers;
         private readonly ActivationNetwork network;
         private readonly EvaluationNumber[] trace;
@@ -53,16 +53,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public ModelDescription Describe(string[] names)
         {
-            var facts = new List<EvaluationNumber>
-            {
+            List<EvaluationNumber> facts =
+            [
                 ModelText.Fact("EpochsRun", epochsRun),
-                ModelText.Fact("Parameters", ParameterCount(names.Length))
-            };
-            facts.AddRange(trace);
+                ModelText.Fact("Parameters", ParameterCount(names.Length)),
+                .. trace
+            ];
 
             return new ModelDescription(
                 $"A multilayer perceptron with hidden layers {string.Join("-", layers)} and sigmoid units trained by resilient backpropagation on standardised predictors from a seeded start; the output is a probability, calibrated afterwards. The trace lists the training squared error per epoch.",
-                facts.ToArray(),
+                [.. facts],
                 [],
                 null,
                 []);
@@ -81,7 +81,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var bestThresholds = default(double[][]);
             var sinceBest = 0;
             var epochs = 0;
-            var stopping = c.Patience > 0 && ctx.ValidationX is { Length: > 0 } && ctx.ValidationY != null;
+            var stopping = c.Patience > 0 && ctx is { ValidationX.Length: > 0, ValidationY: not null };
 
             for (var epoch = 1; epoch <= c.Epochs; epoch++)
             {
@@ -125,7 +125,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 NeuralNetworkBuilder.Restore(network, bestWeights, bestThresholds);
             }
 
-            return new NeuralBinaryModel(network, trace.ToArray(), epochs, layers);
+            return new NeuralBinaryModel(network, [.. trace], epochs, layers);
         }
 
         private double ParameterCount(int inputs)
@@ -135,7 +135,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             foreach (var units in layers.Append(1))
             {
-                count += units * (previous + 1);
+                count += (double)units * (previous + 1);
                 previous = units;
             }
 

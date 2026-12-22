@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class MultipleLinearRegressionExplainToAdaptationTests
     {
         private static MultipleLinearRegressionExplain Explain()

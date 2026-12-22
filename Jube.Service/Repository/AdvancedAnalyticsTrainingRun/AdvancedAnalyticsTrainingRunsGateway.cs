@@ -28,7 +28,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
             var submission = await service.SubmitTrainingAsync(new AdvancedAnalyticsLogisticRegressionTrainingDto
             {
-                AdvancedAnalyticsInstanceId = request.InstanceId,
+                AskJoobyAnalyticsInstanceId = request.InstanceId,
                 ModelName = request.ModelName,
                 CorrelationKey = request.CorrelationKey,
                 VariableNames = request.VariableNames,
@@ -70,6 +70,11 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         public async Task<TrainingRunStatusView> CancelAsync(int runId, CancellationToken token = default)
         {
             return ToView(await service.CancelRunAsync(runId, token).ConfigureAwait(false));
+        }
+
+        public Task WaitAsync(int runId, int waitSeconds, CancellationToken token = default)
+        {
+            return service.WaitForRunAsync(runId, waitSeconds, token);
         }
 
         public async Task<TrainingRunResultView> GetResultAsync(int runId, CancellationToken token = default)

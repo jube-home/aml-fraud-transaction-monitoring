@@ -45,26 +45,27 @@ namespace Jube.Analytics.Bootstrap
                     var dy = y[i] - y[j];
                     var sign = Math.Sign(dx) * Math.Sign(dy);
 
-                    if (dx == 0d && dy == 0d)
+                    switch (dx, dy)
                     {
-                        continue;
-                    }
+                        case (0d, 0d):
+                            continue;
+                        case (0d, _):
+                            tiesX++;
+                            break;
+                        case (_, 0d):
+                            tiesY++;
+                            break;
+                        default:
+                            if (sign > 0)
+                            {
+                                concordant++;
+                            }
+                            else
+                            {
+                                discordant++;
+                            }
 
-                    if (dx == 0d)
-                    {
-                        tiesX++;
-                    }
-                    else if (dy == 0d)
-                    {
-                        tiesY++;
-                    }
-                    else if (sign > 0)
-                    {
-                        concordant++;
-                    }
-                    else
-                    {
-                        discordant++;
+                            break;
                     }
                 }
             }

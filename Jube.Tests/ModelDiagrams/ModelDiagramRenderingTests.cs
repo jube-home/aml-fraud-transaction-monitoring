@@ -25,6 +25,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class ModelDiagramRenderingTests
     {
         private static readonly string[] hostile =
@@ -37,7 +38,7 @@ namespace Jube.Test.ModelDiagrams
             "url(http://evil.example)",
             "&#x3c;script&#x3e;",
             "‮evil‬",
-            "line\nbreak\u0000nul",
+            "line\nbreak\0nul",
             "😀 emoji",
             "@import 'x'"
         ];
@@ -164,7 +165,7 @@ namespace Jube.Test.ModelDiagrams
         public void HostileLabelsFromTheJsonAreEscaped(string name)
         {
             var model = ModelDiagramFixtures.Parsed(name);
-            var hostileLabel = "<script>alert(1)</script>\"'&";
+            const string hostileLabel = "<script>alert(1)</script>\"'&";
             ModelDiagramFixtures.HostileRename(model, hostileLabel);
 
             var svg = ModelDiagramRenderer.Render(model.ToString());

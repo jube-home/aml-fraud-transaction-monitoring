@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using System.Linq;
@@ -23,6 +24,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.Exhaustive.Models;
 using Jube.HttpAdaptationProtocol;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -106,25 +108,25 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AddsTheRecalledScoreToTheExhaustiveAdaptationDictionaryUnderTheModelsName()
+        public async Task AddsTheRecalledScoreToTheExhaustiveAdaptationDictionaryUnderTheModelsNameAsync()
         {
             var model = NewModel("Model1", AlwaysHalfNetwork(), NewVariable("Field", 1));
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.0);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should().Be(0.5);
         }
 
         [Fact]
-        public void PayloadValuesAreExtractedAndPassedThroughTheNetworkWithZScoreApplied()
+        public async Task PayloadValuesAreExtractedAndPassedThroughTheNetworkWithZScoreAppliedAsync()
         {
             var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(), NewVariable("Field", 1));
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 2.0);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var expected = 1 / (1 + Math.Exp(-2 * 2.0));
 
@@ -138,7 +140,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public void EachNonPayloadProcessingTypeIsExtractedFromItsOwnDictionaryAndRecalledCorrectly(
+        public async Task EachNonPayloadProcessingTypeIsExtractedFromItsOwnDictionaryAndRecalledCorrectlyAsync(
             int processingTypeId)
         {
             var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
@@ -167,7 +169,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                     break;
             }
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var expected = 1 / (1 + Math.Exp(-2 * 3.0));
 
@@ -176,7 +178,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AnUnrecognisedProcessingTypeFallsBackToAbstraction()
+        public async Task AnUnrecognisedProcessingTypeFallsBackToAbstractionAsync()
         {
             var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
                 NewVariable("Field", 99));
@@ -184,7 +186,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["Field"] = 4.0;
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var expected = 1 / (1 + Math.Exp(-2 * 4.0));
 
@@ -193,48 +195,37 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AMissingValueFallsBackToTheVariablesConfiguredMean()
+        public async Task AnAbstractionCalculationTrainedAsProcessingTypeSevenIsReadFromTheCalculationsNotTheMeanAsync()
         {
             var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
-                NewVariable("Field", 1, 5.0));
+                NewVariable("AbstractionCalculation.Ratio", 7, 9.0));
 
             var context = NewContext(model);
+            context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["Ratio"] = 3.0;
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
-            var expected = 1 / (1 + Math.Exp(-2 * 5.0));
+            var expected = 1 / (1 + Math.Exp(-2 * 3.0));
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should()
                 .BeApproximately(expected, 1e-9);
+
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptationDetail["Model1"]
+                .Contribution.Items.Single(i => i.Name == "AbstractionCalculation.Ratio").Source.Should()
+                .Be(ProtocolConstants.Source.AbstractionCalculation);
         }
 
         [Fact]
-        public void ANameContainingADotUsesOnlyTheSegmentAfterTheFirstDotAsTheLookupKey()
+        public async Task AnAbstractionRuleTrainedAsProcessingTypeSevenStillReadsTheAbstractionDictionaryAsync()
         {
             var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
-                NewVariable("Prefix.Field", 1));
+                NewVariable("Abstraction.Ratio", 7, 9.0));
 
             var context = NewContext(model);
-            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.5);
+            context.EntityAnalysisModelInstanceEntryPayload.Abstraction["Ratio"] = 2.0;
+            context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["Ratio"] = 3.0;
 
-            context.ExecuteExhaustiveAdaptation();
-
-            var expected = 1 / (1 + Math.Exp(-2 * 1.5));
-
-            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should()
-                .BeApproximately(expected, 1e-9);
-        }
-
-        [Fact]
-        public void NormalisationTypeTwoAppliesTheZScoreFormulaBeforeRecall()
-        {
-            var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
-                NewVariable("Field", 1, 10, 2, 2));
-
-            var context = NewContext(model);
-            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 14.0);
-
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var expected = 1 / (1 + Math.Exp(-2 * 2.0));
 
@@ -243,16 +234,66 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AnExceptionDuringOneModelsRecallIsCaughtAndSubsequentModelsStillRun()
+        public async Task AMissingValueFallsBackToTheVariablesConfiguredMeanAsync()
+        {
+            var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
+                NewVariable("Field", 1, 5.0));
+
+            var context = NewContext(model);
+
+            await context.ExecuteExhaustiveAdaptationAsync();
+
+            var expected = 1 / (1 + Math.Exp(-2 * 5.0));
+
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should()
+                .BeApproximately(expected, 1e-9);
+        }
+
+        [Fact]
+        public async Task ANameContainingADotUsesOnlyTheSegmentAfterTheFirstDotAsTheLookupKeyAsync()
+        {
+            var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
+                NewVariable("Prefix.Field", 1));
+
+            var context = NewContext(model);
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.5);
+
+            await context.ExecuteExhaustiveAdaptationAsync();
+
+            var expected = 1 / (1 + Math.Exp(-2 * 1.5));
+
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should()
+                .BeApproximately(expected, 1e-9);
+        }
+
+        [Fact]
+        public async Task NormalisationTypeTwoAppliesTheZScoreFormulaBeforeRecallAsync()
+        {
+            var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(),
+                NewVariable("Field", 1, 10, 2, 2));
+
+            var context = NewContext(model);
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 14.0);
+
+            await context.ExecuteExhaustiveAdaptationAsync();
+
+            var expected = 1 / (1 + Math.Exp(-2 * 2.0));
+
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should()
+                .BeApproximately(expected, 1e-9);
+        }
+
+        [Fact]
+        public async Task AnExceptionDuringOneModelsRecallIsCaughtAndSubsequentModelsStillRunAsync()
         {
             var throwingModel = NewModel("Throws", null!, NewVariable("Field", 1));
             var second = NewModel("Second", AlwaysHalfNetwork(), NewVariable("Field", 1));
             var context = NewContext(throwingModel, second);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.0);
 
-            var act = context.ExecuteExhaustiveAdaptation;
+            var act = async () => await context.ExecuteExhaustiveAdaptationAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.ContainsKey("Throws")
                 .Should().BeFalse();
@@ -261,12 +302,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenSampledTheStageTimingRecordsOneItemPerModel()
+        public async Task WhenSampledTheStageTimingRecordsOneItemPerModelAsync()
         {
             var model = NewModel("Model1", AlwaysHalfNetwork(), NewVariable("Field", 1));
             var context = NewContext(model);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var stages = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages;
             stages.Should().NotBeNull();
@@ -275,37 +316,37 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns()
+        public async Task WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync()
         {
             var model = NewModel("Model1", AlwaysHalfNetwork(), NewVariable("Field", 1));
             var context = NewContext(model);
             context.LogSampled = false;
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should().Be(0.5);
         }
 
         [Fact]
-        public void WithNoModelsConfiguredNothingThrowsAndTheDictionaryStaysEmpty()
+        public async Task WithNoModelsConfiguredNothingThrowsAndTheDictionaryStaysEmptyAsync()
         {
             var context = NewContext();
 
-            var act = context.ExecuteExhaustiveAdaptation;
+            var act = async () => await context.ExecuteExhaustiveAdaptationAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.Should().BeEmpty();
         }
 
         [Fact]
-        public void TheExplainabilityDetailCarriesTheSameValueAsTheScoreAndReconstructsTheRawOutput()
+        public async Task TheExplainabilityDetailCarriesTheSameValueAsTheScoreAndReconstructsTheRawOutputAsync()
         {
             var model = NewModel("Model1", IdentityWeightedSigmoidNetwork(), NewVariable("Field", 1));
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 2.0);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             var detail = payload.ExhaustiveAdaptationDetail["Model1"];
@@ -325,13 +366,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AnUncalibratedModelReportsNotCalibratedAndAScoreSpaceContribution()
+        public async Task AnUncalibratedModelReportsNotCalibratedAndAScoreSpaceContributionAsync()
         {
             var model = NewModel("Model1", AlwaysHalfNetwork(), NewVariable("Field", 1));
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.0);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var detail = context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptationDetail["Model1"];
 
@@ -343,7 +384,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ContributionSourceIsMappedFromTheVariablesProcessingTypeId()
+        public async Task ContributionSourceIsMappedFromTheVariablesProcessingTypeIdAsync()
         {
             var network = new ActivationNetwork(new SigmoidFunction(), 2, null, 1);
             var neuron = (ActivationNeuron)network.Layers[0].Neurons[0];
@@ -354,13 +395,48 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.0);
             context.EntityAnalysisModelInstanceEntryPayload.TtlCounter.Add("Counter", 1.0);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var items = context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptationDetail["Model1"]
                 .Contribution.Items;
 
             items.Single(i => i.Name == "Field").Source.Should().Be(ProtocolConstants.Source.Payload);
             items.Single(i => i.Name == "Counter").Source.Should().Be(ProtocolConstants.Source.TtlCounter);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReplaceTheScoreOfAnExhaustiveModelAsync()
+        {
+            var model = NewModel("Model1", AlwaysHalfNetwork(), NewVariable("Field", 1));
+            var context = NewContext(model);
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.0);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Replace", """
+                    [ExhaustiveAdaptationEvent(Name = "Model1")]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value += 0.25; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteExhaustiveAdaptationAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should().Be(0.75);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheScoreSoThatTheExhaustiveModelIsNotRecalledAsync()
+        {
+            var model = NewModel("Model1", AlwaysHalfNetwork(), NewVariable("Field", 1));
+            var context = NewContext(model);
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 1.0);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [ExhaustiveAdaptationEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 0.9; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteExhaustiveAdaptationAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Model1"].Should().Be(0.9);
+            context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptationDetail.Should().BeEmpty();
         }
     }
 }

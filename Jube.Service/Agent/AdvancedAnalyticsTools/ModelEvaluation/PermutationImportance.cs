@@ -85,8 +85,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var deviations = drops.Select(d => ModelMath.Finite(ModelMath.StandardDeviation(d))).ToArray();
             var order = Enumerable.Range(0, names.Length).OrderByDescending(i => means[i]).ThenBy(i => i).ToArray();
 
-            return order.Select((i, rank) => new EvaluationImportanceRow(names[i], means[i], deviations[i], rank + 1))
-                .ToArray();
+            return
+            [
+                .. order.Select((i, rank) => new EvaluationImportanceRow(names[i], means[i], deviations[i], rank + 1))
+            ];
         }
 
         public static EvaluationImportanceRow[] ComputeMany(IReadOnlyList<BinaryRun> runs, double[][] x, int[] y,

@@ -13,12 +13,14 @@
 
 namespace Jube.Data.Repository
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class VisualisationRegistryDatasourceSeriesRepository
@@ -39,10 +41,15 @@ namespace Jube.Data.Repository
             this.dbContext = dbContext;
         }
 
-        public Task<int> DeleteByVisualisationRegistryDatasourceIdAsync(int visualisationRegistryDatasourceId)
+        public Task<int> DeleteByVisualisationRegistryDatasourceIdAsync(int visualisationRegistryDatasourceId,
+            string deletedUser)
         {
-            return dbContext.VisualisationRegistryDatasourceSeries.DeleteAsync(d =>
-                d.VisualisationRegistryDatasourceId == visualisationRegistryDatasourceId);
+            return dbContext.VisualisationRegistryDatasourceSeries
+                .Where(w => w.VisualisationRegistryDatasourceId == visualisationRegistryDatasourceId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, deletedUser)
+                .UpdateAsync();
         }
 
         public async Task<IEnumerable<VisualisationRegistryDatasourceSeries>>
@@ -52,9 +59,11 @@ namespace Jube.Data.Repository
             return await dbContext.VisualisationRegistryDatasourceSeries
                 .Where(w => w.VisualisationRegistryDatasource.VisualisationRegistry.TenantRegistryId ==
                             tenantRegistryId
-                            && w.VisualisationRegistryDatasourceId == visualisationRegistryDatasourceId &&
+                            && w.VisualisationRegistryDatasourceId == visualisationRegistryDatasourceId
+                            && w.Deleted == 0 &&
                             (w.VisualisationRegistryDatasource.Deleted == 0 ||
-                             w.VisualisationRegistryDatasource.Deleted == null)).ToListAsync(token);
+                             w.VisualisationRegistryDatasource.Deleted == null))
+                .OrderBy(o => o.Id).ToListAsync(token);
         }
     }
 }

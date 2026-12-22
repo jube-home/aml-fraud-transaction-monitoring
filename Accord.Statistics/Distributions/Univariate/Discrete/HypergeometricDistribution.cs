@@ -123,25 +123,25 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (populationSize <= 0)
             {
-                throw new ArgumentOutOfRangeException("populationSize",
+                throw new ArgumentOutOfRangeException(nameof(populationSize),
                     "Size of the population should be greater than zero.");
             }
 
             if (samples <= 0)
             {
-                throw new ArgumentOutOfRangeException("samples",
+                throw new ArgumentOutOfRangeException(nameof(samples),
                     "The number of samples drawn from the population should be greater than zero.");
             }
 
             if (samples > populationSize)
             {
-                throw new ArgumentOutOfRangeException("samples",
+                throw new ArgumentOutOfRangeException(nameof(samples),
                     "The number of samples can not exceed the total size of the population.");
             }
 
             if (successes < 0 || successes > populationSize)
             {
-                throw new ArgumentOutOfRangeException("successes",
+                throw new ArgumentOutOfRangeException(nameof(successes),
                     "The number of successes in the population should range from zero to the size of the population.");
             }
 
@@ -211,7 +211,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                double num = (SampleSize + 1) * (PopulationSuccess + 1);
+                double num = (double)(SampleSize + 1) * (PopulationSuccess + 1);
                 double den = PopulationSize + 2;
                 return System.Math.Floor(num / den);
             }
@@ -250,14 +250,14 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (options == null)
             {
-                throw new ArgumentNullException("options",
+                throw new ArgumentNullException(nameof(options),
                     "Please specify which parameter to estimate.");
             }
 
             var successes = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                if (observations[i] == 1)
+                if (observation == 1)
                 {
                     successes++;
                 }
@@ -266,7 +266,7 @@ namespace Accord.Statistics.Distributions.Univariate
             if (options.Parameter == HypergeometricParameter.PopulationSize)
             {
                 // Estimate N (population size)
-                var newN = (int)System.Math.Truncate(SampleSize * PopulationSuccess / (double)successes);
+                var newN = (int)System.Math.Truncate((double)SampleSize * PopulationSuccess / (double)successes);
                 PopulationSize = newN;
             }
             else if (options.Parameter == HypergeometricParameter.PopulationSuccesses)
@@ -386,7 +386,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var geometricOptions = options as HypergeometricOptions;
             if (options != null && geometricOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, geometricOptions);

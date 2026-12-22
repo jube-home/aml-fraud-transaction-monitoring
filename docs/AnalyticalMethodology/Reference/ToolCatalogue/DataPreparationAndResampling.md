@@ -17,8 +17,8 @@ as already covered elsewhere with a citation, never silently omitted.
 
 Every tool in this group shares one convention, enforced by the internal (non-tool) helper
 `DataPreparationGuard.cs`: a cell is "missing" when it is `NaN` or infinite, never when it is merely absent from an
-array, and a quantile is interpolated with `position = q * (n - 1)` — R's own `stats::quantile()` default
-(`type = 7`) — everywhere a tool needs one. Row shuffles use a Fisher-Yates swap seeded from the tool's own `seed`
+array, and a quantile is interpolated with `position = q * (n - 1)` — R's own `stats::quantile()` default (`type = 7`) —
+everywhere a tool needs one. Row shuffles use a Fisher-Yates swap seeded from the tool's own `seed`
 parameter, which is why every stochastic tool here is reproducible call for call given the same seed.
 
 ## Already catalogued elsewhere
@@ -145,8 +145,8 @@ model can be trained on it.
 **`"DataQualityReport"`** runs a whole battery of checks over a numeric table in one call and returns a flat list of
 `DataQualityIssue` records, each carrying a severity (`Error`, `Warning` or `Info`), the affected column (or `null`
 for a table-wide issue), a message and the name of the tool that would fix it. The checks, in the order they run per
-column, are: infinite values (`Warning`, fix `ApplyColumnFunction` or `ImputeMissingValues`); entirely missing
-(`Error`, fix `DropSparseRowsAndColumns`, and the column is then skipped); more than 50% missing (`Warning`) or more
+column, are: infinite values (`Warning`, fix `ApplyColumnFunction` or `ImputeMissingValues`); entirely missing (`Error`,
+fix `DropSparseRowsAndColumns`, and the column is then skipped); more than 50% missing (`Warning`) or more
 than 20% missing (`Info`, fix `ImputeMissingValues`); a constant column (`Warning`, fix `SelectByVarianceThreshold`,
 then skipped); a near-constant column where one value fills 99% or more of the finite rows (`Warning`); a whole-number
 column with 20 or more finite rows where every value is distinct (`Warning`, "looks like a row identifier", fix

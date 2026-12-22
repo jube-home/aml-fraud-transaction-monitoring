@@ -57,7 +57,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         public BaumWelchLearning(HiddenMarkovModel<TDistribution> model)
             : base(model)
         {
-            this.Model = model;
+            Model = model;
         }
 
         /// <summary>
@@ -161,7 +161,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                     {
                         for (var j = 0; j < states; j++)
                         {
-                            logKsi[t][i, j] = logKsi[t][i, j] - lnsum;
+                            logKsi[t][i, j] -= lnsum;
                         }
                     }
                 }
@@ -204,7 +204,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                 {
                     for (var w = 0; w < weights.Length; w++)
                     {
-                        weights[w] = weights[w] - lnsum;
+                        weights[w] -= lnsum;
                     }
 
                     // Convert to probabilities

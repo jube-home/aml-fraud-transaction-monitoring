@@ -4,6 +4,10 @@ set -e
 PATRONI_DCS_PREFIX="/service/postgres-cluster"
 ETCD_ROOT_PASSWORD_FILE="/run/secrets/ETCD_ROOT_PASSWORD"
 PATRONI_ETCD3_PASSWORD_FILE="/run/secrets/PATRONI_ETCD3_PASSWORD"
+RESP_ORCHESTRATOR_PREFIX="/jube/resp-orchestrator/"
+RESP_ORCHESTRATOR_ROLE="jube-resp-orchestrator-role"
+RESP_ORCHESTRATOR_USER="jube-resp-orchestrator"
+RESP_ORCHESTRATOR_ETCD_PASSWORD_FILE="/run/secrets/RESP_ORCHESTRATOR_ETCD_PASSWORD"
 BOOTSTRAP_AUTH_MAX_WAIT_SECONDS=300
 
 "$@" &
@@ -32,10 +36,18 @@ bootstrap_auth() {
         waited=$((waited + 3))
     done
 
-    if etcdctl auth status 2>/dev/null | grep -q "Authentication Status: true"; then
-        return 0
+    if ! auth_enabled; then
+        bootstrap_patroni_auth
     fi
 
+    ensure_resp_orchestrator_account
+}
+
+auth_enabled() {
+    etcdctl auth status 2>/dev/null | grep -q "Authentication Status: true"
+}
+
+bootstrap_patroni_auth() {
     etcdctl user get root >/dev/null 2>&1 \
         || etcdctl user add root --interactive=false < "$ETCD_ROOT_PASSWORD_FILE" >/dev/null 2>&1
     etcdctl user grant-role root root >/dev/null 2>&1 || true
@@ -49,6 +61,37 @@ bootstrap_auth() {
     etcdctl user grant-role patroni patroni-role >/dev/null 2>&1 || true
 
     etcdctl auth enable >/dev/null 2>&1 || true
+}
+
+ensure_resp_orchestrator_account() {
+    if [ ! -f "$RESP_ORCHESTRATOR_ETCD_PASSWORD_FILE" ]; then
+        return 0
+    fi
+
+    waited=0
+    until create_resp_orchestrator_account; do
+        if [ "$waited" -ge "$BOOTSTRAP_AUTH_MAX_WAIT_SECONDS" ]; then
+            echo "etcd auth bootstrap: the $RESP_ORCHESTRATOR_USER account could not be created within" \
+                 "${BOOTSTRAP_AUTH_MAX_WAIT_SECONDS}s." >&2
+            return 1
+        fi
+        sleep 3
+        waited=$((waited + 3))
+    done
+}
+
+create_resp_orchestrator_account() {
+    etcdctl role get "$RESP_ORCHESTRATOR_ROLE" >/dev/null 2>&1 \
+        || etcdctl role add "$RESP_ORCHESTRATOR_ROLE" >/dev/null 2>&1 \
+        || true
+    etcdctl role grant-permission "$RESP_ORCHESTRATOR_ROLE" readwrite "$RESP_ORCHESTRATOR_PREFIX" \
+        --prefix=true >/dev/null 2>&1 || return 1
+
+    etcdctl user get "$RESP_ORCHESTRATOR_USER" >/dev/null 2>&1 \
+        || etcdctl user add "$RESP_ORCHESTRATOR_USER" --interactive=false \
+            < "$RESP_ORCHESTRATOR_ETCD_PASSWORD_FILE" >/dev/null 2>&1 \
+        || true
+    etcdctl user grant-role "$RESP_ORCHESTRATOR_USER" "$RESP_ORCHESTRATOR_ROLE" >/dev/null 2>&1 || return 1
 }
 
 bootstrap_auth &

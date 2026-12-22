@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107620000)]
-    public class AddSchemaColumnCommentsForFlags : Migration
+    public class AddSchemaColumnCommentsForFlags : AnnouncedMigration
     {
         private const string Deleted =
             "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather " +
@@ -72,9 +73,9 @@ namespace Jube.Migrations.Branches.AskJooby
                          DECLARE r record;
                          BEGIN
                            FOR r IN SELECT table_name FROM information_schema.columns
-                                    WHERE table_schema = 'public' AND column_name = '{column}'
+                                    WHERE table_schema = current_schema() AND column_name = '{column}'
                            LOOP
-                             EXECUTE format('COMMENT ON COLUMN public.%I."{column}" IS %L', r.table_name,
+                             EXECUTE format('COMMENT ON COLUMN %I."{column}" IS %L', r.table_name,
                                             '{quoted}');
                            END LOOP;
                          END $$;

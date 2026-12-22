@@ -96,7 +96,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (b < a)
             {
-                throw new ArgumentOutOfRangeException("b",
+                throw new ArgumentOutOfRangeException(nameof(b),
                     "Parameter b must be equal to or greater than parameter a.");
             }
 

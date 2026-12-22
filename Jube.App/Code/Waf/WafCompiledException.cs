@@ -40,12 +40,7 @@ namespace Jube.App.Code.Waf
                 return false;
             }
 
-            if (FieldRegex != null && !SafeMatch(FieldRegex, field ?? string.Empty))
-            {
-                return false;
-            }
-
-            return true;
+            return FieldRegex == null || SafeMatch(FieldRegex, field ?? string.Empty);
         }
 
         private static bool SafeMatch(Regex regex, string input)

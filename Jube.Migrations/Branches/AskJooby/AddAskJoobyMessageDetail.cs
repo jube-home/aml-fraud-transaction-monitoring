@@ -11,19 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107760000)]
-    public class AddAskJoobyMessageDetail : Migration
+    public class AddAskJoobyMessageDetail : AnnouncedMigration
     {
         public override void Up()
         {
             Alter.Table("AskJoobyMessage")
                 .AddColumn("Detail").AsString().Nullable();
 
-            Execute.Sql("COMMENT ON COLUMN public.\"AskJoobyMessage\".\"Detail\" IS 'The narrated exchange (tool " +
+            Execute.Sql("COMMENT ON COLUMN \"AskJoobyMessage\".\"Detail\" IS 'The narrated exchange (tool " +
                         "arguments/result or delegated sub-agent reply) that backs the expand/collapse pill for a " +
                         "Step, Delegation, Handoff, Validation or Revision entry, exactly as streamed live. Null for " +
                         "every other entry kind, and for entries recorded before this column existed.'");

@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -29,7 +28,7 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "AskJooby")]
     public sealed class AskJoobyChatAuditAiAnalysisTests
     {
-        private static readonly byte[] emptyJson = Encoding.UTF8.GetBytes("{}");
+        private static readonly byte[] emptyJson = [.. "{}"u8];
 
         [Fact]
         public void BuildPromptIncludesTheTitleAndEveryReport()

@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,32 +20,128 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "An override of a whole model for one key value, suppressing or forcing processing until DeleteExpiryDate. OverrideKind says which.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelSuppression")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelSuppression_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelOverride_ImportId", ["ImportId"])]
+    [TableIndex("IX_EntityAnalysisModelOverride_Key_Value_Model",
+        ["OverrideKey", "OverrideKeyValue", "EntityAnalysisModelGuid"])]
+    [TableIndex("IX_EntityAnalysisModelSuppression_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]
+    [TableIndex("IX_EntityAnalysisModelSuppression_Guid", ["Guid"])]
     public class EntityAnalysisModelOverride
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public Guid EntityAnalysisModelGuid { get; set; }
-        [Column] [Nullable] [Key(2)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(3)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(4)] public int? Version { get; set; }
-        [Column] [Nullable] [Key(5)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(6)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(7)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(8)] public string OverrideKeyValue { get; set; }
-        [Column] [Nullable] [Key(9)] public string OverrideKey { get; set; }
-        [Column] [Nullable] [Key(10)] public int InheritedId { get; set; }
+        [Column(Order = 15)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(1)]
+        public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Association(ThisKey = "EntityAnalysisModelGuid", OtherKey = "Guid", CanBeNull = false,
-            Relationship = Relationship.ManyToOne)]
+        [Column(Order = 2)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(2)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(4)]
+        public int? Version { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(5)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(6)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(7)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(8)]
+        public string OverrideKeyValue { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(9)]
+        public string OverrideKey { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(10)]
+        public int InheritedId { get; set; }
+
+        [Association(ThisKey = "EntityAnalysisModelGuid", OtherKey = "Guid", CanBeNull = false)]
         [Key(11)]
         public EntityAnalysisModel EntityAnalysisModel { get; set; }
 
-        [Column] [Nullable] [Key(12)] public int? ImportId { get; set; }
-        [Column] [Nullable] [Key(13)] public DateTime? DeleteExpiryDate { get; set; }
-        [Column] [Nullable] [Key(14)] public byte? OverrideKind { get; set; }
+        [Column(Order = 12)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(12)]
+        public int? ImportId { get; set; }
+
+        [Column(Order = 16)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(13)]
+        public DateTime? DeleteExpiryDate { get; set; }
+
+        [Column(Order = 17)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
+        [Key(14)]
+        public byte? OverrideKind { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 11)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [IgnoreMember]
+        public Guid? Guid { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 13)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [IgnoreMember]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 14)]
+        [ColumnType("text")]
+        [Nullable]
+        [IgnoreMember]
+        public string UpdatedUser { get; set; }
     }
 }

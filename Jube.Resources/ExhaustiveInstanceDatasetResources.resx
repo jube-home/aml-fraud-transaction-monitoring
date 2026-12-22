@@ -108,4 +108,10 @@
     <data name="UploadTooLarge" xml:space="preserve">
         <value>The file exceeds the permitted size.</value>
     </data>
+    <data name="UploadQueueFull" xml:space="preserve">
+        <value>Too many uploads are already waiting to be read. Wait for one to finish and upload again.</value>
+    </data>
+    <data name="RowsNotCarried" xml:space="preserve">
+    <value>The rows of this dataset were not carried when the package was made, so this dataset has no rows and an instance cannot be trained on it until the file is uploaded again.</value>
+  </data>
 </root>

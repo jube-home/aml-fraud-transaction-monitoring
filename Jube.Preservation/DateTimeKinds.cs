@@ -37,10 +37,12 @@ namespace Jube.Preservation
 
         private static class Properties<T>
         {
-            public static readonly IReadOnlyList<PropertyInfo> All = typeof(T).GetProperties()
-                .Where(w => (w.PropertyType == typeof(DateTime) || w.PropertyType == typeof(DateTime?))
-                            && w is { CanRead: true, CanWrite: true })
-                .ToList();
+            public static readonly IReadOnlyList<PropertyInfo> All =
+            [
+                .. typeof(T).GetProperties()
+                    .Where(w => (w.PropertyType == typeof(DateTime) || w.PropertyType == typeof(DateTime?))
+                                && w is { CanRead: true, CanWrite: true })
+            ];
         }
     }
 }

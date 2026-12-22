@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelHttpAdaptation;
 using Jube.Dto.Filter;
@@ -197,7 +199,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                 EnsurePermitted(readPermissions, "EntityAnalysisModelHttpAdaptation.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelHttpAdaptationMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -578,7 +580,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
         [Description("Registers a new HTTP Adaptation under a Model in the caller's tenant. Not idempotent -- " +
                      "calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelHttpAdaptationCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<HttpAdaptationPoco> InsertAsync(
+        public async Task<EntityAnalysisModelHttpAdaptationDto> InsertAsync(
             [Description("The HTTP Adaptation to create.")]
             EntityAnalysisModelHttpAdaptationDto? model,
             CancellationToken token = default)
@@ -596,6 +598,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted(writePermissions, "EntityAnalysisModelHttpAdaptation.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -625,7 +628,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                         $"user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelHttpAdaptationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -679,6 +682,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelHttpAdaptation.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -706,7 +710,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
         [Description("Updates an existing HTTP Adaptation in the caller's tenant, identified by its Id. " +
                      "Idempotent -- repeating the same update has no further effect beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelHttpAdaptationUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<HttpAdaptationPoco> UpdateAsync(
+        public async Task<EntityAnalysisModelHttpAdaptationDto> UpdateAsync(
             [Description("The HTTP Adaptation to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             EntityAnalysisModelHttpAdaptationDto? model,
@@ -724,6 +728,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelHttpAdaptation.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -767,7 +772,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                         $"EntityAnalysisModelHttpAdaptation.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelHttpAdaptationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -784,6 +789,12 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -910,7 +921,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                      "approval cycle without requiring an edit. Use after a rejection was explained and the " +
                      "maker still wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelHttpAdaptationResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<HttpAdaptationPoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelHttpAdaptationDto> ResubmitAsync(
             [Description("Numeric identifier of the HTTP Adaptation to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -952,7 +963,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                         $"EntityAnalysisModelHttpAdaptation.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelHttpAdaptationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -987,7 +998,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelHttpAdaptationRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<HttpAdaptationPoco> RetractAsync(
+        public async Task<EntityAnalysisModelHttpAdaptationDto> RetractAsync(
             [Description("Numeric identifier of the HTTP Adaptation to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1029,7 +1040,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                         $"EntityAnalysisModelHttpAdaptation.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelHttpAdaptationMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1063,6 +1074,11 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelHttpAdaptationDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
         }
 
         private void EnsurePermitted(int[] specs, string op)

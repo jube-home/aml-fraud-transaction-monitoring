@@ -16,6 +16,7 @@
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Reprocessing
 {
     using System;
+    using Jube.Dto.Options;
 
     public enum ReprocessingRunOutcome
     {
@@ -27,12 +28,17 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Re
     public sealed record ReprocessingRunResult(
         int EntityAnalysisModelsReprocessingRuleInstanceId,
         ReprocessingRunOutcome Outcome,
-        int Processed,
-        int Sampled,
-        int Matched,
-        int Errors,
+        long Processed,
+        long Sampled,
+        long Matched,
+        long Errors,
         int Pages,
-        string Failure);
+        string Failure,
+        long Rewritten = 0,
+        long Unchanged = 0,
+        long NoGatewayMatch = 0,
+        long PartialHistory = 0,
+        ReprocessingFailureCategory? FailureCategory = null);
 
     public sealed record ReprocessingPageTiming(int Page, int Documents, TimeSpan Fetch, TimeSpan Process);
 }

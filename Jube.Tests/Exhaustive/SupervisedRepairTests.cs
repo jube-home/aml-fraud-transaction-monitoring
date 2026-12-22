@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class SupervisedRepairTests
     {
         private static Supervised NewSupervised(Random? seeded = null, Dictionary<int, Variable>? variables = null,

@@ -17,7 +17,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Accord.Neuro;
-using Jube.Engine.Exhaustive.Models;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Xunit;
 
@@ -49,9 +48,9 @@ namespace Jube.Test.Exhaustive
             return network;
         }
 
-        private static ExhaustiveSearchInstancePromotedTrialInstanceVariable Variable(string name)
+        private static TrainedExhaustiveVariable Variable(string name)
         {
-            return new ExhaustiveSearchInstancePromotedTrialInstanceVariable { Name = name };
+            return new TrainedExhaustiveVariable(name);
         }
 
         private static byte[] MultipartCsv(string fileName, string csv)
@@ -66,33 +65,14 @@ namespace Jube.Test.Exhaustive
         }
 
         private async Task<InvokeResponse> BatchRecallAsync(ActivationNetwork network, string csv,
-            params ExhaustiveSearchInstancePromotedTrialInstanceVariable[] variables)
+            params TrainedExhaustiveVariable[] variables)
         {
-            var engineModel = fixture.Engine.FindActiveModel(fixture.Shared.ModelGuid) ??
-                              throw new InvalidOperationException("The model is not synchronised.");
+            await using var instance = await TrainedExhaustiveInstance.CreateAsync(fixture,
+                new TrainedExhaustiveOptions("RecallBatchHttpExhaustive", network, variables));
 
-            var instance = new ExhaustiveSearchInstance
-            {
-                Name = "RecallBatchHttpExhaustive",
-                Id = -1,
-                Guid = Guid.NewGuid(),
-                TopologyNetwork = network
-            };
-
-            instance.NetworkVariablesInOrder.AddRange(variables);
-
-            engineModel.Snapshot.ExhaustiveModels.Add(instance);
-
-            try
-            {
-                return await fixture.Api.SendAsync("POST",
-                    "/api/Invoke/ExhaustiveSearchInstance/" + instance.Guid + "/Batch", fixture.Shared.UserName,
-                    MultipartCsv("rows.csv", csv), "multipart/form-data; boundary=" + Boundary);
-            }
-            finally
-            {
-                engineModel.Snapshot.ExhaustiveModels.Remove(instance);
-            }
+            return await fixture.Api.SendAsync("POST",
+                "/api/Invoke/ExhaustiveSearchInstance/" + instance.Guid + "/Batch", fixture.Shared.UserName,
+                MultipartCsv("rows.csv", csv), "multipart/form-data; boundary=" + Boundary);
         }
 
         [Fact]

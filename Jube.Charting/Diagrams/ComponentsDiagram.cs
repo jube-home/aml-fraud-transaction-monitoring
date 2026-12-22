@@ -41,24 +41,27 @@ namespace Jube.Charting.Diagrams
             return Spec.Components.Count > 0 ? RenderPca(shown) : RenderClusters(shown);
         }
 
+        private static readonly int[] gridPercentages = [0, 25, 50, 75, 100];
+
         public IReadOnlyList<int> ShownFeatures()
         {
             Validate();
-            var s = Spec;
-            var limit = s.Components.Count > 0 ? s.MaxFeatureRows : Math.Min(s.MaxFeatureRows, 24);
+            var limit = Spec.Components.Count > 0 ? Spec.MaxFeatureRows : Math.Min(Spec.MaxFeatureRows, 24);
 
-            var columns = s.Components.Count > 0
-                ? s.Components.Take(s.MaxComponentColumns).Select(c => c.Loadings).ToArray()
-                : s.Clusters.Select(c => c.Centroid).ToArray();
+            var columns = Spec.Components.Count > 0
+                ? Spec.Components.Take(Spec.MaxComponentColumns).Select(c => c.Loadings).ToArray()
+                : Spec.Clusters.Select(c => c.Centroid).ToArray();
 
-            var score = Enumerable.Range(0, s.Features.Count).Select(f => columns.Max(c => Math.Abs(c[f]))).ToArray();
+            var score = Enumerable.Range(0, Spec.Features.Count).Select(f => columns.Max(c => Math.Abs(c[f])))
+                .ToArray();
 
-            if (s.Features.Count <= limit)
+            if (Spec.Features.Count <= limit)
             {
-                return [.. Enumerable.Range(0, s.Features.Count)];
+                return [.. Enumerable.Range(0, Spec.Features.Count)];
             }
 
-            var top = Enumerable.Range(0, s.Features.Count).OrderByDescending(f => score[f]).ThenBy(f => f).Take(limit)
+            var top = Enumerable.Range(0, Spec.Features.Count).OrderByDescending(f => score[f]).ThenBy(f => f)
+                .Take(limit)
                 .ToArray();
 
             return [.. top.OrderBy(f => f)];
@@ -66,71 +69,65 @@ namespace Jube.Charting.Diagrams
 
         private void Validate()
         {
-            var s = Spec;
-
-            if (s.Components.Count > 0 && s.Clusters.Count > 0)
+            switch (Spec.Components.Count, Spec.Clusters.Count)
             {
-                throw new DiagramNotSupportedException(
-                    "a components diagram shows either principal components or clusters, not both.");
+                case (> 0, > 0):
+                    throw new DiagramNotSupportedException(
+                        "a components diagram shows either principal components or clusters, not both.");
+                case (0, 0):
+                    throw new ChartSpecificationException("A components diagram needs components or clusters.");
             }
 
-            if (s.Components.Count == 0 && s.Clusters.Count == 0)
+            switch (Spec.Features.Count)
             {
-                throw new ChartSpecificationException("A components diagram needs components or clusters.");
+                case 0:
+                    throw new ChartSpecificationException("A components diagram needs feature names.");
+                case > DiagramLimits.MaxFeatures:
+                    throw new DiagramTooLargeException("features", Spec.Features.Count, DiagramLimits.MaxFeatures,
+                        "Select the most relevant features first.");
             }
 
-            if (s.Features.Count == 0)
+            if (Spec.Components.Count > DiagramLimits.MaxComponents)
             {
-                throw new ChartSpecificationException("A components diagram needs feature names.");
-            }
-
-            if (s.Features.Count > DiagramLimits.MaxFeatures)
-            {
-                throw new DiagramTooLargeException("features", s.Features.Count, DiagramLimits.MaxFeatures,
-                    "Select the most relevant features first.");
-            }
-
-            if (s.Components.Count > DiagramLimits.MaxComponents)
-            {
-                throw new DiagramTooLargeException("components", s.Components.Count, DiagramLimits.MaxComponents,
+                throw new DiagramTooLargeException("components", Spec.Components.Count, DiagramLimits.MaxComponents,
                     "Keep the leading components only.");
             }
 
-            if (s.Clusters.Count > DiagramLimits.MaxClusters)
+            if (Spec.Clusters.Count > DiagramLimits.MaxClusters)
             {
-                throw new DiagramTooLargeException("clusters", s.Clusters.Count, DiagramLimits.MaxClusters,
+                throw new DiagramTooLargeException("clusters", Spec.Clusters.Count, DiagramLimits.MaxClusters,
                     "Merge or drop the smallest clusters.");
             }
 
-            if (s.MaxFeatureRows < 1 || s.MaxFeatureRows > 60 || s.MaxComponentColumns < 1 ||
-                s.MaxComponentColumns > 20)
+            if (Spec.MaxFeatureRows < 1 || Spec.MaxFeatureRows > 60 || Spec.MaxComponentColumns < 1 ||
+                Spec.MaxComponentColumns > 20)
             {
                 throw new ChartSpecificationException(
                     "MaxFeatureRows must be 1 to 60 and MaxComponentColumns 1 to 20.");
             }
 
-            foreach (var c in s.Components)
+            foreach (var c in Spec.Components)
             {
-                if (c.Loadings.Count != s.Features.Count || c.Loadings.Any(v => !double.IsFinite(v)))
+                if (c.Loadings.Count != Spec.Features.Count || c.Loadings.Any(v => !double.IsFinite(v)))
                 {
                     throw new ChartSpecificationException(c.Name + ": needs one finite loading per feature.");
                 }
 
-                if (!(c.ExplainedVariance is >= 0 and <= 1))
+                if (c.ExplainedVariance is not (>= 0 and <= 1))
                 {
                     throw new ChartSpecificationException(c.Name +
                                                           ": explained variance must be a ratio within 0 and 1.");
                 }
             }
 
-            if (s.Components.Sum(c => c.ExplainedVariance) > 1.0001)
+            if (Spec.Components.Sum(c => c.ExplainedVariance) > 1.0001)
             {
                 throw new ChartSpecificationException("Explained variance ratios must not sum to more than 1.");
             }
 
-            foreach (var c in s.Clusters)
+            foreach (var c in Spec.Clusters)
             {
-                if (c.Centroid.Count != s.Features.Count || c.Centroid.Any(v => !double.IsFinite(v)))
+                if (c.Centroid.Count != Spec.Features.Count || c.Centroid.Any(v => !double.IsFinite(v)))
                 {
                     throw new ChartSpecificationException(c.Name + ": needs one finite centroid value per feature.");
                 }
@@ -157,14 +154,14 @@ namespace Jube.Charting.Diagrams
             }
 
             var scW = Math.Clamp(count * 34 + 70, 260, 460);
-            var scH = 260.0;
+            const double scH = 260.0;
             var labelW = Math.Min(TextMetrics.MaxWidth(features.Select(f => s.Features[f]), 11), 160);
             var cw = count > 8 ? 34.0 : 46.0;
-            var ch = 22.0;
-            var header = 46.0;
+            const double ch = 22.0;
+            const double header = 46.0;
             var heatW = labelW + 10 + count * cw;
             var heatH = header + features.Count * ch;
-            var gap = 28.0;
+            const double gap = 28.0;
             var contentW = scW + gap + heatW;
             var contentH = Math.Max(scH, heatH) + 30;
             var maxAbs = Math.Max(comps.Max(c => features.Max(f => Math.Abs(c.Loadings[f]))), 1e-12);
@@ -195,13 +192,13 @@ namespace Jube.Charting.Diagrams
                 var w = scene.W;
                 scene.OpenGroup(fit.X0, fit.Y0);
                 w.Element("text", "Explained variance", ("class", "ph"), ("x", "0"), ("y", "12"));
-                var left = 40.0;
+                const double left = 40.0;
                 var right = scW - 6.0;
-                var top = 30.0;
-                var baseline = scH - 34;
+                const double top = 30.0;
+                const double baseline = scH - 34;
                 var ys = new LinearScale(0, 100, baseline, top);
 
-                foreach (var t in new[] { 0, 25, 50, 75, 100 })
+                foreach (var t in gridPercentages)
                 {
                     w.Empty("line", ("class", "gl"), ("x1", Num.F(left)), ("y1", Num.F(ys.Map(t))),
                         ("x2", Num.F(right)),
@@ -228,14 +225,14 @@ namespace Jube.Charting.Diagrams
                             TextMetrics.Truncate(s.Features[f], 90, 12) + " " + NumberFormat.Value(c.Loadings[f]))
                         .ToArray();
 
-                    var rows = new List<TipRow>
-                    {
+                    List<TipRow> rows =
+                    [
                         new(TextMetrics.Truncate(c.Name, 200, 12, true), true, 0),
                         new("Explained variance: " + NumberFormat.Percent(c.ExplainedVariance)),
-                        new("Cumulative: " + NumberFormat.Percent(cumulative[i]))
-                    };
+                        new("Cumulative: " + NumberFormat.Percent(cumulative[i])),
+                        .. top3.Select((t, k) => new TipRow((k == 0 ? "Top loadings: " : "  ") + t))
+                    ];
 
-                    rows.AddRange(top3.Select((t, k) => new TipRow((k == 0 ? "Top loadings: " : "  ") + t)));
                     var key = "p" + i;
 
                     scene.OpenMark(key, string.Join(", ", rows.Select(r => r.Text)),
@@ -355,24 +352,26 @@ namespace Jube.Charting.Diagrams
                         ("y", Num.F(fit.Y0 + contentH + 10)));
                 }
 
-                if (scene.Interactive)
+                if (!scene.Interactive)
+                {
+                    return scene.End();
+                }
+
+                for (var j = 0; j < count; j++)
+                {
+                    scene.Rules(DiagramRules.ComponentBar(scene.K, j));
+                }
+
+                for (var r = 0; r < features.Count; r++)
                 {
                     for (var j = 0; j < count; j++)
                     {
-                        scene.Rules(DiagramRules.ComponentBar(scene.K, j));
+                        scene.Rules(DiagramRules.ComponentCell(scene.K, r, j));
                     }
-
-                    for (var r = 0; r < features.Count; r++)
-                    {
-                        for (var j = 0; j < count; j++)
-                        {
-                            scene.Rules(DiagramRules.ComponentCell(scene.K, r, j));
-                        }
-                    }
-
-                    scene.Rules(DiagramRules.HcTransition(scene.K));
-                    scene.Rules(DiagramRules.PcbTransition(scene.K));
                 }
+
+                scene.Rules(DiagramRules.HcTransition(scene.K));
+                scene.Rules(DiagramRules.PcbTransition(scene.K));
 
                 return scene.End();
             });
@@ -387,11 +386,11 @@ namespace Jube.Charting.Diagrams
 
             var n = clusters.Length;
             var cw = features.Count <= 8 ? 50.0 : features.Count <= 14 ? 38.0 : 30.0;
-            var ch = 26.0;
+            const double ch = 26.0;
             var labelW = Math.Min(TextMetrics.MaxWidth(clusters.Select(c => c.Name), 12), 150);
             var colLabelW = Math.Min(TextMetrics.MaxWidth(features.Select(f => s.Features[f]), 10.5), 120);
             var header = colLabelW * 0.72 + 14;
-            var barW = 130.0;
+            const double barW = 130.0;
             var total = clusters.Sum(c => c.Size);
             var maxSize = Math.Max(clusters.Max(c => c.Size), 1e-12);
             var gridW = features.Count * cw;

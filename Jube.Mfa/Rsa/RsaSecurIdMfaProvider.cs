@@ -26,7 +26,7 @@ namespace Jube.Mfa.Rsa
     using Request;
     using Response;
 
-    public sealed class RsaSecurIdMfaProvider : IMfaProvider
+    public sealed class RsaSecurIdMfaProvider : IMfaProvider, IDisposable
     {
         private const string AuthnAttemptIdMetadataKey = "AuthnAttemptId";
         private const string InResponseToMetadataKey = "InResponseTo";
@@ -53,6 +53,11 @@ namespace Jube.Mfa.Rsa
             }
         }
 
+        public void Dispose()
+        {
+            httpClient.Dispose();
+        }
+
         public async Task<MfaVerificationResult> VerifyAsync(MfaVerificationRequest request,
             CancellationToken cancellationToken = default)
         {
@@ -61,20 +66,22 @@ namespace Jube.Mfa.Rsa
                 ClientId = clientId,
                 SubjectName = request.SubjectName,
                 Context = BuildContext(request.Metadata),
-                SubjectCredentials = request.Factors
-                    .Select(factor => new SubjectCredentials
-                    {
-                        MethodId = factor.MethodId,
-                        CollectedInputs =
-                        [
-                            new CollectedInputs
-                            {
-                                Name = factor.MethodId,
-                                Value = factor.Value
-                            }
-                        ]
-                    })
-                    .ToList()
+                SubjectCredentials =
+                [
+                    .. request.Factors
+                        .Select(factor => new SubjectCredentials
+                        {
+                            MethodId = factor.MethodId,
+                            CollectedInputs =
+                            [
+                                new CollectedInputs
+                                {
+                                    Name = factor.MethodId,
+                                    Value = factor.Value
+                                }
+                            ]
+                        })
+                ]
             };
 
             var json = JsonConvert.SerializeObject(authenticationRequest, new JsonSerializerSettings
@@ -167,7 +174,7 @@ namespace Jube.Mfa.Rsa
             {
                 handler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;
             }
-            else if (!String.IsNullOrWhiteSpace(outboundHttpCertificateThumbprint))
+            else if (!string.IsNullOrWhiteSpace(outboundHttpCertificateThumbprint))
             {
                 handler.ServerCertificateCustomValidationCallback = (_, cert, _, errors) =>
                 {
@@ -178,7 +185,7 @@ namespace Jube.Mfa.Rsa
 
                     return errors == SslPolicyErrors.RemoteCertificateChainErrors
                            && cert is not null
-                           && String.Equals(cert.GetCertHashString(), outboundHttpCertificateThumbprint,
+                           && string.Equals(cert.GetCertHashString(), outboundHttpCertificateThumbprint,
                                StringComparison.OrdinalIgnoreCase);
                 };
             }

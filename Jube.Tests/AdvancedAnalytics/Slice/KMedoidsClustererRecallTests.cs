@@ -24,6 +24,7 @@ using Jube.Engine.AdvancedAnalytics.Clustering.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KMedoidsClustererRecallTests
     {
         private static double[][] ThreeWellSeparatedBlobs(int perBlob, int seed)
@@ -114,13 +115,12 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
         private static double Distance(double[] a, double[] b)
         {
-            var sum = 0d;
-
-            for (var i = 0; i < a.Length; i++)
+            var sum = Enumerable.Range(0, a.Length).Aggregate(0d, (current, i) =>
             {
                 var d = a[i] - b[i];
-                sum += d * d;
-            }
+
+                return current + d * d;
+            });
 
             return Math.Sqrt(sum);
         }

@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -26,7 +27,7 @@ using Jube.Service.Repository.AdvancedAnalyticsTrainingRun;
 using Jube.Test.AdvancedAnalytics.Slice;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
@@ -70,7 +71,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsRandomForestRegressorTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var outcome = await executor.ExecuteAsync(run, arguments, default);
+            var outcome = await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             outcome.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, outcome.Error);
             outcome.Version.Should().NotBeNull();
@@ -79,7 +80,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var storedRun = await runs.GetByIdAsync(submission.RunId);
             storedRun!.StatusId.Should().Be(AdvancedAnalyticsStatus.Succeeded);
 
-            var version = await Db.AdvancedAnalyticsTrainedModelVersion.FirstAsync(w => w.Id == outcome.Version!.Id);
+            var version = await Db.AskJoobyAnalyticsTrainedModelVersion.FirstAsync(w => w.Id == outcome.Version!.Id);
 
             var evidence = AdvancedAnalyticsEvidenceJson
                 .Deserialise<AdvancedAnalyticsEvidence<RandomForestRegressorEvidenceDetails>>(version.MetricsJson);

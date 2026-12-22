@@ -46,14 +46,11 @@ namespace Jube.Validations.Repository.UserRegistry
                 .WithErrorCode("NameDuplicate")
                 .MustAsync(async (dto, name, cancellation) =>
                 {
-                    if (dto.Id > 0)
-                    {
-                        var current = await repository.GetByIdAsync(dto.Id, cancellation);
+                    var current = dto.Id > 0 ? await repository.GetByIdAsync(dto.Id, cancellation) : null;
 
-                        if (current != null && string.Equals(current.Name, name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return true;
-                        }
+                    if (current != null && string.Equals(current.Name, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
                     }
 
                     return !await repository.NameTakenOutsideTenantAsync(name, cancellation);

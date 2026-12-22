@@ -21,12 +21,12 @@ using Npgsql;
 
 namespace Jube.Test.Infrastructure.ModelScaffolding
 {
-    internal static class ModelGraphCopier
+    internal static partial class ModelGraphCopier
     {
         private const string Root = ModelScaffold.Root;
 
-        private static readonly Regex defaultExcluded = new(ModelScaffold.DefaultExcludedTablePattern,
-            RegexOptions.Compiled);
+        [GeneratedRegex(ModelScaffold.DefaultExcludedTablePattern)]
+        private static partial Regex DefaultExcluded();
 
         public static async Task<int> ResolveLiveSourceAsync(NpgsqlConnection connection,
             NpgsqlTransaction? transaction, int requestedModelId)
@@ -59,17 +59,12 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 }
             }
 
-            bool Excluded(string table)
-            {
-                return options.ExcludeTables.Contains(table) ||
-                       (defaultExcluded.IsMatch(table) && !options.IncludeTables.Contains(table));
-            }
-
             var columns = new List<Column>();
 
             await using (var command = new NpgsqlCommand(
                              "SELECT table_name, column_name, data_type, is_nullable, column_default, is_identity " +
-                             "FROM information_schema.columns WHERE table_schema = 'public'", connection, transaction))
+                             "FROM information_schema.columns WHERE table_schema = current_schema()", connection,
+                             transaction))
             await using (var reader = await command.ExecuteReaderAsync().ConfigureAwait(false))
             {
                 while (await reader.ReadAsync().ConfigureAwait(false))
@@ -89,7 +84,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             await using (var command = new NpgsqlCommand(
                              "SELECT cl.relname, a.attname, pl.relname, c.conname, array_length(c.conkey, 1) " +
                              "FROM pg_constraint c JOIN pg_class cl ON cl.oid = c.conrelid " +
-                             "JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = 'public' " +
+                             "JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = current_schema() " +
                              "JOIN pg_class pl ON pl.oid = c.confrelid " +
                              "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] " +
                              "WHERE c.contype = 'f'", connection, transaction))
@@ -105,7 +100,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
 
             var guidLinked = columns
-                .Where(c => c.Name == "EntityAnalysisModelGuid" && c.DataType == "uuid" &&
+                .Where(c => c is { Name: "EntityAnalysisModelGuid", DataType: "uuid" } &&
                             c.Table != Root && c.Table != "EntityAnalysisModelRole" && !Excluded(c.Table))
                 .Select(c => c.Table).ToHashSet();
 
@@ -168,13 +163,15 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             await ExecuteAsync(connection, transaction,
                 "CREATE TEMP TABLE _idmap (tbl text, oldid bigint, newid bigint) ON COMMIT DROP").ConfigureAwait(false);
             await ExecuteAsync(connection, transaction,
+                "CREATE INDEX ON _idmap (tbl, oldid) INCLUDE (newid)").ConfigureAwait(false);
+            await ExecuteAsync(connection, transaction,
                 "CREATE TEMP TABLE _guidmap (oldg uuid, newg uuid) ON COMMIT DROP").ConfigureAwait(false);
 
             foreach (var table in order)
             {
                 var tableColumns = columns.Where(c => c.Table == table).ToList();
 
-                var identity = tableColumns.FirstOrDefault(c => c.IsIdentity && c.Name == "Id") ??
+                var identity = tableColumns.FirstOrDefault(c => c is { IsIdentity: true, Name: "Id" }) ??
                                throw new InvalidOperationException(
                                    $"Table \"{table}\" has no identity \"Id\" column, so its rows cannot be copied with a fresh " +
                                    "identity. Add the table to ExcludeTables, or extend the scaffold.");
@@ -255,7 +252,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                     {
                         expressions.Add("@modelGuid");
                     }
-                    else if (column.Name == "Guid" && column.DataType == "uuid")
+                    else if (column is { Name: "Guid", DataType: "uuid" })
                     {
                         expressions.Add("gen_random_uuid()");
                     }
@@ -279,7 +276,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                     }
                 }
 
-                var hasGuid = tableColumns.Any(c => c.Name == "Guid" && c.DataType == "uuid");
+                var hasGuid = tableColumns.Any(c => c is { Name: "Guid", DataType: "uuid" });
                 var columnList = string.Join(", ", insertColumns.Select(c => $"\"{c.Name}\""));
 
                 var guardSql = guards.Count == 0
@@ -381,6 +378,12 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             return ((int)modelId,
                 idMap.ToDictionary(kvp => kvp.Key, IReadOnlyDictionary<long, long> (kvp) => kvp.Value));
+
+            bool Excluded(string table)
+            {
+                return options.ExcludeTables.Contains(table) ||
+                       (DefaultExcluded().IsMatch(table) && !options.IncludeTables.Contains(table));
+            }
         }
 
         public static async Task<List<string>> GuidLinkedTablesAsync(NpgsqlConnection connection)
@@ -388,7 +391,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             var tables = new List<string>();
 
             await using var command = new NpgsqlCommand(
-                "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' " +
+                "SELECT table_name FROM information_schema.columns WHERE table_schema = current_schema() " +
                 $"AND column_name = 'EntityAnalysisModelGuid' AND data_type = 'uuid' AND table_name <> '{Root}'",
                 connection);
 
@@ -405,10 +408,22 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task CascadeDeleteAsync(NpgsqlConnection connection, string table, string whereSql,
             params (string Name, object Value)[] parameters)
         {
-            await CascadeChildrenAsync(connection, table, whereSql, parameters, 0).ConfigureAwait(false);
+            for (var attempt = 1;; attempt++)
+            {
+                try
+                {
+                    await CascadeChildrenAsync(connection, table, whereSql, parameters, 0).ConfigureAwait(false);
 
-            await ExecuteAsync(connection, $"DELETE FROM \"{table}\" WHERE {whereSql}", parameters)
-                .ConfigureAwait(false);
+                    await ExecuteAsync(connection, $"DELETE FROM \"{table}\" WHERE {whereSql}", parameters)
+                        .ConfigureAwait(false);
+
+                    return;
+                }
+                catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.ForeignKeyViolation && attempt < 5)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt)).ConfigureAwait(false);
+                }
+            }
         }
 
         private static async Task CascadeChildrenAsync(NpgsqlConnection connection, string table, string whereSql,

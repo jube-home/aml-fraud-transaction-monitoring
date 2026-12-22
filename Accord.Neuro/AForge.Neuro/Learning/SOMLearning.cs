@@ -86,7 +86,7 @@ namespace Accord.Neuro.Learning
 
             // ok, we got it
             this.network = network;
-            this.Width = width;
+            Width = width;
             Height = width;
         }
 
@@ -113,8 +113,8 @@ namespace Accord.Neuro.Learning
             }
 
             this.network = network;
-            this.Width = width;
-            this.Height = height;
+            Width = width;
+            Height = height;
         }
 
         /// <summary>
@@ -226,7 +226,7 @@ namespace Accord.Neuro.Learning
                     var dy = j / Width - wy;
 
                     // update factor ( Gaussian based )
-                    var factor = System.Math.Exp(-(double)(dx * dx + dy * dy) / squaredRadius2);
+                    var factor = System.Math.Exp(-(double)((double)dx * dx + (double)dy * dy) / squaredRadius2);
 
                     // update weight of the neuron
                     for (var i = 0; i < neuron.Weights.Length; i++)

@@ -37,7 +37,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                 ["advanced-analytics-training-latent-structure"] = ["DimensionReducer", "DensityEstimator"]
             };
 
-        private static IReadOnlyDictionary<string, IReadOnlyList<string>> Build()
+        private static Dictionary<string, IReadOnlyList<string>> Build()
         {
             return new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
             {

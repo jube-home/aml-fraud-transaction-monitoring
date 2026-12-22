@@ -66,10 +66,7 @@ namespace Accord.Math.Optimization
             Func<double[], double> function, Func<double[], double[]> gradient)
             : base(numberOfVariables, function)
         {
-            if (gradient == null)
-            {
-                throw new ArgumentNullException("gradient");
-            }
+            ArgumentNullException.ThrowIfNull(gradient);
 
             Gradient = gradient;
         }
@@ -94,10 +91,7 @@ namespace Accord.Math.Optimization
         /// </returns>
         public override bool Maximize()
         {
-            if (Gradient == null)
-            {
-                Gradient = FiniteDifferences.Gradient(Function, NumberOfVariables);
-            }
+            Gradient ??= FiniteDifferences.Gradient(Function, NumberOfVariables);
 
             NonlinearObjectiveFunction.CheckGradient(Gradient, Solution);
 
@@ -124,10 +118,7 @@ namespace Accord.Math.Optimization
         /// </returns>
         public override bool Minimize()
         {
-            if (Gradient == null)
-            {
-                Gradient = FiniteDifferences.Gradient(Function, NumberOfVariables);
-            }
+            Gradient ??= FiniteDifferences.Gradient(Function, NumberOfVariables);
 
             NonlinearObjectiveFunction.CheckGradient(Gradient, Solution);
 

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>Du måste vara inloggad för att ändra tröskelvärden för första insats.</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>Endast landlord kan visa eller ändra tröskelvärden för första insats.</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>Det finns ingen kontroll för första insats med den nyckeln.</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>Kontrollen använder redan sitt standardtröskelvärde, så det finns inget att återställa.</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>Någon annan har ändrat det här tröskelvärdet sedan du öppnade det. Läs in det igen och gör din ändring på nytt.</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>Ange den version vars tröskelvärde ska återställas.</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>Det finns ingen sådan version av det här tröskelvärdet.</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>Den versionen återställde kontrollen till standard, så det finns inget tröskelvärde att återställa. Använd ”Återställ” i stället.</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>Anteckningen får vara högst {0} tecken lång.</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>Tröskelvärdet måste vara ett ändligt tal.</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>Tröskelvärdet måste vara minst {0}.</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>Tröskelvärdet får vara högst {0}.</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>Tröskelvärdet för den här kontrollen är fast. Den kan bara stängas av eller slås på.</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>Ändringen lämnar kontrollen exakt som standard. Använd ”Återställ” för att ta bort åsidosättningen i stället.</value>
+    </data>
+</root>

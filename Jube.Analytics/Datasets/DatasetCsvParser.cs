@@ -183,17 +183,17 @@ namespace Jube.Analytics.Datasets
 
             foreach (var c in header)
             {
-                if (c == '"')
+                switch (c)
                 {
-                    inQuotes = !inQuotes;
-                }
-                else if (!inQuotes && c == ',')
-                {
-                    commas++;
-                }
-                else if (!inQuotes && c == ';')
-                {
-                    semicolons++;
+                    case '"':
+                        inQuotes = !inQuotes;
+                        break;
+                    case ',' when !inQuotes:
+                        commas++;
+                        break;
+                    case ';' when !inQuotes:
+                        semicolons++;
+                        break;
                 }
             }
 
@@ -279,7 +279,7 @@ namespace Jube.Analytics.Datasets
 
                     builder.Append((char)c);
 
-                    if (!inQuotes && (c == '\n' || c == '\r'))
+                    if (!inQuotes && c is '\n' or '\r')
                     {
                         break;
                     }
@@ -353,6 +353,7 @@ namespace Jube.Analytics.Datasets
                 {
                     var c = await source.ReadAsync(token).ConfigureAwait(false);
 
+                    // ReSharper disable once ConvertIfStatementToSwitchStatement
                     if (c < 0)
                     {
                         if (inQuotes)
@@ -413,7 +414,7 @@ namespace Jube.Analytics.Datasets
                         continue;
                     }
 
-                    if (c == '\r' || c == '\n')
+                    if (c is '\r' or '\n')
                     {
                         if (c == '\r' && await source.PeekAsync(token).ConfigureAwait(false) == '\n')
                         {

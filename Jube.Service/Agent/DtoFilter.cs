@@ -25,13 +25,16 @@ namespace Jube.Service.Agent
 
         public static List<FilterFieldDto> Fields<T>()
         {
-            return BuilderFilter.Fields(typeof(T)).Select(f => new FilterFieldDto
-            {
-                Name = f.Id,
-                DataType = f.Type.ToString(),
-                Operators = BuilderProfile.Operators[f.Type].ToList(),
-                Description = f.Description
-            }).ToList();
+            return
+            [
+                .. BuilderFilter.Fields(typeof(T)).Select(f => new FilterFieldDto
+                {
+                    Name = f.Id,
+                    DataType = f.Type.ToString(),
+                    Operators = [.. BuilderProfile.Operators[f.Type]],
+                    Description = f.Description
+                })
+            ];
         }
 
         public static FilterResultDto<T> Filter<T>(IEnumerable<T> rows, string? builderJson, int take, int? afterId,
@@ -58,7 +61,7 @@ namespace Jube.Service.Agent
             {
                 Valid = true,
                 More = matched.Count > clampedTake,
-                Items = matched.Take(clampedTake).ToList()
+                Items = [.. matched.Take(clampedTake)]
             };
         }
 
@@ -110,7 +113,7 @@ namespace Jube.Service.Agent
                 .ToList();
 
             result.GroupsTruncated = groups.Count > MaximumGroups;
-            result.Groups = groups.Take(MaximumGroups).ToList();
+            result.Groups = [.. groups.Take(MaximumGroups)];
 
             return result;
         }
@@ -133,8 +136,11 @@ namespace Jube.Service.Agent
             {
                 predicate = _ => false;
 
-                errors = parsed.Errors.Select(e => new ValidationErrorDto
-                    { PropertyName = e.Path, ErrorCode = e.Code, Message = e.Message }).ToList();
+                errors =
+                [
+                    .. parsed.Errors.Select(e => new ValidationErrorDto
+                        { PropertyName = e.Path, ErrorCode = e.Code, Message = e.Message })
+                ];
 
                 return false;
             }

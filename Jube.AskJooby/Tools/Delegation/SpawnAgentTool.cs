@@ -20,6 +20,10 @@ using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Delegation.Models;
+using Jube.AskJooby.Governance;
+using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Planning;
+using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Tools.History.Interfaces;
 using Jube.AskJooby.Tools.Memory.Interfaces;
@@ -64,7 +68,9 @@ namespace Jube.AskJooby.Tools.Delegation
             "numbers or rows into one finding, cache them with CacheAssembledTable before reporting " +
             "it onward rather than repeating them as prose -- that is the only way the result " +
             "becomes chartable or exportable afterwards.")]
-        public Task<string> SpawnAgent(
+#pragma warning disable VSTHRD200
+        public async Task<string> SpawnAgent(
+#pragma warning restore VSTHRD200
             [Description("The specialist agent type to spawn.")]
             string agentType,
             [Description(
@@ -73,35 +79,52 @@ namespace Jube.AskJooby.Tools.Delegation
             string task,
             CancellationToken token = default)
         {
+            if (RefuseGoverned() is { } governedSingle)
+            {
+                return governedSingle;
+            }
+
             if (childContext.TokenBudget?.IsExhausted == true)
             {
-                return Task.FromResult(
+                return
                     "You have sent out a lot of Joobriks on this turn, so stop here and take stock "
                     + "rather than send another. Tell the caller what you have established so far, name "
                     + "the piece you were about to delegate next, and ask whether you are on the right "
                     + "lines -- so that a yes is all it takes to carry on. Say plainly what is still "
                     + "outstanding. Nothing you sent out earlier is still working in the background: "
                     + "every Joobrik has either reported above or been called in, so a later turn starts "
-                    + "the outstanding work afresh rather than picking it up where it stopped.");
+                    + "the outstanding work afresh rather than picking it up where it stopped.";
             }
 
             if (RefuseDelegateNotAllowed(agentType) is { } disallowedSingle)
             {
-                return Task.FromResult(disallowedSingle);
+                return disallowedSingle;
             }
 
             if (RefuseWithoutPlan(requiresPlan: false) is { } unplannedSingle)
             {
-                return Task.FromResult(unplannedSingle);
+                return unplannedSingle;
             }
 
             if (RefuseUnplannedStable(agentType) is { } unplannedStableSingle)
             {
-                return Task.FromResult(unplannedStableSingle);
+                return unplannedStableSingle;
             }
 
-            return RunIsolatedAndForwardAsync(
-                agentType, task, AgentStreamNarrator.DescribeSpawnLabel(agentType, spawnerAgentType), token);
+            var decision = await AdmitAsync(agentType, task, token).ConfigureAwait(false);
+
+            if (decision is { Admitted: false })
+            {
+                return decision.Message!;
+            }
+
+            var report = await RunIsolatedAndForwardAsync(
+                agentType, task, AgentStreamNarrator.DescribeSpawnLabel(agentType, spawnerAgentType), decision,
+                token).ConfigureAwait(false);
+
+            await SettleAsync(decision, report, token).ConfigureAwait(false);
+
+            return report;
         }
 
         [Description(
@@ -114,7 +137,9 @@ namespace Jube.AskJooby.Tools.Delegation
             "specialists' separately-returned numbers or rows into one finding, cache them with " +
             "CacheAssembledTable before reporting it onward rather than repeating them as prose -- " +
             "that is the only way the result becomes chartable or exportable afterwards.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SpawnAgents(
+#pragma warning restore VSTHRD200
             [Description(
                 "Two or more independent sub-tasks, each naming its own specialist agentType and " +
                 "carrying a self-contained task description.")]
@@ -125,6 +150,11 @@ namespace Jube.AskJooby.Tools.Delegation
             {
                 throw new ArgumentException(
                     "SpawnAgents needs at least two independent sub-tasks -- use SpawnAgent for just one.");
+            }
+
+            if (RefuseGoverned() is { } governedBatch)
+            {
+                return governedBatch;
             }
 
             if (childContext.TokenBudget?.IsExhausted == true)
@@ -169,10 +199,25 @@ namespace Jube.AskJooby.Tools.Delegation
                 }
             }
 
+            var decisions = new List<SpawnDecision?>();
+
+            foreach (var subTask in subTasks)
+            {
+                decisions.Add(await AdmitAsync(subTask.AgentType, subTask.Task, token).ConfigureAwait(false));
+            }
+
             var results = await Task.WhenAll(subTasks.Select((subTask, index) =>
-                RunIsolatedAndForwardAsync(
-                    subTask.AgentType, subTask.Task,
-                    AgentStreamNarrator.DescribeSpawnLabel(subTask.AgentType, spawnerAgentType, index), token)));
+                decisions[index] is { Admitted: false } refused
+                    ? Task.FromResult(refused.Message!)
+                    : RunIsolatedAndForwardAsync(
+                        subTask.AgentType, subTask.Task,
+                        AgentStreamNarrator.DescribeSpawnLabel(subTask.AgentType, spawnerAgentType, index),
+                        decisions[index], token)));
+
+            for (var i = 0; i < subTasks.Count; i++)
+            {
+                await SettleAsync(decisions[i], results[i], token).ConfigureAwait(false);
+            }
 
             var builder = new StringBuilder();
 
@@ -186,13 +231,112 @@ namespace Jube.AskJooby.Tools.Delegation
             return builder.ToString();
         }
 
+        private string? RefuseGoverned()
+        {
+            if (childContext.Governor is not { } governor)
+            {
+                return null;
+            }
+
+            if (governor.Assess() is { Level: TurnLevel.Hard, Reason: { } reason })
+            {
+                return TurnGovernorMessages.RefuseSpawn(reason);
+            }
+
+            return depth == 0 && governor.TryClaimRetrievalSteer(
+                childContext.RetrievedBiteLedger?.AnyRetrieved == true, childContext.TurnActivity?.AgentCalls ?? 0)
+                ? TurnGovernorMessages.RetrievalSteer
+                : null;
+        }
+
+        private async Task<SpawnDecision?> AdmitAsync(string agentType, string task, CancellationToken token)
+        {
+            if (childContext.Delegation is not { } policy || childContext.TurnActivity is null)
+            {
+                return null;
+            }
+
+            var plan = depth == 0 ? childContext.TurnActivity.PlanOf(null).Current : null;
+
+            var decision = policy.Admit(childContext.ParentRunId ?? string.Empty, depth, agentType, task, plan);
+
+            childContext.Governor?.RecordSpawn(agentType, decision.Alignment, decision.Admitted);
+
+            if (!decision.Admitted)
+            {
+                await RecordRefusalAsync(decision, agentType, token).ConfigureAwait(false);
+
+                return decision;
+            }
+
+            childContext.Governor?.NoteDepth(depth + 1);
+
+            await AdvanceAsync(decision.PlanStepNumber, PlanStepStatus.InProgress, token, PlanStepStatus.Pending)
+                .ConfigureAwait(false);
+
+            return decision;
+        }
+
+        private async Task SettleAsync(SpawnDecision? decision, string report, CancellationToken token)
+        {
+            if (decision is not { Admitted: true } || childContext.Delegation is not { } policy)
+            {
+                return;
+            }
+
+            policy.RecordReport(decision.Ticket, report);
+
+            await AdvanceAsync(decision.PlanStepNumber, PlanStepStatus.Returned, token, PlanStepStatus.InProgress,
+                PlanStepStatus.Pending).ConfigureAwait(false);
+        }
+
+        private async Task AdvanceAsync(int? step, PlanStepStatus to, CancellationToken token,
+            params PlanStepStatus[] from)
+        {
+            if (step is not { } number || depth != 0 || childContext.TurnActivity is not { } turn)
+            {
+                return;
+            }
+
+            if (turn.PlanOf(null).Move(number, to, from) is not { } moved)
+            {
+                return;
+            }
+
+            await PlanProgress.AnnounceAsync(moved, null, true, childContext.Recorder, childContext.ParentRunId,
+                childContext.DelegationChannel, token).ConfigureAwait(false);
+        }
+
+        private async Task RecordRefusalAsync(SpawnDecision decision, string agentType, CancellationToken token)
+        {
+            if (childContext.Recorder is not { } recorder || childContext.ParentRunId is not { } runId)
+            {
+                return;
+            }
+
+            var reason = decision.Verdict switch
+            {
+                SpawnVerdict.Duplicate => DelegationMessages.DuplicateReason,
+                SpawnVerdict.CapReached => DelegationMessages.CapReason,
+                _ => DelegationMessages.OffPlanReason
+            };
+
+            await recorder.RecordTurnEventAsync(runId, (int)PlanEventKind.Refusal,
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    reason,
+                    agent = agentType,
+                    alignment = (int)decision.Alignment
+                }), token).ConfigureAwait(false);
+        }
+
         private async Task<string> RunIsolatedAndForwardAsync(
-            string agentType, string task, string label, CancellationToken token)
+            string agentType, string task, string label, SpawnDecision? decision, CancellationToken token)
         {
             if (childContext.IsolatedRunScopeFactory is null)
             {
                 return await RunAndForwardAsync(rag, memory, history, childContext, agentType, task, label,
-                        sqlQuery, cache, export, scriptExecution, token)
+                        decision, sqlQuery, cache, export, scriptExecution, token)
                     .ConfigureAwait(false);
             }
 
@@ -205,7 +349,7 @@ namespace Jube.AskJooby.Tools.Delegation
             };
 
             return await RunAndForwardAsync(scope.Rag, scope.Memory, scope.History, isolatedContext,
-                    agentType, task, label, scope.SqlQuery, scope.Cache, scope.Export, scope.ScriptExecution,
+                    agentType, task, label, decision, scope.SqlQuery, scope.Cache, scope.Export, scope.ScriptExecution,
                     token)
                 .ConfigureAwait(false);
         }
@@ -213,7 +357,8 @@ namespace Jube.AskJooby.Tools.Delegation
         private async Task<string> RunAndForwardAsync(
             IRagClient ragClient, IMemoryClient memoryClient, IConversationHistoryClient historyClient,
             RunContext context,
-            string agentType, string task, string label, ISqlQueryClient? sqlQueryClient,
+            string agentType, string task, string label, SpawnDecision? decision,
+            ISqlQueryClient? sqlQueryClient,
             IToolResultCache? cacheClient, IFileExportClient? exportClient,
             IScriptExecutionClient? scriptExecutionClient, CancellationToken token)
         {
@@ -228,10 +373,19 @@ namespace Jube.AskJooby.Tools.Delegation
             var handBack = new HandBackSignal();
             context = context with { HandBack = handBack };
 
+            task = ChildAsk.Wrap(context.TurnAsk, task,
+                (context.Planning ?? PlanningOptions.Default).ChildAskCharacters);
+
             var runnable = await RunnableFactory
                 .CreateAsync(agentType, chatClient, ragClient, memoryClient, historyClient, task, depth + 1, context,
                     sqlQueryClient, cacheClient, exportClient, scriptExecutionClient, token)
                 .ConfigureAwait(false);
+
+            if (decision is { Admitted: true } && context.Recorder is not null)
+            {
+                await context.Recorder.RecordPlanAlignmentAsync(runnable.RunId, (int)decision.Alignment,
+                    decision.PlanStepNumber, token).ConfigureAwait(false);
+            }
 
             context.TurnActivity?.RecordAgentCall();
 
@@ -246,9 +400,9 @@ namespace Jube.AskJooby.Tools.Delegation
                 cancellation => runnable.RunStreamingAsync(task, cancellation),
                 TimeSpan.FromSeconds(context.AgentIdleTimeoutSeconds),
                 () => returnedToTheWoodlands = true,
-                overrun.Token);
+                token: overrun.Token);
 
-            await foreach (var item in Guarded(stream, context, overrun,
+            await foreach (var item in GuardedAsync(stream, context, overrun,
                                () => killedOnOverrun = true).WithCancellation(overrun.Token).ConfigureAwait(false))
             {
                 if (item.Kind == AgentStreamItemKind.Text)
@@ -378,7 +532,7 @@ namespace Jube.AskJooby.Tools.Delegation
             }
 
             return
-                $"You are sending several Joobriks at once, so write a plan for your stable first: call WritePlan, " +
+                "You are sending several Joobriks at once, so write a plan for your stable first: call WritePlan, " +
                 "naming each step, the specialist it goes to, and how you will know it worked. Then send them.";
         }
 
@@ -400,8 +554,7 @@ namespace Jube.AskJooby.Tools.Delegation
         private string? RefuseUnplannedStable(string agentType)
         {
             if (depth != 0
-                || childContext.TurnActivity is not { } turn
-                || !turn.HasPlan
+                || childContext.TurnActivity is not { HasPlan: true } turn
                 || !AgentDefinitions.HierarchyDomainOf.TryGetValue(agentType, out var stable)
                 || turn.PlannedStables.Contains(stable))
             {
@@ -462,7 +615,7 @@ namespace Jube.AskJooby.Tools.Delegation
                    + "a hand-back.";
         }
 
-        private static async IAsyncEnumerable<AgentStreamItem> Guarded(
+        private static async IAsyncEnumerable<AgentStreamItem> GuardedAsync(
             IAsyncEnumerable<AgentStreamItem> stream, RunContext context, CancellationTokenSource overrun,
             Action onKilled)
         {

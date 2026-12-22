@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="StateInvalid" xml:space="preserve">
+    <value>Status harus dari 1 sampai 6.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Jenis harus dari 1 sampai 8.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>Tidak ada permintaan keputusan {0}.</value>
+  </data>
+    <data name="PayloadJsonLength" xml:space="preserve">
+    <value>Payload harus berupa JSON sepanjang 1 hingga {0} karakter.</value>
+  </data>
+    <data name="PayloadJsonNotObject" xml:space="preserve">
+    <value>Payload harus berupa objek JSON.</value>
+  </data>
+    <data name="PayloadJsonInvalid" xml:space="preserve">
+    <value>Payload bukan JSON yang valid.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>Tidak ada kasus seperti itu yang dapat Anda tindak lanjuti.</value>
+  </data>
+    <data name="CaseLocked" xml:space="preserve">
+    <value>Kasus dikunci oleh pengguna lain.</value>
+  </data>
+    <data name="AlreadyPending" xml:space="preserve">
+    <value>Permintaan sejenis ini sudah tertunda pada kasus ini.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Alasan paling banyak {0} karakter.</value>
+  </data>
+    <data name="WithdrawNotPermitted" xml:space="preserve">
+    <value>Hanya orang yang meminta keputusan, atau administrator insiden proses, yang dapat menariknya.</value>
+  </data>
+    <data name="NotPending" xml:space="preserve">
+    <value>Permintaan tidak lagi tertunda, sehingga tidak dapat ditarik.</value>
+  </data>
+</root>

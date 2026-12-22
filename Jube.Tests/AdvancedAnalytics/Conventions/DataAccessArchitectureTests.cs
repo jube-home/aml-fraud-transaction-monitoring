@@ -12,6 +12,7 @@
  */
 
 using System;
+using LinqToDB;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -25,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Conventions
 {
+    [Trait("Category", "Unit")]
     public class DataAccessArchitectureTests
     {
         private static readonly string[] guardedNamespacePrefixes =
@@ -36,7 +38,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
 
         private static readonly string[] guardedTypeNames =
         [
-            "Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions.SyncAdvancedAnalyticsInstancesExtensions"
+            "Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions.SyncAskJoobyAnalyticsInstancesExtensions"
         ];
 
         // ReSharper disable once CollectionNeverUpdated.Local
@@ -89,7 +91,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
             foreach (var type in assemblies.SelectMany(a => a.GetTypes()))
             {
                 var outer = OutermostName(type);
-                var ns = outer.Substring(0, Math.Max(0, outer.LastIndexOf('.')));
+                var ns = outer[..Math.Max(0, outer.LastIndexOf('.'))];
 
                 if (guardedNamespacePrefixes.Any(p => ns.StartsWith(p, StringComparison.Ordinal))
                     || guardedTypeNames.Contains(outer)
@@ -136,6 +138,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
 
                 var op = opCodes[value];
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (op.OperandType)
                 {
                     case OperandType.InlineMethod:
@@ -198,7 +201,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
                 return false;
             }
 
-            if (member.Name == "Dispose" || member.Name == "DisposeAsync")
+            if (member.Name is "Dispose" or "DisposeAsync")
             {
                 return false;
             }
@@ -208,12 +211,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
                 return true;
             }
 
-            if (member is MethodInfo { IsGenericMethod: true } m && m.GetGenericArguments().Any(IsDataAccessType))
-            {
-                return true;
-            }
-
-            return false;
+            return member is MethodInfo { IsGenericMethod: true } m && m.GetGenericArguments().Any(IsDataAccessType);
         }
 
         [Fact]
@@ -227,23 +225,15 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
             const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance |
                                      BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-            var violations = new List<string>();
-
-            foreach (var type in types)
-            {
-                var owner = OutermostName(type);
-
-                if (allowedDirectAccess.Contains(owner))
-                {
-                    continue;
-                }
-
-                foreach (var method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all)))
-                foreach (var member in ReferencedMembers(method).Where(TouchesDataAccess))
-                {
-                    violations.Add($"{owner}.{method.Name} uses {member.DeclaringType?.FullName}.{member.Name}");
-                }
-            }
+            var violations = types
+                .Select(type => (type, owner: OutermostName(type)))
+                .Where(t => !allowedDirectAccess.Contains(t.owner))
+                .SelectMany(
+                    t => t.type.GetMethods(all).Cast<MethodBase>().Concat(t.type.GetConstructors(all)),
+                    (t, method) => (t.owner, method))
+                .SelectMany(
+                    t => ReferencedMembers(t.method).Where(TouchesDataAccess),
+                    (t, member) => $"{t.owner}.{t.method.Name} uses {member.DeclaringType?.FullName}.{member.Name}");
 
             return [.. violations.Distinct()];
         }

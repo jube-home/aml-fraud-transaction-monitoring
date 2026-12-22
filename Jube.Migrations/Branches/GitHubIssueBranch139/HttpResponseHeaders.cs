@@ -13,14 +13,16 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Data.Schema;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260928065900)]
-    public class HttpResponseHeaders : Migration
+    public class HttpResponseHeaders : AnnouncedMigration
     {
         public override void Up()
         {
-            if (Schema.Table("HttpResponseHeader").Exists())
+            if (Schema.Schema(ApplicationSchema.Name).Table("HttpResponseHeader").Exists())
             {
                 return;
             }

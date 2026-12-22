@@ -58,12 +58,7 @@ namespace Accord.Math.Distances
         {
             var xx = x.ArgMax();
             var yy = y.ArgMax();
-            if (xx != yy)
-            {
-                return 0;
-            }
-
-            return 1;
+            return xx != yy ? 0 : 1;
         }
 
         /// <summary>

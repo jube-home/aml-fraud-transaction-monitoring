@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class DiagramGoldenTests
     {
         private const string GenerateEnvironmentVariable = "DIAGRAM_GOLDEN_GENERATE_DIR";

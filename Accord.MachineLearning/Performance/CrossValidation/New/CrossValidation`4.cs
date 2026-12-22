@@ -116,7 +116,8 @@ namespace Accord.MachineLearning.Performance
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "The number of folds must be higher than zero.");
+                    throw new ArgumentOutOfRangeException(nameof(value),
+                        "The number of folds must be higher than zero.");
                 }
 
                 k = value;
@@ -222,7 +223,7 @@ namespace Accord.MachineLearning.Performance
         {
             if (validationFoldIndex < 0 || validationFoldIndex >= Folds.Length)
             {
-                throw new ArgumentOutOfRangeException("validationFoldIndex");
+                throw new ArgumentOutOfRangeException(nameof(validationFoldIndex));
             }
 
             // The training set is given by joining all sets

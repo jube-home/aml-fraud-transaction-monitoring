@@ -1,0 +1,885 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>Waktu yang diizinkan untuk satu eksekusi</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>Waktu terlama satu pesan, termasuk semua spesialis. Pada 70 persen eksekusi diarahkan selesai, pada batas berhenti dan menjawab dari bukti yang terkumpul.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>Keheningan yang diizinkan dari agen utama</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>Berapa lama agen utama boleh tanpa keluaran sebelum eksekusi dihentikan karena macet.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Panggilan model yang diizinkan per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>Total panggilan ke model bahasa dalam satu eksekusi. Ukuran terbaik untuk eksekusi yang berputar-putar. Biasanya 5 sampai 30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>Panggilan alat yang diizinkan per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>Total panggilan alat selama seluruh eksekusi. Mendekatinya hampir selalu berarti pencarian tak konvergen.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>Spesialis yang boleh dikirim per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>Jumlah spesialis yang boleh dimulai eksekusi. Masing-masing percakapan terpisah dengan model. Kebanyakan pertanyaan butuh 0 sampai 3.</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Waktu yang diberikan agar penghentian menutup jawaban</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>Saat sebuah eksekusi dihentikan, oleh pengguna yang menekan Hentikan atau oleh administrator, Jooby diberi waktu sebanyak ini untuk menulis jawaban singkat dari bukti yang sudah terkumpul. Jika model tidak menjawab tepat waktu, ringkasan dibuat dari catatan tanpa model, sehingga penghentian selalu cepat selesai. Penghentian kedua memaksanya berhenti seketika.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>Seberapa sering eksekusi yang berjalan memeriksa penghentian atau arahan</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>Seberapa sering, dalam detik, server yang menjalankan eksekusi mencari perintah berhenti atau arahan yang dikirim dari server lain. Jika bus perubahan layanan tersedia, pemeriksaan juga terjadi seketika saat perintah berhenti dikirim, jadi ini hanya cadangan. Nilai lebih rendah bereaksi lebih cepat dan memakan satu kueri kecil per eksekusi aktif per interval.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>Pengembalian yang diizinkan per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>Berapa kali spesialis boleh mengembalikan pertanyaan karena bukan bidangnya. Pengembalian berulang berarti perutean dan pertanyaan tak cocok.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>Titik eksekusi diarahkan untuk selesai</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>Persentase batas eksekusi ketika Jooby diminta sekali berhenti mengumpulkan dan menjawab. Lebih rendah berarti lebih awal.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>Panggilan identik yang ditoleransi</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>Berapa kali alat yang sama boleh dipanggil dengan argumen sama sebelum eksekusi dianggap berulang dan diarahkan menjawab.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>Kedalaman spesialis memanggil spesialis</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>Berapa tingkat spesialis boleh mendelegasikan. Setiap tingkat melipatgandakan biaya kesalahan. Empat: agen utama, spesialis, sub-spesialis, daun.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>Iterasi penalaran untuk agen utama</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>Iterasi model dan alat maksimum agen utama per permintaan. Garis pertahanan kedua di belakang batas eksekusi.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>Iterasi penalaran untuk spesialis</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>Iterasi maksimum spesialis untuk satu tugas. Tugasnya lebih sempit sehingga jatahnya lebih kecil.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>Spesialis dimulai dalam satu langkah</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>Spesialis terbanyak yang dimulai bersamaan dalam satu langkah paralel. Di atas 8 hasil sulit digabung dan biaya naik cepat.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>Keheningan yang diizinkan dari spesialis</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>Berapa lama spesialis boleh tanpa keluaran sebelum dihentikan dan agen utama diberi tahu. Jauh lebih besar karena analisis berjalan lama.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>Token yang diizinkan per eksekusi</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>Total token berbobot, masuk dan keluar, di semua panggilan eksekusi, setelah itu berhenti. Batas biaya, bukan kualitas.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>Token yang diizinkan per spesialis</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>Batas token yang sama untuk satu spesialis agar tidak menghabiskan seluruh anggaran eksekusi.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>Balasan model terpanjang</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>Token terbanyak yang ditulis model dalam satu balasan. Balasan yang mencapainya terpotong di tengah kalimat, jadi jaga di atas laporan terpanjang.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>Bobot masukan cache dalam anggaran token</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>Seberapa besar token cache dihitung dalam anggaran dibanding yang baru. Pada 0,1 sepersepuluh. Nilai 1 menghitung token mentah.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>Arahkan ke jawaban yang diambil sebelum mengirim spesialis</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>Jika agen utama sudah mengambil dokumentasi yang menjawab lalu tetap mengirim spesialis, ia diberi tahu sekali untuk menjawab dari yang dimiliki.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>Dokumen yang dikembalikan pencarian dokumentasi</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>Banyak potongan dokumentasi dari satu pencarian. Lebih banyak berarti lebih banyak dasar dan gangguan, dan tiap potongan dikirim ulang di setiap panggilan berikutnya.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>Skor pencarian gabungan terkecil yang dipertahankan</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>Potongan dengan skor gabungan di bawah ini dibuang. Skor kecil, nilai perseratus wajar.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>Kandidat yang dipertimbangkan sebelum peringkat</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>Berapa potongan dikumpulkan sebelum pemeringkat ulang memilih yang terbaik. Lebih luas menemukan lebih banyak tetapi lebih mahal.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>Potongan kandidat terpanjang untuk pemeringkat ulang</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>Kandidat lebih panjang dipotong sebelum pemeringkatan ulang. Membatasi biaya; potongan sangat panjang jarang paling relevan.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>Teks yang dipromosikan penuh dari pencarian</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>Total karakter potongan terbaik yang dikembalikan penuh, bukan penunjuk. Membatasi tambahan tiap pencarian ke konteks.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>Skor pemeringkat ulang terkecil yang dipertahankan</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>Potongan dengan skor pemeringkat ulang di bawah ini dibuang. Bawaan -100 tidak membuang apa pun, sehingga pencarian selalu mengembalikan potongan teratas meski tak relevan.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>Pencarian dokumentasi yang diizinkan per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>Berapa pencarian dokumentasi yang boleh dilakukan satu eksekusi. Yang menghabiskannya sedang mencari alih-alih menjawab.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>Hasil alat terpanjang yang ditampilkan ke model</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>Hasil alat lebih panjang dipotong sebelum dilihat model. Setiap hasil dikirim ulang di tiap panggilan berikutnya, jadi ini tuas utama ukuran konteks.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>Peringkat ulang hasil dokumentasi</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>Jika aktif, model pemeringkat ulang mengurutkan ulang hasil gabungan. Mematikannya lebih murah tetapi kurang tepat.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>Sematkan setiap pesan untuk pencarian nanti</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>Jika aktif, setiap pesan disematkan agar percakapan lama dapat dicari berdasarkan makna. Mematikannya menghemat panggilan tetapi menghilangkan pencarian semantik.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>Waktu paruh fakta yang diingat</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>Seberapa cepat fakta yang diingat kehilangan bobot saat dipanggil. Setelah sekian hari dihitung setengahnya.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>Periksa jawaban terhadap bukti</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>Jika aktif, lintasan model kedua memeriksa tiap draf terhadap dokumentasi dan hasil alat, kegagalan memicu satu revisi. Pertahanan utama terhadap detail karangan; menambah satu panggilan.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>Skor pencarian terkecil yang dipakai saat memeriksa jawaban</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>Batas pengambilan saat validasi. Lebih tinggi dari batas kerja agar hanya bukti kuat yang mendukung atau membantah klaim.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>Biarkan validator berpikir sebelum menilai</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>Jika aktif, panggilan validasi memakai mode penalaran. Lebih lambat dan mahal, jarang mengubah putusan.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>Upaya penalaran validator</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>0 sampai 3, hanya dipakai jika penalaran validator aktif. Lebih tinggi lebih lambat dan teliti.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>Suhu pengambilan sampel validator</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>Pertahankan 0 agar validator memberi putusan sama atas bukti sama.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>Tawarkan saran lanjutan</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>Jika aktif, satu panggilan model terakhir mengusulkan pertanyaan lanjutan di bawah tiap jawaban. Matikan untuk menghemat panggilan.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>Gunakan mode penalaran model untuk agen</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>Jika aktif, agen utama dan spesialis memakai mode penalaran. Bisa memperbaiki perencanaan tetapi jauh lebih mahal dalam waktu dan token. Coba satu variabel sekali.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>Upaya penalaran agen</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>0 sampai 3, hanya dipakai jika mode penalaran aktif.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>Suhu pengambilan sampel agen</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>Jika tidak diatur, bawaan penyedia berlaku. Lebih rendah lebih konsisten; lebih tinggi lebih bervariasi dan mudah melenceng.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>Beri tahu penyedia secara eksplisit bahwa penalaran mati</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>Jika aktif dan penalaran mati, permintaan membawa instruksi eksplisit untuk mematikannya, dibutuhkan sebagian penyedia yang berpikir secara bawaan.</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>Dialek permintaan penalaran model obrolan</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>Cara permintaan meminta model bernalar atau tidak, karena server berbeda-beda. Id: 1 DeepSeek (thinking.type dan reasoning_effort), 2 None (tidak ada yang dikirim), 3 ReasoningEffort (hanya reasoning_effort, tanpa sakelar mati), 4 OpenRouterReasoning (reasoning.enabled dan reasoning.effort), 5 EnableThinkingFlag (enable_thinking), 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking).</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>Dialek permintaan penalaran validator</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>0 berarti dialek yang sama dengan model obrolan; selain itu salah satu id yang tercantum pada dialek model obrolan.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>Dialek permintaan penalaran analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>0 berarti dialek yang sama dengan model obrolan; selain itu salah satu id yang tercantum pada dialek model obrolan.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>Mode penalaran untuk perutean dan ringkasan</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>Jika aktif, panggilan utilitas kecil (perutean, judul, ringkasan) memakai mode penalaran. Hampir tak pernah sepadan.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>Upaya penalaran perutean dan ringkasan</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>0 sampai 3, hanya dipakai jika penalaran utilitas aktif.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>Catat sidik jari setiap awalan prompt</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>Jika aktif, tiap panggilan menyimpan hash awal prompt untuk menyelidiki cache miss. Diagnostik, boleh dimatikan.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>Tampilkan porsi cache prompt di spanduk biaya</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>Jika aktif, spanduk biaya menyebutkan berapa masukan yang dilayani dari cache prompt.</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Kelonggaran yang diizinkan pada panjang narasi</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>Narasi kasus diminta kurang dari 350 kata. Ini adalah bagian di atas panjang tersebut yang masih diterima, sehingga 0.2 menerima hingga 420 kata. Narasi yang melampauinya dikembalikan satu kali beserta alasannya dan, jika masih terlalu panjang, tidak ditulis. Pada 0 panjang yang diminta diterapkan persis, yang memakan satu eksekusi model tambahan untuk setiap kelebihan kecil.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>Tampilkan spanduk biaya di bawah tiap jawaban</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>Jika aktif, setiap jawaban menampilkan pemakaian token dan biayanya.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>Panjang jendela laju pesan</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>Jendela tempat batas pesan di bawah dihitung.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>Pesan yang boleh dikirim pengguna per jendela</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>Berapa pesan yang boleh dikirim satu pengguna dalam jendela sebelum diminta memperlambat.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>Pesan yang boleh dikirim penyewa per jendela</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>Berapa pesan yang boleh dikirim semua pengguna satu penyewa bersama dalam jendela.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>Eksekusi yang boleh dijalankan pengguna sekaligus</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>Berapa eksekusi satu pengguna yang boleh berjalan pada saat yang sama.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>Eksekusi yang boleh dijalankan penyewa sekaligus</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>Berapa eksekusi satu penyewa yang boleh berjalan bersamaan. Melindungi titik akhir model bersama dari satu penyewa.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>Panggilan alat yang berjalan paralel</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>Berapa panggilan alat yang boleh dijalankan satu eksekusi pada saat yang sama.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>Hasil yang dikembalikan pencarian web</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>Berapa halaman web yang dikembalikan pencarian web ke model.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>Kedalaman pencarian web</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 untuk pencarian dasar, 2 untuk lanjutan yang membaca halaman lebih teliti dan lebih mahal.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>Apakah penyedia pencarian menulis ringkasan</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 tidak ada, 1 ringkasan dasar, 2 ringkasan lanjutan.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>Apakah teks halaman dikembalikan</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 tidak ada, 1 teks biasa, 2 markdown.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>Hasil yang dikembalikan pencarian perusahaan</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>Berapa perusahaan yang dikembalikan pencarian registri ke model.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>Izinkan agen menjalankan R</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>Jika aktif, agen dapat menulis dan menjalankan skrip analisis R bila server R dikonfigurasi.</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>Terima gambar yang dilampirkan pada percakapan</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>Jika True, orang boleh melampirkan gambar, dan gambar di dalam PDF yang dilampirkan dikirim ke model bersama teksnya. Isi gambar tidak dapat disaring oleh penjaga teks dan dikirim ke penyedia model apa adanya, termasuk metadatanya. Matikan jika model tidak dapat membaca gambar atau gambar tidak boleh keluar.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>Analisis obrolan yang diaudit dengan model</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>Jika aktif, ekspor audit obrolan menyertakan analisis yang ditulis model. Dibaca saat layanan mulai.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>Waktu yang diizinkan untuk analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>Berapa lama analisis yang ditulis model atas obrolan yang diaudit boleh berlangsung.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>Mode penalaran untuk analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>Jika aktif, analisis audit memakai mode penalaran.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>Upaya penalaran analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>0 sampai 3, hanya dipakai jika penalaran analisis audit aktif.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>Kode dan data yang ditampilkan ke analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>Berapa karakter kode dan keluaran alat yang boleh dibaca analisis audit.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby diaktifkan</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>Apakah Ask Jooby tersedia sama sekali. Dibaca saat layanan mulai.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby hanya boleh membaca</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>Jika aktif, agen tidak diberi alat yang mengubah apa pun.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>Penulisan memerlukan persetujuan pengguna</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>Jika aktif, setiap perubahan yang diusulkan agen menunggu persetujuan pengguna di obrolan. Biarkan aktif.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir model obrolan</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar layanan penyelesaian obrolan.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>Kunci model obrolan</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk layanan penyelesaian obrolan. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>Model obrolan</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>Model yang menjalankan agen utama dan spesialis. Ubah satu variabel sekali saat mengukur.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>Model embedding</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>Model yang menyematkan teks untuk pencarian dan perutean.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir embedding</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar layanan embedding.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>Kunci embedding</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk layanan embedding. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>Model pemeringkat ulang</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>Model yang mengurutkan ulang hasil pencarian.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir pemeringkat ulang</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar layanan pemeringkatan ulang.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>Kunci pemeringkat ulang</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk layanan pemeringkatan ulang. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>Model validasi</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>Model yang memeriksa jawaban terhadap bukti.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir validasi</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar layanan validasi. Tidak diatur berarti titik akhir obrolan.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>Kunci validasi</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk layanan validasi. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>Model analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>Model yang menulis analisis audit.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar layanan analisis audit. Tidak diatur berarti titik akhir obrolan.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>Kunci analisis audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk layanan analisis audit. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>Ambang injeksi prompt</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>Skor yang pada atau di atasnya pesan obrolan ditolak sebagai injeksi prompt.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>Pemeriksaan batas topik</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>Jika aktif, pesan obrolan di luar bahasan Jube ditolak.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>Penyedia pencarian web</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 adalah Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>Kunci pencarian web</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk penyedia pencarian web. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir pencarian web</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar penyedia pencarian web.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>Kunci registri perusahaan</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>Kunci untuk layanan registri perusahaan. Tidak pernah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>Titik akhir registri perusahaan</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>Alamat dasar layanan registri perusahaan.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Retensi catatan eksekusi</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Dengan syarat EnableInfrastructureHealthMetricsPurge bernilai True, jumlah hari catatan eksekusi Ask Jooby disimpan, beserta keputusan perutean dan penolakan penjaganya, bila percakapan bukan bukti suatu kasus. Bawaannya 365; 0 menyimpannya selamanya. Eksekusi percakapan yang dicatat oleh narasi kasus atau rekomendasi triase mengikuti AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Retensi eksekusi sebagai bukti</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Dengan syarat EnableInfrastructureHealthMetricsPurge bernilai True, jumlah hari catatan eksekusi Ask Jooby disimpan, beserta keputusan perutean dan penolakan penjaganya, bila percakapan merupakan bukti suatu kasus karena dicatat oleh narasi kasus atau rekomendasi triase. Bawaannya 2190, enam tahun; 0 menyimpannya selamanya. Tidak pernah dihapus selama kasus berada di bawah penahanan hukum. Atur sesuai jangka waktu yang diwajibkan yurisdiksi.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Retensi pesan percakapan</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Dengan syarat EnableInfrastructureHealthMetricsPurge bernilai True, jumlah hari pesan percakapan Ask Jooby disimpan. Bawaannya 2190, enam tahun; 0 menyimpannya selamanya. Pesan percakapan yang terkait dengan kasus di bawah penahanan hukum tidak pernah dihapus. Hanya pesan yang dihapus; baris percakapan tetap ada.</value>
+    </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Apakah eksekusi harus menulis rencana lebih dulu</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 mati, 1 anjuran, 2 wajib. Mode anjuran meminta agen utama menulis rencana singkat sebelum eksekusi yang akan melakukan beberapa panggilan atau menyerahkan pekerjaan, dan hanya menghitung eksekusi yang tidak melakukannya. Mode wajib menolak penyerahan pertama, atau panggilan alat ketiga, sampai ada rencana, sekali per eksekusi. Jika mati, rencana tidak diminta dan tidak diingatkan lagi; mengirim spesialis ke beberapa kelompok sekaligus tetap memerlukan rencana.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Berapa kali rencana boleh diubah per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>Berapa kali agen utama boleh mengubah langkah rencananya dalam satu eksekusi. Menandai langkah selesai tidak dihitung; menambah, menghapus, atau menulis ulang langkah dihitung. Perubahan di atas batas ini ditolak disertai pengingat langkah yang sedang dikerjakan agen, sehingga eksekusi tidak terus menulis ulang tujuannya sendiri.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Jumlah langkah yang diizinkan dalam rencana</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>Jumlah langkah terbanyak yang boleh dimiliki sebuah rencana. Rencana yang panjang menandakan pertanyaan dipecah terlalu halus; delapan sudah cukup untuk setiap eksekusi biasa.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Mengingatkan agen tentang permintaan selama eksekusi</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 mati, 1 hanya setelah spesialis melapor, 2 juga sesuai jadwal di bawah. Pengingat ditambahkan di akhir apa yang dibaca model untuk panggilan itu saja, tidak pernah disimpan, dan tidak mengganggu awal prompt yang di-cache. Isinya mengulang permintaan, rencana dengan tiap langkah bertanda, dan jumlah panggilan yang sudah dipakai. Tidak pernah ditambahkan untuk agen tanpa rencana atau eksekusi yang hanya butuh satu panggilan.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Panggilan model antar pengingat</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>Setelah rencana ada, pengingat ditambahkan setelah hasil alat pertama, setelah laporan tiap spesialis, segera setelah arahan tiba, lalu sekali setiap sejumlah panggilan model ini. Angka lebih kecil menjaga permintaan tetap segar dan memakan beberapa token tambahan.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Panjang terbesar permintaan yang dikutip dalam pengingat</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>Permintaan pengguna dikutip kata demi kata dalam setiap pengingat sampai sejumlah karakter ini, lalu dipotong. Kutipan yang lebih panjang lebih mahal setiap kali pengingat ditambahkan.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Panjang terbesar permintaan yang diteruskan ke spesialis</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>Saat agen utama mengirim spesialis, permintaan asli pengguna diteruskan kata demi kata, sampai sejumlah karakter ini, sebelum bagian pekerjaan yang diberikan kepada spesialis. Ini mencegah batasan seperti rentang tanggal atau model hilang saat diceritakan ulang.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Biarkan panggilan pertama berpikir untuk merencanakan</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>Jika Benar, panggilan model pertama dari agen utama, yang menulis rencana, memakai mode penalaran model pada tingkat upaya yang ditetapkan untuk agen, dan tidak ada panggilan berikutnya yang memakainya. Ini percobaan untuk melihat apakah berpikir sekali di awal menjaga giliran tetap di jalur dengan biaya lebih murah daripada berpikir sepanjang waktu. Mati secara bawaan.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Spesialis yang boleh dikirim satu agen per eksekusi</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis yang boleh dimulai oleh satu agen, agen utama atau spesialis itu sendiri, dalam satu eksekusi. Permintaan di atas batas ini ditolak dengan pengingat untuk menjawab dari laporan yang sudah diterima, dan eksekusi tetap berlanjut. Ini padanan per agen dari batas seluruh eksekusi di atas, dan mencegah satu agen mengirim spesialis demi spesialis padahal beberapa jawaban pertama sudah cukup.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>Seberapa mirip dua tugas agar dianggap sama</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Sebelum spesialis dikirim, tugasnya dibandingkan dengan tugas yang sudah diberikan kepada jenis spesialis yang sama pada eksekusi ini, kata demi kata setelah diubah ke huruf kecil dan tanda baca dibuang, sebagai porsi kata yang sama dari semua kata yang dipakai keduanya. Pada atau di atas porsi ini spesialis tidak dikirim lagi: pemanggil diberi tahu bahwa ia sudah melapor dan diperlihatkan awal laporannya. 1 berarti hanya kata-kata yang identik yang dihitung; nilai lebih rendah menangkap penyusunan ulang yang lebih longgar dan berisiko menolak tugas yang memang berbeda.</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>Pertahankan pertanyaan lanjutan pada spesialis yang sama</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>Jika True, pesan yang terbaca sebagai lanjutan eksekusi terakhir tetap pada spesialis yang menjawab eksekusi itu, bukan diarahkan ulang. Pesan terbaca sebagai lanjutan bila singkat, bila merujuk ke belakang ("ya, lakukan itu", "bagaimana dengan model yang satunya?"), atau bila maknanya dekat dengan yang ditangani spesialis itu. Pesan yang jelas berpindah topik tetap diarahkan ke spesialis topik tersebut. Matikan untuk mengarahkan setiap pesan sendiri-sendiri.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>Pesan terpanjang yang dihitung sebagai lanjutan singkat</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>Pesan dengan sebanyak ini karakter atau kurang dianggap lanjutan dan tetap pada spesialis yang menjawab eksekusi terakhir, kecuali jelas termasuk topik lain. Balasan singkat seperti "ya" atau "lanjutkan" tidak punya topik sendiri, sehingga mengarahkannya sendiri mengirimnya ke tempat yang salah.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>Kemiripan yang mempertahankan pesan lebih panjang pada spesialis terakhir</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>Pesan yang terlalu panjang untuk dihitung singkat, dan tidak merujuk ke eksekusi terakhir, tetap pada spesialis yang menjawab bila kedekatan maknanya dengan contoh pertanyaan spesialis itu mencapai skor ini atau lebih. Nilainya lebih rendah daripada skor untuk langsung memilih spesialis, karena lanjutan pada topik yang sama jarang mengulang kata-katanya. Nilai lebih tinggi membuat pengarahan kurang melekat.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>Pesan terbaru yang dipertahankan apa adanya setelah ringkasan</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>Saat percakapan panjang diringkas, sejumlah pesan terbaru ini tetap berada dalam percakapan persis seperti ditulis, setelah ringkasan, bukan dilebur ke dalamnya. Hal yang dirujuk balasan singkat seperti "ya, lakukan itu" pun tetap ada di depan model, bukan hanya dijelaskan dalam ringkasan.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>Tulis ringkasan di bawah judul tetap</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>Jika True, ringkasan percakapan lama ditulis di bawah enam judul: tujuan saat ini, batasan dan instruksi dari pengguna, fakta yang telah mapan beserta pengenal dan penunjuk data yang mendasarinya, apa yang dicoba dan gagal, topik terbuka dan langkah berikutnya, serta permintaan terakhir pengguna kata demi kata. Matikan untuk satu paragraf prosa bebas.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>Waktu untuk meringkas percakapan</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>Waktu terlama bagi model untuk menulis ringkasan percakapan lama. Jika lebih lama, atau gagal, percakapan dibiarkan seperti semula, kegagalan dicatat di log, dan peristiwa Ringkasan gagal direkam pada eksekusi yang memicunya, sehingga tampil di monitor eksekusi alih-alih dilewati diam-diam. Eksekusi berikutnya mencoba lagi.</value>
+    </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>Apa yang terjadi saat sebuah eksekusi menjauh dari permintaan</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 mati, 1 amati, 2 arahkan, 3 paksakan. Amati hanya mencatat bahwa sebuah eksekusi menjauh dari permintaan, sebagai peristiwa dan lencana Drift pada monitor eksekusi, dan tidak pernah mengubah apa yang dilakukan eksekusi itu. Arahkan juga mengirim satu pengingat kepada agen utama tentang permintaan dan langkah yang sedang dijalani, dan memberinya jendela singkat untuk kembali ke jalur. Paksakan juga mengakhiri eksekusi yang sudah diingatkan tetapi tidak kembali, dengan menjawab dari bukti yang terkumpul dan alasan Drift. Pindah dari amati ke arahkan, dan dari arahkan ke paksakan, hanya setelah deteksi yang tercatat dibandingkan dengan eksekusi yang benar-benar tersesat.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Spesialis di luar rencana yang dihitung sebagai menjauh</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis di luar rencana yang boleh dikirim agen utama, setelah satu yang ditahan sekali, sebelum eksekusi dianggap menjauh dari rencana. Pengulangan tugas sebelumnya tidak dihitung di sini. Naikkan untuk penyewa yang pertanyaannya wajar berubah bentuk di tengah jalan.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Panggilan model tanpa kemajuan pada rencana</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>Saat rencana ada, berapa panggilan model yang boleh berlalu tanpa langkah yang berubah status dan tanpa spesialis dikirim untuk sebuah langkah sebelum eksekusi dianggap macet. Eksekusi biasa yang memakai rencana mengubah satu langkah setiap beberapa panggilan, jadi rangkaian panjang tanpa perubahan berarti pekerjaan berputar-putar tanpa mencapai langkah berikutnya.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Panggilan alat berturut-turut yang tidak membawa hal baru</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>Berapa panggilan alat berturut-turut yang boleh tidak membawa hal baru sebelum eksekusi dianggap berhenti belajar. Sebuah panggilan tidak membawa hal baru bila gagal, bila hasilnya identik dengan hasil sebelumnya dalam eksekusi, bila pencarian dokumentasi hanya menemukan potongan yang sudah diberikan, atau bila laporan berasal dari spesialis yang tidak disebut rencana.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Panggilan model untuk pulih setelah pengingat</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>Setelah pengingat pada mode arahkan atau paksakan, berapa panggilan model yang dimiliki eksekusi untuk menunjukkan bahwa ia kembali ke jalur: langkah rencana yang berubah status, spesialis yang dikirim untuk sebuah langkah, atau sesuatu yang baru diketahui. Eksekusi yang memperbarui rencananya dengan alasan yang dinyatakan juga dianggap kembali ke jalur. Pada mode paksakan, eksekusi yang belum pulih di akhir jendela diakhiri dan menjawab dari bukti yang terkumpul.</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Skor relevansi terkecil untuk bagian yang dikembalikan</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Jika tidak diatur, pencarian dokumentasi selalu mengembalikan bagian terbaiknya meskipun tidak ada yang menjawab pertanyaan. Jika diatur, bagian yang diberi skor reranker di bawahnya dibuang, dan pencarian yang semua bagiannya di bawah batas menyatakan bahwa tidak ditemukan bagian yang cukup relevan alih-alih mengembalikan derau. Skala reranker bersifat sendiri: jangan menebak nilai, jalankan pertanyaan acuan, baca skor di bawah setiap bagian, lalu tetapkan batas di antara skor bagian yang menjawab dan yang tidak. Tidak berpengaruh saat reranking mati.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Periksa bahwa jawaban menjawab permintaan</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>Jika True, tahap validasi juga menilai, dalam panggilan yang sama, apakah jawaban menjawab apa yang diminta: ya, sebagian, atau tidak. Vonis sebagian atau tidak menambahkan catatan pada jawaban, mencantumkan langkah rencana yang tidak terjawab bila ada rencana, dan menampilkan lencana Di luar permintaan pada monitor eksekusi. Tidak ada panggilan model tambahan. Ini menilai relevansi saja, bukan apakah ada yang salah.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Waktu untuk tahap validasi</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>Waktu terlama tahap validasi boleh berjalan sebelum ditinggalkan dan draf dipakai apa adanya. Batas yang sama membatasi setiap tahap revisi, yang diberi tambahan waktu singkat untuk menyelesaikan jawabannya setelah batas tercapai.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Panggilan model yang boleh dilakukan revisi</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>Jumlah panggilan model terbanyak yang boleh dilakukan agen yang merevisi jawaban yang gagal. Revisi tidak boleh mengirim spesialis, sehingga ini membatasi pekerjaan kecil, bukan satu eksekusi penuh.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Revisi yang diizinkan untuk satu jawaban</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>Berapa kali jawaban yang gagal boleh dikirim kembali untuk direvisi dan diperiksa lagi. Setelah revisi terakhir yang diizinkan, ditambahkan catatan. Satu cukup untuk kebanyakan jawaban; lebih banyak menambah panggilan setelah jawaban sudah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Izinkan eksekusi yang berhenti dilanjutkan</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>Jika True, eksekusi yang berakhir bukan karena selesai menyimpan rencananya dan ringkasan singkat bukti yang telah dikumpulkan, dan tindakan Lanjutkan, atau mengetik lanjutkan, memulai eksekusi berikutnya dari sana, bukan dari nol. Matikan agar setiap pesan dimulai dari awal.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Panjang ringkasan bukti yang disimpan untuk melanjutkan</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>Jumlah karakter terbanyak ringkasan bukti yang disimpan bersama eksekusi yang berakhir lebih awal dan diberikan kepada eksekusi yang melanjutkannya. Ringkasan dibuat oleh kode dari catatan eksekusi, bukan ditulis model. Lebih panjang menyimpan lebih banyak temuan tetapi dikirim ulang pada panggilan model pertama eksekusi lanjutan.</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Tampilkan kesehatan eksekusi</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>Jika True, setiap eksekusi dinilai Di jalur, Diawasi, atau Keluar jalur, dengan tingkat upaya Proporsional, Berat, atau Ekstrem, ditampilkan di samping obrolan dan di pemantau eksekusi serta tersedia bagi Ask Jooby sebagai alat. Ini hanya memberi informasi: tidak pernah menghentikan atau mengarahkan eksekusi, yang hanya ditentukan oleh mode penyimpangan.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Porsi batas saat eksekusi diawasi</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>Saat batas eksekusi mana pun, baik panggilan model, panggilan alat, pencarian, spesialis, token, maupun waktu, terpakai hingga persen ini, eksekusi dinilai Diawasi.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Porsi batas saat eksekusi keluar jalur</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>Saat batas eksekusi mana pun terpakai hingga persen ini, eksekusi dinilai Keluar jalur dan sarannya adalah menjawab sekarang dengan yang sudah ditemukan.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Pencarian dokumentasi yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>Berapa banyak pencarian dokumentasi dalam satu eksekusi yang dihitung sebagai upaya berat. Secara bawaan dua kali lipatnya dihitung ekstrem. Pertanyaan yang jawabannya sudah diketahui butuh paling banyak satu.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Panggilan alat yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>Berapa banyak panggilan alat dalam satu eksekusi yang dihitung sebagai upaya berat. Naikkan untuk penyewa yang pertanyaannya wajar memerlukan penyelidikan panjang.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Spesialis yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis yang dikirim dalam satu eksekusi yang dihitung sebagai upaya berat. Kebanyakan pertanyaan butuh nol sampai tiga.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Panggilan sia-sia yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>Berapa banyak panggilan alat yang mengulang panggilan sebelumnya atau tidak membawa hal baru yang dihitung sebagai upaya berat.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Panggilan setelah bukti cukup yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>Berapa banyak panggilan yang dilakukan setelah eksekusi sudah memiliki bukti cukup untuk menjawab yang dihitung sebagai upaya berat.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Token per bukti yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>Berapa banyak token yang dihabiskan untuk setiap bukti yang ditemukan yang dihitung sebagai upaya berat. Bukti adalah hasil alat yang membawa hal baru.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Spesialis di luar rencana yang membuat eksekusi berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis lebih banyak daripada langkah rencana yang dihitung sebagai upaya berat. Hanya berlaku bila eksekusi menulis rencana.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Kelipatan ambang berat yang membuat eksekusi ekstrem</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>Eksekusi dinilai Ekstrem saat ukuran upaya mana pun mencapai kelipatan ini dari ambang beratnya, atau saat tiga ukuran berat sekaligus.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Jumlah bukti yang cukup untuk menjawab</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>Berapa banyak bukti baru yang dibutuhkan eksekusi sebelum panggilan berikutnya dihitung sebagai dilakukan setelah bukti cukup.</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Panggilan model yang diizinkan per eksekusi otomatis</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>Jumlah total panggilan model yang boleh dilakukan satu eksekusi yang dimulai oleh pekerjaan latar atau langkah proses. Menggantikan batas per eksekusi bila lebih rendah dari keduanya.</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>Token yang diizinkan per eksekusi otomatis</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>Total token berbobot yang setelahnya eksekusi yang dimulai oleh pekerjaan latar atau langkah proses dihentikan. Menggantikan anggaran per eksekusi bila lebih rendah dari keduanya.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>Token yang diizinkan per hari untuk eksekusi otomatis</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>Total token berbobot yang boleh dihabiskan masing-masing oleh narasi kasus, triase, dan langkah agen untuk satu penyewa dalam 24 jam. Berlaku bila ukurannya Tokens, atau Cost tanpa biaya yang tercatat.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>Biaya yang diizinkan per hari untuk eksekusi otomatis</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>Biaya, dalam mata uang tarif yang dikonfigurasi, yang boleh dikeluarkan masing-masing oleh narasi kasus, triase, dan langkah agen untuk satu penyewa dalam 24 jam. Berlaku bila ukurannya Cost.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>Ukuran anggaran harian otomatis</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens atau Cost. Tokens membatasi eksekusi otomatis pada anggaran token; Cost membatasinya pada anggaran biaya, dan kembali ke token bila tidak ada biaya yang tercatat.</value>
+    </data>
+</root>

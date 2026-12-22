@@ -167,26 +167,23 @@ namespace Accord.Statistics.Models.Markov.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y",
+                throw new DimensionMismatchException(nameof(y),
                     "The number of inputs and outputs does not match.");
             }
 
-            if (Classifier == null)
-            {
-                Classifier =
-                    Create(x, y, y.Max() + 1); // create a new classifier given the number of classes
-            }
+            Classifier ??=
+                Create(x, y, y.Max() + 1); // create a new classifier given the number of classes
 
             for (var i = 0; i < y.Length; i++)
             {
                 if (y[i] < 0 || y[i] >= Classifier.Classes)
                 {
-                    throw new ArgumentOutOfRangeException("y");
+                    throw new ArgumentOutOfRangeException(nameof(y));
                 }
             }
 
@@ -245,19 +242,13 @@ namespace Accord.Statistics.Models.Markov.Learning
         [Obsolete("Please use the Learn(x, y) method instead.")]
         protected double Run<T>(T[] inputs, int[] outputs)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.Length != outputs.Length)
             {
-                throw new DimensionMismatchException("outputs",
+                throw new DimensionMismatchException(nameof(outputs),
                     "The number of inputs and outputs does not match.");
             }
 
@@ -265,7 +256,7 @@ namespace Accord.Statistics.Models.Markov.Learning
             {
                 if (outputs[i] < 0 || outputs[i] >= Classifier.Classes)
                 {
-                    throw new ArgumentOutOfRangeException("outputs");
+                    throw new ArgumentOutOfRangeException(nameof(outputs));
                 }
             }
 
@@ -423,10 +414,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// <param name="args">The <see cref="GenerativeLearningEventArgs" /> instance containing the event data.</param>
         protected void OnGenerativeClassModelLearningFinished(GenerativeLearningEventArgs args)
         {
-            if (ClassModelLearningFinished != null)
-            {
-                ClassModelLearningFinished(this, args);
-            }
+            ClassModelLearningFinished?.Invoke(this, args);
         }
 
         /// <summary>
@@ -435,17 +423,14 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// <param name="args">The <see cref="GenerativeLearningEventArgs" /> instance containing the event data.</param>
         protected void OnGenerativeClassModelLearningStarted(GenerativeLearningEventArgs args)
         {
-            if (ClassModelLearningStarted != null)
-            {
-                ClassModelLearningStarted(this, args);
-            }
+            ClassModelLearningStarted?.Invoke(this, args);
         }
 
         private void LearnInner(TObservation[][] x, int[] y, int i, int classes, double[] logLikelihood,
             int[] classCounts)
         {
             // We will start the class model learning problem
-            Trace.WriteLine(string.Format("Starting: {0}", i));
+            Trace.WriteLine($"Starting: {i}");
             var args = new GenerativeLearningEventArgs(i, classes);
             OnGenerativeClassModelLearningStarted(args);
 
@@ -466,7 +451,7 @@ namespace Accord.Statistics.Models.Markov.Learning
             }
 
             // Update and report progress
-            Trace.WriteLine(string.Format("Done: {0} ", i));
+            Trace.WriteLine($"Done: {i} ");
             OnGenerativeClassModelLearningFinished(args);
         }
 

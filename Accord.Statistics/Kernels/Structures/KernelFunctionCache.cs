@@ -95,7 +95,8 @@ namespace Accord.Statistics.Kernels
         /// </summary>
         public static int GetNumberOfRowsForMaximumSizeInBytes(int bytes)
         {
-            return (int)System.Math.Floor(System.Math.Sqrt(bytes / sizeof(double)));
+            var entries = bytes / sizeof(double);
+            return (int)System.Math.Floor(System.Math.Sqrt(entries));
         }
 
         /// <summary>
@@ -179,12 +180,12 @@ namespace Accord.Statistics.Kernels
         {
             if (kernel == null)
             {
-                throw new ArgumentNullException("kernel");
+                throw new ArgumentNullException(nameof(kernel));
             }
 
             if (cacheSize < 0)
             {
-                throw new ArgumentOutOfRangeException("cacheSize",
+                throw new ArgumentOutOfRangeException(nameof(cacheSize),
                     "The cache size must be non-negative.");
             }
 
@@ -201,7 +202,7 @@ namespace Accord.Statistics.Kernels
             if (cacheSize >= inputs.Length)
             {
                 // Create whole cache.
-                Trace.WriteLine(string.Format("Creating whole cache: {0} rows", inputs.Length));
+                Trace.WriteLine($"Creating whole cache: {inputs.Length} rows");
 
                 matrix = new double[inputs.Length][];
                 for (var i = 0; i < inputs.Length; i++)
@@ -230,8 +231,7 @@ namespace Accord.Statistics.Kernels
                 lruIndicesLookupTable = new Dictionary<int, LinkedListNode<int>>(collectionCapacity);
 
                 // Create cache for rows
-                Trace.WriteLine(string.Format("Creating cache with capacity for {0} rows ({1} rows total)",
-                    Size, inputs.Length));
+                Trace.WriteLine($"Creating cache with capacity for {Size} rows ({inputs.Length} rows total)");
                 rows = new Dictionary<int, double[]>(collectionCapacity);
 
                 Enabled = true;
@@ -374,10 +374,8 @@ namespace Accord.Statistics.Kernels
 
             var key = i;
 
-            double[] value;
-
             // Check if the data is in the cache
-            if (!rows.TryGetValue(key, out value))
+            if (!rows.TryGetValue(key, out var value))
             {
                 // It is not. Compute the function and update
 
@@ -459,20 +457,11 @@ namespace Accord.Statistics.Kernels
         {
             Trace.WriteLine("Clearing the cache.");
 
-            if (rows != null)
-            {
-                rows.Clear();
-            }
+            rows?.Clear();
 
-            if (lruIndices != null)
-            {
-                lruIndices.Clear();
-            }
+            lruIndices?.Clear();
 
-            if (lruIndicesLookupTable != null)
-            {
-                lruIndicesLookupTable.Clear();
-            }
+            lruIndicesLookupTable?.Clear();
         }
 
         /// <summary>
@@ -494,12 +483,12 @@ namespace Accord.Statistics.Kernels
         {
             if (i < 0 || i >= inputs.Length)
             {
-                throw new ArgumentOutOfRangeException("i");
+                throw new ArgumentOutOfRangeException(nameof(i));
             }
 
             if (j < 0 || j >= inputs.Length)
             {
-                throw new ArgumentOutOfRangeException("j");
+                throw new ArgumentOutOfRangeException(nameof(j));
             }
 
             if (j > i)
@@ -584,20 +573,11 @@ namespace Accord.Statistics.Kernels
                 if (disposing)
                 {
                     // TODO: dispose managed state (managed objects).
-                    if (rows != null)
-                    {
-                        rows.Clear();
-                    }
+                    rows?.Clear();
 
-                    if (lruIndices != null)
-                    {
-                        lruIndices.Clear();
-                    }
+                    lruIndices?.Clear();
 
-                    if (lruIndicesLookupTable != null)
-                    {
-                        lruIndicesLookupTable.Clear();
-                    }
+                    lruIndicesLookupTable?.Clear();
                 }
 
                 // TODO: free unmanaged resources (unmanaged objects) and override a finalizer below.

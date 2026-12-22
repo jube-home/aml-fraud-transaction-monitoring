@@ -57,7 +57,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         public ModelDescription Describe(string[] names)
         {
             var total = divergence.Sum();
-            var importance = total > 0 ? divergence.Select(d => d / total).ToArray() : divergence;
+            var importance = total > 0 ? [.. divergence.Select(d => d / total)] : divergence;
 
             return new ModelDescription(
                 "Categorical naive Bayes on quantile-binned predictors with Laplace smoothing; the score is the class log-odds, calibrated afterwards. Importance is each variable's Jeffreys divergence between the class-conditional bin distributions.",
@@ -74,7 +74,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var discretiser = Discretiser.Fit(x, names, c.Bins);
             var symbols = discretiser.Symbols;
             var alpha = c.ResolvedRegularisation(1d);
-            var weights = w ?? Enumerable.Repeat(1d, x.Length).ToArray();
+            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
             var counts = new[] { new double[p][], new double[p][] };
             var totals = new double[2];
 

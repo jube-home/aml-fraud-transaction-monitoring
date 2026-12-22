@@ -21,14 +21,15 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class ParallelChartTests
     {
         [Fact]
         public void EveryRowIsAHoverableLineWithTooltipAndDimmingRules()
         {
             var svg = MoreSamples.Parallel().Render();
-            Regex.Matches(svg, "<path class=\"pl\"").Count.Should().Be(90);
-            Regex.Matches(svg, "class=\"mk s\\d\"").Count.Should().Be(90);
+            Regex.Count(svg, "<path class=\"pl\"").Should().Be(90);
+            Regex.Count(svg, "class=\"mk s\\d\"").Should().Be(90);
             svg.Should().Contain(":has(.mk:hover) ").And.Contain(".mk:not(:hover) .pl");
             svg.Should().Contain("Group: Corporate").And.Contain("Channel: Transfer");
             SvgAssert.IsSafe(svg);
@@ -54,7 +55,7 @@ namespace Jube.Test.Charting.More
             var paths = Regex.Matches(svg, "<path class=\"pl\" d=\"([^\"]+)\"").Select(m => m.Groups[1].Value)
                 .ToArray();
             paths.Should().HaveCount(3);
-            paths.Count(p => Regex.Matches(p, "M").Count == 2).Should().BeGreaterThan(0);
+            paths.Count(p => Regex.Count(p, "M") == 2).Should().BeGreaterThan(0);
         }
 
         [Fact]
@@ -73,7 +74,7 @@ namespace Jube.Test.Charting.More
             var values = Enumerable.Range(0, 1500).Select(i => (double)(i % 50)).ToArray();
             var svg = Chart.ParallelCoordinates().Dimension("A", values).Dimension("B", values.Reverse()).Render();
             svg.Should().NotContain("tabindex=\"0\"");
-            Regex.Matches(svg, "<path class=\"pl fine\"").Count.Should().Be(1500);
+            Regex.Count(svg, "<path class=\"pl fine\"").Should().Be(1500);
             SvgAssert.IsSafe(svg);
         }
 

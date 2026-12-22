@@ -34,6 +34,7 @@ namespace Jube.Resources
             nameof(EntityAnalysisModelActivationRuleNameNotFound);
 
         public const string DeleteExpiryDateMustBeFuture = nameof(DeleteExpiryDateMustBeFuture);
+        public const string RemovalAwaitingApproval = nameof(RemovalAwaitingApproval);
         public const string OverrideKindInvalid = nameof(OverrideKindInvalid);
         public const string ForceOverridePermissionDenied = nameof(ForceOverridePermissionDenied);
         public const string ActivationRuleNotEnabledForOverride = nameof(ActivationRuleNotEnabledForOverride);

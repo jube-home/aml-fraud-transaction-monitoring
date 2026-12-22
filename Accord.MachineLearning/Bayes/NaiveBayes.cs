@@ -162,15 +162,12 @@ namespace Accord.MachineLearning.Bayes
         {
             if (classes < 2)
             {
-                throw new ArgumentOutOfRangeException("classes");
+                throw new ArgumentOutOfRangeException(nameof(classes));
             }
 
-            if (symbols == null)
-            {
-                throw new ArgumentNullException("symbols");
-            }
+            ArgumentNullException.ThrowIfNull(symbols);
 
-            this.NumberOfSymbols = symbols;
+            NumberOfSymbols = symbols;
         }
 
         /// <summary>
@@ -303,10 +300,7 @@ namespace Accord.MachineLearning.Bayes
         public NaiveBayes(int classes, double[] priors, params int[] symbols)
             : this(classes, symbols)
         {
-            if (priors == null)
-            {
-                throw new ArgumentNullException("priors");
-            }
+            ArgumentNullException.ThrowIfNull(priors);
 
             Priors = priors;
         }
@@ -320,9 +314,9 @@ namespace Accord.MachineLearning.Bayes
         {
             var teacher = new NaiveBayesLearning
             {
-                Model = this
+                Model = this,
+                Empirical = empirical
             };
-            teacher.Empirical = empirical;
             teacher.Options.InnerOption.Regularization = regularization;
             teacher.Options.InnerOption.Minimum = 0;
 #if DEBUG
@@ -376,8 +370,7 @@ namespace Accord.MachineLearning.Bayes
         public int Compute(int[] input, out double logLikelihood, out double[] responses)
         {
             var ll = LogLikelihoods(input);
-            int imax;
-            logLikelihood = ll.Max(out imax);
+            logLikelihood = ll.Max(out var imax);
             responses = Special.Softmax(ll);
             return imax;
         }

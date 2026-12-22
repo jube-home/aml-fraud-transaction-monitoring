@@ -24,6 +24,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public class TrainClassHistogramEndToEndTests(DatabaseFixture fx)
     {

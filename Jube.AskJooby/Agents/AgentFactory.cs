@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
 
@@ -16,14 +16,20 @@ using Jube.AskJooby.Agents.Basic.Models;
 using Jube.AskJooby.Agents.Exceptions;
 using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache.Interfaces;
+using Jube.AskJooby.Drift;
+using Jube.AskJooby.Prompts;
 using Jube.AskJooby.Tools.Export.Interfaces;
+using Jube.AskJooby.Governance;
 using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Observability;
-using Jube.AskJooby.Prompts;
+using Jube.AskJooby.Planning;
+using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Security;
+using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.Cache;
 using Jube.AskJooby.Tools.Delegation;
+using Jube.AskJooby.Tools.Health;
 using Jube.AskJooby.Tools.History.Interfaces;
 using Jube.AskJooby.Tools.Memory.Interfaces;
 using Jube.AskJooby.Tools.Rag.Interfaces;
@@ -76,7 +82,32 @@ namespace Jube.AskJooby.Agents
                 : new PersistedChatClient(budgetedChatClient, context.Recorder, runId,
                     context.RecordPromptPrefixHash);
 
+            loggedChatClient = new InlineThinkChatClient(loggedChatClient);
             loggedChatClient = new ProviderMarkupChatClient(loggedChatClient);
+
+            var planning = context.Planning ?? PlanningOptions.Default;
+            var planOwner = depth == 0
+                ? null
+                : AgentDefinitions.HierarchyDomainOf.GetValueOrDefault(agentType, agentType);
+            var hasPlanTool = context is { AllowDelegation: true, TurnActivity: not null };
+            var canPlan = hasPlanTool && planning.Mode != PlanMode.Off;
+
+            var resumeBrief = depth == 0 ? context.Resume : null;
+
+            if (context.TurnActivity is { } anchorLedger
+                && ((canPlan && planning.Anchor != AnchorMode.Off && (depth == 0 || planOwner == agentType))
+                    || (resumeBrief is not null && hasPlanTool)))
+            {
+                loggedChatClient = new TurnAnchorChatClient(loggedChatClient, anchorLedger, planning, planOwner,
+                    depth == 0, resumeBrief?.PriorAsk ?? task, context.Governor,
+                    depth == 0 ? context.Recorder : null, runId, resumeBrief);
+            }
+
+            if (canPlan && depth == 0 && planning.PlanningCallThinking && !context.EnableThinking)
+            {
+                loggedChatClient = new PlanningThinkingChatClient(loggedChatClient, context.ThinkingEffort,
+                    context.ThinkingDialect);
+            }
 
             if (context.GuidanceExchange is not null && context.ConversationId is not null)
             {
@@ -100,10 +131,15 @@ namespace Jube.AskJooby.Agents
             var systemContextTool = new SystemContextTool(context.PageContext);
 
             toolDefinitions.Add(new AgentToolDefinition(
-                AIFunctionFactory.Create(systemContextTool.DescribeSystemContext), []));
+                AIFunctionFactory.Create(systemContextTool.DescribeSystemContext), [],
+                ToolResultProvenance.CallerSupplied));
 
-            loggedChatClient = new ToolCallAndResultGuardChatClient(
-                loggedChatClient, context.GuardRejectionLedger, context.IsLandlord, context.AgentGuardRules);
+            if (context.Governor is { HealthEnabled: true } healthGovernor)
+            {
+                toolDefinitions.Add(new AgentToolDefinition(
+                    AIFunctionFactory.Create(new CheckTurnHealthTool(healthGovernor).CheckTurnHealth), [],
+                    ToolResultProvenance.PlatformGenerated));
+            }
 
             if (definition.RequiresPreservationSnapshot && context.PreservationSnapshotTool is { } snapshotTool
                                                         && AgentDefinitions.IsPermitted(
@@ -115,14 +151,6 @@ namespace Jube.AskJooby.Agents
                 toolDefinitions.Add(snapshotTool);
             }
 
-            var tools = context.AutoSnapshot is { } autoSnapshot
-                ? toolDefinitions.Select(tool => tool.RequiresSnapshot
-                        ? new SnapshotOnWriteAiFunction(tool.Function, autoSnapshot, context.DelegationChannel,
-                            AgentStreamNarrator.DescribeAgentLabel(agentType))
-                        : tool.Function)
-                    .ToList()
-                : toolDefinitions.Select(tool => tool.Function).ToList();
-
             var canDelegate = context.AllowDelegation && depth < context.MaxDepth
                                                       && definition.AllowedDelegates?.Count != 0;
 
@@ -132,19 +160,26 @@ namespace Jube.AskJooby.Agents
             if (cache is not null)
             {
                 var cacheAssembledTableTool = new CacheAssembledTableTool(cache);
-                tools.Add(AIFunctionFactory.Create(cacheAssembledTableTool.CacheAssembledTable));
+                toolDefinitions.Add(new AgentToolDefinition(
+                    AIFunctionFactory.Create(cacheAssembledTableTool.CacheAssembledTable), [],
+                    ToolResultProvenance.PlatformGenerated));
             }
 
             if (context.AllowDelegation)
             {
-                if (depth == 0 && context.TurnActivity is { } turnActivity)
+                switch (depth)
                 {
-                    tools.Add(AIFunctionFactory.Create(new PlanTool(turnActivity).WritePlan));
-                }
-                else if (depth >= 1 && context.TurnActivity is { } stableTurn)
-                {
-                    var ownerStable = AgentDefinitions.HierarchyDomainOf.GetValueOrDefault(agentType, agentType);
-                    tools.Add(AIFunctionFactory.Create(new PlanTool(stableTurn, ownerStable).WritePlan));
+                    case 0 when context.TurnActivity is { } turnActivity:
+                        toolDefinitions.Add(new AgentToolDefinition(
+                            AIFunctionFactory.Create(new PlanTool(turnActivity, null, planning, context.Recorder,
+                                runId, context.DelegationChannel).WritePlan), [],
+                            ToolResultProvenance.PlatformGenerated));
+                        break;
+                    case >= 1 when context.TurnActivity is { } stableTurn:
+                        toolDefinitions.Add(new AgentToolDefinition(
+                            AIFunctionFactory.Create(new PlanTool(stableTurn, planOwner, planning).WritePlan), [],
+                            ToolResultProvenance.PlatformGenerated));
+                        break;
                 }
             }
 
@@ -164,48 +199,109 @@ namespace Jube.AskJooby.Agents
                     chatClient, rag, memory, history, depth, childContext, sqlQuery, cache, export,
                     scriptExecution, agentType);
 
-                tools.Add(AIFunctionFactory.Create(spawnAgentTool.SpawnAgent));
-                tools.Add(AIFunctionFactory.Create(spawnAgentTool.SpawnAgents));
+                toolDefinitions.Add(new AgentToolDefinition(
+                    AIFunctionFactory.Create(spawnAgentTool.SpawnAgent), [],
+                    ToolResultProvenance.DelegateReport));
+                toolDefinitions.Add(new AgentToolDefinition(
+                    AIFunctionFactory.Create(spawnAgentTool.SpawnAgents), [],
+                    ToolResultProvenance.DelegateReport));
             }
+
+            loggedChatClient = new ToolCallAndResultGuardChatClient(
+                loggedChatClient, context.GuardRejectionLedger, context.IsLandlord, context.AgentGuardRules,
+                context.TurnAsk, definition.ScreensReplyTopic,
+                AgentGuardToolProvenance.UnscreenedResultTools(toolDefinitions));
+
+            if (context.Governor is not null)
+            {
+                loggedChatClient = new GovernedChatClient(
+                    loggedChatClient, context.Governor, context.DelegationChannel,
+                    AgentStreamNarrator.DescribeAgentLabel(agentType));
+            }
+
+            var tools = toolDefinitions.Select(tool =>
+                {
+                    var function = tool.Function;
+
+                    if (tool is { RequiresSnapshot: true, SkipsApproval: false } &&
+                        context.AutoSnapshot is { } autoSnapshot)
+                    {
+                        function = new SnapshotOnWriteAiFunction(function, autoSnapshot, context.DelegationChannel,
+                            AgentStreamNarrator.DescribeAgentLabel(agentType));
+                    }
+
+                    if (tool is { RequiresSnapshot: true, SkipsApproval: false } &&
+                        context.ApprovalGate is { } approvalGate)
+                    {
+                        function = new ApprovalGatedAiFunction(function, approvalGate);
+                    }
+
+                    return function;
+                })
+                .ToList();
 
             var reachedSpawnDepthCeiling = context.AllowDelegation && depth >= context.MaxDepth
                                                                    && definition.AllowedDelegates?.Count != 0;
 
             if (context.Recorder is not null)
             {
-                tools = tools.Select(tool => (AIFunction)new PersistedAiFunction(tool, context.Recorder, runId))
-                    .ToList();
+                tools =
+                [
+                    .. tools.Select(tool => new PersistedAiFunction(tool, context.Recorder, runId))
+                ];
             }
 
-            if (effectiveBudget is not null)
+            if (effectiveBudget is not null || context.Governor is not null)
             {
-                tools = tools.Select(tool =>
-                        (AIFunction)new BudgetedAiFunction(tool, effectiveBudget, context.TurnActivity))
-                    .ToList();
+                tools =
+                [
+                    .. tools.Select(tool =>
+                        new BudgetedAiFunction(tool, effectiveBudget, context.TurnActivity,
+                            context.Governor))
+                ];
             }
 
             if (context.RepeatedTools is not null)
             {
-                tools = tools.Select(tool =>
-                        (AIFunction)new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
-                    .ToList();
+                tools =
+                [
+                    .. tools.Select(tool =>
+                        new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
+                ];
             }
 
-            tools = tools.Select(tool => (AIFunction)new SurfacedFailureAiFunction(tool)).ToList();
+            if (planning.Mode == PlanMode.Required && depth == 0 && context.TurnActivity is { } requiredLedger
+                && hasPlanTool)
+            {
+                tools =
+                [
+                    .. tools.Select(tool =>
+                        new PlanRequiringAiFunction(tool, requiredLedger, context.Recorder, runId))
+                ];
+            }
 
-            tools = tools.Select(tool => (AIFunction)new ProviderMarkupAiFunction(tool)).ToList();
+            if (context.Governor is not null)
+            {
+                var observed = context.Governor;
+
+                tools = [.. tools.Select(tool => new DriftObservingAiFunction(tool, observed))];
+            }
+
+            tools = [.. tools.Select(tool => new SurfacedFailureAiFunction(tool))];
+
+            tools = [.. tools.Select(tool => new ProviderMarkupAiFunction(tool))];
 
             var specialistDescriptions = availableSpecialists.ToDictionary(
                 pair => pair.Key, pair => DescribeSpecialist(pair.Value));
 
-            var errata = context.Errata?
-                .Where(erratum => erratum.Affects is null || erratum.Affects == agentType)
-                .Select(erratum => erratum.Body)
+            var promptAdditions = context.PromptAdditions?
+                .Where(addition => PromptAdditionScopes.AppliesToAgent(addition.Scope, agentType))
+                .Select(addition => addition.Body)
                 .ToList();
 
             var instructions =
-                InstructionsBuilder.Build(definition.Instructions, depth, specialistDescriptions, errata,
-                    reachedSpawnDepthCeiling ? context.MaxDepth : null, context.PageContext);
+                InstructionsBuilder.Build(definition.Instructions, depth, specialistDescriptions, promptAdditions,
+                    reachedSpawnDepthCeiling ? context.MaxDepth : null, context.PageContext, canPlan);
 
             var options = new HarnessAgentOptions
             {
@@ -218,17 +314,16 @@ namespace Jube.AskJooby.Agents
 
                     MaxOutputTokens = context.MaxOutputTokens,
 
-                    RawRepresentationFactory = context.EnableThinking
-                        ? _ => ThinkingOptions.RawOptions(context.ThinkingEffort)
-                        : context.DisableThinkingExplicitly
-                            ? _ => ThinkingOptions.DisabledOptions()
-                            : null
+                    RawRepresentationFactory = ThinkingOptions.Factory(context.ThinkingDialect,
+                        context.EnableThinking, context.ThinkingEffort, context.DisableThinkingExplicitly)
                 },
                 DisableWebSearch = true,
                 DisableFileMemory = true,
                 DisableTodoProvider = true,
                 DisableAgentModeProvider = true,
-                MaximumIterationsPerRequest = context.MaxIterationsPerRequest
+                MaximumIterationsPerRequest = depth == 0
+                    ? context.MaxIterationsPerRequest
+                    : context.MaxIterationsPerChildRequest ?? context.MaxIterationsPerRequest
             };
 
             return (loggedChatClient.AsHarnessAgent(options, context.LoggerFactory), runId);

@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Accord.Neuro;
 using FluentAssertions;
@@ -29,6 +28,7 @@ namespace Jube.Test.Exhaustive
 {
     using EntityAnalysisModel = EntityAnalysisModel;
 
+    [Trait("Category", "Unit")]
     public class TrainRecallExhaustiveTests
     {
         private static ActivationNetwork SigmoidOfSum(int inputs)
@@ -50,8 +50,10 @@ namespace Jube.Test.Exhaustive
 
         private static Context NewContext(params (int ModelId, ExhaustiveSearchInstance[] Instances)[] models)
         {
-            var context = new Context();
-            context.Services.Log = TestLog.NoOp;
+            var context = new Context
+            {
+                Services = { Log = TestLog.NoOp, RespMessageQueueConnection = TestRespMessageQueues.Connection }
+            };
             context.Tasks.EntityAnalysisModelManager = new EntityAnalysisModelManager(context);
 
             foreach (var (modelId, instances) in models)

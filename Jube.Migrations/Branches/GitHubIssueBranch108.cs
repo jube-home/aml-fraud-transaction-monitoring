@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260209125900)]
-    public class GitHubIssueBranch108 : Migration
+    public class GitHubIssueBranch108 : AnnouncedMigration
     {
         public override void Up()
         {

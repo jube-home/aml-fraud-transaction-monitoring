@@ -28,10 +28,7 @@ namespace Jube.Test.Dictionary.Fuzzy
 
         private static IEnumerable<string> Streamed(params string[] values)
         {
-            foreach (var value in values)
-            {
-                yield return value;
-            }
+            return values.Select(value => value);
         }
 
         [Fact]
@@ -256,7 +253,8 @@ namespace Jube.Test.Dictionary.Fuzzy
         [Fact]
         public void WithinReportsTheBestEntryFound()
         {
-            var result = FuzzyListMatcher.Evaluate("Wire from Maria Garcia", Names(), FuzzyOptions.Parse("within,exact"));
+            var result =
+                FuzzyListMatcher.Evaluate("Wire from Maria Garcia", Names(), FuzzyOptions.Parse("within,exact"));
 
             result.BestEntry.Should().Be("Maria Garcia");
             result.Count.Should().Be(1);
@@ -344,10 +342,12 @@ namespace Jube.Test.Dictionary.Fuzzy
             var list = Names();
             var results = new bool[400];
 
-            Parallel.For(0, results.Length, i =>
-            {
-                results[i] = FuzzyListMatcher.Any(i % 2 == 0 ? "Jon Smith" : "Bob Marley", list, FuzzyOptions.Default);
-            });
+            Parallel.For(0, results.Length,
+                i =>
+                {
+                    results[i] = FuzzyListMatcher.Any(i % 2 == 0 ? "Jon Smith" : "Bob Marley", list,
+                        FuzzyOptions.Default);
+                });
 
             results.Where((_, i) => i % 2 == 0).Should().OnlyContain(x => x);
             results.Where((_, i) => i % 2 == 1).Should().OnlyContain(x => !x);

@@ -165,16 +165,13 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             inputs = x;
             outputs = y;
 
-            if (regression == null)
-            {
-                regression = new MultinomialLogisticRegression(x.Columns(), y.Max() + 1);
-            }
+            regression ??= new MultinomialLogisticRegression(x.Columns(), y.Max() + 1);
 
             if (method.NumberOfVariables != regression.NumberOfParameters)
             {
@@ -183,14 +180,12 @@ namespace Accord.Statistics.Models.Regression.Fitting
 
             method.Function = crossEntropy;
 
-            var gom = method as IGradientOptimizationMethod;
-            if (gom != null)
+            if (method is IGradientOptimizationMethod gom)
             {
                 gom.Gradient = crossEntropyGradient;
             }
 
-            var sc = method as ISupportsCancellation;
-            if (sc != null)
+            if (method is ISupportsCancellation sc)
             {
                 sc.Token = Token;
             }
@@ -248,9 +243,9 @@ namespace Accord.Statistics.Models.Regression.Fitting
             for (int j = 1, c = 0; j < log_responses.Length; j++)
             {
                 var logit = w[c++]; // intercept
-                for (var k = 0; k < x.Length; k++)
+                foreach (var xk in x)
                 {
-                    logit += w[c++] * x[k];
+                    logit += w[c++] * xk;
                 }
 
                 log_responses[j] = logit;
@@ -309,17 +304,17 @@ namespace Accord.Statistics.Models.Regression.Fitting
                     if (s == y)
                     {
                         gradient[c++] += 1 * h - 1;
-                        for (var p = 0; p < x.Length; p++)
+                        foreach (var xp in x)
                         {
-                            gradient[c++] += x[p] * h - x[p];
+                            gradient[c++] += xp * h - xp;
                         }
                     }
                     else
                     {
                         gradient[c++] += h;
-                        for (var p = 0; p < x.Length; p++)
+                        foreach (var xp in x)
                         {
-                            gradient[c++] += x[p] * h;
+                            gradient[c++] += xp * h;
                         }
                     }
                 }

@@ -83,16 +83,16 @@ namespace Accord.Math
 
             for (;;)
             {
-                value = value + dj * aj / jj;
+                value += dj * aj / jj;
 
                 if (m <= j)
                 {
                     return value;
                 }
 
-                j = j + 1;
-                jj = jj + 2;
-                aj = aj * AS;
+                j += 1;
+                jj += 2;
+                aj *= AS;
                 dj = gj - dj;
                 gj = gj * hs / j;
             }
@@ -116,7 +116,7 @@ namespace Accord.Math
 
             for (;;)
             {
-                value = value + z;
+                value += z;
 
                 if (maxii <= ii)
                 {
@@ -126,7 +126,7 @@ namespace Accord.Math
 
                 z = y * (vi - ii * z);
                 vi = AS * vi;
-                ii = ii + 2;
+                ii += 2;
             }
         }
 
@@ -148,7 +148,7 @@ namespace Accord.Math
 
             for (;;)
             {
-                value = value + zi * c2[i - 1];
+                value += zi * c2[i - 1];
 
                 if (m < i)
                 {
@@ -158,8 +158,8 @@ namespace Accord.Math
 
                 zi = y * (ii * zi - vi);
                 vi = AS * vi;
-                i = i + 1;
-                ii = ii + 2;
+                i += 1;
+                ii += 2;
             }
         }
 
@@ -179,16 +179,16 @@ namespace Accord.Math
 
             for (;;)
             {
-                value = value + ai * yi;
+                value += ai * yi;
 
                 if (maxii <= ii)
                 {
                     return value;
                 }
 
-                ii = ii + 2;
+                ii += 2;
                 yi = (1.0 - hs * yi) / ii;
-                ai = ai * AS;
+                ai *= AS;
             }
         }
 
@@ -205,7 +205,7 @@ namespace Accord.Math
             for (var i = 1; i <= m; i++)
             {
                 var r = 1.0 + AS * pts[i - 1];
-                value = value + wts[i - 1] * System.Math.Exp(hs * r) / r;
+                value += wts[i - 1] * System.Math.Exp(hs * r) / r;
             }
 
             value = a * value;
@@ -225,7 +225,7 @@ namespace Accord.Math
 
             if (r != 0.0)
             {
-                value = value - rtwopi * r * System.Math.Exp(-0.5 * y * h * h / r);
+                value -= rtwopi * r * System.Math.Exp(-0.5 * y * h * h / r);
             }
 
             return value;

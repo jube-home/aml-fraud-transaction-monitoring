@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="decision-review.Name" xml:space="preserve">
+        <value>განხილვა და გადაწყვეტა</value>
+    </data>
+    <data name="decision-review.Description" xml:space="preserve">
+        <value>მომთხოვნის გარდა ერთი პირი განიხილავს გადაწყვეტილების მოთხოვნას და ამტკიცებს ან უარყოფს მას. განხილვის გარეშე შვიდი დღის შემდეგ ის ვადაგასულია.</value>
+    </data>
+    <data name="decision-two-reviews.Name" xml:space="preserve">
+        <value>ორი განხილვა და გადაწყვეტილება</value>
+    </data>
+    <data name="decision-two-reviews.Description" xml:space="preserve">
+        <value>ორი განსხვავებული პირი რიგრიგობით განიხილავს მოთხოვნას; ნებისმიერს შეუძლია უარყოს და გამოყენებამდე ორივემ უნდა დაამტკიცოს.</value>
+    </data>
+    <data name="approval-review.Name" xml:space="preserve">
+        <value>ცვლილების დამტკიცება</value>
+    </data>
+    <data name="approval-review.Description" xml:space="preserve">
+        <value>ავტორის გარდა ერთი პირი განიხილავს მოდელის ცვლილებას და ჩვეულებრივი დამტკიცების სერვისით ამტკიცებს ან უარყოფს მას.</value>
+    </data>
+    <data name="escalate-on-breach.Name" xml:space="preserve">
+        <value>დარღვევისას ესკალაცია</value>
+    </data>
+    <data name="escalate-on-breach.Description" xml:space="preserve">
+        <value>როცა საქმის ჩეკლისტის პუნქტი სერვისის დონეს არ აკმაყოფილებს, Administrator ან Process Reviewer როლის ამოცანა დარღვევას ოთხ სამუშაო საათში განიხილავს.</value>
+    </data>
+    <data name="request-information.Name" xml:space="preserve">
+        <value>ინფორმაციის მოთხოვნა</value>
+    </data>
+    <data name="request-information.Description" xml:space="preserve">
+        <value>ამოცანა ითხოვს ინფორმაციას საქმეზე და ელოდება პასუხს; შეტყობინება information-received იწყებს განხილვას, სამდღიანი სიჩუმე კი შეხსენებას.</value>
+    </data>
+    <data name="triage-new-case.Name" xml:space="preserve">
+        <value>ახალი საქმის სორტირება</value>
+    </data>
+    <data name="triage-new-case.Description" xml:space="preserve">
+        <value>ახალი საქმის განხილვის რიგს პრიორიტეტით ეძებს გადაწყვეტილების ცხრილში review_routing და ქმნის ამოცანას უფრო მოკლე ვადით უფროსი საქმეებისთვის.</value>
+    </data>
+    <data name="platform-health-review.Name" xml:space="preserve">
+        <value>პლატფორმის ჯანმრთელობის განხილვა</value>
+    </data>
+    <data name="platform-health-review.Description" xml:space="preserve">
+        <value>ამ ტენანტისთვის პროცესის ძრავის მდგომარეობას ეკითხება Process Observer აგენტს; პასუხი უნდა იწყებოდეს VERDICT: OK, DEGRADED ან CRITICAL-ით. საჭიროა ჩართული Ask Jooby.</value>
+    </data>
+    <data name="review_routing.Name" xml:space="preserve">
+        <value>განხილვის მარშრუტიზაცია</value>
+    </data>
+    <data name="review_routing.Description" xml:space="preserve">
+        <value>გადაწყვეტილების ცხრილი, რომელიც პრიორიტეტით ასახელებს საქმის განხილვის რიგს: 4 და მეტი უფროსია, დანარჩენი სტანდარტული. მოარგეთ ტენანტს, შემდეგ წარადგინეთ და დაამტკიცეთ.</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Name" xml:space="preserve">
+        <value>სანქციების დამთხვევაზე გადაწყვეტილება</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Description" xml:space="preserve">
+        <value>პირი წყვეტს, რეალურია თუ არა სანქციების შესაძლო დამთხვევა; დადასტურებულს მეორე პირი ამოწმებს. ხელით დაიწყეთ სკრინინგის შედეგის მქონე საქმეზე.</value>
+    </data>
+    <data name="source-of-funds-request.Name" xml:space="preserve">
+        <value>სახსრების წყაროს მოთხოვნა</value>
+    </data>
+    <data name="source-of-funds-request.Description" xml:space="preserve">
+        <value>კლიენტს სთხოვს სახსრების წყაროს დადასტურებას, ელოდება პასუხს ან ხუთი დღის შემდეგ შეახსენებს, შემდეგ პირი აფასებს არის თუ არა წყარო განმარტებული.</value>
+    </data>
+    <data name="enhanced-due-diligence.Name" xml:space="preserve">
+        <value>გაძლიერებული გულმოდგინე შემოწმება</value>
+    </data>
+    <data name="enhanced-due-diligence.Description" xml:space="preserve">
+        <value>აგროვებს დამატებით მტკიცებულებებს მაღალი რისკის კლიენტზე, აფასებს რისკს და წყვეტს ურთიერთობის შენარჩუნებას, შეზღუდვას ან შეწყვეტას, შეწყვეტამდე უფროსის დამტკიცებით.</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Name" xml:space="preserve">
+        <value>უარყოფითი მედიისა და PEP-ის განხილვა</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Description" xml:space="preserve">
+        <value>პირი განიხილავს სკრინინგის შედეგებს უარყოფითი მედიის ან პოლიტიკური ექსპოზიციის შესახებ, აფასებს სიმძიმეს და სერიოზულ შემთხვევაში იღებს უფროსის დამტკიცებას.</value>
+    </data>
+    <data name="periodic-kyc-refresh.Name" xml:space="preserve">
+        <value>კლიენტის მონაცემების პერიოდული განახლება</value>
+    </data>
+    <data name="periodic-kyc-refresh.Description" xml:space="preserve">
+        <value>განხილვის თარიღზე ითხოვს განახლებულ დოკუმენტებს, თოთხმეტი დღის შემდეგ შეახსენებს, შემდეგ პირი ანახლებს პროფილს და რისკის ცვლილებისას ზედამხედველი ირჩევს რეიტინგს.</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Name" xml:space="preserve">
+        <value>საეჭვო აქტივობის ანგარიშის წარდგენა</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Description" xml:space="preserve">
+        <value>პირი ამზადებს ანგარიშს, მეორე ამტკიცებს წარსადგენად, აბრუნებს ან წყვეტს არ წარადგინოს; წარდგენა აღირიცხება ერთ დღეში.</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Name" xml:space="preserve">
+        <value>ბარათის თაღლითობის დადასტურება კლიენტთან</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Description" xml:space="preserve">
+        <value>პირი უკავშირდება ბარათის მფლობელს მონიშნულ ტრანზაქციაზე. უარყოფა ბლოკავს ბარათს, პასუხის გარეშე ორი საათის შემდეგ ხელახლა ცდილობს, დადასტურება კი ხურავს საქმეს.</value>
+    </data>
+    <data name="chargeback-handling.Name" xml:space="preserve">
+        <value>ჩარჯბექის დამუშავება</value>
+    </data>
+    <data name="chargeback-handling.Description" xml:space="preserve">
+        <value>პირი წყვეტს ჩარჯბექის მიღებას ან გასაჩივრებას, აგროვებს მტკიცებულებებს, ელოდება ვაჭრის პასუხს და წყვეტს შედეგს.</value>
+    </data>
+    <data name="dormant-account-reactivation.Name" xml:space="preserve">
+        <value>მძინარე ანგარიშის ხელახლა გააქტიურება</value>
+    </data>
+    <data name="dormant-account-reactivation.Description" xml:space="preserve">
+        <value>მძინარე ანგარიშზე აქტივობის შემდეგ პირი ამოწმებს კლიენტის ვინაობას და ზედამხედველი ამტკიცებს ან უარყოფს ხელახლა გააქტიურებას.</value>
+    </data>
+    <data name="model-change-control.Name" xml:space="preserve">
+        <value>მოდელის ცვლილების კონტროლი</value>
+    </data>
+    <data name="model-change-control.Description" xml:space="preserve">
+        <value>ტექნიკური განხილვა და შემდეგ რისკის დამტკიცება ორი განსხვავებული პირის მიერ, სანამ მოდელის ცვლილება დამტკიცდება. მიამაგრეთ მოდელს ცვლილების დამტკიცების ნაცვლად.</value>
+    </data>
+    <data name="rule-tuning-approval.Name" xml:space="preserve">
+        <value>წესის დაზუსტების დამტკიცება</value>
+    </data>
+    <data name="rule-tuning-approval.Description" xml:space="preserve">
+        <value>აღრიცხავს ბექტესტის მტკიცებულებებს წესის ზღურბლის შემოთავაზებული ცვლილებისთვის, შემდეგ ზედამხედველი ამტკიცებს, უარყოფს ან ამტკიცებს საცდელს.</value>
+    </data>
+    <data name="case-qa-sampling.Name" xml:space="preserve">
+        <value>საქმის შერჩევა ხარისხისთვის</value>
+    </data>
+    <data name="case-qa-sampling.Description" xml:space="preserve">
+        <value>ზედამხედველი აფასებს შერჩეულ საქმეს სტანდარტთან, ხარვეზის შემთხვევაში საქმე სწორდება ან აღირიცხება გაწეული ინსტრუქტაჟი.</value>
+    </data>
+    <data name="alert-backlog-escalation.Name" xml:space="preserve">
+        <value>დაუმუშავებელი განგაშის ესკალაცია</value>
+    </data>
+    <data name="alert-backlog-escalation.Description" xml:space="preserve">
+        <value>ამ სასწავლო ასლში განგაში უნდა აიღონ ორ წუთში. ოცდაათი წუთის შემდეგ ზედამხედველი თავიდან ანიჭებს ან ესკალაციას უკეთებს.</value>
+    </data>
+    <data name="payment-hold-decision.Name" xml:space="preserve">
+        <value>დაკავებულ გადახდაზე გადაწყვეტილება</value>
+    </data>
+    <data name="payment-hold-decision.Description" xml:space="preserve">
+        <value>ჩამოთვლის საქმის დაკავებულ გადახდებს, შემდეგ ორი განსხვავებული პირი განიხილავს გათავისუფლების ან უარის მოთხოვნას; ორივემ უნდა დაამტკიცოს.</value>
+    </data>
+    <data name="intake-form-routing.Name" xml:space="preserve">
+        <value>მიღების ფორმა და მარშრუტიზაცია</value>
+    </data>
+    <data name="intake-form-routing.Description" xml:space="preserve">
+        <value>პირი ავსებს მიღების ფორმას საქმეზე. პასუხები ხდება პროცესის ცვლადები და წყვეტს, საქმე მიიღებს სასწრაფო განხილვას ერთ საათში თუ ჩვეულებრივს ერთ დღეში.</value>
+    </data>
+    <data name="case-evidence-snapshot.Name" xml:space="preserve">
+        <value>მტკიცებულებების სნეპშოტი</value>
+    </data>
+    <data name="case-evidence-snapshot.Description" xml:space="preserve">
+        <value>კითხულობს საქმის შეჯამებას და ეძებს მსგავს საქმეებს ადამიანის გარეშე, რათა საქმეს ჰქონდეს ჩანაწერი, რაც Jube-მ იცოდა. სრულდება წამებში.</value>
+    </data>
+    <data name="case-summary-by-language-model.Name" xml:space="preserve">
+        <value>საქმის შეჯამება ენობრივი მოდელით</value>
+    </data>
+    <data name="case-summary-by-language-model.Description" xml:space="preserve">
+        <value>ენობრივ მოდელს სთხოვს მოკლე შეჯამებას და გადაუდებლობას ახალი საქმისთვის და გადაუდებელს აძლევს ზედამხედველს. მიამაგრეთ Case created მოვლენას.</value>
+    </data>
+</root>

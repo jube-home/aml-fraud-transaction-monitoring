@@ -16,20 +16,49 @@ using Jube.AskJooby.Validation.Models;
 
 namespace Jube.AskJooby.Validation
 {
-    public static class ResponseValidator
+    public static partial class ResponseValidator
     {
-        private static readonly Regex statusPattern =
-            new(@"^\s*STATUS:\s*(PASSED|FAILED)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*STATUS:\s*(PASSED|FAILED)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex StatusPattern();
 
-        private static readonly Regex reasonPattern =
-            new(@"REASON:\s*(.*?)(?:\r?\nKIND:|$)", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        [GeneratedRegex(@"REASON:\s*(.*?)(?:\r?\n(?:KIND|ADDRESSES|UNADDRESSED):|$)",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+        private static partial Regex ReasonPattern();
 
-        private static readonly Regex kindPattern =
-            new(@"^\s*KIND:\s*(OMISSION|ERROR)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*KIND:\s*(OMISSION|ERROR)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex KindPattern();
+
+        [GeneratedRegex(@"^\s*ADDRESSES:\s*(YES|PARTIAL|NO)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex AddressesPattern();
+
+        [GeneratedRegex(@"^\s*UNADDRESSED:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex UnaddressedPattern();
+
+        [GeneratedRegex(@"\d+")]
+        private static partial Regex NumberPattern();
 
         public static string BuildTask(
-            string question, string docs, string reply, string toolEvidence = "", string systemContext = "")
+            string question, string docs, string reply, string toolEvidence = "", string systemContext = "",
+            bool onTaskCheck = false, string planSteps = "", IReadOnlyList<string>? producedFiles = null)
         {
+            var producedFilesSection = producedFiles is null
+                ? string.Empty
+                : "\n\nFiles this turn actually attached to the reply, as recorded by the platform: " +
+                  (producedFiles.Count == 0 ? "none" : string.Join(", ", producedFiles)) +
+                  ". If the reply says a file, chart, image or download is attached, drawn, exported or ready " +
+                  "in this reply and no such file is in that list, fail it with KIND ERROR. Never search the " +
+                  "Pasture about this.";
+
+            var actionsSection =
+                (string.IsNullOrWhiteSpace(toolEvidence)
+                    ? "\n\nNo tool was called against the platform this turn. "
+                    : "\n\nThis turn did on the platform only what a tool call listed above did. ") +
+                "If the reply says this turn opened, created, submitted, started, saved or changed something, " +
+                "or that a run is now queued or in flight, and no listed call did that, it is invented: fail it " +
+                "with KIND ERROR. Also fail a reply that promises to come back later with a result on its own, " +
+                "because Ask Jooby only speaks when the person sends a message. Never search the Pasture about " +
+                "either.";
+
             var docsSection = string.IsNullOrWhiteSpace(docs)
                 ? "Bites already found while answering: none -- the reply was written without a " +
                   "single Pasture search. Treat every claim in it as unconfirmed until you find a " +
@@ -61,6 +90,9 @@ namespace Jube.AskJooby.Validation
                   "identity, its purpose, or what it says about the record, and never report any of " +
                   "it as an omission. You can also call DescribeSystemContext yourself for the same " +
                   "information.";
+
+            var onTaskSection = onTaskCheck ? OnTaskSection(planSteps) : string.Empty;
+            var onTaskFormat = onTaskCheck ? OnTaskFormat(planSteps) : string.Empty;
 
             return "Check the reply for invented specifics. A specific is a name, a tool or operation " +
                    "name, a config key, a number, or a piece of syntax. Fail the reply only when one " +
@@ -95,38 +127,103 @@ namespace Jube.AskJooby.Validation
                    "PASSED, leave blank.]\n" +
                    "KIND: [Only if FAILED -- OMISSION if you searched and found nothing that confirms or " +
                    "contradicts it; ERROR if a Bite contradicts it, or the answer is in the Bites and the " +
-                   "reply got it wrong. When in doubt, ERROR.]\n\n" +
+                   "reply got it wrong. When in doubt, ERROR.]\n" +
+                   onTaskFormat + "\n" +
                    "For an OMISSION, say only that the claim could not be CONFIRMED from the Pasture. " +
                    "Never call it invented, fabricated or wrong unless a Bite contradicts it.\n\n" +
+                   onTaskSection +
                    $"Question asked: {question}\n\nGenerated reply to check:\n{reply}\n\n{docsSection}" +
-                   $"{toolEvidenceSection}{systemContextSection}\n\n" +
+                   $"{toolEvidenceSection}{actionsSection}{producedFilesSection}{systemContextSection}\n\n" +
                    "Search only for specifics you cannot find in the Bites, and never twice for the same " +
                    "one. Two empty searches on one specific is an OMISSION. " +
                    "Now answer with STATUS, REASON and KIND, and nothing else.";
         }
 
+        private static string OnTaskSection(string planSteps)
+        {
+            var plan = string.IsNullOrWhiteSpace(planSteps)
+                ? string.Empty
+                : "The plan the answering agent wrote for this question, with its steps numbered:\n" +
+                  planSteps.Trim() +
+                  "\n\n";
+
+            return "Separately from checking the specifics, judge whether the reply addresses what the question " +
+                   "asked, however well supported it is. ADDRESSES is YES when the reply answers the question " +
+                   "that was asked, PARTIAL when it answers only part of it, and NO when it answers a different " +
+                   "question or none. Judge this only against the question and, when one is given, the plan. " +
+                   "Whether a specific is supported has no bearing on it, and a reply that honestly says what it " +
+                   "could not establish still counts as addressing the question.\n\n" + plan;
+        }
+
+        private static string OnTaskFormat(string planSteps)
+        {
+            return
+                "ADDRESSES: [YES, PARTIAL or NO -- always give this line, whether the specifics passed or failed.]\n" +
+                (string.IsNullOrWhiteSpace(planSteps)
+                    ? string.Empty
+                    : "UNADDRESSED: [Only if ADDRESSES is PARTIAL or NO -- the numbers of the plan steps the " +
+                      "reply does not address, separated by commas. Otherwise leave blank.]\n");
+        }
+
         public static ValidationResult ParseResult(string modelOutput)
         {
             var text = modelOutput.Trim();
-            var statusMatch = statusPattern.Match(text);
+            var statusMatch = StatusPattern().Match(text);
+            var addresses = ParseAddresses(text);
+            var unaddressed = ParseUnaddressed(text);
 
             if (statusMatch.Success &&
                 statusMatch.Groups[1].Value.Equals("PASSED", StringComparison.OrdinalIgnoreCase))
             {
-                return new ValidationResult(true, null);
+                return new ValidationResult(true, null, null, addresses, unaddressed);
             }
 
-            var reasonMatch = reasonPattern.Match(text);
+            var reasonMatch = ReasonPattern().Match(text);
             var feedback = reasonMatch.Success ? reasonMatch.Groups[1].Value.Trim() : text;
 
-            var kindMatch = kindPattern.Match(text);
+            var kindMatch = KindPattern().Match(text);
 
             var failureKind = kindMatch.Success &&
                               kindMatch.Groups[1].Value.Equals("OMISSION", StringComparison.OrdinalIgnoreCase)
                 ? ValidationFailureKind.Omission
                 : ValidationFailureKind.Error;
 
-            return new ValidationResult(false, string.IsNullOrWhiteSpace(feedback) ? text : feedback, failureKind);
+            return new ValidationResult(false, string.IsNullOrWhiteSpace(feedback) ? text : feedback, failureKind,
+                addresses, unaddressed);
+        }
+
+        private static AskAddressed ParseAddresses(string text)
+        {
+            var match = AddressesPattern().Match(text);
+
+            if (!match.Success)
+            {
+                return AskAddressed.Unknown;
+            }
+
+            return match.Groups[1].Value.ToUpperInvariant() switch
+            {
+                "YES" => AskAddressed.Yes,
+                "PARTIAL" => AskAddressed.Partial,
+                _ => AskAddressed.No
+            };
+        }
+
+        private static List<int>? ParseUnaddressed(string text)
+        {
+            var match = UnaddressedPattern().Match(text);
+
+            if (!match.Success)
+            {
+                return null;
+            }
+
+            var numbers = NumberPattern().Matches(match.Groups[1].Value)
+                .Select(m => int.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture))
+                .Distinct()
+                .ToList();
+
+            return numbers.Count == 0 ? null : numbers;
         }
     }
 }

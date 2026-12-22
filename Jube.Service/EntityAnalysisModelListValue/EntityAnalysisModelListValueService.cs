@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelListValue;
 using Jube.Dto.Filter;
@@ -28,6 +28,9 @@ using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using Jube.Service.UploadScan;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using Jube.Validations.EntityAnalysisModelListValue;
 using FluentValidation.Results;
 using LinqToDB.Data;
@@ -54,13 +57,14 @@ namespace Jube.Service.EntityAnalysisModelListValue
         private readonly int tenantRegistryId;
         private readonly EntityAnalysisModelListValueCsvFileUploadRepository uploadRepository;
         private readonly string userName;
-        private readonly int approvalsRequired;
         private readonly EntityAnalysisModelListValueDtoValidator validator;
+        private UploadScanGuard uploadScanGuard;
 
         private EntityAnalysisModelListValueService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            int approvalsRequired, IStringLocalizer strings)
+            IStringLocalizer strings, IStringLocalizerFactory uploadScanLocalizers)
         {
+            uploadScanGuard = UploadScanGuard.Create(uploadScanLocalizers, log);
             this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
@@ -69,28 +73,35 @@ namespace Jube.Service.EntityAnalysisModelListValue
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
-            this.approvalsRequired = approvalsRequired < 1 ? ApprovalsRequiredResolver.Default : approvalsRequired;
             repository = new EntityAnalysisModelListValueRepository(dbContext, userName);
             parentRepository = new EntityAnalysisModelListRepository(dbContext, tenantRegistryId);
             uploadRepository = new EntityAnalysisModelListValueCsvFileUploadRepository(dbContext, userName);
 
             validator = new EntityAnalysisModelListValueDtoValidator(new EntityAnalysisModelListRepository(dbContext,
-                userName), repository, this.approvalsRequired, strings);
+                userName), repository, strings);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
+        internal EntityAnalysisModelListValueService WithUploadScanGate(IUploadScanGate gate,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log, gate);
+
+            return this;
+        }
+
         public static Task<EntityAnalysisModelListValueService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, int approvalsRequired, CancellationToken token = default)
+            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
         {
-            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, approvalsRequired,
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
         internal static async Task<EntityAnalysisModelListValueService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, int approvalsRequired, ILog auditLog,
+            IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(EntityAnalysisModelListValueResources));
@@ -123,7 +134,8 @@ namespace Jube.Service.EntityAnalysisModelListValue
                 .ConfigureAwait(false);
 
             return new EntityAnalysisModelListValueService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, approvalsRequired, strings);
+                permissionValidation, log, auditLog, serviceChangeBus, strings,
+                stringLocalizerFactory);
         }
 
         [Description("Lists every List Value visible to the calling user's tenant. Unbounded -- intended for the " +
@@ -184,7 +196,11 @@ namespace Jube.Service.EntityAnalysisModelListValue
         public async Task<List<EntityAnalysisModelListValueDto>> GetByEntityAnalysisModelListIdAsync(
             [Description("Numeric identifier of the parent List.")]
             int entityAnalysisModelListId,
-            CancellationToken token = default, bool includeDeleted = false)
+            [Description("When true, also returns soft-deleted values, so a pending or rejected deletion stays " +
+                         "visible until a checker decides it; values past their Delete Expiry Date stay excluded. " +
+                         "Defaults to false.")]
+            bool includeDeleted = false,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelListValue", "ListByEntityAnalysisModelListId",
                 userName, tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -200,7 +216,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                 EnsurePermitted("EntityAnalysisModelListValue.ListByEntityAnalysisModelListId");
 
                 var dtos = EntityAnalysisModelListValueMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelListIdOrderByIdAsync(entityAnalysisModelListId, token, includeDeleted)
+                    .GetByEntityAnalysisModelListIdOrderByIdAsync(entityAnalysisModelListId, includeDeleted, token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -583,7 +599,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
         [Description("Registers a new value under a List in the caller's tenant. Not idempotent -- calling " +
                      "twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelListValueCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<ListValuePoco> InsertAsync(
+        public async Task<EntityAnalysisModelListValueDto> InsertAsync(
             [Description("The List Value to create.")]
             EntityAnalysisModelListValueDto? model,
             CancellationToken token = default)
@@ -639,7 +655,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                     log.Info($"EntityAnalysisModelListValue.Create: created Id={saved.Id} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelListValueMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -717,7 +733,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
         [Description("Updates an existing value in the caller's tenant, identified by its Id. Idempotent -- " +
                      "repeating the same update has no further effect beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelListValueUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<ListValuePoco> UpdateAsync(
+        public async Task<EntityAnalysisModelListValueDto> UpdateAsync(
             [Description("The List Value to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             EntityAnalysisModelListValueDto? model,
@@ -788,7 +804,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                         $"EntityAnalysisModelListValue.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelListValueMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -805,6 +821,12 @@ namespace Jube.Service.EntityAnalysisModelListValue
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -952,6 +974,11 @@ namespace Jube.Service.EntityAnalysisModelListValue
                     return results;
                 }
 
+                foreach (var file in files)
+                {
+                    await EnsureScannedAsync(file, token).ConfigureAwait(false);
+                }
+
                 await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
                 inTransaction = true;
 
@@ -979,6 +1006,11 @@ namespace Jube.Service.EntityAnalysisModelListValue
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
                 throw;
             }
             catch (NotFoundException)
@@ -1016,7 +1048,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                      "cycle without requiring an edit. Use after a rejection was explained and the maker still " +
                      "wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelListValueResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<ListValuePoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelListValueDto> ResubmitAsync(
             [Description("Numeric identifier of the List Value to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1058,7 +1090,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                         $"EntityAnalysisModelListValue.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelListValueMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1093,7 +1125,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelListValueRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<ListValuePoco> RetractAsync(
+        public async Task<EntityAnalysisModelListValueDto> RetractAsync(
             [Description("Numeric identifier of the List Value to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1135,7 +1167,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                         $"EntityAnalysisModelListValue.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelListValueMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1171,6 +1203,21 @@ namespace Jube.Service.EntityAnalysisModelListValue
             return new ApprovalRefusedException(message, [message]);
         }
 
+        private async Task EnsureScannedAsync(EntityAnalysisModelListValueCsvFileDto file, CancellationToken token)
+        {
+            var subject = new UploadScanSubject(UploadScanSource.ListCsv, tenantRegistryId, userName, file.FileName);
+            var (content, refusal) = await uploadScanGuard.InspectStreamAsync(subject, file.Content, token)
+                .ConfigureAwait(false);
+
+            file.Content = content;
+
+            if (refusal is not null)
+            {
+                throw new DtoValidationException(new ValidationResult(
+                    [new ValidationFailure("files", refusal.Message) { ErrorCode = refusal.Code }]));
+            }
+        }
+
         private async Task<EntityAnalysisModelListValueCsvUploadResultDto> LoadFileAsync(int entityAnalysisModelListId,
             EntityAnalysisModelListValueCsvFileDto file, CancellationToken token)
         {
@@ -1199,55 +1246,70 @@ namespace Jube.Service.EntityAnalysisModelListValue
                     continue;
                 }
 
+                var newExpiryDate = splits.Length > 1 ? ParseDeleteExpiryDate(splits[1]) : null;
+
+                if (splits.Length > 1 && !string.IsNullOrWhiteSpace(splits[1]) &&
+                    (newExpiryDate == null || newExpiryDate <= DateTime.UtcNow))
+                {
+                    errors++;
+
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected unparseable or past Delete " +
+                                 $"Expiry Date entityAnalysisModelListId={entityAnalysisModelListId} user={userName}");
+                    }
+
+                    continue;
+                }
+
                 await dbContext.ExecuteAsync("SAVEPOINT csv_row", token).ConfigureAwait(false);
 
                 try
                 {
-                    var newExpiryDate = splits.Length > 1 ? ParseDeleteExpiryDate(splits[1]) : null;
-
                     var existing = await repository
                         .GetByListIdAndValueAsync(entityAnalysisModelListId, splits[0], token)
                         .ConfigureAwait(false);
 
-                    if (existing == null && await repository.ExistsUnresolvedDeletionAsync(
-                                entityAnalysisModelListId, 0, splits[0], approvalsRequired, token)
-                            .ConfigureAwait(false))
+                    switch (existing)
                     {
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        errors++;
-                        if (log.IsWarnEnabled)
-                        {
-                            log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected value awaiting " +
-                                     $"deletion approval entityAnalysisModelListId={entityAnalysisModelListId} " +
-                                     $"user={userName}");
-                        }
-                    }
-                    else if (existing == null)
-                    {
-                        await repository.InsertAsync(new ListValuePoco
-                        {
-                            EntityAnalysisModelListId = entityAnalysisModelListId,
-                            ListValue = splits[0],
-                            DeleteExpiryDate = newExpiryDate
-                        }, token).ConfigureAwait(false);
+                        case null when await repository.ExistsUnresolvedDeletionAsync(
+                                entityAnalysisModelListId, 0, splits[0], token)
+                            .ConfigureAwait(false):
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            errors++;
+                            if (log.IsWarnEnabled)
+                            {
+                                log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected value awaiting " +
+                                         $"deletion approval entityAnalysisModelListId={entityAnalysisModelListId} " +
+                                         $"user={userName}");
+                            }
 
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        records += 1;
-                    }
-                    else if (SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate))
-                    {
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        records += 1;
-                    }
-                    else
-                    {
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        errors++;
-                        if (log.IsWarnEnabled)
-                        {
-                            log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected duplicate value " +
-                                     $"entityAnalysisModelListId={entityAnalysisModelListId} user={userName}");
-                        }
+                            break;
+                        case null:
+                            await repository.InsertAsync(new ListValuePoco
+                            {
+                                EntityAnalysisModelListId = entityAnalysisModelListId,
+                                ListValue = splits[0],
+                                DeleteExpiryDate = newExpiryDate
+                            }, token).ConfigureAwait(false);
+
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            records += 1;
+                            break;
+                        case not null when SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate):
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            records += 1;
+                            break;
+                        default:
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            errors++;
+                            if (log.IsWarnEnabled)
+                            {
+                                log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected duplicate value " +
+                                         $"entityAnalysisModelListId={entityAnalysisModelListId} user={userName}");
+                            }
+
+                            break;
                     }
                 }
                 catch (OperationCanceledException)

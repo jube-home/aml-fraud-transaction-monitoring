@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión para realizar esta acción.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró la conversación.</value>
+  </data>
+    <data name="TitleMaxLength" xml:space="preserve">
+    <value>El título debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="FileNotFound" xml:space="preserve">
+    <value>No se encontró el archivo.</value>
+  </data>
+    <data name="FileTooLarge" xml:space="preserve">
+    <value>Los archivos deben ser de {0}MB como máximo.</value>
+  </data>
+    <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>Ese tipo de archivo no está permitido.</value>
+  </data>
+    <data name="EmptyReply" xml:space="preserve">
+    <value>Jooby se quedó en blanco -- mala suerte. Intente preguntar de nuevo o reformule la pregunta.</value>
+  </data>
+    <data name="NoInferenceBackend" xml:space="preserve">
+    <value>Soy Jooby. Hay {0} Bites en el Pasture, {1} Trails recorridos, {2} Saltlicks depositados, {3} Joobriks especialistas de guardia y {4} Yokes en el arnés -- pero ahora mismo no hay ningún backend de inferencia configurado, así que nada de eso está realmente en marcha todavía. Todo lo que usted puede hacer en las pantallas de Jube, yo también puedo hacerlo aquí, con cada paso validado por la plataforma antes de que le llegue: accedo directamente a la capa de servicios de esta plataforma y, cuando ninguna herramienta encaja, encuentro la manera sin salir del cercado -- SQL real contra la base de datos, reescrito según lo que usted tiene permitido ver, un entorno aislado de R reforzado para algún cálculo puntual, e incluso una búsqueda web o una consulta de registros mercantiles cuando necesito una mirada externa. Dejo lo que encuentro en el Salt Lick para la próxima vez. Apunte AskJoobyApiEndpoint y AskJoobyModel a OpenRouter y coloque su clave en AskJoobyApiKey -- esa es toda la configuración, y los proveedores empiezan a competir por su presupuesto de tokens en su mercado al contado desde la primera llamada. ¿La soberanía exige en su lugar un servidor de inferencia propio? Azure AI Foundry, Model Studio de Alibaba Cloud, cualquier alojamiento propio -- los mismos tres ajustes, apuntando allí. En cualquier caso, establezca EnableAskJooby en True y estaré listo antes de que termine de escribir.</value>
+  </data>
+    <data name="StreamFailed" xml:space="preserve">
+    <value>No se pudo completar la respuesta. Inténtelo de nuevo.</value>
+  </data>
+    <data name="ApprovalSummary" xml:space="preserve">
+    <value>Jooby quiere realizar un cambio mediante {0} y necesita primero su aprobación. Todavía no se ha cambiado nada.</value>
+  </data>
+    <data name="ApprovalNotFound" xml:space="preserve">
+    <value>Esa solicitud de aprobación no se encontró o ya se ha resuelto.</value>
+  </data>
+    <data name="RateLimited" xml:space="preserve">
+    <value>Está enviando mensajes demasiado rápido o tiene demasiadas respuestas en curso. Espere un momento e inténtelo de nuevo.</value>
+  </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Gracias. Esta respuesta se ha marcado como no ajustada a lo que usted preguntó, para que pueda revisarse.</value>
+  </data>
+    <data name="FileNameRequired" xml:space="preserve">
+    <value>El nombre del archivo es obligatorio.</value>
+  </data>
+    <data name="FileNameMaxLength" xml:space="preserve">
+    <value>El nombre del archivo debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="FileEmpty" xml:space="preserve">
+    <value>El archivo está vacío.</value>
+  </data>
+    <data name="FileContentMismatch" xml:space="preserve">
+    <value>El contenido del archivo no coincide con su nombre, o ese tipo de archivo no está permitido.</value>
+  </data>
+    <data name="TooManyFiles" xml:space="preserve">
+    <value>Un mensaje puede llevar como máximo {0} archivos.</value>
+  </data>
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>Esta conversación ya contiene el máximo que admite: {0}MB de adjuntos.</value>
+  </data>
+    <data name="ImageUnreadable" xml:space="preserve">
+    <value>No se pudo leer la imagen.</value>
+  </data>
+    <data name="ImageTooLarge" xml:space="preserve">
+    <value>La imagen es demasiado grande: como máximo {0} millones de píxeles.</value>
+  </data>
+    <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>Los adjuntos de imagen están desactivados.</value>
+  </data>
+    <data name="FileScanUnavailable" xml:space="preserve">
+    <value>No se pudo comprobar si el archivo contiene malware. Inténtelo más tarde.</value>
+  </data>
+    <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>El analizador de malware rechazó el archivo.</value>
+  </data>
+    <data name="PdfEncrypted" xml:space="preserve">
+    <value>El PDF está protegido con contraseña.</value>
+  </data>
+    <data name="PdfTooManyPages" xml:space="preserve">
+    <value>El PDF tiene demasiadas páginas: como máximo {0}.</value>
+  </data>
+    <data name="PdfUnreadable" xml:space="preserve">
+    <value>No se pudo leer el PDF.</value>
+  </data>
+    <data name="PdfEmpty" xml:space="preserve">
+    <value>El PDF no contiene texto ni imágenes legibles.</value>
+  </data>
+    <data name="PdfTimedOut" xml:space="preserve">
+    <value>El PDF tardó demasiado en leerse.</value>
+  </data>
+    <data name="PdfBusy" xml:space="preserve">
+    <value>En este momento se están leyendo demasiados archivos. Inténtelo de nuevo.</value>
+  </data>
+</root>

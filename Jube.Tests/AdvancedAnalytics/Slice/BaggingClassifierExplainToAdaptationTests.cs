@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Classification.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class BaggingClassifierExplainToAdaptationTests
     {
         private static BaggingClassifierExplain Explain(bool calibrated = false)

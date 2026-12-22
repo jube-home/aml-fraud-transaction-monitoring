@@ -88,16 +88,16 @@ namespace Jube.Analytics.Datasets
                 return false;
             }
 
-            if (!seen.Add(header))
+            if (seen.Add(header))
             {
-                report.Errors.Add(new DatasetParseError("DuplicateHeader",
-                    $"The header '{header}' appears more than once (column {i + 1}); header names are compared without regard to case.",
-                    null, i));
-
-                return false;
+                return true;
             }
 
-            return true;
+            report.Errors.Add(new DatasetParseError("DuplicateHeader",
+                $"The header '{header}' appears more than once (column {i + 1}); header names are compared without regard to case.",
+                null, i));
+
+            return false;
         }
 
         public static string SuggestName(string header, int index, ISet<string> taken)
@@ -122,7 +122,7 @@ namespace Jube.Analytics.Datasets
             {
                 name = "Column" + index.ToString(CultureInfo.InvariantCulture);
             }
-            else if (!(name[0] is >= 'a' and <= 'z' or >= 'A' and <= 'Z'))
+            else if (name[0] is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z'))
             {
                 name = "V" + name;
             }

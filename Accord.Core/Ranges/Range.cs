@@ -226,7 +226,7 @@ namespace Accord
         /// </returns>
         public override string ToString()
         {
-            return string.Format("[{0}, {1}]", min, max);
+            return $"[{min}, {max}]";
         }
 
         /// <summary>
@@ -239,9 +239,7 @@ namespace Accord
         /// </returns>
         public string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("[{0}, {1}]",
-                min.ToString(format, formatProvider),
-                max.ToString(format, formatProvider));
+            return $"[{min.ToString(format, formatProvider)}, {max.ToString(format, formatProvider)}]";
         }
 
         /// <summary>

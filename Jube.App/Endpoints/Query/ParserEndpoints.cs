@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -39,11 +40,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("Parser");
 
             group.MapPost("", ParseAsync)
-                .Produces<ParseRuleResultDto>()
+                .RequirePermission(ParserService.RequiredPermissions)
+                .Produces<ParserParseRuleResultDto>()
                 .WithName("ParserParse");
         }
 
-        private static async Task<IResult> ParseAsync(ParseRuleRequestDto parseRuleRequestDto,
+        private static async Task<IResult> ParseAsync(ParserParseRuleRequestDto parseRuleRequestDto,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -61,7 +63,7 @@ namespace Jube.App.Endpoints.Query
             try
             {
                 var service = await ParserService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, token);
+                    serviceChangeBus, dynamicEnvironment, token);
 
                 return TypedResults.Ok(await service.ParseAsync(parseRuleRequestDto, token));
             }
@@ -73,6 +75,15 @@ namespace Jube.App.Endpoints.Query
                 }
 
                 return TypedResults.Forbid();
+            }
+            catch (RateLimitedException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}: 429 user={user}");
+                }
+
+                return TypedResults.Json(new { ex.Message }, statusCode: (int)HttpStatusCode.TooManyRequests);
             }
             catch (ForbiddenException)
             {

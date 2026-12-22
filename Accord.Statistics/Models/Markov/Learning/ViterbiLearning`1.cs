@@ -141,9 +141,9 @@ namespace Accord.Statistics.Models.Markov.Learning
             var model = mle.Model;
 
             var logLikelihood = double.NegativeInfinity;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                logLikelihood = Special.LogSum(logLikelihood, model.Evaluate(observations[i]));
+                logLikelihood = Special.LogSum(logLikelihood, model.Evaluate(observation));
             }
 
             return logLikelihood;
@@ -155,19 +155,17 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// </summary>
         private static double[][] convert(Array array, int dimension)
         {
-            var multivariate = array as double[][];
-            if (multivariate != null)
+            if (array is double[][] multivariate)
             {
                 return multivariate;
             }
 
-            var univariate = array as double[];
-            if (univariate != null)
+            if (array is double[] univariate)
             {
                 return univariate.Split(dimension);
             }
 
-            throw new ArgumentException("Invalid array argument type.", "array");
+            throw new ArgumentException("Invalid array argument type.", nameof(array));
         }
     }
 }

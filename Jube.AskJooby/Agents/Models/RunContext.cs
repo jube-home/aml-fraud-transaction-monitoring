@@ -18,9 +18,14 @@ using Jube.AskJooby.Tools.Compaction.Interfaces;
 using Jube.AskJooby.Tools.Delegation.Interfaces;
 using Jube.AskJooby.Tools.DemoDataset.Interfaces;
 using Jube.AskJooby.Tools.Export.Interfaces;
+using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Guidance.Interfaces;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Delegation;
+using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Prompts.Models;
+using Jube.AskJooby.Reasoning.Models;
+using Jube.AskJooby.Resume.Models;
 using Jube.AskJooby.Security.Interfaces;
 using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.OpenCorporates.Interfaces;
@@ -44,7 +49,7 @@ namespace Jube.AskJooby.Agents.Models
         Func<int[], bool> HasPermission,
         bool EnableThinking = false,
         int MaxDepth = 3,
-        int RagTopK = 5,
+        int RagTopK = Rag.RagDefaults.TopK,
         double RagMinScore = 0,
         float? Temperature = null,
         int? ThinkingEffort = null,
@@ -58,6 +63,7 @@ namespace Jube.AskJooby.Agents.Models
         IRepeatedToolLedger? RepeatedTools = null,
         IAgentGuidanceExchange? GuidanceExchange = null,
         bool DisableThinkingExplicitly = true,
+        ThinkingDialect ThinkingDialect = ThinkingDialect.DeepSeek,
         int? MaxOutputTokens = null,
         bool RecordPromptPrefixHash = false,
         IIsolatedRunScopeFactory? IsolatedRunScopeFactory = null,
@@ -79,12 +85,20 @@ namespace Jube.AskJooby.Agents.Models
         WebSearchRawContentMode WebSearchRawContentMode = WebSearchRawContentMode.Markdown,
         IOpenCorporatesClient? OpenCorporates = null,
         int OpenCorporatesMaxResults = 5,
-        IReadOnlyList<AgentErratum>? Errata = null,
+        IReadOnlyList<AgentPromptAddition>? PromptAdditions = null,
         int? MaxIterationsPerRequest = null,
         ILoggerFactory? LoggerFactory = null,
         IAgentGuardRejectionLedger? GuardRejectionLedger = null,
         IReadOnlyList<AgentGuardRuleSetting>? AgentGuardRules = null,
-        PageContext? PageContext = null)
+        PageContext? PageContext = null,
+        IToolApprovalGate? ApprovalGate = null,
+        ITurnGovernor? Governor = null,
+        int? MaxIterationsPerChildRequest = null,
+        PlanningOptions? Planning = null,
+        string? TurnAsk = null,
+        DelegationPolicy? Delegation = null,
+        double? RagRelevanceFloor = null,
+        ResumeContext? Resume = null)
     {
         public static readonly RunContext None = new(null, null, null, _ => false);
 

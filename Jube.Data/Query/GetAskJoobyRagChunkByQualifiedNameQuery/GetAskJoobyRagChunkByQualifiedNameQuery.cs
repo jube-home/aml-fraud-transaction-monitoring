@@ -28,6 +28,7 @@ namespace Jube.Data.Query.GetAskJoobyRagChunkByQualifiedNameQuery
                                           "StartLine", "EndLine", "QualifiedName", "Content", 0::float8 AS "Score"
                                    FROM "AskJoobyRagChunk"
                                    WHERE "QualifiedName" = ANY(@qualifiedNames)
+                                     AND "Deleted" = 0
                                    """;
 
         public Task<List<SearchAskJoobyRagChunkQueryDto>> ExecuteAsync(

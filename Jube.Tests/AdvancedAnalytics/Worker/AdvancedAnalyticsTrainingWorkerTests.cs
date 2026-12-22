@@ -26,6 +26,7 @@ using Jube.Test.AdvancedAnalytics.Slice;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models;
@@ -114,7 +115,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             var run = await RunWorkerToCompletionAsync(submission.RunId);
             run.StatusId.Should().Be(AdvancedAnalyticsStatus.Succeeded);
 
-            var versionRepository = new AdvancedAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted);
+            var versionRepository = new AskJoobyAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted);
             var fromWorker = await versionRepository.GetByRunIdAsync(run.Id);
             var fromSync = await versionRepository.GetByRunIdAsync(synchronous.RunId);
 
@@ -151,7 +152,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             (await RunAsync(cached.RunId)).StatusId.Should().Be(AdvancedAnalyticsStatus.Succeeded);
             (await RunAsync(inline.RunId)).StatusId.Should().Be(AdvancedAnalyticsStatus.Succeeded);
 
-            var versions = new AdvancedAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted);
+            var versions = new AskJoobyAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted);
 
             (await versions.GetByRunIdAsync(cached.RunId))!.ModelJson.Should()
                 .Be((await versions.GetByRunIdAsync(inline.RunId))!.ModelJson);
@@ -241,7 +242,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             run.CompletedDate.Should().NotBeNull();
             (await VersionCountAsync(run.Id)).Should().Be(0);
 
-            (await Db.AdvancedAnalyticsTrainedModel.CountAsync(w => w.AdvancedAnalyticsInstanceId == instanceId))
+            (await Db.AskJoobyAnalyticsTrainedModel.CountAsync(w => w.AskJoobyAnalyticsInstanceId == instanceId))
                 .Should().Be(0);
 
             var trial = (await new AdvancedAnalyticsTrainingRunTrialRepository(Db, TenantA, Permitted)
@@ -261,15 +262,9 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             var calls = 0;
             var worker = NewWorker();
 
-            worker.Trainer = (inputs, labels, names, options, token) =>
-            {
-                if (Interlocked.Increment(ref calls) == 1)
-                {
-                    throw new NullReferenceException("internal detail");
-                }
-
-                return LogisticRegressionTrainer.Train(inputs, labels, names, options, token);
-            };
+            worker.Trainer = (inputs, labels, names, options, token) => Interlocked.Increment(ref calls) == 1
+                ? throw new NullReferenceException("internal detail")
+                : LogisticRegressionTrainer.Train(inputs, labels, names, options, token);
 
             await worker.RunPassAsync();
             await worker.WaitForIdleAsync();
@@ -349,7 +344,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             run.Error.Should().NotBeNullOrWhiteSpace();
             (await VersionCountAsync(run.Id)).Should().Be(0);
 
-            (await Db.AdvancedAnalyticsTrainedModel.CountAsync(w => w.AdvancedAnalyticsInstanceId == instanceId))
+            (await Db.AskJoobyAnalyticsTrainedModel.CountAsync(w => w.AskJoobyAnalyticsInstanceId == instanceId))
                 .Should().Be(0);
         }
 
@@ -422,6 +417,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             finally
             {
                 await shutdown.CancelAsync();
+                // ReSharper disable once MethodSupportsCancellation
                 await loop.WaitAsync(TimeSpan.FromSeconds(20));
             }
 
@@ -430,6 +426,42 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             run.Error.Should().Be(AdvancedAnalyticsTrainingWorker.ShutdownError);
             (await VersionCountAsync(run.Id)).Should().Be(0);
             worker.RunningCount.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task AShutdownThatBeginsAsARunIsClaimedNeverLeavesTheWorkerWaitingOrFailingTheDisposedGateAsync()
+        {
+            await ResetQueueAsync();
+            var instanceId = await InstanceAsync();
+
+            for (var round = 0; round < 25; round++)
+            {
+                await SubmitAsync(instanceId, seed: round + 1);
+                var log = new TestLog();
+                var worker = NewWorker(log: log);
+                using var shutdown = new CancellationTokenSource();
+
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once MethodSupportsCancellation
+                var pass = Task.Run(() => worker.RunPassAsync(shutdown.Token));
+                await shutdown.CancelAsync();
+
+                try
+                {
+                    // ReSharper disable once MethodSupportsCancellation
+                    await pass.WaitAsync(TimeSpan.FromSeconds(20));
+                }
+                catch (OperationCanceledException)
+                {
+                }
+
+                // ReSharper disable once MethodSupportsCancellation
+                await worker.WaitForIdleAsync().WaitAsync(TimeSpan.FromSeconds(20));
+
+                worker.RunningCount.Should().Be(0);
+                log.Entries.Should().NotContain(e => e.Message.Contains("ObjectDisposedException"));
+                await ResetQueueAsync();
+            }
         }
 
         [Fact]
@@ -535,15 +567,9 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             var failures = 4;
             var log = new TestLog();
 
-            var worker = NewWorker(factory: () =>
-            {
-                if (Interlocked.Decrement(ref failures) >= 0)
-                {
-                    throw new InvalidOperationException("The database is unavailable.");
-                }
-
-                return Fixture.GetDbContext();
-            }, log: log);
+            var worker = NewWorker(factory: () => Interlocked.Decrement(ref failures) >= 0
+                ? throw new InvalidOperationException("The database is unavailable.")
+                : Fixture.GetDbContext(), log: log);
 
             using var shutdown = new CancellationTokenSource();
 
@@ -557,6 +583,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             finally
             {
                 await shutdown.CancelAsync();
+                // ReSharper disable once MethodSupportsCancellation
                 await loop.WaitAsync(TimeSpan.FromSeconds(20));
             }
 
@@ -913,6 +940,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             finally
             {
                 await shutdown.CancelAsync();
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.WhenAll(loops).WaitAsync(TimeSpan.FromSeconds(30));
             }
 

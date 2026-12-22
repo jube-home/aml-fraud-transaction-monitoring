@@ -13,11 +13,12 @@
 
 namespace Jube.Migrations.Branches.ListDictionaryValueUniqueness
 {
+    using Announcements;
     using FluentMigrator;
     using Helpers;
 
     [Migration(2026101512000000)]
-    public class AddListValueAndDictionaryKvpUniqueIndexes : Migration
+    public class AddListValueAndDictionaryKvpUniqueIndexes : AnnouncedMigration
     {
         private const int EntityAnalysisModelListValueKind = 3;
         private const int EntityAnalysisModelDictionaryKvpKind = 5;

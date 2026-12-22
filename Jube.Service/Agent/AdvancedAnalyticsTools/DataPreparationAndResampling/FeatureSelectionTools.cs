@@ -65,8 +65,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var keep = Enumerable.Range(0, columns).Where(j => variances[j] > threshold).ToArray();
 
-            return new VarianceSelectionResult(names, variances, counts, keep.Select(j => names[j]).ToArray(),
-                Enumerable.Range(0, columns).Except(keep).Select(j => names[j]).ToArray());
+            return new VarianceSelectionResult(names, variances, counts, [.. keep.Select(j => names[j])],
+                [.. Enumerable.Range(0, columns).Except(keep).Select(j => names[j])]);
         }
 
         [AdvancedAnalyticsTool("FilterCorrelatedFeatures")]
@@ -153,22 +153,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     break;
                 }
 
-                double Score(int c)
-                {
-                    return targetCorr != null
-                        ? -(double.IsNaN(targetCorr[c]) ? 0 : targetCorr[c])
-                        : alive.Where(o => o != c).Select(o => Math.Abs(corr[c, o])).Where(v => !double.IsNaN(v))
-                            .DefaultIfEmpty(0).Average();
-                }
-
                 var drop = Score(best.A) >= Score(best.B) ? best.A : best.B;
                 var partner = drop == best.A ? best.B : best.A;
                 alive.Remove(drop);
                 dropped.Add(new DroppedFeature(names[drop], names[partner], corr[drop, partner]));
             }
 
-            return new CorrelationFilterResult(pairs.ToArray(), dropped.ToArray(),
-                alive.Select(j => names[j]).ToArray());
+            return new CorrelationFilterResult([.. pairs], [.. dropped],
+                [.. alive.Select(j => names[j])]);
+
+            double Score(int c)
+            {
+                return targetCorr != null
+                    ? -(double.IsNaN(targetCorr[c]) ? 0 : targetCorr[c])
+                    : alive.Where(o => o != c).Select(o => Math.Abs(corr[c, o])).Where(v => !double.IsNaN(v))
+                        .DefaultIfEmpty(0).Average();
+            }
         }
 
         [AdvancedAnalyticsTool("RankFeaturesByAnovaF")]
@@ -263,9 +263,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                                 !DataPreparationGuard.IsMissing(target[i]))
                     .ToArray();
 
+                var columnIndex = j;
+
                 var r = pairs.Length < 3
                     ? double.NaN
-                    : PairCorrelation(pairs.Select(i => data[i][j]).ToArray(), pairs.Select(i => target[i]).ToArray(),
+                    : PairCorrelation([.. pairs.Select(i => data[i][columnIndex])], [.. pairs.Select(i => target[i])],
                         CorrelationKind.Pearson);
 
                 if (double.IsNaN(r))
@@ -332,16 +334,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     continue;
                 }
 
-                var statistic = 0d;
-
-                foreach (var c in classes)
+                var statistic = classes.Aggregate(0d, (current, c) =>
                 {
                     var observed = Enumerable.Range(0, data.Length).Where(i => labels[i] == c)
                         .Sum(i => DataPreparationGuard.IsMissing(data[i][j]) ? 0 : data[i][j]);
 
                     var expected = total * labels.Count(l => l == c) / labels.Length;
-                    statistic += (observed - expected) * (observed - expected) / expected;
-                }
+
+                    return current + (observed - expected) * (observed - expected) / expected;
+                });
 
                 scores[j] = statistic;
                 pValues[j] = new ChiSquareTest(statistic, classes.Length - 1).PValue;
@@ -401,26 +402,25 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     continue;
                 }
 
-                var statistic = 0d;
-
-                foreach (var category in categories)
+                var statistic = categories.Aggregate(0d, (total, category) =>
                 {
                     var rowTotal = rows.Count(r => r[j] == category);
 
-                    foreach (var c in classes)
+                    return classes.Aggregate(total, (current, c) =>
                     {
                         var observed = Enumerable.Range(0, rows.Length)
                             .Count(i => labels[i] == c && rows[i][j] == category);
 
                         var expected = rowTotal * (double)labels.Count(l => l == c) / labels.Length;
-                        statistic += (observed - expected) * (observed - expected) / expected;
-                    }
-                }
+
+                        return current + (observed - expected) * (observed - expected) / expected;
+                    });
+                });
 
                 degrees[j] = (categories.Length - 1) * (classes.Length - 1);
                 scores[j] = statistic;
                 pValues[j] = new ChiSquareTest(statistic, degrees[j]).PValue;
-                effects[j] = Math.Sqrt(statistic / (rows.Length * (Math.Min(categories.Length, classes.Length) - 1)));
+                effects[j] = Math.Sqrt(statistic / ((double)rows.Length * (Math.Min(categories.Length, classes.Length) - 1)));
             }
 
             return Rank(names, scores, pValues, effects, degrees);
@@ -542,7 +542,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 var values = rows.Select(i => data[i][j]).ToArray();
                 var mean = values.Average();
                 var sd = Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / (values.Length - 1));
-                standardised[j] = values.Select(v => sd > 0 ? (v - mean) / sd : 0).ToArray();
+                standardised[j] = [.. values.Select(v => sd > 0 ? (v - mean) / sd : 0)];
             }
 
             var y = rows.Select(i => target[i]).ToArray();
@@ -593,7 +593,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var rows2 = Enumerable.Range(0, columns).Select(j => new EliminationRow(names[j],
                 alive.Contains(j) ? 1 : eliminatedCount - rank[j] + 2, lastCoefficient[j])).ToArray();
 
-            return new RecursiveEliminationResult(alive.Select(j => names[j]).ToArray(), rows2);
+            return new RecursiveEliminationResult([.. alive.Select(j => names[j])], rows2);
         }
 
         private static double[] FitCoefficients(double[][] standardised, List<int> alive, double[] y,
@@ -607,12 +607,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 var regression = new OrdinaryLeastSquares { UseIntercept = true }.Learn(x, y);
                 var weights = regression.Weights;
 
-                if (weights.Any(double.IsNaN))
-                {
-                    throw new InvalidOperationException("Not a number in the fit.");
-                }
-
-                return weights;
+                return weights.Any(double.IsNaN)
+                    ? throw new InvalidOperationException("Not a number in the fit.")
+                    : weights;
             }
             catch (Exception exception) when (exception is not ArgumentException)
             {

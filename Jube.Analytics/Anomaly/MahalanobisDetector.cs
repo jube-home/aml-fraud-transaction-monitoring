@@ -95,12 +95,14 @@ namespace Jube.Analytics.Anomaly
 
                 var final = DenseLinearAlgebra.LogDeterminant(l);
 
-                if (final < bestLogDet)
+                if (!(final < bestLogDet))
                 {
-                    bestLogDet = final;
-                    bestCentre = c;
-                    bestFactor = l;
+                    continue;
                 }
+
+                bestLogDet = final;
+                bestCentre = c;
+                bestFactor = l;
             }
 
             centre = bestCentre;
@@ -120,24 +122,26 @@ namespace Jube.Analytics.Anomaly
 
             var l = DenseLinearAlgebra.Cholesky(shrunk);
 
-            if (l == null)
+            if (l != null)
             {
-                var d = mean.Length;
-                var trace = 0d;
-
-                for (var i = 0; i < d; i++)
-                {
-                    trace += shrunk[i, i];
-                }
-
-                for (var i = 0; i < d; i++)
-                {
-                    shrunk[i, i] += 1e-6 * Math.Max(trace / d, 1e-12);
-                }
-
-                l = DenseLinearAlgebra.Cholesky(shrunk) ??
-                    throw new ArgumentException("The covariance matrix is singular and could not be regularised.");
+                return (mean, l);
             }
+
+            var d = mean.Length;
+            var trace = 0d;
+
+            for (var i = 0; i < d; i++)
+            {
+                trace += shrunk[i, i];
+            }
+
+            for (var i = 0; i < d; i++)
+            {
+                shrunk[i, i] += 1e-6 * Math.Max(trace / d, 1e-12);
+            }
+
+            l = DenseLinearAlgebra.Cholesky(shrunk) ??
+                throw new ArgumentException("The covariance matrix is singular and could not be regularised.");
 
             return (mean, l);
         }

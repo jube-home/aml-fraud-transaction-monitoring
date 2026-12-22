@@ -164,7 +164,8 @@ namespace Jube.Service.Repository.Archive
                 try
                 {
                     archive = await repository.UpdateTagsByEntityAnalysisModelInstanceEntryGuidAsync(
-                        model.EntityAnalysisModelInstanceEntryGuid, model.Tag ?? [], token).ConfigureAwait(false);
+                            model.EntityAnalysisModelInstanceEntryGuid, model.Tag ?? [], tenantRegistryId, token)
+                        .ConfigureAwait(false);
                 }
                 catch (InvalidOperationException ex)
                 {

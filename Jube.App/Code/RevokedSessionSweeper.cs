@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,42 +21,55 @@ using System.Threading.Tasks;
 using Jube.App.Code.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Security;
+using Jube.BackgroundJobs;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
     public sealed class RevokedSessionSweeper(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        IEnumerable<IRevocableConnectionRegistry> registries) : BackgroundService
+        IEnumerable<IRevocableConnectionRegistry> registries,
+        IBackgroundJobRegistry backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        public bool Prepare()
         {
-            if (!int.TryParse(dynamicEnvironment.AppSettings("RevokedSessionCheckIntervalValue"),
-                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var intervalValue) || intervalValue <= 0)
-            {
-                return;
-            }
+            return IntervalValue() > 0;
+        }
 
-            using var timer = new PeriodicTimer(ComputeWindow(
-                dynamicEnvironment.AppSettings("RevokedSessionCheckInterval"), intervalValue));
+        public Task StartAsync(CancellationToken token)
+        {
+            var job = backgroundJobs.Register("RevokedSessionSweeper:Sweep");
+            var window = ComputeWindow(dynamicEnvironment.AppSettings("RevokedSessionCheckInterval"), IntervalValue());
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            return BackgroundJobLoop.RunAsync(job, window, window, async (run, cancellationToken) =>
             {
                 try
                 {
-                    await SweepAsync(stoppingToken).ConfigureAwait(false);
+                    var aborted = await SweepAsync(cancellationToken).ConfigureAwait(false);
+
+                    run.Items(aborted);
+
+                    if (aborted == 0)
+                    {
+                        run.Skipped();
+                    }
                 }
-                catch (OperationCanceledException)
+                catch (Exception ex) when (ex is not OperationCanceledException ||
+                                           !cancellationToken.IsCancellationRequested)
                 {
-                    throw;
-                }
-                catch (Exception ex)
-                {
+                    run.Failed(ex);
                     log.Error("RevokedSessionSweeper: could not check open connections.", ex);
                 }
-            }
+            }, log, null, token);
+        }
+
+        private int IntervalValue()
+        {
+            return int.TryParse(dynamicEnvironment.AppSettings("RevokedSessionCheckIntervalValue"),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                ? value
+                : 0;
         }
 
         private static TimeSpan ComputeWindow(string interval, int intervalValue)

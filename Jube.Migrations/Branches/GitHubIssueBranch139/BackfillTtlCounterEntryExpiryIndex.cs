@@ -16,14 +16,17 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
     using System;
     using System.Linq;
     using Cache;
+    using Announcements;
     using FluentMigrator;
     using log4net;
 
     [Migration(20263107220000)]
     public class BackfillTtlCounterEntryExpiryIndex(
         CacheService cacheService,
-        ILog log) : Migration
+        ILog log) : AnnouncedMigration
     {
+        protected override bool WorksDuringUp => true;
+
         public override void Up()
         {
             var redisServers = cacheService.ConnectionMultiplexer?.GetEndPoints()
@@ -34,8 +37,12 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
                 return;
             }
 
+            var keys = 0;
+
             foreach (var key in redisServers.SelectMany(redisServer => redisServer.Keys(pattern: "TtlCounterEntry:*")))
             {
+                Progress($"{++keys} Redis keys backfilled so far.");
+
                 try
                 {
                     BackfillKey(key.ToString());
@@ -45,6 +52,8 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
                     log.Error($"BackfillTtlCounterEntryExpiryIndex: could not backfill key {key} for exception {ex}.");
                 }
             }
+
+            Write($"{keys} Redis keys backfilled.");
         }
 
         private void BackfillKey(string redisKey)
@@ -65,7 +74,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
             var redisKeyExpiryIndex =
                 $"TtlCounterEntryExpiry:{tenantRegistryId}:{entityAnalysisModelGuid}:{entityAnalysisModelTtlCounterGuid}:{dataName}";
 
-            foreach (var hashEntry in cacheService.ResilientRedisResilientRedisDatabase.HashScan(redisKey))
+            foreach (var hashEntry in cacheService.ResilientRespResilientRespDatabase.HashScan(redisKey))
             {
                 if (!long.TryParse(hashEntry.Name.ToString(), out var timestamp))
                 {
@@ -76,7 +85,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
 
 #pragma warning disable VSTHRD002
 
-                cacheService.ResilientRedisResilientRedisDatabase
+                cacheService.ResilientRespResilientRespDatabase
                     .SortedSetAddAsync(redisKeyExpiryIndex, member, timestamp)
                     .GetAwaiter().GetResult();
 #pragma warning restore VSTHRD002

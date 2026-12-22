@@ -102,14 +102,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 return (double.NaN, double.NaN);
             }
 
-            if (survival >= 1d)
+            switch (survival)
             {
-                return (1d, 1d);
-            }
-
-            if (survival <= 0d)
-            {
-                return (0d, 0d);
+                case >= 1d:
+                    return (1d, 1d);
+                case <= 0d:
+                    return (0d, 0d);
             }
 
             var root = Math.Sqrt(greenwood);
@@ -120,6 +118,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     return (Math.Max(0d, survival - z * survival * root), Math.Min(1d, survival + z * survival * root));
                 case SurvivalIntervalMethod.Log:
                     return (Math.Max(0d, survival * Math.Exp(-z * root)), Math.Min(1d, survival * Math.Exp(z * root)));
+                case SurvivalIntervalMethod.LogLog:
                 default:
                 {
                     if (greenwood == 0d)
@@ -138,21 +137,25 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             for (var i = 0; i < steps.Count; i++)
             {
-                if (steps[i].Survival <= survivalLevel + 1e-12)
+                if (!(steps[i].Survival <= survivalLevel + 1e-12))
                 {
-                    if (Math.Abs(steps[i].Survival - survivalLevel) <= 1e-12)
-                    {
-                        for (var j = i + 1; j < steps.Count; j++)
-                        {
-                            if (steps[j].Survival < survivalLevel - 1e-12)
-                            {
-                                return (steps[i].Time + steps[j].Time) / 2d;
-                            }
-                        }
-                    }
+                    continue;
+                }
 
+                if (!(Math.Abs(steps[i].Survival - survivalLevel) <= 1e-12))
+                {
                     return steps[i].Time;
                 }
+
+                for (var j = i + 1; j < steps.Count; j++)
+                {
+                    if (steps[j].Survival < survivalLevel - 1e-12)
+                    {
+                        return (steps[i].Time + steps[j].Time) / 2d;
+                    }
+                }
+
+                return steps[i].Time;
             }
 
             return double.NaN;
@@ -161,13 +164,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         public static double BoundQuantile(List<SurvivalStep> steps, double survivalLevel, double z,
             SurvivalIntervalMethod method, bool lowerBound)
         {
-            foreach (var step in steps)
+            foreach (var step in steps.Where(step => step is not { Events: 0, Survival: >= 1d }))
             {
-                if (step.Events == 0 && step.Survival >= 1d)
-                {
-                    continue;
-                }
-
                 var band = Interval(step.Survival, step.GreenwoodSum, z, method);
 
                 if (double.IsNaN(band.Lower))
@@ -175,12 +173,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     continue;
                 }
 
-                if (lowerBound && band.Lower <= survivalLevel + 1e-12)
-                {
-                    return step.Time;
-                }
-
-                if (!lowerBound && band.Upper <= survivalLevel + 1e-12)
+                if (lowerBound ? band.Lower <= survivalLevel + 1e-12 : band.Upper <= survivalLevel + 1e-12)
                 {
                     return step.Time;
                 }
@@ -234,13 +227,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var previousTime = 0d;
             var previousSurvival = 1d;
 
-            foreach (var step in steps)
+            foreach (var step in steps.TakeWhile(step => !(step.Time > horizon)))
             {
-                if (step.Time > horizon)
-                {
-                    break;
-                }
-
                 area += previousSurvival * (step.Time - previousTime);
                 previousTime = step.Time;
                 previousSurvival = step.Survival;
@@ -280,10 +268,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var atRisk = new double[k];
             var subjects = new int[k];
 
-            for (var i = 0; i < groups.Length; i++)
+            foreach (var member in groups)
             {
-                atRisk[index[groups[i]]]++;
-                subjects[index[groups[i]]]++;
+                atRisk[index[member]]++;
+                subjects[index[member]]++;
             }
 
             var order = Enumerable.Range(0, times.Length).OrderBy(i => times[i]).ToArray();
@@ -325,26 +313,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     var previousSurvival = pooledSurvival;
                     pooledSurvival *= 1d - deaths / n;
                     petoSurvival *= 1d - deaths / (n + 1d);
-                    double weight;
-
-                    switch (weighting)
+                    var weight = weighting switch
                     {
-                        case LogRankWeighting.GehanBreslow:
-                            weight = n;
-                            break;
-                        case LogRankWeighting.TaroneWare:
-                            weight = Math.Sqrt(n);
-                            break;
-                        case LogRankWeighting.PetoPeto:
-                            weight = petoSurvival;
-                            break;
-                        case LogRankWeighting.FlemingHarrington:
-                            weight = Math.Pow(previousSurvival, fhP) * Math.Pow(1d - previousSurvival, fhQ);
-                            break;
-                        default:
-                            weight = 1d;
-                            break;
-                    }
+                        LogRankWeighting.GehanBreslow => n,
+                        LogRankWeighting.TaroneWare => Math.Sqrt(n),
+                        LogRankWeighting.PetoPeto => petoSurvival,
+                        LogRankWeighting.FlemingHarrington => Math.Pow(previousSurvival, fhP) *
+                                                              Math.Pow(1d - previousSurvival, fhQ),
+                        _ => 1d
+                    };
 
                     for (var a = 0; a < k; a++)
                     {
@@ -444,7 +421,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 Weighting = weighting == LogRankWeighting.FlemingHarrington
                     ? $"FlemingHarrington(p={fhP}, q={fhQ})"
                     : weighting.ToString(),
-                Groups = rows.ToArray(),
+                Groups = [.. rows],
                 ChiSquare = chi,
                 DegreesOfFreedom = df,
                 PValue = CategoricalLibrary.ChiSquareSurvival(chi, df),

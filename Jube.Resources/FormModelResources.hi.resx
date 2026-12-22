@@ -1,0 +1,1797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EntityAnalysisModelTag.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="EntityAnalysisModelTag.active" xml:space="preserve">
+        <value>सक्रिय</value>
+    </data>
+    <data name="EntityAnalysisModelTag.locked" xml:space="preserve">
+        <value>लॉक किया हुआ</value>
+    </data>
+    <data name="EntityAnalysisModelTag.id" xml:space="preserve">
+        <value>आईडी</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser" xml:space="preserve">
+        <value>निर्माता</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate" xml:space="preserve">
+        <value>निर्माण तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser" xml:space="preserve">
+        <value>अद्यतनकर्ता</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate" xml:space="preserve">
+        <value>अद्यतन तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelTag.version" xml:space="preserve">
+        <value>संस्करण</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser" xml:space="preserve">
+        <value>हटाने वाला</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate" xml:space="preserve">
+        <value>हटाने की तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Identity" xml:space="preserve">
+        <value>पहचान</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Audit" xml:space="preserve">
+        <value>ऑडिट</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.active" xml:space="preserve">
+        <value>सक्रिय</value>
+    </data>
+    <data name="option.IntervalUnit.Second" xml:space="preserve">
+        <value>सेकंड</value>
+    </data>
+    <data name="option.IntervalUnit.Minute" xml:space="preserve">
+        <value>मिनट</value>
+    </data>
+    <data name="option.IntervalUnit.Hour" xml:space="preserve">
+        <value>घंटे</value>
+    </data>
+    <data name="option.IntervalUnit.Day" xml:space="preserve">
+        <value>दिन</value>
+    </data>
+    <data name="option.IntervalUnit.Month" xml:space="preserve">
+        <value>महीने</value>
+    </data>
+    <data name="option.IntervalUnit.Year" xml:space="preserve">
+        <value>वर्ष</value>
+    </data>
+    <data name="option.NotificationType.Email" xml:space="preserve">
+        <value>ईमेल</value>
+    </data>
+    <data name="option.NotificationType.Sms" xml:space="preserve">
+        <value>SMS</value>
+    </data>
+    <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
+        <value>इस टैग का नाम। इसे टोकन के रूप में सहेजा जाता है, क्योंकि इंजन इसे कुंजी के रूप में उपयोग करता है और नियम कोड इसका संदर्भ दे सकता है: अक्षर, अंक या _ के अलावा हर वर्ण _ बन जाता है, इसलिए Reviewed by compliance को Reviewed_by_compliance के रूप में सहेजा जाता है। मॉडल के भीतर अद्वितीय (अक्षर-भेद रहित)। संबंधित EntityAnalysisModelEntityInstanceGuid के लिए अभिलेख पेलोड के टैग अनुभाग में मिलाया जाता है।</value>
+        <comment>6fcf0519</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
+        <value>सत्य होने पर टैग को अभिलेख पेलोड पर लागू किया जा सकता है।</value>
+        <comment>9ecf021f</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.locked.description" xml:space="preserve">
+        <value>सत्य होने पर टैग पंजीकरण लॉक है और उसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>c427ac09</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा दिया गया पंक्ति पहचानकर्ता। केवल पढ़ने योग्य।</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह टैग बनाया। सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>b8b7a648</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate.description" xml:space="preserve">
+        <value>टैग के निर्माण का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>2a046216</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह टैग अंतिम बार अद्यतन किया। सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>692dc498</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate.description" xml:space="preserve">
+        <value>टैग के अंतिम अद्यतन का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>b845bd79</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.version.description" xml:space="preserve">
+        <value>आशावादी समवर्ती नियंत्रण के लिए संस्करण संख्या, सर्वर द्वारा निर्धारित और हर अद्यतन पर बढ़ाई जाती है। केवल पढ़ने योग्य।</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह टैग हटाया (सॉफ़्ट डिलीट)। सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>2e8d7efb</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate.description" xml:space="preserve">
+        <value>टैग के सॉफ़्ट डिलीट का टाइमस्टैम्प (UTC), यदि हो। सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>68166826</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
+        <value>उदा. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
+        <value>वह नाम जिससे नियम इकाई को Graph.{नाम} के रूप में पढ़ते हैं, जैसे AccountId या Payee। इसे टोकन के रूप में सहेजा जाता है, क्योंकि यह प्रतिक्रिया और अभिलेख पेलोड की कुंजी और नियम कोड का शब्द है: अक्षर, अंक या _ के अलावा हर वर्ण _ बन जाता है, इसलिए Payee Account को Payee_Account के रूप में सहेजा जाता है। मॉडल के भीतर अद्वितीय।</value>
+        <comment>ea08f5ca</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
+        <value>उदा. Payee</value>
+        <comment>81ff940b</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active" xml:space="preserve">
+        <value>सक्रिय</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active.description" xml:space="preserve">
+        <value>सत्य होने पर मॉडल की हर कॉल पर इकाई ग्राफ़ से पढ़ी जाती है।</value>
+        <comment>ba3c6a3d</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.active" xml:space="preserve">
+        <value>सक्रिय</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked" xml:space="preserve">
+        <value>लॉक किया हुआ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked.description" xml:space="preserve">
+        <value>सत्य होने पर इकाई लॉक है और उसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>17318987</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName" xml:space="preserve">
+        <value>फ़ील्ड</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
+        <value>इस मॉडल का आर्काइव की के रूप में चिह्नित अनुरोध फ़ील्ड, जिसका मान ग्राफ़ में इकाई की पहचान करता है, जैसे AccountId या ToAccountId। जब ग्राफ़ की एज मान को किसी दूसरे नाम से रखती हैं तो सूची बताती है कि वह किस नोड के अंतर्गत है।</value>
+        <comment>e7f6f811</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
+        <value>फ़ील्ड</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
+        <value>जोड़ी में</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
+        <value>एज का दूसरा सिरा जिसके तथ्य (संख्या, राशि, पहली बार दिखना) और ब्रिज चाहिए: इस मॉडल की किसी दूसरी इकाई का नाम, जैसे Payee के साथ जोड़ी में Payer। कोई न हो तो खाली छोड़ें।</value>
+        <comment>102a96f7</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
+        <value>जोड़ी में</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
+        <value>ग्राफ़</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
+        <value>वह ग्राफ़ जिसकी एज नोड का नाम तय करती हैं और जोड़ी वाली इकाई के सापेक्ष तथ्य देती हैं। टेनेंट की सभी सक्रिय एज के लिए खाली छोड़ें।</value>
+        <comment>a3a53da6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
+        <value>प्रतिक्रिया पेलोड</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload.description" xml:space="preserve">
+        <value>सत्य होने पर इकाई ऑब्जेक्ट प्रतिक्रिया JSON में Graph के अंतर्गत लौटाया जाता है। अभिलेख कुंजी के साथ परस्पर अनन्य: इकाई या तो लौटाई जाती है या संग्रहीत होती है, दोनों नहीं।</value>
+        <comment>8648201c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable" xml:space="preserve">
+        <value>अभिलेख कुंजी</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable.description" xml:space="preserve">
+        <value>सत्य होने पर इकाई ऑब्जेक्ट रिपोर्टिंग और प्रशिक्षण के लिए अभिलेख JSON में लिखा जाता है। Response Payload के साथ परस्पर अनन्य।</value>
+        <comment>87f888f3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate" xml:space="preserve">
+        <value>निर्माण तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित निर्माण टाइमस्टैम्प। केवल पढ़ने योग्य।</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser" xml:space="preserve">
+        <value>निर्माता</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह पंक्ति बनाई, सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser" xml:space="preserve">
+        <value>अद्यतनकर्ता</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह पंक्ति अंतिम बार अद्यतन की, सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate" xml:space="preserve">
+        <value>अद्यतन तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित अंतिम अद्यतन टाइमस्टैम्प। केवल पढ़ने योग्य।</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version" xml:space="preserve">
+        <value>संस्करण</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित संस्करण संख्या, हर अद्यतन पर बढ़ती है। केवल पढ़ने योग्य।</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
+        <value>पहचान</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>नोड</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>जोड़ी</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
+        <value>आउटपुट</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
+        <value>ऑडिट</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>संदर्भ</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>पुनः प्रसंस्करण</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
+        <value>नेटवर्क</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelGraphRecall" xml:space="preserve">
+        <value>ग्राफ़ रिकॉल</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid" xml:space="preserve">
+        <value>स्रोत फ़ील्ड</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid.description" xml:space="preserve">
+        <value>मॉडल का वह फ़ील्ड जिसे निष्कर्षण पढ़ता है, जो अनुरोध XPath, अंतर्निहित फ़ंक्शन, अमूर्तन नियम, अमूर्तन गणनाएँ, TTL काउंटर, HTTP अनुकूलन और वर्कफ़्लो मॉडल के सक्रियण नियमों में से चुना गया हो (मॉडल स्वयं अपनी इनपुट कुंजी का प्रतिनिधित्व करता है)। JSON पथ, अभिलेख कुंजी और डेटा प्रकार इसी से निकलते हैं, और निष्कर्षण में ड्रिल तभी किया जा सकता है जब फ़ील्ड अभिलेख कुंजी के रूप में चिह्नित हो।</value>
+        <comment>9af5ba6a</comment>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>स्रोत सदस्य</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>स्रोत का कौन सा मान पढ़ा जाता है: 0 स्वयं मान; सक्रियण नियम के लिए 1 दृश्य, 2 बाध्य, 3 छाया; HTTP अनुकूलन के लिए 4 त्रुटि, 5 लेबल; मॉडल के लिए 10 और उससे ऊपर मॉडल का कोई तथ्य बताते हैं। CaseWorkflowXPathFields द्वारा लौटाया गया Guid और सदस्य का युग्म उपयोग करें।</value>
+        <comment>2f2b16db</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
+        <value>प्रविष्टि का नाम जिससे नियम IP इंटेलिजेंस रिकॉर्ड को Svirfd.{नाम}.{घटक} के रूप में पढ़ते हैं, जैसे Svirfd.Customer.Privacy.Vpn। इसे टोकन के रूप में सहेजा जाता है, क्योंकि यह प्रतिक्रिया और अभिलेख पेलोड की कुंजी और नियम कोड का शब्द है: अक्षर, अंक या _ के अलावा हर वर्ण _ बन जाता है, इसलिए Customer Device को Customer_Device के रूप में सहेजा जाता है। मॉडल के भीतर अद्वितीय।</value>
+        <comment>68cce695</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
+        <value>उदा. Customer</value>
+        <comment>d4f90c87</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active" xml:space="preserve">
+        <value>सक्रिय</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active.description" xml:space="preserve">
+        <value>चालू होने पर मॉडल की हर कॉल पर पता खोजा जाता है।</value>
+        <comment>a03783be</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked" xml:space="preserve">
+        <value>लॉक किया हुआ</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked.description" xml:space="preserve">
+        <value>चालू होने पर यह प्रविष्टि लॉक है और इसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>d3777afa</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName" xml:space="preserve">
+        <value>फ़ील्ड</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName.description" xml:space="preserve">
+        <value>इस मॉडल का IP डेटा प्रकार वाला अनुरोध फ़ील्ड जिसका मान खोजा जाने वाला पता है।</value>
+        <comment>bfb592ae</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload" xml:space="preserve">
+        <value>प्रतिक्रिया पेलोड</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload.description" xml:space="preserve">
+        <value>चालू होने पर पूरा IP इंटेलिजेंस रिकॉर्ड प्रतिक्रिया JSON में Svirfd के अंतर्गत लौटाया जाता है।</value>
+        <comment>bd6e75d5</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable" xml:space="preserve">
+        <value>अभिलेख</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable.description" xml:space="preserve">
+        <value>चालू होने पर रिकॉर्ड रिपोर्टिंग, प्रशिक्षण और केस जर्नल के लिए अभिलेख JSON में लिखा जाता है, जो उसकी तुलना ताज़ा खोज से करके विचलन दिखाता है।</value>
+        <comment>08bbf83a</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative" xml:space="preserve">
+        <value>वर्णन</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative.description" xml:space="preserve">
+        <value>चालू होने पर रिकॉर्ड के साथ सरल भाषा का वर्णन जोड़ा जाता है, इसलिए वह प्रतिक्रिया में लौटाया जाता है और उसी के साथ अभिलेखित होता है। रिकॉर्ड में केवल डेटा रखने के लिए बंद करें।</value>
+        <comment>98a1314b</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate" xml:space="preserve">
+        <value>निर्माण तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित निर्माण टाइमस्टैम्प। केवल पढ़ने योग्य।</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser" xml:space="preserve">
+        <value>निर्माता</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह पंक्ति बनाई, सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser" xml:space="preserve">
+        <value>अद्यतनकर्ता</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसने यह पंक्ति अंतिम बार अद्यतन की, सर्वर द्वारा निर्धारित। केवल पढ़ने योग्य।</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate" xml:space="preserve">
+        <value>अद्यतन तिथि</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित अंतिम अद्यतन टाइमस्टैम्प। केवल पढ़ने योग्य।</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version" xml:space="preserve">
+        <value>संस्करण</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित संस्करण संख्या, हर अद्यतन पर बढ़ती है। केवल पढ़ने योग्य।</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.active" xml:space="preserve">
+        <value>सक्रिय</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.requestXPathName" xml:space="preserve">
+        <value>फ़ील्ड</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Identity" xml:space="preserve">
+        <value>पहचान</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Field" xml:space="preserve">
+        <value>फ़ील्ड</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Output" xml:space="preserve">
+        <value>आउटपुट</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Audit" xml:space="preserve">
+        <value>ऑडिट</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelSvirfd" xml:space="preserve">
+        <value>Svirfd</value>
+    </data>
+    <data name="option.FieldDataType.Ip" xml:space="preserve">
+        <value>IP</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled" xml:space="preserve">
+        <value>Svirfd रिमोट लुकअप</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled.description" xml:space="preserve">
+        <value>बंद होने पर इस टेनेंट का कोई IP पता रिमोट Svirfd सेवा को नहीं भेजा जाता। स्थानीय और डायरेक्टरी लुकअप प्रभावित नहीं होते। इसे केवल landlord बदल सकता है।</value>
+        <comment>8c1916e8</comment>
+    </data>
+    <data name="TenantRegistry.group.DataProtection" xml:space="preserve">
+        <value>डेटा सुरक्षा</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl" xml:space="preserve">
+        <value>HTTP अनुकूलन URL</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds" xml:space="preserve">
+        <value>HTTP अनुकूलन समय सीमा (मि.से.)</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl" xml:space="preserve">
+        <value>HTTP अनुकूलन SSL सत्यापित करें</value>
+    </data>
+    <data name="TenantRegistry.group.HttpAdaptation" xml:space="preserve">
+        <value>HTTP अनुकूलन</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.description" xml:space="preserve">
+        <value>केवल landlord के लिए। आधार URL, जिसमें इस टेनेंट के HTTP अनुकूलन एंडपॉइंट जोड़े जाते हैं। पूरे इंस्टॉलेशन का HttpAdaptationUrl उपयोग करने के लिए खाली छोड़ें। यह सार्वजनिक होस्ट का https URL होना चाहिए, जिसमें क्रेडेंशियल, क्वेरी स्ट्रिंग या फ़्रैगमेंट न हो।</value>
+        <comment>ee19d732</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds.description" xml:space="preserve">
+        <value>केवल landlord के लिए। इस टेनेंट की HTTP अनुकूलन कॉलों की समय सीमा मिलीसेकंड में, 100 से 30000 के बीच। शून्य होने पर पूरे इंस्टॉलेशन का HttpAdaptationTimeout उपयोग होता है।</value>
+        <comment>f8d39b15</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl.description" xml:space="preserve">
+        <value>केवल landlord के लिए। सत्य होने पर इस टेनेंट के HTTP अनुकूलन एंडपॉइंट का TLS प्रमाणपत्र सत्यापित किया जाता है। यह तभी लागू होता है जब टेनेंट के लिए HttpAdaptationUrl सेट हो।</value>
+        <comment>2cf1b2e6</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.placeholder" xml:space="preserve">
+        <value>https://scoring.example.com</value>
+        <comment>9591a0fb</comment>
+    </data>
+    <data name="TenantRegistry.name.description" xml:space="preserve">
+        <value>किरायेदार का प्रदर्शित नाम, जो टेनेंट स्विचर और प्रशासन &gt; सुरक्षा &gt; टेनेंट में दिखता है। इंस्टॉलेशन के सभी टेनेंट में अद्वितीय (इस तालिका का अपना कोई मूल दायरा नहीं है जिसमें वह अद्वितीय हो)।</value>
+        <comment>9a55131b</comment>
+    </data>
+    <data name="TenantRegistry.name.placeholder" xml:space="preserve">
+        <value>उदा. Acme Bank</value>
+        <comment>c18a9b46</comment>
+    </data>
+    <data name="TenantRegistry.active.description" xml:space="preserve">
+        <value>मान सही होने पर टेनेंट उपयोग के लिए उपलब्ध है (उदा. टेनेंट स्विचर से चुना जा सकता है)।</value>
+        <comment>81029c1e</comment>
+    </data>
+    <data name="TenantRegistry.locked.description" xml:space="preserve">
+        <value>मान सही होने पर टेनेंट केवल-पढ़ने के लिए लॉक है और उसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>01ae7e98</comment>
+    </data>
+    <data name="TenantRegistry.createdDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित निर्माण टाइमस्टैम्प। केवल पढ़ने के लिए।</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="TenantRegistry.createdUser.description" xml:space="preserve">
+        <value>इस टेनेंट को बनाने वाला उपयोगकर्ता, सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>8352b7ce</comment>
+    </data>
+    <data name="TenantRegistry.updatedUser.description" xml:space="preserve">
+        <value>इस टेनेंट को सबसे हाल में अपडेट करने वाला उपयोगकर्ता, सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>6fe961d0</comment>
+    </data>
+    <data name="TenantRegistry.updatedDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित सबसे हाल के अपडेट का टाइमस्टैम्प। केवल पढ़ने के लिए।</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="TenantRegistry.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित संस्करण संख्या, हर अपडेट पर बढ़ती है। केवल पढ़ने के लिए।</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistry.name.description" xml:space="preserve">
+        <value>भूमिका का प्रदर्शित नाम, जो प्रशासकों को अनुमतियाँ या उपयोगकर्ता आवंटित करते समय दिखता है। टेनेंट के भीतर अद्वितीय (अक्षर-भेद रहित)।</value>
+        <comment>31293430</comment>
+    </data>
+    <data name="RoleRegistry.name.placeholder" xml:space="preserve">
+        <value>उदा. धोखाधड़ी विश्लेषक</value>
+        <comment>07225315</comment>
+    </data>
+    <data name="RoleRegistry.active.description" xml:space="preserve">
+        <value>मान सही होने पर भूमिका को किसी उपयोगकर्ता या मॉडल को आवंटित किया जा सकता है।</value>
+        <comment>bd788127</comment>
+    </data>
+    <data name="RoleRegistry.locked.description" xml:space="preserve">
+        <value>मान सही होने पर भूमिका केवल-पढ़ने के लिए लॉक है और उसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>5ae0abde</comment>
+    </data>
+    <data name="RoleRegistry.createdDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित निर्माण टाइमस्टैम्प। केवल पढ़ने के लिए।</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="RoleRegistry.createdUser.description" xml:space="preserve">
+        <value>इस भूमिका को बनाने वाला उपयोगकर्ता, सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>8ec04d32</comment>
+    </data>
+    <data name="RoleRegistry.updatedUser.description" xml:space="preserve">
+        <value>इस भूमिका को सबसे हाल में अपडेट करने वाला उपयोगकर्ता, सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>fb01581b</comment>
+    </data>
+    <data name="RoleRegistry.updatedDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित सबसे हाल के अपडेट का टाइमस्टैम्प। केवल पढ़ने के लिए।</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="RoleRegistry.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित संस्करण संख्या, हर अपडेट पर बढ़ती है। केवल पढ़ने के लिए।</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistryPermission.permissionSpecificationId.description" xml:space="preserve">
+        <value>भूमिका को दी जा रही अनुमति विनिर्देश का पहचानकर्ता -- वही पूर्णांक जिसके विरुद्ध हर सेवा की अनुमति जाँच हार्डकोड है। अनुमति विनिर्देश सूची की किसी मौजूदा पंक्ति का संदर्भ होना चाहिए।</value>
+        <comment>a04fe2e8</comment>
+    </data>
+    <data name="RoleRegistryPermission.active.description" xml:space="preserve">
+        <value>मान सही होने पर यह अनुमति प्रदान लागू होती है। गलत होने पर इसे अनदेखा किया जाता है और भूमिका को अनुमति नहीं मिलती।</value>
+        <comment>f16785e0</comment>
+    </data>
+    <data name="RoleRegistryPermission.locked.description" xml:space="preserve">
+        <value>मान सही होने पर यह प्रदान लॉक है और इसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>51b4242c</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdUser.description" xml:space="preserve">
+        <value>इस पंक्ति को बनाने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति के निर्माण का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedUser.description" xml:space="preserve">
+        <value>इस पंक्ति को अंतिम बार अपडेट करने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedDate.description" xml:space="preserve">
+        <value>इस पंक्ति के अंतिम अपडेट का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="RoleRegistryPermission.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित आशावादी समवर्तिता संस्करण संख्या। केवल पढ़ने के लिए।</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="PermissionSpecification.id.description" xml:space="preserve">
+        <value>इस अनुमति विनिर्देश का सर्वर द्वारा निर्धारित पूर्णांक पहचानकर्ता -- वही पूर्णांक जिसके विरुद्ध हर सेवा की अनुमति जाँचें हार्डकोड हैं। केवल पढ़ने के लिए: सूची डेटाबेस माइग्रेशन से भरी जाती है, इस API से बनाई या संपादित नहीं की जाती।</value>
+        <comment>d881018b</comment>
+    </data>
+    <data name="PermissionSpecification.name.description" xml:space="preserve">
+        <value>अनुमति विनिर्देश का प्रदर्शित नाम, जो भूमिका की अनुमतियाँ देते समय अनुमति ड्रॉपडाउन में दिखता है। केवल पढ़ने के लिए: सूची डेटाबेस माइग्रेशन से भरी जाती है, इस API से बनाई या संपादित नहीं की जाती।</value>
+        <comment>cda60556</comment>
+    </data>
+    <data name="UserRegistry.name.description" xml:space="preserve">
+        <value>उपयोगकर्ता का साइन-इन नाम, जो प्रमाणीकरण पर जारी JSON Web Token के Name क्लेम से मेल खाता है। टेनेंट के भीतर अद्वितीय।</value>
+        <comment>1114b6a1</comment>
+    </data>
+    <data name="UserRegistry.roleRegistryGuid.description" xml:space="preserve">
+        <value>उस भूमिका रजिस्ट्री का पहचानकर्ता जिसे यह उपयोगकर्ता सौंपा गया है। उपयोगकर्ता का टेनेंट और उसकी अनुमतियाँ तय करता है।</value>
+        <comment>f99c9842</comment>
+    </data>
+    <data name="UserRegistry.email.description" xml:space="preserve">
+        <value>उपयोगकर्ता का ईमेल पता, जिसका उपयोग खाताधारक की पहचान के लिए होता है। अस्थायी पासवर्ड पहुँचाने के लिए उपयोग नहीं होता, जो रीसेट करने वाले को एक बार लौटाया जाता है।</value>
+        <comment>2767b97d</comment>
+    </data>
+    <data name="UserRegistry.email.placeholder" xml:space="preserve">
+        <value>name@example.com</value>
+        <comment>7b17fb0b</comment>
+    </data>
+    <data name="UserRegistry.wirePasswordHash.description" xml:space="preserve">
+        <value>मान सही होने पर पासवर्ड रीसेट कार्रवाई द्वारा जारी अस्थायी पासवर्ड को उपयोगकर्ता के Name के साथ अतिरिक्त रूप से सॉल्ट किया जाता है और Argon2 हैशिंग से पहले SHA-256 से हैश किया जाता है ('wire' पासवर्ड प्रारूप जिसकी कुछ क्लाइंट इंटीग्रेशन अपेक्षा करती हैं)। रीसेट करने वाले को पासवर्ड दिखाने का तरीका नहीं बदलता।</value>
+        <comment>13612f72</comment>
+    </data>
+    <data name="UserRegistry.passwordLocked.description" xml:space="preserve">
+        <value>मान सही होने पर बार-बार विफल पासवर्ड प्रयासों के बाद खाता लॉक है और पासवर्ड रीसेट द्वारा लॉक हटाए जाने तक प्रमाणित नहीं हो सकता। यहाँ केवल पढ़ने के लिए; केवल पासवर्ड रीसेट कार्रवाई से हटता है।</value>
+        <comment>6c727df1</comment>
+    </data>
+    <data name="UserRegistry.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति पहचानकर्ता। केवल पढ़ने के लिए।</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="UserRegistry.createdUser.description" xml:space="preserve">
+        <value>इस खाते को बनाने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>7eb019f3</comment>
+    </data>
+    <data name="UserRegistry.createdDate.description" xml:space="preserve">
+        <value>इस खाते के निर्माण का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>2c31adef</comment>
+    </data>
+    <data name="UserRegistry.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित आशावादी समवर्तिता संस्करण संख्या, हर अपडेट पर बढ़ती है। केवल पढ़ने के लिए।</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="UserRegistry.inheritedId.description" xml:space="preserve">
+        <value>किसी पिछली इंस्टॉलेशन की पंक्ति के संरक्षण आयात से लाया गया पहचानकर्ता, यदि यह खाता वहीं से आया हो। अन्यथा न भरा जाता है न उपयोग होता है। केवल पढ़ने के लिए।</value>
+        <comment>cacf7d8d</comment>
+    </data>
+    <data name="UserRegistry.active.description" xml:space="preserve">
+        <value>मान सही होने पर उपयोगकर्ता प्रमाणित हो सकता है। गलत होने पर पासवर्ड सही होने के बावजूद साइन-इन अस्वीकार किया जाता है।</value>
+        <comment>13f02082</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.description" xml:space="preserve">
+        <value>OpenTelemetry काउंटर का नाम जो मिलान होने पर बढ़ता है, उदा. "jube.logcounter.postgres_deadlock"। सक्रिय पंक्तियों में अद्वितीय, अक्षर-भेद रहित। केवल अक्षर, अंक, '.', '_' और '-', OpenTelemetry इंस्ट्रूमेंट नामकरण परंपराओं के अनुसार।</value>
+        <comment>49fd6ad9</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.placeholder" xml:space="preserve">
+        <value>jube.logcounter.postgres_deadlock</value>
+        <comment>415927e2</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.description" xml:space="preserve">
+        <value>एक .NET रेगुलर एक्सप्रेशन जो इस इंस्टेंस तक पहुँचने वाली हर असंरचित लॉग पंक्ति/संदेश पर जाँचा जाता है (ApplicationLogEntry, PostgresLogEntry, ContainerLogEntry, RespSlowOperation, EtcdClusterEvent, PatroniClusterEvent)। हर मिलान Name को एक से बढ़ाता है। कंपाइल होना आवश्यक है -- सहेजते समय जाँचा जाता है, मिलान के समय नहीं। जहाँ पैटर्न अनुमति दे, मिलान रैखिक समय में चलता है; लुकअराउंड, बैकरेफ़रेंस या एटॉमिक ग्रुप वाले पैटर्न प्रति पंक्ति 100 मि.से. तक सीमित बैकट्रैकिंग मैचर पर लौट जाते हैं, और जो नियम लगातार पाँच पंक्तियों पर टाइमआउट हो वह अगले एक-मिनट के रिफ़्रेश तक निलंबित रहता है।</value>
+        <comment>dfb2a18d</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.placeholder" xml:space="preserve">
+        <value>deadlock detected</value>
+        <comment>5561729c</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.active.description" xml:space="preserve">
+        <value>मान सही होने पर यह नियम आने वाली लॉग पंक्तियों पर जाँचा जाता है। गलत होने पर अनदेखा किया जाता है (और उसका काउंटर बस बढ़ना बंद कर देता है -- पंक्ति हटाई नहीं जाती)।</value>
+        <comment>d7167dd5</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.locked.description" xml:space="preserve">
+        <value>मान सही होने पर यह पंक्ति लॉक है और इसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdUser.description" xml:space="preserve">
+        <value>इस पंक्ति को बनाने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति के निर्माण का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedUser.description" xml:space="preserve">
+        <value>इस पंक्ति को अंतिम बार अपडेट करने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedDate.description" xml:space="preserve">
+        <value>इस पंक्ति के अंतिम अपडेट का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित आशावादी समवर्तिता संस्करण संख्या। केवल पढ़ने के लिए।</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.description" xml:space="preserve">
+        <value>उस OpenTelemetry इंस्ट्रूमेंट/काउंटर का सटीक नाम जिसका निर्यात रोकना है, उदा. "jube.engine.logs.warn.count"। पूरा मिलान, अक्षर-भेद रहित -- कोई वाइल्डकार्ड नहीं। केवल अक्षर, अंक, '.', '_', '/' और '-'। सक्रिय पंक्तियों में अद्वितीय। हर इंस्ट्रूमेंट पर लागू, उनमें भी जिन्हें OpenTelemetryLogCounter गतिशील रूप से बनाता है: वहाँ बहिष्कृत नाम कभी बनता ही नहीं, इसलिए कभी बढ़ना शुरू नहीं करता। अन्य सभी पहले से मौजूद नामित काउंटरों के लिए यह केवल उस इंस्ट्रूमेंट पर प्रभावी होता है जो अभी सक्रिय रूप से निर्यात नहीं कर रहा -- जो पहले से निर्यात कर रहा है वह प्रोसेस पुनः आरंभ होने तक जारी रखता है।</value>
+        <comment>7e24ca9e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.placeholder" xml:space="preserve">
+        <value>jube.engine.logs.warn.count</value>
+        <comment>2ddc8a48</comment>
+    </data>
+    <data name="OpenTelemetryExclude.active.description" xml:space="preserve">
+        <value>मान सही होने पर यह बहिष्करण लागू होता है। गलत होने पर इसे अनदेखा किया जाता है (इंस्ट्रूमेंट सामान्य रूप से निर्यात होता है, किसी अन्य बहिष्करण के अधीन)।</value>
+        <comment>7d0dc62e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.locked.description" xml:space="preserve">
+        <value>मान सही होने पर यह पंक्ति लॉक है और इसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdUser.description" xml:space="preserve">
+        <value>इस पंक्ति को बनाने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति के निर्माण का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedUser.description" xml:space="preserve">
+        <value>इस पंक्ति को अंतिम बार अपडेट करने वाला उपयोगकर्ता। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedDate.description" xml:space="preserve">
+        <value>इस पंक्ति के अंतिम अपडेट का टाइमस्टैम्प (UTC)। सर्वर द्वारा निर्धारित। केवल पढ़ने के लिए।</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित आशावादी समवर्तिता संस्करण संख्या। केवल पढ़ने के लिए।</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>सूचनाएँ</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>प्रक्रिया कार्य ईमेल</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>केवल landlord के लिए। क्या इस टेनेंट के लोगों को ईमेल किया जाए जब कोई प्रक्रिया कार्य उनकी प्रतीक्षा कर रहा हो या विलंबित हो गया हो: 0 इंस्टॉलेशन की सेटिंग उपयोग करें (पर्यावरण चर ProcessTaskEmail), 1 चालू, 2 बंद। जो कार्य एक व्यक्ति के पास है उसका ईमेल केवल उसी व्यक्ति को जाता है, और जो कार्य किसी भूमिका को दिया गया है उसका ईमेल भूमिका के सभी लोगों को जाता है। जिसके पास ईमेल पता नहीं है उसे ईमेल नहीं भेजा जाता, और हर व्यक्ति को हर कार्य के बारे में एक बार और विलंब होने पर एक बार और ईमेल भेजा जाता है।</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>प्रक्रिया कार्य ईमेल की भाषा</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>केवल landlord के लिए। इस टेनेंट के लोगों को भेजे जाने वाले प्रक्रिया कार्य ईमेल की भाषा: 0 इंस्टॉलेशन की सेटिंग उपयोग करें (पर्यावरण चर ProcessTaskEmailLanguage), 1 अंग्रेज़ी, 2 पोलिश, 3 अरबी, 4 जॉर्जियाई, 5 इंडोनेशियाई, 6 स्वीडिश, 7 उर्दू, 8 हिन्दी, 9 फ़्रेंच, 10 स्पेनिश। यह टेनेंट की भाषा है, क्योंकि व्यक्ति जिस भाषा में स्क्रीन पढ़ता है वह उसके ब्राउज़र में चुनी जाती है और व्यक्ति के साथ संग्रहीत नहीं होती।</value>
+        <comment>7196c9ef</comment>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>इंस्टॉलेशन की सेटिंग उपयोग करें</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
+        <value>लोगों को उनके कार्यों के बारे में ईमेल करें</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>कार्यों के बारे में कभी ईमेल न करें</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>इंस्टॉलेशन की सेटिंग उपयोग करें</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>स्रोत नोड पर और उसके नोड प्रकार की लेजेंड में बनाया जाने वाला आइकन, जिसे Lucide सेट से चुना जाता है। खाली छोड़ने पर ग्राफ़ कुंजी के नाम से एक आइकन चुन लेता है। जब दो एज परिभाषाएँ एक ही नोड प्रकार को अलग-अलग आइकन देती हैं, तो सबसे छोटे पहचानकर्ता वाली परिभाषा का आइकन लागू होता है।</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>गंतव्य नोड पर और उसके नोड प्रकार की लेजेंड में बनाया जाने वाला आइकन, जिसे Lucide सेट से चुना जाता है। खाली छोड़ने पर ग्राफ़ कुंजी के नाम से एक आइकन चुन लेता है।</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>ग्राफ़ में लिंक पर और लेजेंड में दिखाया जाने वाला आइकन, जिसे Lucide सेट से चुना जाता है। खाली छोड़ने पर लिंक एक सादी रेखा के रूप में दिखाया जाता है।</value>
+        <comment>87dc8e7d</comment>
+    </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>इवेंट</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>क्या करता है</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>प्रक्रिया</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>सहसंबद्ध करने का संदेश</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>प्रक्रिया को दिए जाने वाले चर</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>प्रक्रिया चरण से हुए इवेंट पर प्रतिक्रिया दें (लूप हो सकता है)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>सक्षम</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>प्रति केस एक इंस्टेंस</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>प्रति मिनट शुरुआतें</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>एक साथ इंस्टेंस</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>बाइंडिंग द्वारा प्रबंधित</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>प्रक्रिया चलने के दौरान</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>पहचान</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>ट्रिगर</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>प्रक्रिया</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>सीमाएँ</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>नाम</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>इवेंट</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>क्या करता है</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>प्रक्रिया</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>सक्षम</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>बाइंडिंग द्वारा प्रबंधित</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>प्रक्रिया शुरू करता है</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>प्रतीक्षारत प्रक्रिया को संदेश भेजता है</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>कुछ नहीं</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>केस बंद नहीं किया जा सकता</value>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>सत्य होने पर इस सक्रियण नियम के मेल खाने के परिणामस्वरूप एक BPMN प्रक्रिया शुरू की जाती है। प्रक्रिया बिना केस के चलती है और मेल के Entity Analysis Model Instance Entry Guid से पहचानी जाती है। शैडो मोड में कोई नियम कभी प्रक्रिया शुरू नहीं करता।</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>शुरू की जाने वाली BPMN प्रक्रिया की परिभाषा कुंजी। EnableProcess के सत्य होने पर आवश्यक, अधिकतम 64 वर्ण, और प्रक्रिया का एक स्वीकृत संस्करण होना चाहिए।</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति का एक-मिनट का नमूना लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>बैकग्राउंड जॉब का स्थायी नाम, उदा. CachePruneTask, GraphJobs:Build या Purge:OpenTelemetryMetric। जॉब ने कुछ न किया हो तब भी हर मिनट एक पंक्ति लिखी जाती है।</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसने यह पंक्ति लिखी।</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>जब तक जॉब का लूप या सेवा चल रही है तब तक 1, समाप्त होने या विफल होने पर 0। जो जॉब हमेशा चलनी चाहिए उस पर 0 का अर्थ है कि जॉब मृत है: कारण के लिए LastError और LastFailedDate देखें।</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>नमूना लेते समय इस जॉब नाम वाले कितने लूप या टास्क अभी चल रहे हैं।</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>इस मिनट में पूरे हुए चक्र या आइटम, सफल हों या नहीं।</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>इस मिनट के वे रन जो विफल हुए।</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>इस मिनट के वे रन जिनके पास करने को कुछ नहीं था या जिन्होंने अपना काम टाल दिया।</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>इस मिनट में प्रोसेस की गई चीज़ें, उदा. हटाई गई पंक्तियाँ, खाली किए गए इवेंट या आगे भेजे गए संदेश।</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>इस मिनट में पूरे हुए रन में लगे कुल मिलीसेकंड; औसत के लिए Runs से भाग दें।</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>इस मिनट में पूरा हुआ सबसे धीमा एकल रन, मिलीसेकंड में।</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>नमूना लेते समय सबसे पुराना जारी रन कितनी देर से चल रहा था, मिलीसेकंड में; कोई जारी न हो तो 0। जॉब के सामान्य अधिकतम से बहुत अधिक मान का अर्थ है कि जॉब अटकी हुई है।</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>नमूना लेने तक लगातार कितने रन विफल हुए थे; अगली सफलता पर शून्य हो जाता है। 3 या अधिक वाली जॉब के बारे में लॉग में चेतावनी दी जाती है।</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>सबसे हालिया रन शुरू होने का UTC समय, यदि नोड शुरू होने के बाद कोई हुआ हो।</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>सबसे हालिया रन पूरा होने का UTC समय, यदि नोड शुरू होने के बाद कोई हुआ हो।</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>सबसे हालिया विफलता या अप्रत्याशित समाप्ति का UTC समय, यदि नोड शुरू होने के बाद कोई हुई हो।</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>सबसे हाल की विफलता की श्रेणी और उसके बाद एक संदर्भ, उदाहरण के लिए DatabaseTimeout (ref 1a2b3c4d); अपवाद का पाठ कभी नहीं। पूरी त्रुटि खोजने के लिए एप्लिकेशन लॉग में संदर्भ खोजें।</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति का एक-मिनट का अंतराल लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>स्टेटमेंट चलाने वाले कॉलर का स्थायी नाम, उदा. AskJooby, DashboardCard, CaseForm या Other। पंक्तियाँ केवल उन अंतरालों के लिए होती हैं जिनमें कंज़्यूमर ने कुछ चलाया।</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसने यह पंक्ति लिखी।</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>इस अंतराल में चलाए गए स्टेटमेंट, परिणाम चाहे जो हो।</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जो टाइमआउट या रद्दीकरण के अलावा किसी भी कारण से विफल हुए।</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जिन्हें स्टेटमेंट टाइमआउट (SQLSTATE 57014) या क्लाइंट कमांड टाइमआउट ने रोका।</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जिन्हें कॉलर ने रद्द किया, उदा. बंद किया गया ब्राउज़र टैब या शटडाउन।</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जिनका परिणाम पंक्ति सीमा के कारण छोटा कर दिया गया या अस्वीकार कर दिया गया।</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>इस अंतराल में स्टेटमेंट द्वारा लौटाई गई पंक्तियाँ।</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>स्टेटमेंट चलाने में लगे कुल मिलीसेकंड; औसत के लिए Executions से भाग दें।</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>इस अंतराल का सबसे धीमा एकल स्टेटमेंट, मिलीसेकंड में।</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति का एक-मिनट का नमूना लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>क्यू, बफ़र, बैकलॉग या गेज का स्थायी नाम, उदा. CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses या ConnectionPool:Busy। क्यू खाली होने पर भी हर मिनट एक पंक्ति लिखी जाती है।</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसने यह पंक्ति लिखी।</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>नमूना लेते समय प्रतीक्षारत आइटम: ProcessOutbox क्यू के लिए पंक्तियाँ, AMQP क्यू के लिए संदेश। AMQP :Consumers और ConnectionPool गेज के लिए यह स्वयं गेज का मान है।</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>इस मिनट में देखी गई सबसे अधिक डेप्थ, जहाँ क्यू इसे कम लागत में ट्रैक करती है; अन्यथा Depth के बराबर।</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>इस मिनट में जोड़े गए आइटम, जहाँ क्यू पहले से उन्हें गिनती है; अन्यथा 0।</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>इस मिनट में निकाले गए आइटम, जहाँ क्यू पहले से उन्हें गिनती है; अन्यथा 0।</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>इस मिनट में क्यू भरी होने के कारण अस्वीकार या त्यागे गए आइटम, जहाँ क्यू पहले से उन्हें गिनती है; अन्यथा 0। 0 से अधिक किसी भी मान का अर्थ है कि काम खो गया।</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>नमूना लेते समय सबसे पुराने प्रतीक्षारत आइटम की आयु मिलीसेकंड में, जहाँ ज्ञात हो; जहाँ क्यू यह नहीं बता सकती वहाँ खाली।</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>प्रूनिंग पास शुरू होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का नाम जिसका पेलोड कैश प्रून किया गया; मॉडल अब मौजूद न हो तो खाली।</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>वह संदर्भ तिथि जिसे प्रूनिंग पास ने यह तय करते समय अपना 'अभी' माना कि कौन सी प्रविष्टियाँ समाप्त हो चुकी हैं।</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>इस पास ने पेलोड कैश से कितनी समाप्त सॉर्टेड-सेट प्रविष्टियाँ हटाईं।</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे पुरानी प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे नई प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>पास पूरा होने का UTC समय; चलते समय या बिना पूरा हुए समाप्त होने पर खाली।</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>पंक्ति बनने से बैच पूरा होने तक बैच में कितना समय लगा, मिलीसेकंड में; बैच अधूरा हो या कभी पूरा न हुआ हो तो खाली।</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का पहचानकर्ता जिसका पेलोड कैश प्रून किया गया।</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>प्रूनिंग पास शुरू होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का नाम जिसका नवीनतम-पेलोड कैश प्रून किया गया; मॉडल अब मौजूद न हो तो खाली।</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>उस नवीनतम काउंट का नाम जिसे पास ने प्रून किया। यह कॉन्फ़िगर किया हुआ काउंटर नाम है, ट्रांज़ैक्शन से लिया गया कोई मान कभी नहीं।</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>वह संदर्भ तिथि जिसे प्रूनिंग पास ने यह तय करते समय अपना 'अभी' माना कि कौन सी प्रविष्टियाँ समाप्त हो चुकी हैं।</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>इस पास ने नवीनतम-पेलोड कैश से कितनी समाप्त सॉर्टेड-सेट प्रविष्टियाँ हटाईं।</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे पुरानी प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे नई प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>पास पूरा होने का UTC समय; चलते समय या बिना पूरा हुए समाप्त होने पर खाली।</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>पंक्ति बनने से बैच पूरा होने तक बैच में कितना समय लगा, मिलीसेकंड में; बैच अधूरा हो या कभी पूरा न हुआ हो तो खाली।</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का पहचानकर्ता जिसका नवीनतम-पेलोड कैश प्रून किया गया।</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>हटाने का पास शुरू होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>उस TTL काउंटर का नाम जिसकी समाप्त प्रविष्टियाँ हटाई गईं; काउंटर अब मौजूद न हो तो खाली।</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का नाम जिससे TTL काउंटर संबंधित है; मौजूद न हो तो खाली।</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>वह संदर्भ तिथि जिसे हटाने के पास ने यह तय करते समय अपना 'अभी' माना कि कौन सी प्रविष्टियाँ समाप्त हो चुकी हैं।</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>इस पास ने कैश से कितनी समाप्त हैश-सेट प्रविष्टियाँ हटाईं।</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे पुरानी प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे नई प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>पास पूरा होने का UTC समय; चलते समय या बिना पूरा हुए समाप्त होने पर खाली।</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>पंक्ति बनने से बैच पूरा होने तक बैच में कितना समय लगा, मिलीसेकंड में; बैच अधूरा हो या कभी पूरा न हुआ हो तो खाली।</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>उस TTL काउंटर का पहचानकर्ता जिसकी समाप्त प्रविष्टियाँ हटाई गईं।</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>इस कुंजी के काउंटर फ़्लश किए जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसके लोकल कैश से ये काउंटर संबंधित हैं; कैश इंस्टेंस पंक्ति न रही हो तो खाली।</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>वह संरचनात्मक कैश कुंजी जिससे काउंटर संबंधित हैं, उदा. Payload:&lt;model id&gt;:&lt;identifier&gt;। ट्रांज़ैक्शन का मान कभी नहीं।</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के अनुरोध।</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के वे अनुरोध जो लोकल कैश में नहीं मिले और रिमोट कैश तक गए।</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के कैश किए गए मानों को अनपैक करने में लगा कुल समय, माइक्रोसेकंड में।</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के लोकल कैश पर लागू किए गए हैश-सेट सब्सक्रिप्शन इवेंट।</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी पर लागू की गई हैश रिमूवल।</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से वे हैश रिमूवल जिन्हें लोकल कैश में कुछ नहीं मिला।</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से सब्सक्रिप्शन के माध्यम से प्राप्त हैश रिमूवल।</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से वे सब्सक्रिप्शन हैश रिमूवल जिन्हें लोकल कैश में कुछ नहीं मिला।</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से वे अनुरोध जो लोकल और रिमोट दोनों कैश में नहीं मिले।</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>इन लोकल कैश आँकड़ों के फ़्लश किए जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसके लोकल कैश से ये आँकड़े संबंधित हैं; कैश इंस्टेंस पंक्ति न रही हो तो खाली।</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>फ़्लश के समय लोकल कैश का आकार, बाइट में।</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>फ़्लश के समय लोकल कैश में प्रविष्टियों की संख्या।</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से पढ़े गए बाइट।</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से की गई रीड।</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश में जोड़े गए बाइट।</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश में जोड़ी गई प्रविष्टियाँ।</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से हटाए गए बाइट।</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से हटाई गई प्रविष्टियाँ।</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से कैश भरा होने के कारण least-recently-used नीति द्वारा निकाले गए बाइट।</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से कैश भरा होने के कारण least-recently-used नीति द्वारा निकाली गई प्रविष्टियाँ।</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से अपडेट द्वारा बदले गए बाइट।</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से अपडेट द्वारा बदली गई प्रविष्टियाँ।</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>इस अवलोकन के लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसके हैश कैश असेंबली का वर्णन ये आँकड़े करते हैं; इंस्टेंस पंक्ति न रही हो तो खाली।</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>इस अवलोकन के समय नोड के पास कितनी कंपाइल की हुई हैश-कैश असेंबली थीं।</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>उन असेंबली का कुल आकार, बाइट में।</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>निष्पादन दर्ज किए जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>जिस डैशबोर्ड डेटासोर्स को चलाया गया उसका नाम; डेटासोर्स अब मौजूद न हो तो खाली।</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>उस डैशबोर्ड का नाम जिससे डेटासोर्स संबंधित है; मौजूद न हो तो खाली।</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसकी ओर से डेटासोर्स चलाया गया।</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>कोई त्रुटि दर्ज न होने पर Succeeded, त्रुटि स्टेटमेंट या कमांड टाइमआउट होने पर Timed out, अन्यथा Failed।</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>निष्पादन द्वारा लौटाए गए रिकॉर्ड की संख्या, विफलता के लिए 0।</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>निष्पादन में कितना समय लगा, मिलीसेकंड में, विफल या टाइमआउट हुए निष्पादन सहित।</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>विफल निष्पादन की श्रेणी: Timeout जब कथन की समय-सीमा ने उसे रोका, RowLimit जब परिणाम या कोई मान आकार सीमा से अधिक था, अन्यथा Failed; सफलता पर खाली। त्रुटि का पाठ यहाँ कभी नहीं लौटाया जाता और पैरामीटर मान कभी दर्ज नहीं किए जाते।</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>स्टेटमेंट पूरा होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसकी Ask Jooby बातचीत ने स्टेटमेंट चलाया।</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>स्टेटमेंट चलने पर Succeeded, डेटाबेस या क्लाइंट के प्रतीक्षा छोड़ देने पर Timed out, अन्यथा Failed। त्रुटि पाठ स्वयं नहीं दिखाया जाता।</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>स्टेटमेंट द्वारा लौटाई गई पंक्तियों की संख्या, विफलता के लिए 0।</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>स्टेटमेंट में कितना समय लगा, मिलीसेकंड में, विफल या टाइमआउट हुए स्टेटमेंट सहित।</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>इस पंक्ति का नमूना लेते समय इन-मेमोरी इनवोक कतार में प्रतीक्षा कर रहे असिंक्रोनस मॉडल इनवोकेशन की संख्या।</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>इस पंक्ति का नमूना लेते समय अपने उत्तर की प्रतीक्षा कर रहे असिंक्रोनस कॉलबैक की संख्या।</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>इस पंक्ति का नमूना लेते समय उन इम्प्लिसिट असिंक्रोनस इनवोकेशन की संख्या जिनकी रीकॉल में देरी हो चुकी थी।</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>उपयोगकर्ता लॉगिन</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>आईडी</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>बनाने की तिथि</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>उपयोगकर्ता</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>विफल</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>प्रमाणीकरण प्रकार</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>योजना</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>विफलता प्रकार</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>विफलता का कारण</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>विफलता संदेश</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>दूरस्थ आईपी</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>स्थानीय आईपी</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>उपयोगकर्ता एजेंट</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>उपयोगकर्ता, आईपी, उपयोगकर्ता एजेंट, विफलता संदेश में शामिल</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>उपयोगकर्ता लॉगआउट</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>आईडी</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>लॉगआउट समय</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>उपयोगकर्ता</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>किरायेदार</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>कारण</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>कारण</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>परिणाम</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>परिणाम</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>दूरस्थ आईपी</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>स्थानीय आईपी</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>उपयोगकर्ता एजेंट</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>सत्र शुरू</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>सत्र</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>द्वारा समाप्त</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>संदेश</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>उपयोगकर्ता, द्वारा समाप्त, आईपी, उपयोगकर्ता एजेंट, संदेश में शामिल</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>आवंटित नहीं</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>आवंटित</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>प्रारंभिक गणना</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>प्रसंस्करण जारी</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>पूर्ण</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>विफल</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>मॉडल</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>से</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>तक</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>राशि</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>"तक" उसी प्रकार की चीज़ है जो "से" है</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>दूसरे नाम वाले नोड से जोड़ें</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>"से" वही है जो</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>"तक" वही है जो</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>जोड़ता है</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>मॉडल</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>से</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>तक</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>वह मॉडल जिसके लेन-देन से यह एज बनती है। से, तक और राशि इसी मॉडल के फ़ील्ड हैं। जब दो मॉडल की एज एक ही नोड का नाम लेती हैं, तो वे उसी नोड को भरते हैं।</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>सही होने पर "तक" का मान "से" वाले नोड के अंतर्गत रखा जाता है, जैसे एक खाता दूसरे खाते को भुगतान करे, ताकि शृंखलाएँ जुड़ें। जो कॉलर न यह भेजता है और न "दूसरे नाम वाले नोड से जोड़ें", उसके From Node Key और To Node Key जैसे भेजे गए वैसे ही सहेजे जाते हैं।</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>सही होने पर "से" या "तक" को इस ग्राफ़ के किसी दूसरे नाम वाले मौजूदा नोड के अंतर्गत रखा जा सकता है, जब दो मॉडल एक ही चीज़ को अलग नाम देते हैं।</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>आर्काइव की गई संदर्भ तिथियों की उस विंडो की शुरुआत जिसे रन ने पढ़ा। दर्ज न होने पर Null। सर्वर द्वारा निर्धारित; यह प्रति तब ली गई जब इंजन ने रन को अपने हाथ में लिया।</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>आर्काइव की गई संदर्भ तिथियों की उस विंडो का अंत जिसे रन ने पढ़ा। दर्ज न होने पर Null। सर्वर द्वारा निर्धारित; यह प्रति तब ली गई जब इंजन ने रन को अपने हाथ में लिया।</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>टाइमस्टैम्प (UTC) जिस पर या जिससे पहले Archive रिकॉर्ड का बनना आवश्यक था ताकि रन उसे पढ़े। सर्वर द्वारा निर्धारित; यह प्रति तब ली गई जब इंजन ने रन को अपने हाथ में लिया।</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>नियम का वह रूप जिसका रन ने उपयोग किया: 1 = Builder, 2 = Coder। सर्वर द्वारा निर्धारित; यह प्रति तब ली गई जब इंजन ने रन को अपने हाथ में लिया।</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>नियम का वह पाठ जिससे रन ने हर रिकॉर्ड की जाँच की। सर्वर द्वारा निर्धारित; यह प्रति तब ली गई जब इंजन ने रन को अपने हाथ में लिया।</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>विंडो के रिकॉर्डों का वह प्रतिशत (0-100) जो नियम की जाँच से पहले चुना गया। सर्वर द्वारा निर्धारित; यह प्रति तब ली गई जब इंजन ने रन को अपने हाथ में लिया।</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>मेल खाने वाले उन Archive रिकॉर्डों की संख्या जिनका रीप्ले भिन्न था और जिन्हें फिर से लिखा गया। सर्वर द्वारा निर्धारित।</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>मेल खाने वाले उन Archive रिकॉर्डों की संख्या जिनका रीप्ले आर्काइव किए गए रिकॉर्ड के बराबर था। सर्वर द्वारा निर्धारित।</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>मेल खाने वाले उन Archive रिकॉर्डों की संख्या जिन्हें वैसे ही छोड़ा गया क्योंकि रीप्ले किसी Gateway Rule से मेल नहीं खाया। सर्वर द्वारा निर्धारित।</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>मेल खाने वाले उन Archive रिकॉर्डों की संख्या जहाँ किसी abstraction ने अपना आर्काइव किया गया मान रखा या आंशिक इतिहास पर गणना की गई। सर्वर द्वारा निर्धारित।</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>विफल रन क्यों विफल हुआ: 1 = अप्रत्याशित त्रुटि, 2 = नियम लोड नहीं हुआ, 3 = नियम खाली या पार्स न हुआ, 4 = नियम कंपाइल नहीं हुआ, 5 = कोई Match फ़ंक्शन नहीं, 6 = अंतराल मान्य नहीं। रन विफल न होने पर Null। सर्वर द्वारा निर्धारित।</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>कॉल करने वाले की भाषा में FailureCategoryId का वाक्य। रन विफल न होने पर Null। सर्वर द्वारा निर्धारित।</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>केस घटनाएँ</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>लागू होता है</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>प्रक्रिया निर्णय</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>अनुमोदन प्रक्रियाएँ</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>प्रक्रिया</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>प्रक्रिया</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>सक्षम</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>सक्षम</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>कार्य पूरा करने वाले आवश्यक लोग</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>कार्य पूरा करने वाले आवश्यक लोग</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>प्रक्रिया के साथ अनुमोदन और अस्वीकार भी काम करते हैं</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>अनुमोदन</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>वह BPMN प्रक्रिया जो इस मॉडल के बदलावों का अनुमोदन संभालती है। इसका नवीनतम संस्करण अनुमोदित होना चाहिए।</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>False अनुमोदन प्रक्रिया को हटाए बिना बंद करता है।</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>अनुरोधकर्ता के अलावा कितने अलग लोगों को अनुमोदन चरण के कार्य करने से पहले कार्य पूरा करना होगा, 1 से 10। आरेख अधिक माँग सकता है, कम कभी नहीं।</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>क्या सामान्य अनुमोदन और अस्वीकार बटन प्रक्रिया के साथ भी काम करते हैं।</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>रिलीज़ हुक का प्रदर्शित नाम, जो रोके गए भुगतान को रिलीज़ करने वाले को दिखाया जाता है।</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>जैसे तेज़ भुगतान रिलीज़</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>यह रिलीज़ हुक किस लिए है, इसका वैकल्पिक मुक्त-पाठ विवरण, जो उपयोगकर्ता दर्ज करता है। Ask Jooby टूल्स को लौटाया जाता है। अधिकतम 500 वर्ण।</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>चालू होने पर रिलीज़ हुक का उपयोग मॉडल के केसों के रोके गए भुगतानों को रिलीज़ या अस्वीकार करने के लिए होता है। बदलाव स्वीकृति के बाद लागू होता है।</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>चालू होने पर रिलीज़ हुक केवल पढ़ने के लिए लॉक होता है और उसे संपादित या हटाया नहीं जा सकता।</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>रोके गए लेनदेन के पेलोड के किसी फ़ील्ड का वैकल्पिक नाम, जो तय करता है कि यह रिलीज़ हुक उसे संभाले या नहीं, जैसे स्रोत प्रणाली। ऐसे हुक के लिए खाली छोड़ें जो हर वह लेनदेन संभाले जिसे कोई अधिक विशिष्ट हुक नहीं संभालता।</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>जैसे SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>वह मान जिसके बराबर SourceField में नामित पेलोड फ़ील्ड होना चाहिए, अक्षरों के केस को अनदेखा करते हुए, ताकि यह रिलीज़ हुक लेनदेन को संभाले। SourceField देने पर आवश्यक।</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>जैसे FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>भुगतान रिलीज़ करने के लिए बुलाया जाने वाला URL; केवल ठीक 200 वाला उत्तर रिलीज़ माना जाता है। स्कीम, होस्ट और पोर्ट अक्षरशः लिखे होने चाहिए। टोकन [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@] और [@Hold.EntryGuid@] केवल पाथ और क्वेरी में अनुमत हैं।</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>भुगतान अस्वीकार करने के लिए बुलाया जाने वाला वैकल्पिक URL, ReleaseUrl के ही नियमों के अधीन। खाली होने पर कुछ बुलाए बिना अस्वीकृति दर्ज की जाती है।</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>कॉल के लिए प्रयुक्त HTTP विधि: 1 = POST, 2 = GET।</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>POST के लिए वैकल्पिक बॉडी टेम्पलेट। URL के टोकन तथा [@Decision.Action@], [@Decision.Reason@] और [@Decision.User@] उपयोग किए जा सकते हैं और हर मान JSON के लिए एस्केप किया जाता है। खाली होने पर एक निश्चित JSON बॉडी भेजी जाती है।</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>क्रेडेंशियल ले जाने वाले अनुरोध हेडर का वैकल्पिक नाम, जैसे Authorization या X-Api-Key। CredentialVariable के साथ सेट किया जाता है।</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>क्रेडेंशियल रखने वाले एनवायरनमेंट वेरिएबल का वैकल्पिक नाम। इसे JUBE_HOOK_T से शुरू होना चाहिए, फिर टेनेंट की संख्या और अंडरस्कोर। क्रेडेंशियल स्वयं कभी कॉन्फ़िगरेशन में संग्रहीत नहीं होता।</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित निर्माण समय। केवल पढ़ने के लिए।</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित उपयोगकर्ता जिसने यह रिलीज़ हुक बनाया। केवल पढ़ने के लिए।</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित उपयोगकर्ता जिसने इस रिलीज़ हुक को अंतिम बार अद्यतन किया। केवल पढ़ने के लिए।</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित अंतिम अद्यतन का समय। केवल पढ़ने के लिए।</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित संस्करण संख्या, जो हर अद्यतन पर बढ़ती है। केवल पढ़ने के लिए।</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>साक्ष्य पर भरोसा</value>
+  </data>
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>परिवेश का डिफ़ॉल्ट</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>ओवरलैप छूट</value>
+  </data>
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>परिवेश का डिफ़ॉल्ट</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>पूर्व मामले</value>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>परिवेश का डिफ़ॉल्ट</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>पूर्व पुष्टि दर</value>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>परिवेश का डिफ़ॉल्ट</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>चालू होने पर इस हुक द्वारा संभाले गए भुगतान के रिलीज़ या अस्वीकृति के बाद संदेश भेजा जाता है। भुगतानकर्ता को बताने से पहले सोचें: मनी लॉन्ड्रिंग के संदेह पर रोके गए भुगतान के बारे में बताना गैरकानूनी हो सकता है, इसलिए इसे बंद रखें या तटस्थ शब्द प्रयोग करें।</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>संदेश का चैनल: 1 ईमेल, 2 SMS। EnableNotification चालू होने पर आवश्यक।</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>संदेश कहाँ भेजा जाए: ईमेल पते या टेलीफ़ोन नंबर। [@Payload.Email@] जैसे टोकन से ठीक एक मिलना चाहिए। EnableNotification चालू होने पर आवश्यक।</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>रिलीज़ के बाद भेजे गए ईमेल का विषय।</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>रिलीज़ के बाद संदेश का मुख्य भाग; कुछ न भेजने के लिए खाली छोड़ें। [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] और [@Decision.Action@] टोकन प्रयोग हो सकते हैं। कारण और निर्णय लेने वाला उपयोगकर्ता कभी उपलब्ध नहीं।</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>अस्वीकृति के बाद भेजे गए ईमेल का विषय।</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>अस्वीकृति के बाद संदेश का मुख्य भाग; कुछ न भेजने के लिए खाली छोड़ें। रिलीज़ वाले वही टोकन प्रयोग हो सकते हैं।</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>आपका भुगतान भेज दिया गया है</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>आपका भुगतान [@Payload.PaymentId@] भेज दिया गया है।</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>आपके भुगतान के बारे में</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>आपका भुगतान [@Payload.PaymentId@] नहीं भेजा गया। कृपया हमसे संपर्क करें।</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>होल्ड अवधि की इकाई: h घंटे, d दिन। केवल रोकने वाली रेंज के लिए। HoldPeriodValue के साथ भेजें।</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>होल्ड के बाद HoldPeriodInterval की कितनी इकाइयों में भुगतान रिलीज़ या अस्वीकार हो जाना चाहिए, अधिकतम 365 दिन। रोका गया भुगतान नियत समय दिखाता है और बीतने पर सबसे पहले सूचीबद्ध होता है; अपने आप कुछ रिलीज़ या अस्वीकार नहीं होता। खाली का अर्थ कोई नियत समय नहीं।</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>नियत समय न हो तो खाली</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>भूमिकाएँ तय करती हैं कि कौन से उपयोगकर्ता इस मॉडल को लेन-देन भेज सकते हैं और किनकी रिपोर्टिंग क्वेरी इसका डेटा देखती हैं। वे कॉन्फ़िगरेशन में मॉडल को नहीं छिपातीं।</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>भूमिकाएँ तय करती हैं कि किसी केस पर काम करते समय इसे कौन देखता और उपयोग करता है।</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>भूमिकाएँ तय करती हैं कि इसे कौन खोल सकता है।</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>निगरानी सीमा</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>निगरानी सीमा</value>
+  </data>
+    <data name="option.GraphEdgeKind.IdentityLink" xml:space="preserve">
+        <value>पहचान लिंक</value>
+    </data>
+    <data name="option.GraphEdgeKind.MoneyFlow" xml:space="preserve">
+        <value>धन प्रवाह</value>
+    </data>
+    <data name="option.GraphEdgeKind.Ownership" xml:space="preserve">
+        <value>स्वामित्व</value>
+    </data>
+    <data name="option.GraphEdgeKind.Resolution" xml:space="preserve">
+        <value>समाधान</value>
+    </data>
+    <data name="option.GraphEdgeKind.Case" xml:space="preserve">
+        <value>मामला</value>
+    </data>
+</root>

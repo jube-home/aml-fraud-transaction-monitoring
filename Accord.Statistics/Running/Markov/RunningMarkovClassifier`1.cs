@@ -135,15 +135,12 @@ namespace Accord.Statistics.Running
         /// </summary>
         public void Clear()
         {
-            for (var i = 0; i < models.Length; i++)
+            foreach (var model in models)
             {
-                models[i].Clear();
+                model.Clear();
             }
 
-            if (threshold != null)
-            {
-                threshold.Clear();
-            }
+            threshold?.Clear();
 
             for (var i = 0; i < Responses.Length; i++)
             {
@@ -161,7 +158,7 @@ namespace Accord.Statistics.Running
         /// <param name="value">The value to be registered.</param>
         public void Push(double value)
         {
-            Push(new[] { value });
+            Push([value]);
         }
 
         /// <summary>
@@ -175,7 +172,7 @@ namespace Accord.Statistics.Running
         /// <param name="value">The value to be checked.</param>
         public int Peek(double value, out double logLikelihood)
         {
-            return Peek(new[] { value }, out logLikelihood);
+            return Peek([value], out logLikelihood);
         }
 
         /// <summary>

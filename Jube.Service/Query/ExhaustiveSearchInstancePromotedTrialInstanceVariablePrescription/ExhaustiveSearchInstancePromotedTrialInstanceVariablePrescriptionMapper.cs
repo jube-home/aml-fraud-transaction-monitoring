@@ -37,13 +37,16 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariab
                 Sensitivity = FiniteNumber.Of(source.Sensitivity),
                 Positive = source.Positive,
                 PromotedTrialInstanceVariableId = source.PromotedTrialInstanceVariableId,
-                HistogramValues = source.HistogramValues.Select(h =>
-                    new ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionHistogramValueDto
-                    {
-                        Frequency = h.Frequency,
-                        Bin = h.Bin,
-                        BinEnd = h.BinEnd
-                    }).ToList()
+                HistogramValues =
+                [
+                    .. source.HistogramValues.Select(h =>
+                        new ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionHistogramValueDto
+                        {
+                            Frequency = h.Frequency,
+                            Bin = h.Bin,
+                            BinEnd = h.BinEnd
+                        })
+                ]
             };
         }
 
@@ -51,7 +54,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariab
             IEnumerable<GetExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionQueryDto>
                 source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

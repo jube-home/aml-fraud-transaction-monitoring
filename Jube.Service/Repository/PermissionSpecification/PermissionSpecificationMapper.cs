@@ -29,6 +29,6 @@ namespace Jube.Service.Repository.PermissionSpecification
             };
 
         public static List<PermissionSpecificationDto> ToDto(IEnumerable<SpecificationPoco> source) =>
-            source.Select(specification => ToDto(specification)).ToList();
+            [.. source.Select(specification => ToDto(specification))];
     }
 }

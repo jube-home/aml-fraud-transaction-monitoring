@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220429124938)]
-    public class AddAddEntityAnalysisModelProcessingCounterTableIndex : Migration
+    public class AddAddEntityAnalysisModelProcessingCounterTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

@@ -414,7 +414,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Imbalance = classImbalance
             }).ToArray();
 
-            return BinaryEvaluationEngine.Evaluate(configs, counts.Select(k => "NeighbourCount=" + k).ToArray(), inputs,
+            return BinaryEvaluationEngine.Evaluate(configs, [.. counts.Select(k => "NeighbourCount=" + k)], inputs,
                 labels, variableNames, options, cancellationToken);
         }
 
@@ -497,7 +497,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             }).ToArray();
 
             return BinaryEvaluationEngine.Evaluate(configs,
-                values.Select(c => "Complexity=" + LearnerConfig.Format(c)).ToArray(),
+                [.. values.Select(c => "Complexity=" + LearnerConfig.Format(c))],
                 inputs, labels, variableNames, options, cancellationToken);
         }
 

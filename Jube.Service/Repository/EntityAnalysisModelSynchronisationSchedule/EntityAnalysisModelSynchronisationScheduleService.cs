@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using FluentValidation.Results;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Filter;
@@ -27,7 +28,6 @@ using Jube.Service.Security;
 using Jube.Validations.Repository.EntityAnalysisModelSynchronisationSchedule;
 using log4net;
 using Microsoft.Extensions.Localization;
-using SchedulePoco = Jube.Data.Poco.EntityAnalysisModelSynchronisationSchedule;
 using ScheduleRepository = Jube.Data.Repository.EntityAnalysisModelSynchronisationScheduleRepository;
 
 namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
@@ -37,6 +37,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
         private const int MaxListTake = 200;
         private static readonly int[] permissions = [5];
         private readonly ILog auditLog;
+        private readonly DynamicEnvironment.DynamicEnvironment? dynamicEnvironment;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly ScheduleRepository repository;
@@ -48,8 +49,10 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
 
         private EntityAnalysisModelSynchronisationScheduleService(DbContext dbContext, string userName,
             int tenantRegistryId, PermissionValidation permissionValidation, ILog log, ILog auditLog,
-            IServiceChangeBus serviceChangeBus, IStringLocalizer strings)
+            IServiceChangeBus serviceChangeBus, IStringLocalizer strings,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment)
         {
+            this.dynamicEnvironment = dynamicEnvironment;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -68,12 +71,22 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
             IServiceChangeBus serviceChangeBus, CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token);
+                LogManager.GetLogger("Jube.Audit"), token: token);
         }
 
-        internal static async Task<EntityAnalysisModelSynchronisationScheduleService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default)
+        public static Task<EntityAnalysisModelSynchronisationScheduleService> CreateAsync(DbContext dbContext,
+            string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            CancellationToken token = default)
+        {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, token);
+        }
+
+        internal static async Task<EntityAnalysisModelSynchronisationScheduleService> CreateAsync(DbContext dbContext,
+            string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, ILog auditLog,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(EntityAnalysisModelSynchronisationScheduleResources));
 
@@ -107,15 +120,21 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
                 .ConfigureAwait(false);
 
             return new EntityAnalysisModelSynchronisationScheduleService(dbContext, userName,
-                resolvedTenantRegistryId.Value, permissionValidation, log, auditLog, serviceChangeBus, strings);
+                resolvedTenantRegistryId.Value, permissionValidation, log, auditLog, serviceChangeBus, strings,
+                dynamicEnvironment);
         }
 
         [Description("Returns the most recently scheduled model-synchronisation row for the caller's tenant -- " +
                      "the date and time every node in the cluster is next expected to synchronise its compiled " +
-                     "models by. Returns null when no synchronisation has ever been scheduled for the tenant.")]
+                     "models by. When a model is given, the newest row that applies to that model is returned: " +
+                     "either one scheduled for that model alone or one scheduled for the whole tenant. Without a " +
+                     "model only whole-tenant rows are considered. Returns null when nothing applicable has ever " +
+                     "been scheduled.")]
         [ServiceOperation("EntityAnalysisModelSynchronisationScheduleGetCurrent", OperationKind.Read,
             Idempotent = true)]
         public async Task<EntityAnalysisModelSynchronisationScheduleDto?> GetCurrentAsync(
+            [Description("Optional model to find the current schedule for; omit for the whole tenant.")]
+            int? entityAnalysisModelId = null,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelSynchronisationSchedule", "GetCurrent", userName,
@@ -129,7 +148,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
             try
             {
                 EnsurePermitted("EntityAnalysisModelSynchronisationSchedule.GetCurrent");
-                var schedulePoco = await repository.GetCurrentAsync(token).ConfigureAwait(false);
+                var schedulePoco = await repository.GetCurrentAsync(entityAnalysisModelId, token)
+                    .ConfigureAwait(false);
 
                 if (schedulePoco == null)
                 {
@@ -398,10 +418,12 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
         }
 
         [Description("Schedules model synchronisation across the cluster for the caller's tenant. When " +
+                     "EntityAnalysisModelId is given only that model is synchronised and the tenant's other " +
+                     "models are left as they are; when it is omitted every model in the tenant is. When " +
                      "ScheduleDate is omitted, the server schedules it for the current time -- an immediate " +
                      "'Synchronise Now'. Not idempotent -- calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelSynchronisationScheduleCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<SchedulePoco> InsertAsync(
+        public async Task<EntityAnalysisModelSynchronisationScheduleDto> InsertAsync(
             [Description("The synchronisation schedule to create.")]
             EntityAnalysisModelSynchronisationScheduleDto? model,
             CancellationToken token = default)
@@ -434,6 +456,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
                     throw new DtoValidationException(results);
                 }
 
+                var unknownModel = await UnknownModelAsync(model, token).ConfigureAwait(false);
+
+                if (unknownModel is not null)
+                {
+                    throw new DtoValidationException(new ValidationResult([unknownModel]));
+                }
+
+                await EnsureWithinRateLimitAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false);
+
                 var saved = await repository
                     .InsertAsync(EntityAnalysisModelSynchronisationScheduleMapper.ToPoco(model), token)
                     .ConfigureAwait(false);
@@ -447,7 +478,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
                         $"EntityAnalysisModelSynchronisationSchedule.Create: created Id={saved.Id} scheduleDate={saved.ScheduleDate} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelSynchronisationScheduleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -457,6 +488,11 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
             catch (DtoValidationException)
             {
                 op.Outcome("invalid");
+                throw;
+            }
+            catch (RateLimitedException)
+            {
+                op.Outcome("rate-limited");
                 throw;
             }
             catch (OperationCanceledException)
@@ -503,6 +539,13 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
                 EnsurePermitted("EntityAnalysisModelSynchronisationSchedule.Validate");
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
+                var unknownModel = await UnknownModelAsync(model, token).ConfigureAwait(false);
+
+                if (unknownModel is not null)
+                {
+                    results.Errors.Add(unknownModel);
+                }
+
                 op.Rows(results.Errors.Count);
 
                 return ValidationResultMapper.ToDto(results);
@@ -526,6 +569,56 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
 
                 throw;
             }
+        }
+
+        private int Limit(string key, int fallback)
+        {
+            return int.TryParse(dynamicEnvironment?.AppSettings(key), out var value) && value > 0
+                ? value
+                : fallback;
+        }
+
+        private async Task EnsureWithinRateLimitAsync(int? entityAnalysisModelId, CancellationToken token)
+        {
+            var since = DateTime.UtcNow.AddMinutes(-Limit("SynchronisationScheduleWindowMinutes", 10));
+
+            var perTenant = Limit("SynchronisationScheduleMaxPerTenant", 100);
+            var perModel = Limit("SynchronisationScheduleMaxPerModel", 30);
+
+            var tenantCount = await repository.CountCreatedSinceAsync(since, null, token).ConfigureAwait(false);
+            var modelCount = entityAnalysisModelId.HasValue
+                ? await repository.CountCreatedSinceAsync(since, entityAnalysisModelId, token).ConfigureAwait(false)
+                : 0;
+
+            if (tenantCount < perTenant && modelCount < perModel)
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"EntityAnalysisModelSynchronisationSchedule.Create: rate limited user={userName} " +
+                         $"tenant={tenantRegistryId} tenantCount={tenantCount} modelCount={modelCount}");
+            }
+
+            throw new RateLimitedException(
+                strings[EntityAnalysisModelSynchronisationScheduleResources.ScheduleRateLimited]);
+        }
+
+        private async Task<ValidationFailure?> UnknownModelAsync(
+            EntityAnalysisModelSynchronisationScheduleDto model, CancellationToken token)
+        {
+            if (!model.EntityAnalysisModelId.HasValue || await repository
+                    .ExistsEntityAnalysisModelAsync(model.EntityAnalysisModelId.Value, token).ConfigureAwait(false))
+            {
+                return null;
+            }
+
+            return new ValidationFailure(nameof(model.EntityAnalysisModelId),
+                strings[EntityAnalysisModelSynchronisationScheduleResources.ModelNotFound])
+            {
+                ErrorCode = "ModelNotFound"
+            };
         }
 
         private void EnsurePermitted(string op)

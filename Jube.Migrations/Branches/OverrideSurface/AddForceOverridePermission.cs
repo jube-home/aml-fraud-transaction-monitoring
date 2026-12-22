@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.OverrideSurface
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107450000)]
-    public class AddForceOverridePermission : Migration
+    public class AddForceOverridePermission : AnnouncedMigration
     {
         private const int ForceOverridePermissionId = 62;
 

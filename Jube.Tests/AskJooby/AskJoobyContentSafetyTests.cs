@@ -26,6 +26,7 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -68,6 +69,7 @@ namespace Jube.Test.AskJooby
                     .Where(w => createdConversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .Select(w => w.Id).ToListAsync();
 
+                await dbContext.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyRun
@@ -120,7 +122,7 @@ namespace Jube.Test.AskJooby
             var sawClarification = false;
 
             await foreach (var item in service.SendMessageAsync(
-                               conversationId, "How many rules do I have?", null, null, CancellationToken.None))
+                               conversationId, "How many rules do I have?", token: CancellationToken.None))
             {
                 if (item.Kind == "Clarification")
                 {
@@ -150,6 +152,31 @@ namespace Jube.Test.AskJooby
                 "an unsupported option must surface the same validator caveat prose as an unsupported " +
                 "claim in ordinary text -- the structured Clarification path is not a second, " +
                 "unvalidated way to say something to the caller");
+        }
+
+        [Fact]
+        public async Task TheFinalTextOfAClarificationTurnReplacesWhatWasStreamedSoTheReplyIsNotDoubledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (tenantId, userName) = await SeedPermittedUserAsync(dbContext);
+            var conversationId = await SeedConversationAsync(dbContext, tenantId, userName);
+
+            var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), new ClarificationWithHallucinatedOptionFakeChatClient(),
+                null, true, connectionString: connectionString);
+
+            var replacing = new List<bool>();
+
+            await foreach (var item in service.SendMessageAsync(
+                               conversationId, "How many rules do I have?", token: CancellationToken.None))
+            {
+                if (item is { Kind: "Text", MessageId: not null })
+                {
+                    replacing.Add(item.Replace);
+                }
+            }
+
+            replacing.Should().Equal(true);
         }
 
         private async Task<(int TenantId, string UserName)> SeedPermittedUserAsync(
@@ -225,7 +252,7 @@ namespace Jube.Test.AskJooby
                 [EnumeratorCancellation] CancellationToken cancellationToken = default)
             {
                 var messageList = messages.ToList();
-                var allText = string.Join("\n", messageList.Select(m => m.Text ?? string.Empty));
+                var allText = string.Join("\n", messageList.Select(m => m.Text));
                 await Task.Delay(10, cancellationToken);
 
                 if (allText.Contains("Generated reply to check:"))

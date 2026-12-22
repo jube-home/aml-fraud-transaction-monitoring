@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 using Jube.AskJooby.Security;
 using Jube.Data.Context;
@@ -59,11 +60,11 @@ namespace Jube.Service.AskJoobyConversation
             compactionRepository = new AskJoobyCompactionRepository(dbContext, tenantRegistryId, userName);
         }
 
-        private static string BuildFileName(Data.Poco.AskJoobyConversation conversation, DateTime generatedAtUtc)
+        internal static string BuildFileName(Data.Poco.AskJoobyConversation conversation, DateTime generatedAtUtc)
         {
             var guidPart = (conversation.Guid ?? Guid.NewGuid()).ToString("N");
             var descriptionPart = SanitizeForFileName(conversation.Title);
-            var datePart = generatedAtUtc.ToString("yyyyMMddTHHmmssZ");
+            var datePart = generatedAtUtc.ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture);
 
             return string.IsNullOrEmpty(descriptionPart)
                 ? $"{guidPart}-Transcript-{datePart}.md"
@@ -98,7 +99,7 @@ namespace Jube.Service.AskJoobyConversation
 
         private void EnsurePermitted(string op)
         {
-            if (permissionValidation.Landlord || permissionValidation.Validate(permissions))
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(permissions))
             {
                 return;
             }
@@ -110,6 +111,8 @@ namespace Jube.Service.AskJoobyConversation
 
             throw new ForbiddenException(strings[AskJoobyConversationResources.PermissionDenied], []);
         }
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static Task<AskJoobyChatTranscriptService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,

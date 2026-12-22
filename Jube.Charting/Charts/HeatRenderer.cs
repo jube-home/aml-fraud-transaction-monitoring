@@ -35,7 +35,7 @@ namespace Jube.Charting.Charts
 
             var rowWidth = Math.Min(TextMetrics.MaxWidth(m.Rows, 11), canvas.Width * 0.25);
             var colWidthMax = TextMetrics.MaxWidth(m.Cols, 11);
-            var legendReserve = 76.0;
+            const double legendReserve = 76.0;
             var plot = canvas.Frame(rowWidth, 20, legendReserve);
             var cw = plot.Width / Math.Max(nc, 1);
             var rotate = colWidthMax > cw - 4;
@@ -49,13 +49,6 @@ namespace Jube.Charting.Charts
             var bins = m.Diverging ? Palette.Light.Diverging.Count : Palette.Light.Sequential.Count;
             var prefix = m.Diverging ? "d" : "q";
             var textPrefix = m.Diverging ? "dt" : "qt";
-
-            int Bin(double v)
-            {
-                var t = (v - lo) / (hi - lo);
-
-                return Math.Clamp((int)Math.Floor(t * bins), 0, bins - 1);
-            }
 
             for (var r = 0; r < nr; r++)
             {
@@ -105,7 +98,7 @@ namespace Jube.Charting.Charts
 
                         var lines = m.CellText(r, c);
 
-                        if (lines.Length > 0 && cw >= 30 && ch >= 15 * lines.Length + 4)
+                        if (lines.Length > 0 && cw >= 30 && ch >= (double)15 * lines.Length + 4)
                         {
                             var widest = lines.Max(l => TextMetrics.Width(l, 11));
 
@@ -136,6 +129,13 @@ namespace Jube.Charting.Charts
             }
 
             return canvas.End();
+
+            int Bin(double v)
+            {
+                var t = (v - lo) / (hi - lo);
+
+                return Math.Clamp((int)Math.Floor(t * bins), 0, bins - 1);
+            }
         }
 
         private static void DrawLegendBar(ChartCanvas canvas, HeatModel m, Rect plot, int bins, string prefix,

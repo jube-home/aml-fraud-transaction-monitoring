@@ -30,7 +30,7 @@ namespace Jube.Service.Repository.VisualisationRegistryRole
             };
 
         public static List<VisualisationRegistryRoleDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(VisualisationRegistryRoleDto dto) => new()
         {

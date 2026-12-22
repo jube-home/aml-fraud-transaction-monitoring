@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do wykonania tej czynności.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Aby wykonać tę czynność, musisz być zalogowany.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>Nie znaleziono rozmowy.</value>
+  </data>
+    <data name="TitleMaxLength" xml:space="preserve">
+    <value>Tytuł może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="FileNotFound" xml:space="preserve">
+    <value>Nie znaleziono pliku.</value>
+  </data>
+    <data name="FileTooLarge" xml:space="preserve">
+    <value>Pliki mogą mieć najwyżej {0} MB.</value>
+  </data>
+    <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>Ten typ pliku jest niedozwolony.</value>
+  </data>
+    <data name="EmptyReply" xml:space="preserve">
+    <value>Jooby nie znalazł odpowiedzi. Spróbuj zapytać ponownie lub inaczej sformułować pytanie.</value>
+  </data>
+    <data name="NoInferenceBackend" xml:space="preserve">
+    <value>Jestem Jooby. W Pastwisku jest {0} Bite, {1} Trail, {2} Saltlick, {3} wyspecjalizowanych Joobrików i {4} Yoke, ale nie skonfigurowano jeszcze zaplecza wnioskowania, więc nic z tego jeszcze nie działa. Ustaw AskJoobyApiEndpoint, AskJoobyModel i AskJoobyApiKey oraz EnableAskJooby na True, a będę gotowy.</value>
+  </data>
+    <data name="StreamFailed" xml:space="preserve">
+    <value>Nie udało się dokończyć odpowiedzi. Spróbuj ponownie.</value>
+  </data>
+    <data name="ApprovalSummary" xml:space="preserve">
+    <value>Jooby chce wprowadzić zmianę za pomocą {0} i najpierw potrzebuje Twojej zgody. Nic jeszcze nie zmieniono.</value>
+  </data>
+    <data name="ApprovalNotFound" xml:space="preserve">
+    <value>Nie znaleziono tej prośby o zgodę lub została już rozstrzygnięta.</value>
+  </data>
+    <data name="RateLimited" xml:space="preserve">
+    <value>Wysyłasz wiadomości zbyt szybko lub masz uruchomionych zbyt wiele odpowiedzi. Poczekaj chwilę i spróbuj ponownie.</value>
+  </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Dziękujemy. Ta odpowiedź została oznaczona jako niezgodna z Twoim pytaniem, aby można było ją sprawdzić.</value>
+  </data>
+    <data name="FileNameRequired" xml:space="preserve">
+    <value>Nazwa pliku jest wymagana.</value>
+  </data>
+    <data name="FileNameMaxLength" xml:space="preserve">
+    <value>Nazwa pliku może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="FileEmpty" xml:space="preserve">
+    <value>Plik jest pusty.</value>
+  </data>
+    <data name="FileContentMismatch" xml:space="preserve">
+    <value>Zawartość pliku nie zgadza się z nazwą albo ten typ pliku jest niedozwolony.</value>
+  </data>
+    <data name="TooManyFiles" xml:space="preserve">
+    <value>Wiadomość może zawierać najwyżej {0} plików.</value>
+  </data>
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>Ta rozmowa ma już maksymalną ilość załączników: {0} MB.</value>
+  </data>
+    <data name="ImageUnreadable" xml:space="preserve">
+    <value>Nie udało się odczytać obrazu.</value>
+  </data>
+    <data name="ImageTooLarge" xml:space="preserve">
+    <value>Obraz jest zbyt duży: najwyżej {0} milionów pikseli.</value>
+  </data>
+    <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>Załączniki graficzne są wyłączone.</value>
+  </data>
+    <data name="FileScanUnavailable" xml:space="preserve">
+    <value>Nie udało się sprawdzić pliku pod kątem złośliwego oprogramowania. Spróbuj później.</value>
+  </data>
+    <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>Plik został odrzucony przez skaner złośliwego oprogramowania.</value>
+  </data>
+    <data name="PdfEncrypted" xml:space="preserve">
+    <value>Plik PDF jest zabezpieczony hasłem.</value>
+  </data>
+    <data name="PdfTooManyPages" xml:space="preserve">
+    <value>Plik PDF ma zbyt wiele stron: najwyżej {0}.</value>
+  </data>
+    <data name="PdfUnreadable" xml:space="preserve">
+    <value>Nie udało się odczytać pliku PDF.</value>
+  </data>
+    <data name="PdfEmpty" xml:space="preserve">
+    <value>Plik PDF nie zawiera czytelnego tekstu ani obrazów.</value>
+  </data>
+    <data name="PdfTimedOut" xml:space="preserve">
+    <value>Odczyt pliku PDF trwał zbyt długo.</value>
+  </data>
+    <data name="PdfBusy" xml:space="preserve">
+    <value>Trwa odczyt zbyt wielu plików. Spróbuj ponownie.</value>
+  </data>
+</root>

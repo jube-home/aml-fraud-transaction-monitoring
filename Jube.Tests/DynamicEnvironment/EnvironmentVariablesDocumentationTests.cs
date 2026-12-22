@@ -40,7 +40,8 @@ namespace Jube.Test.DynamicEnvironment
             new(StringComparer.OrdinalIgnoreCase) { "CacheConnectionString" };
 
         private static readonly HashSet<string> suppliedByTheTestHost =
-            new(StringComparer.OrdinalIgnoreCase) { "ConnectionString", "JWTKey", "PasswordHashingKey" };
+            new(StringComparer.OrdinalIgnoreCase)
+                { "ConnectionString", "JWTKey", "PasswordHashingKey", "ApiHmacKey", "HttpAdaptationUrl" };
 
         private static string DocumentPath(params string[] relative)
         {
@@ -58,7 +59,7 @@ namespace Jube.Test.DynamicEnvironment
 
         private static Dictionary<string, string> CodeDefaults()
         {
-            var environment = TestDynamicEnvironment.Create();
+            var environment = TestDynamicEnvironment.Create(applyHostDefaults: false);
 
             var field = typeof(Jube.DynamicEnvironment.DynamicEnvironment).GetField("appSettings",
                 BindingFlags.Instance | BindingFlags.NonPublic).Required();

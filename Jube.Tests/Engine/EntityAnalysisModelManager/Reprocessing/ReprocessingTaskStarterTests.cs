@@ -24,7 +24,9 @@ using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Reprocessing;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using StackExchange.Redis;
 using Xunit;
@@ -212,7 +214,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
         }
 
         [Fact]
-        public async Task TheReprocessedArchiveCarriesTheNewModelOutputAsync()
+        public async Task TheReprocessedArchiveCarriesTheNewModelOutputAndKeepsItsCreatedDateAsync()
         {
             await SeedAsync(1, 5, i => SecondsAfterBase(i));
             var instanceId = await CreateInstanceAsync("Return True");
@@ -222,7 +224,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             var archive = await ArchiveAsync();
             archive.Should().OnlyContain(a => a.EntityAnalysisModelsReprocessingRuleInstanceId == instanceId);
             archive.Should().OnlyContain(a => a.Json.Contains("\"payload\""));
-            archive.Should().OnlyContain(a => a.CreatedDate > DateTime.UtcNow.AddMinutes(-5));
+            archive.Should().OnlyContain(a => a.CreatedDate < DateTime.UtcNow.AddMinutes(-30));
+            archive.Should().OnlyContain(a => a.LastRewrittenDate > DateTime.UtcNow.AddMinutes(-5));
         }
 
         [Fact]
@@ -301,6 +304,57 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
         }
 
         [Fact]
+        public async Task ACompletedRunKeepsTheRuleTheSampleTheWindowAndTheTotalsItUsedAfterTheRuleIsEditedAsync()
+        {
+            await SeedAsync(1, 20, i => SecondsAfterBase(i));
+            var instanceId = await CreateInstanceAsync(AmountRule, value: 5);
+
+            var result = await RunAsync();
+
+            result.Outcome.Should().Be(ReprocessingRunOutcome.Completed);
+            var instance = await InstanceAsync(instanceId);
+
+            await using (var dbContext = Db())
+            {
+                await dbContext.EntityAnalysisModelReprocessingRule
+                    .Where(w => w.Id == instance.EntityAnalysisModelReprocessingRuleId)
+                    .Set(s => s.CoderRuleScript, "Return False")
+                    .Set(s => s.ReprocessingSample, 1d)
+                    .UpdateAsync();
+            }
+
+            var read = await InstanceAsync(instanceId);
+
+            read.RuleScript.Should().Be(AmountRule);
+            read.RuleScriptTypeId.Should().Be(2);
+            read.ReprocessingSample.Should().Be(100);
+            read.SnapshotDate.Should().NotBeNull();
+            read.WindowFromDate.Should().NotBeNull();
+            read.WindowToDate.Should().BeAfter(read.WindowFromDate!.Value);
+            read.FailureCategoryId.Should().BeNull();
+            read.RewrittenCount.Should().Be(result.Rewritten);
+            read.UnchangedCount.Should().Be(result.Unchanged);
+            read.NoGatewayMatchCount.Should().Be(result.NoGatewayMatch);
+            read.PartialHistoryCount.Should().Be(result.PartialHistory);
+        }
+
+        [Fact]
+        public async Task AFailedRunStoresItsFailureCategoryAndTheRuleItTriedAsync()
+        {
+            const string rule = "If (Payload.NoSuchField ??? Then";
+            var instanceId = await CreateInstanceAsync(rule);
+
+            var result = await RunAsync();
+
+            result.Outcome.Should().Be(ReprocessingRunOutcome.Failed);
+            var instance = await InstanceAsync(instanceId);
+            instance.StatusId.Should().Be(5);
+            instance.FailureCategoryId.Should().Be((byte?)result.FailureCategory);
+            instance.FailureCategoryId.Should().NotBeNull();
+            instance.RuleScript.Should().Be(rule);
+        }
+
+        [Fact]
         public async Task AModelWithNoArchiveCompletesAtOnceAsync()
         {
             var instanceId = await CreateInstanceAsync("Return True");
@@ -363,6 +417,115 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
         }
 
         [Fact]
+        public async Task ACancelledRunIsRequeuedAndTheRerunProcessesEveryDocumentExactlyOnceAsync()
+        {
+            await SeedAsync(1, 600, i => SecondsAfterBase(i));
+            var instanceId = await CreateInstanceAsync("Return True");
+            using var cancellation = new CancellationTokenSource();
+            var starter = Starter(TimeSpan.Zero);
+
+            // ReSharper disable once MethodSupportsCancellation
+            var run = Task.Run(async () =>
+            {
+                await using var dbContext = Db();
+
+                // ReSharper disable once AccessToDisposedClosure
+                return await starter.RunNextAsync(dbContext, Model(), cancellation.Token);
+            });
+
+            var deadline = DateTime.UtcNow.AddSeconds(60);
+
+            while ((await InstanceAsync(instanceId)).ProcessedCount.GetValueOrDefault() == 0 &&
+                   DateTime.UtcNow < deadline)
+            {
+                // ReSharper disable once MethodSupportsCancellation
+                await Task.Delay(20);
+            }
+
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run.WaitAsync(CancellationToken.None));
+            var interrupted = await InstanceAsync(instanceId);
+            interrupted.StatusId.Should().Be(0);
+            interrupted.Deleted.GetValueOrDefault().Should().Be(0);
+
+            var result = await RunAsync();
+
+            result.Outcome.Should().Be(ReprocessingRunOutcome.Completed);
+            result.Processed.Should().Be(600);
+            var finished = await InstanceAsync(instanceId);
+            finished.StatusId.Should().Be(4);
+            finished.ProcessedCount.Should().Be(600);
+            var archive = await ArchiveAsync();
+            archive.Should().HaveCount(600);
+            archive.Select(a => a.EntityAnalysisModelInstanceEntryGuid).Distinct().Should().HaveCount(600);
+
+            var rewritten = archive.Where(a => a.EntityAnalysisModelsReprocessingRuleInstanceId == instanceId).ToList();
+            rewritten.Should().HaveCount(594,
+                "the six records with no amount match no Gateway Rule and are left as they were");
+            rewritten.Should().OnlyContain(a => a.Version == 1);
+            archive.Except(rewritten).Should().OnlyContain(a => a.Version == null);
+        }
+
+        [Fact]
+        public async Task AnInstanceAbandonedByACrashedProcessIsReclaimedOnlyOnceItsHeartbeatIsStaleAsync()
+        {
+            await SeedAsync(1, 10, i => SecondsAfterBase(i));
+            var instanceId = await CreateInstanceAsync("Return True");
+
+            await using (var dbContext = Db())
+            {
+                await dbContext.EntityAnalysisModelReprocessingRuleInstance.Where(w => w.Id == instanceId)
+                    .Set(s => s.StatusId, (byte)3)
+                    .Set(s => s.StartedDate, DateTime.UtcNow.AddMinutes(-5))
+                    .Set(s => s.UpdatedDate, DateTime.UtcNow.AddSeconds(-20))
+                    .UpdateAsync();
+            }
+
+            (await TryRunAsync()).Should().BeNull();
+            (await InstanceAsync(instanceId)).StatusId.Should().Be(3);
+
+            await using (var dbContext = Db())
+            {
+                await dbContext.EntityAnalysisModelReprocessingRuleInstance.Where(w => w.Id == instanceId)
+                    .Set(s => s.StartedDate, DateTime.UtcNow.AddHours(-2))
+                    .Set(s => s.UpdatedDate, DateTime.UtcNow.AddHours(-1))
+                    .UpdateAsync();
+            }
+
+            var result = await RunAsync();
+
+            result.Outcome.Should().Be(ReprocessingRunOutcome.Completed);
+            result.Processed.Should().Be(10);
+            (await InstanceAsync(instanceId)).StatusId.Should().Be(4);
+        }
+
+        [Fact]
+        public async Task AQueuedInstanceOfADeletedOrInactiveRuleIsNeverClaimedAsync()
+        {
+            await SeedAsync(1, 10, i => SecondsAfterBase(i));
+            var instanceId = await CreateInstanceAsync("Return True");
+            var ruleId = (await InstanceAsync(instanceId)).EntityAnalysisModelReprocessingRuleId!.Value;
+
+            await using (var dbContext = Db())
+            {
+                await dbContext.EntityAnalysisModelReprocessingRule.Where(w => w.Id == ruleId)
+                    .Set(s => s.Deleted, (byte)1).UpdateAsync();
+            }
+
+            (await TryRunAsync()).Should().BeNull();
+
+            await using (var dbContext = Db())
+            {
+                await dbContext.EntityAnalysisModelReprocessingRule.Where(w => w.Id == ruleId)
+                    .Set(s => s.Deleted, (byte)0).Set(s => s.Active, (byte)0).UpdateAsync();
+            }
+
+            (await TryRunAsync()).Should().BeNull();
+            (await InstanceAsync(instanceId)).StatusId.Should().Be(0);
+        }
+
+        [Fact]
         public async Task ReprocessingLeavesTheCacheExactlyAsLiveTrafficLeftItAsync()
         {
             await SeedAsync(1, 30, i => SecondsAfterBase(i));
@@ -373,7 +536,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             var modelGuid = fixture.Shared.ModelGuid;
 
             await using var multiplexer =
-                await ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RedisConnectionString + ",allowAdmin=true");
+                await TransientStep.RetryAsync(
+                    () => ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true"),
+                    TransientFault.Resp);
 
             var database = multiplexer.GetDatabase();
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);

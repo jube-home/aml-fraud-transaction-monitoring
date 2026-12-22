@@ -98,7 +98,7 @@ namespace Accord.Math
             for (var i = 3; i <= nTerms; i++)
             {
                 mult *= x * x;
-                fact *= factS * (factS - 1);
+                fact *= (double)factS * (factS - 1);
                 factS += 2;
                 result += sign * (mult / fact);
                 sign *= -1;
@@ -134,7 +134,7 @@ namespace Accord.Math
             for (var i = 3; i <= nTerms; i++)
             {
                 mult *= x * x;
-                fact *= factS * (factS - 1);
+                fact *= (double)factS * (factS - 1);
                 factS += 2;
                 result += sign * (mult / fact);
                 sign *= -1;
@@ -169,7 +169,7 @@ namespace Accord.Math
             for (var i = 3; i <= nTerms; i++)
             {
                 mult *= x * x;
-                fact *= factS * (factS - 1);
+                fact *= (double)factS * (factS - 1);
                 factS += 2;
                 result += mult / fact;
             }
@@ -203,7 +203,7 @@ namespace Accord.Math
             for (var i = 3; i <= nTerms; i++)
             {
                 mult *= x * x;
-                fact *= factS * (factS - 1);
+                fact *= (double)factS * (factS - 1);
                 factS += 2;
                 result += mult / fact;
             }

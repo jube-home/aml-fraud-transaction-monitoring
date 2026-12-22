@@ -131,9 +131,10 @@ namespace Jube.Service.WafAttack
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour. Not surfaced in any admin UI; intended for an agent building an unbiased baseline sample of activity to compare against later, rather than for browsing.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by (e.g. 'createdDate', 'signatureName', 'route'); unrecognised or omitted falls back to most-recent-first.")]
+                "Column to sort by (e.g. 'createdDate', 'signatureName', 'route'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -162,9 +163,9 @@ namespace Jube.Service.WafAttack
                     sortField, sortDirection, token).ConfigureAwait(false);
 
                 var dtos = rows.Select(r => new WafAttackDto(
-                    r.Id, r.CreatedDate.GetValueOrDefault(), r.Transport, r.Route, r.Method, r.RemoteIp, r.UserName,
-                    r.SignatureName, r.Category, r.MatchedField, r.MatchedValue, r.Action, r.CorrelationId,
-                    r.Instance)).ToList();
+                    r.Id, r.CreatedDate.GetValueOrDefault(), r.Transport, LogTextRedactor.Redact(r.Route), r.Method,
+                    r.RemoteIp, r.UserName, r.SignatureName, r.Category, LogTextRedactor.Redact(r.MatchedField),
+                    LogTextRedactor.Redact(r.MatchedValue), r.Action, r.CorrelationId, r.Instance)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

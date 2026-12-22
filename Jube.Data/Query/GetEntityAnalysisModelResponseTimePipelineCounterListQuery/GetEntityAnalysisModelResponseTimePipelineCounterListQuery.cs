@@ -20,7 +20,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelResponseTimePipelineCounterListQ
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Models;
     using Poco;
 
@@ -48,8 +48,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelResponseTimePipelineCounterListQ
 
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, stageId, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var totalMicroseconds = statisticsRows.Select(s => (double)s.TotalMicroseconds.GetValueOrDefault())
                 .ToArray();
@@ -124,7 +124,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelResponseTimePipelineCounterListQ
             IQueryable<EntityAnalysisModelResponseTimePipelineCounter> query, string sortField,
             string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -140,7 +140,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelResponseTimePipelineCounterListQ
                 "invokeCount" => query.OrderByField(o => o.InvokeCount, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

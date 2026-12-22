@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Threading;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
 {
@@ -20,16 +22,36 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
     {
         public static void ActivationRuleResponseElevationAddToCounters(this Context context)
         {
-            if (!(context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value > 0))
+            var responseElevation = context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value;
+
+            if (!(responseElevation > 0))
             {
                 return;
             }
 
-            Interlocked.Increment(ref context.EntityAnalysisModel.Counters.ResponseElevationCount);
-            context.EntityAnalysisModel.ConcurrentQueues.BillingResponseElevationJournal.Enqueue(DateTime.UtcNow);
+            if (context.Effects.Allows(ReplayEffect.BillingJournal))
+            {
+                Interlocked.Increment(ref context.EntityAnalysisModel.Counters.ResponseElevationCount);
+                context.EntityAnalysisModel.ConcurrentQueues.BillingResponseElevationJournal.Enqueue(DateTime.UtcNow);
+
+                context.TraceLog(
+                    $"the response elevation is greater than 0 and has incremented counters for throttling. The Billing Response Elevation Count is {context.EntityAnalysisModel.Counters.ResponseElevationCount}.");
+            }
+
+            if (!context.EntityAnalysisModel.Flags.EnableResponseElevationLimit ||
+                !context.Effects.Allows(ReplayEffect.ResponseElevationLimit))
+            {
+                return;
+            }
+
+            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Enqueue(new ResponseElevation
+            {
+                CreatedDate = DateTime.UtcNow,
+                Value = responseElevation
+            });
 
             context.TraceLog(
-                $"the response elevation is greater than 0 and has incremented counters for throttling. The Billing Response Elevation Count is {context.EntityAnalysisModel.Counters.ResponseElevationCount}.");
+                $"has noted the response elevation on the limit queue. There are {context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Count} in queue.");
         }
     }
 }

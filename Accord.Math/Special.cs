@@ -66,7 +66,7 @@ namespace Accord.Math
     public static class Special
     {
         private static readonly double[] erfc_P =
-        {
+        [
             2.46196981473530512524E-10,
             5.64189564831068821977E-1,
             7.46321056442269912687E0,
@@ -76,10 +76,10 @@ namespace Accord.Math
             9.34528527171957607540E2,
             1.02755188689515710272E3,
             5.57535335369399327526E2
-        };
+        ];
 
         private static readonly double[] erfc_Q =
-        {
+        [
             1.32281951154744992508E1,
             8.67072140885989742329E1,
             3.54937778887819891062E2,
@@ -88,45 +88,45 @@ namespace Accord.Math
             2.24633760818710981792E3,
             1.65666309194161350182E3,
             5.57535340817727675546E2
-        };
+        ];
 
         private static readonly double[] erfc_R =
-        {
+        [
             5.64189583547755073984E-1,
             1.27536670759978104416E0,
             5.01905042251180477414E0,
             6.16021097993053585195E0,
             7.40974269950448939160E0,
             2.97886665372100240670E0
-        };
+        ];
 
         private static readonly double[] erfc_S =
-        {
+        [
             2.26052863220117276590E0,
             9.39603524938001434673E0,
             1.20489539808096656605E1,
             1.70814450747565897222E1,
             9.60896809063285878198E0,
             3.36907645100081516050E0
-        };
+        ];
 
         private static readonly double[] erfc_T =
-        {
+        [
             9.60497373987051638749E0,
             9.00260197203842689217E1,
             2.23200534594684319226E3,
             7.00332514112805075473E3,
             5.55923013010394962768E4
-        };
+        ];
 
         private static readonly double[] erfc_U =
-        {
+        [
             3.35617141647503099647E1,
             5.21357949780152679795E2,
             4.59432382970980127987E3,
             2.26290000613890934246E4,
             4.92673942608635921086E4
-        };
+        ];
 
         /// <summary>
         ///     Complementary error function of the specified value.
@@ -156,12 +156,7 @@ namespace Accord.Math
 
             if (z < -Constants.LogMax)
             {
-                if (value < 0)
-                {
-                    return 2.0;
-                }
-
-                return 0.0;
+                return value < 0 ? 2.0 : 0.0;
             }
 
             z = System.Math.Exp(z);
@@ -186,12 +181,7 @@ namespace Accord.Math
 
             if (y == 0.0)
             {
-                if (value < 0)
-                {
-                    return 2.0;
-                }
-
-                return 0.0;
+                return value < 0 ? 2.0 : 0.0;
             }
 
             return y;
@@ -419,15 +409,12 @@ namespace Accord.Math
         /// </summary>
         public static double LogFactorial(int n)
         {
-            if (lnfcache == null)
-            {
-                lnfcache = new double[101];
-            }
+            lnfcache ??= new double[101];
 
             if (n < 0)
             {
                 // Factorial is not defined for negative numbers.
-                throw new ArgumentException("Argument cannot be negative.", "n");
+                throw new ArgumentException("Argument cannot be negative.", nameof(n));
             }
 
             if (n <= 1)
@@ -455,7 +442,7 @@ namespace Accord.Math
             if (n < 0)
             {
                 // Factorial is not defined for negative numbers
-                throw new ArgumentException("Argument can not be negative", "n");
+                throw new ArgumentException("Argument can not be negative", nameof(n));
             }
 
             if (n > 32)
@@ -580,7 +567,7 @@ namespace Accord.Math
         /// </remarks>
         public static double Epslon(double x)
         {
-            var a = 1.3333333333333333;
+            const double a = 1.3333333333333333;
 
             L10:
             var b = a - 1.0;
@@ -689,9 +676,9 @@ namespace Accord.Math
         public static double LogSum(double[] values)
         {
             var logsum = double.NegativeInfinity;
-            for (var i = 0; i < values.Length; i++)
+            foreach (var item in values)
             {
-                logsum = LogSum(logsum, values[i]);
+                logsum = LogSum(logsum, item);
             }
 
             return logsum;
@@ -706,9 +693,9 @@ namespace Accord.Math
         public static double LogSumExp(this double[] array)
         {
             var sum = double.NegativeInfinity;
-            for (var i = 0; i < array.Length; i++)
+            foreach (var item in array)
             {
-                sum = LogSum(array[i], sum);
+                sum = LogSum(item, sum);
             }
 
             return sum;

@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,15 +20,64 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "One compiled assembly in the cache, keyed by the hash of the script that produced it, holding both the source and the compiled binary so a restart need not recompile.")]
+    [PrimaryKeyConstraint("PK_HashCacheAssemblyInstanceEntry")]
+    [ForeignKeyConstraint("FK_HashCacheAssemblyInstanceEntry_HashCacheAssemblyInstanceId_H",
+        ["HashCacheAssemblyInstanceId"], "HashCacheAssemblyInstance", ["Id"])]
+    [TableIndex("IX_HashCacheAssemblyInstanceEntry_HashCacheAssemblyInstanceId", ["HashCacheAssemblyInstanceId"])]
+    [TableIndex("IX_HashCacheAssemblyInstanceEntry_ScriptHash", ["ScriptHash"], Unique = true)]
     public class HashCacheAssemblyInstanceEntry
     {
-        [Column] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Nullable] [Key(1)] public long? HashCacheAssemblyInstanceId { get; set; }
-        [Column] [Nullable] [Key(2)] public string ScriptHash { get; set; }
-        [Column] [Nullable] [Key(3)] public long? Bytes { get; set; }
-        [Column] [Nullable] [Key(4)] public string Code { get; set; }
-        [Column] [Nullable] [Key(5)] public byte[] Binary { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(7)] public DateTime? LastSeenDate { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public long? HashCacheAssemblyInstanceId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string ScriptHash { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(3)]
+        public long? Bytes { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(4)]
+        public string Code { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("bytea")]
+        [Nullable]
+        [Key(5)]
+        public byte[] Binary { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(7)]
+        public DateTime? LastSeenDate { get; set; }
     }
 }

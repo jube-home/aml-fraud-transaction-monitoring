@@ -32,12 +32,11 @@ namespace Jube.Charting.Charts
 
         public string Render()
         {
-            var s = Spec;
-            ChartLimits.Series(s.Curves.Count);
+            ChartLimits.Series(Spec.Curves.Count);
             var series = new List<PointSeries>();
             var legend = new List<string>();
 
-            foreach (var c in s.Curves)
+            foreach (var c in Spec.Curves)
             {
                 if (c.MeanPredicted.Count != c.FractionPositive.Count)
                 {
@@ -66,9 +65,9 @@ namespace Jube.Charting.Charts
             }
 
             IReadOnlyList<StripBar>? strip = null;
-            var first = s.Curves.FirstOrDefault();
+            var first = Spec.Curves.Count > 0 ? Spec.Curves[0] : null;
 
-            if (s.ShowCounts && first?.Counts is { Count: > 0 } counts)
+            if (Spec.ShowCounts && first?.Counts is { Count: > 0 } counts)
             {
                 var edges = first.BinEdges is { } be && be.Count == counts.Count + 1
                     ? be
@@ -77,11 +76,11 @@ namespace Jube.Charting.Charts
                 strip = [.. counts.Select((c, i) => new StripBar(edges[i], edges[i + 1], c))];
             }
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
-                XAxisTitle = s.Options.XAxisTitle ?? "Mean predicted probability",
-                YAxisTitle = s.Options.YAxisTitle ?? "Observed fraction of positives",
-                Legend = s.Options.Legend == LegendPosition.Auto ? LegendPosition.Top : s.Options.Legend
+                XAxisTitle = Spec.Options.XAxisTitle ?? "Mean predicted probability",
+                YAxisTitle = Spec.Options.YAxisTitle ?? "Observed fraction of positives",
+                Legend = Spec.Options.Legend == LegendPosition.Auto ? LegendPosition.Top : Spec.Options.Legend
             };
 
             return ChartRun.Execute(options, id => XyRenderer.Render(new XyModel

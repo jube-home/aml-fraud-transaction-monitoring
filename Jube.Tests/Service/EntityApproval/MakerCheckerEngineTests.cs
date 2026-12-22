@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Service.EntityApproval
@@ -87,7 +89,7 @@ namespace Jube.Test.Service.EntityApproval
             await DeleteApprovalsAsync(dbContext, EntityApprovalKind.EntityAnalysisModelListValue, valueIds);
         }
 
-        private static Task DeleteApprovalsAsync(DbContext dbContext, EntityApprovalKind kind, List<int> ids)
+        private static Task<int> DeleteApprovalsAsync(DbContext dbContext, EntityApprovalKind kind, List<int> ids)
         {
             var kindId = (int)kind;
 
@@ -97,7 +99,9 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext) =>
-            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp, 1);
+            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp,
+                ApprovalRequirements.Defaults,
+                new Jube.Service.Reactivity.NullServiceChangeBus());
 
         private async Task CheckerApprovesAsync(EntityApprovalKind kind, int entityId, int version)
         {
@@ -465,7 +469,8 @@ namespace Jube.Test.Service.EntityApproval
                 await using (var dbContext = database.GetDbContext())
                 {
                     var service = await EntityApprovalService.CreateAsync(dbContext, database.Seed.LandlordUser,
-                        TestLog.NoOp, 1);
+                        TestLog.NoOp, ApprovalRequirements.Defaults,
+                        new Jube.Service.Reactivity.NullServiceChangeBus());
 
                     await service.ApproveAsync(EntityApprovalKind.EntityAnalysisModel, model.ModelId, editedVersion);
                 }

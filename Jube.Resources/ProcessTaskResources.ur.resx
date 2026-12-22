@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو یہ کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="TaskNotFoundToSee" xml:space="preserve">
+    <value>آپ کے دیکھنے کے لیے ایسا کوئی کام نہیں ہے۔</value>
+  </data>
+    <data name="TaskNotFoundToClaim" xml:space="preserve">
+    <value>آپ کے لینے کے لیے ایسا کوئی کام نہیں ہے۔</value>
+  </data>
+    <data name="TaskNotFoundToRelease" xml:space="preserve">
+    <value>آپ کے چھوڑنے کے لیے ایسا کوئی کام نہیں ہے۔</value>
+  </data>
+    <data name="TaskNotFoundToComplete" xml:space="preserve">
+    <value>آپ کے مکمل کرنے کے لیے ایسا کوئی کام نہیں ہے۔</value>
+  </data>
+    <data name="ReleaseNotAllowed" xml:space="preserve">
+    <value>صرف وہ شخص جس نے کام لیا ہو، یا عمل کے واقعات کا منتظم، اسے چھوڑ سکتا ہے۔</value>
+  </data>
+    <data name="HandOverRequired" xml:space="preserve">
+    <value>کام سونپنے کے لیے ایک شخص اور زیادہ سے زیادہ {0} حروف کی وجہ درکار ہے۔</value>
+  </data>
+    <data name="PersonNotFound" xml:space="preserve">
+    <value>اس ٹیننٹ میں ایسا کوئی شخص نہیں ہے۔</value>
+  </data>
+    <data name="PersonCannotComplete" xml:space="preserve">
+    <value>وہ شخص عمل کے کام مکمل نہیں کر سکتا۔</value>
+  </data>
+    <data name="TaskNotOfferedToRole" xml:space="preserve">
+    <value>وہ کام اس شخص کے کردار کو پیش نہیں کیا گیا۔</value>
+  </data>
+    <data name="PersonLacksPermissions" xml:space="preserve">
+    <value>اس شخص کے پاس عمل کے لیے درکار اجازتیں نہیں ہیں۔</value>
+  </data>
+    <data name="DifferentPersonRequired" xml:space="preserve">
+    <value>عمل اس مرحلے کے لیے مختلف شخص کا تقاضا کرتا ہے، اور وہ شخص پہلے ہی حصہ لے چکا ہے۔</value>
+  </data>
+    <data name="TaskClaimedBy" xml:space="preserve">
+    <value>کام {0} نے لے لیا ہے۔</value>
+  </data>
+    <data name="TaskJustClaimed" xml:space="preserve">
+    <value>کام ابھی کسی اور نے لے لیا ہے۔</value>
+  </data>
+    <data name="OutcomeInvalid" xml:space="preserve">
+    <value>نتیجہ زیادہ سے زیادہ 32 حروف، ہندسوں یا ہائفن کا چھوٹے حروف والا مختصر لفظ ہونا چاہیے۔</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>وجہ زیادہ سے زیادہ {0} حروف کی ہونی چاہیے۔</value>
+  </data>
+    <data name="OutcomeRequired" xml:space="preserve">
+    <value>اس مرحلے کے لیے ان میں سے چنا ہوا نتیجہ درکار ہے: {0}۔</value>
+  </data>
+    <data name="OutcomeNotOffered" xml:space="preserve">
+    <value>نتیجہ '{0}' اس مرحلے کی پیشکش میں شامل نہیں۔ ان میں سے ایک چنیں: {1}۔</value>
+  </data>
+    <data name="OutcomeNeedsReason" xml:space="preserve">
+    <value>نتیجہ '{0}' کے لیے وجہ درکار ہے۔</value>
+  </data>
+    <data name="TaskBeingCompleted" xml:space="preserve">
+    <value>کام کوئی اور مکمل کر رہا ہے۔</value>
+  </data>
+    <data name="CaseFormRequired" xml:space="preserve">
+    <value>اس کام کو مکمل کرنے کے لیے اس کا کیس فارم جمع کرانا ضروری ہے۔</value>
+  </data>
+    <data name="CaseFormMismatch" xml:space="preserve">
+    <value>جمع کرایا گیا مواد اس کام کے کیس اور فارم کے لیے نہیں ہے۔</value>
+  </data>
+</root>

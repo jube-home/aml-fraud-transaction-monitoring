@@ -29,7 +29,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 return (x, y, null, null);
             }
 
-            if (config.Imbalance == ClassImbalanceHandling.BalancedWeights && config.SupportsWeights)
+            if (config is { Imbalance: ClassImbalanceHandling.BalancedWeights, SupportsWeights: true })
             {
                 var weights = y.Select(v => v == 1 ? y.Length / (2d * positives) : y.Length / (2d * negatives))
                     .ToArray();
@@ -51,7 +51,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 rows.AddRange(chosen);
                 var note = $"Undersampled the training majority class from {majority.Length} to {chosen.Length} rows.";
 
-                return (rows.Select(i => x[i]).ToArray(), rows.Select(i => y[i]).ToArray(), null, note);
+                return ([.. rows.Select(i => x[i])], [.. rows.Select(i => y[i])], null, note);
             }
 
             rows.AddRange(Enumerable.Range(0, y.Length));
@@ -66,7 +66,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 ? $"{config.Family} cannot use row weights, so the training minority class was oversampled by {extra} duplicated rows instead."
                 : $"Oversampled the training minority class by {extra} duplicated rows.";
 
-            return (rows.Select(i => x[i]).ToArray(), rows.Select(i => y[i]).ToArray(), null, message);
+            return ([.. rows.Select(i => x[i])], [.. rows.Select(i => y[i])], null, message);
         }
     }
 }

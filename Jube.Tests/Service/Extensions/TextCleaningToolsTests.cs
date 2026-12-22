@@ -30,7 +30,7 @@ namespace Jube.Test.Service.Extensions
         {
             TextCleaningTools.RemoveAccents("Crème Brûlée").Should().Be("Creme Brulee");
             TextCleaningTools.CollapseWhitespace("  a \t b ").Should().Be("a b");
-            TextCleaningTools.RemoveControlCharacters("a\u0000b").Should().Be("ab");
+            TextCleaningTools.RemoveControlCharacters("a\0b").Should().Be("ab");
             TextCleaningTools.NormaliseUnicode("\uFF21\uFF22\uFF23", "NFKC").Should().Be("ABC");
             var act = () => TextCleaningTools.NormaliseUnicode("x", "NFZ");
             act.Should().Throw<ArgumentException>();

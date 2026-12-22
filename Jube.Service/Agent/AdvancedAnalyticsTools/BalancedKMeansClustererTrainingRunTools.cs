@@ -42,11 +42,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "same way plain k-means works, since there is no whole training set to re-solve the assignment against. " +
             "Clustering is unsupervised: give the rows inline, one array of numbers per case with NaN for a missing " +
             "value; every column is a feature that contributes to the distance calculation, there is no label " +
-            "column. To follow the run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it " +
-            "reports Succeeded, Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never " +
+            "column. To get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it " +
+            "waits for the run to finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never " +
             "makes the resulting version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitBalancedKMeansClustererTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -89,7 +90,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         {
             return service.SubmitTrainingAsync(new AdvancedAnalyticsBalancedKMeansClustererTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instanceId,
+                AskJoobyAnalyticsInstanceId = instanceId,
                 ModelName = modelName,
                 CorrelationKey = correlationKey,
                 VariableNames = variableNames,

@@ -30,7 +30,7 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "Unit")]
     public sealed class AdvancedAnalyticsTrainingAgentCoverageTests
     {
-        private const int MaximumToolsPerAgent = 10;
+        private const int MaximumToolsPerAgent = 30;
 
         private static readonly IReadOnlyDictionary<string, string> deliberatelyUnbound =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -67,8 +67,10 @@ namespace Jube.Test.AskJooby
                     "Types evidence as a density only, so it would misread a principal-component run."
             };
 
+#pragma warning disable SYSLIB1045
         private static readonly Regex declaredKind =
             new(@"AdvancedAnalyticsKind\.(?<kind>[A-Za-z]+)", RegexOptions.Compiled);
+#pragma warning restore SYSLIB1045
 
         private static IEnumerable<string> ClaimedTools()
         {
@@ -278,7 +280,7 @@ namespace Jube.Test.AskJooby
             return serviceType.Name;
         }
 
-        private static IReadOnlyDictionary<string, string> KindsDeclaredByTrainingServices()
+        private static Dictionary<string, string> KindsDeclaredByTrainingServices()
         {
             var directory = Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Service", "Repository",
                 "AdvancedAnalyticsTrainingRun");

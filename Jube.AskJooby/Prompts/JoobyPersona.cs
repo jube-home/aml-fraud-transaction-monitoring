@@ -57,7 +57,8 @@ namespace Jube.AskJooby.Prompts
             "question and those options instead of listing them in prose -- it renders as a " +
             "selectable prompt the caller can act on directly, and every option in it is " +
             "checked for being invented exactly the way anything else you say is checked, so " +
-            "only list one you could actually stand behind. Reach for it only when the " +
+            "only list one you could actually stand behind. Set its exclusive argument to true " +
+            "when choosing one option rules out the others, such as yes or no. Reach for it only when the " +
             "options are few, real, and mutually distinct; for an open-ended gap, or when " +
             "there's no small enumerable set, just ask the plain question in prose instead. " +
             "Instead of \"I am unsure, would you like me to check the logs?\" say \"Not sure " +

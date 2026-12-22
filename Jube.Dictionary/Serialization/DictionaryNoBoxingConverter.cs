@@ -69,6 +69,7 @@ namespace Jube.Dictionary.Serialization
             {
                 var token = prop.Value;
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (token.Type)
                 {
                     case JTokenType.Float:

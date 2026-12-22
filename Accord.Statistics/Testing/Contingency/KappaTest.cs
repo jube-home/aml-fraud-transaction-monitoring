@@ -249,19 +249,19 @@ namespace Accord.Statistics.Testing
             sum = 0;
             for (var i = 0; i < matrix.RowTotals.Length; i++)
             {
-                sum += matrix.RowTotals[i] * matrix.ColumnTotals[i];
+                sum += (double)matrix.RowTotals[i] * matrix.ColumnTotals[i];
             }
 
-            var θ2 = 1.0 / (n * n) * sum; // expected agreement, pe
+            var θ2 = 1.0 / ((double)n * n) * sum; // expected agreement, pe
 
 
             sum = 0;
             for (var i = 0; i < matrix.RowTotals.Length; i++)
             {
-                sum += matrix.Diagonal[i] * (matrix.RowTotals[i] + matrix.ColumnTotals[i]);
+                sum += (double)matrix.Diagonal[i] * (matrix.RowTotals[i] + matrix.ColumnTotals[i]);
             }
 
-            var θ3 = 1.0 / (n * n) * sum;
+            var θ3 = 1.0 / ((double)n * n) * sum;
 
 
             sum = 0;
@@ -273,7 +273,7 @@ namespace Accord.Statistics.Testing
                 }
             }
 
-            var θ4 = 1.0 / (n * n * n) * sum;
+            var θ4 = 1.0 / ((double)n * n * n) * sum;
 
             var A = θ1 * (1 - θ1) / ((1 - θ2) * (1 - θ2));
             var B = 2 * (1 - θ1) * (2 * θ1 * θ2 - θ3) / ((1 - θ2) * (1 - θ2) * (1 - θ2));

@@ -21,21 +21,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
     {
         public int N { get; private set; }
         public int K { get; private set; }
-        public bool Intercept { get; private set; }
-        public string[] Terms { get; private set; } = Array.Empty<string>();
-        public double[] Beta { get; private set; } = Array.Empty<double>();
-        public double[][] XtXInverse { get; private set; } = Array.Empty<double[]>();
-        public double[][] Design { get; private set; } = Array.Empty<double[]>();
-        public double[] Y { get; private set; } = Array.Empty<double>();
+        public bool Intercept { get; init; }
+        public string[] Terms { get; private set; } = [];
+        public double[] Beta { get; init; } = [];
+        public double[][] XtXInverse { get; init; } = [];
+        public double[][] Design { get; private set; } = [];
+        public double[] Y { get; private set; } = [];
         public double[]? Weights { get; private set; }
-        public double[] Fitted { get; private set; } = Array.Empty<double>();
-        public double[] Residuals { get; private set; } = Array.Empty<double>();
-        public double[] Leverage { get; private set; } = Array.Empty<double>();
+        public double[] Fitted { get; private set; } = [];
+        public double[] Residuals { get; private set; } = [];
+        public double[] Leverage { get; private set; } = [];
         public double Rss { get; private set; }
         public double Tss { get; private set; }
         public double DfResidual { get; private set; }
         public double DfModel { get; private set; }
-        public double Sigma2 { get; private set; }
+        public double Sigma2 { get; init; }
         public double RSquared { get; private set; }
         public double AdjustedRSquared { get; private set; }
         public double FStatistic { get; private set; }
@@ -53,20 +53,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public double[] DesignRow(double[] x)
         {
-            return Intercept ? new[] { 1d }.Concat(x).ToArray() : x;
+            return Intercept ? [1d, .. x] : x;
         }
 
         public double Predict(double[] x)
         {
             var z = DesignRow(x);
-            var sum = 0d;
 
-            for (var j = 0; j < z.Length; j++)
-            {
-                sum += z[j] * Beta[j];
-            }
-
-            return sum;
+            return Enumerable.Range(0, z.Length).Aggregate(0d, (sum, j) => sum + z[j] * Beta[j]);
         }
 
         public double QuadraticForm(double[] x)
@@ -76,10 +70,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var a = 0; a < z.Length; a++)
             {
-                for (var b = 0; b < z.Length; b++)
-                {
-                    sum += z[a] * XtXInverse[a][b] * z[b];
-                }
+                sum = Enumerable.Range(0, z.Length)
+                    .Aggregate(sum, (current, b) => current + z[a] * XtXInverse[a][b] * z[b]);
             }
 
             return sum;
@@ -104,6 +96,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 {
                     throw new ArgumentException(
                         $"Column '{terms[j]}' is all zeros, so its coefficient cannot be estimated. Remove it.",
+                        // ReSharper disable once NotResolvedInText
                         "inputs");
                 }
 
@@ -142,17 +135,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var largest = singular.Max();
             var smallest = singular.Min();
 
-            if (!(smallest > largest * 1e-13))
+            if (smallest > largest * 1e-13)
             {
-                var culprit = terms.Length > 1
-                    ? " Run VarianceInflationFactors to find the redundant column."
-                    : string.Empty;
-
-                throw new ArgumentException(
-                    "The predictor columns are perfectly (or almost perfectly) collinear, so the coefficients are not identifiable. Remove a redundant or constant column." +
-                    culprit,
-                    "inputs");
+                return;
             }
+
+            var culprit = terms.Length > 1
+                ? " Run VarianceInflationFactors to find the redundant column."
+                : string.Empty;
+
+            throw new ArgumentException(
+                "The predictor columns are perfectly (or almost perfectly) collinear, so the coefficients are not identifiable. Remove a redundant or constant column." +
+                culprit,
+                // ReSharper disable once NotResolvedInText
+                "inputs");
         }
 
         public static LinearFit Fit(double[][] x, double[] y, double[]? weights, string[] names, bool intercept)
@@ -165,6 +161,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 throw new ArgumentException(
                     "There is nothing to fit: supply at least one predictor or include an intercept.",
+                    // ReSharper disable once NotResolvedInText
                     "inputs");
             }
 
@@ -172,15 +169,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 throw new ArgumentException(
                     $"There are {n} usable row(s) for {k} coefficient(s). Supply more rows than coefficients so the residual variance can be estimated.",
+                    // ReSharper disable once NotResolvedInText
                     "inputs");
             }
 
-            var terms = intercept ? new[] { "(Intercept)" }.Concat(names).ToArray() : names.ToArray();
+            string[] terms = intercept ? ["(Intercept)", .. names] : [.. names];
             var design = new double[n][];
 
             for (var i = 0; i < n; i++)
             {
-                design[i] = intercept ? new[] { 1d }.Concat(x[i]).ToArray() : (double[])x[i].Clone();
+                design[i] = intercept ? [1d, .. x[i]] : (double[])x[i].Clone();
             }
 
             if (p > 0)
@@ -198,7 +196,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             if (p == 0)
             {
-                var totalWeight = weights == null ? n : weights.Sum();
+                var totalWeight = weights?.Sum() ?? n;
                 beta[0] = weights == null ? y.Average() : y.Select((v, i) => v * weights[i]).Sum() / totalWeight;
                 inverse[0][0] = 1 / totalWeight;
             }
@@ -206,8 +204,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 var ols = new OrdinaryLeastSquares { UseIntercept = intercept };
 
-                var regression = ols.Learn(x.Select(r => (double[])r.Clone()).ToArray(), (double[])y.Clone(),
-                    weights == null ? null : (double[])weights.Clone());
+                var regression = ols.Learn([.. x.Select(r => (double[])r.Clone())], (double[])y.Clone(),
+                    (double[]?)weights?.Clone());
 
                 var information = ols.GetInformationMatrix();
                 var offset = intercept ? 1 : 0;
@@ -300,14 +298,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var fStatistic = dfModel > 0 && sigma2 > 0 ? (tss - rss) / dfModel / sigma2 : double.NaN;
             var fp = dfModel > 0 ? RegressionStats.FUpperTail(fStatistic, dfModel, dfResidual) : double.NaN;
-            var logSumW = weights == null ? 0d : weights.Sum(Math.Log);
+            var logSumW = weights?.Sum(Math.Log) ?? 0d;
 
             var logLikelihood = rss > 0
                 ? -n / 2d * (Math.Log(2 * Math.PI) + Math.Log(rss / n) + 1) + 0.5 * logSumW
                 : double.NaN;
 
             var parameters = k + 1;
-            var aic = -2 * logLikelihood + 2 * parameters;
+            var aic = -2 * logLikelihood + (double)2 * parameters;
 
             var aicc = n - parameters - 1 > 0
                 ? aic + 2d * parameters * (parameters + 1) / (n - parameters - 1)

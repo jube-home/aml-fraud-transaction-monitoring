@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationOptimisationToolsTests
     {
         private static readonly double[][] diagonal24 = [[2.0, 0.0], [0.0, 4.0]];
@@ -35,11 +36,6 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "OptimisationTools.EvaluateNamedObjective")]
         public void EvaluateNamedObjectiveKnownValuesAtKnownMinima()
         {
-            double At(NumericsObjectiveFunction f, params double[] point)
-            {
-                return tools.EvaluateNamedObjective(f, [point]).Values[0];
-            }
-
             At(NumericsObjectiveFunction.Sphere, 1.0, 2.0, 2.0).Should().BeApproximately(9.0, 1e-12);
             At(NumericsObjectiveFunction.Rosenbrock, 1.0, 1.0).Should().BeApproximately(0.0, 1e-12);
             At(NumericsObjectiveFunction.Rosenbrock, 0.0, 0.0).Should().BeApproximately(1.0, 1e-12);
@@ -76,6 +72,13 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             NumericsTestSupport.ShouldRejectWith(
                 () => tools.EvaluateNamedObjective(NumericsObjectiveFunction.Rosenbrock, [[1.0]]),
                 "points");
+
+            return;
+
+            double At(NumericsObjectiveFunction f, params double[] point)
+            {
+                return tools.EvaluateNamedObjective(f, [point]).Values[0];
+            }
         }
 
         [Fact]

@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# Run the pull request gate's jobs on this machine through the same scripts the workflow calls, so a change to the
+# pipeline or to the code is known to pass before it reaches a pull request.
+#
+#   ci/local.sh lint                 actionlint and zizmor over the workflows, syntax of every CI script
+#   ci/local.sh build                ci/build.sh with the workflow's filters, planned for this machine
+#   ci/local.sh tests [suite] [n]    run a suite's planned shards, n side by side (default: units-and-services, 3)
+#   ci/local.sh images               ci/images.sh
+#   ci/local.sh zap [pass...]        stand up the ZAP stack, run the passes (default: the workflow's matrix), gate
+#                                    them, write .ci/zap/evidence.md, tear it down
+#   ci/local.sh soak [knee]          the soak, or with knee the calibration of its rate (see ci/soak.sh), stack 41
+#   ci/local.sh journeys             the Playwright stack suite against a running stack (see ci/journeys.sh), stack 42
+#   ci/local.sh codeql               the CodeQL analysis and its gate, over the committed files as CI checks them out
+#   ci/local.sh all                  lint, build, both suites, soak, journeys, images, every ZAP pass, CodeQL
+#
+# The filters and shard counts are read out of .github/workflows/pull-request.yml, so they cannot drift from CI.
+# The dev stack must be down for zap: the compose services keep their fixed container names.
+
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+workflow=$root/.github/workflows/pull-request.yml
+cd "$root"
+
+workflow_env() {
+  awk -v key="$1:" '$1 == key { sub(/^[^:]*: */, ""); gsub(/^"|"$/, ""); print; exit }' "$workflow"
+}
+
+export UNITS_FILTER=${UNITS_FILTER:-$(workflow_env UNITS_FILTER)}
+export PENTEST_FILTER=${PENTEST_FILTER:-$(workflow_env PENTEST_FILTER)}
+
+lint() {
+  docker run --rm -v "$root":/repo:ro --workdir /repo rhysd/actionlint:1.7.7 -color
+  if command -v zizmor >/dev/null; then
+    zizmor --min-severity medium .github/workflows
+  else
+    echo "zizmor is not installed (pipx install zizmor); skipping the workflow security lint"
+  fi
+  for script in ci/*.sh .github/zap/*.sh; do bash -n "$script"; done
+  for script in ci/*.py .github/zap/*.py; do python3 -m py_compile "$script"; done
+  echo "lint clean"
+}
+
+tests() {
+  local suite=${1:-units-and-services} side_by_side=${2:-3} total first failed=0
+  total=$(ls .ci/shards/"$suite"-*.filter 2>/dev/null | wc -l)
+  (( total > 0 )) || { echo "no plan for $suite: run ci/local.sh build first" >&2; exit 1; }
+  rm -rf .ci/results/"$suite"-*
+  for (( first = 1; first <= total; first += side_by_side )); do
+    ci/runner.sh "$suite" "$first" $(( total - first + 1 < side_by_side ? total - first + 1 : side_by_side )) || failed=1
+  done
+  python3 ci/shards.py timings .ci/timings.json "$suite" .ci/results/"$suite"-*/first-run.trx
+  return "$failed"
+}
+
+zap() {
+  local passes=("$@") status=0
+  export ZAP_APPLICATION_SHARDS=${ZAP_APPLICATION_SHARDS:-$(workflow_env ZAP_APPLICATION_SHARDS)}
+  (( ${#passes[@]} )) || mapfile -t passes < <(grep -oE '^ +- [a-z]+(-[a-z0-9]+)?$' "$workflow" | awk '{ print $2 }' | grep -E '^(invoke|application-[0-9]+|administration|authentication-(key|session)|ui|access)$')
+  if docker ps -a --format '{{.Names}}' | grep -qxE 'jube|postgres|resp'; then
+    echo "a container named jube, postgres or resp exists; bring the dev stack down first" >&2
+    exit 1
+  fi
+  local secrets
+  secrets=$(mktemp -d)
+  export COMPOSE_PROJECT_NAME=jube-zap BaseUrl=http://localhost:5001 DockerComposeEnableUploadScan=False
+  for name in PostgresPassword JWTKey ApiHmacKey PasswordHashingKey ElementSymmetricEncryptionKey CaseSimilarityHashingKey; do
+    export "DockerCompose$name=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 48)"
+  done
+  # In CI every pass has a machine and a stack of its own; here they share one stack and run one after another,
+  # so a pass meets whatever the pass before it did to the data. ZAP_FRESH_STACK=1 rebuilds the stack per pass.
+  (
+    cd "$secrets"
+    compose=(docker compose -f "$root/docker-compose.yml" -f "$root/.github/zap/docker-compose.zap.yml")
+    trap '"${compose[@]}" down -v >/dev/null 2>&1; rm -rf "$secrets"' EXIT
+    rm -rf "$root/.ci/zap"
+    "$root/.github/zap/prepare.sh"
+    first=1
+    for pass in "${passes[@]}"; do
+      if [[ -n ${ZAP_FRESH_STACK:-} && -z $first ]]; then
+        "${compose[@]}" down -v >/dev/null 2>&1
+        "$root/.github/zap/prepare.sh"
+      fi
+      first=
+      "$root/.github/zap/scan.sh" "$pass" || status=1
+    done
+    python3 "$root/.github/zap/gate.py" "$root/.github/zap/accepted.json" "$root"/.ci/zap/report-*.json || status=1
+    python3 "$root/.github/zap/insight.py" "$root/.ci/zap" > "$root/.ci/zap/evidence.md"
+    echo "what was tested and what was found: $root/.ci/zap/evidence.md"
+    exit $status
+  )
+}
+
+codeql_scan() {
+  local tool=${CODEQL:-$(command -v codeql || true)}
+  if [[ -z $tool ]]; then
+    echo "codeql is not installed (set CODEQL or put it on PATH); skipping the CodeQL analysis"
+    return 0
+  fi
+  local work status=0
+  mkdir -p "$root/.ci"
+  work=$(mktemp -d -p "$root/.ci")
+  rm -rf "$root/.ci/codeql"
+  mkdir -p "$work/source" "$root/.ci/codeql"
+  git archive HEAD -- . ':(exclude)Jube.App/Rag/Corpus' | tar -x -C "$work/source"
+  local built="dotnet build Jube.sln -c Debug -p:SkipClientBuild=true -p:RagCorpus=false -p:SchemaConstitute=false -p:UseSharedCompilation=false -nodeReuse:false"
+  for language in csharp javascript; do
+    local mode=(--build-mode=none)
+    [[ $language == csharp ]] && mode=(--command="$built")
+    "$tool" database create "$work/$language" --language="$language" "${mode[@]}" \
+      --source-root="$work/source" --threads=0 || status=1
+    "$tool" database analyze "$work/$language" \
+      "codeql/$language-queries:codeql-suites/$language-security-and-quality.qls" \
+      --format=sarif-latest --output="$root/.ci/codeql/$language.sarif" --threads=0 || status=1
+  done
+  rm -rf "$work"
+  python3 - <<'PY' || status=1
+import glob, json, re
+excluded = set(re.findall(r"^\s+id:\s*(\S+)", open(".github/codeql/codeql-config.yml").read(), re.M))
+for path in glob.glob(".ci/codeql/*.sarif"):
+    sarif = json.load(open(path))
+    for run in sarif["runs"]:
+        run["results"] = [r for r in run.get("results", []) if r.get("ruleId") not in excluded]
+        print(f"{path}: {len(run['results'])} results after the config's exclusions (the upload limit is 25000)")
+    json.dump(sarif, open(path, "w"))
+PY
+  python3 .github/codeql/gate.py .github/codeql/accepted.json .ci/codeql || status=1
+  return $status
+}
+
+case "${1:-}" in
+  lint) lint ;;
+  codeql) codeql_scan ;;
+  build) UNITS_SHARDS=${UNITS_SHARDS:-6} PENTEST_SHARDS=${PENTEST_SHARDS:-2} ci/build.sh ;;
+  tests) shift; tests "$@" ;;
+  images) ci/images.sh ;;
+  soak) shift; ci/soak.sh "$@" ;;
+  journeys) ci/journeys.sh ;;
+  zap) shift; zap "$@" ;;
+  all)
+    lint
+    UNITS_SHARDS=${UNITS_SHARDS:-6} PENTEST_SHARDS=${PENTEST_SHARDS:-2} ci/build.sh
+    tests units-and-services 3
+    tests pen-test 2
+    ci/soak.sh
+    ci/journeys.sh
+    ci/images.sh
+    zap
+    codeql_scan
+    ;;
+  *) sed -n '2,17p' "$0"; exit 2 ;;
+esac

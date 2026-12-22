@@ -43,7 +43,7 @@
     <value>You must be signed in to a tenant to perform this action.</value>
   </data>
     <data name="InstanceNotFound" xml:space="preserve">
-    <value>The Advanced Analytics instance was not found.</value>
+    <value>The AskJooby Analytics instance was not found.</value>
   </data>
     <data name="InstanceIdInvalid" xml:space="preserve">
     <value>A valid instance is required.</value>
@@ -251,5 +251,56 @@
   </data>
     <data name="MaxNeighboursInvalid" xml:space="preserve">
     <value>The maximum number of neighbours must not be negative.</value>
+  </data>
+    <data name="TagNotFound" xml:space="preserve">
+    <value>The model has no tag called {0}.</value>
+  </data>
+    <data name="TooFewRows" xml:space="preserve">
+    <value>The model's Archive holds too few rows or numeric columns to train on.</value>
+  </data>
+    <data name="TooFewRowsInTable" xml:space="preserve">
+    <value>A table of {0} row(s) cannot be split into training and test rows.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>No model has that id.</value>
+  </data>
+    <data name="NoToolCache" xml:space="preserve">
+    <value>This deployment holds no tool result cache, so there is no cached table to read.</value>
+  </data>
+    <data name="DataPointerRequired" xml:space="preserve">
+    <value>Name the data_pointer of a cached table.</value>
+  </data>
+    <data name="DataPointerNotFound" xml:space="preserve">
+    <value>No cached table matches that data_pointer. Run the query again to cache a fresh one.</value>
+  </data>
+    <data name="PreparedDataNotFound" xml:space="preserve">
+    <value>No prepared training data matches that pointer. Prepare it again.</value>
+  </data>
+    <data name="AlreadySplit" xml:space="preserve">
+    <value>The data is already split.</value>
+  </data>
+    <data name="SplitRequired" xml:space="preserve">
+    <value>Split the data before balancing or bootstrapping it.</value>
+  </data>
+    <data name="AlreadyBalanced" xml:space="preserve">
+    <value>The data is already balanced.</value>
+  </data>
+    <data name="SplitFractionsInvalid" xml:space="preserve">
+    <value>The test fraction must be above zero, and validation and test together below one.</value>
+  </data>
+    <data name="SplitLosesClass" xml:space="preserve">
+    <value>That split leaves only one class in the train rows.</value>
+  </data>
+    <data name="LabelBeforeSplit" xml:space="preserve">
+    <value>Label the data before splitting it.</value>
+  </data>
+    <data name="MissingValuesPresent" xml:space="preserve">
+    <value>Anomaly labelling needs a number in every cell.</value>
+  </data>
+    <data name="AnomalyProbabilityInvalid" xml:space="preserve">
+    <value>The anomaly share must be above 0 and at most 0.5.</value>
+  </data>
+    <data name="BootstrapToInvalid" xml:space="preserve">
+    <value>The bootstrap target must be between 2 and 200000 rows.</value>
   </data>
 </root>

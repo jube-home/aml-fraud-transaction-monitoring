@@ -220,7 +220,7 @@ namespace Accord.MachineLearning
             public ClusterInfo(int medoidIndex)
             {
                 MedoidIndex = medoidIndex;
-                PointIndices = new HashSet<int>();
+                PointIndices = [];
                 Reset();
             }
 

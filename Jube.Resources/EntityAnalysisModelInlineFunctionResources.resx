@@ -66,4 +66,7 @@
     <data name="EncryptionIdInvalid" xml:space="preserve">
     <value>The encryption option must be None, Deterministic or Random.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

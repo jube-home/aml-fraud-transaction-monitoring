@@ -97,10 +97,7 @@ namespace Accord.MachineLearning
         public MinimumMeanDistanceClassifier(IDistance<double[]> distance,
             double[][] inputs, int[] outputs)
         {
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
             this.distance = distance;
 
@@ -146,7 +143,7 @@ namespace Accord.MachineLearning
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             NumberOfInputs = x.Columns();
@@ -196,8 +193,7 @@ namespace Accord.MachineLearning
                 distances[i] = distance.Distance(input, means[i]);
             }
 
-            int imin;
-            distances.Min(out imin);
+            distances.Min(out var imin);
 
             return imin;
         }

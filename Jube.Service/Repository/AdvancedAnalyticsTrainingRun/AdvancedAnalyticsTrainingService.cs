@@ -15,7 +15,9 @@ using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Analytics;
 using Jube.Analytics.Datasets;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Engine.AdvancedAnalytics.Regression;
@@ -40,15 +42,15 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         private readonly AdvancedAnalyticsOperationRunner runner;
         private readonly AdvancedAnalyticsTrainingRunRepository runs;
         private readonly AdvancedAnalyticsLogisticRegressionTrainingValidator validator;
-        private readonly AdvancedAnalyticsTrainedModelVersionRepository versions;
+        private readonly AskJoobyAnalyticsTrainedModelVersionRepository versions;
 
         private AdvancedAnalyticsTrainingService(AdvancedAnalyticsOperationRunner runner)
         {
             this.runner = runner;
             var tenant = runner.TenantRegistryId;
             var user = runner.UserName;
-            var instances = new AdvancedAnalyticsInstanceRepository(runner.DbContext, tenant, user);
-            versions = new AdvancedAnalyticsTrainedModelVersionRepository(runner.DbContext, tenant, user);
+            var instances = new AskJoobyAnalyticsInstanceRepository(runner.DbContext, tenant, user);
+            versions = new AskJoobyAnalyticsTrainedModelVersionRepository(runner.DbContext, tenant, user);
             runs = new AdvancedAnalyticsTrainingRunRepository(runner.DbContext, tenant, user);
 
             cache = new AdvancedAnalyticsCacheRepository(runner.DbContext, tenant, user,
@@ -59,9 +61,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         }
 
         internal Func<double[][], int[], string[], LogisticRegressionOptions, CancellationToken,
-            LogisticRegressionResult> Trainer { get; set; } =
-            (inputs, labels, names, options, token) =>
-                LogisticRegressionTrainer.Train(inputs, labels, names, options, token);
+            LogisticRegressionResult> Trainer { get; set; } = LogisticRegressionTrainer.Train;
 
         internal AdvancedAnalyticsTrainingSettings Settings { get; set; } =
             AdvancedAnalyticsTrainingSettings.Current;
@@ -102,6 +102,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             return runner.RunAsync("SubmitTraining", async op =>
             {
                 ArgumentNullException.ThrowIfNull(request);
+                request.ModelName = TokenName.Escape(request.ModelName);
 
                 runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.trainingOnly,
                     "SubmitTraining", AdvancedAnalyticsTrainingResources.PermissionDenied);
@@ -129,6 +130,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                         rows = await EnsureCacheInputAsync(request, input, token).ConfigureAwait(false);
                         input = input.WithoutData();
                         break;
+                    case AdvancedAnalyticsTrainingInputKind.Dataset:
                     default:
                         throw new NotSupportedException(runner.Strings[
                             AdvancedAnalyticsTrainingResources.DatasetInputNotSupported]);
@@ -142,7 +144,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
                 var run = await runs.InsertAsync(new Jube.Data.Poco.AdvancedAnalyticsTrainingRun
                 {
-                    AdvancedAnalyticsInstanceId = request.AdvancedAnalyticsInstanceId,
+                    AskJoobyAnalyticsInstanceId = request.AskJoobyAnalyticsInstanceId,
                     KindId = AdvancedAnalyticsKind.Classifier,
                     ModelKindId = AdvancedAnalyticsModelKind.LogisticRegressionPipeline,
                     JobMode = AdvancedAnalyticsJobMode.Batch,
@@ -151,10 +153,12 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     Arguments = ArgumentsOf(request, rows, input).ToJson()
                 }, token).ConfigureAwait(false);
 
+                JobWakeSignal.Signal(JobWakeNames.AdvancedAnalyticsTraining);
+
                 op.Entity(run.Id);
                 op.Created();
 
-                runner.Info($"AdvancedAnalyticsTrainedModel.SubmitTraining: run {run.Id} queued " +
+                runner.Info($"AskJoobyAnalyticsTrainedModel.SubmitTraining: run {run.Id} queued " +
                             $"input={input.Kind} rows={rows} user={runner.UserName}");
 
                 return new AdvancedAnalyticsTrainingSubmissionDto
@@ -162,8 +166,9 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     RunId = run.Id,
                     RunGuid = run.Guid,
                     Status = AdvancedAnalyticsStatus.Pending,
-                    HowToPoll = "Read the run status with this run id until Status is Succeeded, Failed or " +
-                                "Cancelled, then read the run result. Nothing has been trained yet."
+                    HowToPoll = "Read the run result with this run id: that call waits for the run to finish. If it " +
+                                "comes back unfinished the run is still training, so read the run status or the " +
+                                "run result again. Nothing has been trained yet."
                 };
             });
         }
@@ -186,6 +191,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             return runner.RunAsync("TrainLogisticRegression", async op =>
             {
                 ArgumentNullException.ThrowIfNull(request);
+                request.ModelName = TokenName.Escape(request.ModelName);
 
                 runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.trainingOnly,
                     "TrainLogisticRegression", AdvancedAnalyticsTrainingResources.PermissionDenied);
@@ -217,7 +223,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
                 var run = await runs.InsertAsync(new Jube.Data.Poco.AdvancedAnalyticsTrainingRun
                 {
-                    AdvancedAnalyticsInstanceId = request.AdvancedAnalyticsInstanceId,
+                    AskJoobyAnalyticsInstanceId = request.AskJoobyAnalyticsInstanceId,
                     KindId = AdvancedAnalyticsKind.Classifier,
                     ModelKindId = AdvancedAnalyticsModelKind.LogisticRegressionPipeline,
                     JobMode = AdvancedAnalyticsJobMode.Online,
@@ -260,7 +266,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
                 if (result.Status == AdvancedAnalyticsStatus.Failed)
                 {
-                    runner.Info($"AdvancedAnalyticsTrainedModel.TrainLogisticRegression: run {run.Id} failed: " +
+                    runner.Info($"AskJoobyAnalyticsTrainedModel.TrainLogisticRegression: run {run.Id} failed: " +
                                 $"{result.Error} user={runner.UserName}");
 
                     op.Outcome("failed");
@@ -287,7 +293,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     op.Updated();
                 }
 
-                runner.Info($"AdvancedAnalyticsTrainedModel.TrainLogisticRegression: run {run.Id} stored " +
+                runner.Info($"AskJoobyAnalyticsTrainedModel.TrainLogisticRegression: run {run.Id} stored " +
                             $"version {result.Version.VersionNumber} of model {result.Model.Id} (not activated) " +
                             $"user={runner.UserName}");
 
@@ -371,8 +377,8 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         [Description("Lists training runs of the caller's tenant, newest first, optionally for one instance or one " +
                      "status. Needs the Advanced Analytics permission.")]
         public Task<List<AdvancedAnalyticsTrainingRunStatusDto>> ListRunsAsync(
-            [Description("Only runs of this Advanced Analytics instance, or null for all.")]
-            int? advancedAnalyticsInstanceId = null,
+            [Description("Only runs of this AskJooby Analytics instance, or null for all.")]
+            int? askJoobyAnalyticsInstanceId = null,
             [Description("Only runs in this status, or null for all.")]
             AdvancedAnalyticsStatus? status = null,
             [Description("Most runs to return, from 1 to 200.")]
@@ -384,7 +390,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.analyticsOnly,
                     "ListRuns", AdvancedAnalyticsTrainingResources.PermissionDenied);
 
-                var list = await runs.ListAsync(advancedAnalyticsInstanceId, status, Math.Clamp(take, 1, 200), token)
+                var list = await runs.ListAsync(askJoobyAnalyticsInstanceId, status, Math.Clamp(take, 1, 200), token)
                     .ConfigureAwait(false);
 
                 var result = new List<AdvancedAnalyticsTrainingRunStatusDto>();
@@ -396,6 +402,14 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
                 return result;
             });
+        }
+
+        public Task WaitForRunAsync(int runId, int waitSeconds, CancellationToken token = default)
+        {
+            runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.analyticsOnly, "WaitForRun",
+                AdvancedAnalyticsTrainingResources.PermissionDenied);
+
+            return AdvancedAnalyticsTrainingRunWait.UntilTerminalAsync(runs, runId, waitSeconds, token);
         }
 
         [Description("Reads the result of a finished training run: its status and, once it Succeeded, the version " +
@@ -434,7 +448,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     return dto;
                 }
 
-                dto.TrainedModelId = version.AdvancedAnalyticsTrainedModelId;
+                dto.TrainedModelId = version.AskJoobyAnalyticsTrainedModelId;
                 dto.TrainedModelVersionId = version.Id;
                 dto.VersionNumber = version.VersionNumber;
                 dto.Run.TrainedModelVersionId = version.Id;
@@ -442,7 +456,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 dto.Evidence = string.IsNullOrWhiteSpace(version.MetricsJson)
                     ? null
                     : AdvancedAnalyticsEvidenceJson.Deserialise<
-                        Jube.Service.Repository.AdvancedAnalyticsModel.Models.AdvancedAnalyticsLogisticEvidence>(
+                        Jube.Service.Repository.AskJoobyAnalyticsModel.Models.AdvancedAnalyticsLogisticEvidence>(
                         version.MetricsJson);
 
                 return dto;
@@ -467,7 +481,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             {
                 op.Updated();
 
-                runner.Info($"AdvancedAnalyticsTrainedModel.StopRun: run {runId} {outcome} " +
+                runner.Info($"AskJoobyAnalyticsTrainedModel.StopRun: run {runId} {outcome} " +
                             $"user={runner.UserName}");
             }
 
@@ -491,18 +505,18 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             if (includeDetail)
             {
                 parameters = ParametersOf(run.Arguments);
+            }
 
-                if (run.StatusId == AdvancedAnalyticsStatus.Succeeded)
-                {
-                    versionId = (await versions.GetByRunIdAsync(run.Id, token).ConfigureAwait(false))?.Id;
-                }
+            if (includeDetail && run.StatusId == AdvancedAnalyticsStatus.Succeeded)
+            {
+                versionId = (await versions.GetByRunIdAsync(run.Id, token).ConfigureAwait(false))?.Id;
             }
 
             return new AdvancedAnalyticsTrainingRunStatusDto
             {
                 RunId = run.Id,
                 RunGuid = run.Guid,
-                AdvancedAnalyticsInstanceId = run.AdvancedAnalyticsInstanceId,
+                AskJoobyAnalyticsInstanceId = run.AskJoobyAnalyticsInstanceId,
                 Status = run.StatusId,
                 JobMode = run.JobMode,
                 ElapsedSeconds = Math.Max(0, (end - start).TotalSeconds),
@@ -536,6 +550,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             }
         }
 
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         private void EnsureInlineWithinLimits(int rowCount,
             AdvancedAnalyticsTrainingInput input)
         {

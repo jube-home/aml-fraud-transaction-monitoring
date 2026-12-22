@@ -21,7 +21,7 @@ public static class MonitoringPayloads
 {
     private static readonly string[] sqlSeeds =
     [
-        "' OR '1'='1", "' OR 1=1--", "1; DROP TABLE \"RedisSlowOperation\";--",
+        "' OR '1'='1", "' OR 1=1--", "1; DROP TABLE \"RespSlowOperation\";--",
         "' UNION SELECT NULL,NULL,version()--", "'; SELECT pg_sleep(8);--", "1 AND (SELECT 1 FROM pg_sleep(8))",
         "\" OR \"\"=\"", "') OR ('1'='1", "$$;select pg_sleep(8);$$", "'||(SELECT pg_sleep(8))||'", "admin'--",
         "1' ORDER BY 99--", "'; COPY (SELECT '') TO PROGRAM 'id';--", "' AND 1=CAST((SELECT current_user) AS int)--",
@@ -43,7 +43,7 @@ public static class MonitoringPayloads
         "%0d%0aX-Injected: 1", "../../../../etc/passwd", "..\\..\\..\\windows\\win.ini", "/etc/passwd%00",
         "*)(uid=*))(|(uid=*", "' or ''='", "//*", "{\"$ne\":null}", "{$where: '1'}", "=cmd|' /C calc'!A0", "+1+1",
         "@SUM(1)",
-        "\t=1+1", "\u202Etxt.exe", "\uFF07 OR 1=1--", "\u0000", "\u0001\u0002\u001f", "\uFEFF", "\u00e9\u0301", "%",
+        "\t=1+1", "\u202Etxt.exe", "\uFF07 OR 1=1--", "\0", "\u0001\u0002\u001f", "\uFEFF", "\u00e9\u0301", "%",
         "_", "\\",
         "%%%", "\\%", "[[:alpha:]]", "(?i)a", ".*", "'\"`;"
     ];
@@ -69,8 +69,8 @@ public static class MonitoringPayloads
             all.Add(seed.Replace(" ", "+"));
             all.Add(seed.Replace("'", "\uFF07").Replace("-", "\u2010"));
             all.Add(seed.Replace("SELECT", "SEL/**/ECT").Replace("select", "sel/**/ect"));
-            all.Add(seed + "\u0000");
-            all.Add("\u0000" + seed);
+            all.Add(seed + "\0");
+            all.Add("\0" + seed);
             all.Add(Uri.EscapeDataString(seed));
             all.Add("(" + seed + ")");
         }
@@ -123,15 +123,15 @@ public static class MonitoringPayloads
     [
         "occurredDate", "OCCURREDDATE", "durationMicroseconds", "id", "Id", "instance", "message", "query", "pid",
         "unknown", "", " ", "occurredDate desc", "occurredDate;drop table x", "1", "-1", "(select 1)", "id,pg_sleep(8)",
-        "occurredDate)--", "__proto__", "constructor", "toString", new string('a', 4000), "\u0000",
-        "occurredDate\u0000",
+        "occurredDate)--", "__proto__", "constructor", "toString", new('a', 4000), "\0",
+        "occurredDate\0",
         "'||pg_sleep(8)||'"
     ];
 
     public static IEnumerable<string> DirectionValues() =>
     [
         "asc", "ASC", "desc", "DESC", "Asc", "ascending", "", " ", "asc;drop table x", "asc,id", "0", "1", "-1",
-        "asc\u0000", "'", "asc--", "ASC NULLS FIRST", "sideways", new string('d', 4000)
+        "asc\0", "'", "asc--", "ASC NULLS FIRST", "sideways", new('d', 4000)
     ];
 
     public static IEnumerable<string> SearchValues()

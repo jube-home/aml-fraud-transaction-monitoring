@@ -24,15 +24,40 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting
 {
-    public class ChartBehaviourTests
+    [Trait("Category", "Unit")]
+    public partial class ChartBehaviourTests
     {
+        [GeneratedRegex("<path class=\"ln\" d=\"([^\"]+)\"")]
+        private static partial Regex LinePath();
+
+        [GeneratedRegex("M")]
+        private static partial Regex MoveCommand();
+
+        [GeneratedRegex("<circle class=\"pt")]
+        private static partial Regex PointCircle();
+
+        [GeneratedRegex("class=\"hit\" x=\"[-0-9.]+\" y=\"([0-9.]+)\"")]
+        private static partial Regex HitTarget();
+
+        [GeneratedRegex("class=\"lg s")]
+        private static partial Regex LegendSwatch();
+
+        [GeneratedRegex("<rect class=\"d\\d+\" x=")]
+        private static partial Regex DayRect();
+
+        [GeneratedRegex("class=\"mk\" tabindex")]
+        private static partial Regex MarkWithTabIndex();
+
+        [GeneratedRegex("<desc id=\"[^\"]+\">([^<]*)</desc>")]
+        private static partial Regex DescriptionElement();
+
         [Fact]
         public void NaNValuesInALineBecomeGapsNotInvalidPathData()
         {
             var svg = Chart.Line().Series("s", [1.0, 2, double.NaN, 4, 5]).Render();
             SvgAssert.IsSafe(svg);
-            var path = Regex.Match(svg, "<path class=\"ln\" d=\"([^\"]+)\"").Groups[1].Value;
-            Regex.Matches(path, "M").Count.Should().Be(2);
+            var path = LinePath().Match(svg).Groups[1].Value;
+            MoveCommand().Count(path).Should().Be(2);
         }
 
         [Fact]
@@ -76,7 +101,7 @@ namespace Jube.Test.Charting
         public void IsolatedPointsBetweenGapsAreStillDrawn()
         {
             var svg = Chart.Line().Series("s", [1.0, double.NaN, 3, double.NaN, 5]).Markers(MarkerMode.Off).Render();
-            Regex.Matches(svg, "<circle class=\"pt").Count.Should().BeGreaterOrEqualTo(3);
+            PointCircle().Count(svg).Should().BeGreaterOrEqualTo(3);
         }
 
         [Fact]
@@ -120,7 +145,7 @@ namespace Jube.Test.Charting
                 many.Series("s" + i, [1.0, 2]);
             }
 
-            var act1 = () => many.Render();
+            var act1 = many.Render;
             act1.Should().Throw<ChartLimitException>();
 
             var act2 = () => Chart.Column()
@@ -196,7 +221,7 @@ namespace Jube.Test.Charting
             var svg = chart.Render();
             SvgAssert.IsSafe(svg);
 
-            var ys = Regex.Matches(svg, "class=\"hit\" x=\"[-0-9.]+\" y=\"([0-9.]+)\"").Select(m => m.Groups[1].Value)
+            var ys = HitTarget().Matches(svg).Select(m => m.Groups[1].Value)
                 .Distinct();
             ys.Count().Should().BeGreaterThan(1);
         }
@@ -236,7 +261,7 @@ namespace Jube.Test.Charting
 
             var svg = chart.Render();
             svg.Should().Contain(">Other<");
-            Regex.Matches(svg, "class=\"lg s").Count.Should().Be(8);
+            LegendSwatch().Count(svg).Should().Be(8);
         }
 
         [Fact]
@@ -299,7 +324,7 @@ namespace Jube.Test.Charting
         public void HeatmapLegendBarHasOneBlockPerBin()
         {
             var svg = ChartSamples.Correlation().Render();
-            Regex.Matches(svg, "<rect class=\"d\\d+\" x=").Count.Should().Be(11);
+            DayRect().Count(svg).Should().Be(11);
         }
 
         [Fact]
@@ -363,7 +388,7 @@ namespace Jube.Test.Charting
             svg.Should().Contain("class=\"cx s0\"");
             svg.Should().Contain("class=\"cx s1\"");
             svg.Should().Contain("Best validation Log loss");
-            Regex.Matches(svg, "class=\"mk\" tabindex").Count.Should().Be(80);
+            MarkWithTabIndex().Count(svg).Should().Be(80);
         }
 
         [Fact]
@@ -407,7 +432,7 @@ namespace Jube.Test.Charting
         public void SummaryDescribesTheChart()
         {
             var svg = ChartSamples.Line().Render();
-            var desc = Regex.Match(svg, "<desc id=\"[^\"]+\">([^<]*)</desc>").Groups[1].Value;
+            var desc = DescriptionElement().Match(svg).Groups[1].Value;
             desc.Should().Contain("Line chart with 3 series");
             desc.Should().Contain("Card present");
         }

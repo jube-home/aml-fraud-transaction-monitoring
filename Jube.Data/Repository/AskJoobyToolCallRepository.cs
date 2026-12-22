@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -30,6 +31,17 @@ namespace Jube.Data.Repository
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;
+        }
+
+        public Task CompleteAsync(int id, string result, byte statusId, long durationMs,
+            CancellationToken token = default)
+        {
+            return dbContext.AskJoobyToolCall
+                .Where(w => w.Id == id)
+                .Set(s => s.Result, result)
+                .Set(s => s.StatusId, statusId)
+                .Set(s => s.DurationMs, durationMs)
+                .UpdateAsync(token);
         }
 
         public Task<List<AskJoobyToolCall>> ListByRunIdsAsync(IReadOnlyCollection<int> runIds,

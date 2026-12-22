@@ -112,12 +112,9 @@ namespace Accord.MachineLearning.Performance
         /// <returns>The indices of the samples in the original set that should compose the validation set.</returns>
         protected override int[] CreateValidationSplits(TInput[] x, int[] y, int numberOfFolds)
         {
-            if (Stratify)
-            {
-                return Classes.Random(y, y.DistinctCount(), numberOfFolds);
-            }
-
-            return base.CreateValidationSplits(x, y, numberOfFolds);
+            return Stratify
+                ? Classes.Random(y, y.DistinctCount(), numberOfFolds)
+                : base.CreateValidationSplits(x, y, numberOfFolds);
         }
     }
 }

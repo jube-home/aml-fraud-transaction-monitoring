@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Analytics.Preparation;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using log4net;
 
@@ -41,74 +41,18 @@ namespace Jube.Engine.Exhaustive.Preparation
                     $"{countNegative} values in the negative, against a target per class of {targetPerClass}.");
             }
 
-            var remove = new List<int>();
-
-            void RemoveExcess(double classValue, int currentCount)
-            {
-                var removeCount = currentCount - targetPerClass;
-
-                if (removeCount <= 0)
-                {
-                    return;
-                }
-
-                if (log.IsInfoEnabled)
-                {
-                    log.Info(
-                        $"Exhaustive Training: The dataset is not symmetric and requires {removeCount} " +
-                        $"values of class {classValue} to be removed.");
-                }
-
-                while (removeCount > 0)
-                {
-                    var randomRow = seeded.Next(0, inOutputs.Length);
-
-                    if (!(Math.Abs(inOutputs[randomRow] - classValue) < 0.0001) || remove.Contains(randomRow))
-                    {
-                        continue;
-                    }
-
-                    remove.Add(randomRow);
-
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info($"Exhaustive Training: Removed Record {randomRow} from the dataset.");
-                    }
-
-                    removeCount -= 1;
-                }
-            }
-
-            RemoveExcess(1, countPositive);
-            RemoveExcess(0, countNegative);
-
-            if (log.IsInfoEnabled)
-            {
-                log.Info($"Exhaustive Training: Is about to rebuild the array given {remove.Count} records to remove.");
-            }
-
-            var symmetricData = new List<double[]>();
-            var symmetricOutputs = new List<double>();
-
-            for (var i = 0; i < inOutputs.Length; i++)
-            {
-                if (remove.Contains(i))
-                {
-                    continue;
-                }
-
-                symmetricData.Add(inData[i]);
-                symmetricOutputs.Add(inOutputs[i]);
-            }
+            var kept = ClassBalancer.Downsample(inOutputs, targetPerClass, seeded);
+            var symmetricData = kept.Select(row => inData[row]).ToArray();
+            var symmetricOutputs = kept.Select(row => inOutputs[row]).ToArray();
 
             if (log.IsInfoEnabled)
             {
                 log.Info(
-                    $"Exhaustive Training: Has rebuilt the array and it is now {symmetricOutputs.Count} records long. Setting output variables.");
+                    $"Exhaustive Training: Has rebuilt the array and it is now {symmetricOutputs.Length} records long. Setting output variables.");
             }
 
-            outData = [.. symmetricData];
-            outOutputs = [.. symmetricOutputs];
+            outData = symmetricData;
+            outOutputs = symmetricOutputs;
 
             if (log.IsInfoEnabled)
             {

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para supervisar casos.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Se requiere autenticación.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se pudo encontrar el caso.</value>
+  </data>
+    <data name="WorkflowNotFound" xml:space="preserve">
+    <value>No se pudo encontrar el flujo de trabajo de casos.</value>
+  </data>
+    <data name="CaseIdInvalid" xml:space="preserve">
+    <value>Se requiere un caso.</value>
+  </data>
+    <data name="ToUserRequired" xml:space="preserve">
+    <value>El analista que se hace cargo del caso es obligatorio.</value>
+  </data>
+    <data name="ToUserMaxLength" xml:space="preserve">
+    <value>El nombre del analista es demasiado largo.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>El motivo puede tener 500 caracteres como máximo.</value>
+  </data>
+    <data name="AnalystNotEligible" xml:space="preserve">
+    <value>Ese analista no puede ver este caso, por lo que no se le puede bloquear a su nombre.</value>
+  </data>
+    <data name="CaseNotOpen" xml:space="preserve">
+    <value>Solo se puede reasignar un caso abierto o romper su bloqueo.</value>
+  </data>
+    <data name="CaseNotLocked" xml:space="preserve">
+    <value>El caso no está bloqueado.</value>
+  </data>
+    <data name="CaseChanged" xml:space="preserve">
+    <value>El caso cambió mientras se realizaba la solicitud. Compruébelo e inténtelo de nuevo.</value>
+  </data>
+    <data name="PeriodInvalid" xml:space="preserve">
+    <value>'Desde' debe ser anterior a 'Hasta', y el periodo de 366 días como máximo.</value>
+  </data>
+    <data name="LegalHoldReasonRequired" xml:space="preserve">
+    <value>Se requiere un motivo para poner un caso bajo retención legal.</value>
+  </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>Se requiere un motivo para hacerse cargo de un caso.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>Solo es posible hacerse cargo de un caso abierto.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>Nadie más tiene asignado el caso, por lo que no hay nada de lo que hacerse cargo.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>No puede ver este caso a través de su rol, por lo que no puede hacerse cargo de él.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>Necesita el permiso Read Write Case Workflow para hacerse cargo de un caso.</value>
+  </data>
+</root>

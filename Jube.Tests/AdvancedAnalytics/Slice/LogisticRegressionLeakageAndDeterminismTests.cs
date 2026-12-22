@@ -22,6 +22,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LogisticRegressionLeakageAndDeterminismTests
     {
         private static readonly LogisticRegressionOptions options = new() { Seed = 12 };
@@ -178,20 +179,19 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         [Fact]
         public void TrainWithSplitRejectsOverlappingOrOutOfRangeSplits()
         {
-            var data = Data();
-            var inputs = data.Inputs;
+            var (inputs, labels, names) = Data();
 
             var overlapping = new DataSplitIndices([0, 1, 2, 3], [3], []);
 
             Action a = () =>
-                LogisticRegressionTrainer.TrainWithSplit(inputs, data.Labels, data.Names, options, overlapping);
+                LogisticRegressionTrainer.TrainWithSplit(inputs, labels, names, options, overlapping);
 
             a.Should().Throw<ArgumentException>().WithMessage("*more than one*");
 
             var outside = new DataSplitIndices([0, 1, 99999], [], []);
 
             Action b = () =>
-                LogisticRegressionTrainer.TrainWithSplit(inputs, data.Labels, data.Names, options, outside);
+                LogisticRegressionTrainer.TrainWithSplit(inputs, labels, names, options, outside);
 
             b.Should().Throw<ArgumentException>().WithMessage("*out of range*");
         }

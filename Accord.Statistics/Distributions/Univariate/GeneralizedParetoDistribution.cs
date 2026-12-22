@@ -84,7 +84,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be positive.");
             }
 
             init(location, scale, shape);
@@ -139,15 +139,9 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </value>
         public override DoubleRange Support
         {
-            get
-            {
-                if (Shape >= 0)
-                {
-                    return new DoubleRange(Location, double.PositiveInfinity);
-                }
-
-                return new DoubleRange(Location, Location - Scale / Shape);
-            }
+            get => Shape >= 0
+                ? new DoubleRange(Location, double.PositiveInfinity)
+                : new DoubleRange(Location, Location - Scale / Shape);
             set => throw new NotImplementedException();
         }
 

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk membaca Archive Keys model ini.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Hanya pemilik platform yang dapat melakukan ini dengan Archive Keys.</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>Catatan Archive Keys tidak ditemukan.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>Model tidak ditemukan.</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>Archive Keys hanya dapat dibangun ulang setelah terindeks atau gagal.</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>Tidak ditandai sebagai Archive Key, atau belum terlihat oleh mesin.</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>Berlaku setelah persetujuan dan sinkronisasi pada setiap node mesin.</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>Dalam antrean: Archive Keys akan segera dibangun.</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>Archive Keys sedang dibangun: {0}%.</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>Pembangunan Archive Keys dilanjutkan dari titik terakhir: {0}%.</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>Archive Keys telah dibangun, selesai pada {0}.</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>Pembangunan Archive Keys gagal. {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>Tidak lagi ditandai sebagai Archive Key. Kunci yang sudah dibangun tetap disimpan.</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>Satu langkah memakan waktu lebih lama dari yang diizinkan basis data. Minta pembangunan lagi untuk melanjutkannya.</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>Kunci yang sama ditemukan dua kali untuk satu transaksi.</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>Basis data kehabisan sumber daya seperti ruang disk, memori, atau koneksi.</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>Pembangunan berhenti karena kondisi basis data yang tidak terduga.</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>Jenis bidang ini bukan jenis yang memiliki Archive Keys.</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>Guid bidang wajib diisi.</value>
+  </data>
+</root>

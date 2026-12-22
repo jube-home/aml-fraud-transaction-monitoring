@@ -367,7 +367,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             var s = score(x);
 
             // update for regularization term
-            wDivisor = wDivisor / (1 - eta * Lambda);
+            wDivisor /= 1 - eta * Lambda;
 
             if (wDivisor > 1e5)
             {
@@ -422,7 +422,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 loss += this.loss.Loss(y[i], s);
             }
 
-            loss = loss / x.Length;
+            loss /= x.Length;
             var cost = loss + 0.5 * Lambda * wnorm();
             return cost;
         }
@@ -474,18 +474,12 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
-            if (Model == null)
-            {
-                Model = Create(SupportVectorLearningHelper.GetNumberOfInputs(Kernel, x), Kernel);
-            }
+            Model ??= Create(SupportVectorLearningHelper.GetNumberOfInputs(Kernel, x), Kernel);
 
-            if (w == null)
-            {
-                w = new double[Model.NumberOfInputs];
-            }
+            w ??= new double[Model.NumberOfInputs];
 
             if (LearningRate == 0)
             {
@@ -503,8 +497,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 convergence.NewValue = evaluateLoss(x, y);
             } while (!convergence.HasConverged);
 
-            Model.Weights = new[] { 1.0 };
-            Model.SupportVectors = new[] { kernel.CreateVector(w) };
+            Model.Weights = [1.0];
+            Model.SupportVectors = [kernel.CreateVector(w)];
             Model.Threshold = wBias;
 
             return Model;

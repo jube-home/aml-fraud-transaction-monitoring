@@ -80,13 +80,13 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if ((!transpose && value.Rows() < value.Columns()) ||
                 (transpose && value.Columns() < value.Rows()))
             {
-                throw new ArgumentException("Matrix has more columns than rows.", "value");
+                throw new ArgumentException("Matrix has more columns than rows.", nameof(value));
             }
 
             // https://www.inf.ethz.ch/personal/gander/papers/qrneu.pdf
@@ -285,7 +285,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.Rows() != n)
@@ -348,10 +348,7 @@ namespace Accord.Math.Decompositions
         /// <exception cref="T:System.InvalidOperationException">Matrix is rank deficient.</exception>
         public float[] Solve(float[] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != qr.Rows())
             {
@@ -399,12 +396,9 @@ namespace Accord.Math.Decompositions
         /// <summary>Least squares solution of <c>A * X = I</c></summary>
         public float[,] Inverse()
         {
-            if (!FullRank)
-            {
-                throw new InvalidOperationException("Matrix is rank deficient.");
-            }
-
-            return Solve(Matrix.Diagonal(n, n, (float)1));
+            return FullRank
+                ? Solve(Matrix.Diagonal(n, n, (float)1))
+                : throw new InvalidOperationException("Matrix is rank deficient.");
         }
 
         /// <summary>
@@ -436,7 +430,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.Columns() != qr.Rows())

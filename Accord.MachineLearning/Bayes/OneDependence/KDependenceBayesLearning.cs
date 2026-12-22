@@ -54,8 +54,7 @@ namespace Accord.MachineLearning.Bayes
 
         public KDependenceBayes Learn(double[][] x, int[] y, double[] weights = null)
         {
-            int inputs, classes;
-            DiscreteBayesTools.CheckArguments(x, y, weights, out inputs, out classes);
+            DiscreteBayesTools.CheckArguments(x, y, weights, out var inputs, out var classes);
             DiscreteBayesTools.Validate(Bins, Smoothing);
             if (K < 0)
             {
@@ -104,7 +103,7 @@ namespace Accord.MachineLearning.Bayes
                 var count = System.Math.Min(k, p);
                 if (count == 0)
                 {
-                    parents[j] = new int[0];
+                    parents[j] = [];
                     return;
                 }
 
@@ -134,9 +133,9 @@ namespace Accord.MachineLearning.Bayes
             {
                 var parentList = parents[j];
                 long combinations = 1;
-                for (var p = 0; p < parentList.Length; p++)
+                foreach (var parent in parentList)
                 {
-                    combinations = DiscreteBayesTools.CheckedSize(combinations * states[parentList[p]], "feature " + j);
+                    combinations = DiscreteBayesTools.CheckedSize(combinations * states[parent], "feature " + j);
                 }
 
                 var size = DiscreteBayesTools.CheckedSize(classes * combinations * states[j], "feature " + j);
@@ -144,9 +143,9 @@ namespace Accord.MachineLearning.Bayes
                 for (var i = 0; i < x.Length; i++)
                 {
                     long parentIndex = 0;
-                    for (var p = 0; p < parentList.Length; p++)
+                    foreach (var parent in parentList)
                     {
-                        parentIndex = parentIndex * states[parentList[p]] + columns[parentList[p]][i];
+                        parentIndex = parentIndex * states[parent] + columns[parent][i];
                     }
 
                     table[(y[i] * combinations + parentIndex) * states[j] + columns[j][i]] += w[i];

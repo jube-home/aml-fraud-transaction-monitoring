@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>Kasus tidak ditemukan.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>Kasus wajib diisi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk mengerjakan laporan regulasi.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>Laporan tidak ditemukan.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>Profil tidak ditemukan.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>Profil wajib diisi.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>Kode laporan wajib diisi.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>Kode laporan harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>Laporan diubah oleh orang lain.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>Laporan hanya dapat diedit sebagai draf atau versi tervalidasi; tarik atau perbaiki terlebih dahulu.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>Hanya laporan draf yang dapat divalidasi.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>Versi ini sudah divalidasi; edit untuk membuat versi baru.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>Hanya orang yang terakhir mengedit versi ini yang dapat memvalidasinya; simpan sendiri untuk mengambil alih.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>Hanya orang yang terakhir mengedit versi ini yang dapat meminta persetujuannya; simpan sendiri untuk mengambil alih.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Alasan wajib diisi untuk menolak laporan.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>Catatan harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>Laporan ini tidak dapat ditarik.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>Hanya laporan yang ditolak FIU yang dapat dikoreksi sebagai versi baru.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>Referensi FIU wajib diisi.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>Referensi FIU harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>Hanya laporan yang disetujui yang dapat dicatat sebagai telah dikirim.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>Jenis harus 1, 2, atau 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>Pesan harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>Jalur bidang harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>Hanya laporan yang telah dikirim yang dapat dicatat umpan balik FIU-nya.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>Tanggal diterima harus dalam sepuluh tahun terakhir dan tidak di masa mendatang.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>Hanya laporan yang disetujui atau diajukan yang dapat diunduh.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>Berkas laporan tidak ditemukan.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>Laporan yang tersimpan gagal dalam pemeriksaan integritas.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>Laporan tidak dalam status yang tepat untuk itu.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>Anda tidak dapat memutuskan laporan yang Anda siapkan.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>Bidang harus berupa objek JSON paling banyak {0} karakter.</value>
+  </data>
+</root>

@@ -224,13 +224,13 @@ namespace Jube.Test.AskJooby
                 .Select(entry => entry.Key);
 
             conversationBound.Should().BeEquivalentTo(
-            [
-                "AskJoobyDataCache", "AskJoobyConversation", "AskJoobyMessage", "AskJoobyFile", "AskJoobyRun",
-                "AskJoobyToolCall", "AskJoobyModelCall", "AskJoobyEmbeddingCall", "AskJoobyRerankCall",
-                "AskJoobyWebSearchCall", "AskJoobyOpenCorporatesCall", "AskJoobyTurnCost", "AskJoobyCompaction",
-                "AskJoobyRouting", "AskJoobyWorkflowStep", "AskJoobyMemory", "DynamicSqlQueryLog"
-            ], "conversation-owned rows are visible only inside their own conversation, and no other table " +
-               "may narrow on the conversation silently");
+                [
+                    "AskJoobyDataCache", "AskJoobyConversation", "AskJoobyMessage", "AskJoobyFile", "AskJoobyRun",
+                    "AskJoobyToolCall", "AskJoobyModelCall", "AskJoobyEmbeddingCall", "AskJoobyRerankCall",
+                    "AskJoobyWebSearchCall", "AskJoobyOpenCorporatesCall", "AskJoobyTurnCost", "AskJoobyCompaction",
+                    "AskJoobyRouting", "AskJoobyWorkflowStep", "AskJoobyMemory", "DynamicSqlQueryLog"
+                ], "conversation-owned rows are visible only inside their own conversation, and no other table " +
+                   "may narrow on the conversation silently");
         }
 
         [Fact]
@@ -241,6 +241,26 @@ namespace Jube.Test.AskJooby
             allowed.Values.Where(_ => true)
                 .Should().OnlyContain(template => !template.Contains("{{"),
                     "an unresolved token would reach Postgres as a syntax error at best");
+        }
+
+        [Theory]
+        [InlineData("ModelGovernanceRecord")]
+        [InlineData("ModelDriftObservation")]
+        public void TheGovernanceTablesAreRefusedByEveryDynamicSqlPath(string table)
+        {
+            var sql = $"SELECT * FROM \"{table}\"";
+            var allowed = DynamicSqlTableAccess.BuildAllowedTables("alice", _ => true);
+
+            PostgresSqlValidator.IsDeniedRelation(table).Should().BeTrue();
+            DynamicSqlTableAccess.RegisteredTables.Should().NotContain(table);
+            DynamicSqlTableAccess.BuildVisualisationAllowedTables("alice", _ => true).Keys.Should().NotContain(table);
+            DynamicSqlTableAccess.BuildTenantAllowedTables(1).Keys.Should().NotContain(table);
+
+            var raw = () => PostgresSqlValidator.AssertSelectOnly(sql, true);
+            var rewritten = () => PostgresSqlValidator.RewriteTableReferences(sql, allowed);
+
+            raw.Should().Throw<InvalidOperationException>();
+            rewritten.Should().Throw<InvalidOperationException>();
         }
     }
 }

@@ -106,10 +106,7 @@ namespace Accord.Math.Integration
         public MonteCarloIntegration(int parameters, Func<double[], double> function)
             : this(parameters)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             Function = function;
         }
@@ -122,7 +119,7 @@ namespace Accord.Math.Integration
         {
             if (parameters <= 0)
             {
-                throw new ArgumentOutOfRangeException("parameters",
+                throw new ArgumentOutOfRangeException(nameof(parameters),
                     "Number of parameters must be higher than zero.");
             }
 
@@ -229,10 +226,11 @@ namespace Accord.Math.Integration
         /// </returns>
         public object Clone()
         {
-            var clone = new MonteCarloIntegration(NumberOfParameters, Function);
-
-            clone.Iterations = Iterations;
-            clone.Range = (DoubleRange[])Range.Clone();
+            var clone = new MonteCarloIntegration(NumberOfParameters, Function)
+            {
+                Iterations = Iterations,
+                Range = (DoubleRange[])Range.Clone()
+            };
 
             return clone;
         }

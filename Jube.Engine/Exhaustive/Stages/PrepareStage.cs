@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Analytics.Preparation;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,7 +21,7 @@ using log4net;
 
 namespace Jube.Engine.Exhaustive.Stages
 {
-    internal class PrepareStage(ILog log, Random seeded)
+    internal class PrepareStage(ILog log, Random seeded, DynamicEnvironment.DynamicEnvironment environment = null)
     {
         internal async Task<bool> ExecuteAsync(InstanceRun run)
         {
@@ -68,7 +69,7 @@ namespace Jube.Engine.Exhaustive.Stages
                 await repositoryExhaustiveSearchInstance.UpdateStatusAsync(exhaustiveSearchInstance.Id, 10, token)
                     .ConfigureAwait(false);
 
-                data = new Normalisation(log).NormaliseData(variables, data);
+                data = new Normalisation(log, environment).NormaliseData(variables, data);
 
                 if (log.IsInfoEnabled)
                 {
@@ -89,11 +90,9 @@ namespace Jube.Engine.Exhaustive.Stages
                 var countPositive = (int)outputs.Sum();
                 var countNegative = outputs.Length - countPositive;
                 var majorityCount = Math.Max(countPositive, countNegative);
-                var minorityCount = Math.Min(countPositive, countNegative);
 
-                var targetPerClass = exhaustiveSearchInstance.Bootstrap
-                    ? Math.Min(Math.Max(2, exhaustiveSearchInstance.BootstrapTo ?? 30000) / 2, majorityCount)
-                    : minorityCount;
+                var targetPerClass = ClassTarget.PerClass(countPositive, countNegative,
+                    exhaustiveSearchInstance.Bootstrap, exhaustiveSearchInstance.BootstrapTo);
 
                 new DatasetBalancer(log, seeded).DatasetSymmetry(data, outputs, targetPerClass, out data,
                     out outputs);

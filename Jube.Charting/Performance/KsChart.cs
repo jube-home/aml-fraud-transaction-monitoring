@@ -99,7 +99,7 @@ namespace Jube.Charting.Performance
                 XDomain = s.XDomain,
                 YDomain = (0, 1),
                 SummaryDetail = detail,
-                XFormat = v => NumberFormat.Value(v),
+                XFormat = NumberFormat.Value,
                 YFormat = v => NumberFormat.Percent(v, 0)
             }, id));
         }

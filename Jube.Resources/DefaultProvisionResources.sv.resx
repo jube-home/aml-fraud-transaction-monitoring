@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att tillhandahålla eller återställa standardinnehållet för det här området.</value>
+  </data>
+    <data name="AreaInvalid" xml:space="preserve">
+    <value>Plattformen tillhandahåller inte det området för standardinnehåll.</value>
+  </data>
+    <data name="AlreadyProvisioned" xml:space="preserve">
+    <value>Standardinnehållet för det här området har redan tillhandahållits för den här hyresgästen. Använd återställning i stället.</value>
+  </data>
+    <data name="NotProvisioned" xml:space="preserve">
+    <value>Standardinnehållet för det här området har inte tillhandahållits för den här hyresgästen ännu. Tillhandahåll det först.</value>
+  </data>
+    <data name="RoleNotFound" xml:space="preserve">
+    <value>Din roll hittades inte, så standardinnehållet kunde inte beviljas åt den.</value>
+  </data>
+    <data name="StateChanged" xml:space="preserve">
+    <value>Standardinnehållet ändrades medan återställningen gjordes. Granska det nya läget och försök igen.</value>
+  </data>
+    <data name="GuardDenied" xml:space="preserve">
+    <value>Standardinnehållet i detta område innehåller behörigheter som du inte själv har, så du kan inte tillhandahålla eller återställa det. Be en användare som har alla behörigheter göra det.</value>
+  </data>
+    <data name="GenericFailure" xml:space="preserve">
+    <value>Standardinnehållet kunde inte tillämpas. Inget ändrades. Orsaken har loggats.</value>
+  </data>
+</root>

@@ -30,6 +30,8 @@ namespace Jube.Service.ApplicationLogEntry
     public sealed class ApplicationLogEntryService
     {
         private const int MaxListTake = 100000;
+
+        private const int MaxListTextCharacters = 8_000_000;
         private static readonly int[] permissions = [];
         private readonly ILog auditLog;
         private readonly ILog log;
@@ -52,6 +54,13 @@ namespace Jube.Service.ApplicationLogEntry
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new ApplicationLogEntryRepository(dbContext);
+        }
+
+        private static string? Clip(string? text)
+        {
+            return text is { Length: > ApplicationLogEntryRepository.ListTextLimit }
+                ? text[..ApplicationLogEntryRepository.ListTextLimit] + "…"
+                : text;
         }
 
         private void EnsurePermitted(string op)
@@ -146,9 +155,10 @@ namespace Jube.Service.ApplicationLogEntry
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour. Not surfaced in any admin UI; intended for an agent building an unbiased baseline sample of activity to compare against later, rather than for browsing.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by (e.g. 'occurredDate', 'level', 'loggerName'); unrecognised or omitted falls back to most-recent-first.")]
+                "Column to sort by (e.g. 'occurredDate', 'level', 'loggerName'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -176,10 +186,25 @@ namespace Jube.Service.ApplicationLogEntry
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search, clampedSamplePercentage,
                     sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new ApplicationLogEntryDto(
-                    r.Id, r.OccurredDate.GetValueOrDefault(), r.Level, r.LoggerName,
-                    LogTextRedactor.Redact(r.ThreadContext), LogTextRedactor.Redact(r.Message),
-                    LogTextRedactor.Redact(r.Exception), r.CreatedDate.GetValueOrDefault(), r.Instance)).ToList();
+                var dtos = new List<ApplicationLogEntryDto>();
+                var characters = 0;
+
+                foreach (var r in rows)
+                {
+                    var message = Clip(r.Message);
+                    var exception = Clip(r.Exception);
+                    characters += (message?.Length ?? 0) + (exception?.Length ?? 0);
+
+                    if (characters > MaxListTextCharacters && dtos.Count > 0)
+                    {
+                        break;
+                    }
+
+                    dtos.Add(new ApplicationLogEntryDto(
+                        r.Id, r.OccurredDate.GetValueOrDefault(), r.Level, r.LoggerName,
+                        LogTextRedactor.Redact(r.ThreadContext), LogTextRedactor.Redact(message),
+                        LogTextRedactor.Redact(exception), r.CreatedDate.GetValueOrDefault(), r.Instance));
+                }
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

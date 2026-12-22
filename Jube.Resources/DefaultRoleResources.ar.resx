@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>مسؤول النظام</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>يملك كل الصلاحيات، الحالية وما تضيفه المنصة لاحقاً، بما في ذلك توفير المحتوى الافتراضي. امنحه بحذر.</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>مراجع العمليات</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>يراجع مهام العمليات والحالات الكامنة وراءها. يملك كل الصلاحيات عدا توفير المحتوى الافتراضي. تُوجَّه مهام العمليات إليه باسمه.</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>مشرف العمليات</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>يشرف على مهام العمليات والتصعيدات. يملك كل الصلاحيات عدا تأليف تعريفات العمليات وإدارة خطافات العمليات ومراقبة العمليات وإدارة Ask Jooby وتوفير المحتوى الافتراضي. تُوجَّه مهام العمليات إليه باسمه.</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>محلل العمليات</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>الخط الأول في العملية: يعمل على الحالات والوسوم، ويفرج عن المدفوعات المعلقة، ويطّلع على تقارير الحالات، وينجز مهام العمليات. تُوجَّه مهام العمليات إليه باسمه.</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>محلل الحالات</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>محقق الخط الأول: يعمل على الحالات، ويطلب الكتم، ويضع الوسوم ويرفع تقارير الحالات، ويعرض لوحات المعلومات والعقوبات والرسم البياني، ويبدأ العمليات وينجزها ويستخدم Ask Jooby. لا يستطيع الموافقة أو الإدارة.</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>مشرف الحالات</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>يشرف على محللي الحالات: يوافق على الكتم وتقارير الحالات وتقييمات مخاطر الكيانات، ويفرج عن المدفوعات المعلقة، ويتجاوز بوابة قائمة التحقق، ويطبق التجاوز القسري، ويقرر حجز المدفوعات ويوافق ضمن المُنشئ والمدقق.</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>مسؤول الامتثال</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>مسؤول الإبلاغ عن غسل الأموال: يعمل على الحالات، ويرفع تقارير الحالات ويوافق عليها، ويوافق على الكتم وتقييمات المخاطر والمحو، ويطلب تصدير بيانات الشخص، ويحل كيانات الرسم البياني ويوافق ضمن المُنشئ والمدقق.</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>محلل الاحتيال</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>محقق احتيال المعاملات: يعمل على الحالات، ويطلب الكتم، ويراقب التفعيلات، ويعرض الرسم البياني واستخبارات عناوين IP، ويفرج عن المدفوعات المعلقة، ويقرر حجز المدفوعات وينجز مهام العمليات.</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>مسؤول العقوبات</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>متخصص الفحص: يدير مدخلات العقوبات ومصادرها، ويعرض العقوبات، ويعمل على الحالات الناتجة، ويرفع تقارير الحالات وينجز مهام العمليات.</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>مصمم النماذج</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>يصمم نماذج الكشف: النماذج والتعريفات الواردة والمضمّنة وتكييفات HTTP والبحث الشامل والتحليلات المتقدمة وإعادة المعالجة والقوائم والقواميس والعدادات والوسوم. يزامن المحرك.</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>مدير القواعد والاستراتيجية</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>يملك استراتيجية الكشف: قواعد البوابة والتجريد والتفعيل والحسابات والقوائم والقواميس والعدادات والوسوم والاختبارات الرجعية وإعادة المعالجة. يزامن المحرك.</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>مدقق للقراءة فقط</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>ينظر ولا يغيّر: يعرض لوحات المعلومات والعقوبات والمراقب والعدادات والموافقات المعلقة والرسم البياني وسلامة النماذج وتقارير الحالات ومراقبة العمليات. لا يملك أي صلاحية قراءة وكتابة.</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>عارض لوحات المعلومات</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>يعرض لوحات المعلومات الممنوحة للدور ولا شيء غير ذلك.</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>مشغّل المنصة</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>يُبقي المنصة تعمل: يزامن المحرك، ويعرض المراقب والعدادات وSvirfd وسلامة النماذج، ويدير حوادث العمليات ومراقبتها، ويستورد ويصدّر عبر الحفظ.</value>
+  </data>
+</root>

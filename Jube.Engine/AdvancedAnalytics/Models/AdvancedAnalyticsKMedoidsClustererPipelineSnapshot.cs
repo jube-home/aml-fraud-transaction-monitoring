@@ -91,10 +91,8 @@ namespace Jube.Engine.AdvancedAnalytics.Models
                     "Snapshot 'Clusters' must list exactly one entry per medoid.");
             }
 
-            for (var i = 0; i < Clusters.Length; i++)
+            foreach (var cluster in Clusters)
             {
-                var cluster = Clusters[i];
-
                 if (cluster == null)
                 {
                     throw new AdvancedAnalyticsSnapshotException("Snapshot 'Clusters' contains a missing entry.");

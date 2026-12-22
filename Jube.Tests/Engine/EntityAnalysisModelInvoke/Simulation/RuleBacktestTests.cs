@@ -107,18 +107,22 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
                 ["Tag.Reviewed"] = new("Tag.Reviewed", BuilderFieldType.Boolean)
             };
 
-            Func<IReadOnlyDictionary<string, object>, bool>? classPredicate = null;
-
-            if (classJson != null)
+            if (classJson == null)
             {
-                var parsed = BuilderProfile.Parse(classJson, fieldTypes);
-                parsed.Valid.Should().BeTrue(string.Join("; ", parsed.Errors.Select(e => e.Message)));
-                classPredicate = BuilderFilter.CompileValues(parsed.Group);
+                return PlanWith(null);
             }
 
-            return new BacktestPlan(1, Parse(rule, type, false), type, false,
-                filter == null ? null : Parse(filter, RuleParse.GatewayRule, true), classPredicate,
-                ["Fraud", "Reviewed"], fields, [], sampleSize);
+            var parsed = BuilderProfile.Parse(classJson, fieldTypes);
+            parsed.Valid.Should().BeTrue(string.Join("; ", parsed.Errors.Select(e => e.Message)));
+
+            return PlanWith(BuilderFilter.CompileValues(parsed.Group));
+
+            BacktestPlan PlanWith(Func<IReadOnlyDictionary<string, object>, bool>? classPredicate)
+            {
+                return new BacktestPlan(1, Parse(rule, type, false), type, false,
+                    filter == null ? null : Parse(filter, RuleParse.GatewayRule, true), classPredicate,
+                    ["Fraud", "Reviewed"], fields, [], sampleSize);
+            }
         }
 
         private static RuleParseResult Parse(string text, int type, bool reprocessing)

@@ -20,6 +20,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Query;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -36,7 +37,10 @@ using Jube.Service.Reactivity.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModelListValue.Models;
+using Jube.Test.UploadScan.Models;
+using Jube.UploadScan.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -115,11 +119,11 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
 
         private static Task<EntityAnalysisModelListValueService> BuildServiceAsync(
             DbContext dbContext, string? userName, ILog? log = null, ILog? auditLog = null,
-            IServiceChangeBus? serviceChangeBus = null, int approvalsRequired = 1)
+            IServiceChangeBus? serviceChangeBus = null)
         {
             return EntityAnalysisModelListValueService.CreateAsync(
                 dbContext, userName, log ?? TestLog.NoOp, localizers, serviceChangeBus ?? new NullServiceChangeBus(),
-                approvalsRequired, auditLog ?? TestLog.NoOp);
+                auditLog ?? TestLog.NoOp);
         }
 
         private async Task<int> CreateParentListAsync(DbContext dbContext, string createdUser)
@@ -304,7 +308,7 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
 
             var ex = await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
                 EntityAnalysisModelListValueService.CreateAsync(dbContext, userName, log, localizers,
-                    new NullServiceChangeBus(), 1, TestLog.NoOp));
+                    new NullServiceChangeBus(), TestLog.NoOp));
 
             ex.Code.Should().Be("NotAuthenticated");
             log.Entries.Should().Contain(e => e.Level == "WARN");
@@ -385,6 +389,22 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             ex.Result.Errors.Should().Contain(e =>
                 e.PropertyName == nameof(EntityAnalysisModelListValueDto.ListValue) &&
                 e.ErrorCode == "ListValueNotEmpty");
+        }
+
+        [Theory]
+        [InlineData("ACME, Inc.")]
+        [InlineData(",")]
+        [InlineData("GB,")]
+        public async Task AListValueWithACommaIsRefusedBecauseTheBuilderSplitsOnItAsync(string listValue)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var listId = await CreateParentListAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(listId, listValue)));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "ListValueDelimiter");
         }
 
         [Fact]
@@ -539,8 +559,9 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             updated.Version.Should().Be(2);
         }
 
-        private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext, string checkerUserName) =>
-            EntityApprovalService.CreateAsync(dbContext, checkerUserName, TestLog.NoOp, 1);
+        private static Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext, string checkerUserName) =>
+            EntityApprovalService.CreateAsync(dbContext, checkerUserName, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new NullServiceChangeBus());
 
         [Fact]
         public async Task ReAddingTheSameValueAfterItsDeletionIsApprovedIsAllowedAsync()
@@ -674,7 +695,6 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             var dto = NewDto(listId, saved.ListValue.Required());
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -783,8 +803,11 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelListValue>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -868,7 +891,9 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelListValue>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -898,7 +923,9 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(4);
-            retracted.Deleted.GetValueOrDefault().Should().Be(1,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelListValue>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                1,
                 "the last approved baseline was itself a delete, so retracting the rejected revive must restore " +
                 "that deleted state rather than refusing with 'no approved version to retract to'");
         }
@@ -1144,12 +1171,32 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
         }
 
         [Fact]
+        public async Task UploadCsvTheScanRefusesLoadsNothingFromAnyFileAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var listId = await CreateParentListAsync(dbContext, fx.Seed.UserWithPermission);
+            var gate = new DelegateUploadScanGate((_, content) => content.Length > 6
+                ? UploadScanOutcome.Infected
+                : UploadScanOutcome.Clean);
+            var service = (await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission))
+                .WithUploadScanGate(gate, localizers);
+
+            var refused = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.UploadCsvAsync(listId, [CsvFile("clean.csv", "alpha"), CsvFile("bad.csv", "beta\r\ngamma")]));
+
+            refused.Result.Errors.Single().ErrorCode.Should().Be("FileRejectedByScanner");
+            (await ValuesAsync(dbContext, listId)).Should().BeEmpty();
+
+            (await service.UploadCsvAsync(listId, [CsvFile("clean.csv", "alpha")])).Single().Records.Should().Be(1);
+        }
+
+        [Fact]
         public async Task UploadCsvLoadsValidRowsAndRecordsUploadAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var listId = await CreateParentListAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var file = CsvFile("values.csv", "alpha\r\nbeta,\ngamma,not-a-date\n");
+            var file = CsvFile("values.csv", "alpha\r\nbeta,\ngamma, \n");
 
             var results = await service.UploadCsvAsync(listId, [file]);
 
@@ -1172,6 +1219,27 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             upload.Errors.Should().Be(0);
             upload.Length.Should().Be(file.Length);
             upload.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
+        }
+
+        [Fact]
+        public async Task UploadCsvCountsAnUnparseableOrPastExpiryDateAsAnErrorLineAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var listId = await CreateParentListAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var past = DateTime.UtcNow.AddDays(-1).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+            var future = DateTime.UtcNow.AddDays(1).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+
+            var results = await service.UploadCsvAsync(listId,
+                [CsvFile("dates.csv", $"baddate,not-a-date\nambiguous,01/02/2030\npastdate,{past}\ngood,{future}\n")]);
+
+            var result = results.Should().ContainSingle().Subject;
+            result.Records.Should().Be(1);
+            result.Errors.Should().Be(3);
+
+            var value = (await ValuesAsync(dbContext, listId)).Should().ContainSingle().Subject;
+            value.ListValue.Should().Be("good");
+            value.DeleteExpiryDate.Should().NotBeNull();
         }
 
         [Fact]
@@ -1215,7 +1283,7 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
                                               "that already matched exactly and were left alone");
             results[0].Errors.Should().Be(0);
             (await ValuesAsync(dbContext, listId)).Select(v => v.ListValue)
-                .Should().BeEquivalentTo([preExisting, withinFile, brandNew]);
+                .Should().BeEquivalentTo(preExisting, withinFile, brandNew);
 
             var untouched = (await ValuesAsync(dbContext, listId)).Single(v => v.Id == saved.Id);
             untouched.Version.Should().Be(1, "re-uploading an identical row must not open a new approval cycle");

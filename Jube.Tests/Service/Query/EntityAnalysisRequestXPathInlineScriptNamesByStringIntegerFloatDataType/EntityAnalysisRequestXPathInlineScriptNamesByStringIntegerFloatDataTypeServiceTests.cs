@@ -30,6 +30,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -85,7 +86,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisRequestXPathInlineScriptNamesByS
                 serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
-        private Task<int> TenantOfAsync(DbContext dbContext, string userName)
+        private static Task<int> TenantOfAsync(DbContext dbContext, string userName)
         {
             return dbContext.UserInTenant.Where(w => w.User == userName)
                 .Select(s => s.TenantRegistryId).FirstAsync();

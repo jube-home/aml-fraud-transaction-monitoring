@@ -30,10 +30,23 @@ namespace Jube.Service.Query.CaseNoteByCaseKeyValue
             ActionId = source.ActionId,
             Action = source.Action,
             PriorityId = source.PriorityId,
-            Priority = source.Priority
+            Priority = source.Priority,
+            SourceId = source.SourceId,
+            KindId = source.KindId,
+            IsFinding = source.IsFinding,
+            Version = source.Version,
+            SupersedesNoteId = source.SupersedesNoteId,
+            AskJoobyConversationId = source.AskJoobyConversationId,
+            FixedUser = source.FixedUser,
+            FixedDate = ToOffset(source.FixedDate)
         };
 
         public static List<CaseNoteByCaseKeyValueDto> ToDto(IEnumerable<DataDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
+
+        private static DateTimeOffset? ToOffset(DateTime? value) =>
+            value.HasValue
+                ? new DateTimeOffset(DateTime.SpecifyKind(value.Value, DateTimeKind.Utc))
+                : null;
     }
 }

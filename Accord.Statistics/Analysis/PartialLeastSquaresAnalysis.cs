@@ -216,15 +216,9 @@ namespace Accord.Statistics.Analysis
             PartialLeastSquaresAlgorithm algorithm)
         {
             // Initial argument checking
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            if (outputs == null)
-            {
-                throw new ArgumentNullException("outputs");
-            }
+            ArgumentNullException.ThrowIfNull(outputs);
 
             if (inputs.GetLength(0) != outputs.GetLength(0))
             {
@@ -339,7 +333,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (value < 0 || (MaximumNumberOfFactors > 0 && value > MaximumNumberOfFactors))
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "Number of latent factors should be less than or equal the number of columns in the input data {0}."
                             .Format(MaximumNumberOfFactors));
                 }
@@ -402,17 +396,14 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please use jagged matrices instead.")]
         public double[,] Transform(double[,] data, int dimensions)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             var rows = data.GetLength(0);
             var cols = data.GetLength(1);
 
             if (cols > loadingsX.GetLength(0))
             {
-                throw new DimensionMismatchException("data",
+                throw new DimensionMismatchException(nameof(data),
                     "The data matrix should have a number of columns less than or equal to"
                     + " the number of rows in the loadings matrix for the input variables.");
             }
@@ -458,7 +449,7 @@ namespace Accord.Statistics.Analysis
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             // maxFactors = min(rows-1, cols)
@@ -541,7 +532,7 @@ namespace Accord.Statistics.Analysis
 
             if (factors > MaximumNumberOfFactors)
             {
-                throw new ArgumentOutOfRangeException("factors");
+                throw new ArgumentOutOfRangeException(nameof(factors));
             }
 
             // Initialize and prepare the data
@@ -652,7 +643,7 @@ namespace Accord.Statistics.Analysis
 
             if (cols > loadingsY.Rows())
             {
-                throw new DimensionMismatchException("outputs",
+                throw new DimensionMismatchException(nameof(outputs),
                     "The data matrix should have a number of columns less than or equal to"
                     + " the number of rows in the loadings matrix for the input variables.");
             }
@@ -692,7 +683,7 @@ namespace Accord.Statistics.Analysis
         {
             if (factors > Factors.Count)
             {
-                throw new ArgumentOutOfRangeException("factors",
+                throw new ArgumentOutOfRangeException(nameof(factors),
                     "The number of factors should be equal to or less than the number of factors computed in the analysis.");
             }
 
@@ -716,7 +707,7 @@ namespace Accord.Statistics.Analysis
                 {
                     for (var j = 0; j < B[i].Length; j++)
                     {
-                        B[i][j] = B[i][j] / stdDevX[i];
+                        B[i][j] /= stdDevX[i];
                     }
                 }
             }
@@ -1075,8 +1066,8 @@ namespace Accord.Statistics.Analysis
         /// <param name="index">The component index.</param>
         internal PartialLeastSquaresFactor(PartialLeastSquaresAnalysis analysis, int index)
         {
-            this.Index = index;
-            this.Analysis = analysis;
+            Index = index;
+            Analysis = analysis;
         }
 
         /// <summary>

@@ -18,13 +18,15 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Jube.Service.Agent.AdvancedAnalyticsTools;
+using Jube.Service.Agent.FunctionTools;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
+using Jube.Service.Helpers.ClockAndIdentifiers;
 using Jube.Test.Security.PenTest;
 
 namespace Jube.Test.Service.Agent
 {
-    internal static class AgentDocuments
+    internal static partial class AgentDocuments
     {
         internal const string WriteFlag = "**Write — confirmation required**";
 
@@ -75,7 +77,22 @@ namespace Jube.Test.Service.Agent
         ];
 
         internal static IReadOnlyList<ServiceToolDescriptor> KnownTools { get; } =
-            [.. ServiceToolCatalogue.All, .. BuildTrainingToolDescriptors()];
+
+        [
+            .. ServiceToolCatalogue.All, .. BuildTrainingToolDescriptors(), .. BuildFunctionToolDescriptors()
+        ];
+
+        private static IReadOnlyList<ServiceToolDescriptor> BuildFunctionToolDescriptors()
+        {
+            return
+            [
+                .. FunctionToolCatalogue.All
+                    .Where(tool => !FunctionToolBindingExclusions.Reasons.ContainsKey(tool.ToolName))
+                    .Select(tool => new ServiceToolDescriptor(tool.ToolName, OperationKind.Read,
+                        tool.GroupType != typeof(ClockAndIdentifiersTools), false, tool.Description,
+                        FunctionToolPermissions.Required))
+            ];
+        }
 
         private static IReadOnlyList<ServiceToolDescriptor> BuildTrainingToolDescriptors()
         {
@@ -102,31 +119,33 @@ namespace Jube.Test.Service.Agent
             ];
         }
 
-        private static readonly Regex leafHeading =
-            new(@"^#### (?<name>.+?) \(`(?<slug>[a-z0-9-]+)`\)\s*$", RegexOptions.Compiled);
-
-        private static readonly Regex inventorySection =
-            new(@"^### (?<tool>[A-Za-z0-9_]+)\s*$", RegexOptions.Compiled);
-
-        private static readonly Regex inventoryRow =
-            new(
-                @"^\|\s*`(?<tool>[A-Za-z0-9_]+)`\s*\|\s*(?<kind>\w+)\s*\|\s*`(?<slug>[a-z0-9-]+|—)`\s*\|\s*(?<access>.+?)\s*\|\s*$",
-                RegexOptions.Compiled);
-
         private static readonly Lazy<IReadOnlyList<HierarchyAgent>> agentsLazy = new(ParseHierarchy);
         private static readonly Lazy<IReadOnlyList<InventoryEntry>> inventoryLazy = new(ParseInventory);
-        internal static string Directory => Path.Combine(PenTestPaths.RepositoryRoot, "docs", "AgentHierarchy");
+
+        internal static string Directory =>
+            Path.Combine(PenTestPaths.RepositoryRoot, "docs", "AskJooby", "AgentHierarchy");
+
         internal static string HierarchyPath => Path.Combine(Directory, "index.md");
         internal static string InventoryPath => Path.Combine(Directory, "tool-inventory.md");
         internal static IReadOnlyList<HierarchyAgent> Agents => agentsLazy.Value;
         internal static IReadOnlyList<InventoryEntry> Inventory => inventoryLazy.Value;
 
-        internal static Regex ToolBulletPattern { get; } =
-            new(@"^ {2,4}\* `(?<tool>[A-Za-z0-9_]+)`:", RegexOptions.Compiled);
+        [GeneratedRegex(@"^#### (?<name>.+?) \(`(?<slug>[a-z0-9-]+)`\)\s*$")]
+        private static partial Regex LeafHeading();
+
+        [GeneratedRegex(@"^### (?<tool>[A-Za-z0-9_]+)\s*$")]
+        private static partial Regex InventorySection();
+
+        [GeneratedRegex(
+            @"^\|\s*`(?<tool>[A-Za-z0-9_]+)`\s*\|\s*(?<kind>\w+)\s*\|\s*`(?<slug>[a-z0-9-]+|—)`\s*\|\s*(?<access>.+?)\s*\|\s*$")]
+        private static partial Regex InventoryRow();
+
+        [GeneratedRegex(@"^ {2,4}\* `(?<tool>[A-Za-z0-9_]+)`:")]
+        private static partial Regex ToolBullet();
 
         private static bool EndsBulletOrSection(string line)
         {
-            return string.IsNullOrWhiteSpace(line) || ToolBulletPattern.IsMatch(line)
+            return string.IsNullOrWhiteSpace(line) || ToolBullet().IsMatch(line)
                                                    || line.StartsWith("#### ", StringComparison.Ordinal)
                                                    || line.StartsWith("### ", StringComparison.Ordinal)
                                                    || line.StartsWith("## ", StringComparison.Ordinal)
@@ -154,7 +173,7 @@ namespace Jube.Test.Service.Agent
 
             while (i < lines.Length)
             {
-                var match = ToolBulletPattern.Match(lines[i]);
+                var match = ToolBullet().Match(lines[i]);
 
                 if (!match.Success)
                 {
@@ -169,7 +188,7 @@ namespace Jube.Test.Service.Agent
             }
         }
 
-        private static IReadOnlyList<HierarchyAgent> ParseHierarchy()
+        private static List<HierarchyAgent> ParseHierarchy()
         {
             var lines = File.ReadAllLines(HierarchyPath);
             var agents = new List<HierarchyAgent>();
@@ -179,7 +198,7 @@ namespace Jube.Test.Service.Agent
             while (i < lines.Length)
             {
                 var line = lines[i];
-                var heading = leafHeading.Match(line);
+                var heading = LeafHeading().Match(line);
 
                 if (heading.Success)
                 {
@@ -197,7 +216,7 @@ namespace Jube.Test.Service.Agent
                     continue;
                 }
 
-                var tool = ToolBulletPattern.Match(line);
+                var tool = ToolBullet().Match(line);
 
                 if (tool.Success && current != null)
                 {
@@ -214,14 +233,14 @@ namespace Jube.Test.Service.Agent
             return agents;
         }
 
-        private static IReadOnlyList<InventoryEntry> ParseInventory()
+        private static List<InventoryEntry> ParseInventory()
         {
             var rows = new Dictionary<string, InventoryRowValues>();
             var sections = new List<string>();
 
             foreach (var line in File.ReadLines(InventoryPath))
             {
-                var row = inventoryRow.Match(line);
+                var row = InventoryRow().Match(line);
 
                 if (row.Success)
                 {
@@ -231,7 +250,7 @@ namespace Jube.Test.Service.Agent
                     continue;
                 }
 
-                var section = inventorySection.Match(line);
+                var section = InventorySection().Match(line);
 
                 if (section.Success)
                 {
@@ -247,13 +266,8 @@ namespace Jube.Test.Service.Agent
                 entries.Add(new InventoryEntry(tool, values));
             }
 
-            foreach (var tool in rows.Keys)
-            {
-                if (!sections.Contains(tool))
-                {
-                    entries.Add(new InventoryEntry(tool, null));
-                }
-            }
+            entries.AddRange(rows.Keys.Where(tool => !sections.Contains(tool))
+                .Select(tool => new InventoryEntry(tool, null)));
 
             return entries;
         }

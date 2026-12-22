@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -98,9 +99,9 @@ namespace Jube.Data.Repository
                     reader.GetInt64(0),
                     reader.GetDouble(1),
                     reader.GetDouble(2),
-                    Convert.ToDouble(reader.GetValue(3)),
-                    Convert.ToDouble(reader.GetValue(4)),
-                    Convert.ToDouble(reader.GetValue(5)));
+                    Convert.ToDouble(reader.GetValue(3), CultureInfo.InvariantCulture),
+                    Convert.ToDouble(reader.GetValue(4), CultureInfo.InvariantCulture),
+                    Convert.ToDouble(reader.GetValue(5), CultureInfo.InvariantCulture));
             }
             catch (PostgresException ex) when (ex.SqlState == "42P01")
             {

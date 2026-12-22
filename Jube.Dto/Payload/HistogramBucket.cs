@@ -13,7 +13,17 @@
 
 // ReSharper disable NotAccessedPositionalProperty.Global
 
+using System.ComponentModel;
+using MessagePack;
+
 namespace Jube.Dto.Payload
 {
-    public sealed record HistogramBucket(double Bin, int Frequency);
+    [MessagePackObject]
+    public sealed record HistogramBucket(
+        [property: Key(0)]
+        [property: Description("Lower bound of the bin, rounded to two decimal places.")]
+        double Bin,
+        [property: Key(1)]
+        [property: Description("Number of values that fall in the bin.")]
+        int Frequency);
 }

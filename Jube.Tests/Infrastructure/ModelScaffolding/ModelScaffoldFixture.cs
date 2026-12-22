@@ -51,7 +51,10 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             private set;
         }
 
+        private RabbitMQ.Client.IConnection? rabbitMqConnection;
+
         protected virtual IReadOnlyDictionary<string, string>? EngineSettings => null;
+        protected virtual RabbitMQ.Client.IConnection? CreateRabbitMqConnection() => null;
         protected virtual Task BeforeEngineStartAsync() => Task.CompletedTask;
         protected virtual Task AfterDisposeAsync() => Task.CompletedTask;
 
@@ -63,7 +66,9 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             try
             {
-                Engine = await ModelEngineHost.StartAsync(EngineSettings).ConfigureAwait(false);
+                rabbitMqConnection = CreateRabbitMqConnection();
+                Engine = await ModelEngineHost.StartAsync(EngineSettings, null, rabbitMqConnection)
+                    .ConfigureAwait(false);
                 SharedSync = await ModelSync.SyncAsync(Engine, Shared).ConfigureAwait(false);
                 Api = await ModelInvokeHost.StartAsync(Engine).ConfigureAwait(false);
             }
@@ -74,7 +79,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
         }
 
-        public async Task<ModelScaffold> CreateIsolatedAsync(ModelScaffoldOptions? options = null)
+        public async Task<ModelScaffold> CreateIsolatedAsync(ModelScaffoldOptions? options = null,
+            Func<ModelScaffold, Task>? beforeFirstSync = null)
         {
             var scaffold = await ModelScaffold.CreateAsync(options ?? ModelScaffoldOptions.Isolated)
                 .ConfigureAwait(false);
@@ -82,6 +88,11 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             lock (isolated)
             {
                 isolated.Add(scaffold);
+            }
+
+            if (beforeFirstSync != null)
+            {
+                await beforeFirstSync(scaffold).ConfigureAwait(false);
             }
 
             await ModelSync.SyncAsync(Engine, scaffold).ConfigureAwait(false);
@@ -118,6 +129,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             {
                 await shared.DisposeAsync().ConfigureAwait(false);
             }
+
+            rabbitMqConnection?.Dispose();
 
             await AfterDisposeAsync().ConfigureAwait(false);
         }

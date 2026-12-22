@@ -13,10 +13,11 @@
 
 // ReSharper disable UnusedType.Global
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;
-    
+
     [AttributeUsage(AttributeTargets.Property, AllowMultiple = true)]
     public sealed class EnabledWhenAttribute(string property, params object[] values) : Attribute
     {

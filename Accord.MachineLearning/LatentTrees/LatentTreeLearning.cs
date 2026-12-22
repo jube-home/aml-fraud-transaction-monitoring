@@ -33,7 +33,7 @@ namespace Accord.MachineLearning.LatentTrees
             Options = new LatentTreeOptions();
             MaxIterations = 100;
             Tolerance = 1e-4;
-            History = new double[0];
+            History = [];
         }
 
         public LatentTreeOptions Options { get; set; }
@@ -72,7 +72,7 @@ namespace Accord.MachineLearning.LatentTrees
 
             if (classCount < 2)
             {
-                throw new ArgumentException("At least two classes are required.", "y");
+                throw new ArgumentException("At least two classes are required.", nameof(y));
             }
 
             var w = new double[n];
@@ -85,7 +85,7 @@ namespace Accord.MachineLearning.LatentTrees
 
             if (!(total > 0))
             {
-                throw new ArgumentException("The sum of the weights must be positive.", "weights");
+                throw new ArgumentException("The sum of the weights must be positive.", nameof(weights));
             }
 
             var edges = new double[p][];
@@ -147,15 +147,15 @@ namespace Accord.MachineLearning.LatentTrees
                 Flatten(g, 0, parents, states, nodeColumns, featureNodes, columns);
             }
 
-            var shape = new LatentTreeShape(parents.ToArray(), states.ToArray());
-            var fit = LatentTreeFitter.Fit(shape, nodeColumns.ToArray(), y, w, prior, options.Smoothing,
+            var shape = new LatentTreeShape([.. parents], [.. states]);
+            var fit = LatentTreeFitter.Fit(shape, [.. nodeColumns], y, w, prior, options.Smoothing,
                 MaxIterations, Tolerance, options.Seed, System.Math.Max(1, options.Restarts), Token);
 
             Iterations = fit.Iterations;
             LogLikelihood = fit.LogLikelihood;
             History = fit.History;
 
-            return new LatentTreeClassifier(parents.ToArray(), states.ToArray(), fit.Conditionals,
+            return new LatentTreeClassifier([.. parents], [.. states], fit.Conditionals,
                 featureNodes, edges, missing);
         }
 
@@ -179,89 +179,85 @@ namespace Accord.MachineLearning.LatentTrees
 
         private static void Validate(double[][] x, int[] y, double[] weights, LatentTreeOptions o)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
-            if (y == null)
-            {
-                throw new ArgumentNullException("y");
-            }
+            ArgumentNullException.ThrowIfNull(y);
 
             if (x.Length == 0)
             {
-                throw new ArgumentException("At least one training sample is required.", "x");
+                throw new ArgumentException("At least one training sample is required.", nameof(x));
             }
 
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y", "The number of outputs must match the number of inputs.");
+                throw new DimensionMismatchException(nameof(y),
+                    "The number of outputs must match the number of inputs.");
             }
 
             if (weights != null && weights.Length != x.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The number of weights must match the number of inputs.");
             }
 
             if (x[0] == null)
             {
-                throw new ArgumentNullException("x");
+                throw new ArgumentNullException(nameof(x));
             }
 
             var p = x[0].Length;
             if (p == 0)
             {
-                throw new ArgumentException("Samples must have at least one feature.", "x");
+                throw new ArgumentException("Samples must have at least one feature.", nameof(x));
             }
 
             for (var i = 0; i < x.Length; i++)
             {
                 if (x[i] == null)
                 {
-                    throw new ArgumentNullException("x");
+                    throw new ArgumentNullException(nameof(x));
                 }
 
                 if (x[i].Length != p)
                 {
-                    throw new DimensionMismatchException("x", "All samples must have the same number of features.");
+                    throw new DimensionMismatchException(nameof(x),
+                        "All samples must have the same number of features.");
                 }
 
                 if (y[i] < 0)
                 {
-                    throw new ArgumentOutOfRangeException("y", "Class labels must be non-negative.");
+                    throw new ArgumentOutOfRangeException(nameof(y), "Class labels must be non-negative.");
                 }
 
                 if (weights != null && (double.IsNaN(weights[i]) || double.IsInfinity(weights[i]) || weights[i] < 0))
                 {
-                    throw new ArgumentOutOfRangeException("weights", "Weights must be finite and non-negative.");
+                    throw new ArgumentOutOfRangeException(nameof(weights), "Weights must be finite and non-negative.");
                 }
             }
 
             if (o.Bins < 2)
             {
-                throw new ArgumentOutOfRangeException("o", "Bins must be at least 2.");
+                throw new ArgumentOutOfRangeException(nameof(o), "Bins must be at least 2.");
             }
 
             if (o.MaxLatentStates < 2)
             {
-                throw new ArgumentOutOfRangeException("o", "MaxLatentStates must be at least 2.");
+                throw new ArgumentOutOfRangeException(nameof(o), "MaxLatentStates must be at least 2.");
             }
 
             if (o.MaxDepth < 0)
             {
-                throw new ArgumentOutOfRangeException("o", "MaxDepth must not be negative.");
+                throw new ArgumentOutOfRangeException(nameof(o), "MaxDepth must not be negative.");
             }
 
             if (!(o.Smoothing > 0))
             {
-                throw new ArgumentOutOfRangeException("o", "Smoothing must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(o), "Smoothing must be positive.");
             }
 
             if (o.LocalMaxIterations < 1)
             {
-                throw new ArgumentOutOfRangeException("o", "LocalMaxIterations must be at least 1.");
+                throw new ArgumentOutOfRangeException(nameof(o), "LocalMaxIterations must be at least 1.");
             }
         }
 
@@ -283,7 +279,7 @@ namespace Accord.MachineLearning.LatentTrees
 
             if (values.Count == 0)
             {
-                return new double[0];
+                return [];
             }
 
             values.Sort((a, b) => a.Key.CompareTo(b.Key));
@@ -312,7 +308,7 @@ namespace Accord.MachineLearning.LatentTrees
                 }
             }
 
-            return edges.ToArray();
+            return [.. edges];
         }
     }
 }

@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class GradientBoostingClassifierRecallTests
     {
         private static GradientBoostingClassifierOptions FastOptions(int seed = 1)

@@ -21,6 +21,8 @@ namespace Jube.Service.Query.VersionHistory
 
     public static class VersionHistoryProjection
     {
+        public const int ToolVersionLimit = 200;
+
         private const string VersionSuffix = "Version";
         private const string IdSuffix = "Id";
 
@@ -72,16 +74,23 @@ namespace Jube.Service.Query.VersionHistory
             return projected;
         }
 
+        public static List<Dictionary<string, object?>> ProjectNewest<TVersion>(IEnumerable<TVersion> newestFirst,
+            IReadOnlySet<string> fields)
+            where TVersion : class
+        {
+            ArgumentNullException.ThrowIfNull(newestFirst);
+            ArgumentNullException.ThrowIfNull(fields);
+
+            return [.. newestFirst.Take(ToolVersionLimit).Select(row => Project(row, fields))];
+        }
+
         public static IReadOnlyList<VersionFieldChange> Changes(IReadOnlyList<VersionFieldChange> changes,
             IReadOnlySet<string> fields)
         {
             ArgumentNullException.ThrowIfNull(changes);
             ArgumentNullException.ThrowIfNull(fields);
 
-            return changes.Where(c => fields.Contains(c.PropertyName))
-                .Select(c => new VersionFieldChange(c.PropertyName, VersionText.Shorten(c.FromValue),
-                    VersionText.Shorten(c.ToValue)))
-                .ToList();
+            return [.. changes.Where(c => fields.Contains(c.PropertyName))];
         }
 
         private static object? StampUtc(object? value)

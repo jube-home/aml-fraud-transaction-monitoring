@@ -47,15 +47,10 @@ public static class SurfaceCookies
             payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
             using var document = JsonDocument.Parse(Convert.FromBase64String(payload));
 
-            foreach (var property in document.RootElement.EnumerateObject())
-            {
-                if (property.Name.EndsWith("/name", StringComparison.OrdinalIgnoreCase))
-                {
-                    return property.Value.GetString();
-                }
-            }
-
-            return null;
+            return document.RootElement.EnumerateObject()
+                .Where(p => p.Name.EndsWith("/name", StringComparison.OrdinalIgnoreCase))
+                .Select(p => p.Value.GetString())
+                .FirstOrDefault();
         }
         catch (Exception)
         {

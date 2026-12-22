@@ -13,12 +13,14 @@
 
 using System.Globalization;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 using Jube.AskJooby.Tools.Rag.Interfaces;
 using Jube.Data.Query.GetAskJoobyRagChunkByHashQuery;
 using Jube.Data.Query.GetAskJoobyRagChunkByParentHashQuery;
 using Jube.Data.Query.SearchAskJoobyRagChunkQuery;
 using Jube.Data.Repository.Models;
+using Jube.Rag.Building;
 using Jube.Service.AskJoobyRagChunk.Interfaces;
 using log4net;
 using Microsoft.Extensions.AI;
@@ -34,20 +36,34 @@ namespace Jube.Service.AskJoobyRagChunk
         int candidateCount = 0,
         double rerankMinScore = 0,
         int promotionBudgetCharacters = 0,
-        int maxCandidateCharacters = 9000) : IRagClient
+        int maxCandidateCharacters = 9000,
+        IRagCorpusNotice? corpusNotice = null) : IRagClient
     {
         private static readonly ILog log = LogManager.GetLogger(typeof(AskJoobyRagClient));
 
         private const int EmbeddingTimeoutSeconds = 5;
 
-        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK = 5, double minScore = 0,
+        public Task<string?> CorpusNoticeAsync(CancellationToken token = default)
+        {
+            return corpusNotice is null ? Task.FromResult<string?>(null) : corpusNotice.GetAsync(token);
+        }
+
+        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK = RagDefaults.TopK,
+            double minScore = 0,
             int requested = 0, CancellationToken token = default)
         {
             return SearchAsync(queryText, topK, minScore, requested, null, null, token);
         }
 
-        public async Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK, double minScore,
+        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK, double minScore,
             int requested, IRunRecorder? recorder, string? runId, CancellationToken token = default)
+        {
+            return SearchAsync(queryText, topK, minScore, requested, recorder, runId, null, token);
+        }
+
+        public async Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK, double minScore,
+            int requested, IRunRecorder? recorder, string? runId, string? routingDomain,
+            CancellationToken token = default)
         {
             var embeddingText = string.Empty;
 
@@ -89,10 +105,12 @@ namespace Jube.Service.AskJoobyRagChunk
             var width = requested > 0 ? requested : candidateCount;
             var fetch = width > topK ? width : topK;
 
-            var rows = await query.ExecuteAsync(queryText, embeddingText, fetch, minScore, token)
+            short? routingDomainId = RagChunkIds.TryRoutingDomain(routingDomain, out var domainId) ? domainId : null;
+
+            var rows = await query.ExecuteAsync(queryText, embeddingText, fetch, minScore, routingDomainId, token)
                 .ConfigureAwait(false);
 
-            var (candidates, oversized) = PartitionByMaxCharacters(rows.Select(Map).ToList(), maxCandidateCharacters);
+            var (candidates, oversized) = PartitionByMaxCharacters([.. rows.Select(Map)], maxCandidateCharacters);
 
             if (oversized.Count > 0)
             {
@@ -123,7 +141,7 @@ namespace Jube.Service.AskJoobyRagChunk
             var startedAt = DateTimeOffset.UtcNow;
 
             var outcome = await reranker
-                .RankAsync(queryText, candidates.Select(candidate => candidate.Content).ToList(),
+                .RankAsync(queryText, [.. candidates.Select(candidate => candidate.Content)],
                     candidates.Count, token)
                 .ConfigureAwait(false);
 
@@ -140,10 +158,12 @@ namespace Jube.Service.AskJoobyRagChunk
                 return candidates;
             }
 
-            return outcome.Documents
-                .Where(candidate => candidate.Score >= rerankMinScore)
-                .Select(candidate => candidates[candidate.Index] with { Score = candidate.Score })
-                .ToList();
+            return
+            [
+                .. outcome.Documents
+                    .Where(candidate => candidate.Score >= rerankMinScore)
+                    .Select(candidate => candidates[candidate.Index] with { Score = candidate.Score, Reranked = true })
+            ];
         }
 
         private async Task<IReadOnlyList<RagChunk>> PromoteAsync(
@@ -151,7 +171,7 @@ namespace Jube.Service.AskJoobyRagChunk
         {
             if (parentQuery is null || promotionBudgetCharacters <= 0)
             {
-                return ordered.Count <= topK ? ordered : ordered.Take(topK).ToList();
+                return ordered.Count <= topK ? ordered : [.. ordered.Take(topK)];
             }
 
             var groups = new List<List<RagChunk>>();
@@ -249,12 +269,9 @@ namespace Jube.Service.AskJoobyRagChunk
 
             var oversized = candidates.Where(c => c.Content.Length > maxCandidateCharacters).ToList();
 
-            if (oversized.Count == 0)
-            {
-                return (candidates, oversized);
-            }
-
-            return (candidates.Where(c => c.Content.Length <= maxCandidateCharacters).ToList(), oversized);
+            return oversized.Count == 0
+                ? (candidates, oversized)
+                : ([.. candidates.Where(c => c.Content.Length <= maxCandidateCharacters)], oversized);
         }
 
         private string RerankerModelName()

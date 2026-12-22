@@ -129,11 +129,14 @@ namespace Accord.MachineLearning.VectorMachines
         /// </returns>
         public override object Clone()
         {
-            var clone = new SupportVectorMachine(NumberOfInputs) { Kernel = Kernel };
-            clone.SupportVectors = Matrix.MemberwiseClone(SupportVectors);
-            clone.IsProbabilistic = IsProbabilistic;
-            clone.Weights = (double[])Weights.Clone();
-            clone.Threshold = Threshold;
+            var clone = new SupportVectorMachine(NumberOfInputs)
+            {
+                Kernel = Kernel,
+                SupportVectors = Matrix.MemberwiseClone(SupportVectors),
+                IsProbabilistic = IsProbabilistic,
+                Weights = (double[])Weights.Clone(),
+                Threshold = Threshold
+            };
             return clone;
         }
 
@@ -158,8 +161,8 @@ namespace Accord.MachineLearning.VectorMachines
         {
             return new SupportVectorMachine(regression.NumberOfInputs)
             {
-                Weights = new[] { 1.0 },
-                SupportVectors = new[] { regression.Weights },
+                Weights = [1.0],
+                SupportVectors = [regression.Weights],
                 Threshold = regression.Intercept
             };
         }
@@ -183,8 +186,8 @@ namespace Accord.MachineLearning.VectorMachines
         {
             return new SupportVectorMachine(regression.NumberOfInputs)
             {
-                Weights = new[] { 1.0 },
-                SupportVectors = new[] { regression.Weights },
+                Weights = [1.0],
+                SupportVectors = [regression.Weights],
                 Threshold = regression.Intercept,
                 IsProbabilistic = true
             };
@@ -221,8 +224,8 @@ namespace Accord.MachineLearning.VectorMachines
 
             return new SupportVectorMachine(newWeights.Length)
             {
-                Weights = new[] { 1.0 },
-                SupportVectors = new[] { newWeights },
+                Weights = [1.0],
+                SupportVectors = [newWeights],
                 Threshold = bias
             };
         }
@@ -282,8 +285,7 @@ namespace Accord.MachineLearning.VectorMachines
                     Threshold = obj.threshold
                 };
 
-                var fn = obj.linkFunction as LogLinkFunction;
-                if (fn != null)
+                if (obj.linkFunction is LogLinkFunction fn)
                 {
                     svm.Weights.Multiply(fn.B, svm.Weights);
                     svm.Threshold = svm.Threshold * fn.B + fn.A;

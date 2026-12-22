@@ -142,19 +142,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -271,12 +258,14 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                     }
                 }
 
-                if (!double.IsFinite(b2) || !double.IsFinite(gb2) || w2.Any(v => !double.IsFinite(v)) ||
-                    b1.Any(v => !double.IsFinite(v)) || w1.Any(row => row.Any(v => !double.IsFinite(v))))
+                if (double.IsFinite(b2) && double.IsFinite(gb2) && w2.All(double.IsFinite) &&
+                    b1.All(double.IsFinite) && w1.All(row => row.All(double.IsFinite)))
                 {
-                    diverged = true;
-                    break;
+                    continue;
                 }
+
+                diverged = true;
+                break;
             }
 
             if (diverged)
@@ -291,11 +280,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             var preliminary = new NeuralNetworkClassifierPipeline(standardise, fill, means, deviations, w1, b1, w2, b2,
                 null);
-
-            double[] Logits(NeuralNetworkClassifierPipeline pipeline, double[][] rows)
-            {
-                return [.. rows.Select(pipeline.RawLogit)];
-            }
 
             Calibrator? calibrator = null;
             string calibrationReason;
@@ -427,6 +411,24 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
+
+            double[] Logits(NeuralNetworkClassifierPipeline source, double[][] rows)
+            {
+                return [.. rows.Select(source.RawLogit)];
+            }
         }
 
         private static double BinaryCrossEntropy(double[] probabilities, int[] labels)
@@ -461,24 +463,18 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 return NeuralNetworkClassifierPipeline.Sigmoid(adjusted);
             }).ToArray();
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
-            double? auc = null;
-            double? ap = null;
-
-            if (bothClasses)
-            {
-                auc = Number(BinaryMetrics.RocAuc(logits, labels));
-                ap = Number(BinaryMetrics.AveragePrecision(logits, labels));
-            }
+            var auc = bothClasses ? Number(BinaryMetrics.RocAuc(logits, labels)) : null;
+            var ap = bothClasses ? Number(BinaryMetrics.AveragePrecision(logits, labels)) : null;
 
             return new NeuralNetworkSplitMetrics(split, labels.Length, positives, auc, ap,
                 Number(BinaryMetrics.LogLoss(probabilities, labels)),
                 Number(BinaryMetrics.BrierScore(probabilities, labels)),
                 Number(BinaryMetrics.ExpectedCalibrationError(probabilities, labels)));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

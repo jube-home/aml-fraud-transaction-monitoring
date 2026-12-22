@@ -18,7 +18,7 @@ namespace Jube.Data.Query.GetArchiveRangeAndCountsQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
 
     public class GetArchiveRangeAndCountsQuery(DbContext dbContext)
     {

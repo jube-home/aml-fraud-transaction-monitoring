@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseWorkflowMacroExecution");
 
             group.MapPost("", ExecuteAsync)
+                .RequirePermission(CaseWorkflowMacroExecutionService.RequiredPermissions)
                 .Produces<CaseWorkflowMacroExecutionDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -95,6 +97,18 @@ namespace Jube.App.Endpoints.Query
                 }
 
                 return TypedResults.BadRequest();
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
+            {
+                return Code.DecisionResults.Pending(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
+            {
+                return Code.DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
+            {
+                return TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message });
             }
             catch (OperationCanceledException)
             {

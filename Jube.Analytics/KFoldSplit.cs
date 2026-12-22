@@ -19,13 +19,10 @@ namespace Jube.Analytics
     {
         public static SplitFold[] Split(int count, int folds, int seed)
         {
-            if (count < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(count));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             Validate(count, folds);
-            var shuffled = Shuffle(Enumerable.Range(0, count).ToArray(), new Random(seed));
+            var shuffled = Shuffle([.. Enumerable.Range(0, count)], new Random(seed));
             var tests = new List<int>[folds];
 
             for (var f = 0; f < folds; f++)
@@ -57,7 +54,7 @@ namespace Jube.Analytics
 
             foreach (var group in Enumerable.Range(0, labels.Length).GroupBy(i => labels[i]).OrderBy(g => g.Key))
             {
-                foreach (var index in Shuffle(group.ToArray(), random))
+                foreach (var index in Shuffle([.. group], random))
                 {
                     tests[offset % folds].Add(index);
                     offset++;
@@ -69,10 +66,7 @@ namespace Jube.Analytics
 
         private static void Validate(int count, int folds)
         {
-            if (folds < 2)
-            {
-                throw new ArgumentOutOfRangeException(nameof(folds));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(folds, 2);
 
             if (count < folds)
             {
@@ -95,13 +89,16 @@ namespace Jube.Analytics
         {
             var all = Enumerable.Range(0, count).ToArray();
 
-            return tests.Select(test =>
-            {
-                var testSet = test.OrderBy(i => i).ToArray();
-                var held = new HashSet<int>(testSet);
+            return
+            [
+                .. tests.Select(test =>
+                {
+                    var testSet = test.OrderBy(i => i).ToArray();
+                    var held = new HashSet<int>(testSet);
 
-                return new SplitFold(all.Where(i => !held.Contains(i)).ToArray(), testSet);
-            }).ToArray();
+                    return new SplitFold([.. all.Where(i => !held.Contains(i))], testSet);
+                })
+            ];
         }
     }
 }

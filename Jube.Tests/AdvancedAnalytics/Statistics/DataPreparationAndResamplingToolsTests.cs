@@ -20,6 +20,7 @@ using Jube.Analytics.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class DataPreparationAndResamplingToolsTests
     {
         private static readonly EncodingTools encoding = new();
@@ -500,11 +501,6 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var result = engineering.ExtractDateTimeParts(["2024-03-15T14:30:00Z"]);
 
-            double Part(string name)
-            {
-                return result.Table[0][Array.IndexOf(result.ColumnNames, name)];
-            }
-
             Part("year").Should().Be(2024);
             Part("quarter").Should().Be(1);
             Part("month").Should().Be(3);
@@ -519,6 +515,13 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             Part("isWeekend").Should().Be(0);
             Part("isMonthStart").Should().Be(0);
             Part("isMonthEnd").Should().Be(0);
+
+            return;
+
+            double Part(string name)
+            {
+                return result.Table[0][Array.IndexOf(result.ColumnNames, name)];
+            }
         }
 
         [Fact]
@@ -940,6 +943,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             result.Table[0].Should().Equal(1.0, 4.0);
             result.ReplacedPerColumn.Should().Equal(1, 2);
             result.TotalReplaced.Should().Be(3);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             result.ReplacedCells.Should().Contain(c => c.Row == 2 && c.Column == "b" && c.Value == 4.0);
         }
 
@@ -1952,7 +1956,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             folds.Should().HaveCount(5);
             folds.Should().OnlyContain(f => f.Test.Length == 2 && f.Train.Length == 8);
             ShouldPartition(10, [.. folds.Select(f => f.Test)]);
-            folds.Should().OnlyContain(f => f.Train.Intersect(f.Test).Count() == 0);
+            folds.Should().OnlyContain(f => !f.Train.Intersect(f.Test).Any());
             folds.Select(f => f.Fold).Should().Equal(0, 1, 2, 3, 4);
 
             Action act = () => sampling.GenerateKFolds(3);
@@ -2352,7 +2356,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 result.Upper.Should().BeInRange(result.Estimate, 1.0);
             }
 
-            var spearman = inference.BootstrapCorrelationInterval(x, [.. x.Select(v => Math.Exp(v))],
+            var spearman = inference.BootstrapCorrelationInterval(x, [.. x.Select(Math.Exp)],
                 CorrelationKind.Spearman);
             spearman.Estimate.Should().BeApproximately(1.0, 1e-12);
 

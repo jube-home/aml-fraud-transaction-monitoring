@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Mapping;
 
 namespace Jube.Test.Preservation
@@ -224,13 +225,13 @@ namespace Jube.Test.Preservation
             var parameter = Expression.Parameter(typeof(T), "x");
             var property = Expression.Property(parameter, foreignKey);
 
-            var contains = Expression.Call(Expression.Constant(nullableIds), nameof(List<int?>.Contains), null,
+            var contains = Expression.Call(Expression.Constant(nullableIds), nameof(List<>.Contains), null,
                 Expression.Convert(property, typeof(int?)));
 
             var predicate = Expression.Lambda<Func<T, bool>>(contains, parameter);
             var rows = await db.GetTable<T>().Where(predicate).ToListAsync();
 
-            return [.. rows.Cast<object>().OrderBy(o => Id(o))];
+            return [.. rows.Cast<object>().OrderBy(Id)];
         }
     }
 }

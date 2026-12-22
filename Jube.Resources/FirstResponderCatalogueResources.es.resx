@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>Hay trabajo en cola a la espera de un hilo del grupo de hilos</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>El número medio de elementos de trabajo en espera en la cola del grupo de hilos de .NET de un nodo durante la ventana. Un nodo en buen estado lo mantiene en cero; una media superior a uno significa que las solicitudes y los temporizadores están esperando un hilo, lo que retrasa las respuestas y hace que los tiempos de espera se disparen tarde.</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>La cola del grupo de hilos tuvo un pico</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>El mayor número de elementos de trabajo observados en espera en la cola del grupo de hilos de .NET de un nodo durante la ventana. Una ráfaga de esta profundidad significa que el nodo se quedó sin hilos durante al menos una muestra.</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>Muchos más hilos ocupados que núcleos</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>El máximo de hilos de trabajo del grupo de hilos ocupados a la vez en un nodo, dividido por su número de procesadores. Un valor muy superior al número de núcleos significa que los hilos están bloqueados en lugar de trabajando.</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>Se limitó la CPU del contenedor</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>El número de periodos del planificador en la ventana en los que el contenedor de un nodo consumió toda su cuota de CPU y quedó en pausa hasta el periodo siguiente. Cualquier limitación añade a cada solicitud pausas de hasta un periodo.</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>La recolección de elementos no utilizados está pausando el nodo</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>La proporción de la ventana que un nodo pasó en pausa por la recolección de elementos no utilizados.</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>El nodo está cerca de consumir toda su CPU</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>El tiempo de CPU que un nodo utilizó durante la ventana como proporción de lo que permiten sus núcleos o el límite de su contenedor.</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>El contenedor está cerca de su límite de memoria</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>El mayor uso de memoria del contenedor de un nodo en la ventana como proporción de su límite. Al alcanzar el límite, el contenedor se termina.</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>Los hilos compiten por los bloqueos</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>El número de veces por segundo que un hilo de un nodo tuvo que esperar un bloqueo retenido por otro.</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Las métricas del entorno de ejecución de .NET han dejado de muestrearse</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de las métricas del entorno de ejecución de .NET y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen quedan a ciegas.</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones del entorno de ejecución de .NET</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones del entorno de ejecución de .NET fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>Una tarea en segundo plano falla repetidamente</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>El número de ejecuciones consecutivas fallidas de una tarea en segundo plano en su última muestra de la ventana. Tres o más es el punto en el que la propia plataforma registra que la tarea está fallando.</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>Una tarea en segundo plano parece atascada</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>Cuánto tiempo llevaba una tarea en segundo plano dentro de un mismo ciclo en su última muestra de la ventana. Diez minutos es el valor predeterminado de la propia plataforma para considerar atascada una tarea.</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>La mayoría de las ejecuciones de una tarea en segundo plano fallaron</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>La proporción de ejecuciones fallidas entre las que una tarea en segundo plano realizó en la ventana.</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>los contadores de tareas en segundo plano han dejado de muestrearse</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de los contadores de tareas en segundo plano y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen quedan a ciegas.</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de las tareas en segundo plano</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de las tareas en segundo plano fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>Una cola en segundo plano está muy llena</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>El número de elementos que contenía una cola en segundo plano en su última muestra de la ventana. Diez mil es el valor predeterminado de la propia plataforma para registrar que una cola está muy llena; el trabajo que contiene espera más de lo habitual.</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>Una cola en segundo plano descartó trabajo</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>El número de elementos que una cola en segundo plano descartó en la ventana porque estaba llena. El trabajo descartado se pierde.</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>Hay trabajo que lleva mucho tiempo esperando en una cola</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>El mayor tiempo que un elemento llevaba esperando en una cola en segundo plano en una muestra de la ventana.</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>Hay inicios de proceso muertos en la bandeja de salida</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>El número de filas de la bandeja de salida de procesos que estaban en estado Dead en la última muestra de la ventana. Una fila muerta es un inicio de proceso que se perdió; nunca se reintenta.</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>Una cola AMQP tiene mensajes y ningún consumidor</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>El número de mensajes que contenía una cola AMQP en su última muestra de la ventana mientras no tenía ningún consumidor, por lo que nada la estaba vaciando.</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>El grupo de conexiones de la base de datos está casi agotado</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>El máximo de conexiones de base de datos que un nodo tenía en uso en una muestra de la ventana como proporción del máximo que permite su grupo. Al alcanzar el límite, las solicitudes esperan una conexión.</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>los contadores de colas en segundo plano han dejado de muestrearse</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de los contadores de colas en segundo plano y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen quedan a ciegas.</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de las colas en segundo plano</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de las colas en segundo plano fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>Una cola de mensajes está muy llena</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>El número de mensajes que contenía una cola de un inquilino y un modelo en su última muestra de la ventana. El trabajo que contiene espera más de lo habitual.</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>Se devolvieron mensajes a su cola</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>El número de mensajes que los nodos devolvieron a la cabeza de una cola en la ventana tras un fallo. Se reintentan hasta que se procesan correctamente.</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>Se enviaron mensajes a mensajes fallidos</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>El número de mensajes de una cola escritos en la tabla de mensajes fallidos en la ventana. No se procesan hasta que un operador los vuelve a reproducir.</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>Una cola de mensajes no se está vaciando</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>El número de mensajes que contenía una cola en su última muestra de la ventana cuando ningún nodo procesó ninguno de sus mensajes en toda la ventana.</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los contadores de colas de mensajes</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los contadores de colas de mensajes fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>El equilibrador de carga tiene un servidor que no está operativo</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>1 cuando el equilibrador de carga indicó que un servidor estaba operativo, abierto o sin comprobar en su última muestra de la ventana; en caso contrario, 0. Un servidor que no está operativo no recibe tráfico.</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>Fallaron las comprobaciones de estado del equilibrador de carga</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>El número de comprobaciones de estado de un servidor que el equilibrador de carga contabilizó como fallidas en la ventana.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>Un servidor está respondiendo con errores</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>La proporción de respuestas 5xx de un servidor en la ventana sobre el total de sus respuestas 2xx y 5xx. Solo se evalúa cuando hubo al menos veinte respuestas.</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>Solicitudes en cola en el equilibrador de carga</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de solicitudes que el equilibrador de carga tenía en cola para un servidor en una muestra de la ventana. Cualquier cola significa que el servidor no tenía ninguna ranura libre.</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>No se pudo alcanzar un destino a través del equilibrador de carga</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>La proporción de sondeos a un destino a través del equilibrador de carga que fallaron en la ventana.</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>La conexión a través del equilibrador de carga fue lenta</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>El mayor tiempo que tardó un sondeo en conectarse a un destino a través del equilibrador de carga en la ventana. En una red local, una conexión tarda alrededor de un milisegundo.</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>La red superpuesta no es coherente respecto a un servicio</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>La proporción de muestras de la ventana en las que las direcciones que la red superpuesta resolvió para un servicio diferían de las direcciones de sus tareas en ejecución. El tráfico enviado a una dirección sin ninguna tarea detrás queda bloqueado.</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>los estados del equilibrador de carga han dejado de muestrearse</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de los estados del equilibrador de carga y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen quedan a ciegas.</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones del equilibrador de carga y de la red superpuesta</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones del equilibrador de carga y de la red superpuesta fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>Pagos retenidos que han superado su plazo</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>El número de pagos de un modelo que seguían retenidos aunque el periodo de retención del rango que los retuvo ya había transcurrido al final de la ventana. Nada los libera ni los deniega por sí solo. El sujeto es el modelo.</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los pagos retenidos</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los pagos retenidos fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>Hay invocaciones que superan el tiempo de espera asíncrono implícito</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>La proporción de invocaciones de un modelo en un nodo durante la ventana que superaron el tiempo de espera asíncrono implícito y se respondieron con un registro de cabecera. Solo se evalúa cuando hubo al menos veinte.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>Hubo invocaciones que fallaron después de haber respondido a quien las llamó</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>El número de invocaciones de un modelo en un nodo durante la ventana que agotaron el tiempo de espera para quien las llamó y después fallaron en segundo plano, por lo que la transacción no se procesó.</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>Una invocación de modelo fue muy lenta</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>El mayor tiempo que tardó una sola invocación de un modelo en un nodo durante la ventana, medido dentro del motor.</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>Las invocaciones de modelo son lentas de media</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>El tiempo medio que tardó una invocación de un modelo en un nodo durante la ventana, medido dentro del motor. Solo se evalúa cuando hubo al menos veinte.</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>Las invocaciones registraron pasos lentos</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>El número de veces que un paso de una invocación de un modelo en un nodo tardó más que su umbral de advertencia durante la ventana.</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>Las invocaciones asíncronas se están acumulando</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>El número de invocaciones asíncronas en espera en un nodo en la última muestra de la ventana.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>Muchas invocaciones con el tiempo de espera agotado seguían en ejecución</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de invocaciones que un nodo tenía ejecutándose en segundo plano tras agotar el tiempo de espera para quien las llamó, en una muestra de la ventana. Un nodo que no da abasto las acumula.</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>La creación de casos se está acumulando</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>El número de casos pendientes de creación en un nodo en la última muestra de la ventana.</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>Las notificaciones se están acumulando</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>El número de notificaciones pendientes de envío en un nodo en la última muestra de la ventana.</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>Los webhooks se están acumulando</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>El número de webhooks pendientes de envío en un nodo en la última muestra de la ventana.</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>El etiquetado se está acumulando</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>El número de etiquetas pendientes de escritura en un nodo en la última muestra de la ventana.</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>los contadores de modelos del motor han dejado de muestrearse</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de los contadores de modelos del motor y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen quedan a ciegas.</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los contadores de modelos del motor</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los contadores de modelos del motor fallaron o agotaron el tiempo de espera al leer sus datos, por lo que ninguna de ellas se evaluó en esta ejecución.</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>Un nodo del motor ha dejado de informar</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos desde que un nodo del motor informó por última vez de que estaba activo. Dos minutos es la tolerancia de la propia plataforma para considerar que un nodo está activo. Solo se evalúa para una ventana que termina ahora, y solo para los nodos de los que se ha tenido noticia en la última hora.</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>La sincronización de modelos registró errores</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>El número de errores registrados mientras los nodos del motor cargaban o compilaban la configuración de los modelos durante la ventana.</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los nodos del motor</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los nodos del motor fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>Las solicitudes terminan en errores</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>La proporción de las solicitudes atendidas por un nodo en la ventana que terminaron en error. Solo se evalúa cuando hubo al menos cincuenta.</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>Los callbacks agotan el tiempo de espera</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>La proporción de solicitudes de callback de un nodo en la ventana que esperaron un resultado hasta agotar el tiempo de espera. Solo se evalúa cuando hubo al menos diez.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>El propio servidor web tardó más de un segundo en responder</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>El tiempo máximo que el servidor web de un nodo tardó en responder a una solicitud a una ruta en la ventana, medido por el servidor desde la llegada de la solicitud hasta la escritura de la respuesta. No requiere balanceador de carga. Cuando los llamantes agotan el tiempo de espera y este valor se mantiene bajo, el tiempo se pierde antes de que la solicitud llegue al nodo o después de que la respuesta haya salido de él. Se excluyen las rutas que mantienen un flujo abierto.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>El servidor web es lento de media</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>El tiempo medio que el servidor web de un nodo tardó en responder a una solicitud a una ruta en la ventana, medido por el servidor. Solo se evalúa cuando hubo al menos veinte solicitudes. Se excluyen las rutas que mantienen un flujo abierto.</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>Una ruta responde con errores de servidor</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>La proporción de las solicitudes a una ruta de un nodo en la ventana a las que el servidor web respondió con un estado 5xx. Solo se evalúa cuando hubo al menos cincuenta.</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>Conexiones en cola en el servidor web</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de conexiones que el servidor web de un nodo había aceptado y aún no había empezado a atender, en una muestra de la ventana. Las conexiones se acumulan aquí cuando el grupo de subprocesos no tiene ningún subproceso libre para iniciarlas, lo que los llamantes perciben como una respuesta lenta que los tiempos del propio servidor no muestran.</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>Solicitudes en cola en el servidor web</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de solicitudes que el servidor web de un nodo había recibido en conexiones abiertas y aún no había empezado a atender, en una muestra de la ventana.</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>Hubo muchas solicitudes en curso a la vez</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de solicitudes que el servidor web de un nodo estaba atendiendo en el mismo instante, en una muestra de la ventana.</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Los contadores HTTP han dejado de muestrearse</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de los contadores HTTP y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen están a ciegas.</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los contadores HTTP</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los contadores HTTP fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>Hay sesiones de base de datos esperando bloqueos</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de sesiones de base de datos en espera de un bloqueo en una muestra de la ventana.</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>Una consulta de base de datos se ejecutó durante mucho tiempo</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>El tiempo máximo que una consulta llevaba en ejecución en una muestra de la ventana.</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>La base de datos detectó interbloqueos</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>El número de interbloqueos que la base de datos detectó en la ventana.</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>Una réplica va por detrás del primario</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>El mayor retraso de una réplica respecto al primario en una muestra de la ventana.</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>La base de datos está leyendo de disco</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>La proporción más baja de lecturas de bloques que la base de datos atendió desde memoria en una muestra de la ventana.</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>Se revirtieron muchas transacciones de base de datos</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>La proporción de las transacciones de la ventana que se revirtieron. Solo se evalúa cuando hubo al menos cien.</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>Un servidor en espera es lento al reproducir</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>El mayor retraso de un servidor en espera al reproducir lo que había recibido, en una muestra de la ventana.</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>La base de datos registró errores</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>El número de líneas que la base de datos registró con nivel de error o superior en la ventana.</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Las métricas de Postgres han dejado de muestrearse</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de las métricas de Postgres y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen están a ciegas.</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de las métricas de Postgres</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de las métricas de Postgres fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>Un nodo no está conectado a la caché</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>1 cuando un nodo estaba conectado a la caché en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>Los comandos de caché se están acumulando</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de comandos de caché que un nodo había enviado o puesto en cola y que aún no habían recibido respuesta, en una muestra de la ventana.</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>Fallaron conexiones a la caché</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>El número de veces que falló una conexión de un nodo a la caché en la ventana.</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>El cliente de caché notificó errores internos</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>El número de errores internos que notificó el cliente de caché de un nodo en la ventana.</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>La caché está cerca de su límite de memoria</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>El máximo de memoria que la caché utilizó en una muestra de la ventana como proporción de su límite, cuando lo tiene.</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>La caché expulsó claves</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>El número de claves que la caché expulsó por falta de memoria en la ventana. El estado expulsado se recalcula o se pierde.</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>Hay clientes de caché bloqueados</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>El máximo de clientes bloqueados en espera de la caché en una muestra de la ventana.</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>La caché registró comandos lentos</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>El número de comandos que la caché registró como lentos en la ventana.</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>Se perdieron o se restablecieron conexiones a la caché</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>El número de fallos y restablecimientos de conexión a la caché que un nodo registró en la ventana.</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>Ninguna instancia tiene activada la alta disponibilidad de RESP</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>1 cuando alguna instancia tenía el orquestador RESP activado para un almacén que podía gestionar en una muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>No hay líder del orquestador RESP</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>1 cuando una instancia veía un líder en su última muestra de la ventana; en caso contrario, 0. Sin un líder, nada forma ni repara el almacén.</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>No se alcanza el quórum de etcd del orquestador RESP</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>1 cuando una instancia tenía quórum de etcd en su última muestra de la ventana; en caso contrario, 0. Sin él no puede producirse ninguna conmutación por error.</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>No se alcanza el quórum de observadores del orquestador RESP</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>1 cuando había suficientes observadores activos para declarar caído un primario en la última muestra de una instancia en la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>La caché no tiene redundancia</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>1 cuando una instancia no veía ninguna réplica capaz de tomar el relevo, o ningún primario, en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>Una réplica de la caché va retrasada</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>El mayor número de bytes que una réplica iba por detrás del primario en una muestra de una instancia en la ventana.</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>La caché conmutó por error</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>El número de conmutaciones por error que el orquestador RESP inició en la ventana.</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>Una conmutación por error de la caché perdió escrituras</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>El número estimado de bytes de escrituras perdidos en las conmutaciones por error completadas en la ventana.</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>Se retuvo una conmutación por error de la caché</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>El número de veces que el orquestador RESP se abstuvo de realizar una conmutación por error en la ventana.</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Las métricas de la caché RESP han dejado de muestrearse</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de las métricas de la caché RESP y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen están a ciegas.</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de las métricas de la caché RESP</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de las métricas de la caché RESP fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>Un miembro de etcd no está en buen estado</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>1 cuando un miembro de etcd se declaró en buen estado en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>Un miembro de etcd no ve ningún líder</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>1 cuando un miembro de etcd podía ver un líder en su última muestra de la ventana; en caso contrario, 0. Sin un líder, el clúster no puede decidir qué nodo de base de datos es el primario.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>El líder de etcd cambió</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>El número de veces que un miembro de etcd vio cambiar el líder en la ventana.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>etcd ha activado una alarma</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>El número de alarmas que un miembro de etcd tenía activadas en su última muestra de la ventana.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>etcd se ha quedado sin espacio y rechaza escrituras</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>1 cuando un miembro de etcd tenía activada la alarma NOSPACE en su última muestra de la ventana; en caso contrario, 0. El clúster de base de datos no puede mantener un bloqueo de líder ni conmutar por error hasta que se desactive la alarma.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>La base de datos de etcd crece hacia su cuota</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>El mayor tamaño de la base de datos de un miembro de etcd en una muestra de la ventana. Al alcanzar la cuota, etcd rechaza las escrituras. Compruebe que la compactación automática está en ejecución y que se ha ampliado la cuota.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>Fallaron propuestas de etcd</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>El número de propuestas que un miembro de etcd no logró confirmar en la ventana.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd es lento al escribir en disco</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>El tiempo medio más alto que un miembro de etcd tardó en volcar su registro a disco en una muestra de la ventana. Un disco lento hace probables las elecciones de líder.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>Un nodo de base de datos va muy retrasado</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>El mayor retraso de un nodo de base de datos respecto al primario en una muestra de la ventana.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>Un nodo de base de datos está pendiente de reinicio</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>1 cuando un nodo de base de datos tenía un cambio de configuración pendiente de reinicio en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>El clúster de base de datos no tiene bloqueo de líder</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>1 cuando un nodo de base de datos veía el clúster sin bloqueo de líder en su última muestra de la ventana; en caso contrario, 0. Mientras esto se mantenga, ningún nodo es primario.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>La reproducción está en pausa en un nodo de base de datos</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>1 cuando la reproducción estaba en pausa en un nodo de base de datos en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>El clúster de base de datos cambió de estado</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>El número de cambios de rol, estado o línea de tiempo que el clúster de base de datos registró en la ventana, como una conmutación por error.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>El clúster de etcd cambió de estado</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>El número de cambios de líder, estado de salud o pertenencia que el clúster de etcd registró en la ventana.</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Los estados de etcd y Patroni han dejado de muestrearse</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de los estados de etcd y Patroni y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen están a ciegas.</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los estados de etcd y Patroni</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los estados de etcd y Patroni fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>Un contenedor se reinició</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>El número de veces que un contenedor se reinició en la ventana.</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>Un contenedor fue finalizado por falta de memoria</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>1 cuando un contenedor había sido finalizado por quedarse sin memoria en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>Un contenedor está cerca de su límite de memoria</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>El máximo de memoria que un contenedor utilizó en una muestra de la ventana como proporción de su límite.</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>Un contenedor está cerca de su límite de procesos</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>El máximo de procesos y subprocesos que un contenedor tenía en una muestra de la ventana como proporción de su límite.</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>Un contenedor no está en buen estado</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>1 cuando un contenedor se declaró en mal estado en su última muestra de la ventana; en caso contrario, 0.</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>las métricas de contenedores han dejado de muestrearse</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Los segundos transcurridos entre la última muestra almacenada de las métricas de contenedores y el final de la ventana. Las muestras se escriben cada minuto, por lo que un intervalo tan largo significa que el muestreador se ha detenido o no puede escribir, y todas las comprobaciones que las leen están a ciegas.</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de las métricas de contenedores</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de las métricas de contenedores fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>El archivador registró etapas lentas</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>El número de veces que una etapa del archivado de las transacciones de un modelo superó su umbral de advertencia en la ventana.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Una etapa del archivador fue muy lenta</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>El tiempo máximo que tardó una etapa del archivador en un nodo en la ventana. El sujeto es el nodo y el número de la etapa.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>La creación de casos registró etapas lentas</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>El número de veces que una etapa de la creación de un caso superó su umbral de advertencia en un nodo en la ventana.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Una etapa de la creación de casos fue muy lenta</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>El tiempo máximo que tardó una etapa de la creación de un caso en un nodo en la ventana. El sujeto es el nodo y el número de la etapa.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los contadores del archivador y de la creación de casos</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los contadores del archivador y de la creación de casos fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>La aplicación registró errores</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>El número de líneas que un nodo registró con nivel de error o superior en la ventana.</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>Un contenedor escribió mucho en su flujo de errores</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>El número de líneas que un contenedor escribió en su flujo de errores en la ventana.</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los registros</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los registros fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>El cortafuegos está rechazando mucho tráfico</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>El número de solicitudes que el cortafuegos de aplicaciones web detectó en un nodo en la ventana.</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>Fallaron muchos inicios de sesión</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>El número de inicios de sesión que fallaron en la ventana.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>El analizador de cargas no respondió. Se están rechazando las cargas.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>El número de sondeos del analizador de cargas que fallaron en un nodo en la ventana.</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>Se rechazaron cargas porque no se pudieron analizar</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>El número de cargas rechazadas en un nodo en la ventana porque el analizador no estaba disponible, era demasiado lento, presentaba un error o el contenido era demasiado grande para él.</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>El análisis de malware rechazó cargas</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>El número de cargas que un nodo rechazó en la ventana porque el analizador encontró una amenaza o bloqueó el contenido.</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los eventos de seguridad</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los eventos de seguridad fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>Hay procesos iniciados en la ventana que tienen un incidente</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>El número de instancias de un proceso que se iniciaron en la ventana y tienen un incidente, es decir, un paso falló y la instancia está atascada.</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de los procesos</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de los procesos fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>Las ejecuciones de Ask Jooby están fallando</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>La proporción de las ejecuciones de Ask Jooby iniciadas en la ventana que fallaron. Solo se evalúa cuando hubo al menos cinco.</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>Hubo ejecuciones de Ask Jooby que se desviaron</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>El número de ejecuciones de Ask Jooby iniciadas en la ventana cuyo estado de salud llegó a desviado.</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>No se pudieron leer las comprobaciones de las ejecuciones de Ask Jooby</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>1 cuando las comprobaciones de las ejecuciones de Ask Jooby fallaron o agotaron el tiempo de espera al leer sus datos, de modo que ninguna se evaluó en esta ejecución.</value>
+    </data>
+</root>

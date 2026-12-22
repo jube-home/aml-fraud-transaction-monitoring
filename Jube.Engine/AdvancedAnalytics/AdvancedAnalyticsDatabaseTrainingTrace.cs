@@ -105,7 +105,7 @@ namespace Jube.Engine.AdvancedAnalytics
             }
         }
 
-        private Task AppendIterationAsync(AdvancedAnalyticsTrainingRun run,
+        private Task<AdvancedAnalyticsTrainingRunIteration> AppendIterationAsync(AdvancedAnalyticsTrainingRun run,
             AdvancedAnalyticsTrainingTraceEntry entry, CancellationToken token)
         {
             return iterations.InsertAsync(new AdvancedAnalyticsTrainingRunIteration

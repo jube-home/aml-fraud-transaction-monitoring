@@ -75,9 +75,9 @@ namespace Accord.Statistics
             double d;
 
             // Calculate expected output mean
-            for (var i = 0; i < expected.Length; i++)
+            foreach (var e in expected)
             {
-                avg += expected[i];
+                avg += e;
             }
 
             avg /= expected.Length;
@@ -118,10 +118,7 @@ namespace Accord.Statistics
         public static double[,] Whitening(double[,] value, out double[,] transformMatrix)
         {
             // TODO: Move into PCA and mark as obsolete
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
 
             var cols = value.GetLength(1);
@@ -171,10 +168,7 @@ namespace Accord.Statistics
         public static double[][] Whitening(double[][] value, out double[][] transformMatrix)
         {
             // TODO: Move into PCA and mark as obsolete
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
 
             var cols = value.Columns();

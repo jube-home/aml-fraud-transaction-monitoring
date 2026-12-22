@@ -11,9 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelInlineFunction;
 using Jube.Dto.Filter;
@@ -206,7 +208,8 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                 EnsurePermitted(readPermissions, "EntityAnalysisModelInlineFunction.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelInlineFunctionMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -586,7 +589,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
         [Description("Creates a new Inline Function under a Model in the caller's tenant. Not idempotent -- " +
                      "calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelInlineFunctionCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<InlineFunctionPoco> InsertAsync(
+        public async Task<EntityAnalysisModelInlineFunctionDto> InsertAsync(
             [Description("The Inline Function to create.")]
             EntityAnalysisModelInlineFunctionDto? model,
             CancellationToken token = default)
@@ -603,6 +606,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelInlineFunction.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -630,7 +634,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                              $"user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineFunctionMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -685,6 +689,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelInlineFunction.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -769,7 +774,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                 "The Inline Function to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelInlineFunctionDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelInlineFunction", "Execute", userName,
@@ -817,7 +822,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
         [Description("Updates an existing Inline Function in the caller's tenant, identified by its Id. " +
                      "Idempotent -- repeating the same update has no further effect beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelInlineFunctionUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<InlineFunctionPoco> UpdateAsync(
+        public async Task<EntityAnalysisModelInlineFunctionDto> UpdateAsync(
             [Description(
                 "The Inline Function to update. Id selects the row; identity/tenant/audit fields are " +
                 "server-owned and ignored.")]
@@ -836,6 +841,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelInlineFunction.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -878,7 +884,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                         $"EntityAnalysisModelInlineFunction.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineFunctionMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -895,6 +901,12 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -1017,7 +1029,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                      "approval cycle without requiring an edit. Use after a rejection was explained and the " +
                      "maker still wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelInlineFunctionResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<InlineFunctionPoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelInlineFunctionDto> ResubmitAsync(
             [Description("Numeric identifier of the Inline Function to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1059,7 +1071,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                         $"EntityAnalysisModelInlineFunction.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineFunctionMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1094,7 +1106,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelInlineFunctionRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<InlineFunctionPoco> RetractAsync(
+        public async Task<EntityAnalysisModelInlineFunctionDto> RetractAsync(
             [Description("Numeric identifier of the Inline Function to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1136,7 +1148,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                         $"EntityAnalysisModelInlineFunction.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineFunctionMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1170,6 +1182,11 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelInlineFunctionDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
         }
 
         private void EnsurePermitted(int[] specs, string op)

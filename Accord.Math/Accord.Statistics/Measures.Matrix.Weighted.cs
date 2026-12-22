@@ -101,7 +101,7 @@ namespace Accord.Statistics
 
             if (rows == 0)
             {
-                return new double[0];
+                return [];
             }
 
             var cols = matrix[0].Length;
@@ -114,7 +114,7 @@ namespace Accord.Statistics
 
                 if (rows != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of rows and weights must match.");
                 }
 
@@ -137,7 +137,7 @@ namespace Accord.Statistics
 
                 if (cols != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of columns and weights must match.");
                 }
 
@@ -156,7 +156,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             var weightSum = weights.Sum();
@@ -208,7 +208,7 @@ namespace Accord.Statistics
 
                 if (rows != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of rows and weights must match.");
                 }
 
@@ -230,7 +230,7 @@ namespace Accord.Statistics
 
                 if (cols != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of columns and weights must match.");
                 }
 
@@ -248,7 +248,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
 
@@ -294,7 +294,7 @@ namespace Accord.Statistics
 
             if (rows == 0)
             {
-                return new double[0];
+                return [];
             }
 
             var cols = matrix[0].Length;
@@ -307,7 +307,7 @@ namespace Accord.Statistics
 
                 if (rows != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of rows and weights must match.");
                 }
 
@@ -330,7 +330,7 @@ namespace Accord.Statistics
 
                 if (cols != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of columns and weights must match.");
                 }
 
@@ -349,7 +349,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             double weightSum = weights.Sum();
@@ -401,7 +401,7 @@ namespace Accord.Statistics
 
                 if (rows != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of rows and weights must match.");
                 }
 
@@ -423,7 +423,7 @@ namespace Accord.Statistics
 
                 if (cols != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of columns and weights must match.");
                 }
 
@@ -441,7 +441,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
 
@@ -482,12 +482,9 @@ namespace Accord.Statistics
         /// </example>
         public static double[] ExponentialWeightedMean(this double[][] matrix, double alpha = 0)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix", "The matrix cannot be null.");
-            }
-
-            return matrix.ExponentialWeightedMean(matrix.Rows(), alpha);
+            return matrix == null
+                ? throw new ArgumentNullException(nameof(matrix), "The matrix cannot be null.")
+                : matrix.ExponentialWeightedMean(matrix.Rows(), alpha);
         }
 
         /// <summary>
@@ -565,12 +562,9 @@ namespace Accord.Statistics
         public static double[,] ExponentialWeightedCovariance(
             this double[][] matrix, double alpha = 0, bool unbiased = false)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix", "The matrix cannot be null.");
-            }
-
-            return matrix.ExponentialWeightedCovariance(matrix.Rows(), alpha, unbiased);
+            return matrix == null
+                ? throw new ArgumentNullException(nameof(matrix), "The matrix cannot be null.")
+                : matrix.ExponentialWeightedCovariance(matrix.Rows(), alpha, unbiased);
         }
 
         /// <summary>
@@ -902,10 +896,10 @@ namespace Accord.Statistics
             int dimension)
         {
             double s1 = 0, s2 = 0;
-            for (var i = 0; i < weights.Length; i++)
+            foreach (var weight in weights)
             {
-                s1 += weights[i];
-                s2 += weights[i] * weights[i];
+                s1 += weight;
+                s2 += weight * weight;
             }
 
             var factor = s1 / (s1 * s1 - s2);
@@ -925,10 +919,10 @@ namespace Accord.Statistics
         public static double[,] WeightedCovariance(this double[][] matrix, int[] weights, double[] means, int dimension)
         {
             double s1 = 0, s2 = 0;
-            for (var i = 0; i < weights.Length; i++)
+            foreach (var weight in weights)
             {
-                s1 += weights[i];
-                s2 += weights[i] * weights[i];
+                s1 += weight;
+                s2 += (double)weight * weight;
             }
 
             var factor = s1 / (s1 * s1 - s2);
@@ -971,13 +965,13 @@ namespace Accord.Statistics
             {
                 if (means.Length != cols)
                 {
-                    throw new DimensionMismatchException("means",
+                    throw new DimensionMismatchException(nameof(means),
                         "Length of the mean vector should equal the number of columns.");
                 }
 
                 if (rows != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of rows and weights must match.");
                 }
 
@@ -1001,13 +995,13 @@ namespace Accord.Statistics
             {
                 if (means.Length != rows)
                 {
-                    throw new DimensionMismatchException("means",
+                    throw new DimensionMismatchException(nameof(means),
                         "Length of the mean vector should equal the number of rows.");
                 }
 
                 if (cols != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of columns and weights must match.");
                 }
 
@@ -1029,7 +1023,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             return cov;
@@ -1068,13 +1062,13 @@ namespace Accord.Statistics
             {
                 if (means.Length != cols)
                 {
-                    throw new DimensionMismatchException("means",
+                    throw new DimensionMismatchException(nameof(means),
                         "Length of the mean vector should equal the number of columns.");
                 }
 
                 if (rows != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of rows and weights must match.");
                 }
 
@@ -1098,13 +1092,13 @@ namespace Accord.Statistics
             {
                 if (means.Length != rows)
                 {
-                    throw new DimensionMismatchException("means",
+                    throw new DimensionMismatchException(nameof(means),
                         "Length of the mean vector should equal the number of rows.");
                 }
 
                 if (cols != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The number of columns and weights must match.");
                 }
 
@@ -1126,7 +1120,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             return cov;
@@ -1157,27 +1151,24 @@ namespace Accord.Statistics
             // Perform some basic error validation
             if (matrix == null)
             {
-                throw new ArgumentNullException("matrix", "The matrix cannot be null.");
+                throw new ArgumentNullException(nameof(matrix), "The matrix cannot be null.");
             }
 
-            if (alpha < 0 || alpha > 1)
+            if (alpha is < 0 or > 1)
             {
-                var message = string.Format(
-                    "Alpha must lie in the interval [0, 1] but was {0}", alpha);
+                var message = $"Alpha must lie in the interval [0, 1] but was {alpha}";
 
-                throw new ArgumentOutOfRangeException("alpha", message);
+                throw new ArgumentOutOfRangeException(nameof(alpha), message);
             }
 
             var rows = matrix.Rows();
 
             if (window <= 0 || window > rows)
             {
-                var message = string.Format(
-                    "Window size ({0}) must be less than or equal to the total number of samples ({1})",
-                    window,
-                    rows);
+                var message =
+                    $"Window size ({window}) must be less than or equal to the total number of samples ({rows})";
 
-                throw new ArgumentOutOfRangeException("window", message);
+                throw new ArgumentOutOfRangeException(nameof(window), message);
             }
         }
 

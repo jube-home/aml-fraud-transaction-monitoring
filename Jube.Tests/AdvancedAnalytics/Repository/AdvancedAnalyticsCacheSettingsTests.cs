@@ -14,11 +14,13 @@
 using System;
 using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
+using Jube.Test.Infrastructure;
 using Xunit;
 using Jube.Analytics.Datasets;
 
 namespace Jube.Test.AdvancedAnalytics.Repository
 {
+    [Trait("Category", "Unit")]
     public sealed class AdvancedAnalyticsCacheSettingsTests
     {
         [Fact]
@@ -59,7 +61,7 @@ namespace Jube.Test.AdvancedAnalytics.Repository
         [Fact]
         public void SettingsKeysAreRegisteredInTheDynamicEnvironmentWithMatchingDefaults()
         {
-            var environment = new Jube.DynamicEnvironment.DynamicEnvironment();
+            var environment = TestDynamicEnvironment.Create();
 
             AdvancedAnalyticsSettings.ResolveStageTimeBudgetMilliseconds(environment.AppSettings).Should().Be(1000);
             var limits = AdvancedAnalyticsCacheLimits.FromSettings(environment.AppSettings);

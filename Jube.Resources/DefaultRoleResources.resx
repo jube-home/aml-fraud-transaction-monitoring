@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>Holds every permission, now and as the platform adds them, including provisioning the default content. Allocate it sparingly.</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>Process Reviewer</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>Reviews process tasks and the cases behind them. Holds every permission except provisioning the default content. Process tasks are routed to it by its name.</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>Process Supervisor</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>Supervises process tasks and escalations. Holds every permission except authoring process definitions, administering process hooks, process monitoring, Ask Jooby administration and provisioning. Process tasks are routed to it by its name.</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>Process Analyst</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>First line of a process: works cases and tags, releases held payments, views case reports and completes process tasks. Process tasks are routed to it by its name.</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>Case Analyst</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>First line investigator: works cases, requests suppressions, tags and files case reports, views dashboards, sanctions and the graph, starts and completes processes and uses Ask Jooby. Cannot approve or administer.</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>Case Supervisor</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>Supervises case analysts: approves suppressions, case reports and entity risk ratings, releases held payments, overrides the checklist gate, applies force overrides, decides payment holds and approves under maker and checker.</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>Compliance Officer</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>Money laundering reporting officer: works cases, files and approves case reports, approves suppressions, risk ratings and erasure, requests subject data export, resolves graph entities and approves under maker and checker.</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>Fraud Analyst</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>Transaction fraud investigator: works cases, requests suppressions, watches activations, views the graph and IP intelligence, releases held payments, decides payment holds and completes process tasks.</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>Sanctions Officer</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>Screening specialist: maintains sanction entries and sources, views sanctions, works the resulting cases, files case reports and completes process tasks.</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>Model Designer</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>Designs the detection models: models, request and inline definitions, HTTP adaptations, exhaustive search, advanced analytics, reprocessing, lists, dictionaries, counters and tags. Synchronises the engine.</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>Rules and Strategy Manager</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>Owns the detection strategy: gateway, abstraction and activation rules, calculations, lists, dictionaries, counters and tags, backtests and reprocessing. Synchronises the engine.</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>Read-only Auditor</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>Looks and never changes: views dashboards, sanctions, the watcher, counters, pending approvals, the graph, model integrity, case reports and process monitoring. Holds no read and write permission.</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>Dashboard Viewer</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>Views the dashboards the role is granted, and nothing else.</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>Platform Operator</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>Keeps the platform running: synchronises the engine, views the watcher, counters, Svirfd and model integrity, administers process incidents and monitoring, and imports and exports through preservation.</value>
+  </data>
+</root>

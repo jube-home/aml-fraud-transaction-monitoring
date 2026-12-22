@@ -72,7 +72,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var results = new ConcurrentBag<double>();
             var failures = new ConcurrentBag<Exception>();
 
-            var workers = Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
+            var workers = Enumerable.Range(0, 8).Select(_ => Task.Run(async () =>
             {
                 for (var i = 0; i < 1500; i++)
                 {
@@ -80,7 +80,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
                     {
                         var context = NewContext(entityModel);
                         context.EntityAnalysisModelInstanceEntryPayload.Abstraction["Field"] = 0.5;
-                        context.ExecuteAdvancedAnalyticsAdaptation();
+                        await context.ExecuteAdvancedAnalyticsAdaptationAsync();
                         results.Add(context.EntityAnalysisModelInstanceEntryPayload.AdvancedAnalyticsAdaptation["M"]);
 
                         results.Add(AdvancedAnalyticsExtensions.Recall([entityModel], guid,

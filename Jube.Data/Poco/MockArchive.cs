@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB;
 using LinqToDB.Mapping;
 using MessagePack;
@@ -20,27 +21,85 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Archive shaped rows served by the mock endpoints for demonstration and testing. Not real traffic, and the mock endpoints are switched off in any environment being scanned or measured.")]
+    [PrimaryKeyConstraint("PK_MockArchive")]
+    [ForeignKeyConstraint("FK_MockArchive_EntityAnalysisModelId_EntityAnalysisModel_Id", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
+    [TableIndex("IX_MockArchive_CreatedDate", ["CreatedDate DESC"])]
+    [TableIndex("IX_MockArchive_EntityAnalysisModelId_EntityAnalysisModelActivat",
+        ["EntityAnalysisModelId", "EntityAnalysisModelActivationRuleId", "ActivationRuleCount"])]
+    [TableIndex("IX_MockArchive_EntityAnalysisModelId_EntryKeyValue", ["EntityAnalysisModelId", "EntryKeyValue"])]
+    [TableIndex("IX_MockArchive_EntityAnalysisModelId_ReferenceDate", ["EntityAnalysisModelId", "ReferenceDate DESC"])]
+    [TableIndex("IX_MockArchive_EntityAnalysisModelInstanceEntryGuid", ["EntityAnalysisModelInstanceEntryGuid"],
+        Unique = true)]
+    [TableIndex("IX_MockArchive_EntryKeyValue_EntityAnalysisModelId", ["EntryKeyValue", "EntityAnalysisModelId DESC"])]
+    [TableIndex("IX_MockArchive_Json", ["Json"], Method = "gin")]
+    [TableIndex("IX_MockArchive_ReferenceDate", ["ReferenceDate DESC"])]
     public class MockArchive
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("bigint")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column]
-        [DataType(DataType.BinaryJson)]
+        [Column(Order = 2)]
+        [ColumnType("jsonb")]
         [Nullable]
+        [DataType(DataType.BinaryJson)]
         [Key(1)]
         public string Json { get; set; }
 
-        [Column] [Nullable] [Key(2)] public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
-        [Column] [Nullable] [Key(3)] public string EntryKeyValue { get; set; }
-        [Column] [Nullable] [Key(4)] public double? ResponseElevation { get; set; }
-        [Column] [Nullable] [Key(5)] public int? EntityAnalysisModelActivationRuleId { get; set; }
-        [Column] [Nullable] [Key(6)] public int? EntityAnalysisModelId { get; set; }
-        [Column] [Nullable] [Key(7)] public int? ActivationRuleCount { get; set; }
-        [Column] [Nullable] [Key(8)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(9)] public DateTime? ReferenceDate { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(2)]
+        public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string EntryKeyValue { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(4)]
+        public double? ResponseElevation { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int? EntityAnalysisModelActivationRuleId { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(6)]
+        public int? EntityAnalysisModelId { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(7)]
+        public int? ActivationRuleCount { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(8)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(9)]
+        public DateTime? ReferenceDate { get; set; }
     }
 }

@@ -16,8 +16,10 @@ using System.IO;
 using System.Linq;
 using Jube.Data.Extensions;
 using Jube.Dictionary;
+using Jube.Dto.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Jube.Svirfd;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
 {
@@ -57,6 +59,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
         public static byte[] BuildPartialResponsePayloadJson(Context.Context context, JsonSerializer serializer)
         {
             var jObject = CreateJObject(context);
+            AddHoldToJObject(context, jObject);
             AddCreateCaseToJObject(context, jObject);
             AddPayloadToJObject(context, jObject);
             AddInlineScriptPropertyPayloadToJObject(context, jObject);
@@ -69,7 +72,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             AddHttpAdaptationToJObject(context, jObject);
             AddExhaustiveAdaptationToJObject(context, jObject);
             AddAdvancedAnalyticsAdaptationToJObject(context, jObject);
+            AddGraphToJObject(context, jObject, serializer);
+            AddSvirfdToJObject(context, jObject);
             AddActivationToJObject(context, jObject);
+            AddThresholdBreachToJObject(context, jObject);
             AddInvokeTaskPerformanceToJObject(context, jObject, serializer);
             AddLogsToJObject(context, jObject, serializer);
             AddResponseTimePipelineToJObject(context, jObject, serializer);
@@ -102,7 +108,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                 foreach (var entityAnalysisModelInlineScriptPropertyAttribute in entityAnalysisModelInlineScript
                              .EntityAnalysisModelInlineScriptPropertyAttributes)
                 {
-                    if (!entityAnalysisModelInlineScriptPropertyAttribute.Value.ResponsePayload)
+                    if (!entityAnalysisModelInlineScriptPropertyAttribute.Value.ResponsePayload
+                        || kvpEntityAnalysisModelPayloadJObject.ContainsKey(
+                            entityAnalysisModelInlineScriptPropertyAttribute.Key))
                     {
                         continue;
                     }
@@ -160,7 +168,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                             case InternalValue.ValueType.None:
                                 break;
                             default:
-                                throw new ArgumentOutOfRangeException();
+                                throw new ArgumentOutOfRangeException(null,
+                                    "The internal value type is not supported.");
                         }
                     }
                 }
@@ -172,7 +181,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelRequestXPaths = context.Snapshot
                 .EntityAnalysisModelRequestXPaths.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelRequestXPaths.Any())
+            if (kvpEntityAnalysisModelRequestXPaths.Length == 0)
             {
                 return;
             }
@@ -239,7 +248,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                         case InternalValue.ValueType.None:
                             break;
                         default:
-                            throw new ArgumentOutOfRangeException();
+                            throw new ArgumentOutOfRangeException(null, "The internal value type is not supported.");
                     }
                 }
             }
@@ -250,7 +259,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelInlineFunctions = context.Snapshot
                 .EntityAnalysisModelInlineFunctions.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelInlineFunctions.Any())
+            if (kvpEntityAnalysisModelInlineFunctions.Length == 0)
             {
                 return;
             }
@@ -265,6 +274,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
 
             foreach (var kvpEntityAnalysisModelInlineFunction in kvpEntityAnalysisModelInlineFunctions)
             {
+                if (kvpEntityAnalysisModelPayloadJObject.ContainsKey(kvpEntityAnalysisModelInlineFunction.Name))
+                {
+                    continue;
+                }
+
                 var value = context.EntityAnalysisModelInstanceEntryPayload.Payload.FirstOrDefault(f =>
                     f.Key == kvpEntityAnalysisModelInlineFunction.Name);
 
@@ -317,7 +331,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                         case InternalValue.ValueType.None:
                             break;
                         default:
-                            throw new ArgumentOutOfRangeException();
+                            throw new ArgumentOutOfRangeException(null, "The internal value type is not supported.");
                     }
                 }
             }
@@ -328,7 +342,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpModelActivationRules = context.Snapshot.ModelActivationRules
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpModelActivationRules.Any())
+            if (kvpModelActivationRules.Length == 0)
             {
                 return;
             }
@@ -350,12 +364,41 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             }
         }
 
+        private static void AddThresholdBreachToJObject(Context.Context context, JObject jObject)
+        {
+            var breaches = context.EntityAnalysisModelInstanceEntryPayload.ThresholdBreach;
+
+            if (breaches == null)
+            {
+                return;
+            }
+
+            var returned = context.Snapshot.ExhaustiveModels.Where(w => w.ResponsePayload).Select(s => s.Name)
+                .Concat(context.Snapshot.AdvancedAnalyticsModels.Where(w => w.ResponsePayload).Select(s => s.Name))
+                .Concat(context.Snapshot.EntityAnalysisModelAdaptations.Where(w => w.ResponsePayload)
+                    .Select(s => s.Name))
+                .Where(breaches.ContainsKey).Distinct().ToArray();
+
+            if (returned.Length == 0)
+            {
+                return;
+            }
+
+            var thresholdBreachJObject = new JObject();
+            jObject.Add("ThresholdBreach", thresholdBreachJObject);
+
+            foreach (var name in returned)
+            {
+                thresholdBreachJObject.Add(new JProperty(name, breaches[name]));
+            }
+        }
+
         private static void AddExhaustiveAdaptationToJObject(Context.Context context, JObject jObject)
         {
             var kvpExhaustiveModels = context.Snapshot.ExhaustiveModels
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpExhaustiveModels.Any())
+            if (kvpExhaustiveModels.Length == 0)
             {
                 return;
             }
@@ -378,7 +421,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
 
         private static void AddAdvancedAnalyticsAdaptationToJObject(Context.Context context, JObject jObject)
         {
-            var models = context.EntityAnalysisModel.Snapshot.AdvancedAnalyticsModels
+            var models = context.Snapshot.AdvancedAnalyticsModels
                 .Where(w => w.ResponsePayload).ToArray();
 
             if (models.Length == 0)
@@ -402,12 +445,56 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             }
         }
 
+        private static void AddGraphToJObject(Context.Context context, JObject jObject, JsonSerializer serializer)
+        {
+            var entities = context.Snapshot.GraphRecall.Entities.Where(w => w.ResponsePayload).ToArray();
+
+            if (entities.Length == 0)
+            {
+                return;
+            }
+
+            var graphJObject = new JObject();
+            jObject.Add("Graph", graphJObject);
+
+            foreach (var entity in entities)
+            {
+                if (context.EntityAnalysisModelInstanceEntryPayload.Graph.TryGetValue(entity.Name, out var value) &&
+                    value != null)
+                {
+                    graphJObject.Add(new JProperty(entity.Name, JObject.FromObject(value, serializer)));
+                }
+            }
+        }
+
+        private static void AddSvirfdToJObject(Context.Context context, JObject jObject)
+        {
+            var entities = context.Snapshot.Svirfd.Entities.Where(w => w.ResponsePayload).ToArray();
+
+            if (entities.Length == 0)
+            {
+                return;
+            }
+
+            var svirfdJObject = new JObject();
+            jObject.Add("Svirfd", svirfdJObject);
+
+            foreach (var entity in entities)
+            {
+                svirfdJObject.Add(new JProperty(entity.Name,
+                    context.EntityAnalysisModelInstanceEntryPayload.Svirfd.TryGetValue(entity.Name, out var record) &&
+                    record != null
+                        ? JObject.Parse(SvirfdJson.Serialize(record))
+                        : null));
+            }
+        }
+
         private static void AddHttpAdaptationToJObject(Context.Context context, JObject jObject)
         {
             var kvpEntityAnalysisModelAdaptations = context.Snapshot
                 .EntityAnalysisModelAdaptations.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelAdaptations.Any())
+            if (kvpEntityAnalysisModelAdaptations.Length == 0)
             {
                 return;
             }
@@ -434,7 +521,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelAbstractionCalculations = context.Snapshot
                 .EntityAnalysisModelAbstractionCalculations.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelAbstractionCalculations.Any())
+            if (kvpEntityAnalysisModelAbstractionCalculations.Length == 0)
             {
                 return;
             }
@@ -461,7 +548,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpAbstractions = context.Snapshot.ModelAbstractionRules
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpAbstractions.Any())
+            if (kvpAbstractions.Length == 0)
             {
                 return;
             }
@@ -487,7 +574,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelSanctions = context.Snapshot.EntityAnalysisModelSanctions
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelSanctions.Any())
+            if (kvpEntityAnalysisModelSanctions.Length == 0)
             {
                 return;
             }
@@ -514,7 +601,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpModelTtlCounters = context.Snapshot.ModelTtlCounters
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpModelTtlCounters.Any())
+            if (kvpModelTtlCounters.Length == 0)
             {
                 return;
             }
@@ -608,6 +695,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             {
                 jObject.Add("responseTimePipeline", JToken.FromObject(responseTimePipeline, serializer));
             }
+        }
+
+        private static void AddHoldToJObject(Context.Context context, JObject jObject)
+        {
+            var hold = context.EntityAnalysisModelInstanceEntryPayload.Hold;
+
+            if (hold == null)
+            {
+                return;
+            }
+
+            jObject.Add("Hold", new JObject
+            {
+                { "StateId", hold.StateId },
+                { "State", ((ResponseHoldState)hold.StateId).ToString() },
+                { "RangeName", hold.RangeName },
+                { "Elevation", hold.Elevation },
+                { "StampedDate", hold.StampedDate }
+            });
         }
 
         private static void AddCreateCaseToJObject(Context.Context context, JObject jObject)

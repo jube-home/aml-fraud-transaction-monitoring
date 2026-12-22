@@ -24,12 +24,20 @@ namespace Jube.Validations.ExhaustiveSearchInstance
 {
     public sealed class ExhaustiveSearchInstanceDtoValidator : AbstractValidator<ExhaustiveSearchInstanceDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
 
         public ExhaustiveSearchInstanceDtoValidator(ExhaustiveSearchInstanceRepository repository,
             IStringLocalizer localiser, ExhaustiveInstanceDatasetRepository? datasetRepository = null)
         {
             Include(new FiniteNumberValidator<ExhaustiveSearchInstanceDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[ExhaustiveSearchInstanceResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)
@@ -118,7 +126,7 @@ namespace Jube.Validations.ExhaustiveSearchInstance
                 .When(w => w.Anomaly && IsOneClassSvm(w));
 
             RuleFor(p => p.AnomalyProbability)
-                .Must((dto, probability) => ContaminationAcceptable(dto, probability))
+                .Must(ContaminationAcceptable)
                 .WithMessage(_ => localiser[ExhaustiveSearchInstanceResources.AnomalyContaminationRange])
                 .WithErrorCode("AnomalyContaminationRange")
                 .When(w => w.Anomaly && !IsOneClassSvm(w));
@@ -136,8 +144,20 @@ namespace Jube.Validations.ExhaustiveSearchInstance
                     ParameterErrors(json)))
                 .WithErrorCode("AnomalyParametersInvalid");
 
+            RuleFor(p => p.BootstrapWeightFactor)
+                .InclusiveBetween(0d, 1d)
+                .WithMessage(_ => localiser[ExhaustiveSearchInstanceResources.BootstrapWeightFactorRange])
+                .WithErrorCode("BootstrapWeightFactorRange")
+                .When(p => p.BootstrapWeightFactor.HasValue);
+
+            RuleFor(p => p.ChallengerModelBaseProbability)
+                .InclusiveBetween(0d, 1d)
+                .WithMessage(_ => localiser[ExhaustiveSearchInstanceResources.ChallengerModelBaseProbabilityRange])
+                .WithErrorCode("ChallengerModelBaseProbabilityRange")
+                .When(p => p.ChallengerModelBaseProbability.HasValue);
+
             RuleFor(p => p.BaseRate)
-                .Must(v => v is null || (v > 0 && v < 1))
+                .Must(v => v is null or > 0 and < 1)
                 .WithMessage(_ => localiser[ExhaustiveSearchInstanceResources.BaseRateRange])
                 .WithErrorCode("BaseRateRange");
 
@@ -182,7 +202,7 @@ namespace Jube.Validations.ExhaustiveSearchInstance
 
         private static bool IsOneClassSvm(ExhaustiveSearchInstanceDto dto)
         {
-            return !dto.AnomalyAlgorithmId.HasValue || dto.AnomalyAlgorithmId.Value == 0;
+            return dto.AnomalyAlgorithmId is null or 0;
         }
 
         private static bool ContaminationAcceptable(ExhaustiveSearchInstanceDto dto, double probability)
@@ -194,7 +214,7 @@ namespace Jube.Validations.ExhaustiveSearchInstance
                 return true;
             }
 
-            return probability > 0 && probability <= 0.5;
+            return probability is > 0 and <= 0.5;
         }
 
         private static string ParameterErrors(string? json)

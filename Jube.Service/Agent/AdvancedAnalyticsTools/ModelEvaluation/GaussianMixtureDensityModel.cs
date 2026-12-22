@@ -39,7 +39,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public double[] Score(double[][] rows)
         {
-            return rows.Select(r => -logDensity(r)).ToArray();
+            return [.. rows.Select(r => -logDensity(r))];
         }
 
         public static GaussianMixtureDensityModel Fit(double[][] x, int components, int seed, CancellationToken token)
@@ -58,7 +58,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 var fitted = mixture.Learn(x);
                 var distribution = fitted.Model;
 
-                return new GaussianMixtureDensityModel(row => distribution.LogProbabilityDensityFunction(row), k);
+                return new GaussianMixtureDensityModel(distribution.LogProbabilityDensityFunction, k);
             });
         }
     }

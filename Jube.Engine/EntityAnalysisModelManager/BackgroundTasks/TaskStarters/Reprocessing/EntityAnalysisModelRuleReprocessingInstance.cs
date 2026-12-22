@@ -16,6 +16,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Re
     using System.Collections.Generic;
     using System.Reflection;
     using Dictionary;
+    using Jube.Dto.Options;
     using log4net;
 
     public class EntityAnalysisModelRuleReprocessingInstance
@@ -33,5 +34,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Re
         public int RuleScriptTypeId { get; set; }
         public double ReprocessingSample { get; set; }
         public string Failure { get; set; }
+        public ReprocessingFailureCategory? FailureCategory { get; set; }
+        public string RuleText { get; set; }
     }
 }

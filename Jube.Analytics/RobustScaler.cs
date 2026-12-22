@@ -31,7 +31,7 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(values);
 
-            return values.Select(Transform).ToArray();
+            return [.. values.Select(Transform)];
         }
 
         public static RobustScaler Fit(double[] values)

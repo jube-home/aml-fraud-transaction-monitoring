@@ -157,10 +157,6 @@ namespace Accord.Math.Optimization
 
             private Step Evaluate()
             {
-                var m = this.m;
-                var mpp = this.mpp;
-                var mp = this.mp;
-                var x = this.x;
                 var con = this.con;
 
                 //     Make the next call of the user-supplied subroutine CALCFC. These
@@ -212,10 +208,6 @@ namespace Accord.Math.Optimization
 
             private bool ContinueInitialSimplex()
             {
-                var n = this.n;
-                var mpp = this.mpp;
-                var np = this.np;
-                var mp = this.mp;
                 var x = this.x;
                 var con = this.con;
                 var sim = this.sim;
@@ -281,8 +273,6 @@ namespace Accord.Math.Optimization
 
             private Step Refine()
             {
-                var n = this.n;
-                var np = this.np;
                 var x = this.x;
                 var sim = this.sim;
                 var dx = this.dx;
@@ -340,10 +330,6 @@ namespace Accord.Math.Optimization
 
             private int FindBestVertex()
             {
-                var n = this.n;
-                var mpp = this.mpp;
-                var np = this.np;
-                var mp = this.mp;
                 var datmat = this.datmat;
 
                 //     Identify the optimal vertex of the current simplex.
@@ -370,9 +356,6 @@ namespace Accord.Math.Optimization
 
             private void MoveBestVertexToPole(int nbest)
             {
-                var n = this.n;
-                var mpp = this.mpp;
-                var np = this.np;
                 var sim = this.sim;
                 var simi = this.simi;
                 var datmat = this.datmat;
@@ -411,7 +394,6 @@ namespace Accord.Math.Optimization
 
             private bool InverseIsInaccurate()
             {
-                var n = this.n;
                 var sim = this.sim;
                 var simi = this.simi;
 
@@ -443,9 +425,6 @@ namespace Accord.Math.Optimization
 
             private void BuildLinearApproximations()
             {
-                var n = this.n;
-                var np = this.np;
-                var mp = this.mp;
                 var con = this.con;
                 var simi = this.simi;
                 var datmat = this.datmat;
@@ -480,7 +459,6 @@ namespace Accord.Math.Optimization
 
             private void ComputeSigmaAndEta()
             {
-                var n = this.n;
                 var sim = this.sim;
                 var simi = this.simi;
                 var vsig = this.vsig;
@@ -528,7 +506,6 @@ namespace Accord.Math.Optimization
 
             private void SelectVertexToDrop()
             {
-                var n = this.n;
                 var vsig = this.vsig;
                 var veta = this.veta;
 
@@ -558,9 +535,6 @@ namespace Accord.Math.Optimization
 
             private double ChooseStepSign()
             {
-                var n = this.n;
-                var np = this.np;
-                var mp = this.mp;
                 var simi = this.simi;
                 var datmat = this.datmat;
                 var a = this.a;
@@ -600,8 +574,6 @@ namespace Accord.Math.Optimization
 
             private void ApplyNewVertex(double dxsign)
             {
-                var n = this.n;
-                var np = this.np;
                 var x = this.x;
                 var sim = this.sim;
                 var simi = this.simi;
@@ -644,10 +616,6 @@ namespace Accord.Math.Optimization
 
             private bool TrustRegionStepIsTooShort()
             {
-                var n = this.n;
-                var m = this.m;
-                var con = this.con;
-                var a = this.a;
                 var dx = this.dx;
 
                 trstlp(n, m, a, con, rho, dx, out ifull);
@@ -672,10 +640,6 @@ namespace Accord.Math.Optimization
 
             private bool PredictReductionsRaisingPenalty()
             {
-                var n = this.n;
-                var mpp = this.mpp;
-                var np = this.np;
-                var mp = this.mp;
                 var con = this.con;
                 var datmat = this.datmat;
                 var a = this.a;
@@ -758,9 +722,6 @@ namespace Accord.Math.Optimization
 
             private double ReductionAchieved()
             {
-                var mpp = this.mpp;
-                var np = this.np;
-                var mp = this.mp;
                 var datmat = this.datmat;
 
                 var vmold = datmat[mp, np] + parmu * datmat[mpp, np];
@@ -778,7 +739,6 @@ namespace Accord.Math.Optimization
 
             private void ChooseVertexByRatio(double trured)
             {
-                var n = this.n;
                 var simi = this.simi;
                 var vsig = this.vsig;
                 var sigbar = this.sigbar;
@@ -815,7 +775,6 @@ namespace Accord.Math.Optimization
 
             private void ChooseVertexByEdgeLength(double trured)
             {
-                var n = this.n;
                 var sim = this.sim;
                 var vsig = this.vsig;
                 var veta = this.veta;
@@ -860,8 +819,6 @@ namespace Accord.Math.Optimization
 
             private void ReviseSimplex()
             {
-                var n = this.n;
-                var mpp = this.mpp;
                 var con = this.con;
                 var sim = this.sim;
                 var simi = this.simi;
@@ -925,20 +882,11 @@ namespace Accord.Math.Optimization
 
                 status = CobylaStatus.Success;
 
-                if (ifull)
-                {
-                    return Step.Complete;
-                }
-
-                return Step.Restore;
+                return ifull ? Step.Complete : Step.Restore;
             }
 
             private void ReduceRho()
             {
-                var n = this.n;
-                var m = this.m;
-                var np = this.np;
-                var mp = this.mp;
                 var datmat = this.datmat;
 
                 double cmin = 0.0, cmax = 0.0;
@@ -984,10 +932,6 @@ namespace Accord.Math.Optimization
 
             private Step Restore()
             {
-                var n = this.n;
-                var mpp = this.mpp;
-                var np = this.np;
-                var mp = this.mp;
                 var x = this.x;
                 var sim = this.sim;
                 var datmat = this.datmat;
@@ -1005,16 +949,14 @@ namespace Accord.Math.Optimization
 
             private CobylaStatus Complete()
             {
-                var x = this.x;
-
                 owner.MaxIterations = owner.Iterations;
 
                 if (status == CobylaStatus.Success)
                 {
                     // Check if all constraints have been fulfilled
-                    for (var i = 0; i < owner.constraints.Length; i++)
+                    foreach (var constraint in owner.constraints)
                     {
-                        if (owner.constraints[i].IsViolated(x))
+                        if (constraint.IsViolated(x))
                         {
                             status = CobylaStatus.NoPossibleSolution;
                         }

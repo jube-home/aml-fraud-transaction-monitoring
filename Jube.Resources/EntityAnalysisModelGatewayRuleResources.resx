@@ -84,4 +84,7 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>The rule builder definition must be valid JSON of no more than 1 MB.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

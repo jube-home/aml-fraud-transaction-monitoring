@@ -11,11 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Repository.Models;
 using System;
+using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache;
+using Jube.Cache.Orchestrator;
+using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure;
 using StackExchange.Redis;
 using Xunit;
@@ -26,13 +29,13 @@ namespace Jube.Test.Cache
     [Collection("JubeCache")]
     public sealed class CacheServiceTests
     {
-        private static readonly EndPoint endPoint = new DnsEndPoint("redis-host", 6379);
+        private static readonly EndPoint endPoint = new DnsEndPoint("resp-host", 6379);
 
         [Fact]
         public void HandleConnectionFailedIncrementsCounterCapturesEventAndLogsError()
         {
-            RedisConnectionEventCapture.DrainAll();
-            var diagnostics = new RedisConnectionDiagnosticsCounters();
+            RespConnectionEventCapture.DrainAll();
+            var diagnostics = new RespConnectionDiagnosticsCounters();
             var log = new TestLog();
             var exception = new InvalidOperationException("boom");
 
@@ -43,9 +46,9 @@ namespace Jube.Test.Cache
 
             diagnostics.TakeSnapshot().ConnectionFailedCount.Should().Be(1);
 
-            var captured = RedisConnectionEventCapture.DrainAll();
+            var captured = RespConnectionEventCapture.DrainAll();
             captured.Should().ContainSingle();
-            captured[0].EventType.Should().Be(RedisConnectionEventType.ConnectionFailed);
+            captured[0].EventType.Should().Be(RespConnectionEventType.ConnectionFailed);
             captured[0].EndPoint.Should().Be(endPoint.ToString());
             captured[0].ConnectionType.Should().Be(ConnectionType.Interactive);
             captured[0].FailureType.Should().Be(ConnectionFailureType.SocketClosed);
@@ -55,10 +58,28 @@ namespace Jube.Test.Cache
         }
 
         [Fact]
+        public void ConnectionFailedAndRestoredRaiseTheFailureSignal()
+        {
+            RespFailureSignal.TakeLatest();
+            var failed = new DnsEndPoint("signal-failed", 6379);
+            var restored = new DnsEndPoint("signal-restored", 6379);
+
+            CacheService.HandleConnectionFailed(new RespConnectionDiagnosticsCounters(), new TestLog(),
+                new ConnectionFailedEventArgs(new object(), failed, ConnectionType.Interactive,
+                    ConnectionFailureType.SocketClosed, null!, "physical"));
+            CacheService.HandleConnectionRestored(new RespConnectionDiagnosticsCounters(), new TestLog(),
+                new ConnectionFailedEventArgs(new object(), restored, ConnectionType.Interactive,
+                    ConnectionFailureType.None, null!, "physical"));
+
+            RespFailureSignal.TakeLatest().Select(signal => signal.Endpoint).Should()
+                .Contain([failed.ToString(), restored.ToString()]);
+        }
+
+        [Fact]
         public void HandleConnectionRestoredIncrementsCounterCapturesEventAndLogsWarning()
         {
-            RedisConnectionEventCapture.DrainAll();
-            var diagnostics = new RedisConnectionDiagnosticsCounters();
+            RespConnectionEventCapture.DrainAll();
+            var diagnostics = new RespConnectionDiagnosticsCounters();
             var log = new TestLog();
 
             var args = new ConnectionFailedEventArgs(new object(), endPoint, ConnectionType.Subscription,
@@ -68,9 +89,9 @@ namespace Jube.Test.Cache
 
             diagnostics.TakeSnapshot().ConnectionRestoredCount.Should().Be(1);
 
-            var captured = RedisConnectionEventCapture.DrainAll();
+            var captured = RespConnectionEventCapture.DrainAll();
             captured.Should().ContainSingle();
-            captured[0].EventType.Should().Be(RedisConnectionEventType.ConnectionRestored);
+            captured[0].EventType.Should().Be(RespConnectionEventType.ConnectionRestored);
             captured[0].ConnectionType.Should().Be(ConnectionType.Subscription);
 
             log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains("connection restored"));
@@ -79,8 +100,8 @@ namespace Jube.Test.Cache
         [Fact]
         public void HandleErrorMessageIncrementsCounterCapturesEventAndLogsError()
         {
-            RedisConnectionEventCapture.DrainAll();
-            var diagnostics = new RedisConnectionDiagnosticsCounters();
+            RespConnectionEventCapture.DrainAll();
+            var diagnostics = new RespConnectionDiagnosticsCounters();
             var log = new TestLog();
             var args = new RedisErrorEventArgs(new object(), endPoint, "ERR something went wrong");
 
@@ -88,9 +109,9 @@ namespace Jube.Test.Cache
 
             diagnostics.TakeSnapshot().ErrorMessageCount.Should().Be(1);
 
-            var captured = RedisConnectionEventCapture.DrainAll();
+            var captured = RespConnectionEventCapture.DrainAll();
             captured.Should().ContainSingle();
-            captured[0].EventType.Should().Be(RedisConnectionEventType.ErrorMessage);
+            captured[0].EventType.Should().Be(RespConnectionEventType.ErrorMessage);
             captured[0].Message.Should().Be("ERR something went wrong");
 
             log.Entries.Should().ContainSingle(e => e.Level == "ERROR" && e.Message.Contains("returned error message"));
@@ -99,8 +120,8 @@ namespace Jube.Test.Cache
         [Fact]
         public void HandleInternalErrorIncrementsCounterCapturesEventAndLogsError()
         {
-            RedisConnectionEventCapture.DrainAll();
-            var diagnostics = new RedisConnectionDiagnosticsCounters();
+            RespConnectionEventCapture.DrainAll();
+            var diagnostics = new RespConnectionDiagnosticsCounters();
             var log = new TestLog();
             var exception = new InvalidOperationException("internal boom");
 
@@ -111,9 +132,9 @@ namespace Jube.Test.Cache
 
             diagnostics.TakeSnapshot().InternalErrorCount.Should().Be(1);
 
-            var captured = RedisConnectionEventCapture.DrainAll();
+            var captured = RespConnectionEventCapture.DrainAll();
             captured.Should().ContainSingle();
-            captured[0].EventType.Should().Be(RedisConnectionEventType.InternalError);
+            captured[0].EventType.Should().Be(RespConnectionEventType.InternalError);
             captured[0].Origin.Should().Be("ReadFromPipe");
             captured[0].Exception.Should().Be(exception.ToString());
 
@@ -123,8 +144,8 @@ namespace Jube.Test.Cache
         [Fact]
         public void HandleConfigurationChangedIncrementsCounterCapturesEventAndLogsWarning()
         {
-            RedisConnectionEventCapture.DrainAll();
-            var diagnostics = new RedisConnectionDiagnosticsCounters();
+            RespConnectionEventCapture.DrainAll();
+            var diagnostics = new RespConnectionDiagnosticsCounters();
             var log = new TestLog();
             var args = new EndPointEventArgs(new object(), endPoint);
 
@@ -132,9 +153,9 @@ namespace Jube.Test.Cache
 
             diagnostics.TakeSnapshot().ConfigurationChangedCount.Should().Be(1);
 
-            var captured = RedisConnectionEventCapture.DrainAll();
+            var captured = RespConnectionEventCapture.DrainAll();
             captured.Should().ContainSingle();
-            captured[0].EventType.Should().Be(RedisConnectionEventType.ConfigurationChanged);
+            captured[0].EventType.Should().Be(RespConnectionEventType.ConfigurationChanged);
 
             log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains("configuration changed"));
         }
@@ -142,8 +163,8 @@ namespace Jube.Test.Cache
         [Fact]
         public void HandleConfigurationChangedBroadcastIncrementsCounterCapturesEventAndLogsWarning()
         {
-            RedisConnectionEventCapture.DrainAll();
-            var diagnostics = new RedisConnectionDiagnosticsCounters();
+            RespConnectionEventCapture.DrainAll();
+            var diagnostics = new RespConnectionDiagnosticsCounters();
             var log = new TestLog();
             var args = new EndPointEventArgs(new object(), endPoint);
 
@@ -151,12 +172,45 @@ namespace Jube.Test.Cache
 
             diagnostics.TakeSnapshot().ConfigurationChangedBroadcastCount.Should().Be(1);
 
-            var captured = RedisConnectionEventCapture.DrainAll();
+            var captured = RespConnectionEventCapture.DrainAll();
             captured.Should().ContainSingle();
-            captured[0].EventType.Should().Be(RedisConnectionEventType.ConfigurationChangedBroadcast);
+            captured[0].EventType.Should().Be(RespConnectionEventType.ConfigurationChangedBroadcast);
 
             log.Entries.Should()
                 .ContainSingle(e => e.Level == "WARN" && e.Message.Contains("configuration change broadcast"));
+        }
+
+        [RespFact]
+        public async Task TheRateLimitCounterStaysInTheRespServerAndExpiresEvenWhenHashesAreOffloadedToPostgresAsync()
+        {
+            var cache = new CacheService(Environment.GetEnvironmentVariable(RespFactAttribute.Variable)!,
+                () => Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? "unused",
+                new System.Collections.Concurrent.ConcurrentDictionary<Guid,
+                    TaskCompletionSource<Jube.Cache.Resp.Callback.Callback>>(), 3000, false,
+                false, 50_000_000, false, false, false, true, TimeSpan.FromDays(1), false, TestLog.NoOp);
+
+            var source = $"ZzTest{Guid.NewGuid():N}";
+            var key = $"RateLimit:ZzOffload:{source}";
+
+            try
+            {
+                var count = await cache.CacheRateLimitRepository.IncrementRateLimitCacheAsync("ZzOffload", source,
+                    TimeSpan.FromDays(1));
+
+                count.Should().Be(1);
+
+                var live = cache.ConnectionMultiplexer.GetDatabase();
+
+                (await live.HashGetAsync(key, "Count")).HasValue.Should().BeTrue(
+                    "the counter belongs to the RESP server whatever the hash offload setting says");
+                (await live.KeyTimeToLiveAsync(key)).Should().NotBeNull(
+                    "a counter without an expiry blocks the caller for ever");
+            }
+            finally
+            {
+                await cache.ConnectionMultiplexer.GetDatabase().KeyDeleteAsync(key);
+                await cache.ConnectionMultiplexer.DisposeAsync();
+            }
         }
     }
 }

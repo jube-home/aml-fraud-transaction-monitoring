@@ -15,28 +15,32 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using Jube.Engine.AdvancedAnalytics;
 using Jube.Engine.AdvancedAnalytics.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Jube.HttpAdaptationProtocol;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
     public static class AdvancedAnalyticsAdaptationExtensions
     {
-        public static Context ExecuteAdvancedAnalyticsAdaptation(this Context context)
+        public static ValueTask<Context> ExecuteAdvancedAnalyticsAdaptationAsync(this Context context)
         {
-            return ExecuteAdvancedAnalyticsAdaptation(context, ResolveBudgetTicks(context));
+            return ExecuteAdvancedAnalyticsAdaptationAsync(context, ResolveBudgetTicks(context));
         }
 
-        internal static Context ExecuteAdvancedAnalyticsAdaptation(Context context, long budgetTicks)
+        internal static async ValueTask<Context> ExecuteAdvancedAnalyticsAdaptationAsync(Context context,
+            long budgetTicks)
         {
             context.TraceLog($"will now perform Advanced Analytics and will loop through each.");
 
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
-            IterateAndProcess(context, items, stopwatch, budgetTicks);
+            await IterateAndProcessAsync(context, items, stopwatch, budgetTicks).ConfigureAwait(false);
 
             stopwatch.Stop();
 
@@ -71,10 +75,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return milliseconds <= 0 ? long.MaxValue : (long)(milliseconds * (Stopwatch.Frequency / 1000.0));
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items,
-            Stopwatch stageStopwatch, long budgetTicks)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items, Stopwatch stageStopwatch, long budgetTicks)
         {
-            var models = context.EntityAnalysisModel.Snapshot.AdvancedAnalyticsModels;
+            var models = context.Snapshot.AdvancedAnalyticsModels;
 
             foreach (var model in models)
             {
@@ -89,10 +93,22 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 context.TraceLog($"evaluating Advanced Analytics model Id {model.Id}.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
+                    var before = await context.RaiseBeforeAsync<double>(
+                            InlineScriptEventKind.AdvancedAnalyticsAdaptation, model.Id, model.Guid, model.Name)
+                        .ConfigureAwait(false);
+
+                    if (before.Cancel)
+                    {
+                        context.EntityAnalysisModelInstanceEntryPayload.AdvancedAnalyticsAdaptation[model.Name] =
+                            before.Value;
+
+                        continue;
+                    }
+
                     var data = new double[model.VariablesInOrder.Count];
 
                     for (var i = 0; i < model.VariablesInOrder.Count; i++)
@@ -108,7 +124,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                     context.TraceLog($"is about to recall model with {data.Length} variables.");
 
-                    var value = model.Recall(data)[0];
+                    var value = (await context.RaiseAfterAsync(InlineScriptEventKind.AdvancedAnalyticsAdaptation,
+                        model.Id, model.Guid, model.Name, model.Recall(data)[0]).ConfigureAwait(false)).Value;
 
                     context.TraceLog(
                         $"has recalled a probability of {value}. Will proceed to add the value to payload collection.");
@@ -144,7 +161,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[model.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),

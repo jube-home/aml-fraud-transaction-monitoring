@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>Vous n'avez pas l'autorisation d'effectuer cette action.</value>
+    </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>Vous devez être connecté à un locataire pour effectuer cette action.</value>
+    </data>
+    <data name="NotFound" xml:space="preserve">
+        <value>Le paiement retenu ou sa demande est introuvable.</value>
+    </data>
+    <data name="ModelRequired" xml:space="preserve">
+        <value>Un modèle est obligatoire.</value>
+    </data>
+    <data name="EntryRequired" xml:space="preserve">
+        <value>La transaction retenue est obligatoire.</value>
+    </data>
+    <data name="ActionInvalid" xml:space="preserve">
+        <value>L'action doit être Libérer ou Refuser.</value>
+    </data>
+    <data name="ReasonRequired" xml:space="preserve">
+        <value>Un motif est obligatoire.</value>
+    </data>
+    <data name="ReasonTooLong" xml:space="preserve">
+        <value>Le motif ne doit pas dépasser 1000 caractères.</value>
+    </data>
+    <data name="NoReleaseHook" xml:space="preserve">
+        <value>Aucun crochet de libération approuvé et actif du modèle ne prend en charge ce paiement : il ne peut pas être libéré.</value>
+    </data>
+    <data name="NotHeld" xml:space="preserve">
+        <value>Le paiement n'est plus retenu : il ne peut être ni libéré ni refusé.</value>
+    </data>
+    <data name="RequestExists" xml:space="preserve">
+        <value>Une demande est déjà ouverte pour ce paiement.</value>
+    </data>
+    <data name="NotMaker" xml:space="preserve">
+        <value>Seul l'auteur de la demande peut le faire.</value>
+    </data>
+    <data name="NotApproved" xml:space="preserve">
+        <value>La demande n'est pas approuvée : aucun appel n'a été effectué.</value>
+    </data>
+    <data name="NotRetractable" xml:space="preserve">
+        <value>Une demande appliquée ne peut pas être retirée.</value>
+    </data>
+    <data name="NotRejected" xml:space="preserve">
+        <value>Seule une demande rejetée peut être soumise à nouveau.</value>
+    </data>
+    <data name="FilterInvalid" xml:space="preserve">
+    <value>Une valeur de filtre n'est pas proposée.</value>
+  </data>
+</root>

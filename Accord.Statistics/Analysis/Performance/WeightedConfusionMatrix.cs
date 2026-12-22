@@ -82,7 +82,7 @@ namespace Accord.Statistics.Analysis
         public WeightedConfusionMatrix(double[,] matrix, double[,] weights, int samples)
             : base(matrix, samples)
         {
-            this.Weights = weights;
+            Weights = weights;
         }
 
         /// <summary>
@@ -91,7 +91,7 @@ namespace Accord.Statistics.Analysis
         public WeightedConfusionMatrix(int[,] matrix, double[,] weights)
             : base(matrix)
         {
-            this.Weights = weights;
+            Weights = weights;
         }
 
         /// <summary>
@@ -100,7 +100,7 @@ namespace Accord.Statistics.Analysis
         public WeightedConfusionMatrix(double[,] weights, int[] expected, int[] predicted)
             : base(weights.GetLength(0), expected, predicted)
         {
-            this.Weights = weights;
+            Weights = weights;
         }
 
         /// <summary>
@@ -189,8 +189,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdError == null)
                 {
-                    double se;
-                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out se);
+                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out var se);
                     kappaStdError = se;
                 }
 
@@ -209,8 +208,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVariance == null)
                 {
-                    double se;
-                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out se);
+                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out var se);
                     kappaStdError = se;
                 }
 
@@ -230,9 +228,8 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVariance0 == null)
                 {
-                    double se;
                     kappaVariance0 = KappaTest.AsymptoticKappaVariance(this,
-                        out se, true);
+                        out var se, true);
                     kappaStdError0 = se;
                 }
 
@@ -252,9 +249,8 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdError0 == null)
                 {
-                    double se;
                     kappaVariance0 = KappaTest.AsymptoticKappaVariance(this,
-                        out se, true);
+                        out var se, true);
                     kappaStdError0 = se;
                 }
 
@@ -306,7 +302,7 @@ namespace Accord.Statistics.Analysis
                     }
                 }
 
-                return chance / (NumberOfSamples * NumberOfSamples);
+                return chance / ((double)NumberOfSamples * NumberOfSamples);
             }
         }
 

@@ -47,12 +47,7 @@ namespace Jube.App.Code
                 value = reader.GetDouble();
             }
 
-            if (!double.IsFinite(value))
-            {
-                throw new JsonException("The value must be a finite number.");
-            }
-
-            return value;
+            return double.IsFinite(value) ? value : throw new JsonException("The value must be a finite number.");
         }
     }
 }

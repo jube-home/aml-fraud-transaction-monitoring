@@ -1,0 +1,207 @@
+  # The scan policies, inserted into each plan by scan.sh where the plan says so: jube-deep, which every pass but
+  # the two on the sign-in surface attacks with, and jube-credentials for those two (see its own note below). Every
+  # active rule of ZAP 2.17 with the alpha and beta rule add-ons is named here with its strength and threshold, so
+  # the depth is a reviewed decision per rule and not a default: coverage.py fails a pass when a rule named here
+  # as on did not run to completion, and when ZAP ran a rule this file does not name (a new rule in a newer
+  # add-on), so the file cannot fall behind the scanner without the gate saying so.
+  #
+  # Strength is how many requests a rule spends per parameter (medium is ZAP's default, high roughly doubles to
+  # quadruples it); threshold low makes a rule report on weaker evidence, which is what a tester wants from the
+  # injection families: a possible finding is looked at by a person, not discarded by the tool.
+  - type: activeScan-policy
+    parameters:
+      name: jube-deep
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+      rules:
+        # Injection: the families a tester spends the time on, at high strength and the low alert threshold.
+        - { id: 40018, name: "SQL Injection", strength: high, threshold: low }
+        - { id: 40022, name: "SQL Injection - PostgreSQL (Time Based)", strength: high, threshold: low }
+        - { id: 40012, name: "Cross Site Scripting (Reflected)", strength: high, threshold: low }
+        - { id: 40014, name: "Cross Site Scripting (Persistent)", strength: high, threshold: low }
+        - { id: 40016, name: "Cross Site Scripting (Persistent) - Prime", strength: high, threshold: low }
+        - { id: 40017, name: "Cross Site Scripting (Persistent) - Spider", strength: high, threshold: low }
+        - { id: 6, name: "Path Traversal", strength: high, threshold: low }
+        - { id: 7, name: "Remote File Inclusion", strength: high, threshold: low }
+        - { id: 90019, name: "Server Side Code Injection", strength: high, threshold: low }
+        - { id: 90020, name: "Remote OS Command Injection", strength: high, threshold: low }
+        - { id: 90037, name: "Remote OS Command Injection (Time Based)", strength: high, threshold: low }
+        - { id: 90023, name: "XML External Entity Attack", strength: high, threshold: low }
+        - { id: 40044, name: "Exponential Entity Expansion (Billion Laughs Attack)", strength: high, threshold: low }
+        - { id: 90021, name: "XPath Injection", strength: high, threshold: low }
+        - { id: 90017, name: "XSLT Injection", strength: high, threshold: low }
+        - { id: 90035, name: "Server Side Template Injection", strength: high, threshold: low }
+        - { id: 90036, name: "Server Side Template Injection (Blind)", strength: high, threshold: low }
+        - { id: 90025, name: "Expression Language Injection", strength: high, threshold: low }
+        - { id: 40046, name: "Server Side Request Forgery", strength: high, threshold: low }
+        - { id: 40003, name: "CRLF Injection", strength: high, threshold: low }
+        - { id: 20019, name: "External Redirect", strength: high, threshold: low }
+        - { id: 40015, name: "LDAP Injection", strength: high, threshold: low }
+        - { id: 20014, name: "HTTP Parameter Pollution", strength: high, threshold: low }
+        - { id: 40009, name: "Server Side Include", strength: high, threshold: low }
+        - { id: 40008, name: "Parameter Tampering", strength: high, threshold: low }
+        - { id: 30001, name: "Buffer Overflow", strength: medium, threshold: medium }
+        - { id: 30002, name: "Format String Error", strength: medium, threshold: medium }
+        - { id: 30003, name: "Integer Overflow Error", strength: medium, threshold: medium }
+        - { id: 100044, name: "Suspicious Input Transformation", strength: medium, threshold: medium }
+        # Access control, session and protocol.
+        - { id: 40038, name: "Bypassing 403", strength: high, threshold: low }
+        - { id: 40040, name: "CORS Header", strength: high, threshold: low }
+        - { id: 20016, name: "Cross-Domain Misconfiguration", strength: medium, threshold: low }
+        - { id: 20012, name: "Anti-CSRF Tokens Check", strength: medium, threshold: low }
+        - { id: 10058, name: "GET for POST", strength: medium, threshold: low }
+        - { id: 40013, name: "Session Fixation", strength: medium, threshold: low }
+        - { id: 90024, name: "Generic Padding Oracle", strength: medium, threshold: medium }
+        - { id: 90027, name: "Cookie Slack Detector", strength: medium, threshold: medium }
+        - { id: 90028, name: "Insecure HTTP Method", strength: medium, threshold: medium }
+        - { id: 40039, name: "Web Cache Deception", strength: medium, threshold: medium }
+        - { id: 40025, name: "Proxy Disclosure", strength: medium, threshold: medium }
+        - { id: 10107, name: "Httpoxy - Proxy Header Misuse", strength: medium, threshold: medium }
+        - { id: 10104, name: "User Agent Fuzzer", strength: medium, threshold: medium }
+        - { id: 10051, name: "Relative Path Confusion", strength: medium, threshold: medium }
+        - { id: 10047, name: "HTTPS Content Available via HTTP", strength: medium, threshold: medium }
+        - { id: 10106, name: "HTTP Only Site", strength: medium, threshold: medium }
+        # Disclosure and known vulnerable components.
+        - { id: 0, name: "Directory Browsing", strength: medium, threshold: medium }
+        - { id: 41, name: "Source Code Disclosure - Git", strength: medium, threshold: medium }
+        - { id: 42, name: "Source Code Disclosure - SVN", strength: medium, threshold: medium }
+        - { id: 43, name: "Source Code Disclosure - File Inclusion", strength: medium, threshold: medium }
+        - { id: 10045, name: "Source Code Disclosure - /WEB-INF Folder", strength: medium, threshold: medium }
+        - { id: 10095, name: "Backup File Disclosure", strength: medium, threshold: medium }
+        - { id: 40028, name: "ELMAH Information Leak", strength: medium, threshold: medium }
+        - { id: 40029, name: "Trace.axd Information Leak", strength: medium, threshold: medium }
+        - { id: 40032, name: ".htaccess Information Leak", strength: medium, threshold: medium }
+        - { id: 40034, name: ".env Information Leak", strength: medium, threshold: medium }
+        - { id: 40035, name: "Hidden File Finder", strength: medium, threshold: medium }
+        - { id: 40042, name: "Spring Actuator Information Leak", strength: medium, threshold: medium }
+        - { id: 90034, name: "Cloud Metadata Potentially Exposed", strength: medium, threshold: medium }
+        - { id: 100043, name: "Swagger UI Secret & Vulnerability Detector", strength: medium, threshold: medium }
+        - { id: 10048, name: "Remote Code Execution - Shell Shock", strength: medium, threshold: medium }
+        - { id: 20015, name: "Heartbleed OpenSSL Vulnerability", strength: medium, threshold: medium }
+        - { id: 20017, name: "Source Code Disclosure - CVE-2012-1823", strength: medium, threshold: medium }
+        - { id: 20018, name: "Remote Code Execution - CVE-2012-1823", strength: medium, threshold: medium }
+        - { id: 40045, name: "Spring4Shell", strength: medium, threshold: medium }
+        - { id: 40048, name: "Remote Code Execution (React2Shell)", strength: medium, threshold: medium }
+        - { id: 40031, name: "Out of Band XSS", strength: medium, threshold: medium }
+        - { id: 90026, name: "SOAP Action Spoofing", strength: medium, threshold: medium }
+        - { id: 90029, name: "SOAP XML Injection", strength: medium, threshold: medium }
+        # Off, each for a reason. The platform's only database is PostgreSQL, so the time based probes for other
+        # engines can find nothing and each costs a full sweep of every parameter. DOM XSS drives a browser at
+        # every URL and is run by the ui pass, where there is a DOM. Script rules: no active scan script is
+        # installed.
+        - { id: 40019, name: "SQL Injection - MySQL (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40020, name: "SQL Injection - Hypersonic SQL (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40021, name: "SQL Injection - Oracle (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40024, name: "SQL Injection - SQLite (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40027, name: "SQL Injection - MsSQL (Time Based)", strength: medium, threshold: "off" }
+        - { id: 90039, name: "NoSQL Injection - MongoDB (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40026, name: "Cross Site Scripting (DOM Based)", strength: medium, threshold: "off" }
+        - { id: 50000, name: "Script Active Scan Rules", strength: medium, threshold: "off" }
+        # Off because ZAP cannot run them here, and a rule that is on and skipped fails the pass. Log4Shell and
+        # Text4shell need an out of band callback service on the internet, which a gate must not depend on, and
+        # both are Java library flaws: the application is .NET, and the one Java service behind it (the process
+        # engine) is pinned by digest and covered by the image scan. Username enumeration only runs against form
+        # authentication, and the sign-in here is a JSON endpoint; PenTestAuthenticationSurface covers it.
+        # No MongoDB: the only stores are PostgreSQL and RESP. The rule reports every list that answers the same
+        # with [$ne] or [$gt] in a path segment, which routing drops, as High at High confidence: 230 on one shard.
+        - { id: 40033, name: "NoSQL Injection - MongoDB", strength: medium, threshold: "off" }
+        - { id: 40043, name: "Log4Shell", strength: medium, threshold: "off" }
+        - { id: 40047, name: "Text4shell (CVE-2022-42889)", strength: medium, threshold: "off" }
+        - { id: 40023, name: "Possible Username Enumeration", strength: medium, threshold: "off" }
+
+  # The policy for the two authentication passes. Every request that reaches a sign-in handler costs the
+  # application a password hash, by design, and the sign-in answers a handful of requests a second however many
+  # cores it has; jube-deep against it runs for hours. So the credential fields get the injection families that can
+  # apply to a user name, a password or a code, at medium strength and the low threshold, the access, session and
+  # protocol rules as in jube-deep, and the per-request rules that attack file names, XML, templates, redirects and
+  # stored content are off: the handlers read three or four JSON strings and store none of them. The same handlers
+  # are not exempt from those rules altogether, only on this surface at this price; raise them here when the
+  # sign-in can be made cheap for a scan stack.
+  - type: activeScan-policy
+    parameters:
+      name: jube-credentials
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+      rules:
+        - { id: 40018, name: "SQL Injection", strength: medium, threshold: low }
+        - { id: 40022, name: "SQL Injection - PostgreSQL (Time Based)", strength: medium, threshold: low }
+        - { id: 40012, name: "Cross Site Scripting (Reflected)", strength: medium, threshold: low }
+        - { id: 40014, name: "Cross Site Scripting (Persistent)", strength: medium, threshold: "off" }
+        - { id: 40016, name: "Cross Site Scripting (Persistent) - Prime", strength: medium, threshold: "off" }
+        - { id: 40017, name: "Cross Site Scripting (Persistent) - Spider", strength: medium, threshold: "off" }
+        - { id: 6, name: "Path Traversal", strength: medium, threshold: "off" }
+        - { id: 7, name: "Remote File Inclusion", strength: medium, threshold: "off" }
+        - { id: 90019, name: "Server Side Code Injection", strength: medium, threshold: low }
+        - { id: 90020, name: "Remote OS Command Injection", strength: medium, threshold: low }
+        - { id: 90037, name: "Remote OS Command Injection (Time Based)", strength: medium, threshold: low }
+        - { id: 90023, name: "XML External Entity Attack", strength: medium, threshold: "off" }
+        - { id: 40044, name: "Exponential Entity Expansion (Billion Laughs Attack)", strength: medium, threshold: "off" }
+        - { id: 90021, name: "XPath Injection", strength: medium, threshold: "off" }
+        - { id: 90017, name: "XSLT Injection", strength: medium, threshold: "off" }
+        - { id: 90035, name: "Server Side Template Injection", strength: medium, threshold: low }
+        - { id: 90036, name: "Server Side Template Injection (Blind)", strength: medium, threshold: low }
+        - { id: 90025, name: "Expression Language Injection", strength: medium, threshold: "off" }
+        - { id: 40046, name: "Server Side Request Forgery", strength: medium, threshold: "off" }
+        - { id: 40003, name: "CRLF Injection", strength: medium, threshold: low }
+        - { id: 20019, name: "External Redirect", strength: medium, threshold: "off" }
+        - { id: 40015, name: "LDAP Injection", strength: medium, threshold: low }
+        - { id: 20014, name: "HTTP Parameter Pollution", strength: medium, threshold: low }
+        - { id: 40009, name: "Server Side Include", strength: medium, threshold: "off" }
+        - { id: 40008, name: "Parameter Tampering", strength: medium, threshold: low }
+        - { id: 30001, name: "Buffer Overflow", strength: medium, threshold: low }
+        - { id: 30002, name: "Format String Error", strength: medium, threshold: low }
+        - { id: 30003, name: "Integer Overflow Error", strength: medium, threshold: low }
+        - { id: 100044, name: "Suspicious Input Transformation", strength: medium, threshold: "off" }
+        - { id: 40038, name: "Bypassing 403", strength: high, threshold: low }
+        - { id: 40040, name: "CORS Header", strength: high, threshold: low }
+        - { id: 20016, name: "Cross-Domain Misconfiguration", strength: medium, threshold: low }
+        - { id: 20012, name: "Anti-CSRF Tokens Check", strength: medium, threshold: low }
+        - { id: 10058, name: "GET for POST", strength: medium, threshold: low }
+        - { id: 40013, name: "Session Fixation", strength: medium, threshold: low }
+        - { id: 90024, name: "Generic Padding Oracle", strength: medium, threshold: medium }
+        - { id: 90027, name: "Cookie Slack Detector", strength: medium, threshold: medium }
+        - { id: 90028, name: "Insecure HTTP Method", strength: medium, threshold: medium }
+        - { id: 40039, name: "Web Cache Deception", strength: medium, threshold: medium }
+        - { id: 40025, name: "Proxy Disclosure", strength: medium, threshold: medium }
+        - { id: 10107, name: "Httpoxy - Proxy Header Misuse", strength: medium, threshold: medium }
+        - { id: 10104, name: "User Agent Fuzzer", strength: medium, threshold: "off" }
+        - { id: 10051, name: "Relative Path Confusion", strength: medium, threshold: medium }
+        - { id: 10047, name: "HTTPS Content Available via HTTP", strength: medium, threshold: medium }
+        - { id: 10106, name: "HTTP Only Site", strength: medium, threshold: medium }
+        - { id: 0, name: "Directory Browsing", strength: medium, threshold: medium }
+        - { id: 41, name: "Source Code Disclosure - Git", strength: medium, threshold: medium }
+        - { id: 42, name: "Source Code Disclosure - SVN", strength: medium, threshold: medium }
+        - { id: 43, name: "Source Code Disclosure - File Inclusion", strength: medium, threshold: medium }
+        - { id: 10045, name: "Source Code Disclosure - /WEB-INF Folder", strength: medium, threshold: medium }
+        - { id: 10095, name: "Backup File Disclosure", strength: medium, threshold: medium }
+        - { id: 40028, name: "ELMAH Information Leak", strength: medium, threshold: medium }
+        - { id: 40029, name: "Trace.axd Information Leak", strength: medium, threshold: medium }
+        - { id: 40032, name: ".htaccess Information Leak", strength: medium, threshold: medium }
+        - { id: 40034, name: ".env Information Leak", strength: medium, threshold: medium }
+        - { id: 40035, name: "Hidden File Finder", strength: medium, threshold: medium }
+        - { id: 40042, name: "Spring Actuator Information Leak", strength: medium, threshold: medium }
+        - { id: 90034, name: "Cloud Metadata Potentially Exposed", strength: medium, threshold: medium }
+        - { id: 100043, name: "Swagger UI Secret & Vulnerability Detector", strength: medium, threshold: medium }
+        - { id: 10048, name: "Remote Code Execution - Shell Shock", strength: medium, threshold: medium }
+        - { id: 20015, name: "Heartbleed OpenSSL Vulnerability", strength: medium, threshold: medium }
+        - { id: 20017, name: "Source Code Disclosure - CVE-2012-1823", strength: medium, threshold: medium }
+        - { id: 20018, name: "Remote Code Execution - CVE-2012-1823", strength: medium, threshold: medium }
+        - { id: 40045, name: "Spring4Shell", strength: medium, threshold: medium }
+        - { id: 40048, name: "Remote Code Execution (React2Shell)", strength: medium, threshold: medium }
+        - { id: 40031, name: "Out of Band XSS", strength: medium, threshold: "off" }
+        - { id: 90026, name: "SOAP Action Spoofing", strength: medium, threshold: "off" }
+        - { id: 90029, name: "SOAP XML Injection", strength: medium, threshold: "off" }
+        - { id: 40019, name: "SQL Injection - MySQL (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40020, name: "SQL Injection - Hypersonic SQL (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40021, name: "SQL Injection - Oracle (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40024, name: "SQL Injection - SQLite (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40027, name: "SQL Injection - MsSQL (Time Based)", strength: medium, threshold: "off" }
+        - { id: 90039, name: "NoSQL Injection - MongoDB (Time Based)", strength: medium, threshold: "off" }
+        - { id: 40026, name: "Cross Site Scripting (DOM Based)", strength: medium, threshold: "off" }
+        - { id: 50000, name: "Script Active Scan Rules", strength: medium, threshold: "off" }
+        - { id: 40033, name: "NoSQL Injection - MongoDB", strength: medium, threshold: "off" }
+        - { id: 40043, name: "Log4Shell", strength: medium, threshold: "off" }
+        - { id: 40047, name: "Text4shell (CVE-2022-42889)", strength: medium, threshold: "off" }
+        - { id: 40023, name: "Possible Username Enumeration", strength: medium, threshold: "off" }

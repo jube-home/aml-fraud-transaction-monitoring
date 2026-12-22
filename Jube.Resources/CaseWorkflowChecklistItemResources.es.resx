@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="SqlPermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para redactar el SQL de los elementos de la lista de verificación.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró el elemento de la lista de verificación.</value>
+  </data>
+    <data name="CaseWorkflowChecklistGuidRequired" xml:space="preserve">
+    <value>La lista de verificación es obligatoria.</value>
+  </data>
+    <data name="CaseWorkflowChecklistNotFound" xml:space="preserve">
+    <value>No se encontró la lista de verificación.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="NameTooLong" xml:space="preserve">
+    <value>El nombre debe tener 100 caracteres o menos.</value>
+  </data>
+    <data name="PriorityInvalid" xml:space="preserve">
+    <value>La prioridad debe ser cero o superior.</value>
+  </data>
+    <data name="SlaMinutesInvalid" xml:space="preserve">
+    <value>El SLA debe ser un número entero mayor que cero, o quedar en blanco.</value>
+  </data>
+    <data name="ValidateMessageTooLong" xml:space="preserve">
+    <value>El mensaje de validación debe tener 500 caracteres o menos.</value>
+  </data>
+    <data name="SqlTooLong" xml:space="preserve">
+    <value>El SQL debe tener 8000 caracteres o menos.</value>
+  </data>
+    <data name="ShowSqlRequired" xml:space="preserve">
+    <value>Introduzca el SQL de visualización o desactive la condición de visualización.</value>
+  </data>
+    <data name="ValidateSqlRequired" xml:space="preserve">
+    <value>Introduzca el SQL de validación o desactive la condición de validación.</value>
+  </data>
+    <data name="SqlEnableNeedsPermission" xml:space="preserve">
+    <value>Activar una condición de visualización o de validación requiere el permiso de redacción de SQL.</value>
+  </data>
+    <data name="SqlRejected" xml:space="preserve">
+    <value>El SQL fue rechazado: {0}</value>
+  </data>
+    <data name="SqlParameterUnknown" xml:space="preserve">
+    <value>El SQL utiliza el parámetro @{0}, que no está disponible. Utilice @Id o @CaseKeyValue.</value>
+  </data>
+    <data name="ConditionInvalid" xml:space="preserve">
+    <value>La condición debe ser 1 (mostrar) o 2 (validar).</value>
+  </data>
+    <data name="SqlNotPassed" xml:space="preserve">
+    <value>El SQL no devolvió true.</value>
+  </data>
+    <data name="SqlFailed" xml:space="preserve">
+    <value>No se pudo ejecutar el SQL.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Elija una de las unidades ofrecidas.</value>
+  </data>
+    <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Introduzca un número entero de {0} a {1}.</value>
+  </data>
+</root>

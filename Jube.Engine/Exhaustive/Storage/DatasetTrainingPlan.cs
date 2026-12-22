@@ -34,6 +34,20 @@ namespace Jube.Engine.Exhaustive.Storage
         internal string PositiveSql { get; init; }
         internal string PositiveSqlTokens { get; init; } = "[]";
 
+        internal static async Task<bool> RowsNotCarriedAsync(DbContext dbContext, int tenantRegistryId, int? csvId,
+            int? jsonId, CancellationToken token = default)
+        {
+            var reference = csvId.HasValue
+                ? new DatasetReference(DatasetKind.Csv, csvId.Value)
+                : new DatasetReference(DatasetKind.Json, jsonId.GetValueOrDefault());
+
+            var repository = new ExhaustiveInstanceDatasetRepository(dbContext, tenantRegistryId);
+            var dataset = await repository.GetConfirmedAsync(reference, token).ConfigureAwait(false);
+
+            return dataset is { RowCount: > 0 }
+                   && await repository.CountRowsAsync(reference.Kind, reference.Id, token).ConfigureAwait(false) == 0;
+        }
+
         internal static async Task<DatasetTrainingPlan> LoadAsync(DbContext dbContext, int tenantRegistryId,
             int? csvId, int? jsonId, string filterSql, string filterTokens, CancellationToken token = default)
         {

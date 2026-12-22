@@ -35,10 +35,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < n; i++)
             {
-                if (matrix[i] == null || matrix[i].Length != n)
+                var row = matrix[i];
+
+                if (row == null || row.Length != n)
                 {
                     throw new ArgumentException(
-                        $"{name} must be square: row {i} has {(matrix[i] == null ? 0 : matrix[i].Length)} entries but there are {n} rows.",
+                        $"{name} must be square: row {i} has {row?.Length ?? 0} entries but there are {n} rows.",
                         name);
                 }
 
@@ -131,14 +133,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 var closed = members.All(m => Enumerable.Range(0, n).All(j => p[m][j] <= 0 || members.Contains(j)));
 
-                if (closed)
+                if (!closed)
                 {
-                    closedClasses++;
+                    continue;
+                }
 
-                    foreach (var m in members)
-                    {
-                        inClosed[m] = true;
-                    }
+                closedClasses++;
+
+                foreach (var m in members)
+                {
+                    inClosed[m] = true;
                 }
             }
 
@@ -162,7 +166,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (n == 1)
             {
-                return new[] { 1.0 };
+                return [1.0];
             }
 
             if (unique)
@@ -191,7 +195,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 {
                     var total = clean.Sum(x => Math.Max(0, x));
 
-                    return clean.Select(x => Math.Max(0, x) / total).ToArray();
+                    return [.. clean.Select(x => Math.Max(0, x) / total)];
                 }
             }
 
@@ -229,7 +233,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            return average.Select(x => x / steps).ToArray();
+            return [.. average.Select(x => x / steps)];
         }
 
         public static double Log2(double x)

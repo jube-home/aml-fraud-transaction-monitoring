@@ -28,7 +28,9 @@ namespace Jube.AskJooby.Tools.Workflows
             "and redoing them wastes the budget that stopped the turn in the first place. A step is " +
             "counted done when the operations it names have been run successfully, or when an agent " +
             "said so explicitly.")]
+#pragma warning disable VSTHRD200
         public async Task<string> GetWorkflowProgress(
+#pragma warning restore VSTHRD200
             [Description("The workflow id, as FindGraphWorkflow or GetGraphWorkflow returned it.")]
             string workflowId,
             CancellationToken token = default)
@@ -101,7 +103,9 @@ namespace Jube.AskJooby.Tools.Workflows
             "carried out by hand -- and to mark a step NOT done when it looks done but is not, which " +
             "is the more important of the two: a wrong inference left standing silently skips work. " +
             "Always give the reason.")]
+#pragma warning disable VSTHRD200
         public async Task<string> RecordWorkflowStep(
+#pragma warning restore VSTHRD200
             [Description("The workflow id.")] string workflowId,
             [Description("The step id, exactly as the workflow listed it.")]
             string nodeId,

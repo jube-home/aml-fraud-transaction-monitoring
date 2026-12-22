@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelSanction
                     Guid = sanction.Guid,
                     EntityAnalysisModelId = sanction.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = sanction.Name,
+                    Description = sanction.Description,
                     Active = sanction.Active == 1,
                     Locked = sanction.Locked == 1,
                     MultipartStringDataName = sanction.MultipartStringDataName,
@@ -38,7 +39,10 @@ namespace Jube.Service.EntityAnalysisModelSanction
                     AggregationTypeId = sanction.AggregationTypeId,
                     MaxDistanceRatio = sanction.MaxDistanceRatio,
                     MaxCoverageRatio = sanction.MaxCoverageRatio,
-                    CacheInterval = sanction.CacheInterval.GetValueOrDefault(),
+                    MatchAlgorithmId = sanction.MatchAlgorithmId,
+                    MinimumSimilarity = sanction.MinimumSimilarity,
+                    Transliterate = sanction.Transliterate == 1,
+                    CacheInterval = sanction.CacheInterval.GetValueOrDefault('h'),
                     CacheValue = sanction.CacheValue.GetValueOrDefault(),
                     ReportTable = sanction.ReportTable == 1,
                     ResponsePayload = sanction.ResponsePayload == 1,
@@ -54,16 +58,18 @@ namespace Jube.Service.EntityAnalysisModelSanction
 
         public static List<EntityAnalysisModelSanctionDto> ToDto(IEnumerable<SanctionPoco>? source)
         {
-            return (source ?? Enumerable.Empty<SanctionPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static SanctionPoco ToPoco(EntityAnalysisModelSanctionDto dto)
         {
             return new SanctionPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 MultipartStringDataName = dto.MultipartStringDataName,
@@ -71,6 +77,9 @@ namespace Jube.Service.EntityAnalysisModelSanction
                 AggregationTypeId = dto.AggregationTypeId,
                 MaxDistanceRatio = dto.MaxDistanceRatio,
                 MaxCoverageRatio = dto.MaxCoverageRatio,
+                MatchAlgorithmId = dto.MatchAlgorithmId,
+                MinimumSimilarity = dto.MinimumSimilarity,
+                Transliterate = (byte)(dto.Transliterate ? 1 : 0),
                 CacheInterval = dto.CacheInterval,
                 CacheValue = dto.CacheValue,
                 ReportTable = (byte)(dto.ReportTable ? 1 : 0),

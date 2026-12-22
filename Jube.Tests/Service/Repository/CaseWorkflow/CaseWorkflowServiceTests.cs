@@ -30,6 +30,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -90,7 +91,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -112,7 +113,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdCaseWorkflowIds.Add(caseWorkflowId);
@@ -120,7 +121,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             return caseWorkflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -134,7 +135,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -144,7 +145,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             EntityAnalysisModelId = entityAnalysisModelId,
             Active = true,
             Locked = false,
-            EnableVisualisation = false,
+            TypologySeverityId = 3,
+            EnableVisualisation = false
         };
 
         [Theory]
@@ -460,6 +462,115 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
         }
 
         [Fact]
+        public async Task RankingSettingsPersistThroughInsertAndUpdateAndTheListsAreTidiedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(modelId);
+            dto.RiskKappa = 0.5;
+            dto.RiskRho = 0.2;
+            dto.RiskPriorStrength = 30;
+            dto.RiskBaseRatePrior = 0.15;
+            dto.RiskDeadlineLaneDays = 4;
+            dto.RiskKeyHistoryHalfLifeDays = 90;
+            dto.RiskImpactWeights = " 2, 4,8 ,16,32 ";
+            dto.RiskMoneyBands = "1000,2000,3000,4000";
+            dto.RiskQaSampleRate = 0.1;
+            dto.DailyGoal = 25;
+
+            var saved = await service.InsertAsync(dto);
+            createdCaseWorkflowIds.Add(saved.Id);
+
+            var read = await service.GetByIdAsync(saved.Id)
+                       ?? throw new InvalidOperationException("The saved workflow could not be read back.");
+            read.RiskKappa.Should().Be(0.5);
+            read.RiskRho.Should().Be(0.2);
+            read.RiskPriorStrength.Should().Be(30);
+            read.RiskBaseRatePrior.Should().Be(0.15);
+            read.RiskDeadlineLaneDays.Should().Be(4);
+            read.RiskKeyHistoryHalfLifeDays.Should().Be(90);
+            read.RiskImpactWeights.Should().Be("2,4,8,16,32");
+            read.RiskMoneyBands.Should().Be("1000,2000,3000,4000");
+            read.RiskQaSampleRate.Should().Be(0.1);
+            read.DailyGoal.Should().Be(25);
+
+            read.RiskKappa = null;
+            read.RiskImpactWeights = "  ";
+            var updated = await service.UpdateAsync(read);
+
+            updated.DailyGoal.Should().Be(25);
+            updated.RiskKappa.Should().BeNull();
+            updated.RiskImpactWeights.Should().BeNull();
+            updated.RiskRho.Should().Be(0.2);
+        }
+
+        [Fact]
+        public async Task InvalidRankingSettingsAreRefusedAndEveryProblemIsReportedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(modelId);
+            dto.RiskKappa = 0;
+            dto.RiskRho = 2;
+            dto.RiskPriorStrength = 0;
+            dto.RiskBaseRatePrior = 1;
+            dto.RiskDeadlineLaneDays = -1;
+            dto.RiskKeyHistoryHalfLifeDays = 0;
+            dto.RiskImpactWeights = "5,4,3,2,1";
+            dto.RiskMoneyBands = "1,2";
+            dto.RiskQaSampleRate = 0.9;
+            dto.DailyGoal = 0;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            ex.Result.Errors.Select(e => e.ErrorCode).Should().BeEquivalentTo(
+                "RiskKappaOutOfRange", "RiskRhoOutOfRange", "RiskPriorStrengthOutOfRange",
+                "RiskBaseRatePriorOutOfRange", "RiskDeadlineLaneValueOutOfRange",
+                "RiskKeyHistoryHalfLifeValueOutOfRange", "RiskImpactWeightsInvalid", "RiskMoneyBandsInvalid",
+                "RiskQaSampleRateOutOfRange", "DailyGoalOutOfRange");
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-5)]
+        [InlineData(525601)]
+        public async Task AServiceLevelTargetOutsideOneMinuteToOneYearIsRefusedAsync(int minutes)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(modelId);
+            dto.FirstViewTargetMinutes = minutes;
+            dto.OwnershipTargetMinutes = minutes;
+            dto.ResolutionTargetMinutes = minutes;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            ex.Result.Errors.Where(e => e.ErrorCode == "ServiceLevelTargetOutOfRange"
+                                        || e.ErrorCode.EndsWith("ValueOutOfRange", StringComparison.Ordinal))
+                .Select(e => e.PropertyName).Should()
+                .BeEquivalentTo("FirstViewTargetValue", "OwnershipTargetValue", "ResolutionTargetValue");
+        }
+
+        [Fact]
+        public async Task RankingSettingsLongerThanTheirColumnAreRefusedByTheValidatorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(modelId);
+            dto.RiskImpactWeights = string.Join(",", Enumerable.Repeat("1", 101));
+            dto.RiskMoneyBands = string.Join(",", Enumerable.Repeat("1", 101));
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            ex.Result.Errors.Select(e => e.ErrorCode).Should().Contain(
+                ["RiskImpactWeightsMaximumLength", "RiskMoneyBandsMaximumLength"]);
+        }
+
+        [Fact]
         public async Task InsertWithNameAtExactlyMaxLengthSucceedsAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -630,7 +741,6 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             dto.CreatedUser = "someone-else";
             dto.CreatedDate = DateTimeOffset.UtcNow.AddYears(-5);
             dto.Guid = Guid.NewGuid();
-            dto.Version = 999;
 
             var updated = await service.UpdateAsync(dto);
 
@@ -638,6 +748,26 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             updated.CreatedDate.Should().BeCloseTo(created.CreatedDate.Required(), TimeSpan.FromMilliseconds(1));
             updated.Guid.Should().Be(created.Guid);
             updated.Version.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task UpdateCannotMoveAWorkflowToAnotherModelOfTheSameTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var otherModelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var created = await service.InsertAsync(ValidDto(modelId));
+            createdCaseWorkflowIds.Add(created.Id);
+
+            var dto = ValidDto(otherModelId);
+            dto.Id = created.Id;
+
+            var updated = await service.UpdateAsync(dto);
+
+            updated.EntityAnalysisModelId.Should().Be(modelId);
+            (await dbContext.CaseWorkflow.Where(w => w.Id == created.Id)
+                .Select(w => w.EntityAnalysisModelId).FirstAsync()).Should().Be(modelId);
         }
 
         [Fact]
@@ -953,6 +1083,66 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             firstPage.Items.Should().HaveCount(2);
             var secondPage = await service.ListAsync(take: 2, afterId: firstPage.Items[^1].Id);
             secondPage.Items.Should().NotContain(w => firstPage.Items.Select(f => f.Id).Contains(w.Id));
+        }
+
+        [Fact]
+        public async Task DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = ValidDto(modelId);
+            dto.Description = "Investigates card fraud escalated from the contact centre.";
+            var saved = await service.InsertAsync(dto);
+            createdCaseWorkflowIds.Add(saved.Id);
+
+            saved.Description.Should().Be("Investigates card fraud escalated from the contact centre.");
+            (await service.GetByIdAsync(saved.Id))!.Description.Should()
+                .Be("Investigates card fraud escalated from the contact centre.");
+
+            var update = ValidDto(modelId, saved.Name);
+            update.Id = saved.Id;
+            update.Description = "Second description.";
+            (await service.UpdateAsync(update)).Description.Should().Be("Second description.");
+
+            var version = await dbContext.GetTable<Data.Poco.CaseWorkflowVersion>()
+                .Where(w => w.CaseWorkflowId == saved.Id).SingleAsync();
+            version.Description.Should().Be("Investigates card fraud escalated from the contact centre.");
+        }
+
+        [Fact]
+        public async Task ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var accepted = ValidDto(modelId);
+            accepted.Description = new string('d', 500);
+            createdCaseWorkflowIds.Add((await service.InsertAsync(accepted)).Id);
+
+            var refused = ValidDto(modelId);
+            refused.Description = new string('d', 501);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(refused));
+            var error = ex.Result.Errors.Single(w => w.ErrorCode == "DescriptionMaximumLength");
+            error.ErrorMessage.Should().Contain("500");
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public async Task AnEmptyOrNullDescriptionIsAcceptedAsync(string? description)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = ValidDto(modelId);
+            dto.Description = description;
+
+            createdCaseWorkflowIds.Add((await service.InsertAsync(dto)).Id);
         }
     }
 }

@@ -122,7 +122,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 complexity = value;
@@ -142,7 +142,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 positiveWeight = value;
@@ -161,7 +161,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 negativeWeight = value;
@@ -192,7 +192,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 if (value > 1)
@@ -376,10 +376,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                         }
                     }
 
-                    if (Model == null)
-                    {
-                        Model = Create(SupportVectorLearningHelper.GetNumberOfInputs(kernel, x), kernel);
-                    }
+                    Model ??= Create(SupportVectorLearningHelper.GetNumberOfInputs(kernel, x), kernel);
 
                     Model.Kernel = kernel;
                     return Model;
@@ -388,8 +385,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
 
             // Count class prevalence
-            int positives, negatives;
-            y.GetRatio(out positives, out negatives);
+            y.GetRatio(out var positives, out var negatives);
 
             // If all examples are positive or negative, terminate
             //   learning early by directly setting the threshold.
@@ -398,8 +394,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (positives == 0 || negatives == 0)
                 {
-                    Model.SupportVectors = new TInput[0];
-                    Model.Weights = new double[0];
+                    Model.SupportVectors = [];
+                    Model.Weights = [];
                     Model.Threshold = positives == 0 ? -1 : +1;
                     return Model;
                 }

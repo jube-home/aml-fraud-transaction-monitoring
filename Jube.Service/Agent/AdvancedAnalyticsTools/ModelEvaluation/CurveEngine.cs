@@ -34,20 +34,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             CancellationToken token)
         {
             var higher = ClassificationMetricsBuilder.HigherIsBetter(metric);
-            var points = new List<EvaluationCurvePoint>();
+            List<EvaluationCurvePoint> points =
+            [
+                .. values.Select(value =>
+                {
+                    var config = baseConfig.With(parameter, value, "values");
+                    var scores = SearchEngine.CrossValidate(config, x, y, names, options, metric, token);
+                    var held = scores.Held.Where(double.IsFinite).ToList();
+                    var train = scores.Train.Where(double.IsFinite).ToList();
 
-            foreach (var value in values)
-            {
-                var config = baseConfig.With(parameter, value, "values");
-                var scores = SearchEngine.CrossValidate(config, x, y, names, options, metric, token);
-                var held = scores.Held.Where(double.IsFinite).ToList();
-                var train = scores.Train.Where(double.IsFinite).ToList();
-
-                points.Add(new EvaluationCurvePoint(value, LearnerConfig.Format(value),
-                    ModelMath.Finite(ModelMath.Mean(train)),
-                    ModelMath.Finite(ModelMath.Mean(held)), ModelMath.Finite(ModelMath.StandardDeviation(train)),
-                    ModelMath.Finite(ModelMath.StandardDeviation(held)), 0));
-            }
+                    return new EvaluationCurvePoint(value, LearnerConfig.Format(value),
+                        ModelMath.Finite(ModelMath.Mean(train)),
+                        ModelMath.Finite(ModelMath.Mean(held)), ModelMath.Finite(ModelMath.StandardDeviation(train)),
+                        ModelMath.Finite(ModelMath.StandardDeviation(held)), 0);
+                })
+            ];
 
             var warnings = new List<EvaluationWarning>();
 
@@ -58,52 +59,60 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var diagnosis = "No usable points were produced.";
 
-            if (best >= 0)
+            if (best < 0)
             {
-                var sorted = points.OrderBy(p => p.X).ToList();
-                var position = sorted.FindIndex(p => p.X == points[best].X);
-                var flexible = MoreParametersMeansMoreFlexible(parameter);
-                var atEdge = position == 0 || position == sorted.Count - 1;
-
-                var gap = points[best].TrainScore.HasValue && points[best].ValidationScore.HasValue
-                    ? Math.Abs(points[best].TrainScore!.Value - points[best].ValidationScore!.Value)
-                    : (double?)null;
-
-                var direction = position == 0
-                    ? flexible ? "the least flexible value tried" : "the most flexible value tried"
-                    : position == sorted.Count - 1
-                        ? flexible ? "the most flexible value tried" : "the least flexible value tried"
-                        : "an interior value";
-
-                diagnosis = $"The held-out {metric} is best at {parameter}={points[best].Label}, {direction}. " +
-                            (atEdge
-                                ? "Because the optimum is at the edge of the range, extend the range to see whether it improves further."
-                                : "It falls away on both sides, so the optimum is bracketed: smaller values underfit or overfit on one side and larger on the other.") +
-                            (gap.HasValue
-                                ? $" At the best value the train and held-out scores differ by {gap.Value:0.####}."
-                                : string.Empty);
-
-                if (atEdge)
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.EdgeOfGrid,
-                        "The best value is at the edge of the range that was tried."));
-                }
+                return Result(diagnosis);
             }
 
-            return new EvaluationCurveResult
+            var sorted = points.OrderBy(p => p.X).ToList();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
+            var position = sorted.FindIndex(p => p.X == points[best].X);
+            var flexible = MoreParametersMeansMoreFlexible(parameter);
+            var atEdge = position == 0 || position == sorted.Count - 1;
+
+            var gap = points[best].TrainScore.HasValue && points[best].ValidationScore.HasValue
+                ? Math.Abs(points[best].TrainScore!.Value - points[best].ValidationScore!.Value)
+                : (double?)null;
+
+            var direction = position == 0
+                ? flexible ? "the least flexible value tried" : "the most flexible value tried"
+                : position == sorted.Count - 1
+                    ? flexible ? "the most flexible value tried" : "the least flexible value tried"
+                    : "an interior value";
+
+            diagnosis = $"The held-out {metric} is best at {parameter}={points[best].Label}, {direction}. " +
+                        (atEdge
+                            ? "Because the optimum is at the edge of the range, extend the range to see whether it improves further."
+                            : "It falls away on both sides, so the optimum is bracketed: smaller values underfit or overfit on one side and larger on the other.") +
+                        (gap.HasValue
+                            ? $" At the best value the train and held-out scores differ by {gap.Value:0.####}."
+                            : string.Empty);
+
+            if (atEdge)
             {
-                Family = family.ToString(),
-                Metric = metric.ToString(),
-                HigherIsBetter = higher,
-                Kind = "ValidationCurve",
-                Axis = parameter.ToString(),
-                Seed = options.Seed,
-                Folds = options.Folds,
-                Points = points.ToArray(),
-                Diagnosis = diagnosis,
-                Warnings = warnings.ToArray(),
-                Interpretation = diagnosis
-            };
+                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.EdgeOfGrid,
+                    "The best value is at the edge of the range that was tried."));
+            }
+
+            return Result(diagnosis);
+
+            EvaluationCurveResult Result(string text)
+            {
+                return new EvaluationCurveResult
+                {
+                    Family = family.ToString(),
+                    Metric = metric.ToString(),
+                    HigherIsBetter = higher,
+                    Kind = "ValidationCurve",
+                    Axis = parameter.ToString(),
+                    Seed = options.Seed,
+                    Folds = options.Folds,
+                    Points = [.. points],
+                    Diagnosis = text,
+                    Warnings = [.. warnings],
+                    Interpretation = text
+                };
+            }
         }
 
         public static EvaluationCurveResult Learning(EvaluationFamily family, LearnerConfig config, double[] fractions,
@@ -111,7 +120,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             CancellationToken token)
         {
             var higher = ClassificationMetricsBuilder.HigherIsBetter(metric);
-            var folds = KFoldSplit.Stratified(y.Select(v => (double)v).ToArray(), options.Folds, options.Seed);
+            var folds = KFoldSplit.Stratified([.. y.Select(v => (double)v)], options.Folds, options.Seed);
             var warnings = new List<EvaluationWarning>();
             var points = new List<EvaluationCurvePoint>();
 
@@ -128,7 +137,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     var poolLabels = pool.Select(i => (double)y[i]).ToArray();
 
                     var subset = fraction >= 0.9999
-                        ? Enumerable.Range(0, pool.Length).ToArray()
+                        ? [.. Enumerable.Range(0, pool.Length)]
                         : DataSplit.Split(poolLabels, fraction, 0d, 0d, SeededLibrary.Derive(options.Seed, 100 + f))
                             .Train;
 
@@ -153,10 +162,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     var leftovers = Enumerable.Range(0, subset.Length).Where(i => !assigned[i]);
 
                     var split = new DataSplitIndices(
-                        carve.Train.Concat(leftovers).Select(i => pool[subset[i]]).ToArray(),
-                        carve.Validation.Select(i => pool[subset[i]]).ToArray(), folds[f].Test);
+                        [.. carve.Train.Concat(leftovers).Select(i => pool[subset[i]])],
+                        [.. carve.Validation.Select(i => pool[subset[i]])], folds[f].Test);
 
-                    if (split.Train.Count(i => y[i] == 1) == 0 || split.Train.Count(i => y[i] == 0) == 0)
+                    if (split.Train.All(i => y[i] != 1) || split.Train.All(i => y[i] != 0))
                     {
                         continue;
                     }
@@ -204,16 +213,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Axis = "TrainingFraction",
                 Seed = options.Seed,
                 Folds = options.Folds,
-                Points = points.ToArray(),
+                Points = [.. points],
                 Diagnosis = diagnosis,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = diagnosis
             };
         }
 
         private static string DiagnoseLearning(List<EvaluationCurvePoint> points, bool higher, SelectionMetric metric)
         {
-            var usable = points.Where(p => p.TrainScore.HasValue && p.ValidationScore.HasValue).ToList();
+            var usable = points.Where(p => p is { TrainScore: not null, ValidationScore: not null }).ToList();
 
             if (usable.Count < 2)
             {
@@ -237,16 +246,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var text =
                 $"At {last.TrainRows} training rows the training {metric} is {last.TrainScore:0.###} and the held-out {metric} is {last.ValidationScore:0.###}. ";
 
-            if (relativeGap > 0.1 && stillImproving)
+            switch (relativeGap)
             {
-                return text +
-                       "There is a large gap and the held-out score is still rising: high variance, so more training data is likely to help.";
-            }
-
-            if (relativeGap > 0.1)
-            {
-                return text +
-                       "There is a large gap and the held-out score has flattened: the model overfits, so simplify or regularise it rather than adding data.";
+                case > 0.1 when stillImproving:
+                    return text +
+                           "There is a large gap and the held-out score is still rising: high variance, so more training data is likely to help.";
+                case > 0.1:
+                    return text +
+                           "There is a large gap and the held-out score has flattened: the model overfits, so simplify or regularise it rather than adding data.";
             }
 
             if (stillImproving)

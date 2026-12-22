@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Endast en landlord kan hantera modellprofiler.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>Modellprofilen hittades inte.</value>
+  </data>
+    <data name="ProfileHasActiveRun" xml:space="preserve">
+    <value>Modellprofilen har en kompatibilitetskontroll eller benchmarkkörning som väntar eller pågår och kan därför inte tas bort.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>Ett namn krävs.</value>
+  </data>
+    <data name="NameTooLong" xml:space="preserve">
+    <value>Namnet får vara högst 200 tecken.</value>
+  </data>
+    <data name="NameNotUnique" xml:space="preserve">
+    <value>En annan modellprofil har redan detta namn.</value>
+  </data>
+    <data name="DescriptionTooLong" xml:space="preserve">
+    <value>Beskrivningen får vara högst 2000 tecken.</value>
+  </data>
+    <data name="EndpointRequired" xml:space="preserve">
+    <value>En slutpunkt krävs.</value>
+  </data>
+    <data name="EndpointTooLong" xml:space="preserve">
+    <value>Slutpunkten får vara högst 500 tecken.</value>
+  </data>
+    <data name="EndpointNotAbsolute" xml:space="preserve">
+    <value>Slutpunkten måste vara en absolut adress.</value>
+  </data>
+    <data name="EndpointScheme" xml:space="preserve">
+    <value>Slutpunkten måste börja med http:// eller https://.</value>
+  </data>
+    <data name="EndpointUserInfo" xml:space="preserve">
+    <value>Slutpunkten får inte innehålla användarnamn eller lösenord. Nyckeln anges separat.</value>
+  </data>
+    <data name="EndpointQuery" xml:space="preserve">
+    <value>Slutpunkten får inte innehålla fråga eller fragment.</value>
+  </data>
+    <data name="EndpointRoute" xml:space="preserve">
+    <value>Slutpunkten måste sluta vid versionssegmentet, till exempel /v1, och inte vid en rutt som /chat/completions eller /embeddings.</value>
+  </data>
+    <data name="ModelRequired" xml:space="preserve">
+    <value>Ett modellnamn krävs.</value>
+  </data>
+    <data name="ModelTooLong" xml:space="preserve">
+    <value>Modellnamnet får vara högst 200 tecken.</value>
+  </data>
+    <data name="DialectOutOfRange" xml:space="preserve">
+    <value>Tänkedialekten måste vara ett tal från 1 till 6.</value>
+  </data>
+    <data name="TierOutOfRange" xml:space="preserve">
+    <value>Minnesnivån måste vara ett tal från 1 till 6.</value>
+  </data>
+    <data name="EffortOutOfRange" xml:space="preserve">
+    <value>Tänkeansträngningen måste vara ett tal från 0 till 3.</value>
+  </data>
+    <data name="TemperatureOutOfRange" xml:space="preserve">
+    <value>Temperaturen måste vara från 0 till 2.</value>
+  </data>
+    <data name="MaxOutputTokensOutOfRange" xml:space="preserve">
+    <value>Maximalt antal utdatatokens måste vara från 256 till 200000.</value>
+  </data>
+    <data name="ContextWindowOutOfRange" xml:space="preserve">
+    <value>Kontextfönstret måste vara från 1024 till 2000000 tokens.</value>
+  </data>
+    <data name="PriceNegative" xml:space="preserve">
+    <value>Ett pris får inte vara negativt.</value>
+  </data>
+    <data name="ParametersNegative" xml:space="preserve">
+    <value>Antalet parametrar får inte vara negativt.</value>
+  </data>
+    <data name="BaselineAlreadySet" xml:space="preserve">
+    <value>En annan modellprofil är redan baslinjen. Rensa den där först.</value>
+  </data>
+    <data name="KeyRequired" xml:space="preserve">
+    <value>En nyckel krävs.</value>
+  </data>
+    <data name="KeyTooLong" xml:space="preserve">
+    <value>Nyckeln får vara högst 500 tecken.</value>
+  </data>
+    <data name="KeyWhitespace" xml:space="preserve">
+    <value>Nyckeln får inte innehålla blanksteg.</value>
+  </data>
+</root>

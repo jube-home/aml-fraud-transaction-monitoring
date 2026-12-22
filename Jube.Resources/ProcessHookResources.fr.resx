@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Vous n'avez pas l'autorisation d'effectuer cette action.</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>Cet événement de dossier est géré par une liaison sur un formulaire, une macro ou un statut. Modifiez la liaison.</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>Cet événement de dossier est géré par une liaison sur un formulaire, une macro ou un statut. Supprimez la liaison.</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>Name doit comporter de 1 à {0} caractères.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Description doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind n'est pas un événement déclaré.</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode doit être 1 pour démarrer ou 2 pour corréler un message.</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>Un événement de dossier qui corrèle exige un MessageName d'au plus {0} caractères.</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute doit être compris entre 1 et {0}.</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances doit être compris entre 1 et {0}.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy doit être 0 (rien) ou 1 (le dossier ne peut pas être clôturé pendant son exécution).</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>Seul un événement de dossier qui démarre un processus peut retenir un dossier jusqu'à la fin.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Le nom de variable mappé « {0} » n'est pas autorisé.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>L'événement n'expose pas « {0} ». Il expose : {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Il n'existe aucun processus avec la clé « {0} ».</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Le processus '{0}' n'a pas de version approuvée ; un événement de dossier ne peut pas le désigner.</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>Il n'existe pas d'événement de dossier {0}.</value>
+  </data>
+    <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Le processus {0} est d'un type qui ne peut pas être utilisé ici.</value>
+  </data>
+    <data name="CaseWorkflowRequired" xml:space="preserve">
+    <value>Un événement de dossier appartient à un flux de dossiers : créez-le sur le flux.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>Le flux de dossiers n'existe pas.</value>
+  </data>
+    <data name="EventSetOnActivationRule" xml:space="preserve">
+    <value>La correspondance d'une règle d'activation se définit sur la règle, pas comme événement de dossier.</value>
+  </data>
+    <data name="EventKindFixed" xml:space="preserve">
+    <value>L'événement ne peut pas être modifié. Créez un nouvel événement de dossier.</value>
+  </data>
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <value>Tous les flux de dossiers</value>
+  </data>
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <value>Ce flux de dossiers</value>
+  </data>
+</root>

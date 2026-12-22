@@ -21,6 +21,7 @@ using Xunit;
 namespace Jube.Test.Dictionary.Extensions
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class FlowAuditTests
     {
         [Fact]
@@ -154,7 +155,9 @@ namespace Jube.Test.Dictionary.Extensions
             var number = 5d.MatchGreater(1);
             var text = "abc".MatchContains("z");
 
-            ((bool)number | text.ToBoolean()).Should().BeTrue();
+            var fromNumber = (bool)number;
+            var fromText = text.ToBoolean();
+            (fromNumber || fromText).Should().BeTrue();
             (number | text.ToBoolean()).Should().BeTrue();
             (number & text.ToBoolean()).Should().BeFalse();
         }
@@ -183,7 +186,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void PlainArithmeticOnANumberReturnsANumberSoItFitsANumericRule()
         {
-            double total = 100d.Plus(5).Minus(1).Times(2).DividedBy(4);
+            var total = 100d.Plus(5).Minus(1).Times(2).DividedBy(4);
 
             total.Should().Be(52d);
         }

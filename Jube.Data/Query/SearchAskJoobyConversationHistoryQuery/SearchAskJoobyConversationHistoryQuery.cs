@@ -35,6 +35,7 @@ namespace Jube.Data.Query.SearchAskJoobyConversationHistoryQuery
                                                    AND (ac."Deleted" = 0 OR ac."Deleted" IS NULL)
                                                    AND ac."TenantRegistryId" = @tenantRegistryId
                                                    AND (@scope = 'System' OR ac."CreatedUser" = @userName)
+                                                   AND (@scope = 'System' OR ac."OriginId" IS NULL OR ac."OriginId" = 1)
                                              )
                                              """;
 

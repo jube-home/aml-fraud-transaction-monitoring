@@ -1,0 +1,220 @@
+# ZAP Automation Framework plan: the Vue application as a signed-in administrator's browser. The traditional
+# spider reads what is linked, the AJAX spider drives Firefox through the single page application and clicks what
+# it finds, and everything either of them requested (pages, scripts, and the API calls the application itself
+# makes, with the bodies it really sends) is then attacked with the jube-deep policy, headers and cookies
+# included, and finally by the DOM XSS rule, which needs the browser.
+#
+# The tests on the two spiders are the floor of what a crawl of this application finds; fewer means the crawl
+# did not get in, and fails the pass. Run by scan.sh, which supplies the ${...} values and inserts policy.yaml.
+
+env:
+  contexts:
+    - name: jube
+      urls:
+        - "${ZAP_TARGET}"
+      includePaths:
+        - "${ZAP_TARGET}/.*"
+      # Left to the administration and authentication passes: a click on any of these as the signed-in
+      # administrator ends the session the crawl depends on, or removes the identity itself.
+      excludePaths:
+        - "${ZAP_TARGET}/api/Authentication/Logout"
+        - "${ZAP_TARGET}/api/Authentication/ChangePassword"
+        - "${ZAP_TARGET}/api/UserRegistry/SetPassword"
+        - "${ZAP_TARGET}/api/UserRegistry/RevokeTokens.*"
+        - "${ZAP_TARGET}/api/UserRegistry/[0-9]+"
+        - "${ZAP_TARGET}/api/UserRegistryApiKey/[0-9]+"
+      authentication:
+        method: json
+        parameters:
+          loginRequestUrl: "${ZAP_TARGET}/api/Authentication/ByUserNamePassword"
+          loginRequestBody: '{"userName":"{%username%}","password":"{%password%}"}'
+        verification:
+          method: poll
+          pollUrl: "${ZAP_TARGET}/api/Me"
+          pollFrequency: 100
+          pollUnits: requests
+          loggedInRegex: '"userName"'
+          loggedOutRegex: 'HTTP/1\.1 401'
+      sessionManagement:
+        method: cookie
+      users:
+        - name: scan
+          credentials:
+            username: "${ZAP_USER}"
+            password: "${ZAP_PASSWORD}"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    continueOnFailure: false
+    progressToStdout: true
+
+jobs:
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "Graal.js"
+      name: count-requests
+      source: /zap/wrk/scripts/count-requests.js
+
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 20
+      enableTags: false
+
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: The Origin a browser sends, which the same-origin check on cookie sessions requires
+        matchType: req_header
+        matchString: Origin
+        matchRegex: false
+        replacementString: "${ZAP_TARGET}"
+
+  - type: spider
+    parameters:
+      context: jube
+      user: scan
+      url: "${ZAP_TARGET}"
+      maxDuration: 5
+      maxDepth: 10
+      parseRobotsTxt: true
+      parseSitemapXml: true
+      parseComments: true
+      postForm: true
+      logoutAvoidance: true
+    tests:
+      # A single page application gives a link spider the shell and its assets and little else (13 URLs when this
+      # was written); the floor says it got that far. The AJAX spider below is the crawl.
+      - name: The spider got into the application
+        type: stats
+        statistic: automation.spider.urls.added
+        operator: ">="
+        value: 8
+        onFail: error
+
+  # The crawl starts inside the application: / is the sign-in page, and a browser that already holds the session
+  # is still shown it, so a crawl from / clicks round the sign-in form and never sees a page of the application.
+  - type: spiderAjax
+    parameters:
+      context: jube
+      user: scan
+      url: "${ZAP_TARGET}/home"
+      maxDuration: 15
+      maxCrawlDepth: 10
+      # ZAP stops at ten states unless told otherwise, which is the first screen and little more.
+      maxCrawlStates: 0
+      numberOfBrowsers: 4
+      browserId: firefox-headless
+      inScopeOnly: true
+      clickDefaultElems: true
+      clickElemsOnce: true
+      randomInputs: true
+      logoutAvoidance: true
+    tests:
+      - name: The AJAX spider drove the single page application
+        type: stats
+        statistic: stats.spiderAjax.urls.added
+        operator: ">="
+        value: 500
+        onFail: error
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  # The scripts, styles, fonts and images of the client are files: attacking each with every rule and every header
+  # is most of an hour of ZAP reading megabytes of JavaScript back, and finds nothing a file can have. They stay in
+  # scope for the passive rules.
+  - type: activeScan-config
+    excludePaths:
+      - '.*\.(js|mjs|css|map|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|json|txt|webmanifest)(\?.*)?$'
+      # The server-sent event streams the browser holds open never end: every attack request to one keeps a
+      # connection for good, and the scan stops dead once they hold the whole pool (seen: 25 rules in, all
+      # threads waiting for a connection). The application passes attack them through the OpenAPI document.
+      - '.*/api/.*[Ss]tream.*'
+    parameters:
+      maxRuleDurationInMins: ${ZAP_RULE_MINUTES}
+      maxScanDurationInMins: ${ZAP_SCAN_MINUTES}
+      maxAlertsPerRule: 20
+      handleAntiCSRFTokens: true
+      injectPluginIdInHeader: true
+      threadPerHost: ${ZAP_THREADS}
+    inputVectors:
+      urlQueryStringAndDataDrivenNodes:
+        enabled: true
+        addParam: true
+        odata: false
+      postData:
+        enabled: true
+        multiPartFormData: true
+        xml: true
+        json:
+          enabled: true
+          scanNullValues: true
+        googleWebToolkit: false
+        directWebRemoting: false
+      urlPath: true
+      httpHeaders:
+        enabled: true
+        allRequests: true
+      cookieData:
+        enabled: true
+        encodeCookieValues: false
+      scripts: true
+
+  # policy.yaml
+
+  - type: activeScan
+    parameters:
+      context: jube
+      user: scan
+      policy: jube-deep
+
+  - type: activeScan
+    parameters:
+      context: jube
+      user: scan
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: "off"
+      rules:
+        - { id: 40026, name: "Cross Site Scripting (DOM Based)", strength: high, threshold: low }
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "Graal.js"
+      name: write-evidence
+      source: /zap/wrk/scripts/write-evidence.js
+
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: write-evidence
+
+  - type: report
+    parameters:
+      template: traditional-json-plus
+      reportDir: /zap/wrk
+      reportFile: report.json
+
+  - type: report
+    parameters:
+      template: traditional-html-plus
+      reportDir: /zap/wrk
+      reportFile: report.html
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md

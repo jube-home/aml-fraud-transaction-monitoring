@@ -219,9 +219,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
                 var Gp = G + p;
                 var Gn = G - p;
-                double violation;
 
-                if (!TryComputeViolation(i, s, Gp, Gn, out violation))
+                if (!TryComputeViolation(i, s, Gp, Gn, out var violation))
                 {
                     return true;
                 }
@@ -325,9 +324,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 double v = 0;
                 var nSV = 0;
 
-                for (var i = 0; i < w.Length; i++)
+                foreach (var weight in w)
                 {
-                    v += w[i] * w[i];
+                    v += weight * weight;
                 }
 
                 v = 0.5 * v;

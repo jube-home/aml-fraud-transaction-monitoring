@@ -17,6 +17,7 @@ using System.Text;
 using System.Text.Json;
 using Jube.AskJooby.Agents.Interfaces;
 using Jube.AskJooby.Agents.Models;
+using Jube.AskJooby.Observability;
 using Jube.AskJooby.Reasoning;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
@@ -26,6 +27,9 @@ namespace Jube.AskJooby.Agents.Basic
     public sealed class BasicAgentRunnable(AIAgent agent, string runId, RunContext context)
         : IRunnableAgent
     {
+        private const string RepeatStoppedStep =
+            "The same request was made again and again; told to answer with what it has.";
+
         public AIAgent Agent { get; } = agent;
         public string RunId { get; } = runId;
 
@@ -43,7 +47,7 @@ namespace Jube.AskJooby.Agents.Basic
             }
             catch (Exception ex)
             {
-                await CompleteAsync("Failed", ex.Message, stopwatch.ElapsedMilliseconds, token);
+                await CompleteAsync("Failed", ex.Message, stopwatch.ElapsedMilliseconds, CancellationToken.None);
                 throw;
             }
         }
@@ -67,6 +71,8 @@ namespace Jube.AskJooby.Agents.Basic
             var replyText = new StringBuilder();
             var pendingCalls = new Dictionary<string, FunctionCallContent>();
             var narratedCalls = new HashSet<string>(StringComparer.Ordinal);
+            var requests = new Dictionary<string, int>(StringComparer.Ordinal);
+            var repeatAnnounced = false;
 
             await using var enumerator = updates.GetAsyncEnumerator(token);
 
@@ -110,6 +116,14 @@ namespace Jube.AskJooby.Agents.Basic
                         case FunctionCallContent call:
                             pendingCalls[call.CallId] = call;
 
+                            if (!repeatAnnounced && RepeatsTooOften(call, requests))
+                            {
+                                repeatAnnounced = true;
+
+                                yield return new AgentStreamItem(AgentStreamItemKind.Step,
+                                    RepeatStoppedStep);
+                            }
+
                             if (!ClaimNarration(call))
                             {
                                 break;
@@ -147,14 +161,38 @@ namespace Jube.AskJooby.Agents.Basic
                     yield return new AgentStreamItem(AgentStreamItemKind.Thinking, reasoning);
                 }
 
-                if (!string.IsNullOrEmpty(update.Text))
+                if (string.IsNullOrEmpty(update.Text))
                 {
-                    replyText.Append(update.Text);
-                    yield return new AgentStreamItem(AgentStreamItemKind.Text, update.Text);
+                    continue;
                 }
+
+                replyText.Append(update.Text);
+                yield return new AgentStreamItem(AgentStreamItemKind.Text, update.Text);
             }
 
             await CompleteAsync("Completed", replyText.ToString(), stopwatch.ElapsedMilliseconds, token);
+        }
+
+        private bool RepeatsTooOften(FunctionCallContent call, Dictionary<string, int> requests)
+        {
+            if (context.RepeatedTools?.CanRepeat(call.Name) != true)
+            {
+                return false;
+            }
+
+            try
+            {
+                var key = call.Name + "\0" +
+                          JsonSerializer.Serialize(call.Arguments ?? new Dictionary<string, object?>());
+                var count = requests.GetValueOrDefault(key) + 1;
+                requests[key] = count;
+
+                return count > RepeatSuppressingAiFunction.FullDeliveries;
+            }
+            catch (NotSupportedException)
+            {
+                return false;
+            }
         }
 
         private bool ClaimNarration(FunctionCallContent call)
@@ -179,8 +217,18 @@ namespace Jube.AskJooby.Agents.Basic
         {
             reasoning = string.Empty;
 
-            return update.RawRepresentation is ChatResponseUpdate inner
-                   && ReasoningDelta.TryRead(inner, out reasoning);
+            if (update.RawRepresentation is ChatResponseUpdate inner
+                && ReasoningDelta.TryRead(inner, out reasoning))
+            {
+                return true;
+            }
+
+            var carried = string.Concat(update.Contents.OfType<TextReasoningContent>()
+                .Select(content => content.Text));
+
+            reasoning = carried;
+
+            return carried.Length > 0;
         }
 
         private Task CompleteAsync(string status, string? result, long durationMs, CancellationToken token)

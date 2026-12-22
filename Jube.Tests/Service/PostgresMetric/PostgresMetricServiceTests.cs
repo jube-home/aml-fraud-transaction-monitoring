@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.PostgresMetric;
 using Jube.Service.PostgresMetric;
 using Jube.Service.Reactivity;
@@ -284,7 +285,7 @@ namespace Jube.Test.Service.PostgresMetric
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
@@ -293,14 +294,14 @@ namespace Jube.Test.Service.PostgresMetric
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: instance, sortField: "activeConnections",
+            var act = () => service.ListAsync(search: instance, sortField: "activeConnections",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.ActiveConnections).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
@@ -308,11 +309,9 @@ namespace Jube.Test.Service.PostgresMetric
             await CreateSampleAsync(dbContext, instance, 10, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: instance, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: instance, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Instance == instance).ToList();
-            mine[0].ActiveConnections.Should().Be(10);
-            mine[1].ActiveConnections.Should().Be(5);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
@@ -353,7 +352,7 @@ namespace Jube.Test.Service.PostgresMetric
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

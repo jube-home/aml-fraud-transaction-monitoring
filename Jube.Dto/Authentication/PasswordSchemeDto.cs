@@ -16,10 +16,13 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using MessagePack;
+
 namespace Jube.Dto.Authentication
 {
+    [MessagePackObject]
     public class PasswordSchemeDto
     {
-        public bool WirePasswordHash { get; set; }
+        [Key(0)] public bool WirePasswordHash { get; set; }
     }
 }

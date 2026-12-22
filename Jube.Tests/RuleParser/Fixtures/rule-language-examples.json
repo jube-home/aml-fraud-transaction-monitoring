@@ -1,0 +1,3618 @@
+{
+  "vocabulary": "example-model-vocabulary.json",
+  "entries": [
+    {
+      "key": "ExampleBillingCountryIsNorthKorea",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleBillingCountryIsNorthKorea",
+      "description": "Demonstrates equal on a text field in the builder: the billing country is exactly KP. Typology: sanctioned jurisdiction. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "equal",
+        "string"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.BillingCountry",
+            "operator": "equal",
+            "value": "KP"
+          }
+        ]
+      },
+      "text": "If (Payload.BillingCountry = \"KP\") Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingCountry": "KP"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "GB"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleJailbrokenDevice",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleJailbrokenDevice",
+      "description": "Demonstrates equal on a yes or no field in the builder: the device reports that it is jailbroken. Typology: device compromise. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "equal",
+        "boolean"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Jailbreak",
+            "operator": "equal",
+            "value": "True"
+          }
+        ]
+      },
+      "text": "If (Payload.Jailbreak = True) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Jailbreak": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Jailbreak": "False"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleDeclinedResponse",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleDeclinedResponse",
+      "description": "Demonstrates not equal in the builder: the response code is anything other than 0, the approval code. Typology: declined attempt. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "not_equal"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ResponseCode",
+            "operator": "not_equal",
+            "value": "0"
+          }
+        ]
+      },
+      "text": "If (Payload.ResponseCode <> \"0\") Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ResponseCode": "05"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ResponseCode": "0"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleLargeEuroAmount",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleLargeEuroAmount",
+      "description": "Demonstrates greater than on a number in the builder: the amount in euro is above 5000. Typology: high value payment. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "greater",
+        "double"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "5000"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR > 5000) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "5000.01"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "5000"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleMicroAmount",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleMicroAmount",
+      "description": "Demonstrates less than on a number in the builder: an amount below one euro, the size of a card check. Typology: card testing. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "less",
+        "double"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "less",
+            "value": "1"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR < 1) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "0.5"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAmountJustUnderTenThousand",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleAmountJustUnderTenThousand",
+      "description": "Demonstrates between in the builder: an amount from 9000 to 9999.99 euro, both ends included, just under a reporting threshold. Typology: structuring. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "between",
+        "structuring"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "between",
+            "value": [
+              "9000",
+              "9999.99"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR.MatchInRange(9000, 9999.99).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "9500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "10000"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAmountOutsideUsualBand",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleAmountOutsideUsualBand",
+      "description": "Demonstrates not between in the builder: the currency amount falls outside the band of 1 to 2000 that most payments sit in. Typology: unusual value. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "not_between"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.CurrencyAmount",
+            "operator": "not_between",
+            "value": [
+              "1",
+              "2000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.CurrencyAmount.MatchInRange(1, 2000).ToBoolean() = False) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.CurrencyAmount": "2500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.CurrencyAmount": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleHighRiskBillingCountry",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleHighRiskBillingCountry",
+      "description": "Demonstrates in with a list of values typed into the builder: the billing country is one of IR, KP, SY or CU. Separate the values with commas. Typology: high-risk country. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "in",
+        "high-risk-country"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.BillingCountry",
+            "operator": "in",
+            "value": "IR, KP, SY, CU"
+          }
+        ]
+      },
+      "text": "If (Payload.BillingCountry.MatchIn(\"IR\", \"KP\", \"SY\", \"CU\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingCountry": "SY"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "FR"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleUnusualCurrency",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleUnusualCurrency",
+      "description": "Demonstrates not in in the builder: the currency is none of EUR, GBP or USD. Typology: unusual currency. Taxonomy type: Cardinality (Same and Different).",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "not_in"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Currency",
+            "operator": "not_in",
+            "value": "EUR, GBP, USD"
+          }
+        ]
+      },
+      "text": "If (Payload.Currency.MatchNotIn(\"EUR\", \"GBP\", \"USD\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Currency": "XAU"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Currency": "EUR"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleTestOrderNotFromShop",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleTestOrderNotFromShop",
+      "description": "Demonstrates begins with and a not ends with variant joined by AND in the builder: an order reference that starts TEST but does not end with the shop suffix -SHOP. Typology: test transactions in production. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "begins_with",
+        "not_ends_with",
+        "and"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.OrderId",
+            "operator": "begins_with",
+            "value": "TEST"
+          },
+          {
+            "id": "Payload.OrderId",
+            "operator": "not_ends_with",
+            "value": "-SHOP"
+          }
+        ]
+      },
+      "text": "If (Payload.OrderId.StartsWith(\"TEST\") AND Payload.OrderId.EndsWith(\"-SHOP\") = False) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.OrderId": "TEST-001"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.OrderId": "TEST-001-SHOP"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePlusAddressedEmail",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExamplePlusAddressedEmail",
+      "description": "Demonstrates contains in the builder: the email address carries a plus sign, the alias trick used to make many accounts from one mailbox. Typology: synthetic identity. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "contains"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Email",
+            "operator": "contains",
+            "value": "+"
+          }
+        ]
+      },
+      "text": "If (Payload.Email.Contains(\"+\")) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Email": "a+1@example.com"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Email": "a@example.com"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleMissingZipOrDevice",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleMissingZipOrDevice",
+      "description": "Demonstrates is empty and is null joined by OR in the builder: the billing post code is blank or the device id was never sent. Typology: incomplete data. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Basic",
+        "is_empty",
+        "is_null",
+        "or"
+      ],
+      "builderJson": {
+        "condition": "OR",
+        "rules": [
+          {
+            "id": "Payload.BillingZip",
+            "operator": "is_empty"
+          },
+          {
+            "id": "Payload.DeviceId",
+            "operator": "is_null"
+          }
+        ]
+      },
+      "text": "If (Payload.BillingZip.MatchIsNullOrEmpty().ToBoolean() OR Payload.DeviceId.MatchIsNull().ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingZip": "",
+            "Payload.DeviceId": "D1"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingZip": "N1",
+            "Payload.DeviceId": "D1"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleRiskyDeviceSignals",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleRiskyDeviceSignals",
+      "description": "Demonstrates OR in the builder: any one of three device signals is enough, a jailbreak, a simulator or a debugger. Typology: device compromise. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "or"
+      ],
+      "builderJson": {
+        "condition": "OR",
+        "rules": [
+          {
+            "id": "Payload.Jailbreak",
+            "operator": "equal",
+            "value": "True"
+          },
+          {
+            "id": "Payload.SimulatorAttached",
+            "operator": "equal",
+            "value": "True"
+          },
+          {
+            "id": "Payload.DebuggerAttached",
+            "operator": "equal",
+            "value": "True"
+          }
+        ]
+      },
+      "text": "If (Payload.Jailbreak = True OR Payload.SimulatorAttached = True OR Payload.DebuggerAttached = True) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Jailbreak": "False",
+            "Payload.SimulatorAttached": "True",
+            "Payload.DebuggerAttached": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Jailbreak": "False",
+            "Payload.SimulatorAttached": "False",
+            "Payload.DebuggerAttached": "False"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleNotDomesticEuro",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleNotDomesticEuro",
+      "description": "Demonstrates a NOT group in the builder: everything except a euro payment billed in Ireland. Typology: cross-border. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "builder",
+        "not-group"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Currency",
+            "operator": "equal",
+            "value": "EUR"
+          },
+          {
+            "id": "Payload.BillingCountry",
+            "operator": "equal",
+            "value": "IE"
+          }
+        ],
+        "not": true
+      },
+      "text": "If (NOT ( Payload.Currency = \"EUR\" AND Payload.BillingCountry = \"IE\" )) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Currency": "EUR",
+            "Payload.BillingCountry": "FR"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Currency": "EUR",
+            "Payload.BillingCountry": "IE"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleLargeAndForeignOrUnsecured",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleLargeAndForeignOrUnsecured",
+      "description": "Demonstrates a nested AND group inside an OR in the builder: a payment above 1000 euro that is either billed abroad or not 3D Secure. Typology: card not present fraud. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "builder",
+        "nested",
+        "and",
+        "or"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "1000"
+          },
+          {
+            "condition": "OR",
+            "rules": [
+              {
+                "id": "Payload.BillingCountry",
+                "operator": "not_equal",
+                "value": "IE"
+              },
+              {
+                "id": "Payload.Is3D",
+                "operator": "equal",
+                "value": "False"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR > 1000 AND ( Payload.BillingCountry <> \"IE\" OR Payload.Is3D = False ) ) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.BillingCountry": "IE",
+            "Payload.Is3D": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.BillingCountry": "IE",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleThreeLevelGroups",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleThreeLevelGroups",
+      "description": "Demonstrates three levels of groups in the builder: a rebill, or a large payment that is either converted from another currency or uses a jailbroken device with no 3D Secure. Typology: subscription and conversion abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "nested",
+        "three-levels"
+      ],
+      "builderJson": {
+        "condition": "OR",
+        "rules": [
+          {
+            "id": "Payload.IsRebill",
+            "operator": "equal",
+            "value": "True"
+          },
+          {
+            "condition": "AND",
+            "rules": [
+              {
+                "id": "Payload.AmountEUR",
+                "operator": "greater",
+                "value": "2000"
+              },
+              {
+                "condition": "OR",
+                "rules": [
+                  {
+                    "id": "Payload.IsCurrencyConverted",
+                    "operator": "equal",
+                    "value": "True"
+                  },
+                  {
+                    "condition": "AND",
+                    "rules": [
+                      {
+                        "id": "Payload.Jailbreak",
+                        "operator": "equal",
+                        "value": "True"
+                      },
+                      {
+                        "id": "Payload.Is3D",
+                        "operator": "equal",
+                        "value": "False"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.IsRebill = True OR ( Payload.AmountEUR > 2000 AND ( Payload.IsCurrencyConverted = True OR ( Payload.Jailbreak = True AND Payload.Is3D = False )  )  ) ) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsRebill": "False",
+            "Payload.AmountEUR": "2500",
+            "Payload.IsCurrencyConverted": "True",
+            "Payload.Jailbreak": "False",
+            "Payload.Is3D": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IsRebill": "False",
+            "Payload.AmountEUR": "2500",
+            "Payload.IsCurrencyConverted": "False",
+            "Payload.Jailbreak": "False",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleSettlementAboveOriginal",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleSettlementAboveOriginal",
+      "description": "Demonstrates comparing one field with another in the builder: the settled amount is larger than the original amount. Typology: refund and settlement abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "field-compare",
+        "Compare to another field"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.SettlementAmount",
+            "operator": "greater_field",
+            "value": "Payload.OriginalAmount"
+          }
+        ]
+      },
+      "text": "If (Payload.SettlementAmount > Payload.OriginalAmount) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.SettlementAmount": "120",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.SettlementAmount": "100",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleIpOnDenyList",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleIpOnDenyList",
+      "description": "Demonstrates a model list in the builder with has: the IP address is on the IPDenyList list of the model. Typology: known bad infrastructure. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "list-has",
+        "Lists"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "List.IPDenyList",
+            "operator": "has",
+            "value": "Payload.IP"
+          }
+        ]
+      },
+      "text": "If (List.IPDenyList.contains(Payload.IP)) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleInvalidBeneficiaryIban",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleInvalidBeneficiaryIban",
+      "description": "Demonstrates a validation operator in the builder: the beneficiary reference is not a valid IBAN by its check digits. Typology: payment manipulation. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: validation"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ToAccountExternalRef",
+            "operator": "is_not_valid_iban"
+          }
+        ]
+      },
+      "text": "If (Payload.ToAccountExternalRef.MatchIsNotValidIban().ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ToAccountExternalRef": "GB82WEST12345698765432"
+          },
+          "result": false
+        },
+        {
+          "inputs": {
+            "Payload.ToAccountExternalRef": "GB00WEST12345698765432"
+          },
+          "result": true
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleMalformedEmail",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleMalformedEmail",
+      "description": "Demonstrates an email operator in the builder: the email address is not well formed. Typology: synthetic identity. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: email"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Email",
+            "operator": "is_not_valid_email"
+          }
+        ]
+      },
+      "text": "If (Payload.Email.MatchIsNotValidEmail().ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Email": "not-an-email"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Email": "a@example.com"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePrivateNetworkAddress",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExamplePrivateNetworkAddress",
+      "description": "Demonstrates a network operator in the builder: the IP address falls inside the 10.0.0.0/8 private range, which a public payment should never carry. Typology: proxy and spoofing. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "builder",
+        "Text: network"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.IP",
+            "operator": "is_in_cidr",
+            "value": "10.0.0.0/8"
+          }
+        ]
+      },
+      "text": "If (Payload.IP.IsInCidr(\"10.0.0.0/8\")) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IP": "10.1.2.3"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IP": "81.2.69.160"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleNameCloseToWatchedName",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleNameCloseToWatchedName",
+      "description": "Demonstrates fuzzy similarity in the builder: the joined billing name is at least 0.9 similar to a watched name by Jaro-Winkler, which catches small spelling changes. Typology: sanctions evasion. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: fuzzy similarity",
+        "inline-function-reference"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.JoinedName",
+            "operator": "jaro_winkler_at_least",
+            "value": [
+              "John Smith",
+              "0.9"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.JoinedName.MatchJaroWinklerAtLeast(\"John Smith\", 0.9).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleRepeatedDigitsInPhone",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleRepeatedDigitsInPhone",
+      "description": "Demonstrates a text shape operator in the builder: the billing phone holds a run of six sequential digits, typical of made-up numbers. Typology: synthetic identity. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: shape and length"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.BillingPhone",
+            "operator": "has_sequential_digits",
+            "value": "6"
+          }
+        ]
+      },
+      "text": "If (Payload.BillingPhone.MatchHasSequentialDigits(6).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleJustBelowAnyThreshold",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleJustBelowAnyThreshold",
+      "description": "Demonstrates a threshold operator in the builder: the amount is within 5 percent below any of 1000, 5000 or 10000 euro. Typology: structuring. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "builder",
+        "Number: thresholds and limits",
+        "structuring"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "is_just_below_any_threshold",
+            "value": [
+              "5",
+              "1000, 5000, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR.MatchIsJustBelowAnyThreshold(5, 1000, 5000, 10000).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "980"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "700"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAmountTripledOnOriginal",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleAmountTripledOnOriginal",
+      "description": "Demonstrates a change and growth operator in the builder: the amount grew more than threefold on the 100 euro starting value of the account plan. Typology: account takeover spending spike. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "Number: change and growth"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "growth_factor_from_above",
+            "value": [
+              "100",
+              "3"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR.MatchGrowthFactorFromAbove(100, 3).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleConversionRateBelowHalf",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleConversionRateBelowHalf",
+      "description": "Demonstrates a ratio operator in the builder: the complement of the euro conversion rate, one minus the rate, is above 0.5, so the rate is below one half. Typology: conversion abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "Number: ratios and shares"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEURRate",
+            "operator": "complement_above",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEURRate.MatchComplementAbove(0.5).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleAmountZScoreAboveThree",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleAmountZScoreAboveThree",
+      "description": "Demonstrates a statistics operator in the builder: the amount is more than three standard deviations above a mean of 120 with a standard deviation of 40. Typology: behavioural outlier. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "Number: statistics",
+        "z-score"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "z_score_above",
+            "value": [
+              "120",
+              "40",
+              "3"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR.MatchZScoreAbove(120, 40, 3).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "300"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "200"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleFarFromHeadOffice",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleFarFromHeadOffice",
+      "description": "Demonstrates a geography operator in the builder: the account location is more than 500 km from a fixed point, Dublin at 53.35, -6.26. The field is the latitude and the first argument its longitude. Typology: location anomaly. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "builder",
+        "Number: geography"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AccountLatitude",
+            "operator": "distance_km_above",
+            "value": [
+              "Payload.AccountLongitude",
+              "53.35",
+              "-6.26",
+              "500"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.AccountLatitude.MatchDistanceKmAbove(Payload.AccountLongitude, 53.35, -6.26, 500).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleWeekendPayment",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleWeekendPayment",
+      "description": "Demonstrates a calendar operator in the builder: the action date falls on a Saturday or Sunday. Typology: out of pattern timing. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "Date: calendar"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ActionDate",
+            "operator": "is_weekend"
+          }
+        ]
+      },
+      "text": "If (Payload.ActionDate.MatchIsWeekend().ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-05T10:00:00Z"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T10:00:00Z"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleOutsideBusinessHoursUtc",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleOutsideBusinessHoursUtc",
+      "description": "Demonstrates a time of day operator in the builder: the action date is outside 08:00 to 18:00 UTC. Typology: out of pattern timing. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "Date: time of day and business hours (UTC)"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ActionDate",
+            "operator": "outside_business_hours",
+            "value": [
+              "8",
+              "18"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.ActionDate.MatchOutsideBusinessHours(8, 18).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T03:00:00Z"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T10:00:00Z"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleWeekendInDublin",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleWeekendInDublin",
+      "description": "Demonstrates a time zone operator in the builder: the action date is on a weekend in the Europe/Dublin zone, not in UTC. Typology: out of pattern timing. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "Date: time zones"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ActionDate",
+            "operator": "is_weekend_in_zone",
+            "value": "Europe/Dublin"
+          }
+        ]
+      },
+      "text": "If (Payload.ActionDate.MatchIsWeekendInZone(\"Europe/Dublin\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-05T10:00:00Z"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T10:00:00Z"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleActionDateOlderThanAYear",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleActionDateOlderThanAYear",
+      "description": "Demonstrates a date operator relative to when the rule runs: the action date is more than 365 days in the past, a stale or replayed message. Typology: replay. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "Date: relative to when the rule runs"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ActionDate",
+            "operator": "older_than_days",
+            "value": "365"
+          }
+        ]
+      },
+      "text": "If (Payload.ActionDate.MatchOlderThanDays(365).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2001-01-01T00:00:00Z"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2999-01-01T00:00:00Z"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleChannelAtmAnyCase",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleChannelAtmAnyCase",
+      "description": "Demonstrates a text comparison that ignores case in the builder: the channel is ATM however it is written, atm, Atm or ATM. Typology: cash withdrawal. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: comparison"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ChannelId",
+            "operator": "equal_ignore_case",
+            "value": "ATM"
+          }
+        ]
+      },
+      "text": "If (Payload.ChannelId.MatchEqualIgnoreCase(\"ATM\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ChannelId": "atm"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ChannelId": "Web"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleDisposableEmailDomain",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleDisposableEmailDomain",
+      "description": "Demonstrates contains any, ignoring case, in the builder: the email address holds the name of a known disposable mail service. Typology: disposable email. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: contains and patterns"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Email",
+            "operator": "contains_any_ignore_case",
+            "value": "mailinator, guerrillamail, tempmail"
+          }
+        ]
+      },
+      "text": "If (Payload.Email.MatchContainsAnyIgnoreCase(\"mailinator\", \"guerrillamail\", \"tempmail\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Email": "a@Mailinator.com"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Email": "a@example.com"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleIpInDenyListOperator",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleIpInDenyListOperator",
+      "description": "Demonstrates a model list operator on a text field in the builder: the IP address is in IPDenyList, the same test as list has, written from the field side. Typology: known bad infrastructure. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "Text: model lists"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.IP",
+            "operator": "in_list",
+            "value": "List.IPDenyList"
+          }
+        ]
+      },
+      "text": "If (Payload.IP.MatchInList(List.IPDenyList).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleActionDateAfterCutOver",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleActionDateAfterCutOver",
+      "description": "Demonstrates a date comparison in the builder: the action date is after a fixed cut over, 1 January 2026 UTC, written as an ISO date. Typology: policy change. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "Date: comparison and windows"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ActionDate",
+            "operator": "after",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.ActionDate.MatchAfter(\"2026-01-01T00:00:00Z\".ToIsoDateTime()).ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-06-01T00:00:00Z"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2025-06-01T00:00:00Z"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleConvertedFlagIsTrue",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleConvertedFlagIsTrue",
+      "description": "Demonstrates a yes or no operator in the builder: is true on the currency converted flag, the same as equal True. Typology: conversion abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "builder",
+        "Boolean"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.IsCurrencyConverted",
+            "operator": "is_true"
+          }
+        ]
+      },
+      "text": "If (Payload.IsCurrencyConverted.MatchIsTrue().ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsCurrencyConverted": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IsCurrencyConverted": "False"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleVelocityTtlCounter",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleVelocityTtlCounter",
+      "description": "Demonstrates velocity in the builder with a TTL counter: more than ten transactions for the account within the counter window and a payment above 100 euro. Typology: velocity. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "ttlcounter-reference",
+        "velocity"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "TTLCounter.TtlCounterAll",
+            "operator": "greater",
+            "value": "10"
+          },
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "100"
+          }
+        ]
+      },
+      "text": "If (TTLCounter.TtlCounterAll > 10 AND Payload.AmountEUR > 100) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "11",
+            "Payload.AmountEUR": "150"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "3",
+            "Payload.AmountEUR": "150"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleStructuringBand",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleStructuringBand",
+      "description": "Demonstrates structuring in the builder: an amount between 9500 and 9999 that is also a whole number, the shape of deliberate splitting under 10000. Typology: structuring. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "builder",
+        "structuring",
+        "Number: comparison and value"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "between",
+            "value": [
+              "9500",
+              "9999"
+            ]
+          },
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "is_whole_number"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR.MatchInRange(9500, 9999).ToBoolean() AND Payload.AmountEUR.MatchIsWholeNumber().ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "9800"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "9800.5"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleHighRiskCountryUnsecured",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleHighRiskCountryUnsecured",
+      "description": "Demonstrates a high-risk country rule in the builder: billed in one of IR, KP, SY or CU and paid without 3D Secure. Typology: high-risk country. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "high-risk-country"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.BillingCountry",
+            "operator": "in",
+            "value": "IR, KP, SY, CU"
+          },
+          {
+            "id": "Payload.Is3D",
+            "operator": "equal",
+            "value": "False"
+          }
+        ]
+      },
+      "text": "If (Payload.BillingCountry.MatchIn(\"IR\", \"KP\", \"SY\", \"CU\").ToBoolean() AND Payload.Is3D = False) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingCountry": "IR",
+            "Payload.Is3D": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "IR",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleDormantThenLarge",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleDormantThenLarge",
+      "description": "Demonstrates dormant reactivation in the builder: the account had no approved volume in the abstraction window and now sends more than 2000 euro. Typology: dormant account reactivation. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "abstraction-reference",
+        "dormant-reactivation"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Abstraction.ResponseCodeEqual0Volume",
+            "operator": "equal",
+            "value": "0"
+          },
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "2000"
+          }
+        ]
+      },
+      "text": "If (Abstraction.ResponseCodeEqual0Volume = 0 AND Payload.AmountEUR > 2000) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "0",
+            "Payload.AmountEUR": "2500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "300",
+            "Payload.AmountEUR": "2500"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleRoundAmount",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleRoundAmount",
+      "description": "Demonstrates round amounts in the builder: the amount is a multiple of 500 and at least 1000. Typology: round amount. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "builder",
+        "round-amount",
+        "Number: thresholds and limits"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "is_round_amount",
+            "value": "500"
+          },
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater_or_equal",
+            "value": "1000"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR.MatchIsRoundAmount(500).ToBoolean() AND Payload.AmountEUR >= 1000) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1499"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleNightTimeLargePayment",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleNightTimeLargePayment",
+      "description": "Demonstrates night-time activity in the builder: outside 06:00 to 23:00 UTC with an amount above 500 euro. Typology: night-time activity. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "builder",
+        "night-time"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ActionDate",
+            "operator": "outside_business_hours",
+            "value": [
+              "6",
+              "23"
+            ]
+          },
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "500"
+          }
+        ]
+      },
+      "text": "If (Payload.ActionDate.MatchOutsideBusinessHours(6, 23).ToBoolean() AND Payload.AmountEUR > 500) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T02:00:00Z",
+            "Payload.AmountEUR": "600"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T12:00:00Z",
+            "Payload.AmountEUR": "600"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleCardTestingDeclines",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleCardTestingDeclines",
+      "description": "Demonstrates card testing in the builder: many declines for the account in the abstraction window and a tiny amount now. Typology: card testing. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "card-testing",
+        "abstraction-reference"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Abstraction.NotResponseCodeEqual0Volume",
+            "operator": "greater",
+            "value": "5"
+          },
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "less",
+            "value": "2"
+          }
+        ]
+      },
+      "text": "If (Abstraction.NotResponseCodeEqual0Volume > 5 AND Payload.AmountEUR < 2) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "9",
+            "Payload.AmountEUR": "1"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "9",
+            "Payload.AmountEUR": "50"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleCrossBorderConverted",
+      "kind": "activation",
+      "form": "builder",
+      "name": "ExampleCrossBorderConverted",
+      "description": "Demonstrates cross-border in the builder: the billing country differs from the account currency country code taken as text, and the amount was converted. Typology: cross-border. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "builder",
+        "cross-border",
+        "field-compare"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Currency",
+            "operator": "not_equal_field",
+            "value": "Payload.AccountCurrency"
+          },
+          {
+            "id": "Payload.IsCurrencyConverted",
+            "operator": "equal",
+            "value": "True"
+          }
+        ]
+      },
+      "text": "If (Payload.Currency <> Payload.AccountCurrency AND Payload.IsCurrencyConverted = True) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Currency": "USD",
+            "Payload.AccountCurrency": "EUR",
+            "Payload.IsCurrencyConverted": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Currency": "EUR",
+            "Payload.AccountCurrency": "EUR",
+            "Payload.IsCurrencyConverted": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleIfElseIfElse",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleIfElseIfElse",
+      "description": "Demonstrates If, ElseIf and Else in the coder: very large payments always match, large ones match only without 3D Secure, the rest never. Typology: card not present fraud. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "if-elseif-else"
+      ],
+      "text": "If Payload.AmountEUR > 5000 Then\n  Return True\nElseIf Payload.AmountEUR > 1000 And Payload.Is3D = False Then\n  Return True\nElse\n  Return False\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "6000",
+            "Payload.Is3D": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2000",
+            "Payload.Is3D": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2000",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleNestedIf",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleNestedIf",
+      "description": "Demonstrates a nested If in the coder: only for converted payments, test whether the original amount was much smaller than the settled one. Typology: conversion abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "nested-if"
+      ],
+      "text": "If Payload.IsCurrencyConverted Then\n  If Payload.SettlementAmount > Payload.OriginalAmount * 1.2 Then\n    Return True\n  End If\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsCurrencyConverted": "True",
+            "Payload.SettlementAmount": "130",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IsCurrencyConverted": "False",
+            "Payload.SettlementAmount": "130",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleSingleLineIf",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleSingleLineIf",
+      "description": "Demonstrates a single line If in the coder: If, the condition, Then and the statement on one line, with no End If. Typology: device compromise. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "inline-if"
+      ],
+      "text": "If Payload.Jailbreak Then Return True",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Jailbreak": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Jailbreak": "False"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleIfFunction",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleIfFunction",
+      "description": "Demonstrates the If function with three arguments in the coder: the limit depends on 3D Secure, 5000 euro with it and 1000 without, chosen inside one expression. Typology: card not present fraud. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "if-function",
+        "matched-assignment"
+      ],
+      "text": "Matched = Payload.AmountEUR > If(Payload.Is3D, 5000, 1000)",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2000",
+            "Payload.Is3D": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2000",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleSelectCaseCountry",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleSelectCaseCountry",
+      "description": "Demonstrates Select Case in the coder: one branch per group of billing countries, each with its own limit, and Case Else for the rest. Typology: country risk tiers. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "select-case"
+      ],
+      "text": "Select Case Payload.BillingCountry\nCase \"IR\", \"KP\", \"SY\"\n  Return True\nCase \"RU\", \"BY\"\n  Return Payload.AmountEUR > 500\nCase Else\n  Return Payload.AmountEUR > 10000\nEnd Select",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingCountry": "KP",
+            "Payload.AmountEUR": "1"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "RU",
+            "Payload.AmountEUR": "600"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "FR",
+            "Payload.AmountEUR": "600"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleMatchedAssignment",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleMatchedAssignment",
+      "description": "Demonstrates assigning to Matched in the coder, with no If at all: the rule is the expression. Typology: card not present fraud. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "matched-assignment"
+      ],
+      "text": "Matched = Payload.AmountEUR > 1000 And Not Payload.Is3D",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.Is3D": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGuardReturnFalse",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleGuardReturnFalse",
+      "description": "Demonstrates a guard clause with an early Return False in the coder: credits are excluded first, so the test below only ever sees debits. Typology: refund abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "guard-return"
+      ],
+      "text": "If Payload.IsCredited Then\n  Return False\nEnd If\nReturn Payload.AmountEUR > 2000",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsCredited": "True",
+            "Payload.AmountEUR": "5000"
+          },
+          "result": false
+        },
+        {
+          "inputs": {
+            "Payload.IsCredited": "False",
+            "Payload.AmountEUR": "5000"
+          },
+          "result": true
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleLineContinuation",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleLineContinuation",
+      "description": "Demonstrates the line continuation mark in the coder: a long condition is split over lines with a space and an underscore at the end of each. Typology: card not present fraud. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "line-continuation"
+      ],
+      "text": "Return Payload.AmountEUR > 1000 _\nAnd Payload.Is3D = False _\nAnd Payload.BillingCountry <> \"IE\"",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.Is3D": "False",
+            "Payload.BillingCountry": "FR"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.Is3D": "False",
+            "Payload.BillingCountry": "IE"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleArithmeticMarkup",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleArithmeticMarkup",
+      "description": "Demonstrates arithmetic in the coder: the settled amount is more than ten percent above the original amount. Typology: settlement manipulation. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "arithmetic"
+      ],
+      "text": "Return Payload.SettlementAmount - Payload.OriginalAmount > Payload.OriginalAmount * 0.1",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.SettlementAmount": "120",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.SettlementAmount": "105",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleStringConcatenation",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleStringConcatenation",
+      "description": "Demonstrates joining text with the ampersand in the coder: the billing country and currency joined with a dash, compared with one pair. Typology: currency mismatch. Taxonomy type: Cardinality (Same and Different).",
+      "demonstrates": [
+        "coder",
+        "string-concatenation"
+      ],
+      "text": "Return Payload.BillingCountry & \"-\" & Payload.Currency = \"US-EUR\"",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingCountry": "US",
+            "Payload.Currency": "EUR"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "US",
+            "Payload.Currency": "USD"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleTtlCounterReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleTtlCounterReference",
+      "description": "Demonstrates reading a TTL counter in the coder: more than twenty transactions for the account in the counter window. Typology: velocity. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "ttlcounter-reference",
+        "velocity"
+      ],
+      "text": "Return TTLCounter.TtlCounterAll > 20",
+      "behaviour": [
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "21"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "20"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAbstractionReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleAbstractionReference",
+      "description": "Demonstrates reading an abstraction in the coder: the declined volume of the account in its window is above 1000. Typology: card testing. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "abstraction-reference"
+      ],
+      "text": "Return Abstraction.NotResponseCodeEqual0Volume > 1000",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "1500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "10"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAbstractionCalculationReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleAbstractionCalculationReference",
+      "description": "Demonstrates reading an abstraction calculation in the coder: the share of declined volume worked out by ResponseCodeVolumeRatio is above 0.5. Typology: card testing. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "abstraction-calculation-reference"
+      ],
+      "text": "Return AbstractionCalculation.ResponseCodeVolumeRatio > 0.5",
+      "behaviour": [
+        {
+          "inputs": {
+            "AbstractionCalculation.ResponseCodeVolumeRatio": "0.8"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "AbstractionCalculation.ResponseCodeVolumeRatio": "0.1"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleDictionaryReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleDictionaryReference",
+      "description": "Demonstrates reading a dictionary value in the coder: the payment is above the volume threshold kept for this account in VolumeThresholdByAccountId. Typology: account specific limit. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "dictionary-reference"
+      ],
+      "text": "Return Payload.AmountEUR > Dictionary.VolumeThresholdByAccountId",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "600",
+            "Dictionary.VolumeThresholdByAccountId": "500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "400",
+            "Dictionary.VolumeThresholdByAccountId": "500"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleSanctionReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleSanctionReference",
+      "description": "Demonstrates reading a sanctions distance in the coder: the joined name is within one edit of a sanctions entry. Typology: sanctions screening. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "sanction-reference"
+      ],
+      "text": "Return Sanction.FuzzyMatchDistance2JoinedName <= 1",
+      "behaviour": [
+        {
+          "inputs": {
+            "Sanction.FuzzyMatchDistance2JoinedName": "1"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Sanction.FuzzyMatchDistance2JoinedName": "3"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleListContains",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleListContains",
+      "description": "Demonstrates a model list in the coder with Contains: the IP address is on the IPDenyList list. Typology: known bad infrastructure. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "list-contains"
+      ],
+      "text": "Return List.IPDenyList.Contains(Payload.IP)",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleActivationReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleActivationReference",
+      "description": "Demonstrates reading another activation rule in the coder: AllIPDenyList has already matched, and the payment is large too. Typology: known bad infrastructure. Taxonomy type: Link and Network.",
+      "demonstrates": [
+        "coder",
+        "activation-reference"
+      ],
+      "text": "Return Activation.AllIPDenyList And Payload.AmountEUR > 100",
+      "behaviour": [
+        {
+          "inputs": {
+            "Activation.AllIPDenyList": "True",
+            "Payload.AmountEUR": "200"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Activation.AllIPDenyList": "False",
+            "Payload.AmountEUR": "200"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleTwoActivationsTogether",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleTwoActivationsTogether",
+      "description": "Demonstrates combining two baseline activation rules in the coder: both the counter threshold and the sanctions threshold rules matched for this payment. Typology: layered risk. Taxonomy type: Link and Network.",
+      "demonstrates": [
+        "coder",
+        "activation-reference",
+        "and"
+      ],
+      "text": "Return Activation.ThresholdTtlCounterAll And Activation.ThresholdSanctionsDistance",
+      "behaviour": [
+        {
+          "inputs": {
+            "Activation.ThresholdTtlCounterAll": "True",
+            "Activation.ThresholdSanctionsDistance": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Activation.ThresholdTtlCounterAll": "True",
+            "Activation.ThresholdSanctionsDistance": "False"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleInlineFunctionReference",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleInlineFunctionReference",
+      "description": "Demonstrates reading an inline function in the coder: JoinedName, worked out from the billing first and last name, is empty. Typology: incomplete identity. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "coder",
+        "inline-function-reference"
+      ],
+      "text": "Return Payload.JoinedName = \"\"",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleTwoAbstractionsCompared",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleTwoAbstractionsCompared",
+      "description": "Demonstrates comparing two abstractions in the coder: the declined volume of the account exceeds its approved volume. Typology: card testing. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "abstraction-reference",
+        "field-compare"
+      ],
+      "text": "Return Abstraction.NotResponseCodeEqual0Volume > Abstraction.ResponseCodeEqual0Volume",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "300",
+            "Abstraction.ResponseCodeEqual0Volume": "100"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "50",
+            "Abstraction.ResponseCodeEqual0Volume": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineMatchChain",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineMatchChain",
+      "description": "Demonstrates a pipeline in the coder: Match steps read left to right and the first that holds decides matched, ToBoolean ends it. Typology: structuring. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "coder",
+        "pipeline-match"
+      ],
+      "text": "Matched = Payload.AmountEUR.MatchIsJustBelowThreshold(10000, 5).MatchIsJustBelowThreshold(5000, 5).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "9800"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "4900"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "3000"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineRequireOtherwise",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineRequireOtherwise",
+      "description": "Demonstrates Require and OtherwiseMatch in a pipeline: the amount must be in range, the field is switched with Against, and the country must be outside the home set. Typology: cross-border. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "coder",
+        "require-otherwise",
+        "pipeline-match"
+      ],
+      "text": "Matched = Payload.CurrencyAmount.RequireInRange(100, 5000).Against(Payload.BillingCountry).RequireNotIn(\"IE\", \"GB\").OtherwiseMatch().ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.CurrencyAmount": "200",
+            "Payload.BillingCountry": "FR"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.CurrencyAmount": "200",
+            "Payload.BillingCountry": "IE"
+          },
+          "result": false
+        },
+        {
+          "inputs": {
+            "Payload.CurrencyAmount": "50",
+            "Payload.BillingCountry": "FR"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineScore",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineScore",
+      "description": "Demonstrates scoring in a pipeline: AddScoreWhen adds points for each risk signal, and MatchIfScoreAtLeast decides once the total reaches 50. Typology: layered risk. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "score"
+      ],
+      "text": "Matched = Payload.AmountEUR.Start().AddScoreWhen(Payload.AmountEUR > 1000, 30).AddScoreWhen(Payload.Jailbreak, 30).AddScoreWhen(Not Payload.Is3D, 20).MatchIfScoreAtLeast(50).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.Jailbreak": "True",
+            "Payload.Is3D": "True"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1500",
+            "Payload.Jailbreak": "False",
+            "Payload.Is3D": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineGuardThenTest",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineGuardThenTest",
+      "description": "Demonstrates RequireThat in a pipeline: a guard that must hold first, then the email test that decides. Typology: disposable email. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "coder",
+        "require-otherwise",
+        "pipeline-match"
+      ],
+      "text": "Matched = Payload.Email.RequireIsNotNullOrEmpty().RequireThat(Payload.Email.IsValidEmail()).MatchEndsWith(\"mailinator.com\").ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Email": "a@mailinator.com"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Email": "a@example.com"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineRejectExclusion",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineRejectExclusion",
+      "description": "Demonstrates RejectWhen in a pipeline: credits are rejected first, so a large credit never matches, then the amount test decides. Typology: refund abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "pipeline-reject"
+      ],
+      "text": "Matched = Payload.AmountEUR.Start().RejectWhen(Payload.IsCredited).MatchGreater(2000).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2500",
+            "Payload.IsCredited": "False"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2500",
+            "Payload.IsCredited": "True"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineFuzzyInList",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineFuzzyInList",
+      "description": "Demonstrates fuzzy matching against a model list with an options string: the joined name is within one Damerau edit of an entry, titles dropped, names of four letters or more only. Typology: sanctions screening. Taxonomy type: Unstructured Text Screening.",
+      "demonstrates": [
+        "coder",
+        "fuzzy-list"
+      ],
+      "text": "Matched = Payload.JoinedName.IsSomehowInList(List.IPDenyList, \"damerau=1,notitles,minlength=4\")",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineDateSteps",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineDateSteps",
+      "description": "Demonstrates a date pipeline: the hour of the action date, as an integer, is between midnight and five in the morning. Typology: night-time activity. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "coder",
+        "date-pipeline"
+      ],
+      "text": "Matched = Payload.ActionDate.HourOfDay().MatchLess(5).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T03:00:00Z"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ActionDate": "2026-12-08T13:00:00Z"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineCounterRatio",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineCounterRatio",
+      "description": "Demonstrates a calculation chain on two abstractions: the declined volume as a share of declined plus approved, compared with 0.6. An empty pair is undefined and never matches. Typology: card testing. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "counter-ratio"
+      ],
+      "text": "Matched = Abstraction.NotResponseCodeEqual0Volume.ShareOfSumWith(Abstraction.ResponseCodeEqual0Volume).MatchGreater(0.6).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "80",
+            "Abstraction.ResponseCodeEqual0Volume": "20"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Abstraction.NotResponseCodeEqual0Volume": "0",
+            "Abstraction.ResponseCodeEqual0Volume": "0"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineParseDouble",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineParseDouble",
+      "description": "Demonstrates ParseDouble in a pipeline: a number sent as text is read safely, and text that is not a number fails closed instead of throwing. Typology: data quality. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "parse-double"
+      ],
+      "text": "Matched = Payload.BillingZip.ParseDouble().MatchGreater(90000).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingZip": "90210"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingZip": "N1 9GU"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineEnsureBreak",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineEnsureBreak",
+      "description": "Demonstrates EnsureThat in a pipeline: when the precondition fails the pipeline breaks without a verdict, which is not a match. Typology: device compromise. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "pipeline-break"
+      ],
+      "text": "Matched = Payload.AmountEUR.Start().EnsureThat(Payload.ChannelId = \"App\").MatchGreater(500).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ChannelId": "App",
+            "Payload.AmountEUR": "600"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ChannelId": "Web",
+            "Payload.AmountEUR": "600"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineRoundAndCompare",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineRoundAndCompare",
+      "description": "Demonstrates transforming steps in a pipeline: the amount is rounded to whole euro before the round amount test. Typology: round amount. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "coder",
+        "pipeline-transform"
+      ],
+      "text": "Matched = Payload.AmountEUR.Start().Round(0).MatchIsRoundAmount(1000).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "2000.2"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1234"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExamplePipelineOtherwiseReject",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExamplePipelineOtherwiseReject",
+      "description": "Demonstrates OtherwiseReject in a pipeline: a Match step decides first, and anything left undecided is rejected explicitly. Typology: high value payment. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "require-otherwise"
+      ],
+      "text": "Matched = Payload.AmountEUR.MatchGreater(9000).OtherwiseReject().ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "9500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleImpossibleTravel",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleImpossibleTravel",
+      "description": "Demonstrates impossible travel in the coder: the implied speed from the account location to a fixed point within one hour is above 900 km per hour. Typology: impossible travel. Taxonomy type: Geospatial and Context.",
+      "demonstrates": [
+        "coder",
+        "impossible-travel"
+      ],
+      "text": "Matched = Payload.AccountLatitude.MatchImpliedSpeedAbove(Payload.AccountLongitude, 53.35, -6.26, 1, 900).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AccountLatitude": "40.71",
+            "Payload.AccountLongitude": "-74.0"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AccountLatitude": "53.34",
+            "Payload.AccountLongitude": "-6.25"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleStructuringZScore",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleStructuringZScore",
+      "description": "Demonstrates structuring with a z-score in the coder: just below 10000 and far above the usual amount of 150 with a standard deviation of 80. Typology: structuring. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "coder",
+        "structuring",
+        "z-score"
+      ],
+      "text": "Matched = Payload.AmountEUR.IsJustBelowThreshold(10000, 5) And Payload.AmountEUR.MatchZScoreAbove(150, 80, 3).ToBoolean()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "9700"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "200"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleSanctionsWithVeto",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleSanctionsWithVeto",
+      "description": "Demonstrates a sanctions score with a list veto in the coder: a close sanctions match counts only when the IP address is not on the deny list, which a separate rule already handles. Typology: sanctions screening. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "sanction-reference",
+        "list-contains"
+      ],
+      "text": "If List.IPDenyList.Contains(Payload.IP) Then\n  Return False\nEnd If\nReturn Sanction.FuzzyMatchDistance2JoinedName <= 1",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleMuleFanOut",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleMuleFanOut",
+      "description": "Demonstrates mule fan-out in the coder: many transfers in the counter window, each to a beneficiary account, with small amounts. Typology: money mule. Taxonomy type: Link and Network.",
+      "demonstrates": [
+        "coder",
+        "mule-fan-out"
+      ],
+      "text": "Return TTLCounter.TtlCounterAll > 15 _\nAnd Payload.ToAccountId <> \"\" _\nAnd Payload.AmountEUR < 500",
+      "behaviour": [
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "20",
+            "Payload.ToAccountId": "B1",
+            "Payload.AmountEUR": "100"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "2",
+            "Payload.ToAccountId": "B1",
+            "Payload.AmountEUR": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAccountTakeoverDevice",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleAccountTakeoverDevice",
+      "description": "Demonstrates account takeover in the coder: a device warning, a debugger, a simulator or a jailbreak, together with a billing country outside the home market. Typology: account takeover. Taxonomy type: Cardinality (Same and Different).",
+      "demonstrates": [
+        "coder",
+        "account-takeover"
+      ],
+      "text": "Return (Payload.Jailbreak Or Payload.DebuggerAttached Or Payload.SimulatorAttached) _\nAnd Payload.BillingCountry <> \"IE\"",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleRefundAbuse",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleRefundAbuse",
+      "description": "Demonstrates refund abuse in the coder: a credit larger than the original amount, so more money goes back than came in. Typology: refund abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "refund-abuse"
+      ],
+      "text": "Return Payload.IsCredited And Payload.SettlementAmount > Payload.OriginalAmount",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsCredited": "True",
+            "Payload.SettlementAmount": "110",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IsCredited": "False",
+            "Payload.SettlementAmount": "110",
+            "Payload.OriginalAmount": "100"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleSmurfingWeek",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleSmurfingWeek",
+      "description": "Demonstrates smurfing in the coder: many approved payments in the counter window, each a round amount under 1000. Typology: smurfing. Taxonomy type: Structuring or Threshold Avoidance.",
+      "demonstrates": [
+        "coder",
+        "smurfing"
+      ],
+      "text": "Return TTLCounter.TtlCounterAll >= 10 _\nAnd Payload.AmountEUR < 1000 _\nAnd Payload.AmountEUR.IsRoundAmount(100)",
+      "behaviour": [
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "12",
+            "Payload.AmountEUR": "900"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "TTLCounter.TtlCounterAll": "12",
+            "Payload.AmountEUR": "950.5"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleDormantWithDictionaryLimit",
+      "kind": "activation",
+      "form": "coder",
+      "name": "ExampleDormantWithDictionaryLimit",
+      "description": "Demonstrates dormant reactivation with a dictionary limit in the coder: no approved volume in the window, and the payment is above the limit kept for this account. Typology: dormant account reactivation. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "coder",
+        "dormant-reactivation",
+        "dictionary-reference"
+      ],
+      "text": "Return Abstraction.ResponseCodeEqual0Volume = 0 _\nAnd Payload.AmountEUR > Dictionary.VolumeThresholdByAccountId",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "0",
+            "Payload.AmountEUR": "800",
+            "Dictionary.VolumeThresholdByAccountId": "500"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "10",
+            "Payload.AmountEUR": "800",
+            "Dictionary.VolumeThresholdByAccountId": "500"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGatewayChannelFilter",
+      "kind": "gateway",
+      "form": "builder",
+      "name": "ExampleGatewayChannelFilter",
+      "description": "Demonstrates a gateway rule in the builder: only payments from the Web and App channels go on to the model. Typology: scope control. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "gateway"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ChannelId",
+            "operator": "in",
+            "value": "Web, App"
+          }
+        ]
+      },
+      "text": "If (Payload.ChannelId.MatchIn(\"Web\", \"App\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ChannelId": "Web"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ChannelId": "Batch"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGatewayAmountFloor",
+      "kind": "gateway",
+      "form": "builder",
+      "name": "ExampleGatewayAmountFloor",
+      "description": "Demonstrates a gateway rule in the builder: zero and negative amounts are kept out of the model. Typology: scope control. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "builder",
+        "gateway"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "0"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR > 0) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "0.01"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "0"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGatewayCurrencyList",
+      "kind": "gateway",
+      "form": "builder",
+      "name": "ExampleGatewayCurrencyList",
+      "description": "Demonstrates a gateway rule in the builder: only the currencies the model was built for are processed. Typology: scope control. Taxonomy type: Cardinality (Same and Different).",
+      "demonstrates": [
+        "builder",
+        "gateway"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Currency",
+            "operator": "in",
+            "value": "EUR, GBP, USD"
+          }
+        ]
+      },
+      "text": "If (Payload.Currency.MatchIn(\"EUR\", \"GBP\", \"USD\").ToBoolean()) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Currency": "GBP"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.Currency": "JPY"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGatewaySkipTestService",
+      "kind": "gateway",
+      "form": "coder",
+      "name": "ExampleGatewaySkipTestService",
+      "description": "Demonstrates a gateway rule in the coder: test traffic from the TEST service code is never processed. Typology: scope control. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "gateway",
+        "guard-return"
+      ],
+      "text": "If Payload.ServiceCode = \"TEST\" Then\n  Return False\nEnd If\nReturn True",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ServiceCode": "TEST"
+          },
+          "result": false
+        },
+        {
+          "inputs": {
+            "Payload.ServiceCode": "LIVE"
+          },
+          "result": true
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGatewayEarlyExit",
+      "kind": "gateway",
+      "form": "coder",
+      "name": "ExampleGatewayEarlyExit",
+      "description": "Demonstrates an early exit in a gateway rule: modifications are let through at once, before any other test. Typology: scope control. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "coder",
+        "gateway",
+        "guard-return"
+      ],
+      "text": "If Payload.IsModification Then\n  Return True\nEnd If\nReturn Payload.CurrencyAmount > 0",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsModification": "True",
+            "Payload.CurrencyAmount": "0"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IsModification": "False",
+            "Payload.CurrencyAmount": "0"
+          },
+          "result": false
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleGatewayDenyListIp",
+      "kind": "gateway",
+      "form": "coder",
+      "name": "ExampleGatewayDenyListIp",
+      "description": "Demonstrates a model list in a gateway rule: payments from an IP address on IPDenyList are still processed, so the activation rules can see them, but only when the amount is real. Typology: known bad infrastructure. Taxonomy type: Static and Match Screening.",
+      "demonstrates": [
+        "coder",
+        "gateway",
+        "list-contains"
+      ],
+      "text": "Return List.IPDenyList.Contains(Payload.IP) Or Payload.CurrencyAmount > 0",
+      "behaviour": [],
+      "seed": true
+    },
+    {
+      "key": "ExampleAbstractionDeclineCount1Day",
+      "kind": "abstraction",
+      "form": "builder",
+      "name": "ExampleAbstractionDeclineCount1Day",
+      "description": "Demonstrates an abstraction rule in the builder: it counts the declined transactions of the account in one day. Typology: card testing. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "abstraction-filter"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ResponseCode",
+            "operator": "not_equal",
+            "value": "0"
+          }
+        ]
+      },
+      "text": "If (Payload.ResponseCode <> \"0\") Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ResponseCode": "05"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ResponseCode": "0"
+          },
+          "result": false
+        }
+      ],
+      "seed": true,
+      "abstraction": {
+        "function": 1,
+        "key": null,
+        "parameters": null,
+        "order": 1,
+        "searchValue": 1,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleAbstractionAppSpend1Day",
+      "kind": "abstraction",
+      "form": "builder",
+      "name": "ExampleAbstractionAppSpend1Day",
+      "description": "Demonstrates an abstraction rule in the builder that sums: the euro spent through the App channel by the account in one day. Typology: velocity. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "abstraction-filter"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.ChannelId",
+            "operator": "equal",
+            "value": "App"
+          }
+        ]
+      },
+      "text": "If (Payload.ChannelId = \"App\") Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ChannelId": "App"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ChannelId": "Web"
+          },
+          "result": false
+        }
+      ],
+      "seed": true,
+      "abstraction": {
+        "function": 3,
+        "key": "AmountEUR",
+        "parameters": null,
+        "order": 1,
+        "searchValue": 1,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleAbstractionForeignCount1Week",
+      "kind": "abstraction",
+      "form": "builder",
+      "name": "ExampleAbstractionForeignCount1Week",
+      "description": "Demonstrates an abstraction rule in the builder: how many transactions of the account in one week were billed outside Ireland. Typology: cross-border. Taxonomy type: Cardinality (Same and Different).",
+      "demonstrates": [
+        "builder",
+        "abstraction-filter"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.BillingCountry",
+            "operator": "not_equal",
+            "value": "IE"
+          }
+        ]
+      },
+      "text": "If (Payload.BillingCountry <> \"IE\") Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.BillingCountry": "FR"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.BillingCountry": "IE"
+          },
+          "result": false
+        }
+      ],
+      "seed": true,
+      "abstraction": {
+        "function": 1,
+        "key": null,
+        "parameters": null,
+        "order": 1,
+        "searchValue": 7,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleAbstractionLargeCount30Days",
+      "kind": "abstraction",
+      "form": "builder",
+      "name": "ExampleAbstractionLargeCount30Days",
+      "description": "Demonstrates an abstraction rule in the builder: how many transactions of the account in thirty days were above 1000 euro. Typology: high value payment. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "builder",
+        "abstraction-filter"
+      ],
+      "builderJson": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.AmountEUR",
+            "operator": "greater",
+            "value": "1000"
+          }
+        ]
+      },
+      "text": "If (Payload.AmountEUR > 1000) Then\n  Return True\nEnd If",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "1001"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "999"
+          },
+          "result": false
+        }
+      ],
+      "seed": true,
+      "abstraction": {
+        "function": 1,
+        "key": null,
+        "parameters": null,
+        "order": 1,
+        "searchValue": 30,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleThirdAndFifthAmount1Week",
+      "kind": "abstraction",
+      "form": "coder",
+      "name": "ExampleThirdAndFifthAmount1Week",
+      "description": "Demonstrates picking records by position with the cursor: the sum of the third and the fifth transaction of the account in the week, oldest first, and Exit For stops the walk at the fifth so the rest are never read. Compare PatternThirdAmount1Day. Typology: positional analysis. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "coder",
+        "cursor-position",
+        "exit-for"
+      ],
+      "text": "Matched = Cursor.Position = 3 Or Cursor.Position = 5\nIf Cursor.Position >= 5 Then Exit For",
+      "behaviour": [],
+      "seed": true,
+      "abstraction": {
+        "function": 3,
+        "key": "AmountEUR",
+        "parameters": null,
+        "order": 1,
+        "searchValue": 7,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleDeclinesSinceLastApproval",
+      "kind": "abstraction",
+      "form": "coder",
+      "name": "ExampleDeclinesSinceLastApproval",
+      "description": "Demonstrates descending order with an early exit: the walk starts at the most recent transaction and Exit For stops at the first approval, so the count is the run of declines since the account was last approved. Typology: card testing. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "coder",
+        "descending-order",
+        "exit-for"
+      ],
+      "text": "If Payload.ResponseCode = \"0\" Then Exit For\nMatched = True",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.ResponseCode": "05"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.ResponseCode": "0"
+          },
+          "result": false
+        }
+      ],
+      "seed": true,
+      "abstraction": {
+        "function": 1,
+        "key": null,
+        "parameters": null,
+        "order": 2,
+        "searchValue": 7,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleApprovedSpendSkippingCurrent",
+      "kind": "abstraction",
+      "form": "coder",
+      "name": "ExampleApprovedSpendSkippingCurrent",
+      "description": "Demonstrates skipping records with Continue For: the current transaction and every decline are skipped, so the sum is what the account had approved in the day before this payment. Compare PatternSumBeforeThisOne1Day. Typology: velocity. Taxonomy type: Velocity and Volume.",
+      "demonstrates": [
+        "coder",
+        "continue-for"
+      ],
+      "text": "If Cursor.IsCurrent Then Continue For\nIf Payload.ResponseCode <> \"0\" Then Continue For\nMatched = True",
+      "behaviour": [],
+      "seed": true,
+      "abstraction": {
+        "function": 3,
+        "key": "AmountEUR",
+        "parameters": null,
+        "order": 1,
+        "searchValue": 1,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleAverageApprovedTicket1Week",
+      "kind": "abstraction",
+      "form": "coder",
+      "name": "ExampleAverageApprovedTicket1Week",
+      "description": "Demonstrates a Cursor.Result accumulator with Static variables: a running total and a running count of approved transactions kept along the walk, and Cursor.Result set to their mean, read through the Cursor result function. Typology: behavioural baseline. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "cursor-result",
+        "static"
+      ],
+      "text": "Static total As Double = 0\nStatic count As Integer = 0\nIf Payload.ResponseCode <> \"0\" Then Continue For\ntotal = total + Payload.AmountEUR\ncount = count + 1\nCursor.Result = total / count",
+      "behaviour": [],
+      "seed": true,
+      "abstraction": {
+        "function": 46,
+        "key": null,
+        "parameters": null,
+        "order": 1,
+        "searchValue": 7,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleRecentForeignPosition1Week",
+      "kind": "abstraction",
+      "form": "coder",
+      "name": "ExampleRecentForeignPosition1Week",
+      "description": "Demonstrates descending order with Cursor.Result and an early exit: newest first, the position of the most recent transaction billed outside Ireland, so 1 means this very payment and 4 means three home payments since. Typology: cross-border. Taxonomy type: Event Sequencing.",
+      "demonstrates": [
+        "coder",
+        "descending-order",
+        "cursor-result",
+        "exit-for"
+      ],
+      "text": "If Payload.BillingCountry <> \"IE\" Then\n  Cursor.Result = Cursor.Position\n  Exit For\nEnd If",
+      "behaviour": [],
+      "seed": true,
+      "abstraction": {
+        "function": 46,
+        "key": null,
+        "parameters": null,
+        "order": 2,
+        "searchValue": 7,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleConvertedLargeCount1Day",
+      "kind": "abstraction",
+      "form": "coder",
+      "name": "ExampleConvertedLargeCount1Day",
+      "description": "Demonstrates a Dim variable in an abstraction rule: a value worked out once per record and then tested, here a converted payment above 500 euro. Typology: conversion abuse. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "dim"
+      ],
+      "text": "Dim converted As Boolean = Payload.IsCurrencyConverted\nMatched = converted And Payload.AmountEUR > 500",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.IsCurrencyConverted": "True",
+            "Payload.AmountEUR": "600"
+          },
+          "result": true
+        },
+        {
+          "inputs": {
+            "Payload.IsCurrencyConverted": "False",
+            "Payload.AmountEUR": "600"
+          },
+          "result": false
+        }
+      ],
+      "seed": true,
+      "abstraction": {
+        "function": 1,
+        "key": null,
+        "parameters": null,
+        "order": 1,
+        "searchValue": 1,
+        "searchInterval": "d"
+      }
+    },
+    {
+      "key": "ExampleApprovedShareWithZeroGuard",
+      "kind": "calculation",
+      "form": "coder",
+      "name": "ExampleApprovedShareWithZeroGuard",
+      "description": "Demonstrates an abstraction calculation with a zero guard: the approved share of the volume of the account, and 0 when there is no volume at all, so the division never runs on nothing. Typology: behavioural baseline. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "calculation",
+        "zero-guard"
+      ],
+      "text": "If Abstraction.ResponseCodeEqual0Volume + Abstraction.NotResponseCodeEqual0Volume = 0 Then\n  Return 0\nEnd If\nReturn Abstraction.ResponseCodeEqual0Volume / (Abstraction.ResponseCodeEqual0Volume + Abstraction.NotResponseCodeEqual0Volume)",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "30",
+            "Abstraction.NotResponseCodeEqual0Volume": "70"
+          },
+          "result": 0.3
+        },
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "0",
+            "Abstraction.NotResponseCodeEqual0Volume": "0"
+          },
+          "result": 0
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleDeclineShareCalculation",
+      "kind": "calculation",
+      "form": "coder",
+      "name": "ExampleDeclineShareCalculation",
+      "description": "Demonstrates an abstraction calculation with the ShareOfSumWith step: the declined share of the volume, ZeroIfUndefined turning an empty pair into 0. Typology: card testing. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "calculation"
+      ],
+      "text": "Return Abstraction.NotResponseCodeEqual0Volume.ShareOfSumWith(Abstraction.ResponseCodeEqual0Volume).ZeroIfUndefined()",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "25",
+            "Abstraction.NotResponseCodeEqual0Volume": "75"
+          },
+          "result": 0.75
+        },
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "0",
+            "Abstraction.NotResponseCodeEqual0Volume": "0"
+          },
+          "result": 0
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleAverageTicketCalculation",
+      "kind": "calculation",
+      "form": "coder",
+      "name": "ExampleAverageTicketCalculation",
+      "description": "Demonstrates an abstraction calculation for the average ticket: the approved volume divided by the number of transactions in the counter, guarded against an empty counter. Typology: behavioural baseline. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "calculation",
+        "zero-guard"
+      ],
+      "text": "If TTLCounter.TtlCounterAll = 0 Then\n  Return 0\nEnd If\nReturn Abstraction.ResponseCodeEqual0Volume / TTLCounter.TtlCounterAll",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "500",
+            "TTLCounter.TtlCounterAll": "4"
+          },
+          "result": 125
+        },
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "500",
+            "TTLCounter.TtlCounterAll": "0"
+          },
+          "result": 0
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleUndefinedRatioCalculation",
+      "kind": "calculation",
+      "form": "coder",
+      "name": "ExampleUndefinedRatioCalculation",
+      "description": "Demonstrates an abstraction calculation that is undefined on purpose: with RatioOf an empty denominator gives NaN, which fails every comparison in the rules that read it, so they fail closed. Typology: behavioural baseline. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "calculation",
+        "nan"
+      ],
+      "text": "Return Abstraction.NotResponseCodeEqual0Volume.RatioOf(Abstraction.ResponseCodeEqual0Volume)",
+      "behaviour": [
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "50",
+            "Abstraction.NotResponseCodeEqual0Volume": "100"
+          },
+          "result": 2
+        },
+        {
+          "inputs": {
+            "Abstraction.ResponseCodeEqual0Volume": "0",
+            "Abstraction.NotResponseCodeEqual0Volume": "0"
+          },
+          "result": "NaN"
+        }
+      ],
+      "seed": true
+    },
+    {
+      "key": "ExampleCountryCurrencyFunction",
+      "kind": "inline",
+      "form": "coder",
+      "name": "ExampleCountryCurrencyFunction",
+      "description": "Demonstrates an inline function that derives text: the billing country and currency joined with a dash, such as IE-EUR, so rules compare one value instead of two, and an empty text when there is no email address to tie the payment to. Typology: currency mismatch. Taxonomy type: Cardinality (Same and Different).",
+      "demonstrates": [
+        "coder",
+        "inline-function",
+        "string"
+      ],
+      "text": "If Payload.Email.Contains(\"@\") Then\n  Return Payload.BillingCountry & \"-\" & Payload.Currency\nEnd If\nReturn \"\"",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.Email": "a@example.com",
+            "Payload.BillingCountry": "IE",
+            "Payload.Currency": "EUR"
+          },
+          "result": "IE-EUR"
+        },
+        {
+          "inputs": {
+            "Payload.Email": "none",
+            "Payload.BillingCountry": "IE",
+            "Payload.Currency": "EUR"
+          },
+          "result": ""
+        }
+      ],
+      "seed": true,
+      "returnDataTypeId": 1
+    },
+    {
+      "key": "ExampleAmountBandFunction",
+      "kind": "inline",
+      "form": "coder",
+      "name": "ExampleAmountBandFunction",
+      "description": "Demonstrates an inline function that derives a number: an amount band from 1 to 4 that rules can test with one comparison instead of repeating the limits. Typology: behavioural baseline. Taxonomy type: Behavioral Baseline and Ratio.",
+      "demonstrates": [
+        "coder",
+        "inline-function",
+        "number"
+      ],
+      "text": "If Payload.AmountEUR < 100 Then\n  Return 1\nElseIf Payload.AmountEUR < 1000 Then\n  Return 2\nElseIf Payload.AmountEUR < 10000 Then\n  Return 3\nEnd If\nReturn 4",
+      "behaviour": [
+        {
+          "inputs": {
+            "Payload.AmountEUR": "50"
+          },
+          "result": 1
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "5000"
+          },
+          "result": 3
+        },
+        {
+          "inputs": {
+            "Payload.AmountEUR": "50000"
+          },
+          "result": 4
+        }
+      ],
+      "seed": true,
+      "returnDataTypeId": 3
+    }
+  ]
+}

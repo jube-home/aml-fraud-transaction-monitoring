@@ -20,7 +20,7 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceErrorH
     using System.Threading.Tasks;
     using Accord.Statistics.Visualizations;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
 
     public class GetExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramQuery
     {

@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -25,6 +26,7 @@ using Xunit.Abstractions;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class Accuracy(ITestOutputHelper testOutputHelper)
     {
         internal static double AssertAccuracy(int countCorrect, int countRows, double passThreshold)
@@ -67,6 +69,7 @@ namespace Jube.Test.Exhaustive
             httpClientHandler.MaxConnectionsPerServer = 30;
             httpClientHandler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;
 
+            // ReSharper disable once ShortLivedHttpClient
             using var client = new HttpClient(httpClientHandler);
             client.Timeout = TimeSpan.FromMilliseconds(httpTimeout);
 
@@ -86,7 +89,7 @@ namespace Jube.Test.Exhaustive
 
                 for (var j = 0; j < fields.Count; j++)
                 {
-                    model.Add(fields[j], double.Parse(splits[j]));
+                    model.Add(fields[j], double.Parse(splits[j], CultureInfo.InvariantCulture));
                 }
 
                 var request = new HttpRequestMessage
@@ -100,7 +103,7 @@ namespace Jube.Test.Exhaustive
                 var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
                 response.EnsureSuccessStatusCode();
 
-                var recall = double.Parse(await response.Content.ReadAsStringAsync());
+                var recall = double.Parse(await response.Content.ReadAsStringAsync(), CultureInfo.InvariantCulture);
 
                 if ((recall > 0.5 ? 1 : 0) == (int)model["Abstraction.Dependent"])
                 {

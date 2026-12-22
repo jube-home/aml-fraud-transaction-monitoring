@@ -111,9 +111,9 @@ namespace Jube.Charting.More
 
         public HeatmapChart Build()
         {
-            var strings = this.rows;
-            var second = this.columns;
-            var doubles = this.values;
+            var strings = rows;
+            var second = columns;
+            var doubles = values;
             var square = false;
 
             if (nodes is not null)
@@ -122,12 +122,9 @@ namespace Jube.Charting.More
                 ChartLimits.Cells((long)nodes.Length * nodes.Length);
                 var index = new Dictionary<string, int>();
 
-                for (var i = 0; i < nodes.Length; i++)
+                if (nodes.Where((node, i) => !index.TryAdd(node, i)).Any())
                 {
-                    if (!index.TryAdd(nodes[i], i))
-                    {
-                        throw new ChartSpecificationException("Node names must be unique.");
-                    }
+                    throw new ChartSpecificationException("Node names must be unique.");
                 }
 
                 var matrix = Enumerable.Range(0, nodes.Length).Select(_ => new double[nodes.Length]).ToArray();
@@ -196,10 +193,12 @@ namespace Jube.Charting.More
                 }
                 else
                 {
-                    rowOrder = HierarchicalOrder.OrderRows([.. doubles.Select(r => (IReadOnlyList<double>)r)]);
+                    rowOrder = HierarchicalOrder.OrderRows([
+                        .. doubles.Select<double[], IReadOnlyList<double>>(r => r)
+                    ]);
 
                     var transposed = Enumerable.Range(0, second.Length)
-                        .Select(c => (IReadOnlyList<double>)[.. doubles.Select(r => r[c])]).ToArray();
+                        .Select<int, IReadOnlyList<double>>(c => [.. doubles.Select(r => r[c])]).ToArray();
 
                     columnOrder = HierarchicalOrder.OrderRows(transposed);
                 }

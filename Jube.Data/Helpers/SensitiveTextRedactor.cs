@@ -23,7 +23,7 @@ namespace Jube.Data.Helpers
         private static readonly TimeSpan timeout = TimeSpan.FromMilliseconds(250);
 
         private static readonly Regex keyValue = new(
-            @"(?<key>\b(?:password|passwd|pwd|passfile|sslpassword|secret|client_secret|api[_-]?key|access[_-]?key|auth[_-]?token|token|masterauth|requirepass)\b[""']?\s*[=:]\s*)(?<value>'(?:[^']|'')*'|""[^""]*""|[^\s;,&'"")]+)",
+            """(?<key>\b(?:password|passwd|pwd|passfile|sslpassword|secret|client_secret|api[_-]?key|access[_-]?key|auth[_-]?token|token|masterauth|requirepass)\b["']?\s*[=:]\s*)(?<value>'(?:[^']|'')*'|"[^"]*"|[^\s;,&'")]+)""",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, timeout);
 
         private static readonly Regex sqlPassword = new(
@@ -31,7 +31,7 @@ namespace Jube.Data.Helpers
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline, timeout);
 
         private static readonly Regex urlUserInfo = new(
-            @"(?<scheme>[a-z][a-z0-9+.-]*://[^\s:/@'""]*:)(?<value>[^\s@/'""]+)(?=@)",
+            """(?<scheme>[a-z][a-z0-9+.-]*://[^\s:/@'"]*:)(?<value>[^\s@/'"]+)(?=@)""",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, timeout);
 
         private static readonly Regex bearerToken = new(@"(?<key>\bbearer\s+)(?<value>[A-Za-z0-9._~+/=-]{8,})",
@@ -73,7 +73,7 @@ namespace Jube.Data.Helpers
             }
         }
 
-        public static string RedactRedisCommand(string command)
+        public static string RedactRespCommand(string command)
         {
             if (string.IsNullOrEmpty(command))
             {
@@ -124,7 +124,7 @@ namespace Jube.Data.Helpers
             return Redact(string.Join(' ', tokens));
         }
 
-        public static string RedactRedisKeyName(string commandName, string keyName)
+        public static string RedactRespKeyName(string commandName, string keyName)
         {
             if (string.IsNullOrEmpty(keyName) || string.IsNullOrEmpty(commandName))
             {

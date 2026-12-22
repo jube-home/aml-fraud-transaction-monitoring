@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,15 +19,29 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Response headers the application adds to every HTTP response. Configuration, not observability.")]
+    [PrimaryKeyConstraint("PK_HttpResponseHeader")]
     public class HttpResponseHeader
     {
-        [Column]
-        [Identity]
-        [Key(0)]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
         public long Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Header { get; set; }
-        [Column] [Nullable] [Key(2)] public string Value { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [NotNull]
+        [Key(1)]
+        public string Header { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [NotNull]
+        [Key(2)]
+        public string Value { get; set; }
     }
 }

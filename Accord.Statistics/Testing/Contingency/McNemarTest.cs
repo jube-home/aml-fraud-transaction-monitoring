@@ -88,7 +88,7 @@ namespace Accord.Statistics.Testing
 
             var chiSquare = u * u / (b + c);
 
-            var df = 1;
+            const int df = 1;
 
             Compute(chiSquare, df);
         }

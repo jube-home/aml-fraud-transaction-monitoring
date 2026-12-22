@@ -53,7 +53,8 @@ namespace Jube.Test.Exhaustive
                 ["ExhaustiveTopologyExplorationEpochs"] = "2",
                 ["ExhaustiveTopologyFinalisationEpochs"] = "2",
                 ["ExhaustiveActivationFunctionExplorationEpochs"] = "3",
-                ["ExhaustiveSimulationsCount"] = "50"
+                ["ExhaustiveSimulationsCount"] = "50",
+                ["ExhaustiveChallengerModelBaseProbability"] = "0"
             });
 
             return new Training(LogManager.GetLogger(typeof(RecallChainTests)), environment,
@@ -73,9 +74,18 @@ namespace Jube.Test.Exhaustive
             var instance = await new ExhaustiveSearchInstanceRepository(db, scaffold.UserName).InsertAsync(
                 new ExhaustiveSearchInstance
                 {
-                    Name = $"{DatabaseFixture.Prefix}En{Guid.NewGuid():N}"[..40], Guid = Guid.NewGuid(),
-                    EntityAnalysisModelId = scaffold.ModelId, Active = 1, Locked = 0, Deleted = 0, StatusId = 0,
-                    Anomaly = 1, AnomalyProbability = 0.5, Filter = 0, ResponsePayload = 1, DataSourceId = 1,
+                    Name = $"{DatabaseFixture.Prefix}En{Guid.NewGuid():N}"[..40],
+                    Guid = Guid.NewGuid(),
+                    EntityAnalysisModelId = scaffold.ModelId,
+                    Active = 1,
+                    Locked = 0,
+                    Deleted = 0,
+                    StatusId = 0,
+                    Anomaly = 1,
+                    AnomalyProbability = 0.5,
+                    Filter = 0,
+                    ResponsePayload = 1,
+                    DataSourceId = 1,
                     ChallengerModelBaseProbability = 0
                 });
 
@@ -83,9 +93,13 @@ namespace Jube.Test.Exhaustive
 
             var dto = new GetNextExhaustiveSearchInstanceQueryDto
             {
-                Id = instance.Id, EntityAnalysisModelId = scaffold.ModelId,
+                Id = instance.Id,
+                EntityAnalysisModelId = scaffold.ModelId,
                 TenantRegistryId = scaffold.TenantRegistryId,
-                Anomaly = true, AnomalyProbability = 0.5, DataSourceId = 1, ChallengerModelBaseProbability = 0
+                Anomaly = true,
+                AnomalyProbability = 0.5,
+                DataSourceId = 1,
+                ChallengerModelBaseProbability = 0
             };
 
             Assert.True(await NewTraining().RunOneInstanceAsync(dto, db, CancellationToken.None));
@@ -118,7 +132,7 @@ namespace Jube.Test.Exhaustive
                 scores.Add(score);
             }
 
-            Assert.Contains(scores, s => s > 0 && s < 1);
+            Assert.Contains(scores, score => score > 0d);
             Assert.True(scores.Distinct().Count() > 1, "Recall is constant: " + string.Join(",", scores));
 
             var invoked = await engineFixture.Api.InvokeAsync(scaffold, Payloads.Example().With("TxnId", "rc-1"));

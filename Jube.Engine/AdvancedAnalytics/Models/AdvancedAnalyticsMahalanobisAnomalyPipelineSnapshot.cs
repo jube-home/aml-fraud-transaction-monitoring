@@ -93,12 +93,9 @@ namespace Jube.Engine.AdvancedAnalytics.Models
                 throw new AdvancedAnalyticsSnapshotException("Snapshot standard deviations must not be negative.");
             }
 
-            foreach (var row in InverseCovariance)
+            if (InverseCovariance.Any(row => row.Any(v => double.IsNaN(v) || double.IsInfinity(v))))
             {
-                if (row.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
-                {
-                    throw new AdvancedAnalyticsSnapshotException("Snapshot 'InverseCovariance' must be finite.");
-                }
+                throw new AdvancedAnalyticsSnapshotException("Snapshot 'InverseCovariance' must be finite.");
             }
 
             for (var i = 0; i < d; i++)

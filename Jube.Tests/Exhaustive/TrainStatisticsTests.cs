@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainStatisticsTests
     {
         private static Dictionary<int, Variable> Vars(int count)

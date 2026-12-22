@@ -120,14 +120,11 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please pass the 'data' matrix to the Learn method instead.")]
         public PrincipalComponentAnalysis(double[][] data, AnalysisMethod method = AnalysisMethod.Center)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             if (data.Length == 0)
             {
-                throw new ArgumentException("Data matrix cannot be empty.", "data");
+                throw new ArgumentException("Data matrix cannot be empty.", nameof(data));
             }
 
             var cols = data[0].Length;
@@ -135,7 +132,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (data[i].Length != cols)
                 {
-                    throw new DimensionMismatchException("data",
+                    throw new DimensionMismatchException(nameof(data),
                         "Matrix must be rectangular. The vector at position " + i +
                         " has a different length than other vectors");
                 }
@@ -158,10 +155,7 @@ namespace Accord.Statistics.Analysis
         [Obsolete("Please pass the 'data' matrix to the Learn method instead.")]
         public PrincipalComponentAnalysis(double[,] data, AnalysisMethod method = AnalysisMethod.Center)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             source = data;
             Method = (PrincipalComponentMethod)method;
@@ -337,7 +331,7 @@ namespace Accord.Statistics.Analysis
         {
             NumberOfInputs = x.Columns();
 
-            if (Method == PrincipalComponentMethod.Center || Method == PrincipalComponentMethod.Standardize)
+            if (Method is PrincipalComponentMethod.Center or PrincipalComponentMethod.Standardize)
             {
                 if (weights == null)
                 {
@@ -393,8 +387,7 @@ namespace Accord.Statistics.Analysis
                     ComponentVectors = Jagged.Transpose(evd.Eigenvectors);
                 }
             }
-            else if (Method == PrincipalComponentMethod.CovarianceMatrix
-                     || Method == PrincipalComponentMethod.CorrelationMatrix)
+            else if (Method is PrincipalComponentMethod.CovarianceMatrix or PrincipalComponentMethod.CorrelationMatrix)
             {
                 if (weights != null)
                 {
@@ -431,7 +424,7 @@ namespace Accord.Statistics.Analysis
         private MultivariateLinearRegression CreateRegression()
         {
             var weights = ComponentVectors;
-            if (Method == PrincipalComponentMethod.Standardize || Method == PrincipalComponentMethod.CorrelationMatrix)
+            if (Method is PrincipalComponentMethod.Standardize or PrincipalComponentMethod.CorrelationMatrix)
             {
                 weights = weights.Divide(StandardDeviations, (VectorType)0);
             }
@@ -467,10 +460,7 @@ namespace Accord.Statistics.Analysis
         /// <param name="data">The pca transformed data.</param>
         public virtual double[][] Revert(double[][] data)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             var rows = data.Rows();
             var cols = data.Columns();
@@ -492,7 +482,7 @@ namespace Accord.Statistics.Analysis
 
             // if the data has been standardized or centered,
             //  we need to revert those operations as well
-            if (Method == PrincipalComponentMethod.Standardize || Method == PrincipalComponentMethod.CorrelationMatrix)
+            if (Method is PrincipalComponentMethod.Standardize or PrincipalComponentMethod.CorrelationMatrix)
             {
                 reversion.Multiply(StandardDeviations, (VectorType)0, reversion);
             }
@@ -519,7 +509,7 @@ namespace Accord.Statistics.Analysis
             var result = matrix.Center(Means, inPlace);
 
             // Check if we also have to standardize our data (convert to Z Scores).
-            if (Method == PrincipalComponentMethod.Standardize || Method == PrincipalComponentMethod.CorrelationMatrix)
+            if (Method is PrincipalComponentMethod.Standardize or PrincipalComponentMethod.CorrelationMatrix)
             {
                 // Yes. Divide by standard deviation
                 result.Standardize(StandardDeviations, true);
@@ -546,7 +536,7 @@ namespace Accord.Statistics.Analysis
             var result = matrix.Center(Means, inPlace);
 
             // Check if we also have to standardize our data (convert to Z Scores).
-            if (Method == PrincipalComponentMethod.Standardize || Method == PrincipalComponentMethod.CorrelationMatrix)
+            if (Method is PrincipalComponentMethod.Standardize or PrincipalComponentMethod.CorrelationMatrix)
             {
                 // Yes. Divide by standard deviation
                 result.Standardize(StandardDeviations, true);
@@ -569,27 +559,23 @@ namespace Accord.Statistics.Analysis
         /// <param name="covariance">The covariance matrix of the data.</param>
         public static PrincipalComponentAnalysis FromCovarianceMatrix(double[] mean, double[,] covariance)
         {
-            if (mean == null)
-            {
-                throw new ArgumentNullException("mean");
-            }
+            ArgumentNullException.ThrowIfNull(mean);
 
-            if (covariance == null)
-            {
-                throw new ArgumentNullException("covariance");
-            }
+            ArgumentNullException.ThrowIfNull(covariance);
 
             if (covariance.GetLength(0) != covariance.GetLength(1))
             {
                 throw new NonSymmetricMatrixException("Covariance matrix must be symmetric");
             }
 
-            var pca = new PrincipalComponentAnalysis(PrincipalComponentMethod.CovarianceMatrix);
-            pca.Means = mean;
-            pca.covarianceMatrix = covariance;
-            pca.onlyCovarianceMatrixAvailable = true;
-            pca.NumberOfInputs = covariance.GetLength(0);
-            pca.NumberOfOutputs = covariance.GetLength(0);
+            var pca = new PrincipalComponentAnalysis(PrincipalComponentMethod.CovarianceMatrix)
+            {
+                Means = mean,
+                covarianceMatrix = covariance,
+                onlyCovarianceMatrixAvailable = true,
+                NumberOfInputs = covariance.GetLength(0),
+                NumberOfOutputs = covariance.GetLength(0)
+            };
             return pca;
         }
 
@@ -612,13 +598,15 @@ namespace Accord.Statistics.Analysis
                 throw new NonSymmetricMatrixException("Correlation matrix must be symmetric");
             }
 
-            var pca = new PrincipalComponentAnalysis(PrincipalComponentMethod.CorrelationMatrix);
-            pca.Means = mean;
-            pca.StandardDeviations = stdDev;
-            pca.covarianceMatrix = correlation;
-            pca.onlyCovarianceMatrixAvailable = true;
-            pca.NumberOfInputs = correlation.GetLength(0);
-            pca.NumberOfOutputs = correlation.GetLength(0);
+            var pca = new PrincipalComponentAnalysis(PrincipalComponentMethod.CorrelationMatrix)
+            {
+                Means = mean,
+                StandardDeviations = stdDev,
+                covarianceMatrix = correlation,
+                onlyCovarianceMatrixAvailable = true,
+                NumberOfInputs = correlation.GetLength(0),
+                NumberOfOutputs = correlation.GetLength(0)
+            };
             return pca;
         }
 
@@ -640,12 +628,14 @@ namespace Accord.Statistics.Analysis
                 throw new NonSymmetricMatrixException("Correlation matrix must be symmetric");
             }
 
-            var pca = new PrincipalComponentAnalysis(PrincipalComponentMethod.KernelMatrix);
-            pca.Means = mean;
-            pca.StandardDeviations = stdDev;
-            pca.covarianceMatrix = kernelMatrix;
-            pca.onlyCovarianceMatrixAvailable = true;
-            pca.NumberOfInputs = mean.GetLength(0);
+            var pca = new PrincipalComponentAnalysis(PrincipalComponentMethod.KernelMatrix)
+            {
+                Means = mean,
+                StandardDeviations = stdDev,
+                covarianceMatrix = kernelMatrix,
+                onlyCovarianceMatrixAvailable = true,
+                NumberOfInputs = mean.GetLength(0)
+            };
             return pca;
         }
 
@@ -685,7 +675,7 @@ namespace Accord.Statistics.Analysis
         /// <param name="index">The component index.</param>
         internal PrincipalComponent(BasePrincipalComponentAnalysis analysis, int index)
         {
-            this.Index = index;
+            Index = index;
             Analysis = analysis;
         }
 

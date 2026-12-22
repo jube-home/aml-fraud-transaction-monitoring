@@ -101,11 +101,13 @@ namespace Jube.Dictionary.Fuzzy
             {
                 var gram = b.Substring(i, 2);
 
-                if (counts.TryGetValue(gram, out var remaining) && remaining > 0)
+                if (!(counts.TryGetValue(gram, out var remaining) && remaining > 0))
                 {
-                    counts[gram] = remaining - 1;
-                    intersection++;
+                    continue;
                 }
+
+                counts[gram] = remaining - 1;
+                intersection++;
             }
 
             return 2d * intersection / (a.Length - 1 + b.Length - 1);
@@ -179,18 +181,22 @@ namespace Jube.Dictionary.Fuzzy
 
                     var score = JaroWinkler(token, longer[i]);
 
-                    if (score > best)
+                    if (!(score > best))
                     {
-                        best = score;
-                        bestIndex = i;
+                        continue;
                     }
+
+                    best = score;
+                    bestIndex = i;
                 }
 
-                if (bestIndex >= 0)
+                if (bestIndex < 0)
                 {
-                    used[bestIndex] = true;
-                    total += best;
+                    continue;
                 }
+
+                used[bestIndex] = true;
+                total += best;
             }
 
             return total / longer.Length;

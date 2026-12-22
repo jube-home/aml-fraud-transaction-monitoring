@@ -29,7 +29,10 @@ namespace Jube.Service.AskJoobyConversation
         AskJoobyOpenCorporatesCallRepository openCorporatesCallRepository,
         int? askJoobyConversationId,
         int tenantRegistryId,
-        string userName) : IRunRecorder
+        string userName,
+        string? settingsStamp = null,
+        AskJoobyTurnEventRepository? turnEventRepository = null,
+        string? promptAdditionsHash = null) : IRunRecorder
     {
         private int? askJoobyRoutingId;
 
@@ -50,10 +53,24 @@ namespace Jube.Service.AskJoobyConversation
                 Depth = depth,
                 Task = task,
                 AskJoobyRoutingId = depth == 0 ? askJoobyRoutingId : null,
+                SettingsStamp = depth == 0 ? settingsStamp : null,
+                PromptAdditionsHash = depth == 0 ? promptAdditionsHash : null,
                 CreatedUser = userName
             }, token).ConfigureAwait(false);
 
             return run.Id.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public async Task RecordTurnEventAsync(string runId, int kindId, string detailJson,
+            CancellationToken token = default)
+        {
+            if (turnEventRepository is null)
+            {
+                return;
+            }
+
+            await turnEventRepository.InsertAsync(tenantRegistryId, int.Parse(runId, CultureInfo.InvariantCulture),
+                (AskJoobyTurnEventKind)kindId, detailJson, userName, token).ConfigureAwait(false);
         }
 
         public Task CompleteRunAsync(string runId, string status, string? result, long durationMs,
@@ -61,6 +78,40 @@ namespace Jube.Service.AskJoobyConversation
         {
             return runRepository.CompleteAsync(int.Parse(runId, CultureInfo.InvariantCulture),
                 (byte)MapStatus(status), result, durationMs, token);
+        }
+
+        public Task RecordStopReasonAsync(string runId, int stopReasonId, CancellationToken token = default)
+        {
+            return runRepository.UpdateStopReasonAsync(int.Parse(runId, CultureInfo.InvariantCulture),
+                (byte)stopReasonId, token);
+        }
+
+        public Task RecordPlanAlignmentAsync(string runId, int planAlignmentId, int? planStepNumber,
+            CancellationToken token = default)
+        {
+            return runRepository.UpdatePlanAlignmentAsync(int.Parse(runId, CultureInfo.InvariantCulture),
+                (byte)planAlignmentId, planStepNumber, token);
+        }
+
+        public async Task<int?> StartToolCallAsync(string runId, string toolName, string? argumentsJson,
+            CancellationToken token = default)
+        {
+            var row = await toolCallRepository.InsertAsync(new AskJoobyToolCall
+            {
+                AskJoobyRunId = int.Parse(runId, CultureInfo.InvariantCulture),
+                ToolName = toolName,
+                Arguments = argumentsJson,
+                StatusId = (byte)AskJoobyToolCallStatus.Running
+            }, token).ConfigureAwait(false);
+
+            return row.Id;
+        }
+
+        public Task CompleteToolCallAsync(int toolCallId, string? result, string status, long durationMs,
+            CancellationToken token = default)
+        {
+            return toolCallRepository.CompleteAsync(toolCallId, result, (byte)MapToolCallStatus(status), durationMs,
+                token);
         }
 
         public Task RecordToolCallAsync(string runId, string toolName, string? argumentsJson, string? result,
@@ -156,6 +207,11 @@ namespace Jube.Service.AskJoobyConversation
             }
 
             var lowered = model.ToLowerInvariant();
+
+            if (lowered.Contains("qwen3-reranker-0.6b"))
+            {
+                return AskJoobyModelType.Qwen3Reranker06B;
+            }
 
             if (lowered.Contains("bge-reranker"))
             {

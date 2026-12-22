@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220429125011)]
-    public class AddPermissionSpecificationTable : Migration
+    public class AddPermissionSpecificationTable : AnnouncedMigration
     {
         public override void Up()
         {
@@ -37,16 +38,19 @@ namespace Jube.Migrations.Baseline
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 11, Name = "Read Write Sanction" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 12, Name = "Read Write TTL Counter" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 13, Name = "Read Write Abstraction Rule" });
-            Insert.IntoTable("PermissionSpecification").Row(new { Id = 14, Name = "Read Write Abstraction Calculation" });
+            Insert.IntoTable("PermissionSpecification")
+                .Row(new { Id = 14, Name = "Read Write Abstraction Calculation" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 15, Name = "Read Write HTTP Adaptation" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 16, Name = "Read Write Exhaustive" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 17, Name = "Read Write Activation Rule" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 18, Name = "Read Write Case Workflow" });
-            Insert.IntoTable("PermissionSpecification").Row(new { Id = 19, Name = "Read Write Cases Workflows Status" });
+            Insert.IntoTable("PermissionSpecification")
+                .Row(new { Id = 19, Name = "Read Write Cases Workflows Status" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 20, Name = "Read Write Case Workflow XPath" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 21, Name = "Read Write Cases Workflow Form" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 22, Name = "Read Write Cases Workflow Action" });
-            Insert.IntoTable("PermissionSpecification").Row(new { Id = 23, Name = "Read Write Cases Workflow Display" });
+            Insert.IntoTable("PermissionSpecification")
+                .Row(new { Id = 23, Name = "Read Write Cases Workflow Display" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 24, Name = "Read Write Cases Workflow Macro" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 25, Name = "Read Write Cases Workflow Filter" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 26, Name = "Read Write Reprocessing" });
@@ -58,7 +62,8 @@ namespace Jube.Migrations.Baseline
                 .Row(new { Id = 31, Name = "Read Write Visualisation Administration" });
             Insert.IntoTable("PermissionSpecification")
                 .Row(new { Id = 32, Name = "Read Write Visualisation Parameter Administration" });
-            Insert.IntoTable("PermissionSpecification").Row(new { Id = 33, Name = "Read Write Visualisation Datasource" });
+            Insert.IntoTable("PermissionSpecification")
+                .Row(new { Id = 33, Name = "Read Write Visualisation Datasource" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 34, Name = "Read Write Security Role" });
             Insert.IntoTable("PermissionSpecification").Row(new { Id = 35, Name = "Read Write Security User" });
             Insert.IntoTable("PermissionSpecification")

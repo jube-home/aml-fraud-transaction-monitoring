@@ -35,7 +35,7 @@ namespace Jube.Charting.Diagrams
             int maxColumns = 3)
         {
             var columns = Math.Min(panels, maxColumns);
-            var gap = 12.0;
+            const double gap = 12.0;
             var available = Math.Max(optionsWidth - 2 * ChartCanvas.Pad - 8, columns * minCell + (columns - 1) * gap);
             var cell = (available - (columns - 1) * gap) / columns;
             var rows = (panels + columns - 1) / columns;

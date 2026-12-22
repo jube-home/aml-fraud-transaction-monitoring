@@ -202,7 +202,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     var c = alpha[row];
                     for (var j = 0; j < rref.Length; j++)
                     {
-                        alpha[j] = alpha[j] + c * rref[j][row];
+                        alpha[j] += c * rref[j][row];
                     }
 
                     alpha[row] = 0;

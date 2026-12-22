@@ -11,9 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System.Threading;
-using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
@@ -61,7 +60,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value =
                     context.EntityAnalysisModel.Counters.MaxResponseElevation;
 
-                Interlocked.Increment(ref context.EntityAnalysisModel.Counters.ResponseElevationValueLimitCounter);
+                if (context.Effects.Allows(ReplayEffect.ModelCounters))
+                {
+                    Interlocked.Increment(ref context.EntityAnalysisModel.Counters
+                        .ResponseElevationValueLimitCounter);
+                }
 
                 context.TraceLog(
                     $"the response elevation exceeds the maximum allowed in the model of {context.EntityAnalysisModel.Counters.MaxResponseElevation}, so has been truncated to {context.EntityAnalysisModel.Counters.MaxResponseElevation} and the Response Elevation Value Limit Counter incremented.");
@@ -74,8 +77,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value =
                         context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit;
 
-                    Interlocked.Increment(ref context.EntityAnalysisModel.Counters
-                        .ResponseElevationFrequencyLimitCounter);
+                    if (context.Effects.Allows(ReplayEffect.ModelCounters))
+                    {
+                        Interlocked.Increment(ref context.EntityAnalysisModel.Counters
+                            .ResponseElevationValueGatewayLimitCounter);
+                    }
 
                     context.TraceLog(
                         $"the response elevation exceeds the maximum allowed in the gateway rule of {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit}, so has been truncated and the Response Elevation Value Gateway Limit counter incremented.");
@@ -121,23 +127,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
             context.TraceLog(
                 $"response elevation for activation rule {evaluateActivationRule.Id} updated the response elevation to {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation}.");
-
-            if (context.EntityAnalysisModel.Flags.EnableResponseElevationLimit)
-            {
-                context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Enqueue(new ResponseElevation
-                {
-                    CreatedDate = DateTime.UtcNow,
-                    Value = context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value
-                });
-
-                context.TraceLog(
-                    $"has noted the response elevation date on the counter queue. There are {context.EntityAnalysisModel.ConcurrentQueues.ActivationWatcherCountJournal.Count} in queue.");
-            }
-            else
-            {
-                context.TraceLog(
-                    $"does not have response elevation limit enabled, so has not noted the response elevation date.");
-            }
         }
     }
 }

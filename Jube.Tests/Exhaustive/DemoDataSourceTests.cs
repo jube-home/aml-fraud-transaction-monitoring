@@ -24,12 +24,14 @@ using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Xunit;
 using Jube.Data.Query.GetNextExhaustiveSearchInstanceQuery;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public class DemoDataSourceTests(DatabaseFixture fx)
     {
@@ -43,19 +45,26 @@ namespace Jube.Test.Exhaustive
         {
             var values = new Dictionary<string, string> { ["ConnectionString"] = ConnectionString };
 
-            if (extra != null)
+            if (extra == null)
             {
-                foreach (var pair in extra)
-                {
-                    values[pair.Key] = pair.Value;
-                }
+                return Build();
             }
 
-            return new Training(LogManager.GetLogger(typeof(DemoDataSourceTests)),
-                TestDynamicEnvironment.Create(values), new JsonSerializationHelper())
+            foreach (var pair in extra)
             {
-                seeded = new Random(1), pollDelay = TimeSpan.FromMilliseconds(20)
-            };
+                values[pair.Key] = pair.Value;
+            }
+
+            return Build();
+
+            Training Build()
+            {
+                return new Training(LogManager.GetLogger(typeof(DemoDataSourceTests)),
+                    TestDynamicEnvironment.Create(values), new JsonSerializationHelper())
+                {
+                    seeded = new Random(1), pollDelay = TimeSpan.FromMilliseconds(20)
+                };
+            }
         }
 
         private async Task<(int ModelId, int TenantId, int InstanceId)> NewStoppedInstanceAsync(byte dataSource)

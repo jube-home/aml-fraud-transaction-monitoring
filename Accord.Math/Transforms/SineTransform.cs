@@ -69,7 +69,7 @@ namespace Accord.Math
                 double sum = 0;
                 for (var i = 1; i < data.Length + 1; i++)
                 {
-                    sum += data[i - 1] * System.Math.Sin(System.Math.PI * (k * i / (data.Length + 1.0)));
+                    sum += data[i - 1] * System.Math.Sin(System.Math.PI * ((double)k * i / (data.Length + 1.0)));
                 }
 
                 result[k - 1] = sum;
@@ -95,7 +95,7 @@ namespace Accord.Math
                 double sum = 0;
                 for (var i = 1; i < data.Length + 1; i++)
                 {
-                    sum += data[i - 1] * System.Math.Sin(System.Math.PI * (k * i / (data.Length + 1.0)));
+                    sum += data[i - 1] * System.Math.Sin(System.Math.PI * ((double)k * i / (data.Length + 1.0)));
                 }
 
                 result[k - 1] = sum * inverse;

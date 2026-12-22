@@ -29,6 +29,7 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -66,6 +67,7 @@ namespace Jube.Test.AskJooby
                     .Select(w => w.Id).ToListAsync();
 
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
+                await dbContext.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
 
                 await dbContext.AskJoobyRun
@@ -115,7 +117,7 @@ namespace Jube.Test.AskJooby
             var items = new List<string>();
 
             await foreach (var item in service.SendMessageAsync(
-                               conversationId, "also check the other account", null, null, CancellationToken.None))
+                               conversationId, "also check the other account", token: CancellationToken.None))
             {
                 items.Add(item.Kind);
             }
@@ -150,7 +152,7 @@ namespace Jube.Test.AskJooby
                 turnTracker: turnTracker);
 
             await foreach (var _ in service.SendMessageAsync(
-                               conversationId, "what is a Bite?", null, null, CancellationToken.None))
+                               conversationId, "what is a Bite?", token: CancellationToken.None))
             {
             }
 
@@ -200,7 +202,7 @@ namespace Jube.Test.AskJooby
                 guidanceExchange: exchange);
 
             await foreach (var _ in service.SendMessageAsync(
-                               conversationId, "look at suspicious accounts", null, null, CancellationToken.None))
+                               conversationId, "look at suspicious accounts", token: CancellationToken.None))
             {
             }
 

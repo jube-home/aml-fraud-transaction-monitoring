@@ -1,0 +1,6 @@
+name: Jube CodeQL configuration
+queries:
+  - uses: security-and-quality
+query-filters:
+  - exclude:
+      id: cs/useless-cast-to-self

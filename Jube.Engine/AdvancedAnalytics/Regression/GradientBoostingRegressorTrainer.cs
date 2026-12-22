@@ -138,18 +138,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             var validationDesign = validationX.Select(Design).ToArray();
             var testDesign = testX.Select(Design).ToArray();
@@ -212,30 +200,10 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 ? [.. importance.Select(v => v / importanceSum)]
                 : importance;
 
-            double[] Predictions(double[][] design)
-            {
-                var result = new double[design.Length];
-
-                for (var i = 0; i < design.Length; i++)
-                {
-                    var value = baseValue;
-
-                    foreach (var tree in trees)
-                    {
-                        value += options.LearningRate * tree.Predict(design[i]);
-                    }
-
-                    result[i] = value;
-                }
-
-                return result;
-            }
-
-            var trainPredicted = prediction;
             var validationPredicted = Predictions(validationDesign);
             var testPredicted = Predictions(testDesign);
 
-            var trainMetrics = Metrics("Train", trainY, trainPredicted, variableCount);
+            var trainMetrics = Metrics("Train", trainY, prediction, variableCount);
             var validationMetrics = Metrics("Validation", validationY, validationPredicted, variableCount);
             var testMetrics = Metrics("Test", testY, testPredicted, variableCount);
 
@@ -326,6 +294,31 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return design;
+            }
+
+            double[] Predictions(double[][] design)
+            {
+                var result = new double[design.Length];
+
+                for (var i = 0; i < design.Length; i++)
+                {
+                    result[i] = trees.Aggregate(baseValue,
+                        (current, tree) => current + options.LearningRate * tree.Predict(design[i]));
+                }
+
+                return result;
+            }
         }
 
         private static GradientBoostingRegressorTree BuildTree(double[][] design, double[] target, int[] rows,
@@ -336,6 +329,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var left = new List<int>();
             var right = new List<int>();
             var value = new List<double>();
+
+            BuildNode(rows, 0);
+
+            return new GradientBoostingRegressorTree([.. featureIndex], [.. threshold], [.. left],
+                [.. right], [.. value]);
 
             int BuildNode(int[] nodeRows, int depth)
             {
@@ -392,14 +390,16 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         var rightSse = SumSquares(rightRows, target, rightMean);
                         var gain = parentSse - leftSse - rightSse;
 
-                        if (gain > bestGain + 1e-12)
+                        if (!(gain > bestGain + 1e-12))
                         {
-                            bestGain = gain;
-                            bestFeature = feature;
-                            bestThreshold = candidateThreshold;
-                            bestLeftRows = leftRows;
-                            bestRightRows = rightRows;
+                            continue;
                         }
+
+                        bestGain = gain;
+                        bestFeature = feature;
+                        bestThreshold = candidateThreshold;
+                        bestLeftRows = leftRows;
+                        bestRightRows = rightRows;
                     }
                 }
 
@@ -419,24 +419,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
                 return nodeIndex;
             }
-
-            BuildNode(rows, 0);
-
-            return new GradientBoostingRegressorTree([.. featureIndex], [.. threshold], [.. left],
-                [.. right], [.. value]);
         }
 
         private static double SumSquares(int[] rows, double[] target, double mean)
         {
-            var sse = 0d;
-
-            foreach (var i in rows)
-            {
-                var d = target[i] - mean;
-                sse += d * d;
-            }
-
-            return sse;
+            return rows.Select(i => target[i] - mean).Sum(d => d * d);
         }
 
         private static int[] SampleRows(Random random, int total, int count)

@@ -125,18 +125,18 @@ namespace Accord.MachineLearning.VectorMachines
         /// </exception>
         public override double[] ToWeights()
         {
-            if (!(Kernel is Linear))
+            if (Kernel is not Linear)
             {
                 throw new InvalidOperationException();
             }
 
             var w = new double[NumberOfInputs + 1];
 
-            for (var i = 0; i < SupportVectors.Length; i++)
+            foreach (var supportVector in SupportVectors)
             {
-                for (var j = 0; j < SupportVectors[i].Length; j++)
+                for (var j = 0; j < supportVector.Length; j++)
                 {
-                    w[j + 1] += SupportVectors[i][j];
+                    w[j + 1] += supportVector[j];
                 }
             }
 
@@ -153,11 +153,13 @@ namespace Accord.MachineLearning.VectorMachines
         /// </returns>
         public override object Clone()
         {
-            var clone = new SupportVectorMachine<TKernel>(NumberOfInputs, Kernel);
-            clone.SupportVectors = Matrix.MemberwiseClone(SupportVectors);
-            clone.Weights = (double[])Weights.Clone();
-            clone.IsProbabilistic = IsProbabilistic;
-            clone.Threshold = Threshold;
+            var clone = new SupportVectorMachine<TKernel>(NumberOfInputs, Kernel)
+            {
+                SupportVectors = Matrix.MemberwiseClone(SupportVectors),
+                Weights = (double[])Weights.Clone(),
+                IsProbabilistic = IsProbabilistic,
+                Threshold = Threshold
+            };
             return clone;
         }
     }

@@ -21,5 +21,8 @@ namespace Jube.Resources
         public const string DistanceInvalid = nameof(DistanceInvalid);
         public const string MaxDistanceRatioInvalid = nameof(MaxDistanceRatioInvalid);
         public const string MaxCoverageRatioInvalid = nameof(MaxCoverageRatioInvalid);
+        public const string MatchAlgorithmInvalid = nameof(MatchAlgorithmInvalid);
+        public const string MinimumSimilarityInvalid = nameof(MinimumSimilarityInvalid);
+        public const string TransliterateInvalid = nameof(TransliterateInvalid);
     }
 }

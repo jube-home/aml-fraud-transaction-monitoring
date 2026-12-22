@@ -31,16 +31,16 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         public AdvancedAnalyticsKernelSupportVectorClassifierTrainingValidator(IStringLocalizer localiser,
             Func<int, CancellationToken, Task<bool>> instanceVisible)
         {
-            RuleFor(p => p.AdvancedAnalyticsInstanceId)
+            RuleFor(p => p.AskJoobyAnalyticsInstanceId)
                 .GreaterThan(0)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.InstanceIdInvalid])
                 .WithErrorCode("InstanceIdInvalid");
 
-            RuleFor(p => p.AdvancedAnalyticsInstanceId)
-                .MustAsync((id, cancellation) => instanceVisible(id, cancellation))
+            RuleFor(p => p.AskJoobyAnalyticsInstanceId)
+                .MustAsync(instanceVisible)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.InstanceNotFound])
                 .WithErrorCode("InstanceNotFound")
-                .When(p => p.AdvancedAnalyticsInstanceId > 0);
+                .When(p => p.AskJoobyAnalyticsInstanceId > 0);
 
             RuleFor(p => p.ModelName)
                 .NotEmpty()
@@ -162,7 +162,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 .When(p => Fraction(p.ValidationFraction) && Fraction(p.TestFraction));
 
             RuleFor(p => p.DecisionThreshold)
-                .Must(t => !t.HasValue || (double.IsFinite(t.Value) && t.Value >= 0 && t.Value <= 1))
+                .Must(t => !t.HasValue || (double.IsFinite(t.Value) && t.Value is >= 0 and <= 1))
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.ThresholdInvalid])
                 .WithErrorCode("ThresholdInvalid");
         }
@@ -174,7 +174,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
         private static bool Fraction(double value)
         {
-            return double.IsFinite(value) && value >= 0 && value < 1;
+            return double.IsFinite(value) && value is >= 0 and < 1;
         }
     }
 }

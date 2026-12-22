@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Repository.Models;
+using Jube.Dto.Options;
 using System;
 
 // ReSharper disable ClassNeverInstantiated.Global

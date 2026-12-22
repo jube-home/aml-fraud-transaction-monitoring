@@ -132,10 +132,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </param>
         public GeneralDiscreteDistribution(bool logarithm, params double[] probabilities)
         {
-            if (probabilities == null)
-            {
-                throw new ArgumentNullException("probabilities");
-            }
+            ArgumentNullException.ThrowIfNull(probabilities);
 
             if (probabilities.Length < 2)
             {
@@ -159,10 +156,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </param>
         public GeneralDiscreteDistribution(int start, params double[] probabilities)
         {
-            if (probabilities == null)
-            {
-                throw new ArgumentNullException("probabilities");
-            }
+            ArgumentNullException.ThrowIfNull(probabilities);
 
             if (probabilities.Length < 2)
             {
@@ -268,7 +262,7 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 if (!probabilities.DimensionEquals(value))
                 {
-                    throw new DimensionMismatchException("value");
+                    throw new DimensionMismatchException(nameof(value));
                 }
 
                 probabilities = value;
@@ -339,11 +333,11 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (weights == null)
             {
-                for (var i = 0; i < observations.Length; i++)
+                foreach (var observation in observations)
                 {
-                    for (var j = 0; j < observations[i].Length; j++)
+                    for (var j = 0; j < observation.Length; j++)
                     {
-                        p[j] += observations[i][j];
+                        p[j] += observation[j];
                     }
                 }
             }
@@ -352,7 +346,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 if (observations.Length != weights.Length)
                 {
                     throw new ArgumentException("The weight vector should have the same size as the observations",
-                        "weights");
+                        nameof(weights));
                 }
 
                 for (var i = 0; i < observations.Length; i++)
@@ -492,9 +486,9 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (weights == null)
             {
-                for (var i = 0; i < observations.Length; i++)
+                foreach (var observation in observations)
                 {
-                    var j = observations[i] - Minimum;
+                    var j = observation - Minimum;
                     p[j]++;
                 }
             }
@@ -503,7 +497,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 if (observations.Length != weights.Length)
                 {
                     throw new ArgumentException("The weight vector should have the same size as the observations",
-                        "weights");
+                        nameof(weights));
                 }
 
                 for (var i = 0; i < observations.Length; i++)
@@ -672,10 +666,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (!mode.HasValue)
-                {
-                    mode = probabilities.ArgMax();
-                }
+                mode ??= probabilities.ArgMax();
 
                 return mode.Value;
             }
@@ -694,16 +685,16 @@ namespace Accord.Statistics.Distributions.Univariate
                     entropy = 0.0;
                     if (log)
                     {
-                        for (var i = 0; i < probabilities.Length; i++)
+                        foreach (var probability in probabilities)
                         {
-                            entropy -= System.Math.Exp(probabilities[i]) * System.Math.Log(probabilities[i]);
+                            entropy -= System.Math.Exp(probability) * System.Math.Log(probability);
                         }
                     }
                     else
                     {
-                        for (var i = 0; i < probabilities.Length; i++)
+                        foreach (var probability in probabilities)
                         {
-                            entropy -= probabilities[i] * System.Math.Log(probabilities[i]);
+                            entropy -= probability * System.Math.Log(probability);
                         }
                     }
                 }
@@ -721,13 +712,15 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override object Clone()
         {
-            var c = new GeneralDiscreteDistribution();
-            c.probabilities = (double[])probabilities.Clone();
-            c.Minimum = Minimum;
-            c.mean = mean;
-            c.entropy = entropy;
-            c.variance = variance;
-            c.log = log;
+            var c = new GeneralDiscreteDistribution
+            {
+                probabilities = (double[])probabilities.Clone(),
+                Minimum = Minimum,
+                mean = mean,
+                entropy = entropy,
+                variance = variance,
+                log = log
+            };
             return c;
         }
 
@@ -746,7 +739,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (a > b)
             {
-                throw new ArgumentOutOfRangeException("b",
+                throw new ArgumentOutOfRangeException(nameof(b),
                     "The starting number a must be lower than b.");
             }
 
@@ -816,12 +809,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             var value = k - Minimum;
 
-            if (log)
-            {
-                return System.Math.Exp(probabilities[value]);
-            }
-
-            return probabilities[value];
+            return log ? System.Math.Exp(probabilities[value]) : probabilities[value];
         }
 
         /// <summary>
@@ -841,12 +829,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             var value = k - Minimum;
 
-            if (log)
-            {
-                return probabilities[value];
-            }
-
-            return System.Math.Log(probabilities[value]);
+            return log ? probabilities[value] : System.Math.Log(probabilities[value]);
         }
 
         /// <summary>
@@ -867,7 +850,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var discreteOptions = options as GeneralDiscreteOptions;
             if (options != null && discreteOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, discreteOptions);
@@ -891,7 +874,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var discreteOptions = options as GeneralDiscreteOptions;
             if (options != null && discreteOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, discreteOptions);
@@ -1112,7 +1095,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (cumulativeSum < 1e-100)
             {
-                throw new ArgumentException("All probabilities are zero.", "probabilities");
+                throw new ArgumentException("All probabilities are zero.", nameof(probabilities));
             }
 
             throw new InvalidOperationException(
@@ -1133,12 +1116,9 @@ namespace Accord.Statistics.Distributions.Univariate
             var provider = new CSharpArrayFormatProvider(formatProvider,
                 false, false);
 
-            if (log)
-            {
-                return string.Format("Categorical(x; p = log({0}))", probabilities.ToString(format, provider));
-            }
-
-            return string.Format("Categorical(x; p = {0})", probabilities.ToString(format, provider));
+            return log
+                ? $"Categorical(x; p = log({probabilities.ToString(format, provider)}))"
+                : $"Categorical(x; p = {probabilities.ToString(format, provider)})";
         }
 
         /// <summary>

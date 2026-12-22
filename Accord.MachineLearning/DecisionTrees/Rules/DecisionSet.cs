@@ -65,7 +65,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         /// </summary>
         public DecisionSet()
         {
-            rules = new HashSet<DecisionRule>();
+            rules = [];
         }
 
         /// <summary>

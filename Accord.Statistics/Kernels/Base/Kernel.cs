@@ -55,10 +55,7 @@ namespace Accord.Statistics.Kernels
         public static double[,] ToMatrix<TKernel, TInput>(this TKernel kernel, TInput[] x, double[,] result = null)
             where TKernel : IKernel<TInput>
         {
-            if (result == null)
-            {
-                result = new double[x.Length, x.Length];
-            }
+            result ??= new double[x.Length, x.Length];
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -89,10 +86,7 @@ namespace Accord.Statistics.Kernels
             double[,] result = null)
             where TKernel : IKernel<TInput>
         {
-            if (result == null)
-            {
-                result = new double[x.Length, y.Length];
-            }
+            result ??= new double[x.Length, y.Length];
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -118,10 +112,7 @@ namespace Accord.Statistics.Kernels
         public static double[][] ToJagged<TKernel, TInput>(this TKernel kernel, TInput[] x, double[][] result = null)
             where TKernel : IKernel<TInput>
         {
-            if (result == null)
-            {
-                result = Jagged.Create<double>(x.Length, x.Length);
-            }
+            result ??= Jagged.Create<double>(x.Length, x.Length);
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -152,10 +143,7 @@ namespace Accord.Statistics.Kernels
             double[][] result = null)
             where TKernel : IKernel<TInput>
         {
-            if (result == null)
-            {
-                result = Jagged.Create<double>(x.Length, y.Length);
-            }
+            result ??= Jagged.Create<double>(x.Length, y.Length);
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -184,9 +172,9 @@ namespace Accord.Statistics.Kernels
             // divided by the trace of the input sample kernel matrix.
 
             var sum = 0.0;
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var input in inputs)
             {
-                sum += kernel.Function(inputs[i], inputs[i]);
+                sum += kernel.Function(input, input);
 
                 if (double.IsNaN(sum))
                 {
@@ -342,10 +330,7 @@ namespace Accord.Statistics.Kernels
         /// <param name="result">The array where to store results.</param>
         public static double[,] Center(double[,] kernelMatrix, double[,] result = null)
         {
-            if (result == null)
-            {
-                result = Matrix.CreateAs(kernelMatrix);
-            }
+            result ??= Matrix.CreateAs(kernelMatrix);
 
             var rowMean = kernelMatrix.Mean(1);
 #if DEBUG
@@ -379,10 +364,7 @@ namespace Accord.Statistics.Kernels
         public static double[][] Center(double[][] kernelMatrix, out double[] rowMean, out double mean,
             double[][] result = null)
         {
-            if (result == null)
-            {
-                result = Jagged.CreateAs(kernelMatrix);
-            }
+            result ??= Jagged.CreateAs(kernelMatrix);
 
             rowMean = kernelMatrix.Mean(1);
 #if DEBUG
@@ -415,10 +397,7 @@ namespace Accord.Statistics.Kernels
         /// <param name="result">The array where to store results.</param>
         public static double[,] Center(double[,] kernelMatrix, double[] rowMean, double mean, double[,] result = null)
         {
-            if (result == null)
-            {
-                result = Matrix.CreateAs(kernelMatrix);
-            }
+            result ??= Matrix.CreateAs(kernelMatrix);
 
             var rows = kernelMatrix.Rows();
             var cols = kernelMatrix.Columns();
@@ -445,10 +424,7 @@ namespace Accord.Statistics.Kernels
         public static double[][] Center(double[][] kernelMatrix, double[] rowMean, double mean,
             double[][] result = null)
         {
-            if (result == null)
-            {
-                result = Jagged.CreateAs(kernelMatrix);
-            }
+            result ??= Jagged.CreateAs(kernelMatrix);
 
 #if DEBUG
             var r = Center(kernelMatrix.ToMatrix(), rowMean, mean);

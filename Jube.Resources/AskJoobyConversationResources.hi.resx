@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपको यह कार्रवाई करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>यह कार्रवाई करने के लिए आपको साइन इन होना चाहिए।</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>बातचीत नहीं मिली।</value>
+  </data>
+    <data name="TitleMaxLength" xml:space="preserve">
+    <value>शीर्षक अधिकतम {0} अक्षरों का होना चाहिए।</value>
+  </data>
+    <data name="FileNotFound" xml:space="preserve">
+    <value>फ़ाइल नहीं मिली।</value>
+  </data>
+    <data name="FileTooLarge" xml:space="preserve">
+    <value>फ़ाइलें अधिकतम {0} MB की होनी चाहिए।</value>
+  </data>
+    <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>इस प्रकार की फ़ाइल की अनुमति नहीं है।</value>
+  </data>
+    <data name="EmptyReply" xml:space="preserve">
+    <value>Jooby को उत्तर नहीं मिला। दोबारा पूछें या प्रश्न बदलकर पूछें।</value>
+  </data>
+    <data name="NoInferenceBackend" xml:space="preserve">
+    <value>मैं Jooby हूँ। {0} Bites, {1} Trails, {2} Saltlicks, {3} विशेषज्ञ Joobriks और {4} Yokes उपलब्ध हैं, लेकिन अभी कोई इन्फरेंस बैकएंड कॉन्फ़िगर नहीं है, इसलिए इनमें से कुछ भी नहीं चल रहा। AskJoobyApiEndpoint, AskJoobyModel और AskJoobyApiKey सेट करें और EnableAskJooby को True करें, तब मैं तैयार हूँ।</value>
+  </data>
+    <data name="StreamFailed" xml:space="preserve">
+    <value>उत्तर पूरा नहीं हो सका। कृपया पुनः प्रयास करें।</value>
+  </data>
+    <data name="ApprovalSummary" xml:space="preserve">
+    <value>Jooby {0} के ज़रिए बदलाव करना चाहता है और पहले आपकी मंज़ूरी चाहिए। अभी कुछ नहीं बदला गया है।</value>
+  </data>
+    <data name="ApprovalNotFound" xml:space="preserve">
+    <value>यह मंज़ूरी अनुरोध नहीं मिला या इस पर पहले ही निर्णय हो चुका है।</value>
+  </data>
+    <data name="RateLimited" xml:space="preserve">
+    <value>आप संदेश बहुत तेज़ी से भेज रहे हैं या बहुत से उत्तर चल रहे हैं। कृपया थोड़ा रुकें और फिर प्रयास करें।</value>
+  </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>धन्यवाद। इस उत्तर को ऐसे चिह्नित किया गया है कि यह आपने जो माँगा था वह नहीं है, ताकि इसे देखा जा सके।</value>
+  </data>
+    <data name="FileNameRequired" xml:space="preserve">
+    <value>फ़ाइल का नाम आवश्यक है।</value>
+  </data>
+    <data name="FileNameMaxLength" xml:space="preserve">
+    <value>फ़ाइल का नाम अधिकतम {0} वर्णों का हो सकता है।</value>
+  </data>
+    <data name="FileEmpty" xml:space="preserve">
+    <value>फ़ाइल खाली है।</value>
+  </data>
+    <data name="FileContentMismatch" xml:space="preserve">
+    <value>फ़ाइल की सामग्री उसके नाम से मेल नहीं खाती, या उस प्रकार की फ़ाइल की अनुमति नहीं है।</value>
+  </data>
+    <data name="TooManyFiles" xml:space="preserve">
+    <value>एक संदेश में अधिकतम {0} फ़ाइलें हो सकती हैं।</value>
+  </data>
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>इस बातचीत में पहले से अधिकतम संलग्नक मौजूद हैं: {0} एमबी।</value>
+  </data>
+    <data name="ImageUnreadable" xml:space="preserve">
+    <value>चित्र पढ़ा नहीं जा सका।</value>
+  </data>
+    <data name="ImageTooLarge" xml:space="preserve">
+    <value>चित्र बहुत बड़ा है: अधिकतम {0} मिलियन पिक्सेल।</value>
+  </data>
+    <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>चित्र संलग्नक बंद हैं।</value>
+  </data>
+    <data name="FileScanUnavailable" xml:space="preserve">
+    <value>फ़ाइल की मैलवेयर जाँच नहीं हो सकी। बाद में फिर प्रयास करें।</value>
+  </data>
+    <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>मैलवेयर स्कैनर ने फ़ाइल अस्वीकार कर दी।</value>
+  </data>
+    <data name="PdfEncrypted" xml:space="preserve">
+    <value>PDF पासवर्ड से सुरक्षित है।</value>
+  </data>
+    <data name="PdfTooManyPages" xml:space="preserve">
+    <value>PDF में बहुत अधिक पृष्ठ हैं: अधिकतम {0}।</value>
+  </data>
+    <data name="PdfUnreadable" xml:space="preserve">
+    <value>PDF पढ़ी नहीं जा सकी।</value>
+  </data>
+    <data name="PdfEmpty" xml:space="preserve">
+    <value>PDF में पढ़ने योग्य पाठ या चित्र नहीं हैं।</value>
+  </data>
+    <data name="PdfTimedOut" xml:space="preserve">
+    <value>PDF पढ़ने में बहुत अधिक समय लगा।</value>
+  </data>
+    <data name="PdfBusy" xml:space="preserve">
+    <value>अभी बहुत अधिक फ़ाइलें पढ़ी जा रही हैं। फिर प्रयास करें।</value>
+  </data>
+</root>

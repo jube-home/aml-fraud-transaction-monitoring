@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="decision-review.Name" xml:space="preserve">
+        <value>Tinjau dan putuskan</value>
+    </data>
+    <data name="decision-review.Description" xml:space="preserve">
+        <value>Satu orang selain pemohon meninjau permintaan keputusan dan menyetujui atau menolaknya. Tujuh hari tanpa tinjauan membuatnya kedaluwarsa.</value>
+    </data>
+    <data name="decision-two-reviews.Name" xml:space="preserve">
+        <value>Dua tinjauan lalu putuskan</value>
+    </data>
+    <data name="decision-two-reviews.Description" xml:space="preserve">
+        <value>Dua orang berbeda meninjau permintaan keputusan secara berurutan; salah satu dapat menolak dan keduanya harus menyetujui sebelum diterapkan.</value>
+    </data>
+    <data name="approval-review.Name" xml:space="preserve">
+        <value>Setujui perubahan</value>
+    </data>
+    <data name="approval-review.Description" xml:space="preserve">
+        <value>Satu orang selain pembuat meninjau perubahan model dan menyetujui atau menolaknya melalui layanan persetujuan biasa.</value>
+    </data>
+    <data name="escalate-on-breach.Name" xml:space="preserve">
+        <value>Eskalasi saat pelanggaran</value>
+    </data>
+    <data name="escalate-on-breach.Description" xml:space="preserve">
+        <value>Saat butir daftar periksa kasus melewati tingkat layanan, tugas untuk peran Administrator atau Process Reviewer meninjau pelanggaran dalam empat jam kerja.</value>
+    </data>
+    <data name="request-information.Name" xml:space="preserve">
+        <value>Minta informasi</value>
+    </data>
+    <data name="request-information.Description" xml:space="preserve">
+        <value>Tugas meminta informasi tentang kasus lalu menunggu balasan; pesan information-received memulai tinjauan dan tiga hari tanpa jawaban memulai pengingat.</value>
+    </data>
+    <data name="triage-new-case.Name" xml:space="preserve">
+        <value>Triase kasus baru</value>
+    </data>
+    <data name="triage-new-case.Description" xml:space="preserve">
+        <value>Mencari antrean tinjauan kasus baru di tabel keputusan review_routing menurut prioritas dan membuat tugas tinjauan dengan waktu lebih singkat untuk kasus senior.</value>
+    </data>
+    <data name="platform-health-review.Name" xml:space="preserve">
+        <value>Tinjauan kesehatan platform</value>
+    </data>
+    <data name="platform-health-review.Description" xml:space="preserve">
+        <value>Menanyakan kesehatan mesin proses kepada agen Process Observer untuk penyewa ini; balasan harus diawali VERDICT: OK, DEGRADED atau CRITICAL. Memerlukan Ask Jooby aktif.</value>
+    </data>
+    <data name="review_routing.Name" xml:space="preserve">
+        <value>Perutean tinjauan</value>
+    </data>
+    <data name="review_routing.Description" xml:space="preserve">
+        <value>Tabel keputusan yang menamai antrean tinjauan kasus dari prioritasnya: 4 ke atas senior, selebihnya standar. Sesuaikan dengan penyewa lalu ajukan dan setujui.</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Name" xml:space="preserve">
+        <value>Putuskan kecocokan sanksi</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Description" xml:space="preserve">
+        <value>Seseorang memutuskan apakah kecocokan sanksi itu nyata; kecocokan terkonfirmasi diperiksa orang kedua. Mulai manual pada kasus dengan temuan penyaringan.</value>
+    </data>
+    <data name="source-of-funds-request.Name" xml:space="preserve">
+        <value>Minta sumber dana</value>
+    </data>
+    <data name="source-of-funds-request.Description" xml:space="preserve">
+        <value>Meminta nasabah membuktikan asal dana, menunggu balasan atau mengingatkan setelah lima hari, lalu seseorang menilai apakah sumbernya terjelaskan.</value>
+    </data>
+    <data name="enhanced-due-diligence.Name" xml:space="preserve">
+        <value>Uji tuntas yang ditingkatkan</value>
+    </data>
+    <data name="enhanced-due-diligence.Description" xml:space="preserve">
+        <value>Mengumpulkan bukti tambahan nasabah berisiko tinggi, menilai risiko dan memutuskan mempertahankan, membatasi atau mengakhiri hubungan, dengan persetujuan senior sebelum mengakhiri.</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Name" xml:space="preserve">
+        <value>Tinjau media negatif dan PEP</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Description" xml:space="preserve">
+        <value>Seseorang meninjau temuan penyaringan untuk media negatif atau keterpaparan politik, menilai tingkat keseriusan dan meminta persetujuan senior bila serius.</value>
+    </data>
+    <data name="periodic-kyc-refresh.Name" xml:space="preserve">
+        <value>Segarkan data nasabah berkala</value>
+    </data>
+    <data name="periodic-kyc-refresh.Description" xml:space="preserve">
+        <value>Meminta dokumen terbaru saat tanggal tinjauan tiba, mengingatkan setelah empat belas hari, lalu seseorang memperbarui profil dan penyelia memilih peringkat bila risiko berubah.</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Name" xml:space="preserve">
+        <value>Ajukan laporan aktivitas mencurigakan</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Description" xml:space="preserve">
+        <value>Seseorang menyusun laporan, orang kedua menyetujuinya untuk diajukan, mengembalikannya atau memutuskan tidak mengajukan; pengajuan dicatat dalam sehari.</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Name" xml:space="preserve">
+        <value>Konfirmasi penipuan kartu dengan nasabah</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Description" xml:space="preserve">
+        <value>Seseorang menghubungi pemegang kartu tentang transaksi kartu yang ditandai. Penyangkalan memblokir kartu, tanpa jawaban diulang setelah dua jam, konfirmasi menutup kasus.</value>
+    </data>
+    <data name="chargeback-handling.Name" xml:space="preserve">
+        <value>Tangani chargeback</value>
+    </data>
+    <data name="chargeback-handling.Description" xml:space="preserve">
+        <value>Seseorang memutuskan menerima atau menyanggah chargeback, menyusun bukti, menunggu tanggapan pedagang dan memutuskan hasilnya.</value>
+    </data>
+    <data name="dormant-account-reactivation.Name" xml:space="preserve">
+        <value>Aktifkan kembali rekening dorman</value>
+    </data>
+    <data name="dormant-account-reactivation.Description" xml:space="preserve">
+        <value>Seseorang memverifikasi identitas nasabah setelah aktivitas pada rekening dorman dan penyelia menyetujui atau menolak pengaktifan kembali.</value>
+    </data>
+    <data name="model-change-control.Name" xml:space="preserve">
+        <value>Kendalikan perubahan model</value>
+    </data>
+    <data name="model-change-control.Description" xml:space="preserve">
+        <value>Tinjauan teknis lalu pengesahan risiko oleh dua orang berbeda sebelum perubahan model disetujui. Pasang pada model sebagai pengganti Setujui perubahan.</value>
+    </data>
+    <data name="rule-tuning-approval.Name" xml:space="preserve">
+        <value>Setujui penyetelan aturan</value>
+    </data>
+    <data name="rule-tuning-approval.Description" xml:space="preserve">
+        <value>Mencatat bukti backtest untuk usulan perubahan ambang aturan, lalu penyelia menyetujui, menolak atau menyetujui uji coba.</value>
+    </data>
+    <data name="case-qa-sampling.Name" xml:space="preserve">
+        <value>Ambil sampel kasus untuk mutu</value>
+    </data>
+    <data name="case-qa-sampling.Description" xml:space="preserve">
+        <value>Penyelia menilai kasus sampel terhadap standar dan bila kurang, kasus diperbaiki atau pembinaan yang diberikan dicatat.</value>
+    </data>
+    <data name="alert-backlog-escalation.Name" xml:space="preserve">
+        <value>Eskalasi peringatan yang belum ditangani</value>
+    </data>
+    <data name="alert-backlog-escalation.Description" xml:space="preserve">
+        <value>Peringatan harus ditangani dalam dua menit pada salinan pelatihan ini. Setelah tiga puluh menit penyelia menugaskan ulang atau mengeskalasinya.</value>
+    </data>
+    <data name="payment-hold-decision.Name" xml:space="preserve">
+        <value>Putuskan pembayaran yang ditahan</value>
+    </data>
+    <data name="payment-hold-decision.Description" xml:space="preserve">
+        <value>Mendaftar pembayaran yang ditahan pada kasus, lalu dua orang berbeda meninjau permintaan melepas atau menolak; keduanya harus menyetujui.</value>
+    </data>
+    <data name="intake-form-routing.Name" xml:space="preserve">
+        <value>Formulir penerimaan lalu rutekan</value>
+    </data>
+    <data name="intake-form-routing.Description" xml:space="preserve">
+        <value>Seseorang mengisi formulir penerimaan pada kasus. Jawaban menjadi variabel proses dan menentukan tinjauan mendesak dalam satu jam atau rutin dalam sehari.</value>
+    </data>
+    <data name="case-evidence-snapshot.Name" xml:space="preserve">
+        <value>Ambil rekam jepret bukti</value>
+    </data>
+    <data name="case-evidence-snapshot.Description" xml:space="preserve">
+        <value>Membaca ringkasan kasus dan mencari kasus serupa tanpa keterlibatan orang, sehingga kasus membawa catatan apa yang diketahui Jube. Selesai dalam hitungan detik.</value>
+    </data>
+    <data name="case-summary-by-language-model.Name" xml:space="preserve">
+        <value>Ringkas kasus dengan model bahasa</value>
+    </data>
+    <data name="case-summary-by-language-model.Description" xml:space="preserve">
+        <value>Meminta model bahasa membuat ringkasan singkat dan tingkat urgensi kasus baru lalu menyerahkan yang mendesak kepada penyelia. Pasang pada peristiwa Case created.</value>
+    </data>
+</root>

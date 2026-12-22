@@ -117,54 +117,62 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var evaluation = CheckEvaluationTimes(evaluationTimes, false);
             var z = CategoricalGuards.TwoSidedZ(confidenceLevel);
             var names = g.Distinct().OrderBy(n => n, StringComparer.Ordinal).ToArray();
-            var summaries = new List<GroupSurvivalSummary>();
-
-            foreach (var name in names)
-            {
-                var members = Enumerable.Range(0, t.Length).Where(i => g[i] == name).ToArray();
-                var gt = members.Select(i => t[i]).ToArray();
-                var ge = members.Select(i => e[i]).ToArray();
-                var steps = SurvivalMath.Steps(gt, ge);
-
-                summaries.Add(new GroupSurvivalSummary
+            List<GroupSurvivalSummary> summaries =
+            [
+                .. names.Select(name =>
                 {
-                    Group = name,
-                    Subjects = gt.Length,
-                    Events = ge.Sum(),
-                    Censored = gt.Length - ge.Sum(),
-                    LowerQuartileTime = SurvivalMath.Quantile(steps, 0.75),
-                    MedianSurvivalTime = SurvivalMath.Quantile(steps, 0.5),
-                    MedianLower = SurvivalMath.BoundQuantile(steps, 0.5, z, intervalMethod, true),
-                    MedianUpper = SurvivalMath.BoundQuantile(steps, 0.5, z, intervalMethod, false),
-                    UpperQuartileTime = SurvivalMath.Quantile(steps, 0.25),
-                    MaximumObservedTime = gt.Max(),
-                    SurvivalAtEvaluationTimes = evaluation.Select(time => PointAt(steps, gt, time, z, intervalMethod))
-                        .ToArray()
-                });
-            }
+                    var members = Enumerable.Range(0, t.Length).Where(i => g[i] == name).ToArray();
+                    var gt = members.Select(i => t[i]).ToArray();
+                    var ge = members.Select(i => e[i]).ToArray();
+                    var steps = SurvivalMath.Steps(gt, ge);
+
+                    return new GroupSurvivalSummary
+                    {
+                        Group = name,
+                        Subjects = gt.Length,
+                        Events = ge.Sum(),
+                        Censored = gt.Length - ge.Sum(),
+                        LowerQuartileTime = SurvivalMath.Quantile(steps, 0.75),
+                        MedianSurvivalTime = SurvivalMath.Quantile(steps, 0.5),
+                        MedianLower = SurvivalMath.BoundQuantile(steps, 0.5, z, intervalMethod, true),
+                        MedianUpper = SurvivalMath.BoundQuantile(steps, 0.5, z, intervalMethod, false),
+                        UpperQuartileTime = SurvivalMath.Quantile(steps, 0.25),
+                        MaximumObservedTime = gt.Max(),
+                        SurvivalAtEvaluationTimes =
+                            [.. evaluation.Select(time => PointAt(steps, gt, time, z, intervalMethod))]
+                    };
+                })
+            ];
 
             var chi = double.NaN;
             var df = 0;
             var p = double.NaN;
 
-            if (names.Length >= 2)
+            if (names.Length < 2)
             {
-                var test = SurvivalMath.LogRank(t, e, g, LogRankWeighting.LogRank, 0d, 0d, confidenceLevel, skipped);
-                chi = test.ChiSquare;
-                df = test.DegreesOfFreedom;
-                p = test.PValue;
+                return Result();
             }
 
-            return new GroupedKaplanMeierResult
+            var test = SurvivalMath.LogRank(t, e, g, LogRankWeighting.LogRank, 0d, 0d, confidenceLevel, skipped);
+            chi = test.ChiSquare;
+            df = test.DegreesOfFreedom;
+            p = test.PValue;
+
+            return Result();
+
+            GroupedKaplanMeierResult Result()
             {
-                Groups = summaries.ToArray(),
-                LogRankChiSquare = chi,
-                LogRankDegreesOfFreedom = df,
-                LogRankPValue = p,
-                ConfidenceMethod = intervalMethod.ToString(),
-                ConfidenceLevel = confidenceLevel,
-                SkippedRows = skipped
-            };
+                return new GroupedKaplanMeierResult
+                {
+                    Groups = [.. summaries],
+                    LogRankChiSquare = chi,
+                    LogRankDegreesOfFreedom = df,
+                    LogRankPValue = p,
+                    ConfidenceMethod = intervalMethod.ToString(),
+                    ConfidenceLevel = confidenceLevel,
+                    SkippedRows = skipped
+                };
+            }
         }
 
         [AdvancedAnalyticsTool("EstimateNelsonAalenCumulativeHazard")]
@@ -252,7 +260,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new SurvivalAtTimesResult
             {
-                Points = evaluation.Select(time => PointAt(steps, t, time, z, intervalMethod)).ToArray(),
+                Points = [.. evaluation.Select(time => PointAt(steps, t, time, z, intervalMethod))],
                 ConfidenceMethod = intervalMethod.ToString(),
                 ConfidenceLevel = confidenceLevel,
                 Subjects = t.Length,
@@ -298,14 +306,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new SurvivalQuantilesResult
             {
-                Quantiles = proportions.Select(p => new SurvivalQuantileRow
-                {
-                    ProportionWithEvent = p,
-                    SurvivalLevel = 1d - p,
-                    Time = SurvivalMath.Quantile(steps, 1d - p),
-                    Lower = SurvivalMath.BoundQuantile(steps, 1d - p, z, intervalMethod, true),
-                    Upper = SurvivalMath.BoundQuantile(steps, 1d - p, z, intervalMethod, false)
-                }).ToArray(),
+                Quantiles =
+                [
+                    .. proportions.Select(p => new SurvivalQuantileRow
+                    {
+                        ProportionWithEvent = p,
+                        SurvivalLevel = 1d - p,
+                        Time = SurvivalMath.Quantile(steps, 1d - p),
+                        Lower = SurvivalMath.BoundQuantile(steps, 1d - p, z, intervalMethod, true),
+                        Upper = SurvivalMath.BoundQuantile(steps, 1d - p, z, intervalMethod, false)
+                    })
+                ],
                 ConfidenceMethod = intervalMethod.ToString(),
                 ConfidenceLevel = confidenceLevel,
                 Subjects = t.Length,
@@ -496,21 +507,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             if (evaluationTimes == null || evaluationTimes.Length == 0)
             {
-                if (required)
-                {
-                    throw new ArgumentException("Give at least one evaluation time.", nameof(evaluationTimes));
-                }
-
-                return [];
+                return required
+                    ? throw new ArgumentException("Give at least one evaluation time.", nameof(evaluationTimes))
+                    : [];
             }
 
-            foreach (var time in evaluationTimes)
+            if (evaluationTimes.Any(time => double.IsNaN(time) || double.IsInfinity(time) || time < 0d))
             {
-                if (double.IsNaN(time) || double.IsInfinity(time) || time < 0d)
-                {
-                    throw new ArgumentException("Every evaluation time must be a finite number, zero or more.",
-                        nameof(evaluationTimes));
-                }
+                throw new ArgumentException("Every evaluation time must be a finite number, zero or more.",
+                    nameof(evaluationTimes));
             }
 
             return evaluationTimes;
@@ -571,7 +576,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 picked.Add((int)Math.Round(k * (rows.Length - 1d) / (maxRows - 1d)));
             }
 
-            return picked.Select(i => rows[i]).ToArray();
+            return [.. picked.Select(i => rows[i])];
         }
     }
 }

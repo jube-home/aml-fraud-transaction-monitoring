@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,26 +19,104 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "The input variables of a training run as the run itself saw them: the statistics used to normalise each one, what it imputed for a missing value, how often a value was missing, and how important the fitted model found it.")]
+    [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunVariable")]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
+    [TableIndex("IX_AdvancedAnalyticsRunVariable_Instance", ["AskJoobyAnalyticsInstanceId"])]
+    [TableIndex("IX_AdvancedAnalyticsRunVariable_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]
     public class AdvancedAnalyticsTrainingRunVariable
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Key(1)] public int TenantRegistryId { get; set; }
-        [Column] [Key(2)] public int AdvancedAnalyticsInstanceId { get; set; }
-        [Column] [Key(3)] public int AdvancedAnalyticsTrainingRunId { get; set; }
-        [Column] [Key(4)] public int VariableSequence { get; set; }
-        [Column] [Key(5)] public string Name { get; set; }
-        [Column] [Nullable] [Key(6)] public double? Mean { get; set; }
-        [Column] [Nullable] [Key(7)] public double? StandardDeviation { get; set; }
-        [Column] [Nullable] [Key(8)] public double? Minimum { get; set; }
-        [Column] [Nullable] [Key(9)] public double? Maximum { get; set; }
-        [Column] [Nullable] [Key(10)] public double? ImputationValue { get; set; }
-        [Column] [Nullable] [Key(11)] public long? MissingCount { get; set; }
-        [Column] [Nullable] [Key(12)] public long? RowCount { get; set; }
-        [Column] [Nullable] [Key(13)] public double? Importance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [NotNull]
+        [Key(1)]
+        public int TenantRegistryId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [NotNull]
+        [Key(2)]
+        public int AskJoobyAnalyticsInstanceId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [NotNull]
+        [Key(3)]
+        public int AdvancedAnalyticsTrainingRunId { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [NotNull]
+        [Key(4)]
+        public int VariableSequence { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [NotNull]
+        [Key(5)]
+        public string Name { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(6)]
+        public double? Mean { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(7)]
+        public double? StandardDeviation { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(8)]
+        public double? Minimum { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(9)]
+        public double? Maximum { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(10)]
+        public double? ImputationValue { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(11)]
+        public long? MissingCount { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(12)]
+        public long? RowCount { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(13)]
+        public double? Importance { get; set; }
     }
 }

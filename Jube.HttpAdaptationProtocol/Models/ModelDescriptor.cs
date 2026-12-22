@@ -18,30 +18,32 @@
 
 namespace Jube.HttpAdaptationProtocol.Models
 {
+    using MessagePack;
     using System;
 
+    [MessagePackObject]
     public sealed record ModelDescriptor
     {
-        public string Name { get; init; }
-        public string Family { get; init; }
-        public string Version { get; init; }
-        public string ArtifactHash { get; init; }
-        public DateTime? TrainedDate { get; init; }
-        public int? FeatureCount { get; init; }
-        public ValidationDescriptor Validation { get; init; }
-        public int? BootstrapReplicates { get; init; }
-        public string LabelsVersion { get; init; }
-        public string LabelsHash { get; init; }
-        public string TopologyVersion { get; init; }
-        public string TopologyHash { get; init; }
-        public DateTime? TopologyDate { get; init; }
-        public string WeightsVersion { get; init; }
-        public string WeightsHash { get; init; }
-        public DateTime? WeightsDate { get; init; }
-        public string StructureLearning { get; init; }
-        public int? WhitelistedArcs { get; init; }
-        public int? BlacklistedArcs { get; init; }
-        public int? HiddenLayers { get; init; }
-        public int? ProcessingElements { get; init; }
+        [Key(0)] public string Name { get; init; }
+        [Key(1)] public string Family { get; init; }
+        [Key(2)] public string Version { get; init; }
+        [Key(3)] public string ArtifactHash { get; init; }
+        [Key(4)] public DateTime? TrainedDate { get; init; }
+        [Key(5)] public int? FeatureCount { get; init; }
+        [Key(6)] public ValidationDescriptor Validation { get; init; }
+        [Key(7)] public int? BootstrapReplicates { get; init; }
+        [Key(8)] public string LabelsVersion { get; init; }
+        [Key(9)] public string LabelsHash { get; init; }
+        [Key(10)] public string TopologyVersion { get; init; }
+        [Key(11)] public string TopologyHash { get; init; }
+        [Key(12)] public DateTime? TopologyDate { get; init; }
+        [Key(13)] public string WeightsVersion { get; init; }
+        [Key(14)] public string WeightsHash { get; init; }
+        [Key(15)] public DateTime? WeightsDate { get; init; }
+        [Key(16)] public string StructureLearning { get; init; }
+        [Key(17)] public int? WhitelistedArcs { get; init; }
+        [Key(18)] public int? BlacklistedArcs { get; init; }
+        [Key(19)] public int? HiddenLayers { get; init; }
+        [Key(20)] public int? ProcessingElements { get; init; }
     }
 }

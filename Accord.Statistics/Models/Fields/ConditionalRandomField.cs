@@ -90,8 +90,7 @@ namespace Accord.Statistics.Models.Fields
         /// </summary>
         public double LogPartition(T[] observations)
         {
-            double logLikelihood;
-            ForwardBackwardAlgorithm.LogForward(Function.Factors[0], observations, 0, out logLikelihood);
+            ForwardBackwardAlgorithm.LogForward(Function.Factors[0], observations, 0, out var logLikelihood);
             return logLikelihood;
         }
 

@@ -124,7 +124,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (degrees1 <= 0)
             {
-                throw new ArgumentOutOfRangeException("degrees1", "Degrees of freedom must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(degrees1), "Degrees of freedom must be positive.");
             }
 
             if (degrees2 <= 0)
@@ -189,7 +189,7 @@ namespace Accord.Statistics.Distributions.Univariate
                     {
                         variance = 2.0 * DegreesOfFreedom2 * DegreesOfFreedom2 *
                                    (DegreesOfFreedom1 + DegreesOfFreedom2 - 2) /
-                                   (DegreesOfFreedom1 * (DegreesOfFreedom2 - 2) * (DegreesOfFreedom2 - 2) *
+                                   ((double)DegreesOfFreedom1 * (DegreesOfFreedom2 - 2) * (DegreesOfFreedom2 - 2) *
                                     (DegreesOfFreedom2 - 4));
                     }
                 }
@@ -317,8 +317,8 @@ namespace Accord.Statistics.Distributions.Univariate
             // Copyright 1984, 1987, 1995, 2000 by Stephen L. Moshier
             // Adapted under the LGPL with permission of original author.
 
-            double d1 = this.DegreesOfFreedom1;
-            double d2 = this.DegreesOfFreedom2;
+            double d1 = DegreesOfFreedom1;
+            double d2 = DegreesOfFreedom2;
 
             double x;
 
@@ -397,9 +397,8 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("F(x; df1 = {0}, df2 = {1})",
-                DegreesOfFreedom1.ToString(format, formatProvider),
-                DegreesOfFreedom2.ToString(format, formatProvider));
+            return
+                $"F(x; df1 = {DegreesOfFreedom1.ToString(format, formatProvider)}, df2 = {DegreesOfFreedom2.ToString(format, formatProvider)})";
         }
 
         #region ISamplableDistribution<double> Members

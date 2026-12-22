@@ -51,12 +51,9 @@ namespace Jube.Test.Service.RoleGrantAccess
                         await using var dbContext = Fx.GetDbContext();
 
                         return (await new Data.Repository.VisualisationRegistryRepository(dbContext, userName)
-                            .GetByShowInDirectoryActiveOrderByIdDescAsync()).Any(w => w.Guid == registryGuid);
+                            .GetByDirectoryActiveOrderByIdDescAsync()).Any(w => w.Guid == registryGuid);
                     }));
             }
-
-            await GrantAsync("VisualisationRegistryRole", registryGuid, world.RoleAGuid);
-            await GrantAsync("VisualisationRegistryRole", registryGuid, world.RoleBGuid);
 
             await using var db = Fx.GetDbContext();
             var childGuid = Guid.NewGuid();
@@ -70,7 +67,7 @@ namespace Jube.Test.Service.RoleGrantAccess
                     Deleted = 0, Version = 1, CreatedUser = Fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow
                 });
 
-                return (world, new ArrangedSubject("VisualisationRegistryDatasourceRole", childGuid, async userName =>
+                return (world, new ArrangedSubject("VisualisationRegistryRole", registryGuid, async userName =>
                 {
                     await using var dbContext = Fx.GetDbContext();
 
@@ -85,7 +82,7 @@ namespace Jube.Test.Service.RoleGrantAccess
                 Deleted = 0, Version = 1, CreatedUser = Fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow
             });
 
-            return (world, new ArrangedSubject("VisualisationRegistryParameterRole", childGuid, async userName =>
+            return (world, new ArrangedSubject("VisualisationRegistryRole", registryGuid, async userName =>
             {
                 await using var dbContext = Fx.GetDbContext();
 

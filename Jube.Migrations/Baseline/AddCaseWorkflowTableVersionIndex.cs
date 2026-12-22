@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220813080600)]
-    public class AddCaseWorkflowVersionTableIndex : Migration
+    public class AddCaseWorkflowVersionTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

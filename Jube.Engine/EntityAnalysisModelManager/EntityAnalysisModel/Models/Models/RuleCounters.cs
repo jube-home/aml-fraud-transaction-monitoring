@@ -18,8 +18,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
 
     public sealed class RuleCounters
     {
-        private readonly Lock lockActivationCounterDate = new Lock();
-        private DateTime activationCounterDate;
+        private readonly Lock lockActivationCounterDate = new();
         public long ActivationCounter;
         public long ForcedActivationCounter;
         public long EvaluationCounter;
@@ -30,14 +29,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
             {
                 lock (lockActivationCounterDate)
                 {
-                    return activationCounterDate;
+                    return field;
                 }
             }
             set
             {
                 lock (lockActivationCounterDate)
                 {
-                    activationCounterDate = value;
+                    field = value;
                 }
             }
         }

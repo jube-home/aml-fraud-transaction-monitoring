@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class GraphDiagramTests
     {
         private static void NoOverlap(GraphLayoutResult layout)
@@ -138,7 +139,7 @@ namespace Jube.Test.Charting.Diagrams
                 .Edge("c", "d")
                 .Edge("a", "d").Build().Layout();
 
-            var @long = layout.Edges.Single(e => e.From == 0 && e.To == 3);
+            var @long = layout.Edges.Single(e => e is { From: 0, To: 3 });
             @long.Points.Count.Should().Be(4);
             @long.Points.Select(p => p.Y).Should().BeInAscendingOrder();
             var direct = layout.Nodes[0].X;

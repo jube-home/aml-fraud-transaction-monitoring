@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -40,10 +41,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelDependency");
 
             group.MapGet("Dependents/{entityAnalysisModelId:int}/{kind}/{id:int}", DependentsAsync)
-                .Produces<DependencyImpactDto>()
+                .RequirePermission(EntityAnalysisModelDependencyService.RequiredPermissions)
+                .Produces<EntityAnalysisModelDependencyImpactDto>()
                 .WithName("EntityAnalysisModelDependencyDependents");
             group.MapGet("Dependencies/{entityAnalysisModelId:int}/{kind}/{id:int}", DependenciesAsync)
-                .Produces<DependencyListDto>()
+                .RequirePermission(EntityAnalysisModelDependencyService.RequiredPermissions)
+                .Produces<EntityAnalysisModelDependencyListDto>()
                 .WithName("EntityAnalysisModelDependencyDependencies");
         }
 

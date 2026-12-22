@@ -114,12 +114,9 @@ namespace Jube.Engine.AdvancedAnalytics.Models
                 throw new AdvancedAnalyticsSnapshotException("Snapshot intercept must be finite.");
             }
 
-            foreach (var rate in new[] { TrainingPrior, BaseRate })
+            if (new[] { TrainingPrior, BaseRate }.Any(rate => double.IsNaN(rate) || rate <= 0 || rate >= 1))
             {
-                if (double.IsNaN(rate) || rate <= 0 || rate >= 1)
-                {
-                    throw new AdvancedAnalyticsSnapshotException("Snapshot priors must be strictly between 0 and 1.");
-                }
+                throw new AdvancedAnalyticsSnapshotException("Snapshot priors must be strictly between 0 and 1.");
             }
         }
     }

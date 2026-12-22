@@ -15,8 +15,11 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseNote;
+using Jube.Service.Query.CaseNarrative.Interfaces;
 using Jube.Service.Repository.CaseNote;
 using Jube.Service.Exceptions.Repository.CaseNote;
 using Jube.Service.Reactivity.Interfaces;
@@ -32,18 +35,48 @@ namespace Jube.App.Endpoints.Repository
     public static class CaseNoteEndpoints
     {
         private const string Base = "/api/CaseNote";
+        private const long MaxJsonBodyBytes = 1024 * 1024;
 
         public static void MapCaseNoteEndpoints(this IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseNoteService.RequiredPermissions)
                 .WithTags("CaseNote");
 
             group.MapPost("", InsertAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<CaseNoteDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseNoteCreate");
+
+            group.MapPost("Finding", SetFindingAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<CaseNoteDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseNoteSetFinding");
+
+            group.MapPost("NarrativeFix", FixNarrativeAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<CaseNoteDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseNoteFixNarrative");
+
+            group.MapPost("NarrativeRefresh", RefreshNarrativeAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<CaseNoteNarrativeRefreshStateDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseNoteRefreshNarrative");
+
+            group.MapGet("NarrativeRefresh", NarrativeRefreshAvailableAsync)
+                .Produces<CaseNoteNarrativeRefreshStateDto>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseNoteNarrativeRefreshAvailable");
 
             group.MapGet("ByCaseKeyValue", GetByCaseKeyValueAsync)
                 .Produces<System.Collections.Generic.List<CaseNoteDto>>()
@@ -112,6 +145,18 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.BadRequest(ex.Message);
             }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
+            {
+                return DecisionResults.Pending(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
+            {
+                return DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
+            {
+                return TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message });
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)
@@ -124,6 +169,221 @@ namespace Jube.App.Endpoints.Repository
             catch (Exception e)
             {
                 log.Error($"POST {Base}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> SetFindingAsync([FromBody] CaseNoteFindingRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CaseNoteService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
+
+                return TypedResults.Ok(await service.SetFindingAsync(model, token));
+            }
+            catch (Exception e) when (e is NotAuthenticatedException or ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Finding: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (CaseLockedException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Finding: 409 (case locked) user={user}");
+                }
+
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
+            }
+            catch (NotFoundException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/Finding: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> FixNarrativeAsync([FromBody] CaseNoteNarrativeFixRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CaseNoteService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
+
+                return TypedResults.Ok(await service.FixNarrativeAsync(model, token));
+            }
+            catch (Exception e) when (e is NotAuthenticatedException or ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/NarrativeFix: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (CaseLockedException ex)
+            {
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
+            }
+            catch (NotFoundException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/NarrativeFix: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> NarrativeRefreshAvailableAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, Engine.Helpers.JsonSerializationHelper jsonSerializationHelper,
+            ICaseNarrativeAgent agent, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CaseNoteService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
+
+                service.AuthoriseNarrativeRefreshAvailability();
+
+                return TypedResults.Ok(new CaseNoteNarrativeRefreshStateDto
+                {
+                    Available = agent.Available &&
+                                CaseNarrativeRefreshJobs.NarrativeUser(dynamicEnvironment) is not null,
+                    Queued = false
+                });
+            }
+            catch (Exception e) when (e is NotAuthenticatedException or ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/NarrativeRefresh: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/NarrativeRefresh: 500 user={user}", e);
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> RefreshNarrativeAsync([FromBody] CaseNoteNarrativeRefreshRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, ICaseNarrativeAgent agent,
+            CaseNarrativeRefreshQueue queue, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (model is null)
+            {
+                return TypedResults.BadRequest();
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CaseNoteService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
+
+                var available = agent.Available &&
+                                CaseNarrativeRefreshJobs.NarrativeUser(dynamicEnvironment) is not null;
+
+                var refused = await service.AuthoriseNarrativeRefreshAsync(model.CaseId, available, token);
+
+                if (refused.Length > 0)
+                {
+                    return TypedResults.Ok(new CaseNoteNarrativeRefreshStateDto
+                    {
+                        Available = available, Queued = false, Outcome = refused
+                    });
+                }
+
+                var queued = queue.TryEnqueue(model.CaseId);
+
+                return TypedResults.Ok(new CaseNoteNarrativeRefreshStateDto
+                {
+                    Available = true, Queued = queued, Outcome = queued ? string.Empty : "busy"
+                });
+            }
+            catch (Exception e) when (e is NotAuthenticatedException or ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/NarrativeRefresh: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (CaseLockedException ex)
+            {
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
+            }
+            catch (NotFoundException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/NarrativeRefresh: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }

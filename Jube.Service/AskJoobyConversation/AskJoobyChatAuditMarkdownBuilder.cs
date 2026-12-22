@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using System.Text;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -165,17 +166,19 @@ namespace Jube.Service.AskJoobyConversation
 
                 var attachments = files.Where(f => f.AskJoobyMessageId == entry.Id).ToList();
 
-                if (attachments.Count > 0)
+                if (attachments.Count == 0)
                 {
-                    sb.AppendLine("**Attachments:**");
-
-                    foreach (var file in attachments)
-                    {
-                        sb.AppendLine($"- {FileLink(file)}");
-                    }
-
-                    sb.AppendLine();
+                    continue;
                 }
+
+                sb.AppendLine("**Attachments:**");
+
+                foreach (var file in attachments)
+                {
+                    sb.AppendLine($"- {FileLink(file)}");
+                }
+
+                sb.AppendLine();
             }
 
             sb.AppendLine("---");
@@ -264,8 +267,8 @@ namespace Jube.Service.AskJoobyConversation
             var nudgesInOrder = entries.Where(e => e.IsNudge == true).OrderBy(e => e.Id).ToList();
 
             var steps = entries
-                .Where(e => e.EntryTypeId == AskJoobyMessageRepository.EntryTypeStep && e.Content is not null
-                    && e.Content.Contains(WasToldMarker, StringComparison.Ordinal))
+                .Where(e => e is { EntryTypeId: AskJoobyMessageRepository.EntryTypeStep, Content: not null }
+                            && e.Content.Contains(WasToldMarker, StringComparison.Ordinal))
                 .OrderBy(e => e.Id)
                 .ToList();
 
@@ -347,6 +350,7 @@ namespace Jube.Service.AskJoobyConversation
                 AskJoobyMessageRepository.EntryTypeHandoff => "Handoff",
                 AskJoobyMessageRepository.EntryTypeValidation => "Validation",
                 AskJoobyMessageRepository.EntryTypeRevision => "Revision",
+                AskJoobyMessageRepository.EntryTypePlan => "Plan",
                 _ => "Entry"
             };
         }
@@ -469,14 +473,16 @@ namespace Jube.Service.AskJoobyConversation
                     sb.AppendLine($"- **{NullToDash(call.Query)}** -- {FormatDuration(call.DurationMs)}, " +
                                   $"{FormatDate(call.CreatedDate)}");
 
-                    if (!string.IsNullOrEmpty(call.ResponseJson))
+                    if (string.IsNullOrEmpty(call.ResponseJson))
                     {
-                        sb.AppendLine(
-                            $"  - Response preview: {AskJoobyChatAuditArtifacts.Preview(call.ResponseJson, 160)}");
-
-                        sb.AppendLine(
-                            $"  - Full response: `{AskJoobyChatAuditArtifacts.WebSearchFilePath(call)}`");
+                        continue;
                     }
+
+                    sb.AppendLine(
+                        $"  - Response preview: {AskJoobyChatAuditArtifacts.Preview(call.ResponseJson, 160)}");
+
+                    sb.AppendLine(
+                        $"  - Full response: `{AskJoobyChatAuditArtifacts.WebSearchFilePath(call)}`");
                 }
 
                 sb.AppendLine();
@@ -493,26 +499,30 @@ namespace Jube.Service.AskJoobyConversation
                     sb.AppendLine($"- **{NullToDash(call.Operation)}** ({NullToDash(call.Query)}) -- " +
                                   $"{FormatDuration(call.DurationMs)}, {FormatDate(call.CreatedDate)}");
 
-                    if (!string.IsNullOrEmpty(call.ResponseJson))
+                    if (string.IsNullOrEmpty(call.ResponseJson))
                     {
-                        sb.AppendLine(
-                            $"  - Response preview: {AskJoobyChatAuditArtifacts.Preview(call.ResponseJson, 160)}");
-
-                        sb.AppendLine(
-                            $"  - Full response: `{AskJoobyChatAuditArtifacts.OpenCorporatesFilePath(call)}`");
+                        continue;
                     }
+
+                    sb.AppendLine(
+                        $"  - Response preview: {AskJoobyChatAuditArtifacts.Preview(call.ResponseJson, 160)}");
+
+                    sb.AppendLine(
+                        $"  - Full response: `{AskJoobyChatAuditArtifacts.OpenCorporatesFilePath(call)}`");
                 }
 
                 sb.AppendLine();
             }
 
-            if (runsByParentId.TryGetValue(run.Id, out var childRuns))
+            if (!runsByParentId.TryGetValue(run.Id, out var childRuns))
             {
-                foreach (var child in childRuns.OrderBy(r => r.Id))
-                {
-                    AppendRun(sb, child, toolCallsByRunId, modelCallsByRunId, webSearchCallsByRunId,
-                        openCorporatesCallsByRunId, runsByParentId, depth + 1);
-                }
+                return;
+            }
+
+            foreach (var child in childRuns.OrderBy(r => r.Id))
+            {
+                AppendRun(sb, child, toolCallsByRunId, modelCallsByRunId, webSearchCallsByRunId,
+                    openCorporatesCallsByRunId, runsByParentId, depth + 1);
             }
         }
 
@@ -648,11 +658,13 @@ namespace Jube.Service.AskJoobyConversation
                 sb.AppendLine("| " + string.Join(" | ", cells) + " |");
             }
 
-            if (rows.Count > DataCachePreviewRowLimit)
+            if (rows.Count <= DataCachePreviewRowLimit)
             {
-                sb.AppendLine();
-                sb.AppendLine($"_(showing first {DataCachePreviewRowLimit} of {rows.Count} rows)_");
+                return;
             }
+
+            sb.AppendLine();
+            sb.AppendLine($"_(showing first {DataCachePreviewRowLimit} of {rows.Count} rows)_");
         }
 
         private static void AppendCompactions(StringBuilder sb, IReadOnlyList<AskJoobyCompaction> compactions)
@@ -687,7 +699,8 @@ namespace Jube.Service.AskJoobyConversation
                     $"### {FormatDate(compaction.CreatedDate)} -- {compaction.MessageCount ?? 0} message(s) folded");
 
                 sb.AppendLine();
-                sb.AppendLine($"- **Characters**: {before} before, {after} after ({saved:0.0}% removed)");
+                sb.AppendLine(CultureInfo.InvariantCulture,
+                    $"- **Characters**: {before} before, {after} after ({saved:0.0}% removed)");
 
                 sb.AppendLine($"- **Messages**: {compaction.AskJoobyMessageId?.ToString() ?? "-"} " +
                               $"compacted to {compaction.CompactedToAskJoobyMessageId?.ToString() ?? "-"}");
@@ -740,7 +753,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 sb.AppendLine($"| {FormatDate(routing.CreatedDate)} | {NullToDash(routing.AgentType)} "
                               + $"| {FormatRoutingStage(routing.Stage)} "
-                              + $"| {routing.Score?.ToString("0.000") ?? "-"} "
+                              + $"| {routing.Score?.ToString("0.000", CultureInfo.InvariantCulture) ?? "-"} "
                               + $"| {routing.EmbeddingRequests?.ToString() ?? "-"} "
                               + $"| {routing.EmbeddingValues?.ToString() ?? "-"} "
                               + $"| {FormatDuration(routing.DurationMs)} | {NullToDash(routing.Error)} |");
@@ -903,7 +916,8 @@ namespace Jube.Service.AskJoobyConversation
         private static string FormatDate(DateTime? date)
         {
             return date.HasValue
-                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss") + " UTC"
+                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc)
+                    .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC"
                 : "-";
         }
 

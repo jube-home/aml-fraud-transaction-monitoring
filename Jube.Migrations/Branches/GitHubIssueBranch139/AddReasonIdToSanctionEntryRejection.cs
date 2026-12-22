@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107250000)]
-    public class AddReasonIdToSanctionEntryRejection : Migration
+    public class AddReasonIdToSanctionEntryRejection : AnnouncedMigration
     {
         private const int InsufficientFields = 1;
         private const int NoReferenceIndexConfigured = 2;

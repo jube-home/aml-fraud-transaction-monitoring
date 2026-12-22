@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.Data.Reporting;
+using Jube.Data.Schema;
 using Jube.Service.DynamicSql;
 using Xunit;
 
@@ -38,7 +39,8 @@ namespace Jube.Test.AskJooby
                 "where \"AccountId\" = @AccountId order by \"Frequency\" desc", allowed);
 
             rewritten.Should().Contain("@AccountId");
-            rewritten.Should().Contain("SELECT t0.* FROM \"ExampleCustomerCaseManagement\" t0");
+            rewritten.Should().Contain(
+                $"SELECT t0.* FROM {ApplicationSchema.Name}.\"ExampleCustomerCaseManagement\" t0");
         }
 
         [Fact]

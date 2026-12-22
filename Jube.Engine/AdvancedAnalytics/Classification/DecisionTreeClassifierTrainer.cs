@@ -152,18 +152,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                     "Every variable is constant in the training split; there is nothing to fit.");
             }
 
-            double[] Fill(double[] row)
-            {
-                var filled = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return filled;
-            }
-
             var trainFilled = trainX.Select(Fill).ToArray();
             var activeTrainDesign = trainFilled.Select(row => activeInputs.Select(j => row[j]).ToArray()).ToArray();
             var trainWeights = ClassWeights(trainY, options.ClassWeighting);
@@ -209,11 +197,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             var pipeline = new DecisionTreeClassifierPipeline(fill, flattened.IsLeaf, flattened.AttributeIndex,
                 flattened.Threshold, flattened.LeftChild, flattened.RightChild, nodeProbability);
-
-            double[] RawProbabilities(double[][] filledRows)
-            {
-                return [.. filledRows.Select(pipeline.LeafProbability)];
-            }
 
             var trainRaw = RawProbabilities(trainFilled);
             var validationFilled = validationX.Select(Fill).ToArray();
@@ -261,11 +244,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            double[] Calibrated(double[] raw)
-            {
-                return calibrator.HasValue ? calibrator.Value.Apply(raw) : raw;
-            }
-
             var trainFinal = Calibrated(trainRaw);
             var validationFinal = Calibrated(validationRaw);
             var testFinal = Calibrated(testRaw);
@@ -294,7 +272,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         "The calibrator has a non-positive slope: on the validation split the model ranks cases the wrong way round."));
                 }
 
-                if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(DecisionTreeWarningCodes.CalibrationSlopeFar,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the raw leaf probabilities were over- or under-confident."));
@@ -386,6 +364,28 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Fill(double[] row)
+            {
+                var filled = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return filled;
+            }
+
+            double[] RawProbabilities(double[][] filledRows)
+            {
+                return [.. filledRows.Select(pipeline.LeafProbability)];
+            }
+
+            double[] Calibrated(double[] raw)
+            {
+                return calibrator.HasValue ? calibrator.Value.Apply(raw) : raw;
+            }
         }
 
         private static FlattenedTree Flatten(DecisionTree tree, int[] activeInputs)
@@ -395,6 +395,17 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var threshold = new List<double>();
             var leftChild = new List<int>();
             var rightChild = new List<int>();
+
+            Visit(tree.Root);
+
+            return new FlattenedTree
+            {
+                IsLeaf = [.. isLeaf],
+                AttributeIndex = [.. attributeIndex],
+                Threshold = [.. threshold],
+                LeftChild = [.. leftChild],
+                RightChild = [.. rightChild]
+            };
 
             int Visit(DecisionNode node)
             {
@@ -434,17 +445,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
                 return index;
             }
-
-            Visit(tree.Root);
-
-            return new FlattenedTree
-            {
-                IsLeaf = [.. isLeaf],
-                AttributeIndex = [.. attributeIndex],
-                Threshold = [.. threshold],
-                LeftChild = [.. leftChild],
-                RightChild = [.. rightChild]
-            };
         }
 
         private static (double[] Positive, double[] Total) AccumulateStats(FlattenedTree flattened,
@@ -545,14 +545,14 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
         private static int Depth(FlattenedTree flattened)
         {
+            return Walk(0, 0);
+
             int Walk(int node, int depth)
             {
                 return flattened.IsLeaf[node]
                     ? depth
                     : Math.Max(Walk(flattened.LeftChild[node], depth + 1), Walk(flattened.RightChild[node], depth + 1));
             }
-
-            return Walk(0, 0);
         }
 
         private static double[] ClassWeights(int[] labels, DecisionTreeClassWeighting weighting)
@@ -587,11 +587,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
             var confusion = BinaryMetrics.Confusion(probabilities, labels, threshold);
 
             return new DecisionTreeSplitMetrics
@@ -612,6 +607,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 F1 = Number(confusion.F1),
                 MatthewsCorrelation = Number(confusion.Mcc)
             };
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

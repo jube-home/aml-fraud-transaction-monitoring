@@ -185,8 +185,10 @@ namespace Accord.Math.Optimization
             this.n = n;
             Convergence = new GeneralConvergence(n);
 
-            nelderMead = new NelderMead(nsmax, subspace_func);
-            nelderMead.Convergence = Convergence;
+            nelderMead = new NelderMead(nsmax, subspace_func)
+            {
+                Convergence = Convergence
+            };
 
             xstep = new double[n];
             StepSize = new double[n];
@@ -221,9 +223,9 @@ namespace Accord.Math.Optimization
         {
             Status = sbplx_minimize();
 
-            return Status == NelderMeadStatus.Success ||
-                   Status == NelderMeadStatus.FunctionToleranceReached ||
-                   Status == NelderMeadStatus.SolutionToleranceReached;
+            return Status is NelderMeadStatus.Success or
+                NelderMeadStatus.FunctionToleranceReached or
+                NelderMeadStatus.SolutionToleranceReached;
         }
 
         private NelderMeadStatus sbplx_minimize()
@@ -286,9 +288,9 @@ namespace Accord.Math.Optimization
 
 
                 // find the subspaces, and perform nelder-mead on each one
-                for (var i = 0; i < absdx.Length; i++)
+                foreach (var d in absdx)
                 {
-                    normdx += absdx[i]; // L1 norm
+                    normdx += d; // L1 norm
                 }
 
                 var last = 0;
@@ -367,8 +369,7 @@ namespace Accord.Math.Optimization
                         fdiff_max = fdiff;
                     }
 
-                    Trace.WriteLine(string.Format("{0} NM iterations for ({1},{2}) subspace",
-                        Convergence.Evaluations - nevals, sindex, ns));
+                    Trace.WriteLine($"{Convergence.Evaluations - nevals} NM iterations for ({sindex},{ns}) subspace");
 
                     for (var k = i; k < i + ns; k++)
                     {
@@ -412,8 +413,8 @@ namespace Accord.Math.Optimization
                     fdiff_max = fdiff;
                 }
 
-                Trace.WriteLine(string.Format("sbplx: {0} NM iterations for ({1},{2}) subspace",
-                    Convergence.Evaluations - nevals, sindex, ns));
+                Trace.WriteLine(
+                    $"sbplx: {Convergence.Evaluations - nevals} NM iterations for ({sindex},{ns}) subspace");
 
 
                 for (var i = sindex; i < p.Length; i++)

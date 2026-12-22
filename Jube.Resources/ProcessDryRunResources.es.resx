@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para hacer esto.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>No se permiten más de {0} variables de inicio.</value>
+  </data>
+    <data name="VariableNameInvalid" xml:space="preserve">
+    <value>Un nombre de variable empieza por una letra o un guion bajo y solo utiliza letras, dígitos y guiones bajos, hasta 64 caracteres.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>El valor de una variable está limitado a {0} caracteres.</value>
+  </data>
+    <data name="ChoicesMaxCount" xml:space="preserve">
+    <value>No se permiten más de {0} opciones.</value>
+  </data>
+    <data name="ChoiceInvalid" xml:space="preserve">
+    <value>Una opción indica un elemento y un valor de hasta {0} caracteres.</value>
+  </data>
+    <data name="ResultsMaxCount" xml:space="preserve">
+    <value>No se permiten más de {0} resultados simulados.</value>
+  </data>
+    <data name="ResultInvalid" xml:space="preserve">
+    <value>Un resultado simulado indica un paso y contiene hasta {0} caracteres de JSON.</value>
+  </data>
+    <data name="ResultJsonInvalid" xml:space="preserve">
+    <value>El resultado simulado de '{0}' no es JSON válido.</value>
+  </data>
+    <data name="FailingStepsInvalid" xml:space="preserve">
+    <value>Hay demasiados pasos con fallo, o el nombre de un paso es demasiado largo.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>No se encontró la versión.</value>
+  </data>
+    <data name="NotAProcess" xml:space="preserve">
+    <value>Solo puede ejecutarse un proceso, no una tabla de decisión.</value>
+  </data>
+    <data name="ContentChanged" xml:space="preserve">
+    <value>El documento almacenado no coincide con el hash registrado cuando se guardó, por lo que no se ejecutó.</value>
+  </data>
+</root>

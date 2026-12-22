@@ -68,10 +68,7 @@ namespace Accord.MachineLearning.Bayes
         {
             Tools.CheckArgs(x, y, weights, () =>
             {
-                if (Model == null)
-                {
-                    Model = new TreeAugmentedNaiveBayes(y.Max() + 1, x[0].Length);
-                }
+                Model ??= new TreeAugmentedNaiveBayes(y.Max() + 1, x[0].Length);
 
                 return Model;
             }, allowNaN: true);
@@ -99,14 +96,14 @@ namespace Accord.MachineLearning.Bayes
             {
                 if (x[i].Length != inputs)
                 {
-                    throw new DimensionMismatchException("x",
+                    throw new DimensionMismatchException(nameof(x),
                         "The input vector at index {0} has {1} elements, but {2} were expected.".Format(i, x[i].Length,
                             inputs));
                 }
 
                 if (y[i] >= classes)
                 {
-                    throw new ArgumentOutOfRangeException("y",
+                    throw new ArgumentOutOfRangeException(nameof(y),
                         "The class label at index {0} is {1}, but the model has only {2} classes.".Format(i, y[i],
                             classes));
                 }
@@ -117,7 +114,7 @@ namespace Accord.MachineLearning.Bayes
                     {
                         throw new ArgumentException(
                             "The input vector at index {0} contains an infinity value at position {1}, which is not supported by this algorithm."
-                                .Format(i, j), "x");
+                                .Format(i, j), nameof(x));
                     }
                 }
             }
@@ -129,7 +126,7 @@ namespace Accord.MachineLearning.Bayes
                 w[i] = weights == null ? 1.0 : weights[i];
                 if (w[i] < 0 || double.IsNaN(w[i]) || double.IsInfinity(w[i]))
                 {
-                    throw new ArgumentOutOfRangeException("weights",
+                    throw new ArgumentOutOfRangeException(nameof(weights),
                         "The weight at index {0} should be a finite non-negative number.".Format(i));
                 }
 
@@ -138,7 +135,7 @@ namespace Accord.MachineLearning.Bayes
 
             if (!(total > 0))
             {
-                throw new ArgumentException("The sum of the weights should be positive.", "weights");
+                throw new ArgumentException("The sum of the weights should be positive.", nameof(weights));
             }
 
             Token.ThrowIfCancellationRequested();
@@ -227,9 +224,9 @@ namespace Accord.MachineLearning.Bayes
         private static double ConditionalInformation(Moments m)
         {
             double total = 0;
-            for (var c = 0; c < m.W.Length; c++)
+            foreach (var w in m.W)
             {
-                total += m.W[c];
+                total += w;
             }
 
             if (!(total > 0))

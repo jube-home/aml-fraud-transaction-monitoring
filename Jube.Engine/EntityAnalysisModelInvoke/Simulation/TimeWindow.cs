@@ -70,7 +70,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                 TimeWindowKind.Calendar => interval == "w"
                     ? referenceDate.AddDays(value * -7d)
                     : TtlCounterExtensions.ApplyTtlCounterInterval(referenceDate, interval, value),
-                _ => DateAndTime.DateAdd(interval, value * -1, referenceDate)
+                _ => DateAndTime.DateAdd(interval, (double)value * -1, referenceDate)
             };
 
             return new TimeWindowResult(kind, interval, value, from, referenceDate, referenceDate - from);

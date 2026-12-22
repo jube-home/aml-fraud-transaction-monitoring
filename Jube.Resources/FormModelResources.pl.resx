@@ -1,0 +1,1797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EntityAnalysisModelTag.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="EntityAnalysisModelTag.active" xml:space="preserve">
+        <value>Aktywne</value>
+    </data>
+    <data name="EntityAnalysisModelTag.locked" xml:space="preserve">
+        <value>Zablokowane</value>
+    </data>
+    <data name="EntityAnalysisModelTag.id" xml:space="preserve">
+        <value>Identyfikator</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser" xml:space="preserve">
+        <value>Utworzył</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate" xml:space="preserve">
+        <value>Data utworzenia</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser" xml:space="preserve">
+        <value>Zaktualizował</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate" xml:space="preserve">
+        <value>Data aktualizacji</value>
+    </data>
+    <data name="EntityAnalysisModelTag.version" xml:space="preserve">
+        <value>Wersja</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser" xml:space="preserve">
+        <value>Usunął</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate" xml:space="preserve">
+        <value>Data usunięcia</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Identity" xml:space="preserve">
+        <value>Tożsamość</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Audit" xml:space="preserve">
+        <value>Audyt</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.active" xml:space="preserve">
+        <value>Aktywne</value>
+    </data>
+    <data name="option.IntervalUnit.Second" xml:space="preserve">
+        <value>Sekundy</value>
+    </data>
+    <data name="option.IntervalUnit.Minute" xml:space="preserve">
+        <value>Minuty</value>
+    </data>
+    <data name="option.IntervalUnit.Hour" xml:space="preserve">
+        <value>Godziny</value>
+    </data>
+    <data name="option.IntervalUnit.Day" xml:space="preserve">
+        <value>Dni</value>
+    </data>
+    <data name="option.IntervalUnit.Month" xml:space="preserve">
+        <value>Miesiące</value>
+    </data>
+    <data name="option.IntervalUnit.Year" xml:space="preserve">
+        <value>Lata</value>
+    </data>
+    <data name="option.NotificationType.Email" xml:space="preserve">
+        <value>E-mail</value>
+    </data>
+    <data name="option.NotificationType.Sms" xml:space="preserve">
+        <value>SMS</value>
+    </data>
+    <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
+        <value>Nazwa tego tagu. Zapisywana jako token, ponieważ silnik używa jej jako klucza, a kod reguł może się do niej odwoływać: każdy znak inny niż litera, cyfra lub _ staje się _, więc Reviewed by compliance zostaje zapisane jako Reviewed_by_compliance. Unikalna w obrębie modelu (bez rozróżniania wielkości liter). Scalana z sekcją tagów ładunku archiwum dla pasującego EntityAnalysisModelEntityInstanceGuid.</value>
+        <comment>6fcf0519</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
+        <value>Gdy prawda, tag może być zastosowany do ładunku archiwum.</value>
+        <comment>9ecf021f</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.locked.description" xml:space="preserve">
+        <value>Gdy prawda, rejestracja tagu jest zablokowana i nie można jej edytować ani usunąć.</value>
+        <comment>c427ac09</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.id.description" xml:space="preserve">
+        <value>Identyfikator wiersza nadany przez serwer. Tylko do odczytu.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył ten tag. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>b8b7a648</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) utworzenia tagu. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>2a046216</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował ten tag. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>692dc498</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) ostatniej aktualizacji tagu. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>b845bd79</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.version.description" xml:space="preserve">
+        <value>Numer wersji do optymistycznej kontroli współbieżności, nadawany przez serwer i zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser.description" xml:space="preserve">
+        <value>Użytkownik, który usunął ten tag (usunięcie logiczne). Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>2e8d7efb</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) usunięcia logicznego tagu, jeśli dotyczy. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>68166826</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
+        <value>np. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
+        <value>Nazwa, pod którą reguły odczytują encję jako Graph.{Nazwa}, na przykład AccountId lub Payee. Zapisywana jako token, ponieważ jest kluczem ładunku odpowiedzi i archiwum oraz słowem kodu reguł: każdy znak inny niż litera, cyfra lub _ staje się _, więc Payee Account zostaje zapisane jako Payee_Account. Unikalna w obrębie modelu.</value>
+        <comment>ea08f5ca</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
+        <value>np. Payee</value>
+        <comment>81ff940b</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active" xml:space="preserve">
+        <value>Aktywne</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active.description" xml:space="preserve">
+        <value>Gdy prawda, encja jest odczytywana z grafu przy każdym wywołaniu modelu.</value>
+        <comment>ba3c6a3d</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.active" xml:space="preserve">
+        <value>Aktywne</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked" xml:space="preserve">
+        <value>Zablokowane</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked.description" xml:space="preserve">
+        <value>Gdy prawda, encja jest zablokowana i nie można jej edytować ani usunąć.</value>
+        <comment>17318987</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName" xml:space="preserve">
+        <value>Pole</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
+        <value>Pole żądania tego modelu oznaczone jako klucz archiwum, którego wartość identyfikuje podmiot w grafie, na przykład AccountId lub ToAccountId. Lista podaje, pod którym węzłem wartość jest zapisywana, gdy krawędzie grafu zapisują ją pod inną nazwą.</value>
+        <comment>e7f6f811</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
+        <value>Pole</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
+        <value>W parze z</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
+        <value>Drugi koniec krawędzi, którego fakty (liczba, kwota, pierwsze wystąpienie) i most są potrzebne: nazwa innego podmiotu tego modelu, na przykład Payer w parze z Payee. Pozostaw puste, jeśli brak.</value>
+        <comment>102a96f7</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
+        <value>W parze z</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
+        <value>Graf</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
+        <value>Graf, którego krawędzie nazywają węzeł i dają fakty względem podmiotu w parze. Pozostaw puste, aby użyć wszystkich aktywnych krawędzi dzierżawcy.</value>
+        <comment>a3a53da6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
+        <value>Ładunek odpowiedzi</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload.description" xml:space="preserve">
+        <value>Gdy prawda, obiekt encji jest zwracany w JSON odpowiedzi pod Graph. Wyklucza się z Kluczem archiwum: encja jest zwracana albo zapisywana, nie oba.</value>
+        <comment>8648201c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable" xml:space="preserve">
+        <value>Klucz archiwum</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable.description" xml:space="preserve">
+        <value>Gdy prawda, obiekt encji jest zapisywany do JSON archiwum na potrzeby raportowania i uczenia. Wyklucza się z Response Payload.</value>
+        <comment>87f888f3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate" xml:space="preserve">
+        <value>Data utworzenia</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu utworzenia nadany przez serwer. Tylko do odczytu.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser" xml:space="preserve">
+        <value>Utworzył</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył ten wiersz, nadany przez serwer. Tylko do odczytu.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser" xml:space="preserve">
+        <value>Zaktualizował</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował ten wiersz, nadany przez serwer. Tylko do odczytu.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate" xml:space="preserve">
+        <value>Data aktualizacji</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu ostatniej aktualizacji nadany przez serwer. Tylko do odczytu.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version" xml:space="preserve">
+        <value>Wersja</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version.description" xml:space="preserve">
+        <value>Numer wersji nadany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
+        <value>Tożsamość</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>Węzeł</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>Para</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
+        <value>Wyjście</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
+        <value>Audyt</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>Odniesienia</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>Ponowne przetwarzanie</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
+        <value>Sieć</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelGraphRecall" xml:space="preserve">
+        <value>Odczyt grafu</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid" xml:space="preserve">
+        <value>Pole źródłowe</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid.description" xml:space="preserve">
+        <value>Pole modelu, które odczytuje ekstrakcja, wybrane spośród XPath żądania, funkcji wbudowanych, reguł abstrakcji, obliczeń abstrakcji, liczników TTL, adaptacji HTTP i reguł aktywacji modelu przepływu (sam model reprezentuje swój klucz wejściowy). Ścieżka JSON, klucz archiwum i typ danych wynikają z niego, a ekstrakcję można drążyć dokładnie wtedy, gdy pole jest oznaczone jako Klucz archiwum.</value>
+        <comment>9af5ba6a</comment>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>Składowa źródła</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>Która wartość źródła jest odczytywana: 0 sama wartość; dla reguły aktywacji 1 widoczna, 2 wymuszona, 3 cień; dla adaptacji HTTP 4 błąd, 5 etykieta; dla modelu 10 i więcej oznacza fakt o modelu. Użyj pary Guid i składowej zwróconej przez CaseWorkflowXPathFields.</value>
+        <comment>2f2b16db</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
+        <value>Nazwa wpisu, pod którą reguły odczytują rekord IP intelligence jako Svirfd.{Nazwa}.{Składowa}, na przykład Svirfd.Customer.Privacy.Vpn. Zapisywana jako token, ponieważ jest kluczem ładunku odpowiedzi i archiwum oraz słowem kodu reguł: każdy znak inny niż litera, cyfra lub _ staje się _, więc Customer Device zostaje zapisane jako Customer_Device. Unikalna w obrębie modelu.</value>
+        <comment>68cce695</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
+        <value>np. Customer</value>
+        <comment>d4f90c87</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active" xml:space="preserve">
+        <value>Aktywny</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active.description" xml:space="preserve">
+        <value>Gdy włączone, adres jest wyszukiwany przy każdym wywołaniu modelu.</value>
+        <comment>a03783be</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked" xml:space="preserve">
+        <value>Zablokowany</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked.description" xml:space="preserve">
+        <value>Gdy włączone, ten wpis jest zablokowany i nie można go edytować ani usunąć.</value>
+        <comment>d3777afa</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName" xml:space="preserve">
+        <value>Pole</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName.description" xml:space="preserve">
+        <value>Pole żądania tego modelu o typie danych IP, którego wartość jest wyszukiwanym adresem.</value>
+        <comment>bfb592ae</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload" xml:space="preserve">
+        <value>Ładunek odpowiedzi</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload.description" xml:space="preserve">
+        <value>Gdy włączone, cały rekord IP intelligence jest zwracany w JSON odpowiedzi pod Svirfd.</value>
+        <comment>bd6e75d5</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable" xml:space="preserve">
+        <value>Archiwum</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable.description" xml:space="preserve">
+        <value>Gdy włączone, rekord jest zapisywany do JSON archiwum na potrzeby raportowania, trenowania i dziennika sprawy, który porównuje go ze świeżym wyszukaniem, aby pokazać dryf.</value>
+        <comment>08bbf83a</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative" xml:space="preserve">
+        <value>Narracja</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative.description" xml:space="preserve">
+        <value>Gdy włączone, narracja w prostym języku jest dołączana do rekordu, więc jest zwracana w odpowiedzi i archiwizowana razem z nim. Wyłącz, aby rekord zawierał same dane.</value>
+        <comment>98a1314b</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate" xml:space="preserve">
+        <value>Data utworzenia</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu utworzenia nadany przez serwer. Tylko do odczytu.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser" xml:space="preserve">
+        <value>Utworzył</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył ten wiersz, nadany przez serwer. Tylko do odczytu.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser" xml:space="preserve">
+        <value>Zaktualizował</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował ten wiersz, nadany przez serwer. Tylko do odczytu.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate" xml:space="preserve">
+        <value>Data aktualizacji</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu ostatniej aktualizacji nadany przez serwer. Tylko do odczytu.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version" xml:space="preserve">
+        <value>Wersja</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version.description" xml:space="preserve">
+        <value>Numer wersji nadany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.active" xml:space="preserve">
+        <value>Aktywny</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.requestXPathName" xml:space="preserve">
+        <value>Pole</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Identity" xml:space="preserve">
+        <value>Tożsamość</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Field" xml:space="preserve">
+        <value>Pole</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Output" xml:space="preserve">
+        <value>Wyjście</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Audit" xml:space="preserve">
+        <value>Audyt</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelSvirfd" xml:space="preserve">
+        <value>Svirfd</value>
+    </data>
+    <data name="option.FieldDataType.Ip" xml:space="preserve">
+        <value>IP</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled" xml:space="preserve">
+        <value>Zdalne wyszukiwania Svirfd</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled.description" xml:space="preserve">
+        <value>Po wyłączeniu żaden adres IP tego tenanta nie jest wysyłany do zdalnej usługi Svirfd. Wyszukiwania lokalne i z katalogu nie są dotknięte. Tylko landlord może to zmienić.</value>
+        <comment>8c1916e8</comment>
+    </data>
+    <data name="TenantRegistry.group.DataProtection" xml:space="preserve">
+        <value>Ochrona danych</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl" xml:space="preserve">
+        <value>URL adaptacji HTTP</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds" xml:space="preserve">
+        <value>Limit czasu adaptacji HTTP (ms)</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl" xml:space="preserve">
+        <value>Weryfikuj SSL adaptacji HTTP</value>
+    </data>
+    <data name="TenantRegistry.group.HttpAdaptation" xml:space="preserve">
+        <value>Adaptacja HTTP</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.description" xml:space="preserve">
+        <value>Tylko landlord. Bazowy adres URL, do którego dołączane są punkty końcowe adaptacji HTTP tego tenanta. Pozostaw puste, aby użyć HttpAdaptationUrl obowiązującego w całej instalacji. Musi to być adres https do hosta publicznego, bez poświadczeń, ciągu zapytania ani fragmentu.</value>
+        <comment>ee19d732</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds.description" xml:space="preserve">
+        <value>Tylko landlord. Limit czasu w milisekundach dla wywołań adaptacji HTTP tego tenanta, od 100 do 30000. Zero oznacza użycie HttpAdaptationTimeout obowiązującego w całej instalacji.</value>
+        <comment>f8d39b15</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl.description" xml:space="preserve">
+        <value>Tylko landlord. Gdy prawda, certyfikat TLS punktu końcowego adaptacji HTTP tego tenanta jest weryfikowany. Dotyczy tylko sytuacji, gdy dla tenanta ustawiono HttpAdaptationUrl.</value>
+        <comment>2cf1b2e6</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.placeholder" xml:space="preserve">
+        <value>https://scoring.example.com</value>
+        <comment>9591a0fb</comment>
+    </data>
+    <data name="TenantRegistry.name.description" xml:space="preserve">
+        <value>Nazwa wyświetlana najemcy, pokazywana w przełączniku najemców oraz w Administracja &gt; Bezpieczeństwo &gt; Najemcy. Unikalna wśród wszystkich najemców instalacji (ta tabela nie ma własnego zakresu nadrzędnego, w którym miałaby być unikalna).</value>
+        <comment>9a55131b</comment>
+    </data>
+    <data name="TenantRegistry.name.placeholder" xml:space="preserve">
+        <value>np. Acme Bank</value>
+        <comment>c18a9b46</comment>
+    </data>
+    <data name="TenantRegistry.active.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, najemca jest dostępny do użycia (np. można go wybrać w przełączniku najemców).</value>
+        <comment>81029c1e</comment>
+    </data>
+    <data name="TenantRegistry.locked.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, najemca jest zablokowany tylko do odczytu i nie można go edytować ani usunąć.</value>
+        <comment>01ae7e98</comment>
+    </data>
+    <data name="TenantRegistry.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu utworzenia nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="TenantRegistry.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył tego najemcę, nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>8352b7ce</comment>
+    </data>
+    <data name="TenantRegistry.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował tego najemcę, nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>6fe961d0</comment>
+    </data>
+    <data name="TenantRegistry.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu ostatniej aktualizacji nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="TenantRegistry.version.description" xml:space="preserve">
+        <value>Numer wersji nadawany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistry.name.description" xml:space="preserve">
+        <value>Nazwa wyświetlana roli, pokazywana administratorom podczas przydzielania uprawnień lub użytkowników. Unikalna w obrębie najemcy (bez rozróżniania wielkości liter).</value>
+        <comment>31293430</comment>
+    </data>
+    <data name="RoleRegistry.name.placeholder" xml:space="preserve">
+        <value>np. Analityk ds. nadużyć</value>
+        <comment>07225315</comment>
+    </data>
+    <data name="RoleRegistry.active.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, rolę można przydzielić użytkownikowi lub modelowi.</value>
+        <comment>bd788127</comment>
+    </data>
+    <data name="RoleRegistry.locked.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, rola jest zablokowana tylko do odczytu i nie można jej edytować ani usunąć.</value>
+        <comment>5ae0abde</comment>
+    </data>
+    <data name="RoleRegistry.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu utworzenia nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="RoleRegistry.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył tę rolę, nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>8ec04d32</comment>
+    </data>
+    <data name="RoleRegistry.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował tę rolę, nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>fb01581b</comment>
+    </data>
+    <data name="RoleRegistry.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu ostatniej aktualizacji nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="RoleRegistry.version.description" xml:space="preserve">
+        <value>Numer wersji nadawany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistryPermission.permissionSpecificationId.description" xml:space="preserve">
+        <value>Identyfikator specyfikacji uprawnienia przyznawanego roli -- ta sama liczba całkowita, względem której zakodowane jest sprawdzanie uprawnień w każdej usłudze. Musi wskazywać istniejący wiersz katalogu specyfikacji uprawnień.</value>
+        <comment>a04fe2e8</comment>
+    </data>
+    <data name="RoleRegistryPermission.active.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, to przyznanie uprawnienia jest egzekwowane. Gdy fałszywa, jest ignorowane, a rola nie otrzymuje uprawnienia.</value>
+        <comment>f16785e0</comment>
+    </data>
+    <data name="RoleRegistryPermission.locked.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, to przyznanie jest zablokowane i nie można go edytować ani usunąć.</value>
+        <comment>51b4242c</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył ten wiersz. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) utworzenia tego wiersza. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował ten wiersz. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) ostatniej aktualizacji tego wiersza. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="RoleRegistryPermission.version.description" xml:space="preserve">
+        <value>Numer wersji optymistycznej kontroli współbieżności nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="PermissionSpecification.id.description" xml:space="preserve">
+        <value>Identyfikator całkowitoliczbowy tej specyfikacji uprawnienia nadawany przez serwer -- ta sama liczba, względem której zakodowane są sprawdzenia uprawnień w każdej usłudze. Tylko do odczytu: katalog jest zasilany migracją bazy danych i nie jest tworzony ani edytowany przez to API.</value>
+        <comment>d881018b</comment>
+    </data>
+    <data name="PermissionSpecification.name.description" xml:space="preserve">
+        <value>Nazwa wyświetlana specyfikacji uprawnienia, pokazywana na liście rozwijanej uprawnień podczas przyznawania uprawnień roli. Tylko do odczytu: katalog jest zasilany migracją bazy danych i nie jest tworzony ani edytowany przez to API.</value>
+        <comment>cda60556</comment>
+    </data>
+    <data name="UserRegistry.name.description" xml:space="preserve">
+        <value>Nazwa logowania użytkownika, zgodna z roszczeniem Name tokenu JSON Web Token wystawionego przy uwierzytelnieniu. Unikalna w obrębie najemcy.</value>
+        <comment>1114b6a1</comment>
+    </data>
+    <data name="UserRegistry.roleRegistryGuid.description" xml:space="preserve">
+        <value>Identyfikator rejestru ról, do którego przypisany jest ten użytkownik. Określa najemcę użytkownika i posiadane przez niego uprawnienia.</value>
+        <comment>f99c9842</comment>
+    </data>
+    <data name="UserRegistry.email.description" xml:space="preserve">
+        <value>Adres e-mail użytkownika, służący do identyfikacji właściciela konta. Nie służy do dostarczenia hasła tymczasowego, które jest zwracane jednorazowo osobie wykonującej reset.</value>
+        <comment>2767b97d</comment>
+    </data>
+    <data name="UserRegistry.email.placeholder" xml:space="preserve">
+        <value>imie@przyklad.pl</value>
+        <comment>7b17fb0b</comment>
+    </data>
+    <data name="UserRegistry.wirePasswordHash.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, hasło tymczasowe wydane przez akcję resetu hasła jest dodatkowo solone nazwą użytkownika (Name) i haszowane SHA-256 przed haszowaniem Argon2 (format hasła „wire” oczekiwany przez niektóre integracje klienckie). Nie zmienia sposobu wyświetlenia hasła osobie wykonującej reset.</value>
+        <comment>13612f72</comment>
+    </data>
+    <data name="UserRegistry.passwordLocked.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, konto jest zablokowane po wielokrotnych nieudanych próbach podania hasła i nie może się uwierzytelnić, dopóki reset hasła nie zdejmie blokady. Tutaj tylko do odczytu; zdejmowana wyłącznie przez akcję resetu hasła.</value>
+        <comment>6c727df1</comment>
+    </data>
+    <data name="UserRegistry.id.description" xml:space="preserve">
+        <value>Identyfikator wiersza nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="UserRegistry.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył to konto. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>7eb019f3</comment>
+    </data>
+    <data name="UserRegistry.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) utworzenia tego konta. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>2c31adef</comment>
+    </data>
+    <data name="UserRegistry.version.description" xml:space="preserve">
+        <value>Numer wersji optymistycznej kontroli współbieżności nadawany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="UserRegistry.inheritedId.description" xml:space="preserve">
+        <value>Identyfikator przeniesiony z importu archiwizacyjnego wiersza poprzedniej instalacji, jeśli to konto z niego pochodzi. W innych przypadkach niewypełniany ani nieużywany. Tylko do odczytu.</value>
+        <comment>cacf7d8d</comment>
+    </data>
+    <data name="UserRegistry.active.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, użytkownik może się uwierzytelnić. Gdy fałszywa, logowanie jest odrzucane niezależnie od poprawności hasła.</value>
+        <comment>13f02082</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.description" xml:space="preserve">
+        <value>Nazwa licznika OpenTelemetry zwiększana przy dopasowaniu, np. "jube.logcounter.postgres_deadlock". Unikalna wśród aktywnych wierszy, bez rozróżniania wielkości liter. Tylko litery, cyfry, '.', '_' i '-', zgodnie z konwencjami nazewnictwa instrumentów OpenTelemetry.</value>
+        <comment>49fd6ad9</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.placeholder" xml:space="preserve">
+        <value>jube.logcounter.postgres_deadlock</value>
+        <comment>415927e2</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.description" xml:space="preserve">
+        <value>Wyrażenie regularne .NET sprawdzane względem każdego niestrukturalnego wiersza lub komunikatu dziennika docierającego do tej instancji (ApplicationLogEntry, PostgresLogEntry, ContainerLogEntry, RespSlowOperation, EtcdClusterEvent, PatroniClusterEvent). Każde dopasowanie zwiększa Name o jeden. Musi się kompilować -- sprawdzane przy zapisie, nie przy dopasowaniu. Dopasowanie działa w czasie liniowym, gdy wzorzec na to pozwala; wzorce z asercjami wyprzedzającymi, odwołaniami wstecznymi lub grupami atomowymi przechodzą na dopasowywanie z nawrotami ograniczone do 100 ms na wiersz, a reguła przekraczająca limit w pięciu kolejnych wierszach jest zawieszana do następnego jednominutowego odświeżenia.</value>
+        <comment>dfb2a18d</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.placeholder" xml:space="preserve">
+        <value>deadlock detected</value>
+        <comment>5561729c</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.active.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, ta reguła jest sprawdzana względem przychodzących wierszy dziennika. Gdy fałszywa, jest ignorowana (a jej licznik po prostu przestaje rosnąć -- wiersz nie jest usuwany).</value>
+        <comment>d7167dd5</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.locked.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, ten wiersz jest zablokowany i nie można go edytować ani usunąć.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył ten wiersz. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) utworzenia tego wiersza. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował ten wiersz. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) ostatniej aktualizacji tego wiersza. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.version.description" xml:space="preserve">
+        <value>Numer wersji optymistycznej kontroli współbieżności nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.description" xml:space="preserve">
+        <value>Dokładna nazwa instrumentu lub licznika OpenTelemetry, którego eksport ma być zatrzymany, np. "jube.engine.logs.warn.count". Dopasowywana w całości, bez rozróżniania wielkości liter -- bez symboli wieloznacznych. Tylko litery, cyfry, '.', '_', '/' i '-'. Unikalna wśród aktywnych wierszy. Dotyczy każdego instrumentu, także tych tworzonych dynamicznie przez OpenTelemetryLogCounter: wykluczona nazwa nigdy tam nie powstaje, więc nigdy nie zaczyna rosnąć. W przypadku każdego innego istniejącego licznika nazwanego działa to tylko dla instrumentu, który jeszcze aktywnie nie eksportuje -- instrument już eksportujący robi to nadal do restartu procesu.</value>
+        <comment>7e24ca9e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.placeholder" xml:space="preserve">
+        <value>jube.engine.logs.warn.count</value>
+        <comment>2ddc8a48</comment>
+    </data>
+    <data name="OpenTelemetryExclude.active.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, to wykluczenie jest egzekwowane. Gdy fałszywa, jest ignorowane (instrument jest eksportowany normalnie, z zastrzeżeniem innych wykluczeń).</value>
+        <comment>7d0dc62e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.locked.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, ten wiersz jest zablokowany i nie można go edytować ani usunąć.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, który utworzył ten wiersz. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) utworzenia tego wiersza. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedUser.description" xml:space="preserve">
+        <value>Użytkownik, który ostatnio zaktualizował ten wiersz. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) ostatniej aktualizacji tego wiersza. Nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.version.description" xml:space="preserve">
+        <value>Numer wersji optymistycznej kontroli współbieżności nadawany przez serwer. Tylko do odczytu.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>Powiadomienia</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>E-mail o zadaniach procesu</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>Tylko dla landlorda. Określa, czy osoby z tego tenanta otrzymują e-mail, gdy zadanie procesu na nie czeka lub jest zaległe: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmail), 1 Włączone, 2 Wyłączone. Zadanie przypisane jednej osobie jest wysyłane tylko do niej, a zadanie zaoferowane roli — do wszystkich osób w roli. Osoby bez adresu e-mail nie otrzymują wiadomości, a każda osoba otrzymuje jedną wiadomość o każdym zadaniu i jeszcze jedną, gdy zadanie jest zaległe.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>Język e-maili o zadaniach procesu</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>Tylko dla landlorda. Język e-maili o zadaniach procesu wysyłanych do osób z tego tenanta: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmailLanguage), 1 angielski, 2 polski, 3 arabski, 4 gruziński, 5 indonezyjski, 6 szwedzki, 7 urdu, 8 hindi, 9 francuski, 10 hiszpański. Jest to język tenanta, ponieważ język, w którym osoba czyta ekran, jest wybierany w jej przeglądarce i nie jest zapisany przy osobie.</value>
+        <comment>7196c9ef</comment>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>Użyj ustawienia instalacji</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
+        <value>Wysyłaj ludziom e-maile o ich zadaniach</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>Nigdy nie wysyłaj e-maili o zadaniach</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>Użyj ustawienia instalacji</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>Ikona rysowana na węźle początkowym oraz w legendzie dla jego typu węzła, wybierana z zestawu Lucide. Pozostaw puste, aby graf dobrał ją na podstawie nazwy klucza. Gdy dwie definicje krawędzi nadają temu samemu typowi węzła różne ikony, wygrywa ta z niższym identyfikatorem.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>Ikona rysowana na węźle końcowym oraz w legendzie dla jego typu węzła, wybierana z zestawu Lucide. Pozostaw puste, aby graf dobrał ją na podstawie nazwy klucza.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>Ikona wyświetlana na samym łączu w grafie oraz w legendzie, wybierana z zestawu Lucide. Pozostaw puste, aby łącze było zwykłą linią.</value>
+        <comment>87dc8e7d</comment>
+    </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>Zdarzenie</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>Działanie</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>Proces</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>Komunikat do skorelowania</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>Zmienne przekazywane do procesu</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>Reaguj na zdarzenia wywołane krokiem procesu (może zapętlić)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>Włączony</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>Jedna instancja na sprawę</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>Uruchomień na minutę</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>Instancji jednocześnie</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>Zarządzany przez powiązanie</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>Gdy proces działa</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>Tożsamość</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>Wyzwalacz</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>Proces</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>Limity</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>Nazwa</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>Zdarzenie</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>Działanie</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>Proces</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>Włączony</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>Zarządzany przez powiązanie</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>Uruchamia proces</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>Wysyła komunikat do oczekującego procesu</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>Nic</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>Sprawy nie można zamknąć</value>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>Gdy prawda, proces BPMN jest uruchamiany w wyniku dopasowania tej reguły aktywacji. Proces działa bez sprawy i jest identyfikowany przez Entity Analysis Model Instance Entry Guid dopasowania. Reguła w trybie cienia nigdy nie uruchamia procesu.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>Klucz definicji procesu BPMN do uruchomienia. Wymagany, gdy EnableProcess ma wartość prawda, do 64 znaków; proces musi mieć zatwierdzoną wersję.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) zapisania jednominutowej próbki tego wiersza.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>Stała nazwa zadania w tle, np. CachePruneTask, GraphJobs:Build lub Purge:OpenTelemetryMetric. Wiersz jest zapisywany co minutę, nawet gdy zadanie nic nie zrobiło.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nazwa hosta węzła, który zapisał ten wiersz.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1, gdy pętla lub usługa zadania działa, 0 po jej zakończeniu lub awarii. Wartość 0 dla zadania, które powinno działać bez końca, oznacza martwe zadanie: przyczynę wskazują LastError i LastFailedDate.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>Ile pętli lub zadań o tej samej nazwie zadania nadal działa w chwili pobrania próbki.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>Cykle lub elementy ukończone w tej minucie, udane lub nie.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Uruchomienia w tej minucie, które zakończyły się niepowodzeniem.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>Uruchomienia w tej minucie, które nie miały nic do zrobienia lub odroczyły swoją pracę.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>Rzeczy przetworzone w tej minucie, np. usunięte wiersze, opróżnione zdarzenia lub przekazane komunikaty.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Łączny czas w milisekundach spędzony w uruchomieniach ukończonych w tej minucie; podziel przez Runs, aby uzyskać średnią.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Najwolniejsze pojedyncze uruchomienie ukończone w tej minucie, w milisekundach.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>Jak długo najstarsze nadal trwające uruchomienie działało w chwili pobrania próbki, w milisekundach; 0, gdy żadne nie trwa. Wartość znacznie powyżej zwykłego maksimum zadania oznacza, że zadanie utknęło.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>Ile uruchomień z rzędu zakończyło się niepowodzeniem do chwili pobrania próbki; zerowane przy następnym sukcesie. O zadaniu z wartością 3 lub więcej ostrzega dziennik.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>Czas UTC rozpoczęcia ostatniego uruchomienia, jeśli jakieś nastąpiło od startu węzła.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>Czas UTC zakończenia ostatniego uruchomienia, jeśli jakieś nastąpiło od startu węzła.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>Czas UTC ostatniego niepowodzenia lub nieoczekiwanego zakończenia, jeśli jakieś nastąpiło od startu węzła.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>Kategoria ostatniego niepowodzenia z numerem referencyjnym, na przykład DatabaseTimeout (ref 1a2b3c4d); nigdy tekst wyjątku. Wyszukaj numer referencyjny w dzienniku aplikacji, aby znaleźć pełny błąd.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) zapisania jednominutowego interwału tego wiersza.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>Stała nazwa wywołującego, który wykonał instrukcje, np. AskJooby, DashboardCard, CaseForm lub Other. Wiersze istnieją tylko dla interwałów, w których konsument coś wykonał.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nazwa hosta węzła, który zapisał ten wiersz.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>Instrukcje wykonane w tym interwale, niezależnie od wyniku.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Instrukcje zakończone niepowodzeniem z dowolnej przyczyny innej niż przekroczenie czasu lub anulowanie.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>Instrukcje zatrzymane przez limit czasu instrukcji (SQLSTATE 57014) lub przez limit czasu polecenia klienta.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>Instrukcje anulowane przez wywołującego, np. z powodu zamkniętej karty przeglądarki lub zamknięcia systemu.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>Instrukcje, których wynik został obcięty lub odrzucony z powodu limitu wierszy.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>Wiersze zwrócone przez instrukcje w tym interwale.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Łączny czas w milisekundach spędzony na wykonywaniu instrukcji; podziel przez Executions, aby uzyskać średnią.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Najwolniejsza pojedyncza instrukcja w tym interwale, w milisekundach.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) zapisania jednominutowej próbki tego wiersza.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>Stała nazwa kolejki, bufora, zaległości lub miernika, np. CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses lub ConnectionPool:Busy. Wiersz jest zapisywany co minutę, nawet gdy kolejka jest pusta.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nazwa hosta węzła, który zapisał ten wiersz.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>Elementy oczekujące w chwili pobrania próbki: wiersze dla kolejek ProcessOutbox, komunikaty dla kolejek AMQP. Dla mierników AMQP :Consumers i ConnectionPool jest to sama wartość miernika.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>Najwyższa głębokość odnotowana w ciągu minuty, jeśli kolejka śledzi ją niskim kosztem; w przeciwnym razie równa Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>Elementy dodane w ciągu minuty, jeśli kolejka już je zlicza; w przeciwnym razie 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>Elementy pobrane w ciągu minuty, jeśli kolejka już je zlicza; w przeciwnym razie 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>Elementy odrzucone lub porzucone w ciągu minuty z powodu zapełnienia kolejki, jeśli kolejka już je zlicza; w przeciwnym razie 0. Każda wartość powyżej 0 oznacza utratę pracy.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>Wiek najstarszego oczekującego elementu w chwili pobrania próbki, w milisekundach, jeśli jest znany; puste, gdy kolejka nie potrafi go podać.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) rozpoczęcia przebiegu czyszczenia i zapisania jego wiersza.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nazwa modelu analizy podmiotu, którego pamięć podręczna ładunków została wyczyszczona; puste, jeśli model już nie istnieje.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Data referencyjna, którą przebieg czyszczenia przyjął jako „teraz” przy ustalaniu, które wpisy wygasły.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Ile wygasłych wpisów zbioru posortowanego ten przebieg usunął z pamięci podręcznej ładunków.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Data referencyjna najstarszego wpisu usuniętego przez przebieg.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Data referencyjna najnowszego wpisu usuniętego przez przebieg.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Czas UTC zakończenia przebiegu; puste, gdy trwa lub gdy zakończył się bez ukończenia.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Jak długo trwała partia, w milisekundach, od utworzenia wiersza do zakończenia partii; puste, gdy partia jest nieukończona lub nigdy się nie zakończyła.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identyfikator modelu analizy podmiotu, którego pamięć podręczna ładunków została wyczyszczona.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) rozpoczęcia przebiegu czyszczenia i zapisania jego wiersza.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nazwa modelu analizy podmiotu, którego pamięć podręczna najnowszych ładunków została wyczyszczona; puste, jeśli model już nie istnieje.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>Nazwa najnowszego licznika, który przebieg wyczyścił. Jest to skonfigurowana nazwa licznika, nigdy wartość pobrana z transakcji.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Data referencyjna, którą przebieg czyszczenia przyjął jako „teraz” przy ustalaniu, które wpisy wygasły.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Ile wygasłych wpisów zbioru posortowanego ten przebieg usunął z pamięci podręcznej najnowszych ładunków.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Data referencyjna najstarszego wpisu usuniętego przez przebieg.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Data referencyjna najnowszego wpisu usuniętego przez przebieg.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Czas UTC zakończenia przebiegu; puste, gdy trwa lub gdy zakończył się bez ukończenia.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Jak długo trwała partia, w milisekundach, od utworzenia wiersza do zakończenia partii; puste, gdy partia jest nieukończona lub nigdy się nie zakończyła.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identyfikator modelu analizy podmiotu, którego pamięć podręczna najnowszych ładunków została wyczyszczona.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) rozpoczęcia przebiegu usuwania i zapisania jego wiersza.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>Nazwa licznika TTL, którego wygasłe wpisy zostały usunięte; puste, jeśli licznik już nie istnieje.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nazwa modelu analizy podmiotu, do którego należy licznik TTL; puste, jeśli już nie istnieje.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Data referencyjna, którą przebieg usuwania przyjął jako „teraz” przy ustalaniu, które wpisy wygasły.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>Ile wygasłych wpisów zbioru skrótów ten przebieg usunął z pamięci podręcznej.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Data referencyjna najstarszego wpisu usuniętego przez przebieg.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Data referencyjna najnowszego wpisu usuniętego przez przebieg.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Czas UTC zakończenia przebiegu; puste, gdy trwa lub gdy zakończył się bez ukończenia.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Jak długo trwała partia, w milisekundach, od utworzenia wiersza do zakończenia partii; puste, gdy partia jest nieukończona lub nigdy się nie zakończyła.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>Identyfikator licznika TTL, którego wygasłe wpisy zostały usunięte.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) opróżnienia liczników tego klucza.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>Nazwa hosta węzła, do którego lokalnej pamięci podręcznej należą te liczniki; puste, jeśli wiersz instancji pamięci podręcznej już nie istnieje.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>Strukturalny klucz pamięci podręcznej, do którego należą liczniki, np. Payload:&lt;model id&gt;:&lt;identifier&gt;. Nigdy wartość z transakcji.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>Żądania dotyczące tego klucza od poprzedniego opróżnienia.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>Żądania dotyczące tego klucza, które chybiły w lokalnej pamięci podręcznej i trafiły do zdalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>Łączny czas spędzony na rozpakowywaniu wartości z pamięci podręcznej dla tego klucza od poprzedniego opróżnienia, w mikrosekundach.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>Zdarzenia subskrypcji zbioru skrótów zastosowane w lokalnej pamięci podręcznej tego klucza od poprzedniego opróżnienia.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>Usunięcia skrótów zastosowane dla tego klucza od poprzedniego opróżnienia.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>Usunięcia skrótów, które nie znalazły niczego w lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>Usunięcia skrótów odebrane przez subskrypcję od poprzedniego opróżnienia.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>Usunięcia skrótów z subskrypcji, które nie znalazły niczego w lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>Żądania, które chybiły zarówno w lokalnej, jak i w zdalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) opróżnienia tych danych lokalnej pamięci podręcznej.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>Nazwa hosta węzła, do którego lokalnej pamięci podręcznej należą te dane; puste, jeśli wiersz instancji pamięci podręcznej już nie istnieje.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>Rozmiar lokalnej pamięci podręcznej w chwili opróżnienia, w bajtach.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>Liczba wpisów w lokalnej pamięci podręcznej w chwili opróżnienia.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>Bajty odczytane z lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>Odczyty z lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>Bajty dodane do lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>Wpisy dodane do lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>Bajty usunięte z lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>Wpisy usunięte z lokalnej pamięci podręcznej od poprzedniego opróżnienia.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>Bajty wyrzucone przez zasadę najdawniej używanych (LRU) od poprzedniego opróżnienia z powodu zapełnienia pamięci podręcznej.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>Wpisy wyrzucone przez zasadę najdawniej używanych (LRU) od poprzedniego opróżnienia z powodu zapełnienia pamięci podręcznej.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>Bajty zastąpione aktualizacjami od poprzedniego opróżnienia.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>Wpisy zastąpione aktualizacjami od poprzedniego opróżnienia.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) zapisania tej obserwacji.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>Nazwa hosta węzła, którego zestawy pamięci podręcznej skrótów opisują te dane; puste, jeśli wiersz instancji już nie istnieje.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>Liczba skompilowanych zestawów pamięci podręcznej skrótów przechowywanych przez węzeł w chwili tej obserwacji.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>Łączny rozmiar tych zestawów w bajtach.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) zarejestrowania wykonania.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>Nazwa wykonanego źródła danych pulpitu; puste, jeśli źródło danych już nie istnieje.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>Nazwa pulpitu, do którego należy źródło danych; puste, jeśli już nie istnieje.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, w imieniu którego wykonano źródło danych.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded, gdy nie zarejestrowano błędu, Timed out, gdy błąd jest przekroczeniem limitu czasu instrukcji lub polecenia, w przeciwnym razie Failed.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>Liczba rekordów zwróconych przez wykonanie, 0 w przypadku niepowodzenia.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>Jak długo trwało wykonanie, w milisekundach, łącznie z zakończonym niepowodzeniem lub przekroczeniem limitu czasu.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>Kategoria nieudanego wykonania: Timeout, gdy zatrzymał je limit czasu instrukcji, RowLimit, gdy wynik lub wartość przekroczyły limit rozmiaru, w przeciwnym razie Failed; puste przy powodzeniu. Tekst błędu nigdy nie jest tu zwracany, a wartości parametrów nigdy nie są zapisywane.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>Nadawany przez serwer identyfikator wiersza; na liście od najnowszego.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC) zakończenia instrukcji i zapisania jej wiersza.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>Użytkownik, którego rozmowa Ask Jooby wykonała instrukcję.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded, gdy instrukcja została wykonana, Timed out, gdy baza danych lub klient przestał czekać, w przeciwnym razie Failed. Sam tekst błędu nie jest wyświetlany.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>Liczba wierszy zwróconych przez instrukcję, 0 w przypadku niepowodzenia.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>Jak długo trwała instrukcja, w milisekundach, łącznie z zakończoną niepowodzeniem lub przekroczeniem limitu czasu.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>Liczba asynchronicznych wywołań modelu oczekujących w kolejce wywołań w pamięci w chwili pobrania próbki tego wiersza.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>Liczba asynchronicznych wywołań zwrotnych wciąż oczekujących na odpowiedź w chwili pobrania próbki tego wiersza.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>Liczba niejawnych wywołań asynchronicznych, których ponowne odczytanie było spóźnione w chwili pobrania próbki tego wiersza.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>Logowanie użytkownika</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>Data utworzenia</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>Użytkownik</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>Nieudane</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>Typ uwierzytelniania</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>Schemat</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>Typ błędu</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>Przyczyna błędu</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>Komunikat o błędzie</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>Zdalny IP</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>Lokalny IP</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>Agent użytkownika</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>Użytkownik, IP, agent użytkownika, komunikat o błędzie zawiera</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>Wylogowanie użytkownika</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>Wylogowano</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>Użytkownik</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>Najemca</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>Przyczyna</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>Przyczyna</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>Wynik</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>Wynik</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>Zdalny IP</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>Lokalny IP</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>Agent użytkownika</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>Sesja rozpoczęta</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>Sesja</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>Przerwane przez</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>Komunikat</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>Użytkownik, przerwane przez, IP, agent użytkownika, komunikat zawiera</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>Nieprzydzielone</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>Przydzielone</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>Wstępne zliczanie</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>Przetwarzanie</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>Zakończone</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>Niepowodzenie</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>Model</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>Od</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>Do</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>Kwota</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>Do jest tym samym rodzajem rzeczy co Od</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>Dołącz do węzła o innej nazwie</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>Od jest tym samym co</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>Do jest tym samym co</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>Łączy</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>Model</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>Od</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>Do</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Model, którego transakcje tworzą tę krawędź. Od, Do i Kwota to pola tego modelu. Dwa modele zasilają ten sam węzeł, gdy ich krawędzie nazywają ten sam węzeł.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, wartość Do jest zapisywana pod tym samym węzłem co Od, na przykład konto płacące na konto, dzięki czemu łańcuchy się łączą. Jeżeli wywołujący nie przesyła ani tego pola, ani Dołącz do węzła o innej nazwie, From Node Key i To Node Key są zapisywane tak, jak przesłano.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>Gdy wartość jest prawdziwa, Od lub Do można zapisać pod węzłem, który ten graf ma już pod inną nazwą, dla dwóch modeli różnie nazywających to samo.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>Początek okna zarchiwizowanych dat referencyjnych odczytanych przez przebieg. Null, gdy nie zapisano. Przypisywane przez serwer; kopia pobrana w chwili przejęcia przebiegu przez silnik.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>Koniec okna zarchiwizowanych dat referencyjnych odczytanych przez przebieg. Null, gdy nie zapisano. Przypisywane przez serwer; kopia pobrana w chwili przejęcia przebiegu przez silnik.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>Znacznik czasu (UTC), w którym lub przed którym rekord Archive musiał zostać utworzony, aby przebieg go odczytał. Przypisywane przez serwer; kopia pobrana w chwili przejęcia przebiegu przez silnik.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>Postać reguły użyta przez przebieg: 1 = Builder, 2 = Coder. Przypisywane przez serwer; kopia pobrana w chwili przejęcia przebiegu przez silnik.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>Tekst reguły, którym przebieg sprawdzał każdy rekord. Przypisywane przez serwer; kopia pobrana w chwili przejęcia przebiegu przez silnik.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>Procent (0-100) rekordów w oknie wylosowanych przed sprawdzeniem reguły. Przypisywane przez serwer; kopia pobrana w chwili przejęcia przebiegu przez silnik.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>Liczba pasujących rekordów Archive, których odtworzenie się różniło i które zostały przepisane. Przypisywane przez serwer.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>Liczba pasujących rekordów Archive, których odtworzenie było równe zarchiwizowanemu rekordowi. Przypisywane przez serwer.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>Liczba pasujących rekordów Archive pozostawionych bez zmian, ponieważ odtworzenie nie spełniło żadnej reguły Gateway Rule. Przypisywane przez serwer.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>Liczba pasujących rekordów Archive, w których abstrakcja zachowała zarchiwizowaną wartość lub została obliczona na niepełnej historii. Przypisywane przez serwer.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>Dlaczego przebieg zakończył się niepowodzeniem: 1 = Nieoczekiwany błąd, 2 = Reguła nie została wczytana, 3 = Reguła pusta lub niesparsowana, 4 = Reguła nie została skompilowana, 5 = Brak funkcji Match, 6 = Nieprawidłowy interwał. Null, chyba że przebieg się nie powiódł. Przypisywane przez serwer.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>Zdanie dla FailureCategoryId w języku wywołującego. Null, chyba że przebieg się nie powiódł. Przypisywane przez serwer.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>Zdarzenia sprawy</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>Dotyczy</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>Decyzje procesów</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>Procesy zatwierdzania</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>Proces</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>Proces</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>Włączone</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>Włączone</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>Liczba osób, które muszą wykonać zadanie</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>Liczba osób, które muszą wykonać zadanie</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>Zatwierdź i Odrzuć nadal działają obok procesu</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>Zatwierdzanie</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>Proces BPMN, który przejmuje zatwierdzanie zmian tego modelu. Jego najnowsza wersja musi być zatwierdzona.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>Wartość fałsz wyłącza proces zatwierdzania bez usuwania go.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>Ile różnych osób, innych niż wnioskodawca, musi wykonać zadanie procesu, zanim zadziała krok zatwierdzenia, od 1 do 10. Diagram może wymagać więcej, nigdy mniej.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>Czy zwykłe przyciski Zatwierdź i Odrzuć nadal działają obok procesu.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>Wyświetlana nazwa haka zwolnienia, widoczna dla osoby zwalniającej wstrzymaną płatność.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>np. Zwolnienie płatności natychmiastowych</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>Opcjonalny opis przeznaczenia tego haka zwolnienia, wpisywany przez użytkownika. Zwracany narzędziom Ask Jooby. Do 500 znaków.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>Gdy włączone, hak zwolnienia służy do zwalniania lub odrzucania wstrzymanych płatności w sprawach Modelu. Zmiana zaczyna obowiązywać po zatwierdzeniu.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>Gdy włączone, hak zwolnienia jest zablokowany tylko do odczytu i nie można go edytować ani usunąć.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>Opcjonalna nazwa pola ładunku wstrzymanej transakcji, które decyduje, czy obsługuje ją ten hak zwolnienia, na przykład system źródłowy. Pozostaw puste dla haka obsługującego każdą transakcję, której nie obsługuje żaden bardziej szczegółowy hak.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>np. SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>Wartość, której musi być równe pole ładunku wskazane przez SourceField (bez rozróżniania wielkości liter), aby ten hak zwolnienia obsłużył transakcję. Wymagana, gdy podano SourceField.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>np. FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>Adres URL wywoływany w celu zwolnienia płatności; za zwolnienie uznaje się wyłącznie odpowiedź dokładnie 200. Schemat, host i port muszą być zapisane dosłownie. Tokeny [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@] i [@Hold.EntryGuid@] są dozwolone tylko w ścieżce i zapytaniu.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>Opcjonalny adres URL wywoływany w celu odrzucenia płatności, na tych samych zasadach co ReleaseUrl. Gdy pusty, odmowa jest zapisywana bez wywoływania czegokolwiek.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>Metoda HTTP używana w wywołaniu: 1 = POST, 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>Opcjonalny szablon treści dla POST. Można użyć tokenów z adresu URL oraz [@Decision.Action@], [@Decision.Reason@] i [@Decision.User@], a każda wartość jest zabezpieczana na potrzeby JSON. Gdy pusty, wysyłana jest stała treść JSON.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>Opcjonalna nazwa nagłówka żądania przenoszącego poświadczenie, na przykład Authorization lub X-Api-Key. Ustawiana razem z CredentialVariable.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>Opcjonalna nazwa zmiennej środowiskowej przechowującej poświadczenie. Musi zaczynać się od JUBE_HOOK_T, po czym następuje numer najemcy i znak podkreślenia. Samo poświadczenie nigdy nie jest przechowywane w konfiguracji.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>Data utworzenia nadana przez serwer. Tylko do odczytu.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>Nadany przez serwer użytkownik, który utworzył ten hak zwolnienia. Tylko do odczytu.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>Nadany przez serwer użytkownik, który ostatnio zaktualizował ten hak zwolnienia. Tylko do odczytu.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>Nadany przez serwer czas ostatniej aktualizacji. Tylko do odczytu.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>Numer wersji nadawany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>Zaufanie do dowodów</value>
+  </data>
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>domyślna środowiska</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>Dyskonto nakładania</value>
+  </data>
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>domyślna środowiska</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>Sprawy początkowe</value>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>domyślna środowiska</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>Początkowy odsetek potwierdzeń</value>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>domyślna środowiska</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>Gdy włączone, po zwolnieniu lub odmowie płatności obsługiwanej przez ten hak wysyłana jest wiadomość. Zastanów się przed poinformowaniem płatnika: gdy płatność wstrzymano z powodu podejrzenia prania pieniędzy, poinformowanie go może być niezgodne z prawem, więc zostaw to wyłączone lub użyj neutralnej treści.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>Kanał wiadomości: 1 e-mail, 2 SMS. Wymagany, gdy EnableNotification jest włączone.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>Dokąd wysyłana jest wiadomość: adresy e-mail lub numer telefonu. Token taki jak [@Payload.Email@] musi dawać dokładnie jeden. Wymagane, gdy EnableNotification jest włączone.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>Temat e-maila wysyłanego po zwolnieniu.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>Treść wiadomości po zwolnieniu; pusta oznacza brak wysyłki. Można używać tokenów [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] i [@Decision.Action@]. Powód i użytkownik decydujący nigdy nie są dostępne.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>Temat e-maila wysyłanego po odmowie.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>Treść wiadomości po odmowie; pusta oznacza brak wysyłki. Można używać tych samych tokenów co w treści o zwolnieniu.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Twoja płatność została wysłana</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>Twoja płatność [@Payload.PaymentId@] została wysłana.</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>O Twojej płatności</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>Twoja płatność [@Payload.PaymentId@] nie została wysłana. Skontaktuj się z nami.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>Jednostka okresu wstrzymania: h godziny, d dni. Tylko dla zakresu, który wstrzymuje. Wysyłaj razem z HoldPeriodValue.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>Ile jednostek HoldPeriodInterval po wstrzymaniu płatność powinna zostać zwolniona lub odrzucona, najwyżej 365 dni. Wstrzymana płatność pokazuje termin i po jego upływie jest na początku listy; nic nie zwalnia ani nie odrzuca się samo. Puste oznacza brak terminu.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>puste oznacza brak terminu</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>Role decydują, którzy użytkownicy mogą wysyłać transakcje do tego modelu i czyje zapytania raportowe widzą jego dane. Nie ukrywają modelu w konfiguracji.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>Role decydują, kto to widzi i tego używa podczas pracy nad sprawą.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>Role decydują, kto może to otworzyć.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>Próg monitorowania</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>Próg monitorowania</value>
+  </data>
+    <data name="option.GraphEdgeKind.IdentityLink" xml:space="preserve">
+        <value>Powiązanie tożsamości</value>
+    </data>
+    <data name="option.GraphEdgeKind.MoneyFlow" xml:space="preserve">
+        <value>Przepływ pieniędzy</value>
+    </data>
+    <data name="option.GraphEdgeKind.Ownership" xml:space="preserve">
+        <value>Własność</value>
+    </data>
+    <data name="option.GraphEdgeKind.Resolution" xml:space="preserve">
+        <value>Rozwiązanie</value>
+    </data>
+    <data name="option.GraphEdgeKind.Case" xml:space="preserve">
+        <value>Sprawa</value>
+    </data>
+</root>

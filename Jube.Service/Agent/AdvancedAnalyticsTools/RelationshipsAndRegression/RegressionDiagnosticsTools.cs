@@ -44,12 +44,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             int topCount = 10,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (maximumRows < 1 || maximumRows > 10000)
+            if (maximumRows is < 1 or > 10000)
             {
                 throw new ArgumentException("maximumRows must be between 1 and 10000.", nameof(maximumRows));
             }
 
-            if (topCount < 1 || topCount > 100)
+            if (topCount is < 1 or > 100)
             {
                 throw new ArgumentException("topCount must be between 1 and 100.", nameof(topCount));
             }
@@ -133,19 +133,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     Dffits = dffits,
                     CovarianceRatio = covRatio,
                     Dfbetas = dfbetas,
-                    Flags = flags.ToArray()
+                    Flags = [.. flags]
                 };
             }
 
             var byCook = rows.OrderByDescending(r => r.CooksDistance).ToArray();
 
-            var reported = (returnAllRows ? byCook : byCook.Where(r => r.Flags.Length > 0).ToArray()).Take(maximumRows)
+            var reported = (returnAllRows ? byCook : [.. byCook.Where(r => r.Flags.Length > 0)]).Take(maximumRows)
                 .ToArray();
 
             return new InfluenceDiagnosticsResult
             {
                 Rows = reported,
-                MostInfluential = byCook.Take(topCount).ToArray(),
+                MostInfluential = [.. byCook.Take(topCount)],
                 Terms = fit.Terms,
                 LeverageThreshold = leverageThreshold,
                 CooksDistanceThreshold = cooksThreshold,
@@ -215,7 +215,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool includeIntercept = true,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (order < 1 || order > 20)
+            if (order is < 1 or > 20)
             {
                 throw new ArgumentException("order must be between 1 and 20.", nameof(order));
             }
@@ -237,7 +237,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 .ToArray();
 
             var aux = LinearFit.Fit(columns, fit.Residuals, null,
-                context.Data.Names.Concat(Enumerable.Range(1, order).Select(l => "lag" + l)).ToArray(), true);
+                [.. context.Data.Names.Concat(Enumerable.Range(1, order).Select(l => "lag" + l))], true);
 
             var lm = n * aux.RSquared;
 
@@ -263,19 +263,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool includeIntercept = true,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (!Enum.IsDefined(typeof(HeteroscedasticityVariant), variant))
+            if (!Enum.IsDefined(variant))
             {
                 throw new ArgumentException("Unknown variant. Use Studentised or Classical.", nameof(variant));
             }
 
             var context = DiagnosticsCore.Prepare(inputs, outputs, variableNames, includeIntercept, dropIncompleteRows);
 
-            if (context.Fit.N <= context.Fit.K + 2)
-            {
-                throw new ArgumentException("There are too few rows for the auxiliary regression.", nameof(inputs));
-            }
-
-            return DiagnosticsCore.BreuschPagan(context, variant);
+            return context.Fit.N <= context.Fit.K + 2
+                ? throw new ArgumentException("There are too few rows for the auxiliary regression.", nameof(inputs))
+                : DiagnosticsCore.BreuschPagan(context, variant);
         }
 
         [AdvancedAnalyticsTool("WhiteHeteroscedasticityTest")]
@@ -326,7 +323,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             }
 
             var aux = LinearFit.Fit(columns, squared, null,
-                Enumerable.Range(1, columns[0].Length).Select(i => "t" + i).ToArray(), true);
+                [.. Enumerable.Range(1, columns[0].Length).Select(i => "t" + i)], true);
 
             return DiagnosticsCore.Lm("White", "The residual variance is constant (homoscedastic).",
                 context.Fit.N * aux.RSquared,
@@ -356,7 +353,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool includeIntercept = true,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (!(fractionOmitted >= 0 && fractionOmitted <= 0.6))
+            if (fractionOmitted is not (>= 0 and <= 0.6))
             {
                 throw new ArgumentException("fractionOmitted must be between 0 and 0.6.", nameof(fractionOmitted));
             }
@@ -386,9 +383,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var low = order.Take(groupSize).ToArray();
             var high = order.Skip(data.N - groupSize).ToArray();
 
-            var fitLow = LinearFit.Fit(low.Select(i => data.X[i]).ToArray(), low.Select(i => data.Y[i]).ToArray(), null,
+            var fitLow = LinearFit.Fit([.. low.Select(i => data.X[i])], [.. low.Select(i => data.Y[i])], null,
                 data.Names, includeIntercept);
-            var fitHigh = LinearFit.Fit(high.Select(i => data.X[i]).ToArray(), high.Select(i => data.Y[i]).ToArray(),
+            var fitHigh = LinearFit.Fit([.. high.Select(i => data.X[i])], [.. high.Select(i => data.Y[i])],
                 null,
                 data.Names, includeIntercept);
 
@@ -438,7 +435,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var w = double.NaN;
             var wp = double.NaN;
 
-            if (e.Length >= 4 && e.Length <= 5000 && e.Max() > e.Min())
+            if (e.Length is >= 4 and <= 5000 && e.Max() > e.Min())
             {
                 var sw = new ShapiroWilkTest(e);
                 w = sw.Statistic;
@@ -483,7 +480,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool includeIntercept = true,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (power < 2 || power > 5)
+            if (power is < 2 or > 5)
             {
                 throw new ArgumentException("power must be between 2 and 5.", nameof(power));
             }
@@ -572,9 +569,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var pooled = LinearFit.Fit(data.X, data.Y, null, data.Names, includeIntercept);
 
-            var first = LinearFit.Fit(data.X.Take(breakIndex).ToArray(), data.Y.Take(breakIndex).ToArray(), null,
+            var first = LinearFit.Fit([.. data.X.Take(breakIndex)], [.. data.Y.Take(breakIndex)], null,
                 data.Names, includeIntercept);
-            var second = LinearFit.Fit(data.X.Skip(breakIndex).ToArray(), data.Y.Skip(breakIndex).ToArray(), null,
+            var second = LinearFit.Fit([.. data.X.Skip(breakIndex)], [.. data.Y.Skip(breakIndex)], null,
                 data.Names, includeIntercept);
 
             var separate = first.Rss + second.Rss;
@@ -713,9 +710,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 throw new ArgumentException($"At least {k} rows are needed for {k} design columns.", nameof(inputs));
             }
 
-            var terms = includeIntercept ? new[] { "(Intercept)" }.Concat(names).ToArray() : names;
+            var terms = includeIntercept ? ["(Intercept)", .. names] : names;
 
-            var design = data.X.Select(r => includeIntercept ? new[] { 1d }.Concat(r).ToArray() : (double[])r.Clone())
+            var design = data.X.Select(r => includeIntercept ? [1d, .. r] : (double[])r.Clone())
                 .ToArray();
 
             var norms = new double[k];
@@ -779,7 +776,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 });
             }
 
-            var correlation = columns > 1 ? data.X.Correlation() : new[] { new[] { 1d } };
+            var correlation = columns > 1 ? data.X.Correlation() : [[1d]];
             var corrSingular = new JaggedSingularValueDecomposition(correlation, false, false).Diagonal;
             var tolerance = largest * Math.Max(data.N, k) * 2.220446049250313e-16;
             var conditionNumber = singular.Min() > 0 ? largest / singular.Min() : double.PositiveInfinity;
@@ -787,7 +784,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             return new ConditionDiagnosticsResult
             {
                 Terms = terms,
-                Rows = rows.OrderBy(r => r.ConditionIndex).ToArray(),
+                Rows = [.. rows.OrderBy(r => r.ConditionIndex)],
                 ConditionNumber = conditionNumber,
                 CorrelationMatrixConditionNumber = corrSingular.Min() > 0
                     ? corrSingular.Max() / corrSingular.Min()
@@ -838,7 +835,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var controls = data.X.Select(r => others.Select(c => r[c]).ToArray()).ToArray();
             var controlNames = others.Select(c => data.Names[c]).ToArray();
 
-            var rx = LinearFit.Fit(controls, data.X.Select(r => r[column]).ToArray(), null, controlNames, true)
+            var rx = LinearFit.Fit(controls, [.. data.X.Select(r => r[column])], null, controlNames, true)
                 .Residuals;
 
             var ry = LinearFit.Fit(controls, data.Y, null, controlNames, true).Residuals;
@@ -904,8 +901,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 Test = "Durbin-Watson",
                 Statistic = dw,
                 PValue = double.NaN,
-                Passed = dw >= 1.5 && dw <= 2.5,
-                Comment = dw >= 1.5 && dw <= 2.5
+                Passed = dw is >= 1.5 and <= 2.5,
+                Comment = dw is >= 1.5 and <= 2.5
                     ? "Durbin-Watson is between 1.5 and 2.5."
                     : "Durbin-Watson is outside 1.5 to 2.5, suggesting serial correlation."
             });
@@ -967,7 +964,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new AssumptionReport
             {
-                Checks = checks.ToArray(),
+                Checks = [.. checks],
                 FailedCount = failed,
                 RSquared = fit.RSquared,
                 Observations = fit.N,
@@ -1019,8 +1016,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 try
                 {
                     LinearFit.EnsureFullRank(
-                        rows.Select(r => new[] { 1d }.Concat(trial.Select(t => r[t])).ToArray()).ToArray(),
-                        new[] { "(Intercept)" }.Concat(trial.Select(t => names[t])).ToArray());
+                        [.. rows.Select(r => trial.Select(t => r[t]).Prepend(1d).ToArray())],
+                        ["(Intercept)", .. trial.Select(t => names[t])]);
 
                     independent.Add(c);
                 }
@@ -1034,8 +1031,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 return 1;
             }
 
-            var fit = LinearFit.Fit(rows.Select(r => independent.Select(c => r[c]).ToArray()).ToArray(), cols[j], null,
-                independent.Select(c => names[c]).ToArray(), true);
+            var fit = LinearFit.Fit([.. rows.Select(r => independent.Select(c => r[c]).ToArray())], cols[j], null,
+                [.. independent.Select(c => names[c])], true);
 
             return 1 - fit.RSquared < 1e-12 ? double.PositiveInfinity : 1 / (1 - fit.RSquared);
         }

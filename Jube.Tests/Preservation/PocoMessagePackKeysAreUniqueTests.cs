@@ -23,11 +23,12 @@ using Xunit;
 
 namespace Jube.Test.Preservation
 {
+    [Trait("Category", "Unit")]
     public class PocoMessagePackKeysAreUniqueTests
     {
         public static IEnumerable<object[]> MessagePackPocos()
         {
-            return typeof(AdvancedAnalyticsInstance).Assembly.GetTypes()
+            return typeof(AskJoobyAnalyticsInstance).Assembly.GetTypes()
                 .Where(w => w.Namespace == "Jube.Data.Poco" &&
                             w.GetCustomAttribute<MessagePackObjectAttribute>() != null)
                 .OrderBy(o => o.Name, StringComparer.Ordinal)

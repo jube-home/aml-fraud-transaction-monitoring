@@ -115,9 +115,10 @@ namespace Jube.Service.PostgresTableStatistics
         [ServiceOperation("PostgresTableStatisticsList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<PostgresTableStatisticsDto>> ListAsync(
             [Description(
-                "Column to sort by (e.g. 'sequentialScans', 'totalSizeBytes', 'tableName'); unrecognised or omitted leaves the query's own order.")]
+                "Column to sort by (e.g. 'sequentialScans', 'totalSizeBytes', 'tableName'); omitted leaves the query's own order, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -149,15 +150,15 @@ namespace Jube.Service.PostgresTableStatistics
 
                 var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
                 {
-                    ["sequentialScans"] = dtos.Select(s => (double)s.SequentialScans).ToArray(),
-                    ["sequentialTuplesRead"] = dtos.Select(s => (double)s.SequentialTuplesRead).ToArray(),
-                    ["indexScans"] = dtos.Select(s => (double)s.IndexScans).ToArray(),
-                    ["indexTuplesFetched"] = dtos.Select(s => (double)s.IndexTuplesFetched).ToArray(),
-                    ["liveTupleCount"] = dtos.Select(s => (double)s.LiveTupleCount).ToArray(),
-                    ["deadTupleCount"] = dtos.Select(s => (double)s.DeadTupleCount).ToArray(),
-                    ["tableSizeBytes"] = dtos.Select(s => (double)s.TableSizeBytes).ToArray(),
-                    ["indexesSizeBytes"] = dtos.Select(s => (double)s.IndexesSizeBytes).ToArray(),
-                    ["totalSizeBytes"] = dtos.Select(s => (double)s.TotalSizeBytes).ToArray()
+                    ["sequentialScans"] = [.. dtos.Select(s => (double)s.SequentialScans)],
+                    ["sequentialTuplesRead"] = [.. dtos.Select(s => (double)s.SequentialTuplesRead)],
+                    ["indexScans"] = [.. dtos.Select(s => (double)s.IndexScans)],
+                    ["indexTuplesFetched"] = [.. dtos.Select(s => (double)s.IndexTuplesFetched)],
+                    ["liveTupleCount"] = [.. dtos.Select(s => (double)s.LiveTupleCount)],
+                    ["deadTupleCount"] = [.. dtos.Select(s => (double)s.DeadTupleCount)],
+                    ["tableSizeBytes"] = [.. dtos.Select(s => (double)s.TableSizeBytes)],
+                    ["indexesSizeBytes"] = [.. dtos.Select(s => (double)s.IndexesSizeBytes)],
+                    ["totalSizeBytes"] = [.. dtos.Select(s => (double)s.TotalSizeBytes)]
                 });
 
                 op.Rows(dtos.Count);
@@ -196,12 +197,12 @@ namespace Jube.Service.PostgresTableStatistics
         private static List<PostgresTableStatisticsDto> ApplySort(List<PostgresTableStatisticsDto> dtos,
             string? sortField, string? sortDirection)
         {
+            var descending = DynamicOrdering.IsDescending(sortDirection);
+
             if (string.IsNullOrWhiteSpace(sortField))
             {
                 return dtos;
             }
-
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
 
             IEnumerable<PostgresTableStatisticsDto> sorted = sortField switch
             {
@@ -221,10 +222,10 @@ namespace Jube.Service.PostgresTableStatistics
                 "lastAnalyze" => OrderBy(dtos, d => d.LastAnalyze, descending),
                 "lastAutoAnalyze" => OrderBy(dtos, d => d.LastAutoAnalyze, descending),
                 "likelyMissingIndex" => OrderBy(dtos, d => d.LikelyMissingIndex, descending),
-                _ => dtos
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresTableStatisticsDto> OrderBy<TKey>(

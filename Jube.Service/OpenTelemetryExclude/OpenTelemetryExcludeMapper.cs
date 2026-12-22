@@ -29,6 +29,7 @@ namespace Jube.Service.OpenTelemetryExclude
                 {
                     Id = exclude.Id,
                     Name = exclude.Name,
+                    Description = exclude.Description,
                     Active = exclude.Active == 1,
                     Locked = exclude.Locked == 1,
                     CreatedUser = exclude.CreatedUser,
@@ -43,15 +44,17 @@ namespace Jube.Service.OpenTelemetryExclude
 
         public static List<OpenTelemetryExcludeDto> ToDto(IEnumerable<ExcludePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ExcludePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ExcludePoco ToPoco(OpenTelemetryExcludeDto dto)
         {
             return new ExcludePoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)
             };

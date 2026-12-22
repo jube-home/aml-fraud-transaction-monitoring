@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
+
 namespace Jube.Engine.Exhaustive.Calibration
 {
     public sealed class BaseRateResolution(double? rate, string source)
@@ -43,12 +45,7 @@ namespace Jube.Engine.Exhaustive.Calibration
                 return Unavailable;
             }
 
-            var flagged = 0d;
-
-            foreach (var output in outputs)
-            {
-                flagged += output;
-            }
+            var flagged = outputs.Sum();
 
             var fraction = flagged / outputs.Length;
 

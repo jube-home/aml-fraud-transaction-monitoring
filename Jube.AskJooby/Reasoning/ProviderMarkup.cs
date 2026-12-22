@@ -15,17 +15,70 @@ using System.Text.RegularExpressions;
 
 namespace Jube.AskJooby.Reasoning
 {
-    public static class ProviderMarkup
+    public static partial class ProviderMarkup
     {
-        private const string Anchor = "<\uFF5C";
+        private const int MaximumAnchorLength = 19;
 
-        private static readonly Regex invokeName = new(
-            "invoke\\s+name\\s*=\\s*\"(?<name>[A-Za-z_][A-Za-z0-9_]*)\"",
-            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly string[] anchors =
+        [
+            "<\uFF5C",
+            "<tool_call>",
+            "[TOOL_CALLS]",
+            "<|tool_call|>",
+            "<function=",
+            "<|tool_call_start|>",
+            "```tool_code",
+            "<|channel|>"
+        ];
 
-        private static readonly Regex separatedName = new(
-            "\uFF5Ctool\u2581sep\uFF5C>\\s*(?<name>[A-Za-z_][A-Za-z0-9_]*)",
-            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private const string NamePattern = "(?<name>[A-Za-z_][A-Za-z0-9_]*)";
+
+        [GeneratedRegex("invoke\\s+name\\s*=\\s*\"(?<name>[A-Za-z_][A-Za-z0-9_]*)\"", RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameInvokeAttribute();
+
+        [GeneratedRegex("\uFF5Ctool\u2581sep\uFF5C>\\s*" + NamePattern, RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameSeparatorMarker();
+
+        [GeneratedRegex("<tool_call>[\\s\\S]{0,400}?\"name\"\\s*:\\s*\"" + NamePattern + "\"",
+            RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameToolCallTag();
+
+        [GeneratedRegex("\\[TOOL_CALLS\\][\\s\\S]{0,400}?\"name\"\\s*:\\s*\"" + NamePattern + "\"",
+            RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameToolCallsMarker();
+
+        [GeneratedRegex("<\\|tool_call\\|>[\\s\\S]{0,400}?\"name\"\\s*:\\s*\"" + NamePattern + "\"",
+            RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNamePipedToolCallTag();
+
+        [GeneratedRegex("<function=" + NamePattern + ">", RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameFunctionTag();
+
+        [GeneratedRegex(@"<\|tool_call_start\|>\s*\[?\s*" + NamePattern + @"\s*\(", RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameToolCallStartMarker();
+
+        [GeneratedRegex(@"```tool_code\s*(?:print\(\s*)?(?:[A-Za-z_][A-Za-z0-9_]*\.)?" + NamePattern + @"\s*\(",
+            RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameToolCodeFence();
+
+        [GeneratedRegex("to=functions\\." + NamePattern, RegexOptions.CultureInvariant)]
+        private static partial Regex ToolNameFunctionsTarget();
+
+        [GeneratedRegex("(?<word>[A-Za-z]+)[ \t]*$", RegexOptions.CultureInvariant)]
+        private static partial Regex TrailingWord();
+
+        private static readonly Regex[] toolNamePatterns =
+        [
+            ToolNameInvokeAttribute(),
+            ToolNameSeparatorMarker(),
+            ToolNameToolCallTag(),
+            ToolNameToolCallsMarker(),
+            ToolNamePipedToolCallTag(),
+            ToolNameFunctionTag(),
+            ToolNameToolCallStartMarker(),
+            ToolNameToolCodeFence(),
+            ToolNameFunctionsTarget()
+        ];
 
         private static readonly HashSet<string> danglingTrailingWords = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -35,9 +88,6 @@ namespace Jube.AskJooby.Reasoning
             "into", "onto", "about", "its", "their", "his", "her", "your", "my", "our", "not", "no"
         };
 
-        private static readonly Regex trailingWord = new(
-            "(?<word>[A-Za-z]+)[ \t]*$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
         public static bool LooksTruncated(string? value)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -45,14 +95,14 @@ namespace Jube.AskJooby.Reasoning
                 return false;
             }
 
-            var match = trailingWord.Match(value.TrimEnd());
+            var match = TrailingWord().Match(value.TrimEnd());
 
             return match.Success && danglingTrailingWords.Contains(match.Groups["word"].Value);
         }
 
         public static bool Contains(string? value)
         {
-            return value is not null && value.Contains(Anchor, StringComparison.Ordinal);
+            return value is not null && EarliestAnchor(value) >= 0;
         }
 
         public static string Strip(string? value)
@@ -62,7 +112,7 @@ namespace Jube.AskJooby.Reasoning
                 return string.Empty;
             }
 
-            var at = value.IndexOf(Anchor, StringComparison.Ordinal);
+            var at = EarliestAnchor(value);
 
             return at < 0 ? value : value[..at].TrimEnd();
         }
@@ -74,16 +124,11 @@ namespace Jube.AskJooby.Reasoning
                 return null;
             }
 
-            var match = invokeName.Match(value);
-
-            if (match.Success)
-            {
-                return match.Groups["name"].Value;
-            }
-
-            match = separatedName.Match(value);
-
-            return match.Success ? match.Groups["name"].Value : null;
+            return toolNamePatterns
+                .Select(pattern => pattern.Match(value))
+                .Where(match => match.Success)
+                .Select(match => match.Groups["name"].Value)
+                .FirstOrDefault();
         }
 
         public static bool ContainsFabricatedCall(string? value, IEnumerable<string>? toolNames)
@@ -103,7 +148,7 @@ namespace Jube.AskJooby.Reasoning
                 return -1;
             }
 
-            var anchor = value.IndexOf(Anchor, StringComparison.Ordinal);
+            var anchor = EarliestAnchor(value);
             var element = FindFabricated(value, toolNames).Index;
 
             if (anchor < 0)
@@ -116,33 +161,82 @@ namespace Jube.AskJooby.Reasoning
 
         public static int SafePrefixLength(string value, IEnumerable<string>? toolNames)
         {
+            var anchored = HeldAnchorIndex(value);
+
             if (toolNames is null)
             {
-                return value.Length;
+                return anchored >= 0 ? anchored : value.Length;
             }
 
-            var names = toolNames as IReadOnlyCollection<string> ?? toolNames.ToList();
+            var names = toolNames as IReadOnlyCollection<string> ?? [.. toolNames];
 
             for (var at = value.IndexOf('<'); at >= 0; at = value.IndexOf('<', at + 1))
             {
-                foreach (var name in names)
+                if (anchored >= 0 && anchored < at)
                 {
-                    if (string.IsNullOrEmpty(name))
-                    {
-                        continue;
-                    }
+                    return anchored;
+                }
 
-                    var open = "<" + name + ">";
-                    var comparable = Math.Min(open.Length, value.Length - at);
-
-                    if (string.CompareOrdinal(value, at, open, 0, comparable) == 0)
-                    {
-                        return at;
-                    }
+                if (OpensToolTag(value, at, names))
+                {
+                    return at;
                 }
             }
 
-            return value.Length;
+            return anchored >= 0 ? anchored : value.Length;
+        }
+
+        private static bool OpensToolTag(string value, int at, IReadOnlyCollection<string> names)
+        {
+            return names
+                .Where(name => !string.IsNullOrEmpty(name))
+                .Select(name => "<" + name + ">")
+                .Any(open => string.CompareOrdinal(value, at, open, 0, Math.Min(open.Length, value.Length - at)) == 0);
+        }
+
+        private static bool HoldsAnchorPrefix(string value, int at)
+        {
+            var comparable = value.Length - at;
+
+            return anchors.Any(anchor =>
+                comparable < anchor.Length && string.CompareOrdinal(value, at, anchor, 0, comparable) == 0);
+        }
+
+        private static int EarliestAnchor(string value)
+        {
+            var earliest = -1;
+
+            foreach (var anchor in anchors)
+            {
+                var at = value.IndexOf(anchor, StringComparison.Ordinal);
+
+                if (at >= 0 && (earliest < 0 || at < earliest))
+                {
+                    earliest = at;
+                }
+            }
+
+            return earliest;
+        }
+
+        private static int HeldAnchorIndex(string value)
+        {
+            var earliest = EarliestAnchor(value);
+
+            for (var at = Math.Max(0, value.Length - MaximumAnchorLength + 1); at < value.Length; at++)
+            {
+                if (earliest >= 0 && at >= earliest)
+                {
+                    break;
+                }
+
+                if (HoldsAnchorPrefix(value, at))
+                {
+                    return at;
+                }
+            }
+
+            return earliest;
         }
 
         private static (int Index, string? Name) FindFabricated(string? value, IEnumerable<string>? toolNames)
@@ -155,7 +249,7 @@ namespace Jube.AskJooby.Reasoning
             var index = -1;
             string? name = null;
 
-            var candidates = toolNames as IReadOnlyCollection<string> ?? toolNames.ToList();
+            var candidates = toolNames as IReadOnlyCollection<string> ?? [.. toolNames];
 
             foreach (var candidate in candidates)
             {
@@ -173,11 +267,13 @@ namespace Jube.AskJooby.Reasoning
                     continue;
                 }
 
-                if (index < 0 || at < index)
+                if (index >= 0 && at >= index)
                 {
-                    index = at;
-                    name = candidate;
+                    continue;
                 }
+
+                index = at;
+                name = candidate;
             }
 
             return (index, name);

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.MakerChecker
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260929120100)]
-    public class AddEntityApprovalTable : Migration
+    public class AddEntityApprovalTable : AnnouncedMigration
     {
         public override void Up()
         {

@@ -19,8 +19,9 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
+    using LinqToDB.Async;
     using Models;
+    using Repository;
 
     public class GetEntityAnalysisModelActivationRuleOverrideQuery
     {
@@ -39,7 +40,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
             Guid entityAnalysisModelGuid, string overrideKey,
             string overrideKeyValue, CancellationToken token = default)
         {
-            var overrideRows = await dbContext.EntityAnalysisModelActivationRuleOverride
+            var liveRows = await dbContext.EntityAnalysisModelActivationRuleOverride
                 .Where(w => w.OverrideKey == overrideKey && w.OverrideKeyValue == overrideKeyValue
                                                          && w.EntityAnalysisModelGuid == entityAnalysisModelGuid
                                                          && (w.Deleted == 0 || w.Deleted == null)
@@ -49,10 +50,27 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
                                                          tenantRegistryId)
                 .Select(s => new
                 {
+                    s.Id,
                     s.EntityAnalysisModelActivationRuleName,
                     s.DeleteExpiryDate,
-                    s.OverrideKind
+                    s.OverrideKind,
+                    PendingRemoval = false
                 }).ToListAsync(token);
+
+            var pendingRemovals = (await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext,
+                        tenantRegistryId)
+                    .GetPendingRemovalAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue, token)
+                    .ConfigureAwait(false))
+                .Select(s => new
+                {
+                    s.Id,
+                    s.EntityAnalysisModelActivationRuleName,
+                    s.DeleteExpiryDate,
+                    s.OverrideKind,
+                    PendingRemoval = true
+                });
+
+            var overrideRows = liveRows.Concat(pendingRemovals).ToList();
 
             var models = await
                 (from m in dbContext.EntityAnalysisModel
@@ -91,6 +109,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
                         EnableForce = model.EnableForce == 1,
                         HasOverride = overrideRow != null,
                         OverrideKind = overrideRow?.OverrideKind ?? 0,
+                        OverrideId = overrideRow?.Id ?? 0,
+                        PendingRemoval = overrideRow?.PendingRemoval ?? false,
                         DeleteExpiryDate = overrideRow?.DeleteExpiryDate == null
                             ? null
                             : new DateTimeOffset(DateTime.SpecifyKind(overrideRow.DeleteExpiryDate.Value,

@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Data.Reporting;
 using Jube.Service.DynamicSql;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using log4net;
 using Npgsql;
 using Xunit;
@@ -62,16 +63,47 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
+        public void TheTemplatesOfLogicallyDeletedTablesNeverReturnADeletedRow()
+        {
+            var allowed = DynamicSqlTableAccess.BuildAllowedTables("jube_sweep_probe", _ => true, 1);
+
+            foreach (var table in new[]
+                     {
+                         "EntityApproval", "ArchiveKey", "GraphNodeTag", "VisualisationRegistryDatasourceSeries",
+                         "EntityAnalysisModelSynchronisationNodeStatusEntry", "AdvancedAnalyticsCache"
+                     })
+            {
+                allowed[table].Should().Contain("t0.\"Deleted\" = 0", $"{table} is logically deleted");
+            }
+
+            allowed["ArchiveKeyVersion"].Should().Contain("t1.\"Deleted\" = 0");
+        }
+
+        [Fact]
+        public void TheProcessConfigurationAndCalendarTablesAreProtectedRelationsAndNeverRegistered()
+        {
+            foreach (var table in new[]
+                         { "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday" })
+            {
+                DynamicSqlTableAccess.RegisteredTables.Should().NotContain(table);
+
+                var read = () => PostgresSqlValidator.AssertSelectOnly($"SELECT * FROM \"{table}\"", true);
+                read.Should().Throw<InvalidOperationException>();
+            }
+        }
+
+        [Fact]
         public async Task EveryLiveTableIsEitherRegisteredOrBlockedInProtectedModeAsync()
         {
-            var registered = new HashSet<string>(DynamicSqlTableAccess.RegisteredTables, StringComparer.OrdinalIgnoreCase);
+            var registered =
+                new HashSet<string>(DynamicSqlTableAccess.RegisteredTables, StringComparer.OrdinalIgnoreCase);
             var unprotected = new List<string>();
 
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
-                "select table_name from information_schema.tables where table_schema = 'public' "
+                "select table_name from information_schema.tables where table_schema = current_schema() "
                 + "and table_type = 'BASE TABLE'", connection);
 
             var tables = new List<string>();

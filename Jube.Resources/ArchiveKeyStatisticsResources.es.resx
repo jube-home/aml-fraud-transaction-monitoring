@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Solo el propietario de la plataforma puede leer las estadísticas de las claves de archivo.</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>El índice {0} de las claves de archivo no es válido o aún se está generando, por lo que las búsquedas no pueden utilizarlo.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>El índice único de las claves de archivo falta o no es válido, por lo que no se impide una clave duplicada y el motor sigue su ruta más lenta.</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>El índice {0} no está limitado a las claves vigentes, por lo que es mayor de lo necesario.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>El índice único anterior {0} permanece junto al que lo sustituye y solo aumenta el coste de cada escritura.</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>El índice {0} no se ha recorrido desde la última vez que se restablecieron las estadísticas.</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>Las estadísticas de la tabla {0} son antiguas o están desactualizadas, por lo que las estimaciones que aquí se muestran pueden ser incorrectas.</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>La tabla {0} tiene una proporción elevada de filas muertas pendientes de limpieza (vacuum).</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} campo(s) no pudieron generar sus claves de archivo y deben solicitarse de nuevo.</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} campo(s) llevan más de {1} minutos a la espera de sincronización; es posible que un nodo del motor no haya cargado el modelo aprobado.</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>Las búsquedas que lo utilizarían leen una parte mayor de la tabla hasta que sea válido.</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>Si todavía se está ejecutando una actualización o la generación de un índice, espere a que termine. De lo contrario, pida a un administrador de la base de datos que lo reconstruya de la forma que no bloquea las escrituras en la tabla.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>Nada en la base de datos impide que la misma clave se escriba dos veces para una transacción.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>La actualización genera este índice. Pida a un administrador de la base de datos que averigüe por qué falta o no es válido y que ejecute de nuevo la actualización.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>Indexa tanto las claves retiradas como las vigentes, por lo que ocupa más espacio y cuesta más en cada escritura. Las búsquedas siguen funcionando.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>La actualización genera junto a él un índice filtrado con el mismo nombre terminado en _Partial. Ejecute de nuevo la actualización; no es urgente.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>La plataforma ya no lo lee, pero la base de datos sigue manteniéndolo en cada escritura.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>La plataforma nunca elimina un índice. Un administrador de la base de datos puede eliminarlo directamente en la base de datos, eligiendo la forma de eliminación que no bloquea las escrituras en la tabla.</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>El índice filtrado {1} que está junto a él responde a las mismas búsquedas con menos filas, por lo que la base de datos lee ese en su lugar. Este sigue ocupando espacio y se mantiene en cada escritura.</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>No se necesita nada para que la plataforma funcione. La plataforma nunca elimina un índice; un administrador de la base de datos puede eliminar este directamente en la base de datos, eligiendo la forma de eliminación que no bloquea las escrituras en la tabla.</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>La plataforma conserva este índice para un tipo de búsqueda o eliminación que no se ha producido desde la última vez que se restablecieron las estadísticas de la base de datos, por ejemplo porque ninguna clave de archivo contiene todavía un valor de ese tipo o porque las estadísticas se restablecieron recientemente.</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>Nada. Conserve el índice; se utiliza en cuanto se realiza una búsqueda de ese tipo.</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>La plataforma no crea este índice y nada lo ha leído desde la última vez que se restablecieron las estadísticas de la base de datos. Ocupa espacio y se mantiene en cada escritura.</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>Pregunte a quien lo creó si sigue siendo necesario.</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>Las cifras de esta página y la forma en que la base de datos planifica sus búsquedas dependen de estas estadísticas.</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>Normalmente la base de datos las recopila por sí sola. Si esto persiste, pida a un administrador de la base de datos que ejecute ANALYZE en la tabla y que compruebe que autovacuum está activado.</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>Las filas muertas ocupan espacio y ralentizan las búsquedas hasta que se limpian.</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>Normalmente la base de datos realiza la limpieza por sí sola. Si la proporción sigue siendo elevada, pida a un administrador de la base de datos que compruebe autovacuum y que ejecute VACUUM en la tabla.</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>Las búsquedas en esos campos no encuentran las transacciones archivadas antes de que el campo pasara a ser una clave de archivo.</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>Abra las claves de archivo de cada modelo afectado, limite el estado a Fallido, abra el campo para leer el motivo, corríjalo y elija Volver a escribir el historial.</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>El historial de un campo no se escribe hasta que todos los nodos del motor en funcionamiento han adoptado el modelo aprobado, por lo que las búsquedas en él no encuentran las transacciones más antiguas.</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>Compruebe que todos los nodos del motor están en ejecución y han cargado el modelo aprobado. El historial comienza por sí solo una vez que lo han hecho.</value>
+  </data>
+</root>

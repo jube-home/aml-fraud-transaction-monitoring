@@ -12,9 +12,12 @@
  */
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -32,9 +35,10 @@ using Jube.Dto.Repository.PreservationSnapshot;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
 using Jube.Engine.Exhaustive.Extensions;
 using Jube.Engine.Helpers;
-using Jube.Preservation.Exceptions;
 using Jube.Preservation.Models;
+using Jube.Service.Agent.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
+using Jube.Service.Exceptions;
 using Jube.Service.Exceptions.Repository.Preservation;
 using Jube.Service.Exceptions.Repository.PreservationSnapshot;
 using Jube.Service.Reactivity;
@@ -44,9 +48,13 @@ using Jube.Service.Repository.Preservation;
 using Jube.Service.Repository.PreservationSnapshot;
 using Jube.Test.Analytics.Categorical;
 using Jube.Test.Infrastructure;
+using Jube.Test.Preservation;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Repository.Preservation.Models;
+using Jube.Test.UploadScan.Models;
+using Jube.UploadScan.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using log4net;
 using MessagePack;
@@ -64,8 +72,11 @@ namespace Jube.Test.Service.Repository.Preservation
     [Collection("Database")]
     public sealed class PreservationServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private const string Salt = "ZzTestPreservationSalt";
         private const string Password = "correct horse";
+        private const string OrphanRoleName = "Orphaned Preservation Import";
+
+        private const string SnapshotFailedSentence =
+            "The safety snapshot taken before an import could not be made, so nothing was imported.";
 
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
@@ -82,7 +93,7 @@ namespace Jube.Test.Service.Repository.Preservation
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var ownPrefix = $"{DatabaseFixture.Prefix}Pr";
+            const string ownPrefix = $"{DatabaseFixture.Prefix}Pr";
 
             var tenantIds = createdTenantRegistryIds
                 .Concat(await dbContext.TenantRegistry.Where(w => w.Name != null && w.Name.StartsWith(ownPrefix))
@@ -195,16 +206,16 @@ namespace Jube.Test.Service.Repository.Preservation
             await dbContext.EntityApproval.Where(w => tenantIdsNullable.Contains(w.TenantRegistryId)).DeleteAsync();
             await dbContext.Import.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
             await dbContext.Export.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
-            await dbContext.ExportPeek.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
+            await dbContext.PreservationDiff.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
             await dbContext.TenantRegistry.Where(w => tenantIds.Contains(w.Id)).DeleteAsync();
         }
 
         private static Task<PreservationService> BuildServiceAsync(
             DbContext dbContext, string? userName, ILog? log = null, ILog? auditLog = null,
-            IServiceChangeBus? serviceChangeBus = null, bool legacyFallback = false)
+            IServiceChangeBus? serviceChangeBus = null)
         {
             return PreservationService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
-                serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp, Salt, legacyFallback);
+                serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         private async Task GrantPermissionAsync(Tenant tenant, int permissionSpecificationId)
@@ -232,7 +243,7 @@ namespace Jube.Test.Service.Repository.Preservation
             IServiceChangeBus? serviceChangeBus = null)
         {
             return PreservationSnapshotService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
-                serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp, Salt, false);
+                serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         private async Task<Tenant> CreateTenantAsync(string label, bool withPermission = true)
@@ -407,40 +418,161 @@ namespace Jube.Test.Service.Repository.Preservation
                 42.5);
         }
 
-        private static ImportExportOptionsDto FullOptions(bool roles = false)
+        private async Task<string> AddUserAsync(Tenant tenant, string label, Guid? roleGuid = null)
         {
-            return new ImportExportOptionsDto
+            await using var dbContext = fx.GetDbContext();
+            var userName = $"{DatabaseFixture.Prefix}Pr{label}U{Guid.NewGuid().ToString("N")[..8]}";
+
+            await dbContext.InsertAsync(new Data.Poco.UserRegistry
+            {
+                Guid = Guid.NewGuid(),
+                RoleRegistryGuid = roleGuid ?? tenant.RoleGuid,
+                Name = userName,
+                Email = $"{userName}@example.invalid",
+                Password = "not-used-by-permission-checks",
+                Active = 1,
+                PasswordLocked = 0,
+                Deleted = 0,
+                Version = 1,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            createdUserNames.Add(userName);
+
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = userName, TenantRegistryId = tenant.Id });
+
+            return userName;
+        }
+
+        private async Task<Data.Poco.UserRegistry> UserAsync(string userName)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await dbContext.UserRegistry.SingleAsync(w => w.Name == userName && (w.Deleted ?? 0) == 0);
+        }
+
+        private async Task<List<Data.Poco.RoleRegistry>> LiveRolesAsync(Tenant tenant)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await dbContext.RoleRegistry
+                .Where(w => w.TenantRegistryId == tenant.Id && (w.Deleted ?? 0) == 0)
+                .ToListAsync();
+        }
+
+        private async Task<List<int>> LivePermissionsAsync(int roleRegistryId)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await dbContext.RoleRegistryPermission
+                .Where(w => w.RoleRegistryId == roleRegistryId && (w.Deleted ?? 0) == 0)
+                .Select(s => s.PermissionSpecificationId.GetValueOrDefault())
+                .OrderBy(o => o)
+                .ToListAsync();
+        }
+
+        private async Task AssertOrphanedAsync(Tenant tenant, string other, int[] expectedPermissions)
+        {
+            var orphanRole = (await LiveRolesAsync(tenant)).Should()
+                .ContainSingle(r => r.Name == OrphanRoleName).Which;
+
+            var importer = await UserAsync(tenant.UserName);
+            importer.RoleRegistryGuid.Should().Be(orphanRole.Guid);
+            importer.Active.Should().Be(1);
+
+            var deactivated = await UserAsync(other);
+            deactivated.RoleRegistryGuid.Should().Be(orphanRole.Guid);
+            deactivated.Active.Should().Be(0);
+
+            (await LivePermissionsAsync(orphanRole.Id)).Should().Equal(expectedPermissions);
+        }
+
+        private static byte[] WithRolesFromAnotherEnvironment(byte[] package)
+        {
+            var wrapper = Decrypt(package);
+
+            foreach (var role in wrapper.Payload!.RoleRegistry!)
+            {
+                role.Guid = Guid.NewGuid();
+
+                foreach (var permission in role.RoleRegistryPermission)
+                {
+                    permission.Guid = Guid.NewGuid();
+                }
+            }
+
+            return Encrypt(wrapper);
+        }
+
+        private static byte[] EncryptWithShortPassword(byte[] plain, string password)
+        {
+            const int iterations = 600_000;
+            var header = new byte[37];
+
+            "JEMP"u8.CopyTo(header);
+            header[4] = 3;
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(5, 4), iterations);
+            RandomNumberGenerator.Fill(header.AsSpan(9, 28));
+
+            var key = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), header.AsSpan(9, 16), iterations,
+                HashAlgorithmName.SHA256, 32);
+
+            var cipherText = new byte[plain.Length];
+            var tag = new byte[16];
+
+            using var gcm = new AesGcm(key, 16);
+            gcm.Encrypt(header.AsSpan(25, 12), plain, cipherText, tag, header);
+
+            return [.. header, .. cipherText, .. tag];
+        }
+
+        private static PreservationImportExportOptionsDto FullOptions(bool roles = false)
+        {
+            return new PreservationImportExportOptionsDto
             {
                 Password = Password,
                 Lists = true,
                 Dictionaries = true,
+                Visualisations = false,
+                AdvancedAnalytics = false,
                 Roles = roles
             };
         }
 
-        private async Task<byte[]> ExportAsync(Tenant tenant, ImportExportOptionsDto options)
+        private async Task<byte[]> ExportAsync(Tenant tenant, PreservationImportExportOptionsDto options)
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
 
-            return (await service.ExportAsync(options)).EncryptedBytes;
+            return (await PreservationHarness.ExportStoredAsync(service, options)).EncryptedBytes;
         }
 
         private async Task ImportAsync(Tenant tenant, byte[] bytes, string? password = Password, ILog? log = null,
-            ILog? auditLog = null, IServiceChangeBus? bus = null, bool legacyFallback = false,
+            ILog? auditLog = null, IServiceChangeBus? bus = null,
             CancellationToken token = default)
         {
             await using var dbContext = fx.GetDbContext();
-            var service = await BuildServiceAsync(dbContext, tenant.UserName, log, auditLog, bus, legacyFallback);
+            var service = await BuildServiceAsync(dbContext, tenant.UserName, log, auditLog, bus);
             await using var stream = new MemoryStream(bytes);
 
             await service.ImportAsync([new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
-                password, token);
+                password, token: token);
+        }
+
+        private async Task<PreservationImportPreviewDto> PreviewAsync(Tenant tenant, byte[] bytes)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, tenant.UserName);
+            await using var stream = new MemoryStream(bytes);
+
+            return await service.ImportPreviewAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = stream }], Password);
         }
 
         private static Wrapper Decrypt(byte[] encrypted, string password = Password)
         {
-            var bytes = new JempAesEncryption(password, Salt).Decrypt(encrypted);
+            var bytes = new JempAesEncryption(password).Decrypt(encrypted);
 
             return MessagePackSerializer.Deserialize<Wrapper>(bytes,
                 MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray));
@@ -451,7 +583,7 @@ namespace Jube.Test.Service.Repository.Preservation
             var bytes = MessagePackSerializer.Serialize(wrapper,
                 MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray));
 
-            return new JempAesEncryption(Password, Salt).Encrypt(bytes);
+            return new JempAesEncryption(Password).Encrypt(bytes);
         }
 
         [Theory]
@@ -497,10 +629,9 @@ namespace Jube.Test.Service.Repository.Preservation
             var import = await Assert.ThrowsAsync<ForbiddenException>(() =>
                 service.ImportAsync([new PreservationImportFileDto { Content = stream }], Password));
 
-            var peek = await Assert.ThrowsAsync<ForbiddenException>(() =>
-                service.ExportPeekAsync(true, true, true, true));
+            var peek = await Assert.ThrowsAsync<ForbiddenException>(() => service.SummaryAsync());
 
-            var export = await Assert.ThrowsAsync<ForbiddenException>(() => service.ExportAsync(FullOptions()));
+            var export = await Assert.ThrowsAsync<ForbiddenException>(() => PreservationHarness.ExportStoredAsync(service, FullOptions()));
 
             foreach (var ex in new[] { import, peek, export })
             {
@@ -512,11 +643,11 @@ namespace Jube.Test.Service.Repository.Preservation
             log.Entries.Should().NotContain(e => e.Level == "ERROR");
             (await dbContext.Import.CountAsync(w => w.TenantRegistryId == tenant.Id)).Should().Be(0);
             (await dbContext.Export.CountAsync(w => w.TenantRegistryId == tenant.Id)).Should().Be(0);
-            (await dbContext.ExportPeek.CountAsync(w => w.TenantRegistryId == tenant.Id)).Should().Be(0);
+            (await dbContext.PreservationDiff.CountAsync(w => w.TenantRegistryId == tenant.Id)).Should().Be(0);
         }
 
         [Fact]
-        public async Task ExportContainsOnlyCallersTenantAndPeekMatchesAsync()
+        public async Task ExportContainsOnlyCallersTenantAndTheLivePayloadMatchesAsync()
         {
             var tenantA = await CreateTenantAsync("IsoA");
             var tenantB = await CreateTenantAsync("IsoB");
@@ -536,8 +667,7 @@ namespace Jube.Test.Service.Repository.Preservation
                 .BeEquivalentTo(seededB.ModelName);
 
             await using var dbContext = fx.GetDbContext();
-            var serviceA = await BuildServiceAsync(dbContext, tenantA.UserName);
-            var peekA = await serviceA.ExportPeekAsync(true, true, true, true);
+            var peekA = await PreservationHarness.LiveJsonAsync(dbContext, tenantA.UserName);
 
             peekA.Should().Contain(seededA.ModelName).And.Contain(seededA.ListName)
                 .And.Contain(seededA.DictionaryName);
@@ -546,8 +676,7 @@ namespace Jube.Test.Service.Repository.Preservation
                 .And.NotContain(seededB.DictionaryName).And.NotContain(seededB.XpathName)
                 .And.NotContain(seededB.KvpKey);
 
-            var serviceB = await BuildServiceAsync(dbContext, tenantB.UserName);
-            var peekB = await serviceB.ExportPeekAsync(true, true, true, true);
+            var peekB = await PreservationHarness.LiveJsonAsync(dbContext, tenantB.UserName);
             peekB.Should().Contain(seededB.ModelName).And.NotContain(seededA.ModelName);
         }
 
@@ -570,7 +699,7 @@ namespace Jube.Test.Service.Repository.Preservation
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
 
-            var export = await service.ExportAsync(FullOptions());
+            var export = await PreservationHarness.ExportStoredAsync(service, FullOptions());
 
             export.FileName.Should().Be($"{export.Guid}.jemp");
             var row = await dbContext.Export.SingleAsync(w => w.Guid == export.Guid);
@@ -712,7 +841,7 @@ namespace Jube.Test.Service.Repository.Preservation
             var bytes = await ExportAsync(source, options);
 
             var payload = MessagePackSerializer.Deserialize<Wrapper>(
-                new JempAesEncryption(Password, Salt).Decrypt(bytes),
+                new JempAesEncryption(Password).Decrypt(bytes),
                 MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray));
 
             var exportedVariable = payload.Payload!.EntityAnalysisModel!.Single(m => m.Guid == seeded.ModelGuid)
@@ -811,6 +940,7 @@ namespace Jube.Test.Service.Repository.Preservation
 
             var options = FullOptions();
             options.Exhaustive = true;
+            options.ExhaustiveDatasetRows = true;
             var bytes = await ExportAsync(source, options);
             var wrapper = Decrypt(bytes);
 
@@ -849,7 +979,7 @@ namespace Jube.Test.Service.Repository.Preservation
                 .Should().Be(1);
 
             (await dbContext.ExhaustiveInstanceCsvRow.CountAsync(w =>
-                w.DatasetId == targetDataset.Id)).Should().Be(0);
+                w.DatasetId == targetDataset.Id)).Should().Be(1);
             (await dbContext.ExhaustiveInstanceCsvRow.CountAsync(w =>
                 w.DatasetId == sourceDataset.Id)).Should().Be(30);
 
@@ -904,6 +1034,7 @@ namespace Jube.Test.Service.Repository.Preservation
 
             var options = FullOptions();
             options.Exhaustive = true;
+            options.ExhaustiveDatasetRows = true;
             var bytes = await ExportAsync(source, options);
             var wrapper = Decrypt(bytes);
 
@@ -1092,6 +1223,51 @@ namespace Jube.Test.Service.Repository.Preservation
         }
 
         [Fact]
+        public async Task APackageHoldingAFileTheScanRefusesIsNeitherPreviewedNorImportedAsync()
+        {
+            var tenant = await CreateTenantAsync("Scan");
+            var wrapper = Decrypt(await ExportAsync(tenant, FullOptions(true)));
+            var content = EicarTestFile.Bytes();
+
+            wrapper.Payload!.ExhaustiveInstanceDatasetUploadFile =
+            [
+                new ExhaustiveInstanceDatasetUploadFile
+                {
+                    Id = 1, ExhaustiveInstanceDatasetUploadId = 1, Content = content, CreatedDate = DateTime.UtcNow
+                }
+            ];
+
+            var package = Encrypt(wrapper);
+            var gate = new DelegateUploadScanGate((_, _) => UploadScanOutcome.Infected);
+
+            await using var dbContext = fx.GetDbContext();
+            var service = (await BuildServiceAsync(dbContext, tenant.UserName)).WithUploadScanGate(gate);
+            var before = (await LiveRolesAsync(tenant)).Select(s => s.Id).ToList();
+
+            await using (var stream = new MemoryStream(package))
+            {
+                var refused = await Assert.ThrowsAsync<PackageScanRefusedPreservationException>(() =>
+                    service.ImportPreviewAsync([new PreservationImportFileDto { Content = stream }], Password));
+
+                refused.Message.Should()
+                    .Be("A file inside the package was rejected by the malware scan. Nothing was imported.");
+            }
+
+            await using (var stream = new MemoryStream(package))
+            {
+                var refused = await Assert.ThrowsAsync<PackageScanRefusedPreservationException>(() =>
+                    service.ImportAsync([new PreservationImportFileDto { Content = stream }], Password));
+
+                refused.Code.Should().Be("FileRejectedByScanner");
+            }
+
+            gate.Requests.Should().HaveCount(2);
+            gate.Requests.Should().OnlyContain(r => r.Content.SequenceEqual(content)
+                                                    && r.Subject.Source == UploadScanSource.PreservationPackage);
+            (await LiveRolesAsync(tenant)).Select(s => s.Id).Should().Equal(before);
+        }
+
+        [Fact]
         public async Task RolesImportedIntoOwnTenantKeepsRoleAndPermissionAsync()
         {
             var tenant = await CreateTenantAsync("RtRo");
@@ -1115,21 +1291,341 @@ namespace Jube.Test.Service.Repository.Preservation
         }
 
         [Fact]
-        public async Task RolesImportedFromAnotherTenantIsRefusedWhileTargetHasUsersAndRollsBackAsync()
+        public async Task
+            RolesImportedFromAnotherTenantOfTheSameInstallationAreRekeyedAndTheTenantsUsersAreOrphanedAsync()
         {
             var source = await CreateTenantAsync("RtRS");
             var target = await CreateTenantAsync("RtRT");
-            var targetSeed = await SeedTenantAsync(target, "RtRT");
+            await GrantPermissionAsync(target, 34);
+            var sourceUser = await AddUserAsync(source, "RtRS");
+            var targetUser = await AddUserAsync(target, "RtRT");
+            var sourceRole = (await LiveRolesAsync(source)).Single();
+            var sourceUsersBefore = new[] { await UserAsync(source.UserName), await UserAsync(sourceUser) };
+
+            await ImportAsync(target, await ExportAsync(source, FullOptions(true)));
+
+            var targetRoles = await LiveRolesAsync(target);
+            var imported = targetRoles.Should().ContainSingle(r => r.Name == source.RoleName).Which;
+            imported.Guid.Should().NotBe(source.RoleGuid);
+            targetRoles.Select(r => r.Name).Should().BeEquivalentTo(source.RoleName, OrphanRoleName);
+
+            await AssertOrphanedAsync(target, targetUser, [34, 38]);
+
+            (await LiveRolesAsync(source)).Should().ContainSingle().Which.Should().BeEquivalentTo(sourceRole);
+
+            new[] { await UserAsync(source.UserName), await UserAsync(sourceUser) }.Should()
+                .BeEquivalentTo(sourceUsersBefore);
+        }
+
+        [Fact]
+        public async Task APackageFromAnotherEnvironmentOrphansTheTenantsUsersOntoOneRoleAsync()
+        {
+            var tenant = await CreateTenantAsync("OrEnv");
+            var other = await AddUserAsync(tenant, "OrEnv");
+
+            await ImportAsync(tenant,
+                WithRolesFromAnotherEnvironment(await ExportAsync(tenant, FullOptions(true))));
+
+            (await LiveRolesAsync(tenant)).Select(r => r.Name).Should()
+                .BeEquivalentTo(tenant.RoleName, OrphanRoleName);
+
+            await AssertOrphanedAsync(tenant, other, [38]);
+        }
+
+        [Fact]
+        public async Task APackageWithoutRolesRemovesTheRolesAndOrphansTheUsersAsync()
+        {
+            var tenant = await CreateTenantAsync("OrNone");
+            var other = await AddUserAsync(tenant, "OrNone");
+
+            await ImportAsync(tenant, await ExportAsync(tenant, FullOptions()));
+
+            (await LiveRolesAsync(tenant)).Should().ContainSingle().Which.Name.Should().Be(OrphanRoleName);
+            await AssertOrphanedAsync(tenant, other, [38]);
+        }
+
+        [Fact]
+        public async Task ALandlordImporterGivesTheOrphanRoleEveryPermissionAsync()
+        {
+            var tenant = await CreateTenantAsync("OrLand");
+            var other = await AddUserAsync(tenant, "OrLand");
+            int[] every;
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.TenantRegistry.Where(w => w.Id == tenant.Id)
+                    .Set(s => s.Landlord, (byte)1).UpdateAsync();
+
+                every =
+                [
+                    .. (await new PermissionSpecificationRepository(dbContext).GetAsync())
+                    .Select(s => s.Id).OrderBy(o => o)
+                ];
+            }
+
+            await ImportAsync(tenant, await ExportAsync(tenant, FullOptions()));
+
+            every.Length.Should().BeGreaterThan(1);
+            await AssertOrphanedAsync(tenant, other, every);
+        }
+
+        [Fact]
+        public async Task AFailureAfterTheOrphanStepWouldRollItBackAsync()
+        {
+            var tenant = await CreateTenantAsync("OrRb");
+            var other = await AddUserAsync(tenant, "OrRb");
+            var bytes = await ExportAsync(tenant, FullOptions());
+
+            await using (await RefusingTrigger.CreateAsync(fx.GetDbContext(), "RoleRegistry",
+                             $"NEW.\"TenantRegistryId\" = {tenant.Id} AND NEW.\"Name\" = '{OrphanRoleName}'", true))
+            {
+                var failure = await Record.ExceptionAsync(() => ImportAsync(tenant, bytes));
+                failure.Should().NotBeNull();
+            }
+
+            (await LiveRolesAsync(tenant)).Should().ContainSingle().Which.Guid.Should().Be(tenant.RoleGuid);
+
+            foreach (var userName in new[] { tenant.UserName, other })
+            {
+                var user = await UserAsync(userName);
+                user.RoleRegistryGuid.Should().Be(tenant.RoleGuid);
+                user.Active.Should().Be(1);
+            }
+
+            await using var verify = fx.GetDbContext();
+            var importRow = await verify.Import.SingleAsync(w => w.TenantRegistryId == tenant.Id);
+            importRow.InError.Should().Be(1);
+            importRow.ErrorStack.Should().Contain(RefusingTrigger.Refusal);
+        }
+
+        [Fact]
+        public async Task ADefaultExportCarriesRolesAndImportingItBackLeavesEveryUserOnTheirRoleAndActiveAsync()
+        {
+            var tenant = await CreateTenantAsync("DefRo");
+            var other = await AddUserAsync(tenant, "DefRo");
+
+            await ImportAsync(tenant,
+                await ExportAsync(tenant, new PreservationImportExportOptionsDto { Password = Password }));
+
+            (await LiveRolesAsync(tenant)).Should().ContainSingle().Which.Guid.Should().Be(tenant.RoleGuid);
+
+            foreach (var userName in new[] { tenant.UserName, other })
+            {
+                var user = await UserAsync(userName);
+                user.RoleRegistryGuid.Should().Be(tenant.RoleGuid);
+                user.Active.Should().Be(1);
+            }
+        }
+
+        [Fact]
+        public async Task ASnapshotTakenAsThePageSendsItRestoresRolesListsAndDictionariesAsync()
+        {
+            var tenant = await CreateTenantAsync("SnapPage");
+            var seeded = await SeedTenantAsync(tenant, "SnapPage");
+            await GrantPermissionAsync(tenant, 63);
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildSnapshotServiceAsync(dbContext, tenant.UserName);
+
+            var snapshot = await service.CreateAsync(new PreservationSnapshotRequestDto
+            {
+                Name = "as the page sends it",
+                SnapshotSourceId = PreservationSnapshotSource.PreservationPage,
+                Lists = true,
+                Dictionaries = true,
+                Visualisations = true,
+                Roles = true,
+                AdvancedAnalytics = true,
+                ExhaustiveTrainingDetail = true,
+                DatasetUploadContent = true,
+                ExhaustiveDatasetRows = true
+            });
+
+            await service.ImportAsync(snapshot.Id);
+
+            (await LiveRolesAsync(tenant)).Should().ContainSingle().Which.Guid.Should().Be(tenant.RoleGuid);
+
+            var modelGuid = await dbContext.EntityAnalysisModel
+                .Where(w => w.TenantRegistryId == tenant.Id && (w.Deleted ?? 0) == 0)
+                .Select(s => s.Guid).SingleAsync();
+
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelList>().CountAsync(w =>
+                    w.EntityAnalysisModelGuid == modelGuid && w.Name == seeded.ListName && (w.Deleted ?? 0) == 0))
+                .Should().Be(1);
+
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelDictionary>().CountAsync(w =>
+                    w.EntityAnalysisModelGuid == modelGuid && w.Name == seeded.DictionaryName &&
+                    (w.Deleted ?? 0) == 0))
+                .Should().Be(1);
+
+            var user = await UserAsync(tenant.UserName);
+            user.RoleRegistryGuid.Should().Be(tenant.RoleGuid);
+            user.Active.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task APackageExportedThenImportedWithItsOwnPasswordNeedsNoLengthRuleOnImportAsync()
+        {
+            const string shortPassword = "short";
+            var tenant = await CreateTenantAsync("ShortPw");
+            var seeded = await SeedTenantAsync(tenant, "ShortPw");
+            var plain = new JempAesEncryption(Password).Decrypt(await ExportAsync(tenant, FullOptions(true)));
+
+            await ImportAsync(tenant, EncryptWithShortPassword(plain, shortPassword), shortPassword);
+
+            await using var dbContext = fx.GetDbContext();
+
+            (await dbContext.EntityAnalysisModel.CountAsync(w =>
+                    w.TenantRegistryId == tenant.Id && w.Name == seeded.ModelName && (w.Deleted ?? 0) == 0))
+                .Should().Be(1);
+
+            (await dbContext.Import.CountAsync(w =>
+                    w.TenantRegistryId == tenant.Id && w.CompletedDate != null && (w.InError ?? 0) == 0))
+                .Should().Be(1);
+        }
+
+        [Fact]
+        public async Task ACompletedImportIsStampedWithThePackagesGuidAndVersionAndAFailedOneIsMarkedInErrorAsync()
+        {
+            var tenant = await CreateTenantAsync("Stamp");
+            var bytes = await ExportAsync(tenant, FullOptions(true));
+            var wrapper = Decrypt(bytes);
+
+            await ImportAsync(tenant, bytes);
+
+            await Assert.ThrowsAsync<InvalidPreservationFileException>(() =>
+                ImportAsync(tenant, bytes, "the wrong password"));
+
+            await using var dbContext = fx.GetDbContext();
+
+            var imports = await dbContext.Import.Where(w => w.TenantRegistryId == tenant.Id)
+                .OrderBy(o => o.Id).ToListAsync();
+
+            imports.Should().HaveCount(2);
+            imports[0].ExportGuid.Should().Be(wrapper.Guid);
+            imports[0].ExportVersion.Should().Be(wrapper.Version);
+            imports[0].CompletedDate.Should().NotBeNull();
+            (imports[0].InError ?? 0).Should().Be(0);
+            imports[1].InError.Should().Be(1);
+            imports[1].ErrorStack.Should().NotBeNullOrEmpty();
+            imports[1].CompletedDate.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task AnImportNeverChangesAUserOtherThanThroughTheOrphanRoleAsync()
+        {
+            var tenant = await CreateTenantAsync("Users");
+            var bystander = await CreateTenantAsync("UsersB");
+            var other = await AddUserAsync(tenant, "Users");
+            string[] userNames = [tenant.UserName, other, bystander.UserName];
+            var before = await Task.WhenAll(userNames.Select(UserAsync));
+
+            await ImportAsync(tenant, await ExportAsync(tenant, FullOptions(true)));
+
+            (await Task.WhenAll(userNames.Select(UserAsync))).Should().BeEquivalentTo(before);
+
+            await using var dbContext = fx.GetDbContext();
+
+            var memberships = await dbContext.UserInTenant.Where(w => userNames.Contains(w.User))
+                .Select(s => new { s.User, s.TenantRegistryId }).ToListAsync();
+
+            memberships.Select(s => $"{s.User}|{s.TenantRegistryId}").Should().BeEquivalentTo(
+                $"{tenant.UserName}|{tenant.Id}", $"{other}|{tenant.Id}", $"{bystander.UserName}|{bystander.Id}");
+        }
+
+        [Theory]
+        [InlineData("lists")]
+        [InlineData("dictionaries")]
+        [InlineData("visualisations")]
+        public async Task ImportingAPackageThatCarriesNoListsDictionariesOrVisualisationsRemovesTheTenantsAsync(
+            string family)
+        {
+            var tenant = await CreateTenantAsync("NoFam");
+            var seeded = await SeedTenantAsync(tenant, "NoFam");
+
+            await using var dbContext = fx.GetDbContext();
+
+            await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistry
+            {
+                Guid = Guid.NewGuid(), Name = $"{DatabaseFixture.Prefix}PrNoVis{Guid.NewGuid():N}"[..30], Active = 1,
+                Locked = 0, Deleted = 0, TenantRegistryId = tenant.Id, Version = 1,
+                CreatedDate = DateTime.UtcNow, CreatedUser = tenant.UserName
+            });
+
+            try
+            {
+                var options = FullOptions(true);
+                options.Visualisations = family != "visualisations";
+                options.Lists = family != "lists";
+                options.Dictionaries = family != "dictionaries";
+
+                await ImportAsync(tenant, await ExportAsync(tenant, options));
+
+                var modelGuids = await dbContext.EntityAnalysisModel.Where(w => w.TenantRegistryId == tenant.Id)
+                    .Select(s => s.Guid).ToListAsync();
+
+                var lists = await dbContext.GetTable<Data.Poco.EntityAnalysisModelList>().CountAsync(w =>
+                    modelGuids.Contains(w.EntityAnalysisModelGuid) && w.Name == seeded.ListName &&
+                    (w.Deleted ?? 0) == 0);
+
+                var dictionaries = await dbContext.GetTable<Data.Poco.EntityAnalysisModelDictionary>()
+                    .CountAsync(w => modelGuids.Contains(w.EntityAnalysisModelGuid) &&
+                                     w.Name == seeded.DictionaryName && (w.Deleted ?? 0) == 0);
+
+                var visualisations = await dbContext.VisualisationRegistry.CountAsync(w =>
+                    w.TenantRegistryId == tenant.Id && (w.Deleted ?? 0) == 0);
+
+                lists.Should().Be(family == "lists" ? 0 : 1);
+                dictionaries.Should().Be(family == "dictionaries" ? 0 : 1);
+                visualisations.Should().Be(family == "visualisations" ? 0 : 1);
+            }
+            finally
+            {
+                await dbContext.VisualisationRegistry.Where(w => w.TenantRegistryId == tenant.Id).DeleteAsync();
+            }
+        }
+
+        [Fact]
+        public async Task ImportOfRolesCarryingAPermissionTheCallerLacksIsRefusedAndChangesNothingAsync()
+        {
+            var source = await CreateTenantAsync("EscS");
+            await GrantPermissionAsync(source, 34);
+            var target = await CreateTenantAsync("EscT");
             var bytes = await ExportAsync(source, FullOptions(true));
-            var bus = new CapturingBus();
 
-            await Assert.ThrowsAsync<UserRegistryRecordsExistOnRoleRegistryRekeyImportException>(() =>
-                ImportAsync(target, bytes, bus: bus));
+            await Assert.ThrowsAsync<ForbiddenException>(() => ImportAsync(target, bytes));
 
-            await AssertTargetUntouchedAsync(target, targetSeed);
             await using var dbContext = fx.GetDbContext();
             (await dbContext.RoleRegistry.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(1);
-            bus.Published.Should().BeEmpty();
+
+            (await dbContext.RoleRegistryPermission.CountAsync(w =>
+                w.RoleRegistry.TenantRegistryId == target.Id && w.PermissionSpecificationId == 34)).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task ImportThatWouldReplaceARoleCarryingAPermissionTheCallerLacksIsRefusedAsync()
+        {
+            var tenant = await CreateTenantAsync("EscR");
+            var bytes = await ExportAsync(tenant, FullOptions(true));
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                var other = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.RoleRegistry
+                {
+                    Guid = Guid.NewGuid(), Name = $"{DatabaseFixture.Prefix}EscRoleHigher{Guid.NewGuid():N}"[..40],
+                    Active = 1, Locked = 0, Deleted = 0, TenantRegistryId = tenant.Id, Version = 1,
+                    CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
+                });
+
+                await dbContext.InsertAsync(new Data.Poco.RoleRegistryPermission
+                {
+                    Guid = Guid.NewGuid(), PermissionSpecificationId = 34, RoleRegistryId = other, Active = 1,
+                    Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
+            }
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => ImportAsync(tenant, bytes));
         }
 
         [Fact]
@@ -1147,6 +1643,144 @@ namespace Jube.Test.Service.Repository.Preservation
             live.Should().ContainSingle();
             live[0].Name.Should().Be(seeded.ModelName);
             live[0].Id.Should().NotBe(seeded.ModelId);
+        }
+
+        [Fact]
+        public async Task ImportStampsTheImportersTenantAndDropsPermissionRowsThatPointOutsideThePackageAsync()
+        {
+            var tenant = await CreateTenantAsync("PrgT");
+            var bystander = await CreateTenantAsync("PrgB");
+            var bystanderSeed = await SeedTenantAsync(bystander, "PrgB");
+            await SeedTenantAsync(tenant, "PrgT");
+
+            var wrapper = Decrypt(await ExportAsync(tenant, FullOptions(true)));
+            var model = wrapper.Payload.Required().EntityAnalysisModel.Required().Single();
+            model.TenantRegistryId = bystander.Id;
+
+            wrapper.Payload!.EntityPermission = new EntityPermission
+            {
+                EntityAnalysisModelRole =
+                [
+                    new Data.Poco.EntityAnalysisModelRole
+                        { EntityAnalysisModelGuid = model.Guid, RoleRegistryGuid = tenant.RoleGuid },
+                    new Data.Poco.EntityAnalysisModelRole
+                        { EntityAnalysisModelGuid = bystanderSeed.ModelGuid, RoleRegistryGuid = tenant.RoleGuid },
+                    new Data.Poco.EntityAnalysisModelRole
+                        { EntityAnalysisModelGuid = model.Guid, RoleRegistryGuid = bystander.RoleGuid }
+                ]
+            };
+
+            try
+            {
+                await ImportAsync(tenant, Encrypt(wrapper));
+
+                await using var dbContext = fx.GetDbContext();
+
+                (await dbContext.EntityAnalysisModel.CountAsync(w =>
+                        w.TenantRegistryId == tenant.Id && w.Name == model.Name && (w.Deleted ?? 0) == 0))
+                    .Should().Be(1, "the tenant id carried in the package is replaced by the importer's own");
+
+                var bystanderModels = await dbContext.EntityAnalysisModel
+                    .Where(w => w.TenantRegistryId == bystander.Id && (w.Deleted ?? 0) == 0).ToListAsync();
+
+                bystanderModels.Should().ContainSingle().Which.Id.Should().Be(bystanderSeed.ModelId);
+
+                var rows = await dbContext.EntityAnalysisModelRole
+                    .Where(w => w.RoleRegistryGuid == tenant.RoleGuid || w.RoleRegistryGuid == bystander.RoleGuid
+                                                                      || w.EntityAnalysisModelGuid ==
+                                                                      bystanderSeed.ModelGuid)
+                    .ToListAsync();
+
+                rows.Should().ContainSingle("a row that names a model or role outside the package is dropped")
+                    .Which.EntityAnalysisModelGuid.Should().Be(model.Guid);
+            }
+            finally
+            {
+                await using var cleanup = fx.GetDbContext();
+
+                await cleanup.EntityAnalysisModelRole
+                    .Where(w => w.RoleRegistryGuid == tenant.RoleGuid || w.RoleRegistryGuid == bystander.RoleGuid
+                                                                      || w.EntityAnalysisModelGuid ==
+                                                                      bystanderSeed.ModelGuid)
+                    .DeleteAsync();
+            }
+        }
+
+        [Fact]
+        public async Task TwoConcurrentImportsIntoOneTenantLeaveASingleCopyOfTheConfigurationAsync()
+        {
+            var tenant = await CreateTenantAsync("Conc");
+            var seeded = await SeedTenantAsync(tenant, "Conc");
+            var bytes = await ExportAsync(tenant, FullOptions());
+
+            await Task.WhenAll(ImportAsync(tenant, bytes), ImportAsync(tenant, bytes));
+
+            await using var dbContext = fx.GetDbContext();
+
+            (await dbContext.EntityAnalysisModel.CountAsync(w =>
+                    w.TenantRegistryId == tenant.Id && w.Name == seeded.ModelName && (w.Deleted ?? 0) == 0))
+                .Should().Be(1, "the second import must wait for the first and then replace its result");
+
+            (await dbContext.Import.CountAsync(w =>
+                    w.TenantRegistryId == tenant.Id && w.CompletedDate != null && (w.InError ?? 0) == 0))
+                .Should().Be(2);
+        }
+
+        [Fact]
+        public async Task ImportPreviewBlocksAPackageCarryingAPermissionTheCallerLacksAsync()
+        {
+            var source = await CreateTenantAsync("PvS");
+            await GrantPermissionAsync(source, 34);
+            var target = await CreateTenantAsync("PvT");
+
+            var foreign = await PreviewAsync(target, await ExportAsync(source, FullOptions(true)));
+            foreign.Blockers.Should().Contain(b => b.Code == "Privilege");
+
+            var own = await PreviewAsync(target, await ExportAsync(target, FullOptions(true)));
+            own.Blockers.Should().NotContain(b => b.Code == "Privilege");
+        }
+
+        [Fact]
+        public async Task SameTenantReimportKeepsTheGuidOfAVisualisationAsync()
+        {
+            var tenant = await CreateTenantAsync("Vis");
+            var guid = Guid.NewGuid();
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistry
+                {
+                    Guid = guid, Name = $"{DatabaseFixture.Prefix}PrVis{Guid.NewGuid():N}"[..30], Active = 1,
+                    Locked = 0, Deleted = 0, TenantRegistryId = tenant.Id, Version = 1,
+                    CreatedDate = DateTime.UtcNow, CreatedUser = tenant.UserName
+                });
+            }
+
+            try
+            {
+                var options = FullOptions();
+                options.Visualisations = true;
+
+                await ImportAsync(tenant, await ExportAsync(tenant, options));
+
+                await using var dbContext = fx.GetDbContext();
+
+                var rows = await dbContext.VisualisationRegistry.Where(w => w.TenantRegistryId == tenant.Id)
+                    .Select(s => new { s.Id, s.Guid, s.Deleted, s.ImportId }).ToListAsync();
+
+                var held = string.Join("; ", rows.Select(r =>
+                    $"id={r.Id} guid={r.Guid} deleted={r.Deleted} importId={r.ImportId}"));
+
+                (await dbContext.VisualisationRegistry.CountAsync(w =>
+                        w.TenantRegistryId == tenant.Id && w.Guid == guid && (w.Deleted ?? 0) == 0))
+                    .Should().Be(1,
+                        $"a visualisation already in the importing tenant keeps its guid {guid}; the tenant holds: {held}");
+            }
+            finally
+            {
+                await using var cleanup = fx.GetDbContext();
+                await cleanup.VisualisationRegistry.Where(w => w.TenantRegistryId == tenant.Id).DeleteAsync();
+            }
         }
 
         [Fact]
@@ -1189,7 +1823,7 @@ namespace Jube.Test.Service.Repository.Preservation
         }
 
         [Fact]
-        public async Task TamperedFileWithLegacyFallbackDisabledIsInvalidFileAsync()
+        public async Task TamperedFileIsInvalidFileAsync()
         {
             var source = await CreateTenantAsync("TpS");
             var target = await CreateTenantAsync("TpT");
@@ -1199,6 +1833,18 @@ namespace Jube.Test.Service.Repository.Preservation
             bytes[^1] ^= 0xFF;
 
             await Assert.ThrowsAsync<InvalidPreservationFileException>(() => ImportAsync(target, bytes));
+
+            await AssertTargetUntouchedAsync(target, targetSeed);
+        }
+
+        [Fact]
+        public async Task ImportOfAFileFromAnEarlierReleaseIsAnInvalidFileAsync()
+        {
+            var target = await CreateTenantAsync("ErT");
+            var targetSeed = await SeedTenantAsync(target, "ErT");
+
+            await Assert.ThrowsAsync<InvalidPreservationFileException>(() =>
+                ImportAsync(target, RandomNumberGenerator.GetBytes(4096)));
 
             await AssertTargetUntouchedAsync(target, targetSeed);
         }
@@ -1297,10 +1943,10 @@ namespace Jube.Test.Service.Repository.Preservation
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                service.ExportPeekAsync(true, true, true, true, true, cts.Token));
+                service.SummaryAsync(cts.Token));
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                service.ExportAsync(FullOptions(), cts.Token));
+                PreservationHarness.ExportStoredAsync(service, FullOptions(), cts.Token));
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 ImportAsync(tenant, bytes, token: cts.Token));
@@ -1313,7 +1959,7 @@ namespace Jube.Test.Service.Repository.Preservation
         }
 
         [Fact]
-        public async Task ExportAndPeekWriteExactlyOneAuditRecordEachAndPublishNothingAsync()
+        public async Task ExportAndSummaryWriteExactlyOneAuditRecordEachAndPublishNothingAsync()
         {
             var tenant = await CreateTenantAsync("Au");
             var audit = new TestLog();
@@ -1321,10 +1967,10 @@ namespace Jube.Test.Service.Repository.Preservation
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName, auditLog: audit, serviceChangeBus: bus);
 
-            await service.ExportPeekAsync(false, false, false, false);
-            await service.ExportAsync(FullOptions());
+            await service.SummaryAsync();
+            await PreservationHarness.ExportStoredAsync(service, FullOptions());
 
-            audit.Entries.Count(e => e.Message.Contains("area=Preservation op=ExportPeek ")).Should().Be(1);
+            audit.Entries.Count(e => e.Message.Contains("area=Preservation op=Summary ")).Should().Be(1);
             audit.Entries.Count(e => e.Message.Contains("area=Preservation op=Export ")).Should().Be(1);
             audit.Entries.Should().OnlyContain(e => e.Message.Contains($"tenant={tenant.Id} outcome=ok"));
             bus.Published.Should().BeEmpty();
@@ -1338,10 +1984,71 @@ namespace Jube.Test.Service.Repository.Preservation
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName, auditLog: audit);
 
-            await Assert.ThrowsAsync<ForbiddenException>(() => service.ExportAsync(FullOptions()));
+            await Assert.ThrowsAsync<ForbiddenException>(() => PreservationHarness.ExportStoredAsync(service, FullOptions()));
 
             audit.Entries.Should().ContainSingle(e => e.Message.Contains("op=Export ")
                                                       && e.Message.Contains("outcome=forbidden"));
+        }
+
+        [Fact]
+        public async Task AnImportWhoseSafetySnapshotCannotBeTakenIsRefusedWithItsOwnSentenceAndChangesNothingAsync()
+        {
+            var tenant = await CreateTenantAsync("NoSafe");
+            var seeded = await SeedTenantAsync(tenant, "NoSafe");
+            var bytes = await ExportAsync(tenant, FullOptions(true));
+            var audit = new TestLog();
+            var bus = new CapturingBus();
+
+            await using (await RefusingTrigger.CreateAsync(fx.GetDbContext(), "PreservationSnapshot",
+                             $"NEW.\"TenantRegistryId\" = {tenant.Id}"))
+            {
+                var failure = await Record.ExceptionAsync(() =>
+                    ImportAsync(tenant, bytes, auditLog: audit, bus: bus));
+
+                var refusal = failure.Should().BeAssignableTo<ServiceException>().Which;
+                refusal.Code.Should().Be("BeforeImportSnapshotFailed");
+                refusal.Message.Should().Be(SnapshotFailedSentence);
+            }
+
+            await AssertTargetUntouchedAsync(tenant, seeded);
+            bus.Published.Should().BeEmpty();
+
+            audit.Entries.Should().ContainSingle(e => e.Message.Contains("op=Import ")
+                                                      && e.Message.Contains("outcome=snapshot-failed"));
+
+            await using var dbContext = fx.GetDbContext();
+            var importRow = await dbContext.Import.SingleAsync(w => w.TenantRegistryId == tenant.Id);
+            importRow.InError.Should().Be(1);
+            importRow.ErrorStack.Should().Contain(RefusingTrigger.Refusal);
+        }
+
+        [Fact]
+        public async Task
+            ASnapshotRestoreWhoseSafetySnapshotCannotBeTakenIsRefusedWithItsOwnSentenceAndChangesNothingAsync()
+        {
+            var tenant = await CreateTenantAsync("NoSafeR");
+            var seeded = await SeedTenantAsync(tenant, "NoSafeR");
+            await GrantPermissionAsync(tenant, 63);
+            var audit = new TestLog();
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildSnapshotServiceAsync(dbContext, tenant.UserName, auditLog: audit);
+            var snapshot = await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "held" });
+
+            await using (await RefusingTrigger.CreateAsync(fx.GetDbContext(), "PreservationSnapshot",
+                             $"NEW.\"TenantRegistryId\" = {tenant.Id}"))
+            {
+                var failure = await Record.ExceptionAsync(() => service.ImportAsync(snapshot.Id));
+
+                var refusal = failure.Should().BeAssignableTo<ServiceException>().Which;
+                refusal.Code.Should().Be("BeforeImportSnapshotFailed");
+                refusal.Message.Should().Be(SnapshotFailedSentence);
+            }
+
+            await AssertTargetUntouchedAsync(tenant, seeded);
+
+            audit.Entries.Should().ContainSingle(e => e.Message.Contains("op=Import ")
+                                                      && e.Message.Contains("outcome=snapshot-failed"));
         }
 
         private async Task<int> SeedCategoricalInstanceAsync(int modelId,
@@ -1617,7 +2324,11 @@ namespace Jube.Test.Service.Repository.Preservation
         public void ToolCatalogueDoesNotExposeWholeTenantExportOrImport()
         {
             ServiceToolCatalogue.All.Select(t => t.Name)
-                .Should().NotContain(n => n.Contains("Preservation", StringComparison.OrdinalIgnoreCase));
+                .Where(n => n.Contains("Preservation", StringComparison.OrdinalIgnoreCase))
+                .Should().Equal("PreservationSummary");
+
+            ServiceToolCatalogue.All.Single(t => t.Name == "PreservationSummary").Kind
+                .Should().Be(OperationKind.Read);
         }
 
         [Fact]
@@ -1773,6 +2484,238 @@ namespace Jube.Test.Service.Repository.Preservation
             (await service.GetAsync()).Should().NotContain(s => s.Id == created.Id);
             var gone = async () => await service.GetByIdAsync(created.Id);
             await gone.Should().ThrowAsync<NotFoundException>();
+        }
+
+        [Fact]
+        public async Task SnapshotRestoreThatWouldReplaceARoleCarryingAPermissionTheCallerLacksIsRefusedAsync()
+        {
+            var tenant = await CreateTenantAsync("SnapEsc");
+            var seeded = await SeedTenantAsync(tenant, "SnapEsc");
+            await GrantPermissionAsync(tenant, 63);
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildSnapshotServiceAsync(dbContext, tenant.UserName);
+            var snapshot = await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "before escalation" });
+
+            var higherName = $"{DatabaseFixture.Prefix}SnapHigher{Guid.NewGuid():N}"[..40];
+
+            var higherId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.RoleRegistry
+            {
+                Guid = Guid.NewGuid(), Name = higherName, Active = 1, Locked = 0, Deleted = 0,
+                TenantRegistryId = tenant.Id, Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            await dbContext.InsertAsync(new Data.Poco.RoleRegistryPermission
+            {
+                Guid = Guid.NewGuid(), PermissionSpecificationId = 34, RoleRegistryId = higherId, Active = 1,
+                Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            var renamed = $"{DatabaseFixture.Prefix}Kept{Guid.NewGuid():N}"[..40];
+
+            await dbContext.EntityAnalysisModel.Where(w => w.Id == seeded.ModelId)
+                .Set(s => s.Name, renamed).UpdateAsync();
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => service.ImportAsync(snapshot.Id));
+            await Assert.ThrowsAsync<ForbiddenException>(() => service.ImportForProcessAsync(snapshot.Id));
+
+            (await dbContext.RoleRegistry.CountAsync(w => w.Id == higherId && (w.Deleted ?? 0) == 0)).Should().Be(1);
+
+            (await dbContext.EntityAnalysisModel.CountAsync(w => w.Id == seeded.ModelId && w.Name == renamed))
+                .Should().Be(1, "a refused restore must not have replaced any configuration");
+        }
+
+        [Fact]
+        public async Task SnapshotCreateRefusesUnknownAndReservedSourcesAndOverlongNamesAsync()
+        {
+            var tenant = await CreateTenantAsync("SnapSrc");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildSnapshotServiceAsync(dbContext, tenant.UserName);
+
+            foreach (var source in new[]
+                     {
+                         PreservationSnapshotSource.BeforeImport, (PreservationSnapshotSource)99,
+                         (PreservationSnapshotSource)0
+                     })
+            {
+                await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+                    service.CreateAsync(new PreservationSnapshotRequestDto { SnapshotSourceId = source }));
+            }
+
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+                service.CreateAsync(new PreservationSnapshotRequestDto { Name = new string('n', 201) }));
+
+            (await service.GetAsync()).Should().BeEmpty("a refused request must not leave a snapshot behind");
+
+            var accepted = await service.CreateAsync(new PreservationSnapshotRequestDto
+                { Name = new string('n', 200), SnapshotSourceId = PreservationSnapshotSource.AskJooby });
+
+            accepted.Name.Should().HaveLength(200);
+        }
+
+        [Fact]
+        public async Task ImportAndPreviewOfAPackageOverTheSizeLimitAreRefusedBeforeAnythingIsReadAsync()
+        {
+            var tenant = await CreateTenantAsync("Big");
+            var seeded = await SeedTenantAsync(tenant, "Big");
+            var bytes = await ExportAsync(tenant, FullOptions());
+
+            await using var dbContext = fx.GetDbContext();
+
+            var service = (await BuildServiceAsync(dbContext, tenant.UserName))
+                .WithLimits(PreservationLimits.Default with { MaximumPackageBytes = bytes.Length - 1 });
+
+            await using var stream = new MemoryStream(bytes);
+
+            await Assert.ThrowsAsync<PackageTooLargeException>(() => service.ImportAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = stream }], Password));
+
+            await using var second = new MemoryStream(bytes);
+
+            await Assert.ThrowsAsync<PackageTooLargeException>(() => service.ImportPreviewAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = second }], Password));
+
+            (await dbContext.Import.CountAsync(w => w.TenantRegistryId == tenant.Id)).Should().Be(0);
+
+            await using var exact = new MemoryStream(bytes);
+
+            await service.WithLimits(PreservationLimits.Default with { MaximumPackageBytes = bytes.Length })
+                .ImportAsync(
+                    [new PreservationImportFileDto { FileName = "x.jemp", Content = exact }], Password);
+
+            (await dbContext.EntityAnalysisModel.CountAsync(w =>
+                    w.TenantRegistryId == tenant.Id && w.Name == seeded.ModelName && (w.Deleted ?? 0) == 0))
+                .Should().Be(1, "a package exactly at the limit is accepted");
+        }
+
+        [Fact]
+        public async Task ImportOfAPackageDeclaringMoreDecompressedBytesThanTheLimitIsRefusedAndChangesNothingAsync()
+        {
+            var source = await CreateTenantAsync("DecS");
+            var target = await CreateTenantAsync("DecT");
+            await SeedTenantAsync(source, "DecS");
+            var targetSeed = await SeedTenantAsync(target, "DecT");
+            var bytes = await ExportAsync(source, FullOptions());
+
+            await using var dbContext = fx.GetDbContext();
+
+            var service = (await BuildServiceAsync(dbContext, target.UserName))
+                .WithLimits(PreservationLimits.Default with { MaximumDecompressedBytes = 10 });
+
+            await using var stream = new MemoryStream(bytes);
+
+            await Assert.ThrowsAsync<PackageTooLargeException>(() => service.ImportAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = stream }], Password));
+
+            await AssertTargetUntouchedAsync(target, targetSeed);
+        }
+
+        [Fact]
+        public async Task SnapshotRetentionKeepsTheNewestAndTheLastBeforeImportAndPurgesTheRestAsync()
+        {
+            var tenant = await CreateTenantAsync("Ret");
+            await SeedTenantAsync(tenant, "Ret");
+            await ImportAsync(tenant, await ExportAsync(tenant, FullOptions()));
+
+            await using var dbContext = fx.GetDbContext();
+            var audit = new TestLog();
+
+            var beforeImport = await dbContext.PreservationSnapshot
+                .Where(w => w.TenantRegistryId == tenant.Id && w.SnapshotSourceId == 4)
+                .Select(s => s.Id).SingleAsync();
+
+            var service = (await BuildSnapshotServiceAsync(dbContext, tenant.UserName, auditLog: audit))
+                .WithLimits(PreservationLimits.Default with { MaximumSnapshotsPerTenant = 2 });
+
+            var ids = new List<int>();
+
+            for (var i = 0; i < 4; i++)
+            {
+                ids.Add((await service.CreateAsync(new PreservationSnapshotRequestDto { Name = $"r{i}" })).Id);
+            }
+
+            var live = await dbContext.PreservationSnapshot
+                .Where(w => w.TenantRegistryId == tenant.Id && (w.Deleted == 0 || w.Deleted == null))
+                .Select(s => s.Id).ToListAsync();
+
+            live.Should().BeEquivalentTo([beforeImport, ids[2], ids[3]]);
+
+            (await dbContext.PreservationSnapshot.Where(w => w.Id == ids[0] || w.Id == ids[1])
+                    .Select(s => s.Json).ToListAsync())
+                .Should().OnlyContain(j => j == null, "a pruned snapshot body is purged, not just hidden");
+
+            (await dbContext.PreservationSnapshot.Where(w => w.Id == beforeImport || w.Id == ids[3])
+                    .Select(s => s.Json).ToListAsync())
+                .Should().OnlyContain(j => j != null);
+
+            audit.Entries.Should().Contain(e => e.Message.Contains("area=PreservationSnapshot op=Prune "));
+        }
+
+        [Fact]
+        public async Task SnapshotRetentionRemovesSnapshotsOlderThanTheMaximumAgeAsync()
+        {
+            var tenant = await CreateTenantAsync("RetAge");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildSnapshotServiceAsync(dbContext, tenant.UserName);
+            var old = (await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "old" })).Id;
+
+            await dbContext.PreservationSnapshot.Where(w => w.Id == old)
+                .Set(s => s.CreatedDate, DateTime.UtcNow.AddDays(-400)).UpdateAsync();
+
+            var fresh = (await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "fresh" })).Id;
+
+            (await service.GetAsync()).Select(s => s.Id).Should().Equal(fresh);
+
+            (await dbContext.PreservationSnapshot.Where(w => w.Id == old).Select(s => s.Json).SingleAsync())
+                .Should().BeNull();
+        }
+
+        [Fact]
+        public async Task SnapshotRetentionDoesNothingWhileAnImportOfTheTenantIsRunningAsync()
+        {
+            var tenant = await CreateTenantAsync("RetRun");
+
+            await using var dbContext = fx.GetDbContext();
+
+            var service = (await BuildSnapshotServiceAsync(dbContext, tenant.UserName))
+                .WithLimits(PreservationLimits.Default with { MaximumSnapshotsPerTenant = 1 });
+
+            var importId = await dbContext.InsertWithInt32IdentityAsync(new Import
+            {
+                Guid = Guid.NewGuid(), TenantRegistryId = tenant.Id, CreatedDate = DateTime.UtcNow,
+                CreatedUser = tenant.UserName
+            });
+
+            await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "a" });
+            await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "b" });
+
+            (await service.GetAsync()).Should().HaveCount(2, "nothing is pruned while an import is in flight");
+
+            await dbContext.Import.Where(w => w.Id == importId)
+                .Set(s => s.CompletedDate, DateTime.UtcNow).UpdateAsync();
+
+            await service.CreateAsync(new PreservationSnapshotRequestDto { Name = "c" });
+
+            (await service.GetAsync()).Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task DeletingASnapshotPurgesItsBodyAsync()
+        {
+            var tenant = await CreateTenantAsync("DelBody");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildSnapshotServiceAsync(dbContext, tenant.UserName);
+            var id = (await service.CreateAsync(new PreservationSnapshotRequestDto())).Id;
+
+            await service.DeleteAsync(id);
+
+            (await dbContext.PreservationSnapshot.Where(w => w.Id == id).Select(s => s.Json).SingleAsync())
+                .Should().BeNull();
         }
 
         [Fact]

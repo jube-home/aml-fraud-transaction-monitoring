@@ -90,7 +90,7 @@ namespace Accord.MachineLearning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The value for k should be greater than zero and less than total number of input points.");
                 }
 
@@ -197,10 +197,7 @@ namespace Accord.MachineLearning
         internal static void CheckArgs(int k, TInput[] inputs, int[] outputs, IDistance<TInput> distance,
             double[] weights)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
             if (outputs == null)
             {
@@ -209,36 +206,31 @@ namespace Accord.MachineLearning
 
             if (inputs.Length != outputs.Length)
             {
-                throw new DimensionMismatchException("outputs",
+                throw new DimensionMismatchException(nameof(outputs),
                     "The number of input vectors should match the number of corresponding output labels");
             }
 
             if (k <= 0 || k > inputs.Length)
             {
-                throw new ArgumentOutOfRangeException("k",
+                throw new ArgumentOutOfRangeException(nameof(k),
                     "The value for k should be greater than zero and less than total number of input points.");
             }
 
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
         }
 
         internal int GetNumberOfInputs(TInput[] x)
         {
-            var first = x[0] as IList;
-            if (first == null)
+            if (x[0] is not IList first)
             {
                 return 0;
             }
 
             var length = first.Count;
 
-            for (var i = 0; i < x.Length; i++)
+            foreach (var item in x)
             {
-                var l = x[i] as IList;
-                if (l == null || l.Count != length)
+                if (item is not IList l || l.Count != length)
                 {
                     return 0;
                 }

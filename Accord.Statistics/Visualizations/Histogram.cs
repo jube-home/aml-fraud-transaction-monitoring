@@ -135,7 +135,7 @@ namespace Accord.Statistics.Visualizations
         /// <param name="values">The values to be binned in the histogram.</param>
         public Histogram(int[] values)
         {
-            this.Values = values;
+            Values = values;
             Edges = Vector.Ones(values.Length + 1);
             uniform = true;
         }
@@ -280,10 +280,7 @@ namespace Accord.Statistics.Visualizations
         {
             get
             {
-                if (median == null)
-                {
-                    median = Values.HistogramMedian();
-                }
+                median ??= Values.HistogramMedian();
 
                 return median.Value;
             }
@@ -302,10 +299,7 @@ namespace Accord.Statistics.Visualizations
         {
             get
             {
-                if (min == null)
-                {
-                    min = Values.HistogramMin();
-                }
+                min ??= Values.HistogramMin();
 
                 return min.Value;
             }
@@ -324,10 +318,7 @@ namespace Accord.Statistics.Visualizations
         {
             get
             {
-                if (max == null)
-                {
-                    max = Values.HistogramMax();
-                }
+                max ??= Values.HistogramMax();
 
                 return max.Value;
             }
@@ -346,10 +337,7 @@ namespace Accord.Statistics.Visualizations
         {
             get
             {
-                if (total == null)
-                {
-                    total = Values.HistogramSum();
-                }
+                total ??= Values.HistogramSum();
 
                 return total.Value;
             }
@@ -504,14 +492,11 @@ namespace Accord.Statistics.Visualizations
         /// <param name="binWidth">The desired width for the histogram's bins.</param>
         public void Compute(double[] values, double binWidth)
         {
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
+            ArgumentNullException.ThrowIfNull(values);
 
             if (binWidth <= 0.0)
             {
-                throw new ArgumentOutOfRangeException("binWidth");
+                throw new ArgumentOutOfRangeException(nameof(binWidth));
             }
 
             // Compute values' range
@@ -548,14 +533,11 @@ namespace Accord.Statistics.Visualizations
         /// <param name="extraUpperBin">Whether to include an extra upper bin going to infinity.</param>
         public void Compute(double[] values, int numberOfBins, bool extraUpperBin)
         {
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
+            ArgumentNullException.ThrowIfNull(values);
 
             if (numberOfBins <= 0)
             {
-                throw new ArgumentOutOfRangeException("numberOfBins");
+                throw new ArgumentOutOfRangeException(nameof(numberOfBins));
             }
 
             // Compute values' range
@@ -587,19 +569,16 @@ namespace Accord.Statistics.Visualizations
         /// <param name="binWidth">The desired width for the histogram's bins.</param>
         public void Compute(double[] values, int numberOfBins, double binWidth)
         {
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
+            ArgumentNullException.ThrowIfNull(values);
 
             if (numberOfBins <= 0)
             {
-                throw new ArgumentOutOfRangeException("numberOfBins");
+                throw new ArgumentOutOfRangeException(nameof(numberOfBins));
             }
 
             if (binWidth <= 0.0)
             {
-                throw new ArgumentOutOfRangeException("binWidth");
+                throw new ArgumentOutOfRangeException(nameof(binWidth));
             }
 
             // Compute values' range
@@ -667,7 +646,7 @@ namespace Accord.Statistics.Visualizations
         /// </summary>
         private void compute(double[] values)
         {
-            var numberOfBins = this.Values.Length;
+            var numberOfBins = Values.Length;
             var scale = new DoubleRange(0, numberOfBins);
             var range = Range;
 
@@ -675,28 +654,26 @@ namespace Accord.Statistics.Visualizations
             {
                 if (values.Length > 0)
                 {
-                    this.Values[0] = values.Length;
+                    Values[0] = values.Length;
                 }
 
                 return;
             }
 
             // Populate Bins
-            for (var i = 0; i < values.Length; i++)
+            foreach (var v in values)
             {
-                var v = values[i];
-
                 // Convert the value to the range of histogram
                 //  bins to check which bin the value belongs.
                 var index = (int)v.Scale(range, scale);
 
                 if (index < numberOfBins)
                 {
-                    this.Values[index]++;
+                    Values[index]++;
                 }
                 else if (inclusiveUpperBound)
                 {
-                    this.Values[numberOfBins - 1]++;
+                    Values[numberOfBins - 1]++;
                 }
             }
 
@@ -705,9 +682,9 @@ namespace Accord.Statistics.Visualizations
             //  accumulate values in the bins.
             if (cumulative)
             {
-                for (var i = 1; i < this.Values.Length; i++)
+                for (var i = 1; i < Values.Length; i++)
                 {
-                    this.Values[i] += this.Values[i - 1];
+                    Values[i] += Values[i - 1];
                 }
             }
         }

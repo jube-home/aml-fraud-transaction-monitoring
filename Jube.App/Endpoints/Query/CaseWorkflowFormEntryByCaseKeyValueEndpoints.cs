@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseWorkflowFormEntryByCaseKeyValue");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseWorkflowFormEntryByCaseKeyValueService.RequiredPermissions)
                 .Produces<List<CaseWorkflowFormEntryByCaseKeyValueDto>>()
                 .WithName("CaseWorkflowFormEntryByCaseKeyValueGet");
         }

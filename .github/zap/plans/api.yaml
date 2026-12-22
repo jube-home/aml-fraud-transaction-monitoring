@@ -1,0 +1,131 @@
+# ZAP Automation Framework plan: an API pass. The operations of one OpenAPI pass document are imported, sent once
+# each and then attacked with the jube-deep policy, every request carrying the scan identity's API key. Run by
+# scan.sh, which supplies the ${...} values and inserts policy.yaml.
+#
+# The identity is an administrator in a role of its own, so every permission gate is open and the attack reaches
+# the code behind it; what a user without the permission can reach is the access pass's question, not this one's.
+
+env:
+  contexts:
+    - name: jube
+      urls:
+        - "${ZAP_TARGET}"
+      includePaths:
+        - "${ZAP_TARGET}/.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    continueOnFailure: false
+    progressToStdout: true
+
+jobs:
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "Graal.js"
+      name: count-requests
+      source: /zap/wrk/scripts/count-requests.js
+
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 20
+      enableTags: false
+
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: The scan identity's API key on every request
+        matchType: req_header
+        matchString: X-API-KEY
+        matchRegex: false
+        replacementString: "${ZAP_API_KEY}"
+
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      targetUrl: "${ZAP_TARGET}"
+      context: jube
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  # Path segments are attacked as parameters: most of this API addresses its rows by an id or a guid in the path,
+  # and ZAP leaves the path alone unless told. Null JSON values are attacked too. Header and cookie injection is
+  # left to the session and ui passes, where it does not multiply 1,280 operations by every header.
+  - type: activeScan-config
+    parameters:
+      maxRuleDurationInMins: ${ZAP_RULE_MINUTES}
+      maxScanDurationInMins: ${ZAP_SCAN_MINUTES}
+      maxAlertsPerRule: 20
+      handleAntiCSRFTokens: false
+      injectPluginIdInHeader: true
+      threadPerHost: ${ZAP_THREADS}
+    inputVectors:
+      urlQueryStringAndDataDrivenNodes:
+        enabled: true
+        addParam: true
+        odata: false
+      postData:
+        enabled: true
+        multiPartFormData: true
+        xml: true
+        json:
+          enabled: true
+          scanNullValues: true
+        googleWebToolkit: false
+        directWebRemoting: false
+      urlPath: true
+      httpHeaders:
+        enabled: false
+        allRequests: false
+      cookieData:
+        enabled: false
+        encodeCookieValues: false
+      scripts: true
+
+  # policy.yaml
+
+  - type: activeScan
+    parameters:
+      context: jube
+      policy: "${ZAP_POLICY}"
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "Graal.js"
+      name: write-evidence
+      source: /zap/wrk/scripts/write-evidence.js
+
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: write-evidence
+
+  - type: report
+    parameters:
+      template: traditional-json-plus
+      reportDir: /zap/wrk
+      reportFile: report.json
+
+  - type: report
+    parameters:
+      template: traditional-html-plus
+      reportDir: /zap/wrk
+      reportFile: report.html
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md

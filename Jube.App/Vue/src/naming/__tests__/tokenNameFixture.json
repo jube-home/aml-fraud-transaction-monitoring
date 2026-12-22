@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "input": "from_date",
+      "token": "from_date"
+    },
+    {
+      "input": "from date",
+      "token": "from_date"
+    },
+    {
+      "input": "  from date  ",
+      "token": "from_date"
+    },
+    {
+      "input": "from-date",
+      "token": "from_date"
+    },
+    {
+      "input": "from.date",
+      "token": "from_date"
+    },
+    {
+      "input": "from'date",
+      "token": "from_date"
+    },
+    {
+      "input": "from\"date",
+      "token": "from_date"
+    },
+    {
+      "input": "from;date",
+      "token": "from_date"
+    },
+    {
+      "input": "from--date",
+      "token": "from__date"
+    },
+    {
+      "input": "from/*date",
+      "token": "from__date"
+    },
+    {
+      "input": "a\tb",
+      "token": "a_b"
+    },
+    {
+      "input": "a  b",
+      "token": "a__b"
+    },
+    {
+      "input": "a$b",
+      "token": "a_b"
+    },
+    {
+      "input": "a@b",
+      "token": "a_b"
+    },
+    {
+      "input": "1st",
+      "token": "_1st"
+    },
+    {
+      "input": "2024",
+      "token": "_2024"
+    },
+    {
+      "input": "_private",
+      "token": "_private"
+    },
+    {
+      "input": "Rule Name",
+      "token": "Rule_Name"
+    },
+    {
+      "input": "date_début",
+      "token": "date_début"
+    },
+    {
+      "input": "تاريخ البدء",
+      "token": "تاريخ_البدء"
+    },
+    {
+      "input": "तारीख",
+      "token": "तारीख"
+    },
+    {
+      "input": "क्षेत्र",
+      "token": "क्षेत्र"
+    },
+    {
+      "input": "तारीख शुरू",
+      "token": "तारीख_शुरू"
+    },
+    {
+      "input": "தேதி",
+      "token": "தேதி"
+    },
+    {
+      "input": "வாடிக்கையாளர் எண்",
+      "token": "வாடிக்கையாளர்_எண்"
+    },
+    {
+      "input": "วันที่",
+      "token": "วันที่"
+    },
+    {
+      "input": "จำนวนเงิน",
+      "token": "จำนวนเงิน"
+    },
+    {
+      "input": "e\u0301cart",
+      "token": "e\u0301cart"
+    },
+    {
+      "input": "\u093eabc",
+      "token": "_abc"
+    },
+    {
+      "input": "1\u093e",
+      "token": "_1_"
+    },
+    {
+      "input": "_\u093e",
+      "token": "__"
+    },
+    {
+      "input": "a \u093e",
+      "token": "a__"
+    },
+    {
+      "input": "a\u200db",
+      "token": "a_b"
+    },
+    {
+      "input": "თარიღი",
+      "token": "თარიღი"
+    },
+    {
+      "input": "日付",
+      "token": "日付"
+    },
+    {
+      "input": "数量1",
+      "token": "数量1"
+    },
+    {
+      "input": "٣ أيام",
+      "token": "_٣_أيام"
+    },
+    {
+      "input": "x\u0085",
+      "token": "x"
+    },
+    {
+      "input": " x　",
+      "token": "x"
+    },
+    {
+      "input": "emoji😀name",
+      "token": "emoji_name"
+    },
+    {
+      "input": "𝐀bc",
+      "token": "_bc"
+    },
+    {
+      "input": "",
+      "token": ""
+    },
+    {
+      "input": "   ",
+      "token": ""
+    },
+    {
+      "input": "-",
+      "token": "_"
+    }
+  ]
+}

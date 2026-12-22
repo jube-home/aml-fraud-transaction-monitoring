@@ -42,12 +42,9 @@ namespace Jube.Charting.Diagrams
             Validate(Spec);
             var plan = NetworkDetails.Plan(Spec);
 
-            if (plan.Detail == NetworkDetail.Density)
-            {
-                return NetworkDensityRenderer.Render(plan.Spec);
-            }
-
-            return NetworkRenderer.Render(plan.Spec, NetworkLayout.Compute(plan.Spec));
+            return plan.Detail == NetworkDetail.Density
+                ? NetworkDensityRenderer.Render(plan.Spec)
+                : NetworkRenderer.Render(plan.Spec, NetworkLayout.Compute(plan.Spec));
         }
 
         public NetworkLayoutResult Layout()

@@ -21,10 +21,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (!(sum > 0) || !double.IsFinite(sum))
             {
-                return values.Select(_ => 1d / values.Length).ToArray();
+                return [.. values.Select(_ => 1d / values.Length)];
             }
 
-            return values.Select(v => v / sum).ToArray();
+            return [.. values.Select(v => v / sum)];
         }
 
         public static int ArgMax(double[] values)

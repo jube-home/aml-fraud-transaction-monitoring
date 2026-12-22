@@ -350,12 +350,7 @@ namespace Accord.Math
 #endif
         public static T[,] Create<T>(int rows, int columns, params T[] values)
         {
-            if (values.Length == 0)
-            {
-                return Zeros<T>(rows, columns);
-            }
-
-            return values.Reshape(rows, columns);
+            return values.Length == 0 ? Zeros<T>(rows, columns) : values.Reshape(rows, columns);
         }
 
         /// <summary>
@@ -618,7 +613,7 @@ namespace Accord.Math
 
                 if (inputRank > outputRank)
                 {
-                    outputShape = outputShape.Where(i => i != 1).ToArray();
+                    outputShape = [.. outputShape.Where(i => i != 1)];
                     var extra = outputRank - outputShape.Length;
                     if (extra > 0)
                     {
@@ -925,7 +920,7 @@ namespace Accord.Math
         {
             if (size < 3)
             {
-                throw new ArgumentOutOfRangeException("size", size,
+                throw new ArgumentOutOfRangeException(nameof(size), size,
                     "The square size must be greater or equal to 3.");
             }
 
@@ -942,7 +937,7 @@ namespace Accord.Math
                 {
                     for (var i = 0; i < size; i++)
                     {
-                        matrix[i, j] = size * ((i + j + a) % size) + (i + 2 * j + b) % size + 1;
+                        matrix[i, j] = (double)size * ((i + j + a) % size) + (i + 2 * j + b) % size + 1;
                     }
                 }
             }
@@ -956,11 +951,11 @@ namespace Accord.Math
                     {
                         if ((i + 1) / 2 % 2 == (j + 1) / 2 % 2)
                         {
-                            matrix[i, j] = size * size - size * i - j;
+                            matrix[i, j] = (double)size * size - (double)size * i - j;
                         }
                         else
                         {
-                            matrix[i, j] = size * i + j + 1;
+                            matrix[i, j] = (double)size * i + j + 1;
                         }
                     }
                 }
@@ -981,9 +976,9 @@ namespace Accord.Math
                     {
                         var e = block[i, j];
                         matrix[i, j] = e;
-                        matrix[i, j + n] = e + 2 * n * n;
-                        matrix[i + n, j] = e + 3 * n * n;
-                        matrix[i + n, j + n] = e + n * n;
+                        matrix[i, j + n] = e + (double)2 * n * n;
+                        matrix[i + n, j] = e + (double)3 * n * n;
+                        matrix[i + n, j + n] = e + (double)n * n;
                     }
                 }
 
@@ -1027,7 +1022,7 @@ namespace Accord.Math
         {
             if (size < 0)
             {
-                throw new ArgumentOutOfRangeException("size", size,
+                throw new ArgumentOutOfRangeException(nameof(size), size,
                     "The size of the centering matrix must be a positive integer.");
             }
 
@@ -1051,10 +1046,7 @@ namespace Accord.Math
         public static T[,] Random<T>(int size, IRandomNumberGenerator<T> generator, bool symmetric = false,
             T[,] result = null)
         {
-            if (result == null)
-            {
-                result = new T[size, size];
-            }
+            result ??= new T[size, size];
 
             if (!symmetric)
             {
@@ -1085,10 +1077,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] Random<T>(int rows, int cols, IRandomNumberGenerator<T> generator, T[,] result = null)
         {
-            if (result == null)
-            {
-                result = new T[rows, cols];
-            }
+            result ??= new T[rows, cols];
 
             for (var i = 0; i < rows; i++)
             {
@@ -1136,14 +1125,11 @@ namespace Accord.Math
         [Obsolete("Please use Vector.Random instead.")]
         public static double[] Random(int size, IRandomNumberGenerator generator)
         {
-            if (generator == null)
-            {
-                throw new ArgumentNullException("generator");
-            }
+            ArgumentNullException.ThrowIfNull(generator);
 
             if (size < 0)
             {
-                throw new ArgumentOutOfRangeException("size", size, "Size must be a positive integer.");
+                throw new ArgumentOutOfRangeException(nameof(size), size, "Size must be a positive integer.");
             }
 
             var vector = new double[size];
@@ -1164,10 +1150,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] RowVector<T>(params T[] values)
         {
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
+            ArgumentNullException.ThrowIfNull(values);
 
             var matrix = new T[1, values.Length];
             for (var i = 0; i < values.Length; i++)
@@ -1247,12 +1230,7 @@ namespace Accord.Math
         [Obsolete("Please use Vector.Range instead.")]
         public static int[] Indices(int from, int to)
         {
-            if (from > to)
-            {
-                return Math.Vector.Range(from - 1, to - 1);
-            }
-
-            return Math.Vector.Range(from, to);
+            return from > to ? Math.Vector.Range(from - 1, to - 1) : Math.Vector.Range(from, to);
         }
 
         /// <summary>
@@ -1305,19 +1283,19 @@ namespace Accord.Math
         {
             if (array == null)
             {
-                return new[] { -1 };
+                return [-1];
             }
 
             if (array.Rank == 0)
             {
-                return new int[0];
+                return [];
             }
 
             if (deep && IsJagged(array))
             {
                 if (array.Length == 0)
                 {
-                    return new int[0];
+                    return [];
                 }
 
                 int[] rest;
@@ -1408,8 +1386,7 @@ namespace Accord.Math
                 var element = array.GetValue(i);
                 if (element != null)
                 {
-                    var a = element as Array;
-                    if (a != null)
+                    if (element is Array a)
                     {
                         a = Trim(a);
                         if (a != element)
@@ -1781,7 +1758,7 @@ namespace Accord.Math
         /// </summary>
         public static T[,] Concatenate<T>(this T[,] a, T[,] b)
         {
-            return Concatenate(new[] { a, b });
+            return Concatenate([a, b]);
         }
 
         /// <summary>
@@ -1800,12 +1777,12 @@ namespace Accord.Math
             var rows = 0;
             var cols = 0;
 
-            for (var i = 0; i < matrices.Length; i++)
+            foreach (var matrix in matrices)
             {
-                cols += matrices[i].GetLength(1);
-                if (matrices[i].GetLength(0) > rows)
+                cols += matrix.GetLength(1);
+                if (matrix.GetLength(0) > rows)
                 {
-                    rows = matrices[i].GetLength(0);
+                    rows = matrix.GetLength(0);
                 }
             }
 
@@ -1813,16 +1790,16 @@ namespace Accord.Math
 
 
             var c = 0;
-            for (var k = 0; k < matrices.Length; k++)
+            foreach (var matrix in matrices)
             {
-                var currentRows = matrices[k].GetLength(0);
-                var currentCols = matrices[k].GetLength(1);
+                var currentRows = matrix.GetLength(0);
+                var currentCols = matrix.GetLength(1);
 
                 for (var j = 0; j < currentCols; j++)
                 {
                     for (var i = 0; i < currentRows; i++)
                     {
-                        r[i, c] = matrices[k][i, j];
+                        r[i, c] = matrix[i, j];
                     }
 
                     c++;
@@ -1840,12 +1817,12 @@ namespace Accord.Math
             var rows = 0;
             var cols = 0;
 
-            for (var i = 0; i < matrices.Length; i++)
+            foreach (var matrix in matrices)
             {
-                cols += matrices[i][0].Length;
-                if (matrices[i].Length > rows)
+                cols += matrix[0].Length;
+                if (matrix.Length > rows)
                 {
-                    rows = matrices[i].Length;
+                    rows = matrix.Length;
                 }
             }
 
@@ -1857,16 +1834,16 @@ namespace Accord.Math
 
 
             var c = 0;
-            for (var k = 0; k < matrices.Length; k++)
+            foreach (var matrix in matrices)
             {
-                var currentRows = matrices[k].Length;
-                var currentCols = matrices[k][0].Length;
+                var currentRows = matrix.Length;
+                var currentCols = matrix[0].Length;
 
                 for (var j = 0; j < currentCols; j++)
                 {
                     for (var i = 0; i < currentRows; i++)
                     {
-                        r[i][c] = matrices[k][i][j];
+                        r[i][c] = matrix[i][j];
                     }
 
                     c++;
@@ -1882,19 +1859,19 @@ namespace Accord.Math
         public static T[] Concatenate<T>(this T[][] vectors)
         {
             var size = 0;
-            for (var i = 0; i < vectors.Length; i++)
+            foreach (var vector in vectors)
             {
-                size += vectors[i].Length;
+                size += vector.Length;
             }
 
             var r = new T[size];
 
             var c = 0;
-            for (var i = 0; i < vectors.Length; i++)
+            foreach (var vector in vectors)
             {
-                for (var j = 0; j < vectors[i].Length; j++)
+                for (var j = 0; j < vector.Length; j++)
                 {
-                    r[c++] = vectors[i][j];
+                    r[c++] = vector[j];
                 }
             }
 
@@ -1949,25 +1926,25 @@ namespace Accord.Math
             var rows = 0;
             var cols = 0;
 
-            for (var i = 0; i < matrices.Length; i++)
+            foreach (var matrix in matrices)
             {
-                rows += matrices[i].GetLength(0);
-                if (matrices[i].GetLength(1) > cols)
+                rows += matrix.GetLength(0);
+                if (matrix.GetLength(1) > cols)
                 {
-                    cols = matrices[i].GetLength(1);
+                    cols = matrix.GetLength(1);
                 }
             }
 
             var r = new T[rows, cols];
 
             var c = 0;
-            for (var i = 0; i < matrices.Length; i++)
+            foreach (var matrix in matrices)
             {
-                for (var j = 0; j < matrices[i].GetLength(0); j++)
+                for (var j = 0; j < matrix.GetLength(0); j++)
                 {
-                    for (var k = 0; k < matrices[i].GetLength(1); k++)
+                    for (var k = 0; k < matrix.GetLength(1); k++)
                     {
-                        r[c, k] = matrices[i][j, k];
+                        r[c, k] = matrix[j, k];
                     }
 
                     c++;
@@ -2005,17 +1982,17 @@ namespace Accord.Math
             var rows = 0;
             var cols = 0;
 
-            for (var i = 0; i < matrices.Length; i++)
+            foreach (var matrix in matrices)
             {
-                rows += matrices[i].Length;
-                if (matrices[i].Length == 0)
+                rows += matrix.Length;
+                if (matrix.Length == 0)
                 {
                     continue;
                 }
 
-                if (matrices[i][0].Length > cols)
+                if (matrix[0].Length > cols)
                 {
-                    cols = matrices[i][0].Length;
+                    cols = matrix[0].Length;
                 }
             }
 
@@ -2026,13 +2003,13 @@ namespace Accord.Math
             }
 
             var c = 0;
-            for (var i = 0; i < matrices.Length; i++)
+            foreach (var matrix in matrices)
             {
-                for (var j = 0; j < matrices[i].Length; j++)
+                for (var j = 0; j < matrix.Length; j++)
                 {
-                    for (var k = 0; k < matrices[i][j].Length; k++)
+                    for (var k = 0; k < matrix[j].Length; k++)
                     {
-                        r[c][k] = matrices[i][j][k];
+                        r[c][k] = matrix[j][k];
                     }
 
                     c++;
@@ -2124,11 +2101,11 @@ namespace Accord.Math
             var r = new T[n * size];
 
             var c = 0;
-            for (var i = 0; i < vectors.Length; i++)
+            foreach (var vector in vectors)
             {
-                for (var j = 0; j < vectors[i].Length; j++, c++)
+                for (var j = 0; j < vector.Length; j++, c++)
                 {
-                    r[c] = vectors[i][j];
+                    r[c] = vector[j];
                 }
             }
 
@@ -2144,19 +2121,19 @@ namespace Accord.Math
         public static T[] Merge<T>(this T[][] vectors)
         {
             var size = 0;
-            for (var i = 0; i < vectors.Length; i++)
+            foreach (var vector in vectors)
             {
-                size += vectors[i].Length;
+                size += vector.Length;
             }
 
             var r = new T[size];
 
             var c = 0;
-            for (var i = 0; i < vectors.Length; i++)
+            foreach (var vector in vectors)
             {
-                for (var j = 0; j < vectors[i].Length; j++, c++)
+                for (var j = 0; j < vector.Length; j++, c++)
                 {
-                    r[c] = vectors[i][j];
+                    r[c] = vector[j];
                 }
             }
 

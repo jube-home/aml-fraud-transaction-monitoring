@@ -85,11 +85,12 @@ namespace Jube.Service.Charts
                 ? variables.FirstOrDefault(v => v.Id == selected.Id && v.Positive == true)
                 : selected;
 
-            var negative = selected?.Positive == true
-                ? variables.FirstOrDefault(v => v.Id == selected.Id && v.Positive == false)
-                : selected?.Positive == false
-                    ? selected
-                    : null;
+            var negative = selected?.Positive switch
+            {
+                true => variables.FirstOrDefault(v => v.Id == selected.Id && v.Positive == false),
+                false => selected,
+                _ => null
+            };
 
             return (positive, negative);
         }

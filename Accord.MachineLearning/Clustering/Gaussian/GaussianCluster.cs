@@ -87,15 +87,7 @@ namespace Accord.MachineLearning
         /// </summary>
         public double[][] Means
         {
-            get
-            {
-                if (Model == null)
-                {
-                    return null;
-                }
-
-                return Model.Components.Apply(x => x.Mean);
-            }
+            get { return Model?.Components.Apply(x => x.Mean); }
         }
 
         /// <summary>
@@ -103,15 +95,7 @@ namespace Accord.MachineLearning
         /// </summary>
         public double[][] Variance
         {
-            get
-            {
-                if (Model == null)
-                {
-                    return null;
-                }
-
-                return Model.Components.Apply(x => x.Variance);
-            }
+            get { return Model?.Components.Apply(x => x.Variance); }
         }
 
         /// <summary>
@@ -119,15 +103,7 @@ namespace Accord.MachineLearning
         /// </summary>
         public double[][,] Covariance
         {
-            get
-            {
-                if (Model == null)
-                {
-                    return null;
-                }
-
-                return Model.Components.Apply(x => x.Covariance);
-            }
+            get { return Model?.Components.Apply(x => x.Covariance); }
         }
 
         /// <summary>
@@ -138,18 +114,7 @@ namespace Accord.MachineLearning
         /// <summary>
         ///     Gets the proportion of samples in each cluster.
         /// </summary>
-        public double[] Proportions
-        {
-            get
-            {
-                if (Model == null)
-                {
-                    return null;
-                }
-
-                return Model.Coefficients;
-            }
-        }
+        public double[] Proportions => Model?.Coefficients;
 
         // Using composition over inheritance to achieve the closest as possible effect to a Mixin
         // in C# - unfortunately needs a lot a boilerplate code to rewrire the interface methods to
@@ -321,7 +286,7 @@ namespace Accord.MachineLearning
         {
             if (kmeans.K != Count)
             {
-                throw new ArgumentException("The number of clusters does not match.", "kmeans");
+                throw new ArgumentException("The number of clusters does not match.", nameof(kmeans));
             }
 
             NumberOfInputs = kmeans.Clusters.NumberOfInputs;
@@ -354,7 +319,7 @@ namespace Accord.MachineLearning
             if (distributions.Length != Count)
             {
                 throw new ArgumentException("The number of distributions and clusters does not match.",
-                    "distributions");
+                    nameof(distributions));
             }
 
             Model = new MultivariateMixture<MultivariateNormalDistribution>(distributions);
@@ -368,7 +333,7 @@ namespace Accord.MachineLearning
             if (distributions.Length != Count)
             {
                 throw new ArgumentException("The number of distributions and clusters does not match.",
-                    "distributions");
+                    nameof(distributions));
             }
 
             var normals = new MultivariateNormalDistribution[distributions.Length];
@@ -388,12 +353,13 @@ namespace Accord.MachineLearning
             if (distributions.Length != Count)
             {
                 throw new ArgumentException("The number of distributions and clusters does not match.",
-                    "distributions");
+                    nameof(distributions));
             }
 
             if (coefficients.Length != Count)
             {
-                throw new ArgumentException("The number of coefficients and clusters does not match.", "coefficients");
+                throw new ArgumentException("The number of coefficients and clusters does not match.",
+                    nameof(coefficients));
             }
 
             Model = new MultivariateMixture<MultivariateNormalDistribution>(coefficients, distributions);
@@ -452,67 +418,23 @@ namespace Accord.MachineLearning
             /// <summary>
             ///     Gets the mean vector associated with this cluster.
             /// </summary>
-            public double[] Mean
-            {
-                get
-                {
-                    if (Owner.Model == null)
-                    {
-                        return null;
-                    }
-
-                    return Owner.Model.Components[Index].Mean;
-                }
-            }
+            public double[] Mean => Owner.Model?.Components[Index].Mean;
 
             /// <summary>
             ///     Gets the variance vector associated with this cluster.
             /// </summary>
-            public double[] Variance
-            {
-                get
-                {
-                    if (Owner.Model == null)
-                    {
-                        return null;
-                    }
-
-                    return Owner.Model.Components[Index].Variance;
-                }
-            }
+            public double[] Variance => Owner.Model?.Components[Index].Variance;
 
             /// <summary>
             ///     Gets the clusters' variance-covariance matrices.
             /// </summary>
             /// <value>The clusters' variance-covariance matrices.</value>
-            public double[,] Covariance
-            {
-                get
-                {
-                    if (Owner.Model == null)
-                    {
-                        return null;
-                    }
-
-                    return Owner.Model.Components[Index].Covariance;
-                }
-            }
+            public double[,] Covariance => Owner.Model?.Components[Index].Covariance;
 
             /// <summary>
             ///     Gets the cluster's coefficient component.
             /// </summary>
-            public double Coefficient
-            {
-                get
-                {
-                    if (Owner.Model == null)
-                    {
-                        return 0;
-                    }
-
-                    return Owner.Model.Coefficients[Index];
-                }
-            }
+            public double Coefficient => Owner.Model == null ? 0 : Owner.Model.Coefficients[Index];
 
             /// <summary>
             ///     Gets the component distribution.
@@ -532,12 +454,7 @@ namespace Accord.MachineLearning
             /// </returns>
             public double LogLikelihood(double[] x)
             {
-                if (Owner.Model == null)
-                {
-                    return double.NegativeInfinity;
-                }
-
-                return Owner.Model.LogProbabilityDensityFunction(Index, x);
+                return Owner.Model?.LogProbabilityDensityFunction(Index, x) ?? double.NegativeInfinity;
             }
 
             /// <summary>
@@ -552,12 +469,7 @@ namespace Accord.MachineLearning
             /// </returns>
             public double Likelihood(double[] x)
             {
-                if (Owner.Model == null)
-                {
-                    return 0;
-                }
-
-                return Owner.Model.ProbabilityDensityFunction(Index, x);
+                return Owner.Model?.ProbabilityDensityFunction(Index, x) ?? 0;
             }
 
             /// <summary>

@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -51,7 +52,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<EntityAnalysisAsynchronousQueueBalance> ApplySort(
             IQueryable<EntityAnalysisAsynchronousQueueBalance> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -60,7 +61,13 @@ namespace Jube.Data.Repository
                 "caseCreation" => query.OrderByField(o => o.CaseCreation, descending),
                 "tagging" => query.OrderByField(o => o.Tagging, descending),
                 "notification" => query.OrderByField(o => o.Notification, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                "webhook" => query.OrderByField(o => o.Webhook, descending),
+                "process" => query.OrderByField(o => o.Process, descending),
+                "asynchronousInvoke" => query.OrderByField(o => o.AsynchronousInvoke, descending),
+                "callback" => query.OrderByField(o => o.AsynchronousCallback, descending),
+                "implicitAsyncOverdue" => query.OrderByField(o => o.AsynchronousImplicitAsyncOverdue, descending),
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
 

@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,31 +20,128 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Audit history for EntityAnalysisModelDictionaryKvp. On update the superseded EntityAnalysisModelDictionaryKvp row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelDictionaryKvpId points back at the live row. See EntityAnalysisModelDictionaryKvp for what the columns mean.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelDictionaryKvpVersion")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelDictionaryKvpVersion_EntityAnalysisModelD",
+        ["EntityAnalysisModelDictionaryKvpId"], "EntityAnalysisModelDictionaryKvp", ["Id"])]
     public class EntityAnalysisModelDictionaryKvpVersion
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? EntityAnalysisModelDictionaryKvpId { get; set; }
-        [Column] [Nullable] [Key(2)] public int? EntityAnalysisModelDictionaryId { get; set; }
-        [Column] [Nullable] [Key(3)] public string KvpKey { get; set; }
-        [Column] [Nullable] [Key(4)] public double? KvpValue { get; set; }
-        [Column] [Nullable] [Key(5)] public DateTime? CreatedDate { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? EntityAnalysisModelDictionaryKvpId { get; set; }
 
-        [Column("CreatedUser")]
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? EntityAnalysisModelDictionaryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string KvpKey { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(4)]
+        public double? KvpValue { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(5)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column("CreatedUser", Order = 9)]
+        [ColumnType("text")]
         [Nullable]
         [Key(6)]
         public string CreatedUser { get; set; }
 
-        [Column] [Nullable] [Key(7)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(8)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(9)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(10)] public int? InheritedId { get; set; }
-        [Column] [Nullable] [Key(11)] public int? Version { get; set; }
-        [Column] [Nullable] [Key(12)] public Guid Guid { get; set; }
-        [Column] [Nullable] [Key(13)] public DateTime? DeleteExpiryDate { get; set; }
+        [Column(Order = 10)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(7)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(8)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(9)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(10)]
+        public int? InheritedId { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(11)]
+        public int? Version { get; set; }
+
+        [Column(Order = 15)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(12)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 18)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(13)]
+        public DateTime? DeleteExpiryDate { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 6)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [IgnoreMember]
+        public byte? Locked { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 7)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [IgnoreMember]
+        public byte? Active { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 16)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [IgnoreMember]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 17)]
+        [ColumnType("text")]
+        [Nullable]
+        [IgnoreMember]
+        public string UpdatedUser { get; set; }
     }
 }

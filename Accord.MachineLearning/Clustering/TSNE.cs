@@ -134,7 +134,7 @@ namespace Accord.MachineLearning.Clustering
         /// </summary>
         public override double[] Transform(double[] input, double[] result)
         {
-            return Transform(new[] { input }, new[] { result })[0];
+            return Transform([input], [result])[0];
         }
 
         /// <summary>
@@ -161,13 +161,11 @@ namespace Accord.MachineLearning.Clustering
             // Determine whether we are using an exact algorithm
             if (N - 1 < 3 * perplexity)
             {
-                throw new Exception(string.Format(
-                    "Perplexity too large for the number of data points. For {0} points, should be less than {1}", N,
-                    (N - 1) / 3.0));
+                throw new Exception(
+                    $"Perplexity too large for the number of data points. For {N} points, should be less than {(N - 1) / 3.0}");
             }
 
-            Debug.Write(string.Format("Using no_dims = {0}, perplexity = {1}, and theta = {2}", no_dims, perplexity,
-                theta));
+            Debug.Write($"Using no_dims = {no_dims}, perplexity = {perplexity}, and theta = {theta}");
 
             var exact = theta == 0.0;
 
@@ -217,11 +215,11 @@ namespace Accord.MachineLearning.Clustering
         internal static void computeExactGradient(double[][] P, double[][] Y, int N, int D, double[][] dC)
         {
             // Make sure the current gradient contains zeros
-            for (var i = 0; i < dC.Length; i++)
+            foreach (var dCRow in dC)
             {
-                for (var j = 0; j < dC[i].Length; j++)
+                for (var j = 0; j < dCRow.Length; j++)
                 {
-                    dC[i][j] = 0.0;
+                    dCRow[j] = 0.0;
                 }
             }
 
@@ -311,9 +309,9 @@ namespace Accord.MachineLearning.Clustering
             var tree = SPTree.FromData(Y);
             var buff = new double[D];
             var sum_Q = 0.0;
-            for (var n = 0; n < Y.Length; n++)
+            foreach (var point in Y)
             {
-                tree.ComputeNonEdgeForces(Y[n], theta, buff, ref sum_Q);
+                tree.ComputeNonEdgeForces(point, theta, buff, ref sum_Q);
             }
 
             // Loop over all edges to compute t-SNE error
@@ -334,9 +332,9 @@ namespace Accord.MachineLearning.Clustering
                     }
 
                     var Q = 0.0;
-                    for (var d = 0; d < buff.Length; d++)
+                    foreach (var b in buff)
                     {
-                        Q += buff[d] * buff[d];
+                        Q += b * b;
                     }
 
                     Q = 1.0 / (1.0 + Q) / sum_Q;
@@ -363,7 +361,7 @@ namespace Accord.MachineLearning.Clustering
                 var beta = 1.0;
                 var min_beta = -DBL_MAX;
                 var max_beta = DBL_MAX;
-                var tol = 1e-5;
+                const double tol = 1e-5;
                 double sum_P = 0;
 
                 // Iterate until we found a good perplexity
@@ -405,7 +403,7 @@ namespace Accord.MachineLearning.Clustering
                         if (Hdiff > 0)
                         {
                             min_beta = beta;
-                            if (max_beta == DBL_MAX || max_beta == -DBL_MAX)
+                            if (max_beta is -DBL_MAX or DBL_MAX)
                             {
                                 beta *= 2.0;
                             }
@@ -417,7 +415,7 @@ namespace Accord.MachineLearning.Clustering
                         else
                         {
                             max_beta = beta;
-                            if (min_beta == -DBL_MAX || min_beta == DBL_MAX)
+                            if (min_beta is -DBL_MAX or DBL_MAX)
                             {
                                 beta /= 2.0;
                             }
@@ -443,7 +441,7 @@ namespace Accord.MachineLearning.Clustering
         {
             if (perplexity > K)
             {
-                throw new Exception(string.Format("Perplexity should be lower than K ({0}).", K));
+                throw new Exception($"Perplexity should be lower than K ({K}).");
             }
 
             // Allocate the memory we need
@@ -474,7 +472,7 @@ namespace Accord.MachineLearning.Clustering
             {
                 if (n % 10000 == 0)
                 {
-                    Debug.Write(string.Format(" - point {0} of {1}", n, N));
+                    Debug.Write($" - point {n} of {N}");
                 }
 
                 // Find nearest neighbors
@@ -486,7 +484,7 @@ namespace Accord.MachineLearning.Clustering
                 var beta = 1.0;
                 var min_beta = -DBL_MIN;
                 var max_beta = DBL_MAX;
-                var tol = 1e-5;
+                const double tol = 1e-5;
 
                 // Iterate until we found a good perplexity
                 var iter = 0;
@@ -528,7 +526,7 @@ namespace Accord.MachineLearning.Clustering
                         if (Hdiff > 0)
                         {
                             min_beta = beta;
-                            if (max_beta == DBL_MAX || max_beta == -DBL_MAX)
+                            if (max_beta is -DBL_MAX or DBL_MAX)
                             {
                                 beta *= 2.0;
                             }
@@ -540,7 +538,7 @@ namespace Accord.MachineLearning.Clustering
                         else
                         {
                             max_beta = beta;
-                            if (min_beta == -DBL_MAX || min_beta == DBL_MAX)
+                            if (min_beta is -DBL_MAX or DBL_MAX)
                             {
                                 beta /= 2.0;
                             }

@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,23 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Repository.Models;
 using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Cache;
-using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Engine.BackgroundTasks.TaskStarters.Case;
-using Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement;
-using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.Helpers;
-using Jube.Engine.Observability;
-using Jube.Engine.Observability.Models;
 using log4net;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Archiver
@@ -36,45 +29,24 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
 
     public static class ArchiverProcessing
     {
-        public static async Task CaseCreationAndArchiveStorageAsync(EntityAnalysisModelInstanceEntryPayload payload,
+        public static async Task ReplayCaseCreationAndArchiveStorageAsync(
+            EntityAnalysisModelInstanceEntryPayload payload,
             EntityAnalysisModel entityAnalysisModel,
             JsonSerializationHelper jsonSerializationHelper,
-            ArchiveBuffer bulkInsertMessageBuffer,
-            ConcurrentQueue<CreateCase> pendingCases,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            CacheService cacheService,
             ILog log,
             CancellationToken token = default)
         {
             try
             {
-                var warnThresholdMicroseconds =
-                    int.Parse(dynamicEnvironment.AppSettings("ArchiverWarnThresholdMilliseconds")) * 1000L;
-
-                if (payload.ArchiveJson.Length == 0)
+                if (payload.ArchiveJson is not { Length: > 0 })
                 {
                     var stopwatch = Stopwatch.StartNew();
 
                     payload.ArchiveJson =
                         BuildJsonResponses.BuildFullJson(payload, jsonSerializationHelper.ArchiveJsonSerializer);
 
-                    var duration = (long)(stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
-
-                    entityAnalysisModel.ArchiverStagePerformanceCounters.Record(
-                        nameof(ArchiverStage.BuildArchiveJson), duration);
-
-                    EngineDiagnostics.ArchiverStageDuration.Record(duration / 1000.0,
-                        new KeyValuePair<string, object>("stage", nameof(ArchiverStage.BuildArchiveJson)));
-
-                    if (duration >= warnThresholdMicroseconds)
-                    {
-                        ArchiverWarningCapture.Enqueue(new ArchiverWarningCaptureRecord(
-                            DateTime.UtcNow, entityAnalysisModel.Instance.Guid, entityAnalysisModel.Instance.Name,
-                            payload.EntityAnalysisModelInstanceEntryGuid, ArchiverStage.BuildArchiveJson, duration));
-
-                        EngineDiagnostics.ArchiverWarnCount.Add(1,
-                            new KeyValuePair<string, object>("stage", nameof(ArchiverStage.BuildArchiveJson)));
-                    }
+                    Record(ArchiverStage.BuildArchiveJson, stopwatch);
                 }
 
                 var jsonString = Encoding.UTF8.GetString(payload.ArchiveJson);
@@ -83,38 +55,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                 {
                     var stopwatch = Stopwatch.StartNew();
 
-                    if (payload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
-                    {
-                        await CaseProcessing.CreateAsync(dynamicEnvironment, payload.CreateCase, log,
-                            jsonSerializationHelper, payload, token);
+                    await CaseProcessing.CreateAsync(dynamicEnvironment, payload.CreateCase, log,
+                        jsonSerializationHelper, payload, token: token);
 
-                        // ReSharper disable once RedundantAssignment
-                        payload.CreateCase = null;
-                    }
-                    else
-                    {
-                        payload.CreateCase.Json = jsonString;
-                        pendingCases.Enqueue(payload.CreateCase);
-                    }
+                    payload.CreateCase = null;
 
-                    var duration = (long)(stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
-
-                    entityAnalysisModel.ArchiverStagePerformanceCounters.Record(
-                        nameof(ArchiverStage.CaseCreationDispatch), duration);
-
-                    EngineDiagnostics.ArchiverStageDuration.Record(duration / 1000.0,
-                        new KeyValuePair<string, object>("stage", nameof(ArchiverStage.CaseCreationDispatch)));
-
-                    if (duration >= warnThresholdMicroseconds)
-                    {
-                        ArchiverWarningCapture.Enqueue(new ArchiverWarningCaptureRecord(
-                            DateTime.UtcNow, entityAnalysisModel.Instance.Guid, entityAnalysisModel.Instance.Name,
-                            payload.EntityAnalysisModelInstanceEntryGuid, ArchiverStage.CaseCreationDispatch,
-                            duration));
-
-                        EngineDiagnostics.ArchiverWarnCount.Add(1,
-                            new KeyValuePair<string, object>("stage", nameof(ArchiverStage.CaseCreationDispatch)));
-                    }
+                    Record(ArchiverStage.CaseCreationDispatch, stopwatch);
                 }
 
                 if (!payload.EnableRdbmsArchive)
@@ -128,93 +74,29 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                 {
                     payload.ReprocessingArchiveBatch.Add(payload, jsonString);
                 }
-                else if (payload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+                else
                 {
                     await ArchiverArchiveRepository
                         .UpdateArchiveAsync(payload, jsonString, dynamicEnvironment, log, token)
                         .ConfigureAwait(false);
                 }
 
-                else if (bulkInsertMessageBuffer is null)
-                {
-                    log.Error("Database Persist: Not implemented bulkInsertMessageBuffer is null.");
-                }
-                else
-                {
-                    DataTableInsertToBuffer(bulkInsertMessageBuffer, payload, jsonString, log);
-                }
-
-                var archiveDuration = (long)(archiveStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
-
-                entityAnalysisModel.ArchiverStagePerformanceCounters.Record(
-                    nameof(ArchiverStage.RdbmsArchiveWrite), archiveDuration);
-
-                EngineDiagnostics.ArchiverStageDuration.Record(archiveDuration / 1000.0,
-                    new KeyValuePair<string, object>("stage", nameof(ArchiverStage.RdbmsArchiveWrite)));
-
-                if (archiveDuration >= warnThresholdMicroseconds)
-                {
-                    ArchiverWarningCapture.Enqueue(new ArchiverWarningCaptureRecord(
-                        DateTime.UtcNow, entityAnalysisModel.Instance.Guid, entityAnalysisModel.Instance.Name,
-                        payload.EntityAnalysisModelInstanceEntryGuid, ArchiverStage.RdbmsArchiveWrite,
-                        archiveDuration));
-
-                    EngineDiagnostics.ArchiverWarnCount.Add(1,
-                        new KeyValuePair<string, object>("stage", nameof(ArchiverStage.RdbmsArchiveWrite)));
-                }
+                Record(ArchiverStage.RdbmsArchiveWrite, archiveStopwatch);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Database Persist: General exception in processing {ex}.");
 
-                if (payload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
-                {
-                    throw;
-                }
+                throw;
             }
-            finally
+
+            return;
+
+            void Record(ArchiverStage stage, Stopwatch stopwatch)
             {
-                // ReSharper disable once RedundantAssignment
-                payload = null;
-            }
-        }
-
-        private static void DataTableInsertToBuffer(ArchiveBuffer bulkInsertMessageBuffer,
-            EntityAnalysisModelInstanceEntryPayload payload, string jsonString, ILog log)
-        {
-            try
-            {
-                if (log.IsInfoEnabled)
-                {
-                    log.Info(
-                        $"Database Persist: Database Persist message is valid for storage with Entry GUID of {payload.EntityAnalysisModelInstanceEntryGuid}.  This is being sent for bulk insert. " +
-                        $"Database Persist: The flag to promote report table has been set for this model,  will now check columns are available and add the record to the data table.");
-                }
-
-                var model = new Archive
-                {
-                    Json = jsonString,
-                    EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid,
-                    ResponseElevation = payload.ResponseElevation.Value,
-                    EntityAnalysisModelActivationRuleId = payload.PrevailingEntityAnalysisModelActivationRuleId,
-                    EntityAnalysisModelId = payload.EntityAnalysisModelId,
-                    ActivationRuleCount = payload.EntityAnalysisModelActivationRuleCount,
-                    EntryKeyValue = payload.EntityInstanceEntryId,
-                    ReferenceDate = payload.ReferenceDate,
-                    CreatedDate = DateTime.UtcNow,
-                    Version = 1
-                };
-
-                bulkInsertMessageBuffer.Archive.Add(model);
-
-                foreach (var reportDatabaseValue in payload.ArchiveKeys)
-                {
-                    bulkInsertMessageBuffer.ArchiveKeys.Add(reportDatabaseValue);
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                log.Error($"Database Persist: An error has occurred as {ex}");
+                ArchiverStageRecorder.Record(entityAnalysisModel, dynamicEnvironment,
+                    entityAnalysisModel.Instance.Guid, entityAnalysisModel.Instance.Name,
+                    payload.EntityAnalysisModelInstanceEntryGuid, stage, stopwatch);
             }
         }
     }

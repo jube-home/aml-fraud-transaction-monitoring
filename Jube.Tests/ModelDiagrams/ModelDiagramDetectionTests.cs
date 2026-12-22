@@ -24,6 +24,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class ModelDiagramDetectionTests
     {
         [Theory]
@@ -130,7 +131,7 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void TheDepthCapIsConfigurable()
         {
-            var json = "{\"a\":{\"b\":{\"c\":{}}}}";
+            const string json = "{\"a\":{\"b\":{\"c\":{}}}}";
 
             Action act = () => ModelDiagramRenderer.Render(json, new ModelDiagramOptions { MaximumJsonDepth = 2 });
 

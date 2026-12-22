@@ -19,34 +19,46 @@ namespace Jube.Service.Authentication
     using System.Text.RegularExpressions;
     using Data.Context;
     using Data.Poco;
+    using Data.Query.GetUserTenantEnabledQuery;
     using Data.Repository;
     using Dto.Authentication;
     using Exceptions.Authentication;
     using Interfaces;
+    using Jube.Resources;
+    using Microsoft.Extensions.Localization;
+    using UserState;
 
-    public class Authentication(
+    public partial class Authentication(
         DbContext dbContext,
         bool passwordAsymmetricEncryption = false,
         string? passwordAsymmetricEncryptionPrivateKey = null,
         IPasswordHashScheme? passwordHashScheme = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IStringLocalizer? localiser = null)
     {
         private readonly IPasswordHashScheme hashScheme = passwordHashScheme ?? new Argon2PasswordHashScheme();
         private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
         private const int MinLength = 12;
         private const int MaxLength = 128;
+        private const int Sha256HexLength = 64;
 
-        private static readonly (Func<string, bool> Test, string Message)[] rules =
+        private static readonly (Func<string, bool> Test, string Key, object[] Arguments, string Fallback)[] rules =
         [
-            (p => p.Length >= MinLength, $"At least {MinLength} characters"),
-            (p => p.Length <= MaxLength, $"No more than {MaxLength} characters"),
-            (p => p.Any(char.IsUpper), "At least one uppercase letter"),
-            (p => p.Any(char.IsLower), "At least one lowercase letter"),
-            (p => p.Any(char.IsDigit), "At least one number"),
-            (p => p.Any(c => !char.IsLetterOrDigit(c)), "At least one special character"),
-            (p => !Regex.IsMatch(p, @"(.)\1{2,}"), "No character repeated more than twice consecutively"),
-            (p => !Regex.IsMatch(p, @"^(password|123456|qwerty)", RegexOptions.IgnoreCase),
-                "Cannot start with common patterns")
+            (p => p.Length >= MinLength, AuthenticationResources.PasswordMinLength, [MinLength],
+                $"At least {MinLength} characters"),
+            (p => p.Length <= MaxLength, AuthenticationResources.PasswordMaxLength, [MaxLength],
+                $"No more than {MaxLength} characters"),
+            (p => p.Any(char.IsUpper), AuthenticationResources.PasswordUppercase, [],
+                "At least one uppercase letter"),
+            (p => p.Any(char.IsLower), AuthenticationResources.PasswordLowercase, [],
+                "At least one lowercase letter"),
+            (p => p.Any(char.IsDigit), AuthenticationResources.PasswordDigit, [], "At least one number"),
+            (p => p.Any(c => !char.IsLetterOrDigit(c)), AuthenticationResources.PasswordSpecial, [],
+                "At least one special character"),
+            (p => !RepeatedCharacters().IsMatch(p), AuthenticationResources.PasswordRepeated, [],
+                "No character repeated more than twice consecutively"),
+            (p => !CommonPasswordPattern().IsMatch(p),
+                AuthenticationResources.PasswordCommonPattern, [], "Cannot start with common patterns")
         ];
 
         public async Task<bool> IsWirePasswordHashAsync(string userName, CancellationToken token = default)
@@ -63,8 +75,8 @@ namespace Jube.Service.Authentication
         }
 
         public async Task AuthenticateByNegotiateAsync(string userName, string? localIp,
-            string? userAgent, bool mfa, CancellationToken token = default, string? remoteIp = null,
-            TimeSpan? lockoutWindow = null, bool enablePasswordLockoutReset = true)
+            string? userAgent, bool mfa, string? remoteIp = null,
+            TimeSpan? lockoutWindow = null, bool enablePasswordLockoutReset = true, CancellationToken token = default)
         {
             const int authenticationMethod = 2;
 
@@ -85,7 +97,8 @@ namespace Jube.Service.Authentication
                 throw new NoUserException();
             }
 
-            if (userRegistry.Active != 1)
+            if (userRegistry.Active != 1
+                || !await new GetUserTenantEnabledQuery(dbContext).ExecuteAsync(userRegistry.RoleRegistryGuid, token))
             {
                 await LogLoginFailedAsync(userLogin, userRegistry.Name, 2, authenticationMethod, token);
                 throw new NotActiveException();
@@ -103,6 +116,15 @@ namespace Jube.Service.Authentication
             await LogLoginSuccessAsync(userLogin, userRegistry.Name, authenticationMethod, token);
         }
 
+        private static async Task LockIfAttemptsReachedAsync(UserRegistryRepository userRegistryRepository,
+            UserRegistry userRegistry, int lockPasswordAfter, CancellationToken token)
+        {
+            if (await userRegistryRepository.LockIfAttemptsReachedAsync(userRegistry.Id, lockPasswordAfter, token))
+            {
+                UserStateChangeSignalRegistry.Current.Changed(userRegistry.Name);
+            }
+        }
+
         private static async Task AutoUnlockIfExpiredAsync(UserRegistryRepository userRegistryRepository,
             UserRegistry userRegistry, bool enablePasswordLockoutReset, TimeSpan? lockoutWindow,
             CancellationToken token)
@@ -116,18 +138,20 @@ namespace Jube.Service.Authentication
 
             if (await userRegistryRepository.AutoUnlockIfExpiredAsync(userRegistry.Id, window, token))
             {
+                UserStateChangeSignalRegistry.Current.Changed(userRegistry.Name);
                 userRegistry.PasswordLocked = 0;
                 userRegistry.FailedPasswordCount = 0;
             }
         }
 
         public const string DummyPassword = "not-a-real-password-dummy-work-only";
-        private const int MfaFailureType = 7;
+        private const int MfaFailureType = 11;
         private static readonly ConcurrentDictionary<(Type, string), string> dummyHashes = new();
 
         public async Task AuthenticateByUserNamePasswordAsync(AuthenticationRequestDto authenticationRequestDto,
-            string? passwordHashingKey, int lockPasswordAfter = 3, CancellationToken token = default,
-            bool mfaPending = false, TimeSpan? lockoutWindow = null, bool enablePasswordLockoutReset = true)
+            string? passwordHashingKey, int lockPasswordAfter = 3,
+            bool mfaPending = false, TimeSpan? lockoutWindow = null, bool enablePasswordLockoutReset = true,
+            CancellationToken token = default)
         {
             const int authenticationMethod = 1;
             var userRegistryRepository = new UserRegistryRepository(dbContext);
@@ -149,7 +173,8 @@ namespace Jube.Service.Authentication
                 throw new NoUserException();
             }
 
-            if (userRegistry.Active != 1)
+            if (userRegistry.Active != 1
+                || !await new GetUserTenantEnabledQuery(dbContext).ExecuteAsync(userRegistry.RoleRegistryGuid, token))
             {
                 DoEquivalentHashWork(authenticationRequestDto.Password, passwordHashingKey);
                 await LogLoginFailedAsync(userLogin, userRegistry.Name, 2, authenticationMethod, token);
@@ -180,7 +205,7 @@ namespace Jube.Service.Authentication
             if (attempt == null || attempt > lockPasswordAfter)
             {
                 DoEquivalentHashWork(password, passwordHashingKey);
-                await userRegistryRepository.LockIfAttemptsReachedAsync(userRegistry.Id, lockPasswordAfter, token);
+                await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
                 await LogLoginFailedAsync(userLogin, userRegistry.Name, 3, authenticationMethod, token);
                 throw new PasswordLockedException();
             }
@@ -198,14 +223,14 @@ namespace Jube.Service.Authentication
             }
             catch (Exception) when (passwordAsymmetricEncryption)
             {
-                await userRegistryRepository.LockIfAttemptsReachedAsync(userRegistry.Id, lockPasswordAfter, token);
+                await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
                 await LogLoginFailedAsync(userLogin, userRegistry.Name, 5, authenticationMethod, token);
                 throw new BadCredentialsException();
             }
 
             if (!verified)
             {
-                await userRegistryRepository.LockIfAttemptsReachedAsync(userRegistry.Id, lockPasswordAfter, token);
+                await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
 
                 if (string.IsNullOrEmpty(authenticationRequestDto.NewPassword))
                 {
@@ -232,15 +257,13 @@ namespace Jube.Service.Authentication
                         newPassword = DecryptPassword(newPassword, passwordAsymmetricEncryptionPrivateKey);
                     }
 
-                    if (userRegistry.WirePasswordHash != 1)
-                    {
-                        ValidatePasswordStrength(newPassword);
-                    }
+                    EnsureNewPasswordStrength(newPassword, userRegistry.WirePasswordHash == 1);
 
                     var hashedPassword = hashScheme.Hash(newPassword, passwordHashingKey);
 
                     await userRegistryRepository.SetPasswordAsync(userRegistry.Id, hashedPassword,
                         clock.GetUtcNow().UtcDateTime.AddDays(90), userRegistry.WirePasswordHash == 1, token);
+                    UserStateChangeSignalRegistry.Current.Changed(userRegistry.Name);
                 }
                 else
                 {
@@ -253,7 +276,7 @@ namespace Jube.Service.Authentication
             }
             catch (Exception)
             {
-                await userRegistryRepository.ResetFailedPasswordCountAsync(userRegistry.Id, token);
+                await userRegistryRepository.ResetFailedPasswordCountAsync(userRegistry.Id, CancellationToken.None);
                 throw;
             }
 
@@ -279,12 +302,12 @@ namespace Jube.Service.Authentication
 
             var attempt = await userRegistryRepository.ReserveLoginAttemptAsync(userRegistry.Id, token);
 
-            if (attempt != null && attempt <= lockPasswordAfter)
+            if (attempt <= lockPasswordAfter)
             {
                 return true;
             }
 
-            await userRegistryRepository.LockIfAttemptsReachedAsync(userRegistry.Id, lockPasswordAfter, token);
+            await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
 
             return false;
         }
@@ -301,8 +324,8 @@ namespace Jube.Service.Authentication
         }
 
         public async Task RegisterMfaFailureAsync(string userName, string? localIp, string? userAgent,
-            int authenticationMethod, int lockPasswordAfter = 3, CancellationToken token = default,
-            string? remoteIp = null)
+            int authenticationMethod, int lockPasswordAfter = 3,
+            string? remoteIp = null, CancellationToken token = default)
         {
             var userRegistryRepository = new UserRegistryRepository(dbContext);
             var userRegistry = await userRegistryRepository.GetByUserNameAsync(userName, token);
@@ -315,13 +338,13 @@ namespace Jube.Service.Authentication
                 return;
             }
 
-            await userRegistryRepository.LockIfAttemptsReachedAsync(userRegistry.Id, lockPasswordAfter, token);
+            await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
             await LogLoginFailedAsync(userLogin, userRegistry.Name, MfaFailureType, authenticationMethod, token);
         }
 
         public async Task CompleteMfaSuccessAsync(string userName, string? localIp, string? userAgent,
-            int authenticationMethod, bool writeSuccessRecord, CancellationToken token = default,
-            string? remoteIp = null)
+            int authenticationMethod, bool writeSuccessRecord,
+            string? remoteIp = null, CancellationToken token = default)
         {
             var userRegistryRepository = new UserRegistryRepository(dbContext);
             var userRegistry = await userRegistryRepository.GetByUserNameAsync(userName, token);
@@ -365,33 +388,79 @@ namespace Jube.Service.Authentication
         }
 
         public async Task ChangePasswordAsync(string? userName, ChangePasswordRequestDto changePasswordRequestDto,
-            string? passwordHashingKey, CancellationToken token = default)
+            string? passwordHashingKey, int lockPasswordAfter = 3,
+            TimeSpan? lockoutWindow = null, bool enablePasswordLockoutReset = true, string? remoteIp = null,
+            string? localIp = null, string? userAgent = null, CancellationToken token = default)
         {
+            const int authenticationMethod = 1;
+            var userLogin = new UserLogin { RemoteIp = remoteIp, LocalIp = localIp, UserAgent = userAgent };
             var userRegistryRepository = new UserRegistryRepository(dbContext);
             var userRegistry = await userRegistryRepository.GetByUserNameAsync(userName, token);
 
             var password = changePasswordRequestDto.Password;
 
+            if (userRegistry == null)
+            {
+                if (string.IsNullOrEmpty(password))
+                {
+                    throw new PasswordEmptyException();
+                }
+
+                DoEquivalentHashWork(password, passwordHashingKey);
+                await LogLoginFailedAsync(userLogin, userName ?? "", 1, authenticationMethod, token);
+                throw new BadCredentialsException();
+            }
+
+            await AutoUnlockIfExpiredAsync(userRegistryRepository, userRegistry, enablePasswordLockoutReset,
+                lockoutWindow, token);
+
+            if (userRegistry.PasswordLocked == 1)
+            {
+                DoEquivalentHashWork(password, passwordHashingKey);
+                await LogLoginFailedAsync(userLogin, userRegistry.Name, 3, authenticationMethod, token);
+                throw new PasswordLockedException();
+            }
+
             if (string.IsNullOrEmpty(password))
             {
+                await LogLoginFailedAsync(userLogin, userRegistry.Name, 6, authenticationMethod, token);
                 throw new PasswordEmptyException();
             }
 
-            if (userRegistry == null)
+            var attempt = await userRegistryRepository.ReserveLoginAttemptAsync(userRegistry.Id, token);
+
+            if (attempt == null || attempt > lockPasswordAfter)
             {
                 DoEquivalentHashWork(password, passwordHashingKey);
+                await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
+                await LogLoginFailedAsync(userLogin, userRegistry.Name, 3, authenticationMethod, token);
+                throw new PasswordLockedException();
+            }
+
+            bool verified;
+
+            try
+            {
+                if (passwordAsymmetricEncryption && passwordAsymmetricEncryptionPrivateKey != null)
+                {
+                    password = DecryptPassword(password, passwordAsymmetricEncryptionPrivateKey);
+                }
+
+                verified = hashScheme.Verify(userRegistry.Password, password, passwordHashingKey);
+            }
+            catch (Exception) when (passwordAsymmetricEncryption)
+            {
+                verified = false;
+            }
+
+            if (!verified)
+            {
+                await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
+                await LogLoginFailedAsync(userLogin, userRegistry.Name, 5, authenticationMethod, token);
                 throw new BadCredentialsException();
             }
 
-            if (passwordAsymmetricEncryption && passwordAsymmetricEncryptionPrivateKey != null)
-            {
-                password = DecryptPassword(password, passwordAsymmetricEncryptionPrivateKey);
-            }
-
-            if (!hashScheme.Verify(userRegistry.Password, password, passwordHashingKey))
-            {
-                throw new BadCredentialsException();
-            }
+            await userRegistryRepository.ResetFailedPasswordCountAsync(userRegistry.Id, token);
 
             var newPassword = changePasswordRequestDto.NewPassword;
 
@@ -399,7 +468,7 @@ namespace Jube.Service.Authentication
             {
                 var errors = new List<string>
                 {
-                    "Missing New Password."
+                    Localise(AuthenticationResources.MissingNewPassword, [], "Missing New Password.")
                 };
 
                 throw new PasswordStrengthException(errors);
@@ -410,19 +479,19 @@ namespace Jube.Service.Authentication
                 newPassword = DecryptPassword(newPassword, passwordAsymmetricEncryptionPrivateKey);
             }
 
-            if (userRegistry.WirePasswordHash != 1)
-            {
-                ValidatePasswordStrength(newPassword);
-            }
+            EnsureNewPasswordStrength(newPassword, userRegistry.WirePasswordHash == 1);
 
             var hashedPassword = hashScheme.Hash(newPassword, passwordHashingKey);
 
             await userRegistryRepository.SetPasswordAsync(userRegistry.Id, hashedPassword,
                 clock.GetUtcNow().UtcDateTime.AddDays(90),
                 userRegistry.WirePasswordHash == 1, token);
+            UserStateChangeSignalRegistry.Current.Changed(userRegistry.Name);
+
+            await LogLoginSuccessAsync(userLogin, userRegistry.Name, authenticationMethod, token);
         }
 
-        private Task LogLoginFailedAsync(UserLogin userLogin, string createdUser, int failureTypeId,
+        private Task<UserLogin> LogLoginFailedAsync(UserLogin userLogin, string createdUser, int failureTypeId,
             int authenticationMethod, CancellationToken token = default)
         {
             var userLoginRepository = new UserLoginRepository(dbContext, createdUser);
@@ -433,7 +502,7 @@ namespace Jube.Service.Authentication
             return userLoginRepository.InsertAsync(userLogin, token);
         }
 
-        private Task LogLoginSuccessAsync(UserLogin userLogin, string createdUser, int authenticationMethod,
+        private Task<UserLogin> LogLoginSuccessAsync(UserLogin userLogin, string createdUser, int authenticationMethod,
             CancellationToken token = default)
         {
             var userLoginRepository = new UserLoginRepository(dbContext, createdUser);
@@ -442,6 +511,12 @@ namespace Jube.Service.Authentication
 
             return userLoginRepository.InsertAsync(userLogin, token);
         }
+
+        [GeneratedRegex(@"(.)\1{2,}")]
+        private static partial Regex RepeatedCharacters();
+
+        [GeneratedRegex(@"^(password|123456|qwerty)", RegexOptions.IgnoreCase)]
+        private static partial Regex CommonPasswordPattern();
 
         private static string DecryptPassword(string encryptedPassword, string privateKeyBase64)
         {
@@ -456,11 +531,29 @@ namespace Jube.Service.Authentication
             return Encoding.UTF8.GetString(decryptedBytes);
         }
 
-        private static void ValidatePasswordStrength(string password)
+        private string Localise(string key, object[] arguments, string fallback)
+        {
+            return localiser == null ? fallback : localiser[key, arguments].Value;
+        }
+
+        public void EnsureNewPasswordStrength(string newPassword, bool wirePasswordHashed)
+        {
+            if (!wirePasswordHashed || !IsSha256Hex(newPassword))
+            {
+                ValidatePasswordStrength(newPassword);
+            }
+        }
+
+        private static bool IsSha256Hex(string value)
+        {
+            return value.Length == Sha256HexLength && value.All(char.IsAsciiHexDigit);
+        }
+
+        private void ValidatePasswordStrength(string password)
         {
             var failures = rules
                 .Where(rule => !rule.Test(password))
-                .Select(rule => rule.Message)
+                .Select(rule => Localise(rule.Key, rule.Arguments, rule.Fallback))
                 .ToList();
 
             if (failures.Count > 0)

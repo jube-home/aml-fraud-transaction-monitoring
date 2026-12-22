@@ -1,0 +1,1797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EntityAnalysisModelTag.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.active" xml:space="preserve">
+        <value>აქტიური</value>
+    </data>
+    <data name="EntityAnalysisModelTag.locked" xml:space="preserve">
+        <value>დაბლოკილი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.id" xml:space="preserve">
+        <value>იდენტიფიკატორი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser" xml:space="preserve">
+        <value>შექმნა</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate" xml:space="preserve">
+        <value>შექმნის თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser" xml:space="preserve">
+        <value>განაახლა</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate" xml:space="preserve">
+        <value>განახლების თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.version" xml:space="preserve">
+        <value>ვერსია</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser" xml:space="preserve">
+        <value>წაშალა</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate" xml:space="preserve">
+        <value>წაშლის თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Identity" xml:space="preserve">
+        <value>იდენტობა</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Audit" xml:space="preserve">
+        <value>აუდიტი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.active" xml:space="preserve">
+        <value>აქტიური</value>
+    </data>
+    <data name="option.IntervalUnit.Second" xml:space="preserve">
+        <value>წამები</value>
+    </data>
+    <data name="option.IntervalUnit.Minute" xml:space="preserve">
+        <value>წუთები</value>
+    </data>
+    <data name="option.IntervalUnit.Hour" xml:space="preserve">
+        <value>საათები</value>
+    </data>
+    <data name="option.IntervalUnit.Day" xml:space="preserve">
+        <value>დღეები</value>
+    </data>
+    <data name="option.IntervalUnit.Month" xml:space="preserve">
+        <value>თვეები</value>
+    </data>
+    <data name="option.IntervalUnit.Year" xml:space="preserve">
+        <value>წლები</value>
+    </data>
+    <data name="option.NotificationType.Email" xml:space="preserve">
+        <value>ელფოსტა</value>
+    </data>
+    <data name="option.NotificationType.Sms" xml:space="preserve">
+        <value>SMS</value>
+    </data>
+    <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
+        <value>ამ ტეგის სახელი. ინახება ტოკენის სახით, რადგან ძრავა მას გასაღებად იყენებს და წესების კოდს შეუძლია მასზე მიუთითოს: ყველა სიმბოლო, გარდა ასოს, ციფრისა ან _-ისა, ხდება _, ამიტომ Reviewed by compliance ინახება როგორც Reviewed_by_compliance. უნიკალურია მოდელის ფარგლებში (რეგისტრის გარეშე). ერწყმის არქივის დატვირთვის ტეგების სექციას შესაბამისი EntityAnalysisModelEntityInstanceGuid-ისთვის.</value>
+        <comment>6fcf0519</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში ტეგი შეიძლება მიეთითოს არქივის დატვირთვას.</value>
+        <comment>9ecf021f</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.locked.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში ტეგის რეგისტრაცია დაბლოკილია და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>c427ac09</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი. მხოლოდ წასაკითხი.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს ტეგი შექმნა. სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>b8b7a648</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate.description" xml:space="preserve">
+        <value>ტეგის შექმნის დროის ნიშნული (UTC). სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>2a046216</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს ტეგი ბოლოს განაახლა. სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>692dc498</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate.description" xml:space="preserve">
+        <value>ტეგის ბოლო განახლების დროის ნიშნული (UTC). სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>b845bd79</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.version.description" xml:space="preserve">
+        <value>ვერსიის ნომერი ოპტიმისტური კონკურენტულობის კონტროლისთვის, სერვერის მიერ მინიჭებული და ყოველ განახლებაზე გაზრდილი. მხოლოდ წასაკითხი.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს ტეგი წაშალა (ლოგიკური წაშლა). სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>2e8d7efb</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate.description" xml:space="preserve">
+        <value>ტეგის ლოგიკური წაშლის დროის ნიშნული (UTC), არსებობის შემთხვევაში. სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>68166826</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
+        <value>მაგ. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
+        <value>სახელი, რომლითაც წესები კითხულობენ ერთეულს როგორც Graph.{სახელი}, მაგალითად AccountId ან Payee. ინახება ტოკენის სახით, რადგან ის პასუხისა და არქივის დატვირთვის გასაღები და წესების კოდის სიტყვაა: ყველა სიმბოლო, გარდა ასოს, ციფრისა ან _-ისა, ხდება _, ამიტომ Payee Account ინახება როგორც Payee_Account. უნიკალურია მოდელის ფარგლებში.</value>
+        <comment>ea08f5ca</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
+        <value>მაგ. Payee</value>
+        <comment>81ff940b</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active" xml:space="preserve">
+        <value>აქტიური</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში ერთეული გრაფიდან იკითხება მოდელის ყოველ გამოძახებაზე.</value>
+        <comment>ba3c6a3d</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.active" xml:space="preserve">
+        <value>აქტიური</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked" xml:space="preserve">
+        <value>დაბლოკილი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში ერთეული დაბლოკილია და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>17318987</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName" xml:space="preserve">
+        <value>ველი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
+        <value>ამ მოდელის მოთხოვნის ველი, მონიშნული როგორც არქივის გასაღები, რომლის მნიშვნელობა გრაფში ერთეულს განსაზღვრავს, მაგალითად AccountId ან ToAccountId. სია აჩვენებს, რომელ კვანძში ინახება მნიშვნელობა, როცა გრაფის წიბოები მას სხვა სახელით ინახავს.</value>
+        <comment>e7f6f811</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
+        <value>ველი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
+        <value>წყვილშია</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
+        <value>წიბოს მეორე ბოლო, რომლის ფაქტები (რაოდენობა, თანხა, პირველად ნანახი) და ხიდი გჭირდებათ: ამ მოდელის სხვა ერთეულის სახელი, მაგალითად Payer წყვილში თავის Payee-სთან. დატოვეთ ცარიელი, თუ არ არის.</value>
+        <comment>102a96f7</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
+        <value>წყვილშია</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
+        <value>გრაფი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
+        <value>გრაფი, რომლის წიბოები ასახელებს კვანძს და იძლევა ფაქტებს წყვილში მყოფი ერთეულის მიმართ. დატოვეთ ცარიელი, რომ გამოყენებულ იქნეს მოიჯარის ყველა აქტიური წიბო.</value>
+        <comment>a3a53da6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
+        <value>პასუხის დატვირთვა</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში ერთეულის ობიექტი უბრუნდება პასუხის JSON-ში Graph-ის ქვეშ. გამორიცხავს არქივის გასაღებს: ერთეული ან ბრუნდება, ან ინახება, ორივე ერთად არა.</value>
+        <comment>8648201c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable" xml:space="preserve">
+        <value>არქივის გასაღები</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში ერთეულის ობიექტი ინახება არქივის JSON-ში ანგარიშგებისა და სწავლებისთვის. გამორიცხავს Response Payload-ს.</value>
+        <comment>87f888f3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate" xml:space="preserve">
+        <value>შექმნის თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული შექმნის დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser" xml:space="preserve">
+        <value>შექმნა</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი შექმნა, სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser" xml:space="preserve">
+        <value>განაახლა</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი ბოლოს განაახლა, სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate" xml:space="preserve">
+        <value>განახლების თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ბოლო განახლების დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version" xml:space="preserve">
+        <value>ვერსია</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ვერსიის ნომერი, რომელიც ყოველ განახლებაზე იზრდება. მხოლოდ წასაკითხი.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
+        <value>იდენტობა</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>კვანძი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>წყვილი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
+        <value>გამოსავალი</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
+        <value>აუდიტი</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>მითითებები</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>ხელახალი დამუშავება</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
+        <value>ქსელი</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelGraphRecall" xml:space="preserve">
+        <value>გრაფის წაკითხვა</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid" xml:space="preserve">
+        <value>წყარო ველი</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid.description" xml:space="preserve">
+        <value>მოდელის ველი, რომელსაც ამოღება კითხულობს, არჩეული მოთხოვნის XPath-ებიდან, ჩაშენებული ფუნქციებიდან, აბსტრაქციის წესებიდან, აბსტრაქციის გამოთვლებიდან, TTL მრიცხველებიდან, HTTP ადაპტაციებიდან და სამუშაო პროცესის მოდელის აქტივაციის წესებიდან (თავად მოდელი წარმოადგენს თავის შესასვლელ გასაღებს). JSON გზა, არქივის გასაღები და მონაცემთა ტიპი მისგან გამომდინარეობს, ხოლო ამოღების დეტალიზაცია შესაძლებელია ზუსტად მაშინ, როცა ველი მონიშნულია როგორც არქივის გასაღები.</value>
+        <comment>9af5ba6a</comment>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>წყაროს წევრი</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>წყაროს რომელი მნიშვნელობა იკითხება: 0 თავად მნიშვნელობა; აქტივაციის წესისთვის 1 ხილული, 2 იძულებითი, 3 ჩრდილოვანი; HTTP ადაპტაციისთვის 4 შეცდომა, 5 ჭდე; მოდელისთვის 10 და მეტი მოდელის ფაქტს აღნიშნავს. გამოიყენეთ CaseWorkflowXPathFields-ის მიერ დაბრუნებული Guid და წევრის წყვილი.</value>
+        <comment>2f2b16db</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
+        <value>ჩანაწერის სახელი, რომლითაც წესები კითხულობენ IP ინტელექტის ჩანაწერს როგორც Svirfd.{სახელი}.{კომპონენტი}, მაგალითად Svirfd.Customer.Privacy.Vpn. ინახება ტოკენის სახით, რადგან ის პასუხისა და არქივის დატვირთვის გასაღები და წესების კოდის სიტყვაა: ყველა სიმბოლო, გარდა ასოს, ციფრისა ან _-ისა, ხდება _, ამიტომ Customer Device ინახება როგორც Customer_Device. უნიკალურია მოდელის ფარგლებში.</value>
+        <comment>68cce695</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
+        <value>მაგ. Customer</value>
+        <comment>d4f90c87</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active" xml:space="preserve">
+        <value>აქტიური</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active.description" xml:space="preserve">
+        <value>ჩართვის შემთხვევაში მისამართი ძიდება მოდელის ყოველ გამოძახებაზე.</value>
+        <comment>a03783be</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked" xml:space="preserve">
+        <value>დაბლოკილი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked.description" xml:space="preserve">
+        <value>ჩართვის შემთხვევაში ეს ჩანაწერი დაბლოკილია და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>d3777afa</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName" xml:space="preserve">
+        <value>ველი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName.description" xml:space="preserve">
+        <value>ამ მოდელის მოთხოვნის ველი IP მონაცემთა ტიპით, რომლის მნიშვნელობაც საძიებო მისამართია.</value>
+        <comment>bfb592ae</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload" xml:space="preserve">
+        <value>პასუხის დატვირთვა</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload.description" xml:space="preserve">
+        <value>ჩართვის შემთხვევაში IP ინტელექტის მთელი ჩანაწერი უბრუნდება პასუხის JSON-ში Svirfd-ის ქვეშ.</value>
+        <comment>bd6e75d5</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable" xml:space="preserve">
+        <value>არქივი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable.description" xml:space="preserve">
+        <value>ჩართვის შემთხვევაში ჩანაწერი ინახება არქივის JSON-ში ანგარიშგების, სწავლებისა და საქმის ჟურნალისთვის, რომელიც მას ახალ ძიებას ადარებს დრიფტის საჩვენებლად.</value>
+        <comment>08bbf83a</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative" xml:space="preserve">
+        <value>ნარატივი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative.description" xml:space="preserve">
+        <value>ჩართვის შემთხვევაში ჩანაწერს მარტივი ენით დაწერილი ნარატივი ემატება, ამიტომ ის პასუხში ბრუნდება და მასთან ერთად არქივდება. გამორთეთ, რომ ჩანაწერი მხოლოდ მონაცემებს შეიცავდეს.</value>
+        <comment>98a1314b</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate" xml:space="preserve">
+        <value>შექმნის თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული შექმნის დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser" xml:space="preserve">
+        <value>შექმნა</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი შექმნა, სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser" xml:space="preserve">
+        <value>განაახლა</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი ბოლოს განაახლა, სერვერის მიერ მინიჭებული. მხოლოდ წასაკითხი.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate" xml:space="preserve">
+        <value>განახლების თარიღი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ბოლო განახლების დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version" xml:space="preserve">
+        <value>ვერსია</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ვერსიის ნომერი, რომელიც ყოველ განახლებაზე იზრდება. მხოლოდ წასაკითხი.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.active" xml:space="preserve">
+        <value>აქტიური</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.requestXPathName" xml:space="preserve">
+        <value>ველი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Identity" xml:space="preserve">
+        <value>იდენტობა</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Field" xml:space="preserve">
+        <value>ველი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Output" xml:space="preserve">
+        <value>გამოსავალი</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Audit" xml:space="preserve">
+        <value>აუდიტი</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelSvirfd" xml:space="preserve">
+        <value>Svirfd</value>
+    </data>
+    <data name="option.FieldDataType.Ip" xml:space="preserve">
+        <value>IP</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled" xml:space="preserve">
+        <value>Svirfd-ის დისტანციური ძიებები</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled.description" xml:space="preserve">
+        <value>გამორთვისას ამ ტენანტის არცერთი IP მისამართი არ იგზავნება დისტანციურ Svirfd სერვისზე. ლოკალური და დირექტორიის ძიებები არ იცვლება. ამის შეცვლა მხოლოდ landlord-ს შეუძლია.</value>
+        <comment>8c1916e8</comment>
+    </data>
+    <data name="TenantRegistry.group.DataProtection" xml:space="preserve">
+        <value>მონაცემთა დაცვა</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl" xml:space="preserve">
+        <value>HTTP ადაპტაციის URL</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds" xml:space="preserve">
+        <value>HTTP ადაპტაციის ვადა (მწმ)</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl" xml:space="preserve">
+        <value>HTTP ადაპტაციის SSL-ის შემოწმება</value>
+    </data>
+    <data name="TenantRegistry.group.HttpAdaptation" xml:space="preserve">
+        <value>HTTP ადაპტაცია</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. საბაზო URL, რომელსაც ემატება ამ ტენანტის HTTP ადაპტაციის ბოლო წერტილები. დატოვეთ ცარიელი ინსტალაციის მასშტაბით მოქმედი HttpAdaptationUrl-ის გამოსაყენებლად. უნდა იყოს https URL საჯარო ჰოსტზე, მონაცემების, მოთხოვნის სტრიქონისა და ფრაგმენტის გარეშე.</value>
+        <comment>ee19d732</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. ამ ტენანტის HTTP ადაპტაციის გამოძახებების ვადა მილიწამებში, 100-დან 30000-მდე. ნული იყენებს ინსტალაციის მასშტაბით მოქმედ HttpAdaptationTimeout-ს.</value>
+        <comment>f8d39b15</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. ჩართვის შემთხვევაში მოწმდება ამ ტენანტის HTTP ადაპტაციის ბოლო წერტილის TLS სერტიფიკატი. მოქმედებს მხოლოდ მაშინ, როცა ტენანტისთვის დაყენებულია HttpAdaptationUrl.</value>
+        <comment>2cf1b2e6</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.placeholder" xml:space="preserve">
+        <value>https://scoring.example.com</value>
+        <comment>9591a0fb</comment>
+    </data>
+    <data name="TenantRegistry.name.description" xml:space="preserve">
+        <value>ტენანტის საჩვენებელი სახელი, ნაჩვენებია ტენანტის გადამრთველში და ადმინისტრირება &gt; უსაფრთხოება &gt; ტენანტები განყოფილებაში. უნიკალურია ინსტალაციის ყველა ტენანტს შორის (ამ ცხრილს საკუთარი მშობელი არეალი არ აქვს, რომლის ფარგლებშიც უნდა იყოს უნიკალური).</value>
+        <comment>9a55131b</comment>
+    </data>
+    <data name="TenantRegistry.name.placeholder" xml:space="preserve">
+        <value>მაგ. Acme Bank</value>
+        <comment>c18a9b46</comment>
+    </data>
+    <data name="TenantRegistry.active.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ტენანტი ხელმისაწვდომია გამოსაყენებლად (მაგ. არჩევადია ტენანტის გადამრთველით).</value>
+        <comment>81029c1e</comment>
+    </data>
+    <data name="TenantRegistry.locked.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ტენანტი დაბლოკილია მხოლოდ წასაკითხად და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>01ae7e98</comment>
+    </data>
+    <data name="TenantRegistry.createdDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული შექმნის დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="TenantRegistry.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს ტენანტი შექმნა, მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>8352b7ce</comment>
+    </data>
+    <data name="TenantRegistry.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს ტენანტი ბოლოს განაახლა, მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>6fe961d0</comment>
+    </data>
+    <data name="TenantRegistry.updatedDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული უახლესი განახლების დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="TenantRegistry.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ვერსიის ნომერი, იზრდება ყოველ განახლებაზე. მხოლოდ წასაკითხი.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistry.name.description" xml:space="preserve">
+        <value>როლის საჩვენებელი სახელი, ნაჩვენებია ადმინისტრატორებისთვის ნებართვების ან მომხმარებლების გამოყოფისას. უნიკალურია ტენანტის ფარგლებში (რეგისტრის გარჩევის გარეშე).</value>
+        <comment>31293430</comment>
+    </data>
+    <data name="RoleRegistry.name.placeholder" xml:space="preserve">
+        <value>მაგ. თაღლითობის ანალიტიკოსი</value>
+        <comment>07225315</comment>
+    </data>
+    <data name="RoleRegistry.active.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, როლის გამოყოფა შესაძლებელია მომხმარებლისთვის ან მოდელისთვის.</value>
+        <comment>bd788127</comment>
+    </data>
+    <data name="RoleRegistry.locked.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, როლი დაბლოკილია მხოლოდ წასაკითხად და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>5ae0abde</comment>
+    </data>
+    <data name="RoleRegistry.createdDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული შექმნის დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="RoleRegistry.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს როლი შექმნა, მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>8ec04d32</comment>
+    </data>
+    <data name="RoleRegistry.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს როლი ბოლოს განაახლა, მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>fb01581b</comment>
+    </data>
+    <data name="RoleRegistry.updatedDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული უახლესი განახლების დროის ნიშნული. მხოლოდ წასაკითხი.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="RoleRegistry.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ვერსიის ნომერი, იზრდება ყოველ განახლებაზე. მხოლოდ წასაკითხი.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistryPermission.permissionSpecificationId.description" xml:space="preserve">
+        <value>როლისთვის მინიჭებული ნებართვის სპეციფიკაციის იდენტიფიკატორი -- იგივე მთელი რიცხვი, რომლის მიმართაც მყარადაა ჩაწერილი თითოეული სერვისის ნებართვის შემოწმება. უნდა მიუთითებდეს ნებართვის სპეციფიკაციების კატალოგის არსებულ სტრიქონზე.</value>
+        <comment>a04fe2e8</comment>
+    </data>
+    <data name="RoleRegistryPermission.active.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ეს ნებართვის მინიჭება მოქმედებს. როცა მცდარია, იგნორირებულია და როლი ნებართვას არ იღებს.</value>
+        <comment>f16785e0</comment>
+    </data>
+    <data name="RoleRegistryPermission.locked.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ეს მინიჭება დაბლოკილია და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>51b4242c</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი შექმნა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის შექმნის დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი ბოლოს განაახლა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის ბოლო განახლების დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="RoleRegistryPermission.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ოპტიმისტური კონკურენტულობის ვერსიის ნომერი. მხოლოდ წასაკითხი.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="PermissionSpecification.id.description" xml:space="preserve">
+        <value>ამ ნებართვის სპეციფიკაციის სერვერის მიერ მინიჭებული მთელრიცხვა იდენტიფიკატორი -- იგივე მთელი რიცხვი, რომლის მიმართაც მყარადაა ჩაწერილი თითოეული სერვისის ნებართვის შემოწმებები. მხოლოდ წასაკითხი: კატალოგი ივსება მონაცემთა ბაზის მიგრაციით და ამ API-ით არ იქმნება და არ რედაქტირდება.</value>
+        <comment>d881018b</comment>
+    </data>
+    <data name="PermissionSpecification.name.description" xml:space="preserve">
+        <value>ნებართვის სპეციფიკაციის საჩვენებელი სახელი, ნაჩვენებია ნებართვების ჩამოსაშლელ სიაში როლის ნებართვების მინიჭებისას. მხოლოდ წასაკითხი: კატალოგი ივსება მონაცემთა ბაზის მიგრაციით და ამ API-ით არ იქმნება და არ რედაქტირდება.</value>
+        <comment>cda60556</comment>
+    </data>
+    <data name="UserRegistry.name.description" xml:space="preserve">
+        <value>მომხმარებლის შესვლის სახელი, ემთხვევა ავთენტიფიკაციისას გაცემული JSON Web Token-ის Name პრეტენზიას. უნიკალურია ტენანტის ფარგლებში.</value>
+        <comment>1114b6a1</comment>
+    </data>
+    <data name="UserRegistry.roleRegistryGuid.description" xml:space="preserve">
+        <value>როლების რეესტრის იდენტიფიკატორი, რომელსაც ეს მომხმარებელი მიეკუთვნება. განსაზღვრავს მომხმარებლის ტენანტს და მის ნებართვებს.</value>
+        <comment>f99c9842</comment>
+    </data>
+    <data name="UserRegistry.email.description" xml:space="preserve">
+        <value>მომხმარებლის ელფოსტის მისამართი, გამოიყენება ანგარიშის მფლობელის იდენტიფიცირებისთვის. არ გამოიყენება დროებითი პაროლის მისაწოდებლად, რომელიც ერთხელ უბრუნდება მის გადამყენებელს.</value>
+        <comment>2767b97d</comment>
+    </data>
+    <data name="UserRegistry.email.placeholder" xml:space="preserve">
+        <value>სახელი@მაგალითი.ge</value>
+        <comment>7b17fb0b</comment>
+    </data>
+    <data name="UserRegistry.wirePasswordHash.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, პაროლის გადაყენების ქმედებით გაცემული დროებითი პაროლი დამატებით მარილდება მომხმარებლის Name-ით და SHA-256-ით ჰეშირდება Argon2 ჰეშირებამდე ('wire' პაროლის ფორმატი, რომელსაც ზოგიერთი კლიენტის ინტეგრაცია მოელის). არ ცვლის იმას, თუ როგორ ნაჩვენებია პაროლი გადამყენებელი მხარისთვის.</value>
+        <comment>13612f72</comment>
+    </data>
+    <data name="UserRegistry.passwordLocked.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ანგარიში დაბლოკილია პაროლის განმეორებითი წარუმატებელი მცდელობების შემდეგ და ვერ ავთენტიფიცირდება, სანამ პაროლის გადაყენება ბლოკს არ მოხსნის. აქ მხოლოდ წასაკითხია; ხსნის მხოლოდ პაროლის გადაყენების ქმედება.</value>
+        <comment>6c727df1</comment>
+    </data>
+    <data name="UserRegistry.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი. მხოლოდ წასაკითხი.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="UserRegistry.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს ანგარიში შექმნა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>7eb019f3</comment>
+    </data>
+    <data name="UserRegistry.createdDate.description" xml:space="preserve">
+        <value>ამ ანგარიშის შექმნის დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>2c31adef</comment>
+    </data>
+    <data name="UserRegistry.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ოპტიმისტური კონკურენტულობის ვერსიის ნომერი, იზრდება ყოველ განახლებაზე. მხოლოდ წასაკითხი.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="UserRegistry.inheritedId.description" xml:space="preserve">
+        <value>წინა ინსტალაციის სტრიქონის შენახვის იმპორტიდან გადმოტანილი იდენტიფიკატორი, თუ ეს ანგარიში იქიდან მოდის. სხვა შემთხვევაში არ ივსება და არ გამოიყენება. მხოლოდ წასაკითხი.</value>
+        <comment>cacf7d8d</comment>
+    </data>
+    <data name="UserRegistry.active.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, მომხმარებელს შეუძლია ავთენტიფიკაცია. როცა მცდარია, შესვლა უარყოფილია პაროლის სისწორის მიუხედავად.</value>
+        <comment>13f02082</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.description" xml:space="preserve">
+        <value>OpenTelemetry მთვლელის სახელი, რომელიც იზრდება დამთხვევისას, მაგ. "jube.logcounter.postgres_deadlock". უნიკალურია აქტიურ სტრიქონებს შორის, რეგისტრის გარჩევის გარეშე. მხოლოდ ასოები, ციფრები, '.', '_' და '-', OpenTelemetry-ის ინსტრუმენტის სახელდების კონვენციების შესაბამისად.</value>
+        <comment>49fd6ad9</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.placeholder" xml:space="preserve">
+        <value>jube.logcounter.postgres_deadlock</value>
+        <comment>415927e2</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.description" xml:space="preserve">
+        <value>.NET რეგულარული გამოსახულება, რომელიც მოწმდება ამ ინსტანციამდე მიღწეულ ყველა არასტრუქტურირებულ ჟურნალის სტრიქონზე/შეტყობინებაზე (ApplicationLogEntry, PostgresLogEntry, ContainerLogEntry, RespSlowOperation, EtcdClusterEvent, PatroniClusterEvent). ყოველი დამთხვევა Name-ს ერთით ზრდის. უნდა კომპილირდებოდეს -- მოწმდება შენახვისას და არა დამთხვევისას. დამთხვევა ხაზოვან დროში სრულდება, სადაც შაბლონი ამის საშუალებას იძლევა; შაბლონები lookaround-ებით, უკუმითითებებით ან ატომური ჯგუფებით გადადის უკუგავლის შემამოწმებელზე, შეზღუდულზე 100 მწმ-ით სტრიქონზე, ხოლო წესი, რომელიც ზედიზედ ხუთ სტრიქონზე გადააჭარბებს ლიმიტს, შეჩერდება მომდევნო ერთწუთიან განახლებამდე.</value>
+        <comment>dfb2a18d</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.placeholder" xml:space="preserve">
+        <value>deadlock detected</value>
+        <comment>5561729c</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.active.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ეს წესი მოწმდება შემომავალ ჟურნალის სტრიქონებზე. როცა მცდარია, იგნორირებულია (და მისი მთვლელი უბრალოდ წყვეტს ზრდას -- სტრიქონი არ იშლება).</value>
+        <comment>d7167dd5</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.locked.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ეს სტრიქონი დაბლოკილია და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი შექმნა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის შექმნის დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი ბოლოს განაახლა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის ბოლო განახლების დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ოპტიმისტური კონკურენტულობის ვერსიის ნომერი. მხოლოდ წასაკითხი.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.description" xml:space="preserve">
+        <value>OpenTelemetry ინსტრუმენტის/მთვლელის ზუსტი სახელი, რომლის ექსპორტიც უნდა შეწყდეს, მაგ. "jube.engine.logs.warn.count". ემთხვევა სრულად, რეგისტრის გარჩევის გარეშე -- ველური ბარათების გარეშე. მხოლოდ ასოები, ციფრები, '.', '_', '/' და '-'. უნიკალურია აქტიურ სტრიქონებს შორის. ვრცელდება ყველა ინსტრუმენტზე, მათ შორის მათზე, რომლებსაც OpenTelemetryLogCounter დინამიკურად ქმნის: გამორიცხული სახელი იქ საერთოდ არ იქმნება და ამიტომ არასოდეს იწყებს ზრდას. ყველა სხვა, უკვე არსებული დასახელებული მთვლელისთვის ეს მოქმედებს მხოლოდ ინსტრუმენტზე, რომელიც ჯერ აქტიურად არ ექსპორტირდება -- უკვე ექსპორტირებადი აგრძელებს პროცესის გადატვირთვამდე.</value>
+        <comment>7e24ca9e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.placeholder" xml:space="preserve">
+        <value>jube.engine.logs.warn.count</value>
+        <comment>2ddc8a48</comment>
+    </data>
+    <data name="OpenTelemetryExclude.active.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ეს გამორიცხვა მოქმედებს. როცა მცდარია, იგნორირებულია (ინსტრუმენტი ექსპორტირდება ჩვეულებრივად, სხვა გამორიცხვების გათვალისწინებით).</value>
+        <comment>7d0dc62e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.locked.description" xml:space="preserve">
+        <value>როცა მნიშვნელობა ჭეშმარიტია, ეს სტრიქონი დაბლოკილია და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი შექმნა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის შექმნის დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომელმაც ეს სტრიქონი ბოლოს განაახლა. მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის ბოლო განახლების დროის ნიშნული (UTC). მინიჭებულია სერვერის მიერ. მხოლოდ წასაკითხი.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ოპტიმისტური კონკურენტულობის ვერსიის ნომერი. მხოლოდ წასაკითხი.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>შეტყობინებები</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>პროცესის ამოცანების ელფოსტა</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. გაეგზავნება თუ არა ამ ტენანტის ადამიანებს ელფოსტა, როცა პროცესის ამოცანა მათ ელოდება ან ვადაგადაცილებულია: 0 გამოიყენეთ ინსტალაციის პარამეტრი (გარემოს ცვლადი ProcessTaskEmail), 1 ჩართული, 2 გამორთული. ერთი ადამიანის მიერ დაკავებული ამოცანა იგზავნება მხოლოდ ამ ადამიანისთვის, ხოლო როლისთვის შეთავაზებული ამოცანა — როლის ყველა წევრისთვის. ელფოსტის მისამართის არმქონე ადამიანს ელფოსტა არ ეგზავნება, ხოლო თითოეულ ადამიანს თითოეული ამოცანის შესახებ ერთხელ და ვადის გადაცილებისას კიდევ ერთხელ ეგზავნება.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>პროცესის ამოცანების ელფოსტის ენა</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. ამ ტენანტის ადამიანებისთვის გაგზავნილი პროცესის ამოცანების ელფოსტის ენა: 0 გამოიყენეთ ინსტალაციის პარამეტრი (გარემოს ცვლადი ProcessTaskEmailLanguage), 1 ინგლისური, 2 პოლონური, 3 არაბული, 4 ქართული, 5 ინდონეზიური, 6 შვედური, 7 ურდუ, 8 ჰინდი, 9 ფრანგული, 10 ესპანური. ეს არის ტენანტის ენა, რადგან ენა, რომლითაც ადამიანი ეკრანს კითხულობს, არჩეულია მის ბრაუზერში და ადამიანისთვის არ ინახება.</value>
+        <comment>7196c9ef</comment>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>გამოიყენეთ ინსტალაციის პარამეტრი</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
+        <value>ადამიანებს გაეგზავნოთ ელფოსტა მათი ამოცანების შესახებ</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>ამოცანების შესახებ ელფოსტა არასოდეს გაიგზავნოს</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>გამოიყენეთ ინსტალაციის პარამეტრი</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>ხატულა, რომელიც იხატება საწყის კვანძზე და მისი კვანძის ტიპის ლეგენდაში, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ გრაფმა გასაღების სახელიდან აირჩიოს. როცა ორი წიბოს განსაზღვრება ერთსა და იმავე კვანძის ტიპს სხვადასხვა ხატულას აძლევს, მოქმედებს უმცირესი იდენტიფიკატორის მქონე განსაზღვრების ხატულა.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>ხატულა, რომელიც იხატება სამიზნე კვანძზე და მისი კვანძის ტიპის ლეგენდაში, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ გრაფმა გასაღების სახელიდან აირჩიოს.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>ხატულა, რომელიც გრაფში თვით ბმულზე და ლეგენდაში ჩანს, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ ბმული ჩვეულებრივ ხაზად გამოჩნდეს.</value>
+        <comment>87dc8e7d</comment>
+    </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>მოვლენა</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>აკეთებს</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>დასაკავშირებელი შეტყობინება</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>პროცესზე გადასაცემი ცვლადები</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>რეაგირება პროცესის საფეხურით გამოწვეულ მოვლენებზე (შეიძლება ციკლი)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>ჩართული</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>ერთი ეგზემპლარი საქმეზე</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>გაშვებები წუთში</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>ეგზემპლარები ერთდროულად</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>იმართება კავშირით</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>სანამ პროცესი მუშაობს</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>იდენტობა</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>ტრიგერი</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>ლიმიტები</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>მოვლენა</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>აკეთებს</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>ჩართული</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>იმართება კავშირით</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>იწყებს პროცესს</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>აგზავნის შეტყობინებას მოლოდინში მყოფ პროცესზე</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>არაფერი</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>საქმე ვერ დაიხურება</value>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>ჭეშმარიტის შემთხვევაში BPMN პროცესი იწყება ამ აქტივაციის წესის დამთხვევის შედეგად. პროცესი მუშაობს ქეისის გარეშე და მისი იდენტიფიცირება ხდება დამთხვევის Entity Analysis Model Instance Entry Guid-ით. ჩრდილოვან რეჟიმში მყოფი წესი პროცესს არასოდეს იწყებს.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>დასაწყები BPMN პროცესის განმარტების გასაღები. აუცილებელია, როცა EnableProcess ჭეშმარიტია, მაქსიმუმ 64 სიმბოლო, და პროცესს უნდა ჰქონდეს დამტკიცებული ვერსია.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის ერთწუთიანი ნიმუშის ჩაწერის დროის ნიშნული (UTC).</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>ფონური სამუშაოს მუდმივი სახელი, მაგ. CachePruneTask, GraphJobs:Build ან Purge:OpenTelemetryMetric. სტრიქონი იწერება ყოველ წუთში, მაშინაც კი, თუ სამუშაომ არაფერი გააკეთა.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>იმ კვანძის ჰოსტის სახელი, რომელმაც ეს სტრიქონი ჩაწერა.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1, სანამ სამუშაოს ციკლი ან სერვისი მუშაობს, და 0, როცა ის დასრულდა ან გაუმართავად შეწყდა. 0 სამუშაოზე, რომელიც მუდამ უნდა მუშაობდეს, მკვდარ სამუშაოს ნიშნავს: მიზეზისთვის იხილეთ LastError და LastFailedDate.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>რამდენი ციკლი ან ამოცანა ამ სამუშაოს სახელით ჯერ კიდევ მუშაობს ნიმუშის აღების მომენტში.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>ამ წუთში დასრულებული ციკლები ან ელემენტები, წარმატებული იყო თუ არა.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>ამ წუთში ის გაშვებები, რომლებიც წარუმატებლად დასრულდა.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>ამ წუთში ის გაშვებები, რომლებსაც გასაკეთებელი არაფერი ჰქონდა ან თავიანთი სამუშაო გადადეს.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>ამ წუთში დამუშავებული ერთეულები, მაგ. გასუფთავებული სტრიქონები, დაცლილი მოვლენები ან გადაგზავნილი შეტყობინებები.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>ამ წუთში დასრულებულ გაშვებებზე დახარჯული მილიწამების ჯამი; საშუალოს მისაღებად გაყავით Runs-ზე.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>ამ წუთში დასრულებული ყველაზე ნელი ერთი გაშვება, მილიწამებში.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>რამდენ ხანს მუშაობდა ყველაზე ძველი, ჯერ კიდევ მიმდინარე გაშვება ნიმუშის აღების მომენტში, მილიწამებში; 0, თუ არცერთი არ მიმდინარეობს. სამუშაოს ჩვეულებრივ მაქსიმუმზე გაცილებით მაღალი მნიშვნელობა ნიშნავს, რომ სამუშაო გაიჭედა.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>რამდენი გაშვება ზედიზედ დასრულდა წარუმატებლად ნიმუშის აღების მომენტამდე; ნულდება შემდეგი წარმატებისას. 3 ან მეტის მქონე სამუშაოს შესახებ ჟურნალში გაფრთხილება იწერება.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>ბოლო გაშვების დაწყების დრო (UTC), თუ კვანძის გაშვების შემდეგ ასეთი იყო.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>ბოლო გაშვების დასრულების დრო (UTC), თუ კვანძის გაშვების შემდეგ ასეთი იყო.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>ბოლო წარუმატებლობის ან მოულოდნელი დასრულების დრო (UTC), თუ კვანძის გაშვების შემდეგ ასეთი იყო.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>ბოლო ჩავარდნის კატეგორია და მისი მითითება, მაგალითად DatabaseTimeout (ref 1a2b3c4d); გამონაკლისის ტექსტი არასოდეს. სრული შეცდომის საპოვნელად მოძებნეთ მითითება აპლიკაციის ჟურნალში.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის ერთწუთიანი ინტერვალის ჩაწერის დროის ნიშნული (UTC).</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>გამომძახებლის მუდმივი სახელი, რომელმაც ბრძანებები შეასრულა, მაგ. AskJooby, DashboardCard, CaseForm ან Other. სტრიქონები არსებობს მხოლოდ იმ ინტერვალებისთვის, რომლებშიც მომხმარებელმა რაიმე შეასრულა.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>იმ კვანძის ჰოსტის სახელი, რომელმაც ეს სტრიქონი ჩაწერა.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>ამ ინტერვალში შესრულებული ბრძანებები, შედეგის მიუხედავად.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>ბრძანებები, რომლებიც ჩავარდა ნებისმიერი მიზეზით, ვადის გასვლისა და გაუქმების გარდა.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>ბრძანებები, რომლებიც შეაჩერა ბრძანების ვადის ამოწურვამ (SQLSTATE 57014) ან კლიენტის ბრძანების ვადის ამოწურვამ.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>გამომძახებლის მიერ გაუქმებული ბრძანებები, მაგ. დახურული ბრაუზერის ჩანართის ან გამორთვის გამო.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>ბრძანებები, რომელთა შედეგი შეიკვეცა ან უარყოფილ იქნა სტრიქონების ლიმიტის გამო.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>ამ ინტერვალში ბრძანებებით დაბრუნებული სტრიქონები.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>ბრძანებების შესრულებაზე დახარჯული მილიწამების ჯამი; საშუალოს მისაღებად გაყავით Executions-ზე.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>ამ ინტერვალში ყველაზე ნელი ერთი ბრძანება, მილიწამებში.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>ამ სტრიქონის ერთწუთიანი ნიმუშის ჩაწერის დროის ნიშნული (UTC).</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>რიგის, ბუფერის, დაგროვილი სამუშაოს ან მაჩვენებლის მუდმივი სახელი, მაგ. CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses ან ConnectionPool:Busy. სტრიქონი იწერება ყოველ წუთში, მაშინაც კი, თუ რიგი ცარიელია.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>იმ კვანძის ჰოსტის სახელი, რომელმაც ეს სტრიქონი ჩაწერა.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>ნიმუშის აღების მომენტში მომლოდინე ელემენტები: ProcessOutbox რიგებისთვის სტრიქონები, AMQP რიგებისთვის შეტყობინებები. AMQP :Consumers და ConnectionPool მაჩვენებლებისთვის ეს თავად მაჩვენებლის მნიშვნელობაა.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>ამ წუთში დაფიქსირებული უმაღლესი სიღრმე, თუ რიგი მას დაბალი ხარჯით აღრიცხავს; სხვა შემთხვევაში უდრის Depth-ს.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>ამ წუთში დამატებული ელემენტები, თუ რიგი მათ უკვე ითვლის; სხვა შემთხვევაში 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>ამ წუთში ამოღებული ელემენტები, თუ რიგი მათ უკვე ითვლის; სხვა შემთხვევაში 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>ამ წუთში უარყოფილი ან გაუქმებული ელემენტები იმის გამო, რომ რიგი სავსე იყო, თუ რიგი მათ უკვე ითვლის; სხვა შემთხვევაში 0. 0-ზე მაღალი ნებისმიერი მნიშვნელობა ნიშნავს, რომ სამუშაო დაიკარგა.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>ყველაზე ძველი მომლოდინე ელემენტის ასაკი ნიმუშის აღების მომენტში, მილიწამებში, თუ ცნობილია; ცარიელია, თუ რიგს ამის თქმა არ შეუძლია.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>იმ მომენტის დროის ნიშნული (UTC), როცა გასუფთავების გავლა დაიწყო და მისი სტრიქონი ჩაიწერა.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>ერთეულის ანალიზის მოდელის სახელი, რომლის payload-ის ქეში გასუფთავდა; ცარიელია, თუ მოდელი აღარ არსებობს.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>საცნობარო თარიღი, რომელიც გასუფთავების გავლამ გამოიყენა როგორც „ახლა“ იმის დასადგენად, რომელი ჩანაწერები იყო ვადაგასული.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>რამდენი ვადაგასული დახარისხებული სიმრავლის ჩანაწერი წაშალა ამ გავლამ payload-ის ქეშიდან.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>გავლის მიერ წაშლილი ყველაზე ძველი ჩანაწერის საცნობარო თარიღი.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>გავლის მიერ წაშლილი ყველაზე ახალი ჩანაწერის საცნობარო თარიღი.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>გავლის დასრულების დრო (UTC); ცარიელია, სანამ ის მიმდინარეობს ან თუ დასრულების გარეშე შეწყდა.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>რამდენ ხანს გასტანა პარტიამ, მილიწამებში, სტრიქონის შექმნიდან პარტიის დასრულებამდე; ცარიელია, სანამ პარტია დაუსრულებელია ან თუ ის არასოდეს დასრულებულა.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>ერთეულის ანალიზის მოდელის იდენტიფიკატორი, რომლის payload-ის ქეში გასუფთავდა.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>იმ მომენტის დროის ნიშნული (UTC), როცა გასუფთავების გავლა დაიწყო და მისი სტრიქონი ჩაიწერა.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>ერთეულის ანალიზის მოდელის სახელი, რომლის უახლესი payload-ის ქეში გასუფთავდა; ცარიელია, თუ მოდელი აღარ არსებობს.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>იმ უახლესი მრიცხველის სახელი, რომელიც გავლამ გაწმინდა. ეს არის კონფიგურირებული მრიცხველის სახელი და არასოდეს ტრანზაქციიდან აღებული მნიშვნელობა.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>საცნობარო თარიღი, რომელიც გასუფთავების გავლამ გამოიყენა როგორც „ახლა“ იმის დასადგენად, რომელი ჩანაწერები იყო ვადაგასული.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>რამდენი ვადაგასული დახარისხებული სიმრავლის ჩანაწერი წაშალა ამ გავლამ უახლესი payload-ის ქეშიდან.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>გავლის მიერ წაშლილი ყველაზე ძველი ჩანაწერის საცნობარო თარიღი.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>გავლის მიერ წაშლილი ყველაზე ახალი ჩანაწერის საცნობარო თარიღი.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>გავლის დასრულების დრო (UTC); ცარიელია, სანამ ის მიმდინარეობს ან თუ დასრულების გარეშე შეწყდა.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>რამდენ ხანს გასტანა პარტიამ, მილიწამებში, სტრიქონის შექმნიდან პარტიის დასრულებამდე; ცარიელია, სანამ პარტია დაუსრულებელია ან თუ ის არასოდეს დასრულებულა.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>ერთეულის ანალიზის მოდელის იდენტიფიკატორი, რომლის უახლესი payload-ის ქეში გასუფთავდა.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>იმ მომენტის დროის ნიშნული (UTC), როცა წაშლის გავლა დაიწყო და მისი სტრიქონი ჩაიწერა.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>TTL მრიცხველის სახელი, რომლის ვადაგასული ჩანაწერები წაიშალა; ცარიელია, თუ მრიცხველი აღარ არსებობს.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>ერთეულის ანალიზის მოდელის სახელი, რომელსაც TTL მრიცხველი ეკუთვნის; ცარიელია, თუ ის აღარ არსებობს.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>საცნობარო თარიღი, რომელიც წაშლის გავლამ გამოიყენა როგორც „ახლა“ იმის დასადგენად, რომელი ჩანაწერები იყო ვადაგასული.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>რამდენი ვადაგასული ჰეშ-სიმრავლის ჩანაწერი წაშალა ამ გავლამ ქეშიდან.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>გავლის მიერ წაშლილი ყველაზე ძველი ჩანაწერის საცნობარო თარიღი.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>გავლის მიერ წაშლილი ყველაზე ახალი ჩანაწერის საცნობარო თარიღი.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>გავლის დასრულების დრო (UTC); ცარიელია, სანამ ის მიმდინარეობს ან თუ დასრულების გარეშე შეწყდა.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>რამდენ ხანს გასტანა პარტიამ, მილიწამებში, სტრიქონის შექმნიდან პარტიის დასრულებამდე; ცარიელია, სანამ პარტია დაუსრულებელია ან თუ ის არასოდეს დასრულებულა.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>TTL მრიცხველის იდენტიფიკატორი, რომლის ვადაგასული ჩანაწერები წაიშალა.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>იმ მომენტის დროის ნიშნული (UTC), როცა ამ გასაღების მრიცხველები ჩაიწერა.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>იმ კვანძის ჰოსტის სახელი, რომლის ლოკალურ ქეშსაც ეს მრიცხველები ეკუთვნის; ცარიელია, თუ ქეშის ეგზემპლარის სტრიქონი აღარ არსებობს.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>სტრუქტურული ქეშის გასაღები, რომელსაც მრიცხველები ეკუთვნის, მაგ. Payload:&lt;model id&gt;:&lt;identifier&gt;. არასოდეს ტრანზაქციის მნიშვნელობა.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>მოთხოვნები ამ გასაღებზე წინა ჩაწერის შემდეგ.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>მოთხოვნები ამ გასაღებზე, რომლებმაც ლოკალურ ქეშში ვერაფერი იპოვა და დისტანციურ ქეშს მიმართა, წინა ჩაწერის შემდეგ.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>ამ გასაღებისთვის ქეშირებული მნიშვნელობების გახსნაზე დახარჯული ჯამური დრო წინა ჩაწერის შემდეგ, მიკროწამებში.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>ამ გასაღების ლოკალურ ქეშზე გამოყენებული ჰეშ-სიმრავლის გამოწერის მოვლენები წინა ჩაწერის შემდეგ.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>ამ გასაღებზე გამოყენებული ჰეშის წაშლები წინა ჩაწერის შემდეგ.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>ჰეშის წაშლები, რომლებმაც ლოკალურ ქეშში ვერაფერი იპოვა, წინა ჩაწერის შემდეგ.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>გამოწერის გზით მიღებული ჰეშის წაშლები წინა ჩაწერის შემდეგ.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>გამოწერის ჰეშის წაშლები, რომლებმაც ლოკალურ ქეშში ვერაფერი იპოვა, წინა ჩაწერის შემდეგ.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>მოთხოვნები, რომლებმაც ვერაფერი იპოვა ვერც ლოკალურ და ვერც დისტანციურ ქეშში, წინა ჩაწერის შემდეგ.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>იმ მომენტის დროის ნიშნული (UTC), როცა ლოკალური ქეშის ეს მაჩვენებლები ჩაიწერა.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>იმ კვანძის ჰოსტის სახელი, რომლის ლოკალურ ქეშსაც ეს მაჩვენებლები ეკუთვნის; ცარიელია, თუ ქეშის ეგზემპლარის სტრიქონი აღარ არსებობს.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>ლოკალური ქეშის ზომა ჩაწერის მომენტში, ბაიტებში.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>ლოკალურ ქეშში ჩანაწერების რაოდენობა ჩაწერის მომენტში.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>ლოკალური ქეშიდან წაკითხული ბაიტები წინა ჩაწერის შემდეგ.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>ლოკალური ქეშიდან წაკითხვები წინა ჩაწერის შემდეგ.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>ლოკალურ ქეშში დამატებული ბაიტები წინა ჩაწერის შემდეგ.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>ლოკალურ ქეშში დამატებული ჩანაწერები წინა ჩაწერის შემდეგ.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>ლოკალური ქეშიდან წაშლილი ბაიტები წინა ჩაწერის შემდეგ.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>ლოკალური ქეშიდან წაშლილი ჩანაწერები წინა ჩაწერის შემდეგ.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>ბაიტები, რომლებიც ყველაზე დიდი ხნის წინ გამოყენებულის პოლიტიკამ (LRU) გამოდევნა წინა ჩაწერის შემდეგ იმის გამო, რომ ქეში სავსე იყო.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>ჩანაწერები, რომლებიც ყველაზე დიდი ხნის წინ გამოყენებულის პოლიტიკამ (LRU) გამოდევნა წინა ჩაწერის შემდეგ იმის გამო, რომ ქეში სავსე იყო.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>განახლებებით ჩანაცვლებული ბაიტები წინა ჩაწერის შემდეგ.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>განახლებებით ჩანაცვლებული ჩანაწერები წინა ჩაწერის შემდეგ.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>ამ დაკვირვების ჩაწერის დროის ნიშნული (UTC).</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>იმ კვანძის ჰოსტის სახელი, რომლის ჰეშ-ქეშის ასემბლეებსაც ეს მაჩვენებლები აღწერს; ცარიელია, თუ ეგზემპლარის სტრიქონი აღარ არსებობს.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>კვანძში ამ დაკვირვების მომენტში არსებული კომპილირებული ჰეშ-ქეშის ასემბლეების რაოდენობა.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>ამ ასემბლეების ჯამური ზომა ბაიტებში.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>შესრულების აღრიცხვის დროის ნიშნული (UTC).</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>შესრულებული დაფის მონაცემთა წყაროს სახელი; ცარიელია, თუ მონაცემთა წყარო აღარ არსებობს.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>იმ დაფის სახელი, რომელსაც მონაცემთა წყარო ეკუთვნის; ცარიელია, თუ ის აღარ არსებობს.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომლის სახელითაც მონაცემთა წყარო შესრულდა.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded, როცა შეცდომა არ ჩაწერილა, Timed out, როცა შეცდომა გამოთქმის ან ბრძანების ვადის ამოწურვაა, სხვა შემთხვევაში Failed.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>შესრულების მიერ დაბრუნებული ჩანაწერების რაოდენობა, წარუმატებლობისას 0.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>რამდენ ხანს გასტანა შესრულებამ, მილიწამებში, წარუმატებელი ან ვადაგასული შესრულების ჩათვლით.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>ჩავარდნილი შესრულების კატეგორია: Timeout, როცა ის გააჩერა განაცხადის დროის ლიმიტმა, RowLimit, როცა შედეგმა ან მნიშვნელობამ ზომის ლიმიტი გადააჭარბა, სხვა შემთხვევაში Failed; წარმატებისას ცარიელია. შეცდომის ტექსტი აქ არასოდეს ბრუნდება, პარამეტრების მნიშვნელობები კი არასოდეს ჩაიწერება.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული სტრიქონის იდენტიფიკატორი; სიაში ჩვენებისას ყველაზე ახალი პირველია.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>იმ მომენტის დროის ნიშნული (UTC), როცა გამოთქმა დასრულდა და მისი სტრიქონი ჩაიწერა.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>მომხმარებელი, რომლის Ask Jooby საუბარმა გამოთქმა შეასრულა.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded, როცა გამოთქმა შესრულდა, Timed out, როცა მონაცემთა ბაზამ ან კლიენტმა ლოდინი შეწყვიტა, სხვა შემთხვევაში Failed. თავად შეცდომის ტექსტი არ ჩანს.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>გამოთქმის მიერ დაბრუნებული სტრიქონების რაოდენობა, წარუმატებლობისას 0.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>რამდენ ხანს გასტანა გამოთქმამ, მილიწამებში, წარუმატებელი ან ვადაგასული შესრულების ჩათვლით.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>ასინქრონული მოდელის გამოძახებების რაოდენობა, რომლებიც მეხსიერებაში არსებულ გამოძახების რიგში ელოდებოდა ამ სტრიქონის ნიმუშის აღებისას.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>ასინქრონული უკუგამოძახებების რაოდენობა, რომლებიც ამ სტრიქონის ნიმუშის აღებისას ჯერ კიდევ ელოდებოდა პასუხს.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>იმპლიციტური ასინქრონული გამოძახებების რაოდენობა, რომელთა გამეორებაც ამ სტრიქონის ნიმუშის აღებისას დაგვიანებული იყო.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>მომხმარებლის შესვლა</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>ID</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>შექმნის თარიღი</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>მომხმარებელი</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>წარუმატებელი</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>ავთენტიფიკაციის ტიპი</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>სქემა</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>წარუმატებლობის ტიპი</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>წარუმატებლობის მიზეზი</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>წარუმატებლობის შეტყობინება</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>დისტანციური IP</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>ლოკალური IP</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>მომხმარებლის აგენტი</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>მომხმარებელი, IP, მომხმარებლის აგენტი, წარუმატებლობის შეტყობინება შეიცავს</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>მომხმარებლის გასვლა</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>ID</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>გასვლის დრო</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>მომხმარებელი</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>დამქირავებელი</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>მიზეზი</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>მიზეზი</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>შედეგი</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>შედეგი</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>დისტანციური IP</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>ლოკალური IP</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>მომხმარებლის აგენტი</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>სესიის დაწყება</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>სესია</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>შეწყვიტა</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>შეტყობინება</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>მომხმარებელი, შეწყვიტა, IP, მომხმარებლის აგენტი, შეტყობინება შეიცავს</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>გადაუნაწილებელი</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>გადანაწილებული</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>საწყისი დათვლა</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>მუშავდება</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>დასრულებული</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>ჩავარდნილი</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>მოდელი</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>საიდან</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>სად</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>თანხა</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>„სად“ იგივე სახის საგანია, რაც „საიდან“</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>შეერთება სხვა სახელის მქონე კვანძთან</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>„საიდან“ იგივეა, რაც</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>„სად“ იგივეა, რაც</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>აკავშირებს</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>მოდელი</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>საიდან</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>სად</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>მოდელი, რომლის ტრანზაქციები ქმნის ამ წიბოს. „საიდან“, „სად“ და „თანხა“ ამ მოდელის ველებია. ორი მოდელი ერთსა და იმავე კვანძს ავსებს, როცა მათი წიბოები ერთ კვანძს ასახელებს.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>ჩართვისას „სად“ მნიშვნელობა იმავე კვანძში ინახება, რაშიც „საიდან“, მაგალითად ანგარიში, რომელიც ანგარიშს უხდის, ისე რომ ჯაჭვები ერთდება. თუ გამომძახებელი არ აგზავნის არც ამ ველს და არც „შეერთება სხვა სახელის მქონე კვანძთან“, From Node Key და To Node Key ინახება ისე, როგორც გაიგზავნა.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>ჩართვისას „საიდან“ ან „სად“ შეიძლება შეინახოს იმ კვანძში, რომელიც ამ გრაფს სხვა სახელით უკვე აქვს, როცა ორი მოდელი ერთსა და იმავეს განსხვავებულად ასახელებს.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>დაარქივებული საცნობარო თარიღების იმ ფანჯრის დასაწყისი, რომელიც გაშვებამ წაიკითხა. Null, როცა არ არის ჩაწერილი. ენიჭება სერვერის მიერ; ასლი აღებულია მაშინ, როცა ძრავამ გაშვება აიღო.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>დაარქივებული საცნობარო თარიღების იმ ფანჯრის დასასრული, რომელიც გაშვებამ წაიკითხა. Null, როცა არ არის ჩაწერილი. ენიჭება სერვერის მიერ; ასლი აღებულია მაშინ, როცა ძრავამ გაშვება აიღო.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>დროის ნიშნული (UTC), რომელზე ან რომლამდეც Archive ჩანაწერი უნდა შექმნილიყო, რომ გაშვებას წაეკითხა. ენიჭება სერვერის მიერ; ასლი აღებულია მაშინ, როცა ძრავამ გაშვება აიღო.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>წესის ფორმა, რომელიც გაშვებამ გამოიყენა: 1 = Builder, 2 = Coder. ენიჭება სერვერის მიერ; ასლი აღებულია მაშინ, როცა ძრავამ გაშვება აიღო.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>წესის ტექსტი, რომლითაც გაშვებამ თითოეული ჩანაწერი შეამოწმა. ენიჭება სერვერის მიერ; ასლი აღებულია მაშინ, როცა ძრავამ გაშვება აიღო.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>ფანჯრის ჩანაწერების პროცენტი (0-100), რომელიც შეირჩა წესის შემოწმებამდე. ენიჭება სერვერის მიერ; ასლი აღებულია მაშინ, როცა ძრავამ გაშვება აიღო.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>დამთხვეული Archive ჩანაწერების რაოდენობა, რომელთა ხელახალი გათამაშება განსხვავდებოდა და ხელახლა ჩაიწერა. ენიჭება სერვერის მიერ.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>დამთხვეული Archive ჩანაწერების რაოდენობა, რომელთა ხელახალი გათამაშება დაარქივებული ჩანაწერის ტოლი იყო. ენიჭება სერვერის მიერ.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>დამთხვეული Archive ჩანაწერების რაოდენობა, რომლებიც უცვლელად დარჩა, რადგან ხელახალი გათამაშება არცერთ Gateway Rule-ს არ დაემთხვა. ენიჭება სერვერის მიერ.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>დამთხვეული Archive ჩანაწერების რაოდენობა, სადაც აბსტრაქციამ დაარქივებული მნიშვნელობა შეინარჩუნა ან არასრულ ისტორიაზე გამოითვალა. ენიჭება სერვერის მიერ.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>რატომ ჩავარდა გაშვება: 1 = მოულოდნელი შეცდომა, 2 = წესი არ ჩაიტვირთა, 3 = წესი ცარიელია ან ვერ დაიშალა, 4 = წესი არ დაკომპილირდა, 5 = Match ფუნქცია არ არის, 6 = ინტერვალი არასწორია. Null, თუ გაშვება არ ჩავარდა. ენიჭება სერვერის მიერ.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>FailureCategoryId-ის წინადადება გამომძახებლის ენაზე. Null, თუ გაშვება არ ჩავარდა. ენიჭება სერვერის მიერ.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>საქმის მოვლენები</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>ვრცელდება</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>პროცესის გადაწყვეტილებები</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>დამტკიცების პროცესები</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>ჩართული</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>ჩართული</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>ადამიანები, რომლებმაც დავალება უნდა შეასრულონ</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>ადამიანები, რომლებმაც დავალება უნდა შეასრულონ</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>დამტკიცება და უარყოფა პროცესის გვერდითაც მუშაობს</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>დამტკიცება</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>BPMN პროცესი, რომელიც ამ მოდელის ცვლილებების დამტკიცებას იღებს. მისი უახლესი ვერსია დამტკიცებული უნდა იყოს.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>False თიშავს დამტკიცების პროცესს მის წაუშლელად.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>მომთხოვნის გარდა რამდენმა სხვადასხვა ადამიანმა უნდა შეასრულოს დავალება დამტკიცების ნაბიჯამდე, 1-დან 10-მდე. დიაგრამას შეუძლია მეტი მოითხოვოს, ნაკლები არასოდეს.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>მუშაობს თუ არა ჩვეულებრივი დამტკიცებისა და უარყოფის ღილაკები პროცესის გვერდით.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>გამოშვების ჰუკის საჩვენებელი სახელი, რომელსაც ხედავს შეჩერებული გადახდის გამშვები.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>მაგ. სწრაფი გადახდების გამოშვება</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>არასავალდებულო თავისუფალი ტექსტის აღწერა, რისთვისაა ეს გამოშვების ჰუკი; შეჰყავს მომხმარებელს. ბრუნდება Ask Jooby-ის ხელსაწყოებში. მაქსიმუმ 500 სიმბოლო.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>ჩართვისას გამოშვების ჰუკი გამოიყენება მოდელის საქმეებზე შეჩერებული გადახდების გასაშვებად ან უარსაყოფად. ცვლილება ძალაში შედის დამტკიცების შემდეგ.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>ჩართვისას გამოშვების ჰუკი ჩაკეტილია მხოლოდ წასაკითხად და მისი რედაქტირება ან წაშლა შეუძლებელია.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>შეჩერებული ტრანზაქციის payload-ის ველის არასავალდებულო სახელი, რომელიც წყვეტს, ამუშავებს თუ არა მას ეს გამოშვების ჰუკი, მაგალითად წყარო სისტემა. დატოვეთ ცარიელი ჰუკისთვის, რომელიც ამუშავებს ყველა ტრანზაქციას, რომელსაც უფრო კონკრეტული ჰუკი არ ამუშავებს.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>მაგ. SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>მნიშვნელობა, რომელსაც SourceField-ში დასახელებული payload-ის ველი უნდა უდრიდეს (ასოების რეგისტრის გაუთვალისწინებლად), რომ ამ ჰუკმა დაამუშაოს ტრანზაქცია. სავალდებულოა, როცა SourceField მითითებულია.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>მაგ. FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>URL, რომელიც გამოიძახება გადახდის გასაშვებად; გაშვებულად ითვლება მხოლოდ ზუსტად 200 პასუხი. სქემა, ჰოსტი და პორტი სიტყვასიტყვით უნდა ეწეროს. ტოკენები [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@] და [@Hold.EntryGuid@] დაშვებულია მხოლოდ გზასა და მოთხოვნის სტრიქონში.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>არასავალდებულო URL, რომელიც გამოიძახება გადახდის უარსაყოფად, იმავე წესებით, რაც ReleaseUrl-ს აქვს. ცარიელის შემთხვევაში უარი ჩაიწერება არაფრის გამოძახების გარეშე.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>გამოძახებისთვის გამოყენებული HTTP მეთოდი: 1 = POST, 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>POST-ის ტანის არასავალდებულო შაბლონი. შეიძლება URL-ის ტოკენებისა და [@Decision.Action@], [@Decision.Reason@], [@Decision.User@]-ის გამოყენება; თითოეული მნიშვნელობა ეკრანირდება JSON-ისთვის. ცარიელის შემთხვევაში იგზავნება ფიქსირებული JSON ტანი.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>მოთხოვნის ჰედერის არასავალდებულო სახელი, რომელსაც ავტორიზაციის მონაცემი მიაქვს, მაგალითად Authorization ან X-Api-Key. ეთითება CredentialVariable-თან ერთად.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>გარემოს ცვლადის არასავალდებულო სახელი, რომელშიც ავტორიზაციის მონაცემი ინახება. უნდა იწყებოდეს JUBE_HOOK_T-ით, რომელსაც მოსდევს ტენანტის ნომერი და ქვედა ტირე. თავად მონაცემი კონფიგურაციაში არასოდეს ინახება.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული შექმნის დრო. მხოლოდ წასაკითხად.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული მომხმარებელი, რომელმაც ეს გამოშვების ჰუკი შექმნა. მხოლოდ წასაკითხად.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული მომხმარებელი, რომელმაც ეს გამოშვების ჰუკი ბოლოს განაახლა. მხოლოდ წასაკითხად.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ბოლო განახლების დრო. მხოლოდ წასაკითხად.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>სერვერის მიერ მინიჭებული ვერსიის ნომერი, რომელიც ყოველი განახლებისას იზრდება. მხოლოდ წასაკითხად.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>მტკიცებულებისადმი ნდობა</value>
+  </data>
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>გარემოს ნაგულისხმევი</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>გადაფარვის ფასდაკლება</value>
+  </data>
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>გარემოს ნაგულისხმევი</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>წინასწარი საქმეები</value>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>გარემოს ნაგულისხმევი</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>წინასწარი დადასტურების წილი</value>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>გარემოს ნაგულისხმევი</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>ჩართვისას ამ ჰუკის მიერ დამუშავებული გადახდის გათავისუფლების ან უარის შემდეგ იგზავნება შეტყობინება. იფიქრეთ გადამხდელისთვის შეტყობინებამდე: თუ გადახდა ფულის გათეთრების ეჭვით არის შეჩერებული, შეტყობინება შეიძლება უკანონო იყოს, ამიტომ დატოვეთ გამორთული ან გამოიყენეთ ნეიტრალური ტექსტი.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>შეტყობინების არხი: 1 ელფოსტა, 2 SMS. საჭიროა, როცა EnableNotification ჩართულია.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>სად იგზავნება შეტყობინება: ელფოსტის მისამართები ან ტელეფონის ნომერი. ტოკენი, მაგალითად [@Payload.Email@], ზუსტად ერთს უნდა იძლეოდეს. საჭიროა, როცა EnableNotification ჩართულია.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>გათავისუფლების შემდეგ გაგზავნილი ელფოსტის სათაური.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>გათავისუფლების შემდეგ შეტყობინების ტექსტი; ცარიელის შემთხვევაში არაფერი იგზავნება. შეიძლება [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] და [@Decision.Action@] ტოკენები. მიზეზი და გადამწყვეტი მომხმარებელი არასოდეს არის ხელმისაწვდომი.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>უარის შემდეგ გაგზავნილი ელფოსტის სათაური.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>უარის შემდეგ შეტყობინების ტექსტი; ცარიელის შემთხვევაში არაფერი იგზავნება. შეიძლება იგივე ტოკენები, რაც გათავისუფლების ტექსტში.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>თქვენი გადახდა გაიგზავნა</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>თქვენი გადახდა [@Payload.PaymentId@] გაიგზავნა.</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>თქვენი გადახდის შესახებ</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>თქვენი გადახდა [@Payload.PaymentId@] არ გაიგზავნა. დაგვიკავშირდით.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>შეჩერების ვადის ერთეული: h საათი, d დღე. მხოლოდ შემჩერებელი დიაპაზონისთვის. გააგზავნეთ HoldPeriodValue-სთან ერთად.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>შეჩერებიდან HoldPeriodInterval-ის რამდენ ერთეულში უნდა გათავისუფლდეს ან უარყოფილ იქნეს გადახდა, არაუმეტეს 365 დღისა. შეჩერებული გადახდა აჩვენებს ვადას და მისი გასვლის შემდეგ პირველია სიაში; თავისით არაფერი თავისუფლდება და არ უარიყოფა. ცარიელი ნიშნავს ვადის არქონას.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>ცარიელი — ვადის გარეშე</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>როლები განსაზღვრავს, რომელ მომხმარებლებს შეუძლიათ ამ მოდელზე ტრანზაქციების გაგზავნა და ვისი საანგარიშო მოთხოვნები ხედავს მის მონაცემებს. ისინი მოდელს კონფიგურაციაში არ მალავს.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>როლები განსაზღვრავს, ვინ ხედავს და იყენებს ამას საქმეზე მუშაობისას.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>როლები განსაზღვრავს, ვის შეუძლია ამის გახსნა.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>მონიტორინგის ზღვარი</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>მონიტორინგის ზღვარი</value>
+  </data>
+    <data name="option.GraphEdgeKind.IdentityLink" xml:space="preserve">
+        <value>იდენტობის კავშირი</value>
+    </data>
+    <data name="option.GraphEdgeKind.MoneyFlow" xml:space="preserve">
+        <value>ფულის ნაკადი</value>
+    </data>
+    <data name="option.GraphEdgeKind.Ownership" xml:space="preserve">
+        <value>საკუთრება</value>
+    </data>
+    <data name="option.GraphEdgeKind.Resolution" xml:space="preserve">
+        <value>გადაწყვეტა</value>
+    </data>
+    <data name="option.GraphEdgeKind.Case" xml:space="preserve">
+        <value>საქმე</value>
+    </data>
+</root>

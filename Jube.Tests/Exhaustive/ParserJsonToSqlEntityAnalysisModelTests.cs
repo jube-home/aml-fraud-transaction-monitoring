@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using FluentAssertions;
 using Jube.Engine.Exhaustive.Utilities.QueryBuilder;
 using Jube.Engine.Exhaustive.Utilities.QueryBuilder.Models;
@@ -172,6 +173,113 @@ namespace Jube.Test.Exhaustive
             var parser = ParserJsonToSqlEntityAnalysisModel.CreateForFields(null, fields);
 
             parser.Sql.Should().BeNullOrEmpty();
+        }
+
+        [Theory]
+        [InlineData("begins_with", "GB%")]
+        [InlineData("contains", "%GB%")]
+        [InlineData("ends_with", "%GB")]
+        public void EveryTextOperator_IsALikeWithTheWildcardInTheToken(string op, string token)
+        {
+            var parser =
+                ParserJsonToSqlEntityAnalysisModel.CreateForFields(Leaf("Country", "string", op, "GB"), fields);
+
+            parser.Sql.Should().Be("\"Payload\"->>'Country' like (@1)");
+            parser.Tokens.Should().Equal(token);
+        }
+
+        [Theory]
+        [InlineData("AND 1=1) OR (")]
+        [InlineData("; drop table \"Archive\"")]
+        [InlineData("")]
+        [InlineData(null)]
+        public void AHostileOrMissingCondition_ThrowsAndIsNeverWrittenIntoTheSql(string condition)
+        {
+            var rule = Group(condition,
+                Leaf("Amount", "double", "greater", 100),
+                Leaf("Country", "string", "equal", "GB"));
+
+            var act = () => ParserJsonToSqlEntityAnalysisModel.CreateForFields(rule, fields);
+
+            act.Should().Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void ALowerCaseCondition_IsWrittenAsTheUpperCaseLiteral()
+        {
+            var rule = Group("or",
+                Leaf("Amount", "double", "greater", 100),
+                Leaf("Country", "string", "equal", "GB"));
+
+            var parser = ParserJsonToSqlEntityAnalysisModel.CreateForFields(rule, fields);
+
+            parser.Sql.Should().Contain(" OR ");
+        }
+
+        [Fact]
+        public void AnInvertedGroup_Throws()
+        {
+            var rule = Group("AND", Leaf("Amount", "double", "greater", 100));
+            rule.Not = true;
+
+            var act = () => ParserJsonToSqlEntityAnalysisModel.CreateForFields(rule, fields);
+
+            act.Should().Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void TheFieldsDataType_DecidesTheTokenType()
+        {
+            CompletionSqlField[] typed = [new("Flag", "\"Payload\"->>'Flag'", "boolean")];
+
+            var parser = ParserJsonToSqlEntityAnalysisModel.CreateForFields(
+                Leaf("Flag", "string", "equal", "True"), typed);
+
+            parser.Tokens.Should().Equal(true);
+        }
+
+        [Fact]
+        public void ADecimal_ParsesTheSameUnderACommaDecimalCulture()
+        {
+            var previous = CultureInfo.CurrentCulture;
+
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
+
+                var fromNumber = ParserJsonToSqlEntityAnalysisModel.CreateForFields(
+                    Leaf("Amount", "double", "equal", 100.5), fields);
+                var fromText = ParserJsonToSqlEntityAnalysisModel.CreateForFields(
+                    Leaf("Amount", "double", "equal", "100.5"), fields);
+
+                fromNumber.Tokens.Should().Equal(100.5d);
+                fromText.Tokens.Should().Equal(100.5d);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
+        }
+
+        [Fact]
+        public void ATextOperatorOnANumber_Throws()
+        {
+            var act = () => ParserJsonToSqlEntityAnalysisModel.CreateForFields(
+                Leaf("Amount", "double", "contains", 1), fields);
+
+            act.Should().Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void Tokens_AreInThePlaceholderOrder()
+        {
+            var rule = Group("AND",
+                Leaf("Risk", "string", "in", new[] { "Bad", "Fraud" }),
+                Leaf("Amount", "double", "greater", 100));
+
+            var parser = ParserJsonToSqlEntityAnalysisModel.CreateForFields(rule, fields);
+
+            parser.Tokens.Should().Equal("Bad", "Fraud", 100d);
         }
     }
 }

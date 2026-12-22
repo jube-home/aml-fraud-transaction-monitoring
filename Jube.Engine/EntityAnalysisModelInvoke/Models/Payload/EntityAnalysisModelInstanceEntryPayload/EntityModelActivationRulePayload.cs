@@ -18,9 +18,12 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload
 {
+    using MessagePack;
+
+    [MessagePackObject]
     public class EntityModelActivationRulePayload
     {
-        public bool Visible { get; set; }
-        public bool Forced { get; set; }
+        [Key(0)] public bool Visible { get; set; }
+        [Key(1)] public bool Forced { get; set; }
     }
 }

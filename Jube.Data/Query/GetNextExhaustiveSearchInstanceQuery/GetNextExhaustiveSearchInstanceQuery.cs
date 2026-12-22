@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository.Models;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetNextExhaustiveSearchInstanceQuery
 {
@@ -89,7 +90,7 @@ namespace Jube.Data.Query.GetNextExhaustiveSearchInstanceQuery
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
         }

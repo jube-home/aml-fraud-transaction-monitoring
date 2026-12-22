@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>The case was not found.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>The case is required.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have permission to work with regulatory reports.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>The report was not found.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>The profile was not found.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>The profile is required.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>The report code is required.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>The report code must be {0} characters or fewer.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>The report was changed by someone else.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>The report can only be edited as a draft or validated version; withdraw or correct it first.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>Only a draft report can be validated.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>This version is already validated; edit it to make a new version.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>Only the person who last edited this version can validate it; save it yourself to take it over.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>Only the person who last edited this version can request its approval; save it yourself to take it over.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>A reason is required to reject a report.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>The note must be {0} characters or fewer.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>This report cannot be withdrawn.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>Only a report the FIU rejected can be corrected as a new version.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>The FIU reference is required.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>The FIU reference must be {0} characters or fewer.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>Only an approved report can be recorded as submitted.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>The kind must be 1, 2 or 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>The message must be {0} characters or fewer.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>The field path must be {0} characters or fewer.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>Only a submitted report can have FIU feedback recorded.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>The received date must be within the last ten years and not in the future.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>Only an approved or filed report can be downloaded.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>The report file was not found.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>The stored report failed its integrity check.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>The report is not in the right state for that.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>You cannot decide a report you prepared.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>The fields must be a JSON object of at most {0} characters.</value>
+  </data>
+</root>

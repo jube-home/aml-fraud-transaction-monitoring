@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Jube.Analytics;
@@ -141,20 +142,6 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[activeInputs.Length];
-
-                for (var k = 0; k < activeInputs.Length; k++)
-                {
-                    var j = activeInputs[k];
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[k] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -250,7 +237,7 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
             {
                 warnings.Add(new AdvancedAnalyticsWarning(MahalanobisWarningCodes.HighConditionNumber,
                     $"The ratio of the largest to smallest variance on the covariance diagonal is " +
-                    $"{(double.IsFinite(conditionNumber) ? conditionNumber.ToString("0.#") : "infinite")}, above the " +
+                    $"{(double.IsFinite(conditionNumber) ? conditionNumber.ToString("0.#", CultureInfo.InvariantCulture) : "infinite")}, above the " +
                     $"{options.HighConditionNumberThreshold:0} threshold; this diagonal ratio is a cheap proxy for a " +
                     "true eigenvalue condition number, and some directions are far better determined than others."));
             }
@@ -262,31 +249,6 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 warnings.Add(new AdvancedAnalyticsWarning(MahalanobisWarningCodes.LowRowsPerVariable,
                     $"There are {rowsPerVariable:0.#} training rows per active variable, below " +
                     $"{MinimumRowsPerVariableRatio:0}; the covariance estimate is likely unstable."));
-            }
-
-            double SquaredDistance(double[] designRow)
-            {
-                var centred = new double[d];
-
-                for (var k = 0; k < d; k++)
-                {
-                    centred[k] = designRow[k] - centre[k];
-                }
-
-                var sum = 0d;
-
-                for (var a = 0; a < d; a++)
-                for (var b = 0; b < d; b++)
-                {
-                    sum += centred[a] * inverse![a][b] * centred[b];
-                }
-
-                return sum;
-            }
-
-            double[] Distances(double[][] rows)
-            {
-                return [.. rows.Select(row => Math.Sqrt(Math.Max(SquaredDistance(Design(row)), 0d)))];
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -349,17 +311,18 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                     "predict a higher rate of known anomalies."));
             }
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(MahalanobisWarningCodes.NoTestSet,
-                    "There is no test split, so there are no held-out distance statistics; do not promote on " +
-                    "training statistics alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(MahalanobisWarningCodes.TinyTestSet,
-                    $"The test split has {testX.Length} rows, below {MinimumTestRows}; held-out statistics will be " +
-                    "noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(MahalanobisWarningCodes.NoTestSet,
+                        "There is no test split, so there are no held-out distance statistics; do not promote on " +
+                        "training statistics alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(MahalanobisWarningCodes.TinyTestSet,
+                        $"The test split has {testX.Length} rows, below {MinimumTestRows}; held-out statistics will be " +
+                        "noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -426,6 +389,45 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 TestDistances = testDistances,
                 TestLabels = testLabels
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[activeInputs.Length];
+
+                for (var k = 0; k < activeInputs.Length; k++)
+                {
+                    var j = activeInputs[k];
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[k] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
+
+            double SquaredDistance(double[] designRow)
+            {
+                var centred = new double[d];
+
+                for (var k = 0; k < d; k++)
+                {
+                    centred[k] = designRow[k] - centre[k];
+                }
+
+                var sum = 0d;
+
+                for (var a = 0; a < d; a++)
+                for (var b = 0; b < d; b++)
+                {
+                    sum += centred[a] * inverse![a][b] * centred[b];
+                }
+
+                return sum;
+            }
+
+            double[] Distances(double[][] rows)
+            {
+                return [.. rows.Select(row => Math.Sqrt(Math.Max(SquaredDistance(Design(row)), 0d)))];
+            }
         }
 
         private static MahalanobisDistancePercentiles PercentilesOf(double[] values)

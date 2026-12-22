@@ -12,17 +12,19 @@
  */
 
 using System;
+using System.Linq;
 using Jube.Analytics;
 
 namespace Jube.Engine.AdvancedAnalytics.Classification
 {
     internal sealed class AdaBoostClassifierPipeline
     {
+        private readonly double[] retainedMeans;
+        private readonly double[] retainedStandardDeviations;
+
         private readonly double alphaTotal;
         private readonly double[] alphas;
         private readonly double[] fill;
-        private readonly double[] means;
-        private readonly double[] standardDeviations;
         private readonly AdaBoostTree[] trees;
 
         public AdaBoostClassifierPipeline(double[] fill, double[] means, double[] standardDeviations,
@@ -34,8 +36,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             }
 
             this.fill = (double[])fill.Clone();
-            this.means = (double[])means.Clone();
-            this.standardDeviations = (double[])standardDeviations.Clone();
+            retainedMeans = (double[])means.Clone();
+            retainedStandardDeviations = (double[])standardDeviations.Clone();
             this.trees = trees;
             this.alphas = (double[])alphas.Clone();
             alphaTotal = 0d;
@@ -51,8 +53,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         public int InputCount => fill.Length;
         public int TreeCount => trees.Length;
         public double[] Fill => (double[])fill.Clone();
-        public double[] Means => (double[])means.Clone();
-        public double[] StandardDeviations => (double[])standardDeviations.Clone();
+        public double[] Means => (double[])retainedMeans.Clone();
+        public double[] StandardDeviations => (double[])retainedStandardDeviations.Clone();
         public double[] Alphas => (double[])alphas.Clone();
         public Calibrator? Calibrator { get; }
 
@@ -84,12 +86,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 return 0d;
             }
 
-            var weighted = 0d;
-
-            for (var t = 0; t < trees.Length; t++)
-            {
-                weighted += alphas[t] * trees[t].Sign(prepared);
-            }
+            var weighted = Enumerable.Range(0, trees.Length)
+                .Aggregate(0d, (total, t) => total + alphas[t] * trees[t].Sign(prepared));
 
             return weighted / alphaTotal;
         }
@@ -150,14 +148,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
         private static double Sum(double[] values)
         {
-            var total = 0d;
-
-            foreach (var value in values)
-            {
-                total += value;
-            }
-
-            return total;
+            return values.Sum();
         }
     }
 }

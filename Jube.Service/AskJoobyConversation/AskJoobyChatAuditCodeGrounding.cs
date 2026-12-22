@@ -56,14 +56,9 @@ namespace Jube.Service.AskJoobyConversation
             {
                 var hits = await ragClient.SearchAsync(agentType, AgentCodeTopK, token: token).ConfigureAwait(false);
 
-                foreach (var hit in hits.Where(hit => string.Equals(hit.Category, CodeCategory,
-                             StringComparison.Ordinal)))
-                {
-                    if (seenHashes.Add(hit.Hash))
-                    {
-                        chunks.Add(hit);
-                    }
-                }
+                chunks.AddRange(hits
+                    .Where(hit => string.Equals(hit.Category, CodeCategory, StringComparison.Ordinal))
+                    .Where(hit => seenHashes.Add(hit.Hash)));
             }
 
             return Format("Agent Implementation Code", chunks, budgetCharacters);
@@ -82,6 +77,7 @@ namespace Jube.Service.AskJoobyConversation
             sb.AppendLine($"## {heading}");
             sb.AppendLine();
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var chunk in ordered)
             {
                 if (sb.Length >= budgetCharacters)

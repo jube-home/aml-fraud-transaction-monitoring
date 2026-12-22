@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -41,6 +42,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription");
 
             group.MapGet("{id:int}", GetAsync)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService
+                    .RequiredPermissions)
                 .Produces<List<ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionDto>>()
                 .WithName("ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionGet");
         }

@@ -216,7 +216,7 @@ namespace Accord.MachineLearning.Rules
         public double[] Scores(T[] input, ref T[][] decision)
         {
             SortedSet<T>[] d = null;
-            var r = Scores(new SortedSet<T>(input), ref d);
+            var r = Scores([.. input], ref d);
             decision = d.Apply(x => x.ToArray());
             return r;
         }
@@ -239,7 +239,7 @@ namespace Accord.MachineLearning.Rules
         public double[] Scores(T[] input, ref T[][] decision, double[] result)
         {
             SortedSet<T>[] d = null;
-            var r = Scores(new SortedSet<T>(input), ref d);
+            var r = Scores([.. input], ref d);
             decision = d.Apply(x => x.ToArray());
             Array.Copy(r, result, r.Length);
             return r;

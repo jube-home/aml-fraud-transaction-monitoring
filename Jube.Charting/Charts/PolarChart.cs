@@ -36,14 +36,13 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            ChartLimits.Series(s.Series.Count);
-            ChartLimits.Points(s.Series.Sum(x => (long)x.Points.Count));
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            ChartLimits.Series(Spec.Series.Count);
+            ChartLimits.Points(Spec.Series.Sum(x => (long)x.Points.Count));
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
             var extent = new Extent();
             extent.Add(0);
 
-            foreach (var p in s.Series.SelectMany(x => x.Points))
+            foreach (var p in Spec.Series.SelectMany(x => x.Points))
             {
                 if (double.IsFinite(p.X))
                 {
@@ -55,13 +54,13 @@ namespace Jube.Charting.Charts
                 .ToList();
 
             var hi = ringValues[^1];
-            var spokes = Math.Clamp(s.Spokes, 4, 36);
-            var names = s.Series.Select(x => x.Name).ToArray();
-            var colours = Guard.Colours(s.Series.Select(x => x.Color));
+            var spokes = Math.Clamp(Spec.Spokes, 4, 36);
+            var names = Spec.Series.Select(x => x.Name).ToArray();
+            var colours = Guard.Colours(Spec.Series.Select(x => x.Color));
             var legend = names.Select((nm, i) => new LegendEntry(nm, i)).ToList();
             var summary = Guard.Summary("Polar chart", names, "Radius up to " + format(hi) + ".");
-            var canvas = new ChartCanvas(s.Options, id, summary, legend, s.Series.Count, colours);
-            canvas.LimitInteractive(s.Series.Sum(x => (long)x.Points.Count));
+            var canvas = new ChartCanvas(Spec.Options, id, summary, legend, Spec.Series.Count, colours);
+            canvas.LimitInteractive(Spec.Series.Sum(x => (long)x.Points.Count));
             canvas.FramePlain(8);
             var plot = canvas.Plot;
             var radius = Math.Max(Math.Min(plot.Width / 2 - 30, plot.Height / 2 - 24), 30);
@@ -69,18 +68,13 @@ namespace Jube.Charting.Charts
             var cy = plot.CenterY;
             canvas.Begin();
 
-            double Angle(int i)
-            {
-                return -Math.PI / 2 + 2 * Math.PI * i / spokes;
-            }
-
             RadialGrid.Draw(canvas, cx, cy, radius, spokes, Angle,
                 [.. ringValues.Select(v => (v / hi * radius, format(v)))],
                 [.. Enumerable.Range(0, spokes).Select(i => NumberFormat.Value(360.0 * i / spokes) + "°")], 0);
 
-            for (var si = 0; si < s.Series.Count; si++)
+            for (var si = 0; si < Spec.Series.Count; si++)
             {
-                var series = s.Series[si];
+                var series = Spec.Series[si];
 
                 var pts = series.Points.Select(p => double.IsFinite(p.X) && double.IsFinite(p.Y)
                     ? (X: cx + Math.Sin(p.X * Math.PI / 180) * p.Y / hi * radius,
@@ -89,7 +83,7 @@ namespace Jube.Charting.Charts
 
                 canvas.OpenSeries(si);
 
-                if (s.Mode != PolarMode.Scatter)
+                if (Spec.Mode != PolarMode.Scatter)
                 {
                     var path = new PathBuilder();
 
@@ -98,7 +92,7 @@ namespace Jube.Charting.Charts
                         path.Line(p.X, p.Y);
                     }
 
-                    if (s.Mode == PolarMode.Area && pts.All(p => double.IsFinite(p.X)) && pts.Length >= 3)
+                    if (Spec.Mode == PolarMode.Area && pts.All(p => double.IsFinite(p.X)) && pts.Length >= 3)
                     {
                         var area = new PathBuilder();
 
@@ -141,7 +135,7 @@ namespace Jube.Charting.Charts
                         ("r", "9"));
 
                     canvas.W.Empty("circle", ("class", "pt"), ("cx", Num.F(pts[i].X)), ("cy", Num.F(pts[i].Y)),
-                        ("r", s.Mode == PolarMode.Scatter ? "4.5" : "3.5"));
+                        ("r", Spec.Mode == PolarMode.Scatter ? "4.5" : "3.5"));
 
                     canvas.Tooltip(pts[i].X, pts[i].Y - 4, rows);
                     canvas.CloseMark();
@@ -151,6 +145,11 @@ namespace Jube.Charting.Charts
             }
 
             return canvas.End();
+
+            double Angle(int i)
+            {
+                return -Math.PI / 2 + 2 * Math.PI * i / spokes;
+            }
         }
     }
 }

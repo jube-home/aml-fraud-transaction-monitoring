@@ -19,6 +19,8 @@ namespace Jube.Service.ModelDiagrams.Adapters
 {
     public sealed class KNearestNeighboursPipelineKindAdapter : ISnapshotKindAdapter
     {
+        private static readonly double[] quantiles = [0.25, 0.5, 0.75];
+
         private readonly bool regressor;
 
         private KNearestNeighboursPipelineKindAdapter(string kind, bool regressor)
@@ -65,7 +67,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 }
 
                 var groups = labels.Distinct().Order().Select(c => new ProjectedGroup("Class " + c,
-                    Enumerable.Range(0, rows.Length).Where(i => labels[i] == c).ToArray())).ToArray();
+                    [.. Enumerable.Range(0, rows.Length).Where(i => labels[i] == c)])).ToArray();
 
                 return SupportSetProjection.Build(rows, names, groups, i => "Reference row " + (i + 1) + ", class " +
                                                                             labels[i], options,
@@ -86,7 +88,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             var ordered = targets.Order().ToArray();
 
-            var cuts = new[] { 0.25, 0.5, 0.75 }.Select(q => ordered[(int)Math.Floor(q * (ordered.Length - 1))])
+            var cuts = quantiles.Select(q => ordered[(int)Math.Floor(q * (ordered.Length - 1))])
                 .ToArray();
 
             var bands = new List<ProjectedGroup>();

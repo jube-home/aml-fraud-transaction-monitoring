@@ -117,12 +117,7 @@ namespace Accord.Math
         /// </example>
         public static string ToString<T>(this T[,] matrix, bool multiline, IMatrixFormatProvider provider)
         {
-            if (multiline)
-            {
-                return ToString(matrix, Environment.NewLine, provider);
-            }
-
-            return ToString(matrix, null, provider);
+            return ToString(matrix, multiline ? Environment.NewLine : null, provider);
         }
 
         /// <summary>

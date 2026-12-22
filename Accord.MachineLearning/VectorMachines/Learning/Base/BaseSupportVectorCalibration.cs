@@ -58,7 +58,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         /// <param name="machine">The machine to be calibrated.</param>
         protected BaseSupportVectorCalibration(TModel machine)
         {
-            this.Model = machine;
+            Model = machine;
             Kernel = machine.Kernel;
         }
 
@@ -68,7 +68,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         /// <param name="machine">The machine to be calibrated.</param>
         protected BaseSupportVectorCalibration(ISupportVectorMachine<TInput> machine)
         {
-            this.Model = (TModel)machine;
+            Model = (TModel)machine;
             Kernel = (TKernel)machine.Kernel;
         }
 

@@ -22,7 +22,9 @@ namespace Jube.Data.Repository
 
     public class CacheTtlCounterEntryRemovalBatchResponseTimeRepository(DbContext dbContext)
     {
-        public Task BulkCopyAsync(List<CacheTtlCounterEntryRemovalBatchResponseTime> cacheTtlCounterEntryRemovalBatchResponseTimeList, CancellationToken token = default)
+        public Task BulkCopyAsync(
+            List<CacheTtlCounterEntryRemovalBatchResponseTime> cacheTtlCounterEntryRemovalBatchResponseTimeList,
+            CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(cacheTtlCounterEntryRemovalBatchResponseTimeList, token);
         }

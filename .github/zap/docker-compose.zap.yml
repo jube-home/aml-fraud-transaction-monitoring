@@ -5,3 +5,22 @@ services:
       - EnableGlobalHttpRateLimit=False
       - LoginIpRateLimitAttempts=100000
       - EnableMockEndpoints=False
+      - PasswordAttempts=100000000
+  postgres:
+    command: >
+      postgres
+      -c shared_buffers=384MB
+      -c work_mem=1MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=300
+      -c effective_cache_size=768MB
+      -c wal_buffers=8MB
+      -c max_wal_size=2GB
+      -c min_wal_size=256MB
+      -c temp_file_limit=512MB
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.max=10000
+      -c fsync=off
+      -c synchronous_commit=off
+      -c full_page_writes=off

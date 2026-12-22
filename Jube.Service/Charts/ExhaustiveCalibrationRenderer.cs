@@ -51,21 +51,24 @@ namespace Jube.Service.Charts
         {
             if (calibration.IsInvalid || !calibration.IsCalibrated)
             {
-                return rows.ToList();
+                return [.. rows];
             }
 
-            return rows.Select(r =>
-            {
-                var predicted = calibration.ApplyAtSamplePrior(r.Predicted);
-
-                return new ExhaustiveSearchInstancePromotedTrialInstancePredictedActualDto
+            return
+            [
+                .. rows.Select(r =>
                 {
-                    Predicted = predicted,
-                    Actual = r.Actual,
-                    Error = r.Actual - predicted,
-                    Value = r.Value
-                };
-            }).ToList();
+                    var predicted = calibration.ApplyAtSamplePrior(r.Predicted);
+
+                    return new ExhaustiveSearchInstancePromotedTrialInstancePredictedActualDto
+                    {
+                        Predicted = predicted,
+                        Actual = r.Actual,
+                        Error = r.Actual - predicted,
+                        Value = r.Value
+                    };
+                })
+            ];
         }
 
         public static string Caption(ExhaustiveSearchInstancePromotedTrialInstanceQueryDto? promoted)
@@ -164,14 +167,6 @@ namespace Jube.Service.Charts
             var ci = CultureInfo.InvariantCulture;
             var quality = CalibrationQuality.FromJson(promoted.CalibrationQualityJson);
 
-            void Add(string name, double? value, string? detail, string description)
-            {
-                if (value.HasValue && double.IsFinite(value.Value))
-                {
-                    tiles.Add(new MetricTile(name, value.Value, detail, description));
-                }
-            }
-
             Add("Calibrator slope", promoted.CalibrationSlope,
                 "Platt, " + (promoted.CalibrationSampleSize ?? 0) + " validation rows",
                 "Slope of the Platt calibrator fitted on the validation split. Above 1 the raw output was under-confident, below 1 over-confident.");
@@ -195,17 +190,27 @@ namespace Jube.Service.Charts
             Add("Base rate", promoted.BaseRate, promoted.BaseRateSource,
                 "Deployment base rate the recalled probability is shifted to, and where it came from.");
 
-            if (quality?.TestAtBaseRate != null)
+            if (quality?.TestAtBaseRate == null)
             {
-                Add("Brier at base rate", quality.TestAtBaseRate.Brier.Calibrated,
-                    "raw " + Text(quality.TestAtBaseRate.Brier.Raw, ci),
-                    "Test rows reweighted to the base rate: Brier score of the recalled probability versus the raw output.");
-                Add("Log loss at base rate", quality.TestAtBaseRate.LogLoss.Calibrated,
-                    "raw " + Text(quality.TestAtBaseRate.LogLoss.Raw, ci),
-                    "Test rows reweighted to the base rate: log loss of the recalled probability versus the raw output.");
+                return tiles;
             }
 
+            Add("Brier at base rate", quality.TestAtBaseRate.Brier.Calibrated,
+                "raw " + Text(quality.TestAtBaseRate.Brier.Raw, ci),
+                "Test rows reweighted to the base rate: Brier score of the recalled probability versus the raw output.");
+            Add("Log loss at base rate", quality.TestAtBaseRate.LogLoss.Calibrated,
+                "raw " + Text(quality.TestAtBaseRate.LogLoss.Raw, ci),
+                "Test rows reweighted to the base rate: log loss of the recalled probability versus the raw output.");
+
             return tiles;
+
+            void Add(string name, double? value, string? detail, string description)
+            {
+                if (value.HasValue && double.IsFinite(value.Value))
+                {
+                    tiles.Add(new MetricTile(name, value.Value, detail, description));
+                }
+            }
         }
 
         private static string Text(double? value, CultureInfo ci)
@@ -241,7 +246,7 @@ namespace Jube.Service.Charts
             if (calibration.IsCalibrated)
             {
                 builder.FromProbabilities(CalibratedSeriesName, actual,
-                    rows.Select(r => calibration.ApplyAtSamplePrior(r.Predicted)).ToArray());
+                    [.. rows.Select(r => calibration.ApplyAtSamplePrior(r.Predicted))]);
             }
 
             return builder.StyleMode(styleMode).Id(id).Render();

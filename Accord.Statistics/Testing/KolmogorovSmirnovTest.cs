@@ -235,12 +235,9 @@ namespace Accord.Statistics.Testing
         /// <returns>The p-value for the given statistic.</returns>
         public override double StatisticToPValue(double x)
         {
-            if (Tail == DistributionTail.TwoTail)
-            {
-                return StatisticDistribution.ComplementaryDistributionFunction(Statistic);
-            }
-
-            return StatisticDistribution.OneSideDistributionFunction(Statistic);
+            return Tail == DistributionTail.TwoTail
+                ? StatisticDistribution.ComplementaryDistributionFunction(Statistic)
+                : StatisticDistribution.OneSideDistributionFunction(Statistic);
         }
 
         /// <summary>
@@ -269,7 +266,7 @@ namespace Accord.Statistics.Testing
                     return OneSideLower(sortedSamples, distribution);
             }
 
-            throw new ArgumentOutOfRangeException("alternate");
+            throw new ArgumentOutOfRangeException(nameof(alternate));
         }
 
         /// <summary>

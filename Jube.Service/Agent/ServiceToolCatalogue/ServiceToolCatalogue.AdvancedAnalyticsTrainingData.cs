@@ -27,6 +27,34 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Turns a cached table into the numeric training data a run reads, by named columns, and returns the cache pointer to submit against.",
                     AdvancedAnalyticsPermissionSpecifications.trainingOnly),
                 new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataDescribeArchive", OperationKind.Read, true, false,
+                    "Says how many real transactions a model holds, how many carry each tag, and which columns can predict.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataPutFromArchive", OperationKind.Write, false, false,
+                    "Prepares training data from a model's real archived transactions, classed by tags or by anomaly, and returns the cache pointer.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataScreen", OperationKind.Read, true, false,
+                    "Names the predictors that never vary, may leak the class or move together, without returning rows.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataLabelByAnomaly", OperationKind.Write, false, false,
+                    "Replaces the class of prepared training data with what anomaly detection finds unusual.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataSplit", OperationKind.Write, false, false,
+                    "Splits prepared training data into train, validation and test rows that classifiers then use.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataBalance", OperationKind.Write, false, false,
+                    "Samples the larger class of the train rows down to the smaller.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
+                    "AdvancedAnalyticsTrainingDataBootstrap", OperationKind.Write, false, false,
+                    "Adds synthetic rows of the smaller class to the train rows.",
+                    AdvancedAnalyticsPermissionSpecifications.trainingOnly),
+                new ServiceToolDescriptor(
                     "AdvancedAnalyticsTrainingDataGet", OperationKind.Read, true, false,
                     "Reports the shape, size and expiry of training data already put in the cache, or nothing when it has expired.",
                     AdvancedAnalyticsPermissionSpecifications.analyticsOnly)

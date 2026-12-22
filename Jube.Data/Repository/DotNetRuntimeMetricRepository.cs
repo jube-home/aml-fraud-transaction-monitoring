@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
@@ -80,7 +81,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<DotNetRuntimeMetric> ApplySort(IQueryable<DotNetRuntimeMetric> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -120,8 +121,10 @@ namespace Jube.Data.Repository
                 "containerMemoryUsageBytes" => query.OrderByField(o => o.ContainerMemoryUsageBytes, descending),
                 "gcPauseTimeMicroseconds" => query.OrderByField(o => o.GcPauseTimeMicroseconds, descending),
                 "lockContentionCount" => query.OrderByField(o => o.LockContentionCount, descending),
+                "threadPoolWorkerThreadsBusy" => query.OrderByField(o => o.ThreadPoolWorkerThreadsBusy, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

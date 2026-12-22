@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>Arbete köar för en tråd i trådpoolen</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>Medelantalet arbetsobjekt som väntar i .NET-trådpoolens kö på en nod under fönstret. En frisk nod håller detta på noll; ett medelvärde över ett betyder att förfrågningar och timers väntar på en tråd, vilket fördröjer svar och gör att tidsgränser löser ut för sent.</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>Trådpoolens kö fick en topp</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>Det största antalet arbetsobjekt som setts vänta i .NET-trådpoolens kö på en nod i fönstret. En så djup topp betyder att noden saknade trådar under minst en mätpunkt.</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>Många fler upptagna trådar än kärnor</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>Det högsta antalet trådpoolsarbetare som var upptagna samtidigt på en nod, delat med dess antal processorer. Långt över antalet kärnor betyder att trådar är blockerade i stället för att arbeta.</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>Containern strypte CPU</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>Antalet schemaläggarperioder i fönstret då en nods container använde hela sin CPU-kvot och pausades till nästa period. All strypning lägger till pauser på upp till en period på varje förfrågan.</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>Skräpinsamling pausar noden</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>Andelen av fönstret som en nod var pausad för skräpinsamling.</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>Noden använder nästan all sin CPU</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>Den CPU-tid en nod använde under fönstret som andel av vad dess kärnor, eller dess containergräns, tillåter.</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>Containern är nära sin minnesgräns</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>Den högsta minnesanvändningen för en nods container i fönstret som andel av dess gräns. Vid gränsen avslutas containern.</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>Trådar konkurrerar om lås</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>Antalet gånger per sekund som en tråd på en nod fick vänta på ett lås som hölls av en annan.</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Mått för .NET-körmiljön har slutat mätas</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av mått för .NET-körmiljön och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av .NET-körmiljön kunde inte läsas</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av .NET-körmiljön misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>Ett bakgrundsjobb misslyckas gång på gång</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>Antalet körningar i rad som ett bakgrundsjobb hade misslyckats vid sin senaste mätpunkt i fönstret. Tre eller fler är den gräns där plattformen själv loggar jobbet som misslyckat.</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>Ett bakgrundsjobb verkar ha fastnat</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>Hur länge ett bakgrundsjobb hade befunnit sig i en och samma cykel vid sin senaste mätpunkt i fönstret. Tio minuter är plattformens egen standard för att betrakta ett jobb som fastnat.</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>De flesta körningar av ett bakgrundsjobb misslyckades</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>Andelen av ett bakgrundsjobbs körningar i fönstret som misslyckades.</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Räknare för bakgrundsjobb har slutat mätas</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av räknare för bakgrundsjobb och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av bakgrundsjobb kunde inte läsas</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av bakgrundsjobb misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>En bakgrundskö är djup</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>Antalet objekt som en bakgrundskö innehöll vid sin senaste mätpunkt i fönstret. Tiotusen är plattformens egen standard för att logga en kö som djup; arbetet i den väntar längre än vanligt.</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>En bakgrundskö kastade arbete</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>Antalet objekt som en bakgrundskö kastade i fönstret eftersom den var full. Kastat arbete går förlorat.</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>Arbete har väntat länge i en kö</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>Den längsta tid något objekt hade väntat i en bakgrundskö vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>Processstarter är döda i utkorgen</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>Antalet rader i processernas utkorg som hade statusen Dead vid den senaste mätpunkten i fönstret. En död rad är en processtart som gick förlorad; den görs aldrig om.</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>En AMQP-kö har meddelanden men ingen konsument</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>Antalet meddelanden som en AMQP-kö innehöll vid sin senaste mätpunkt i fönstret medan den saknade konsument, så att ingenting tömde den.</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>Databasens anslutningspool är nästan uttömd</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>Det högsta antalet databasanslutningar en nod hade i bruk vid en mätpunkt i fönstret som andel av det högsta antal dess pool tillåter. Vid gränsen väntar förfrågningar på en anslutning.</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Räknare för bakgrundsköer har slutat mätas</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av räknare för bakgrundsköer och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av bakgrundsköer kunde inte läsas</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av bakgrundsköer misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>En meddelandekö är djup</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>Antalet meddelanden som en kö för en tenant och modell innehöll vid sin senaste mätpunkt i fönstret. Arbetet i den väntar längre än vanligt.</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>Meddelanden lades tillbaka i sin kö</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>Antalet meddelanden som noderna lade tillbaka först i en kö i fönstret efter ett fel. De försöks igen tills de lyckas.</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>Meddelanden flyttades till dead letter</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>Antalet meddelanden från en kö som skrevs till dead letter-tabellen i fönstret. De behandlas inte förrän en operatör spelar upp dem igen.</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>En meddelandekö töms inte</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>Antalet meddelanden som en kö innehöll vid sin senaste mätpunkt i fönstret där ingen nod behandlade något av dess meddelanden under hela fönstret.</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av räknare för meddelandeköer kunde inte läsas</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av räknare för meddelandeköer misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>Lastbalanseraren har en server som inte är uppe</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>1 när lastbalanseraren rapporterade en server som uppe, öppen eller okontrollerad vid sin senaste mätpunkt i fönstret, annars 0. En server som inte är uppe tar ingen trafik.</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>Lastbalanserarens hälsokontroller misslyckades</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>Antalet hälsokontroller av en server som lastbalanseraren räknade som misslyckade i fönstret.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>En server svarar med fel</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>Andelen av en servers svar i fönstret som var 5xx, av dess 2xx- och 5xx-svar sammantaget. Utvärderas endast där det fanns minst tjugo svar.</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>Förfrågningar köade i lastbalanseraren</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet förfrågningar som lastbalanseraren hade i kö för en server vid en mätpunkt i fönstret. All kö betyder att servern inte hade någon ledig plats.</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>Ett mål kunde inte nås via lastbalanseraren</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>Andelen sonderingar via lastbalanseraren till ett mål som misslyckades i fönstret.</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>Anslutning via lastbalanseraren var långsam</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>Den längsta tid en sondering tog för att ansluta till ett mål via lastbalanseraren i fönstret. På ett lokalt nätverk tar en anslutning ungefär en millisekund.</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>Overlaynätverket är oense om en tjänst</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>Andelen mätpunkter i fönstret där de adresser som overlaynätverket slog upp för en tjänst skilde sig från adresserna till dess körande uppgifter. Trafik som skickas till en adress utan någon uppgift bakom hänger sig.</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Lastbalanserarens statusar har slutat mätas</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av lastbalanserarens statusar och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av lastbalanseraren och overlaynätverket kunde inte läsas</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av lastbalanseraren och overlaynätverket misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>Spärrade betalningar har passerat sin förfallotid</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>Antalet betalningar för en modell som fortfarande är spärrade trots att spärrperioden för det intervall som spärrade dem hade löpt ut vid fönstrets slut. Ingenting frisläpper eller avvisar dem av sig självt. Subjektet är modellen.</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av spärrade betalningar kunde inte läsas</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av spärrade betalningar misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>Anrop passerar den implicita asynkrona tidsgränsen</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>Andelen av en modells anrop på en nod i fönstret som passerade den implicita asynkrona tidsgränsen och besvarades med en huvudpost. Utvärderas endast där det fanns minst tjugo.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>Anrop misslyckades efter att anroparen fått svar</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>Antalet anrop av en modell på en nod i fönstret som överskred tidsgränsen för anroparen och sedan misslyckades i bakgrunden, så att transaktionen inte behandlades.</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>Ett modellanrop var mycket långsamt</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>Den längsta tid ett enskilt anrop av en modell tog på en nod i fönstret, mätt inuti motorn.</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>Modellanrop är långsamma i genomsnitt</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>Den genomsnittliga tid ett anrop av en modell tog på en nod i fönstret, mätt inuti motorn. Utvärderas endast där det fanns minst tjugo.</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>Anrop loggade långsamma steg</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>Antalet gånger ett steg i ett anrop av en modell på en nod tog längre tid än sitt varningströskelvärde i fönstret.</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>Asynkrona anrop hopar sig</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>Antalet asynkrona anrop som väntade på en nod vid den senaste mätpunkten i fönstret.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>Många anrop som överskridit tidsgränsen kördes fortfarande</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet anrop en nod hade igång i bakgrunden efter att de överskridit tidsgränsen för sin anropare, vid en mätpunkt i fönstret. En nod som inte hinner med samlar på sig sådana.</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>Skapandet av ärenden hopar sig</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>Antalet ärenden som väntade på att skapas på en nod vid den senaste mätpunkten i fönstret.</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>Aviseringar hopar sig</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>Antalet aviseringar som väntade på att skickas på en nod vid den senaste mätpunkten i fönstret.</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>Webhooks hopar sig</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>Antalet webhooks som väntade på att skickas på en nod vid den senaste mätpunkten i fönstret.</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>Taggning hopar sig</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>Antalet taggar som väntade på att skrivas på en nod vid den senaste mätpunkten i fönstret.</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Motorns modellräknare har slutat mätas</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av motorns modellräknare och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av motorns modellräknare kunde inte läsas</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av motorns modellräknare misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>En motornod har slutat rapportera</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>Sekunderna sedan en motornod senast rapporterade att den levde. Två minuter är plattformens egen tolerans för att betrakta en nod som levande. Utvärderas endast för ett fönster som slutar nu, och endast för noder som hörts av under den senaste timmen.</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>Modellsynkroniseringen registrerade fel</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>Antalet fel som registrerades medan motornoder läste in eller kompilerade modellkonfiguration i fönstret.</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av motornoder kunde inte läsas</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av motornoder misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>Förfrågningar slutar med fel</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>Andelen av de förfrågningar en nod hanterade i fönstret som slutade med ett fel. Utvärderas endast där det fanns minst femtio.</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>Callbacks överskrider tidsgränsen</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>Andelen callback-förfrågningar på en nod i fönstret som väntade på ett resultat tills de överskred tidsgränsen. Utvärderas endast där det fanns minst tio.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>Webbservern själv tog över en sekund att svara</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>Den längsta tid en nods webbserver tog att besvara en förfrågan till en route i fönstret, mätt av servern från att förfrågan anländer till att svaret skrivs. Den behöver ingen lastbalanserare. Där anropare får tidsgränsöverskridanden och detta förblir lågt går tiden förlorad innan förfrågan når noden eller efter att svaret har lämnat den. Routes som håller en ström öppen undantas.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>Webbservern är långsam i genomsnitt</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>Den genomsnittliga tid en nods webbserver tog att besvara en förfrågan till en route i fönstret, mätt av servern. Utvärderas endast där det fanns minst tjugo förfrågningar. Routes som håller en ström öppen undantas.</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>En route svarar med serverfel</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>Andelen av förfrågningarna till en route på en nod i fönstret som webbservern besvarade med en 5xx-status. Utvärderas endast där det fanns minst femtio.</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>Anslutningar köade i webbservern</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet anslutningar en nods webbserver hade accepterat men ännu inte börjat betjäna, vid en mätpunkt i fönstret. Anslutningar köar här när trådpoolen saknar ledig tråd för att starta dem, vilket anropare upplever som ett långsamt svar som serverns egna tidmätningar inte visar.</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>Förfrågningar köade i webbservern</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet förfrågningar en nods webbserver hade tagit emot på öppna anslutningar men ännu inte börjat betjäna, vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>Många förfrågningar pågick samtidigt</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet förfrågningar en nods webbserver betjänade i samma ögonblick, vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>HTTP-räknare har slutat mätas</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av HTTP-räknare och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av HTTP-räknare kunde inte läsas</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av HTTP-räknare misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>Databassessioner väntar på lås</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet databassessioner som väntade på ett lås vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>En databasfråga körde länge</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>Den längsta tid en fråga hade körts vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>Databasen upptäckte deadlocks</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>Antalet deadlocks som databasen upptäckte i fönstret.</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>En replik ligger efter primären</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>Det längsta en replik låg efter primären vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>Databasen läser från disk</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>Den lägsta andelen blockläsningar som databasen betjänade från minnet vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>Många databastransaktioner rullades tillbaka</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>Andelen av transaktionerna i fönstret som rullades tillbaka. Utvärderas endast där det fanns minst hundra.</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>En standby är långsam med uppspelning</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>Det längsta en standby låg efter med att spela upp det den hade tagit emot, vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>Databasen loggade fel</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>Antalet rader som databasen loggade på felnivå eller allvarligare i fönstret.</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Postgres-mått har slutat mätas</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av Postgres-mått och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av Postgres-mått kunde inte läsas</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av Postgres-mått misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>En nod är inte ansluten till cachen</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>1 när en nod var ansluten till cachen vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>Cachekommandon hopar sig</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet cachekommandon en nod hade skickat eller köat utan att ännu ha fått svar, vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>Cacheanslutningar misslyckades</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>Antalet gånger en anslutning från en nod till cachen misslyckades i fönstret.</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>Cacheklienten rapporterade interna fel</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>Antalet interna fel som en nods cacheklient rapporterade i fönstret.</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>Cachen är nära sin minnesgräns</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>Det mesta minne cachen använde vid en mätpunkt i fönstret som andel av dess gräns, där den har en.</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>Cachen avlägsnade nycklar</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>Antalet nycklar som cachen avlägsnade i brist på minne i fönstret. Avlägsnat tillstånd beräknas om eller går förlorat.</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>Cacheklienter är blockerade</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>Det högsta antalet klienter som var blockerade i väntan på cachen vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>Cachen loggade långsamma kommandon</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>Antalet kommandon som cachen loggade som långsamma i fönstret.</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>Cacheanslutningar bröts eller återställdes</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>Antalet avbrott och återställningar av cacheanslutningar som en nod registrerade i fönstret.</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>Ingen instans har RESP-hög tillgänglighet aktiverad</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>1 när någon instans hade RESP-orkestreraren påslagen för ett lager den kunde hantera vid en mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>Ingen ledare för RESP-orkestreraren</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>1 när en instans såg en ledare vid sin senaste mätpunkt i fönstret, annars 0. Utan ledare bildar eller reparerar ingenting lagret.</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>RESP-orkestrerarens etcd-kvorum är inte uppfyllt</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>1 när en instans hade etcd-kvorum vid sin senaste mätpunkt i fönstret, annars 0. Utan det kan ingen failover ske.</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>RESP-orkestrerarens observatörskvorum är inte uppfyllt</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>1 när tillräckligt många observatörer var levande för att förklara en primär död vid en instans senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>Cachen saknar redundans</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>1 när en instans inte såg någon replik som kunde ta över, eller ingen primär, vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>En cachereplik släpar efter</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>Det största antal byte en replik låg efter primären vid en mätpunkt för en instans i fönstret.</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>Cachen gjorde failover</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>Antalet failovers som RESP-orkestreraren startade i fönstret.</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>En failover av cachen förlorade skrivningar</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>Det uppskattade antalet byte skrivningar som förlorades vid de failovers som slutfördes i fönstret.</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>En failover av cachen hölls tillbaka</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>Antalet gånger RESP-orkestreraren avstod från en failover i fönstret.</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Mått för RESP-cachen har slutat mätas</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av mått för RESP-cachen och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av mått för RESP-cachen kunde inte läsas</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av mått för RESP-cachen misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>En etcd-medlem är inte frisk</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>1 när en etcd-medlem rapporterade sig som frisk vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>En etcd-medlem ser ingen ledare</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>1 när en etcd-medlem kunde se en ledare vid sin senaste mätpunkt i fönstret, annars 0. Utan ledare kan klustret inte avgöra vilken databasnod som är primär.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>Ledaren för etcd byttes</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>Antalet gånger en etcd-medlem såg ledaren bytas i fönstret.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>etcd har utlöst ett larm</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>Antalet larm en etcd-medlem hade utlöst vid sin senaste mätpunkt i fönstret.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>etcd har slut på utrymme och vägrar skrivningar</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>1 när en etcd-medlem hade larmet NOSPACE utlöst vid sin senaste mätpunkt i fönstret, annars 0. Databasklustret kan inte hålla ett ledarlås eller göra failover förrän larmet har avaktiverats.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>etcd-databasen växer mot sin kvot</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>Den största storleken på en etcd-medlems databas vid en mätpunkt i fönstret. Vid kvoten vägrar etcd skrivningar. Kontrollera att automatisk kompaktering körs och att kvoten har höjts.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>etcd-förslag misslyckades</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>Antalet förslag som en etcd-medlem inte lyckades genomföra i fönstret.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd är långsam att skriva till disk</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>Den högsta genomsnittliga tid en etcd-medlem tog för att skriva sin logg till disk vid en mätpunkt i fönstret. Långsam disk gör ledarval sannolika.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>En databasnod ligger långt efter</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>Det längsta en databasnod låg efter primären vid en mätpunkt i fönstret.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>En databasnod väntar på omstart</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>1 när en databasnod hade en konfigurationsändring som väntade på omstart vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>Databasklustret saknar ledarlås</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>1 när en databasnod såg klustret utan ledarlås vid sin senaste mätpunkt i fönstret, annars 0. Ingen nod är primär så länge detta gäller.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>Uppspelning är pausad på en databasnod</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>1 när uppspelningen var pausad på en databasnod vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>Databasklustret ändrade tillstånd</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>Antalet ändringar av roll, tillstånd eller tidslinje som databasklustret registrerade i fönstret, till exempel en failover.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>etcd-klustret ändrade tillstånd</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>Antalet ändringar av ledare, hälsa eller medlemskap som etcd-klustret registrerade i fönstret.</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Statusar för etcd och Patroni har slutat mätas</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av statusar för etcd och Patroni och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av statusar för etcd och Patroni kunde inte läsas</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av statusar för etcd och Patroni misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>En container startades om</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>Antalet gånger en container startades om i fönstret.</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>En container avslutades på grund av minnesbrist</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>1 när en container hade avslutats för att den fick slut på minne vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>En container är nära sin minnesgräns</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>Det mesta minne en container använde vid en mätpunkt i fönstret som andel av dess gräns.</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>En container är nära sin processgräns</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>Det högsta antalet processer och trådar en container hade vid en mätpunkt i fönstret som andel av dess gräns.</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>En container är inte frisk</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>1 när en container rapporterade sig som inte frisk vid sin senaste mätpunkt i fönstret, annars 0.</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Containermått har slutat mätas</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Sekunderna mellan den senast lagrade mätpunkten av containermått och fönstrets slut. Mätpunkter skrivs varje minut, så ett så långt uppehåll betyder att insamlaren har stannat eller inte kan skriva, och varje kontroll som läser dem är blind.</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av containermått kunde inte läsas</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av containermått misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>Arkiveraren loggade långsamma steg</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>Antalet gånger ett steg i arkiveringen av en modells transaktioner tog längre tid än sitt varningströskelvärde i fönstret.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Ett steg i arkiveraren var mycket långsamt</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>Den längsta tid ett steg i arkiveraren tog på en nod i fönstret. Subjektet är noden och stegets nummer.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>Skapandet av ärenden loggade långsamma steg</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>Antalet gånger ett steg i skapandet av ett ärende tog längre tid än sitt varningströskelvärde på en nod i fönstret.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Ett steg i skapandet av ärenden var mycket långsamt</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>Den längsta tid ett steg i skapandet av ett ärende tog på en nod i fönstret. Subjektet är noden och stegets nummer.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av räknare för arkiverare och skapande av ärenden kunde inte läsas</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av räknare för arkiverare och skapande av ärenden misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>Applikationen loggade fel</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>Antalet rader en nod loggade på felnivå eller allvarligare i fönstret.</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>En container skrev mycket till sin felström</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>Antalet rader en container skrev till sin felström i fönstret.</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av loggar kunde inte läsas</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av loggar misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>Brandväggen avvisar mycket trafik</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>Antalet förfrågningar som webbapplikationsbrandväggen matchade på en nod i fönstret.</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>Många inloggningar misslyckades</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>Antalet inloggningar som misslyckades i fönstret.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>Skannern för uppladdningar svarade inte. Uppladdningar avvisas.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>Antalet sonderingar av skannern för uppladdningar som misslyckades på en nod i fönstret.</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>Uppladdningar avvisades eftersom de inte kunde skannas</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>Antalet uppladdningar som avvisades på en nod i fönstret eftersom skannern var otillgänglig, för långsam, i felläge eller innehållet var för stort för den.</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>Skanningen efter skadlig kod avvisade uppladdningar</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>Antalet uppladdningar som en nod avvisade i fönstret eftersom skannern hittade ett hot eller blockerade innehållet.</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av säkerhetshändelser kunde inte läsas</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av säkerhetshändelser misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>Processer som startades i fönstret har en incident</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>Antalet instanser av en process som startades i fönstret och har en incident, vilket betyder att ett steg misslyckades och instansen har fastnat.</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av processer kunde inte läsas</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av processer misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>Körningar i Ask Jooby misslyckas</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>Andelen av de körningar i Ask Jooby som startades i fönstret som misslyckades. Utvärderas endast där det fanns minst fem.</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>Körningar i Ask Jooby spårade ur</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>Antalet körningar i Ask Jooby som startades i fönstret och vars hälsa nådde urspårad.</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>Kontrollerna av körningar i Ask Jooby kunde inte läsas</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>1 när kontrollerna av körningar i Ask Jooby misslyckades eller överskred tidsgränsen när de läste sina data, så ingen av dem utvärderades i den här körningen.</value>
+    </data>
+</root>

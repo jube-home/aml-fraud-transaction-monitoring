@@ -20,14 +20,14 @@ namespace Jube.Analytics.Datasets
             ([0x50, 0x4B, 0x03, 0x04], "ZIP archive"),
             ([0x50, 0x4B, 0x05, 0x06], "ZIP archive"),
             ([0x1F, 0x8B], "gzip data"),
-            ([0x42, 0x5A, 0x68], "bzip2 data"),
+            ([.. "BZh"u8], "bzip2 data"),
             ([0x37, 0x7A, 0xBC, 0xAF], "7z archive"),
-            ([0x52, 0x61, 0x72, 0x21], "RAR archive"),
+            ([.. "Rar!"u8], "RAR archive"),
             ([0xFD, 0x37, 0x7A, 0x58, 0x5A], "xz data"),
             ([0x28, 0xB5, 0x2F, 0xFD], "zstd data"),
-            ([0x25, 0x50, 0x44, 0x46], "PDF document"),
+            ([.. "%PDF"u8], "PDF document"),
             ([0xD0, 0xCF, 0x11, 0xE0], "legacy Office document"),
-            ([0x4D, 0x5A], "executable"),
+            ([.. "MZ"u8], "executable"),
             ([0x7F, 0x45, 0x4C, 0x46], "executable")
         ];
 

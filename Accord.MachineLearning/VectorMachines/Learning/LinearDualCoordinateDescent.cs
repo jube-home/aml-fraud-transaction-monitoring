@@ -345,7 +345,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         , ICloneable
 #endif
     {
-        private readonly int max_iter = 1000;
+        private const int max_iter = 1000;
 
         private double bias;
 
@@ -394,7 +394,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 eps = value;
@@ -424,8 +424,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             // Zero the weight vector
             bias = 0;
 
-            double[] diag;
-            var upper_bound = ComputeUpperBounds(c, out diag);
+            var upper_bound = ComputeUpperBounds(c, out var diag);
 
             var solver = new DualSvmSolver(kernel, x, y, w, Lagrange, diag, upper_bound, random, Token, max_iter, eps);
 
@@ -433,8 +432,8 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             solver.Optimize();
             bias = solver.Bias;
 
-            Model.Weights = new[] { 1.0 };
-            Model.SupportVectors = new[] { kernel.CreateVector(w) };
+            Model.Weights = [1.0];
+            Model.SupportVectors = [kernel.CreateVector(w)];
             Model.Threshold = bias;
         }
     }

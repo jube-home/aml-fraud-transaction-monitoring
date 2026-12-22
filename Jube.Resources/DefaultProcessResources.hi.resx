@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="decision-review.Name" xml:space="preserve">
+        <value>समीक्षा करें और निर्णय लें</value>
+    </data>
+    <data name="decision-review.Description" xml:space="preserve">
+        <value>अनुरोधकर्ता के अलावा एक व्यक्ति निर्णय अनुरोध की समीक्षा कर उसे स्वीकृत या अस्वीकृत करता है। सात दिन बिना समीक्षा के वह समाप्त हो जाता है।</value>
+    </data>
+    <data name="decision-two-reviews.Name" xml:space="preserve">
+        <value>दो समीक्षाएँ फिर निर्णय</value>
+    </data>
+    <data name="decision-two-reviews.Description" xml:space="preserve">
+        <value>दो अलग व्यक्ति क्रम से निर्णय अनुरोध की समीक्षा करते हैं; कोई भी अस्वीकार कर सकता है और लागू होने से पहले दोनों को स्वीकृत करना होगा।</value>
+    </data>
+    <data name="approval-review.Name" xml:space="preserve">
+        <value>बदलाव को मंज़ूरी दें</value>
+    </data>
+    <data name="approval-review.Description" xml:space="preserve">
+        <value>रचयिता के अलावा एक व्यक्ति मॉडल के बदलाव की समीक्षा कर सामान्य अनुमोदन सेवा से उसे स्वीकृत या अस्वीकृत करता है।</value>
+    </data>
+    <data name="escalate-on-breach.Name" xml:space="preserve">
+        <value>उल्लंघन पर एस्केलेट करें</value>
+    </data>
+    <data name="escalate-on-breach.Description" xml:space="preserve">
+        <value>जब केस चेकलिस्ट की कोई मद सेवा स्तर चूकती है, तो Administrator या Process Reviewer भूमिका का कार्य चार कार्य-घंटों में उल्लंघन की समीक्षा करता है।</value>
+    </data>
+    <data name="request-information.Name" xml:space="preserve">
+        <value>जानकारी माँगें</value>
+    </data>
+    <data name="request-information.Description" xml:space="preserve">
+        <value>एक कार्य केस की जानकारी माँगता है और उत्तर की प्रतीक्षा करता है; संदेश information-received समीक्षा शुरू करता है और तीन दिन चुप्पी पर अनुस्मारक शुरू होता है।</value>
+    </data>
+    <data name="triage-new-case.Name" xml:space="preserve">
+        <value>नए केस की छँटाई</value>
+    </data>
+    <data name="triage-new-case.Description" xml:space="preserve">
+        <value>नए केस की समीक्षा कतार को प्राथमिकता के अनुसार निर्णय तालिका review_routing में खोजता है और वरिष्ठ केसों के लिए छोटी समय-सीमा का कार्य बनाता है।</value>
+    </data>
+    <data name="platform-health-review.Name" xml:space="preserve">
+        <value>प्लेटफ़ॉर्म स्वास्थ्य समीक्षा</value>
+    </data>
+    <data name="platform-health-review.Description" xml:space="preserve">
+        <value>इस टेनेंट के लिए प्रोसेस इंजन के स्वास्थ्य के बारे में Process Observer एजेंट से पूछता है; उत्तर VERDICT: OK, DEGRADED या CRITICAL से शुरू होना चाहिए। Ask Jooby चालू होना चाहिए।</value>
+    </data>
+    <data name="review_routing.Name" xml:space="preserve">
+        <value>समीक्षा रूटिंग</value>
+    </data>
+    <data name="review_routing.Description" xml:space="preserve">
+        <value>निर्णय तालिका जो प्राथमिकता से केस की समीक्षा कतार तय करती है: 4 और ऊपर वरिष्ठ, शेष मानक। टेनेंट के अनुसार बदलें, फिर जमा कर मंज़ूर करें।</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Name" xml:space="preserve">
+        <value>प्रतिबंध मिलान पर निर्णय</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Description" xml:space="preserve">
+        <value>एक व्यक्ति तय करता है कि संभावित प्रतिबंध मिलान असली है या नहीं; पुष्ट मिलान की जाँच दूसरा व्यक्ति करता है। स्क्रीनिंग हिट वाले केस पर हाथ से शुरू करें।</value>
+    </data>
+    <data name="source-of-funds-request.Name" xml:space="preserve">
+        <value>धन के स्रोत का अनुरोध</value>
+    </data>
+    <data name="source-of-funds-request.Description" xml:space="preserve">
+        <value>ग्राहक से धन के स्रोत का प्रमाण माँगता है, उत्तर की प्रतीक्षा करता है या पाँच दिन बाद याद दिलाता है, फिर एक व्यक्ति आकलन करता है कि स्रोत स्पष्ट है या नहीं।</value>
+    </data>
+    <data name="enhanced-due-diligence.Name" xml:space="preserve">
+        <value>उन्नत उचित परिश्रम</value>
+    </data>
+    <data name="enhanced-due-diligence.Description" xml:space="preserve">
+        <value>उच्च जोखिम ग्राहक के अतिरिक्त साक्ष्य जुटाता है, जोखिम आँकता है और संबंध रखने, सीमित करने या समाप्त करने का निर्णय लेता है, समाप्ति से पहले वरिष्ठ स्वीकृति के साथ।</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Name" xml:space="preserve">
+        <value>प्रतिकूल मीडिया और PEP की समीक्षा</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Description" xml:space="preserve">
+        <value>एक व्यक्ति प्रतिकूल मीडिया या राजनीतिक जोखिम के स्क्रीनिंग निष्कर्षों की समीक्षा करता है, गंभीरता आँकता है और गंभीर होने पर वरिष्ठ स्वीकृति लेता है।</value>
+    </data>
+    <data name="periodic-kyc-refresh.Name" xml:space="preserve">
+        <value>ग्राहक विवरण का आवधिक नवीकरण</value>
+    </data>
+    <data name="periodic-kyc-refresh.Description" xml:space="preserve">
+        <value>समीक्षा तिथि आने पर नए दस्तावेज़ माँगता है, चौदह दिन बाद याद दिलाता है, फिर एक व्यक्ति प्रोफ़ाइल अपडेट करता है और जोखिम बदलने पर पर्यवेक्षक रेटिंग चुनता है।</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Name" xml:space="preserve">
+        <value>संदिग्ध गतिविधि रिपोर्ट दाखिल करें</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Description" xml:space="preserve">
+        <value>एक व्यक्ति रिपोर्ट का मसौदा बनाता है, दूसरा दाखिल करने के लिए स्वीकृत करता है, लौटाता है या दाखिल न करने का निर्णय लेता है; दाखिला एक दिन में दर्ज होता है।</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Name" xml:space="preserve">
+        <value>ग्राहक से कार्ड धोखाधड़ी की पुष्टि</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Description" xml:space="preserve">
+        <value>एक व्यक्ति चिह्नित कार्ड लेनदेन पर कार्डधारक से संपर्क करता है। इनकार पर कार्ड ब्लॉक होता है, उत्तर न मिलने पर दो घंटे बाद फिर प्रयास होता है और पुष्टि पर केस बंद होता है।</value>
+    </data>
+    <data name="chargeback-handling.Name" xml:space="preserve">
+        <value>चार्जबैक संभालें</value>
+    </data>
+    <data name="chargeback-handling.Description" xml:space="preserve">
+        <value>एक व्यक्ति चार्जबैक स्वीकार या विवादित करने का निर्णय लेता है, साक्ष्य जुटाता है, व्यापारी के उत्तर की प्रतीक्षा करता है और परिणाम तय करता है।</value>
+    </data>
+    <data name="dormant-account-reactivation.Name" xml:space="preserve">
+        <value>निष्क्रिय खाता पुनः सक्रिय करें</value>
+    </data>
+    <data name="dormant-account-reactivation.Description" xml:space="preserve">
+        <value>निष्क्रिय खाते पर गतिविधि के बाद एक व्यक्ति ग्राहक की पहचान सत्यापित करता है और पर्यवेक्षक पुनः सक्रियण स्वीकृत या अस्वीकृत करता है।</value>
+    </data>
+    <data name="model-change-control.Name" xml:space="preserve">
+        <value>मॉडल बदलाव नियंत्रित करें</value>
+    </data>
+    <data name="model-change-control.Description" xml:space="preserve">
+        <value>मॉडल बदलाव की स्वीकृति से पहले दो अलग व्यक्तियों द्वारा तकनीकी समीक्षा और फिर जोखिम स्वीकृति। बदलाव को मंज़ूरी दें की जगह मॉडल से जोड़ें।</value>
+    </data>
+    <data name="rule-tuning-approval.Name" xml:space="preserve">
+        <value>नियम ट्यूनिंग को मंज़ूरी</value>
+    </data>
+    <data name="rule-tuning-approval.Description" xml:space="preserve">
+        <value>नियम सीमा के प्रस्तावित बदलाव का बैकटेस्ट साक्ष्य दर्ज करता है, फिर पर्यवेक्षक स्वीकृत, अस्वीकृत या परीक्षण स्वीकृत करता है।</value>
+    </data>
+    <data name="case-qa-sampling.Name" xml:space="preserve">
+        <value>गुणवत्ता के लिए केस का नमूना</value>
+    </data>
+    <data name="case-qa-sampling.Description" xml:space="preserve">
+        <value>पर्यवेक्षक नमूना केस को मानक से आँकता है और कमी होने पर केस सुधारा जाता है या दिया गया प्रशिक्षण दर्ज होता है।</value>
+    </data>
+    <data name="alert-backlog-escalation.Name" xml:space="preserve">
+        <value>अनुत्तरित अलर्ट को एस्केलेट करें</value>
+    </data>
+    <data name="alert-backlog-escalation.Description" xml:space="preserve">
+        <value>इस प्रशिक्षण प्रति में अलर्ट दो मिनट में उठाया जाना चाहिए। तीस मिनट बाद पर्यवेक्षक उसे पुनः सौंपता या एस्केलेट करता है।</value>
+    </data>
+    <data name="payment-hold-decision.Name" xml:space="preserve">
+        <value>रोके गए भुगतान पर निर्णय</value>
+    </data>
+    <data name="payment-hold-decision.Description" xml:space="preserve">
+        <value>केस के रोके गए भुगतान सूचीबद्ध करता है, फिर दो अलग व्यक्ति भुगतान जारी करने या मना करने के अनुरोध की समीक्षा करते हैं; दोनों को स्वीकृत करना होगा।</value>
+    </data>
+    <data name="intake-form-routing.Name" xml:space="preserve">
+        <value>इनटेक फ़ॉर्म फिर रूटिंग</value>
+    </data>
+    <data name="intake-form-routing.Description" xml:space="preserve">
+        <value>एक व्यक्ति केस पर इनटेक फ़ॉर्म भरता है। उत्तर प्रोसेस चर बनते हैं और तय करते हैं कि केस एक घंटे में तत्काल या एक दिन में सामान्य समीक्षा पाए।</value>
+    </data>
+    <data name="case-evidence-snapshot.Name" xml:space="preserve">
+        <value>साक्ष्य स्नैपशॉट लें</value>
+    </data>
+    <data name="case-evidence-snapshot.Description" xml:space="preserve">
+        <value>केस का सारांश पढ़ता है और बिना किसी व्यक्ति के समान केस खोजता है, ताकि केस में दर्ज रहे कि Jube क्या जानता था। कुछ सेकंड में समाप्त होता है।</value>
+    </data>
+    <data name="case-summary-by-language-model.Name" xml:space="preserve">
+        <value>भाषा मॉडल से केस का सारांश</value>
+    </data>
+    <data name="case-summary-by-language-model.Description" xml:space="preserve">
+        <value>नए केस के लिए भाषा मॉडल से छोटा सारांश और तात्कालिकता माँगता है और तात्कालिक केस पर्यवेक्षक को देता है। Case created घटना से जोड़ें।</value>
+    </data>
+</root>

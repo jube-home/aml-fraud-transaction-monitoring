@@ -12,7 +12,9 @@
  */
 
 using System.ComponentModel;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Engine.AdvancedAnalytics.Anomaly;
@@ -36,15 +38,15 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         private readonly AdvancedAnalyticsOperationRunner runner;
         private readonly AdvancedAnalyticsTrainingRunRepository runs;
         private readonly AdvancedAnalyticsMahalanobisAnomalyTrainingValidator validator;
-        private readonly AdvancedAnalyticsTrainedModelVersionRepository versions;
+        private readonly AskJoobyAnalyticsTrainedModelVersionRepository versions;
 
         private AdvancedAnalyticsMahalanobisAnomalyTrainingService(AdvancedAnalyticsOperationRunner runner)
         {
             this.runner = runner;
             var tenant = runner.TenantRegistryId;
             var user = runner.UserName;
-            var instances = new AdvancedAnalyticsInstanceRepository(runner.DbContext, tenant, user);
-            versions = new AdvancedAnalyticsTrainedModelVersionRepository(runner.DbContext, tenant, user);
+            var instances = new AskJoobyAnalyticsInstanceRepository(runner.DbContext, tenant, user);
+            versions = new AskJoobyAnalyticsTrainedModelVersionRepository(runner.DbContext, tenant, user);
             runs = new AdvancedAnalyticsTrainingRunRepository(runner.DbContext, tenant, user);
 
             validator = new AdvancedAnalyticsMahalanobisAnomalyTrainingValidator(runner.Strings,
@@ -52,9 +54,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         }
 
         internal Func<double[][], int[]?, string[], MahalanobisAnomalyOptions, CancellationToken,
-            MahalanobisAnomalyResult> Trainer { get; set; } =
-            (inputs, labels, names, options, token) =>
-                MahalanobisAnomalyTrainer.Train(inputs, labels, names, options, token);
+            MahalanobisAnomalyResult> Trainer { get; set; } = MahalanobisAnomalyTrainer.Train;
 
         public static Task<AdvancedAnalyticsMahalanobisAnomalyTrainingService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
@@ -91,6 +91,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             return runner.RunAsync("SubmitTraining", async op =>
             {
                 ArgumentNullException.ThrowIfNull(request);
+                request.ModelName = TokenName.Escape(request.ModelName);
 
                 runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.trainingOnly,
                     "SubmitTraining", AdvancedAnalyticsTrainingResources.PermissionDenied);
@@ -122,7 +123,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
                 var run = await runs.InsertAsync(new Jube.Data.Poco.AdvancedAnalyticsTrainingRun
                 {
-                    AdvancedAnalyticsInstanceId = request.AdvancedAnalyticsInstanceId,
+                    AskJoobyAnalyticsInstanceId = request.AskJoobyAnalyticsInstanceId,
                     KindId = AdvancedAnalyticsKind.AnomalyDetector,
                     ModelKindId = AdvancedAnalyticsModelKind.MahalanobisAnomalyPipeline,
                     JobMode = AdvancedAnalyticsJobMode.Batch,
@@ -130,10 +131,12 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     Arguments = arguments.ToJson()
                 }, token).ConfigureAwait(false);
 
+                JobWakeSignal.Signal(JobWakeNames.AdvancedAnalyticsTraining);
+
                 op.Entity(run.Id);
                 op.Created();
 
-                runner.Info($"AdvancedAnalyticsTrainedModel.SubmitMahalanobisAnomalyTraining: run {run.Id} queued " +
+                runner.Info($"AskJoobyAnalyticsTrainedModel.SubmitMahalanobisAnomalyTraining: run {run.Id} queued " +
                             $"rows={arguments.Rows} labelled={request.Labels != null} user={runner.UserName}");
 
                 return new AdvancedAnalyticsTrainingSubmissionDto
@@ -141,8 +144,9 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     RunId = run.Id,
                     RunGuid = run.Guid,
                     Status = AdvancedAnalyticsStatus.Pending,
-                    HowToPoll = "Read the run status with this run id until Status is Succeeded, Failed or " +
-                                "Cancelled, then read the run result. Nothing has been trained yet."
+                    HowToPoll = "Read the run result with this run id: that call waits for the run to finish. If it " +
+                                "comes back unfinished the run is still training, so read the run status or the " +
+                                "run result again. Nothing has been trained yet."
                 };
             });
         }
@@ -191,6 +195,14 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         [Description("Reads the result of a finished Mahalanobis anomaly training run: its status and, once it " +
                      "Succeeded, the version it produced and the complete evidence needed to decide on promotion. " +
                      "Needs the Advanced Analytics permission.")]
+        public Task WaitForRunAsync(int runId, int waitSeconds, CancellationToken token = default)
+        {
+            runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.analyticsOnly, "WaitForRun",
+                AdvancedAnalyticsTrainingResources.PermissionDenied);
+
+            return AdvancedAnalyticsTrainingRunWait.UntilTerminalAsync(runs, runId, waitSeconds, token);
+        }
+
         public Task<AdvancedAnalyticsMahalanobisAnomalyTrainingRunResultDto> GetRunResultAsync(
             [Description("Numeric identifier of the training run.")]
             int runId,
@@ -224,7 +236,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     return dto;
                 }
 
-                dto.TrainedModelId = version.AdvancedAnalyticsTrainedModelId;
+                dto.TrainedModelId = version.AskJoobyAnalyticsTrainedModelId;
                 dto.TrainedModelVersionId = version.Id;
                 dto.VersionNumber = version.VersionNumber;
                 dto.Run.TrainedModelVersionId = version.Id;
@@ -256,7 +268,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             {
                 op.Updated();
 
-                runner.Info($"AdvancedAnalyticsTrainedModel.CancelMahalanobisAnomalyTrainingRun: run {runId} " +
+                runner.Info($"AskJoobyAnalyticsTrainedModel.CancelMahalanobisAnomalyTrainingRun: run {runId} " +
                             $"{outcome} user={runner.UserName}");
             }
 
@@ -280,18 +292,18 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             if (includeDetail)
             {
                 parameters = ParametersOf(run.Arguments);
+            }
 
-                if (run.StatusId == AdvancedAnalyticsStatus.Succeeded)
-                {
-                    versionId = (await versions.GetByRunIdAsync(run.Id, token).ConfigureAwait(false))?.Id;
-                }
+            if (includeDetail && run.StatusId == AdvancedAnalyticsStatus.Succeeded)
+            {
+                versionId = (await versions.GetByRunIdAsync(run.Id, token).ConfigureAwait(false))?.Id;
             }
 
             return new AdvancedAnalyticsTrainingRunStatusDto
             {
                 RunId = run.Id,
                 RunGuid = run.Guid,
-                AdvancedAnalyticsInstanceId = run.AdvancedAnalyticsInstanceId,
+                AskJoobyAnalyticsInstanceId = run.AskJoobyAnalyticsInstanceId,
                 Status = run.StatusId,
                 JobMode = run.JobMode,
                 ElapsedSeconds = Math.Max(0, (end - start).TotalSeconds),

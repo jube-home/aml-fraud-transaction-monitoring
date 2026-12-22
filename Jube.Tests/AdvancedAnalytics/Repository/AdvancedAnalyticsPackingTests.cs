@@ -18,6 +18,7 @@ using Jube.Analytics.Datasets;
 
 namespace Jube.Test.AdvancedAnalytics.Repository
 {
+    [Trait("Category", "Unit")]
     public sealed class AdvancedAnalyticsPackingTests
     {
         [Fact]
@@ -31,7 +32,7 @@ namespace Jube.Test.AdvancedAnalytics.Repository
         [Fact]
         public void UnpackRejectsUnknownVersionAndRaggedLength()
         {
-            var unknown = () => AdvancedAnalyticsPacking.Unpack(new byte[8], 2);
+            var unknown = () => AdvancedAnalyticsPacking.Unpack(new byte[8], AdvancedAnalyticsPacking.MetadataVersion + 1);
             var ragged = () => AdvancedAnalyticsPacking.Unpack(new byte[7], AdvancedAnalyticsPacking.CurrentVersion);
 
             unknown.Should().Throw<NotSupportedException>();

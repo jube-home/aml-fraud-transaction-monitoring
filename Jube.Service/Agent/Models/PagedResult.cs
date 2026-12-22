@@ -19,6 +19,10 @@
 namespace Jube.Service.Agent.Models
 {
     using System.Collections.Generic;
+    using System.ComponentModel;
 
-    public sealed record PagedResult<T>(IReadOnlyList<T> Items);
+    public sealed record PagedResult<T>(
+        [property:
+            Description("The rows of this page, in the order the list operation defines; empty when there are none.")]
+        IReadOnlyList<T> Items);
 }

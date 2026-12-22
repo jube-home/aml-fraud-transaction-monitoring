@@ -99,7 +99,7 @@ public static class ModelPayloads
         .. headerAndControlSeeds, .. formulaSeeds
     ];
 
-    public static IReadOnlyList<string> RuleText { get; } = ruleSeeds;
+    public static IReadOnlyList<string> RuleText => ruleSeeds;
 
     public static IReadOnlyList<string> Structured { get; } =
     [
@@ -108,9 +108,9 @@ public static class ModelPayloads
         new string('[', 5000) + new string(']', 5000),
         string.Concat(Enumerable.Repeat("Not ", 5000)) + "True",
         string.Concat(Enumerable.Repeat("If True Then ", 2000)),
-        new string('\n', 20000),
+        new('\n', 20000),
         string.Concat(Enumerable.Repeat("e\u0301", 10000)),
-        new string('\u202e', 1000),
+        new('\u202e', 1000),
         string.Concat(Enumerable.Repeat("a=b;", 10000)),
         "\"" + new string('\\', 4000) + "\"",
         string.Concat(Enumerable.Repeat("%00", 3000))

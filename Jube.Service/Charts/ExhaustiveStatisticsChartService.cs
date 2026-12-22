@@ -82,19 +82,22 @@ namespace Jube.Service.Charts
         {
             var variables = await inner.GetAsync(exhaustiveSearchInstanceId, null, token).ConfigureAwait(false);
 
-            return variables.Select(variable => new ExhaustiveStatisticsChartGridItem
-            {
-                VariableId = variable.Id,
-                Svg = view switch
+            return
+            [
+                .. variables.Select(variable => new ExhaustiveStatisticsChartGridItem
                 {
-                    MonteCarloView => ExhaustiveStatisticsChartRenderer.MonteCarlo(variable, counts,
-                        id: Id("mc", exhaustiveSearchInstanceId, variable.Id, false)),
-                    SummaryView => ExhaustiveStatisticsChartRenderer.MonteCarloSummary(variable,
-                        id: Id("ms", exhaustiveSearchInstanceId, variable.Id, false)),
-                    _ => ExhaustiveStatisticsChartRenderer.VariableClasses(variable, counts,
-                        id: Id("vc", exhaustiveSearchInstanceId, variable.Id, false))
-                }
-            }).ToList();
+                    VariableId = variable.Id,
+                    Svg = view switch
+                    {
+                        MonteCarloView => ExhaustiveStatisticsChartRenderer.MonteCarlo(variable, counts,
+                            id: Id("mc", exhaustiveSearchInstanceId, variable.Id, false)),
+                        SummaryView => ExhaustiveStatisticsChartRenderer.MonteCarloSummary(variable,
+                            id: Id("ms", exhaustiveSearchInstanceId, variable.Id, false)),
+                        _ => ExhaustiveStatisticsChartRenderer.VariableClasses(variable, counts,
+                            id: Id("vc", exhaustiveSearchInstanceId, variable.Id, false))
+                    }
+                })
+            ];
         }
 
         private async Task<ExhaustiveSearchInstanceVariableStatisticsDto?> GetOneAsync(int exhaustiveSearchInstanceId,

@@ -12,8 +12,7 @@ invocation, and an Activation Rule is where they meet: a model produces a score,
 score matters. This page lays out how to use a model score in an Activation Rule, how to choose the threshold, and when
 a model is the right tool and a rule is not.
 
-It is a cross-cutting topic, not a detection class of the [Rule Taxonomy](index.html). A model score is an
-*input*
+It is a cross-cutting topic, not a detection class of the [Rule Taxonomy](index.html). A model score is an *input*
 to a rule, in the same way as a TTL Counter or a Dictionary value, and is compared like any other number, as set out in
 the
 [Rule Authoring Methodology](RuleAuthoringMethodology.html).

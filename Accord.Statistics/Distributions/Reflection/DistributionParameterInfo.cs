@@ -55,14 +55,12 @@ namespace Accord.Statistics.Distributions.Reflection
             ParameterInfo = parameterInfo;
             IsBuildable = true;
 
-            DoubleRange range;
-            if (!TryGetRange(parameterInfo, out range))
+            if (!TryGetRange(parameterInfo, out var range))
             {
                 IsBuildable = false;
             }
 
-            double value;
-            if (!TryGetDefault(parameterInfo, out value))
+            if (!TryGetDefault(parameterInfo, out var value))
             {
                 IsBuildable = false;
             }
@@ -158,8 +156,7 @@ namespace Accord.Statistics.Distributions.Reflection
                 return true;
             }
 
-            DoubleRange range;
-            if (!TryGetRange(parameter, out range))
+            if (!TryGetRange(parameter, out var range))
             {
                 value = 0;
                 return false;
@@ -169,12 +166,12 @@ namespace Accord.Statistics.Distributions.Reflection
 
             value = 0;
 
-            if (a is PositiveAttribute || a is PositiveIntegerAttribute)
+            if (a is PositiveAttribute or PositiveIntegerAttribute)
             {
                 value = 1;
             }
 
-            else if (a is NegativeAttribute || a is NegativeIntegerAttribute)
+            else if (a is NegativeAttribute or NegativeIntegerAttribute)
             {
                 value = -1;
             }
@@ -204,7 +201,7 @@ namespace Accord.Statistics.Distributions.Reflection
         /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public override string ToString()
         {
-            return string.Format("{0} ({1}-{2}, default: {3})", Name, Range.Min, Range.Max, DefaultValue);
+            return $"{Name} ({Range.Min}-{Range.Max}, default: {DefaultValue})";
         }
     }
 }

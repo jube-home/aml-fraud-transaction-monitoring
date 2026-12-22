@@ -28,9 +28,12 @@ namespace Jube.Test.Reporting
         [Fact]
         public void AssertSelectOnlyAllowsAPlainSelect()
         {
-            var act = () => PostgresSqlValidator.AssertSelectOnly("SELECT 1");
-            var exception = Record.Exception(act);
+            var exception = Record.Exception(Act);
             Assert.Null(exception);
+
+            return;
+
+            void Act() => PostgresSqlValidator.AssertSelectOnly("SELECT 1");
         }
 
         [Fact]
@@ -117,11 +120,13 @@ namespace Jube.Test.Reporting
         {
             var allowed = new Dictionary<string, string> { ["Case"] = CaseTemplate };
 
-            var act = () => PostgresSqlValidator.RewriteTableReferences(
-                "SELECT * FROM \"UserRegistry\"", allowed);
-
-            var ex = Assert.Throws<InvalidOperationException>(act);
+            var ex = Assert.Throws<InvalidOperationException>(Act);
             Assert.Contains("UserRegistry", ex.Message);
+
+            return;
+
+            string Act() => PostgresSqlValidator.RewriteTableReferences(
+                "SELECT * FROM \"UserRegistry\"", allowed);
         }
 
         [Fact]
@@ -129,11 +134,13 @@ namespace Jube.Test.Reporting
         {
             var allowed = new Dictionary<string, string> { ["Case"] = CaseTemplate };
 
-            var act = () => PostgresSqlValidator.RewriteTableReferences(
-                "SELECT * FROM \"Case\" WHERE \"Id\" IN (SELECT \"Id\" FROM \"UserRegistry\")", allowed);
-
-            var ex = Assert.Throws<InvalidOperationException>(act);
+            var ex = Assert.Throws<InvalidOperationException>(Act);
             Assert.Contains("UserRegistry", ex.Message);
+
+            return;
+
+            string Act() => PostgresSqlValidator.RewriteTableReferences(
+                "SELECT * FROM \"Case\" WHERE \"Id\" IN (SELECT \"Id\" FROM \"UserRegistry\")", allowed);
         }
 
         [Fact]
@@ -141,10 +148,12 @@ namespace Jube.Test.Reporting
         {
             var allowed = new Dictionary<string, string> { ["Case"] = CaseTemplate };
 
-            var act = () => PostgresSqlValidator.RewriteTableReferences(
-                "SELECT * FROM \"Case\" c JOIN \"CaseNote\" cn ON cn.\"CaseId\" = c.\"Id\"", allowed);
+            Assert.Throws<InvalidOperationException>(Act);
 
-            Assert.Throws<InvalidOperationException>(act);
+            return;
+
+            string Act() => PostgresSqlValidator.RewriteTableReferences(
+                "SELECT * FROM \"Case\" c JOIN \"CaseNote\" cn ON cn.\"CaseId\" = c.\"Id\"", allowed);
         }
 
         [Fact]
@@ -152,10 +161,12 @@ namespace Jube.Test.Reporting
         {
             var allowed = new Dictionary<string, string> { ["Case"] = CaseTemplate };
 
-            var act = () => PostgresSqlValidator.RewriteTableReferences(
-                "WITH x AS (SELECT * FROM \"UserRegistry\") SELECT * FROM \"Case\", x", allowed);
+            Assert.Throws<InvalidOperationException>(Act);
 
-            Assert.Throws<InvalidOperationException>(act);
+            return;
+
+            string Act() => PostgresSqlValidator.RewriteTableReferences(
+                "WITH x AS (SELECT * FROM \"UserRegistry\") SELECT * FROM \"Case\", x", allowed);
         }
 
         [Fact]
@@ -175,10 +186,12 @@ namespace Jube.Test.Reporting
         {
             var allowed = new Dictionary<string, string> { ["Case"] = CaseTemplate };
 
-            var act = () => PostgresSqlValidator.RewriteTableReferences(
-                "DELETE FROM \"Case\" WHERE \"Id\" = 1", allowed);
+            Assert.Throws<InvalidOperationException>(Act);
 
-            Assert.Throws<InvalidOperationException>(act);
+            return;
+
+            string Act() => PostgresSqlValidator.RewriteTableReferences(
+                "DELETE FROM \"Case\" WHERE \"Id\" = 1", allowed);
         }
 
         [Fact]

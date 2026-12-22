@@ -74,6 +74,7 @@ namespace Jube.Service.Charts
             var positive = Edges(variable.PositiveBins);
 
             if (negative != null && positive != null && negative.Length == positive.Length &&
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 negative.Zip(positive).All(p => p.First == p.Second))
             {
                 var builder = Chart.Histogram()
@@ -301,15 +302,13 @@ namespace Jube.Service.Charts
 
         public static double[]? Edges(IReadOnlyList<ExhaustiveSearchInstanceVariableStatisticsBinDto> bins)
         {
-            if (bins.Count == 0)
+            switch (bins.Count)
             {
-                return null;
-            }
-
-            if (bins.Count == 1 && !(bins[0].End > bins[0].Start) && double.IsFinite(bins[0].Start) &&
-                double.IsFinite(bins[0].End))
-            {
-                return [bins[0].Start - 0.5, bins[0].Start + 0.5];
+                case 0:
+                    return null;
+                case 1 when !(bins[0].End > bins[0].Start) && double.IsFinite(bins[0].Start) &&
+                            double.IsFinite(bins[0].End):
+                    return [bins[0].Start - 0.5, bins[0].Start + 0.5];
             }
 
             var edges = new double[bins.Count + 1];
@@ -340,7 +339,7 @@ namespace Jube.Service.Charts
 
         private static double[] Counts(IEnumerable<ExhaustiveSearchInstanceVariableStatisticsBinDto> bins)
         {
-            return bins.Select(b => (double)b.Frequency).ToArray();
+            return [.. bins.Select(b => (double)b.Frequency)];
         }
 
         private static double[] Standardised(ExhaustiveSearchInstanceVariableStatisticsSummaryDto? summary,

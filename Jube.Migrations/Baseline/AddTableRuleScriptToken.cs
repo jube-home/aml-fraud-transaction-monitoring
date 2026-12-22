@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220429125016)]
-    public class AddTableRuleScriptToken : Migration
+    public class AddTableRuleScriptToken : AnnouncedMigration
     {
         public override void Up()
         {

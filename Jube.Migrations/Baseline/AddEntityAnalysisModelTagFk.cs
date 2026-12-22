@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220621092200)]
-    public class AddEntityAnalysisModelTagFk : Migration
+    public class AddEntityAnalysisModelTagFk : AnnouncedMigration
     {
         public override void Up()
         {

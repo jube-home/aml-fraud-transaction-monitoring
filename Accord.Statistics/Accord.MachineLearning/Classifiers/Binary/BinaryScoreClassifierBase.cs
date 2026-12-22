@@ -97,7 +97,7 @@ namespace Accord.MachineLearning
         /// </returns>
         public override bool Decide(TInput input)
         {
-            return Decide(new[] { input }, new bool[1])[0];
+            return Decide([input], new bool[1])[0];
         }
 
         // with class index
@@ -264,7 +264,7 @@ namespace Accord.MachineLearning
         /// <param name="input">The input vector.</param>
         public double Score(TInput input)
         {
-            return Score(new[] { input })[0];
+            return Score([input])[0];
         }
 
         /// <summary>
@@ -310,7 +310,7 @@ namespace Accord.MachineLearning
         /// </param>
         public double[] Scores(TInput input, double[] result)
         {
-            return Scores(new[] { input }, new[] { result })[0];
+            return Scores([input], [result])[0];
         }
 
         /// <summary>
@@ -351,7 +351,7 @@ namespace Accord.MachineLearning
         public double Score(TInput input, out bool decision)
         {
             var d = new bool[1];
-            var s = Score(new[] { input }, ref d)[0];
+            var s = Score([input], ref d)[0];
             decision = d[0];
             return s;
         }
@@ -359,7 +359,7 @@ namespace Accord.MachineLearning
         double IMulticlassOutScoreClassifier<TInput, double>.Score(TInput input, out double decision)
         {
             var d = new bool[1];
-            var s = Score(new[] { input }, ref d)[0];
+            var s = Score([input], ref d)[0];
             decision = d[0].ToZeroOne();
             return s;
         }
@@ -367,7 +367,7 @@ namespace Accord.MachineLearning
         double IMulticlassOutScoreClassifier<TInput, int>.Score(TInput input, out int decision)
         {
             var d = new bool[1];
-            var s = Score(new[] { input }, ref d)[0];
+            var s = Score([input], ref d)[0];
             decision = d[0].ToZeroOne();
             return s;
         }
@@ -426,7 +426,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = Scores(new[] { input }, ref d, r)[0];
+            var s = Scores([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -436,7 +436,7 @@ namespace Accord.MachineLearning
         {
             var d = new double[1];
             var r = new[] { result };
-            var s = Scores(new[] { input }, ref d, r)[0];
+            var s = Scores([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -445,7 +445,7 @@ namespace Accord.MachineLearning
         {
             var d = new int[1];
             var r = new[] { result };
-            var s = Scores(new[] { input }, ref d, r)[0];
+            var s = Scores([input], ref d, r)[0];
             decision = d[0];
             return s;
         }
@@ -455,7 +455,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = Scores(new[] { input }, ref d, r)[0];
+            var s = Scores([input], ref d, r)[0];
             Vector.OneHot(d[0], decision);
             return s;
         }
@@ -464,7 +464,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = Scores(new[] { input }, ref d, r)[0];
+            var s = Scores([input], ref d, r)[0];
             Vector.OneHot(d[0], decision);
             return s;
         }
@@ -474,7 +474,7 @@ namespace Accord.MachineLearning
         {
             var d = new bool[1];
             var r = new[] { result };
-            var s = Scores(new[] { input }, ref d, r)[0];
+            var s = Scores([input], ref d, r)[0];
             Vector.OneHot(d[0], decision);
             return s;
         }

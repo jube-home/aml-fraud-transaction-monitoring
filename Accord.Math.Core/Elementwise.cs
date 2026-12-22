@@ -85,7 +85,7 @@ namespace Accord.Math
         {
             if (a.Length != b.Length)
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
         }
 
@@ -94,12 +94,12 @@ namespace Accord.Math
         {
             if (a.Length != b.Length)
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (a.Length != result.Length)
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -108,7 +108,7 @@ namespace Accord.Math
         {
             if (a.Length != result.Length)
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -117,7 +117,7 @@ namespace Accord.Math
         {
             if (b.Length != result.Length)
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -126,7 +126,7 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b) || cols(a) != cols(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
         }
 
@@ -135,7 +135,7 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b) || cols(a) != cols(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
         }
 
@@ -144,12 +144,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b) || cols(a) != cols(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -158,12 +158,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b) || cols(a) != cols(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -174,20 +174,20 @@ namespace Accord.Math
             {
                 if (cols(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -198,20 +198,20 @@ namespace Accord.Math
             {
                 if (cols(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -222,20 +222,20 @@ namespace Accord.Math
             {
                 if (cols(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -246,20 +246,20 @@ namespace Accord.Math
             {
                 if (cols(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -270,20 +270,20 @@ namespace Accord.Math
             {
                 if (cols(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -294,20 +294,20 @@ namespace Accord.Math
             {
                 if (cols(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(a) != rows(b))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -318,20 +318,20 @@ namespace Accord.Math
             {
                 if (cols(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -342,20 +342,20 @@ namespace Accord.Math
             {
                 if (cols(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
             else
             {
                 if (rows(b) != rows(a))
                 {
-                    throw new DimensionMismatchException("b");
+                    throw new DimensionMismatchException(nameof(b));
                 }
             }
 
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -364,12 +364,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -378,12 +378,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -392,12 +392,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (rows(a) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -406,12 +406,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(b))
             {
-                throw new DimensionMismatchException("b");
+                throw new DimensionMismatchException(nameof(b));
             }
 
             if (rows(a) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -420,7 +420,7 @@ namespace Accord.Math
         {
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -429,7 +429,7 @@ namespace Accord.Math
         {
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -438,7 +438,7 @@ namespace Accord.Math
         {
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -447,7 +447,7 @@ namespace Accord.Math
         {
             if (rows(b) != rows(result) || cols(b) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -456,7 +456,7 @@ namespace Accord.Math
         {
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -465,7 +465,7 @@ namespace Accord.Math
         {
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -474,12 +474,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(c) || cols(a) != cols(c))
             {
-                throw new DimensionMismatchException("c");
+                throw new DimensionMismatchException(nameof(c));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -488,12 +488,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(c) || cols(a) != cols(c))
             {
-                throw new DimensionMismatchException("c");
+                throw new DimensionMismatchException(nameof(c));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
 
@@ -502,12 +502,12 @@ namespace Accord.Math
         {
             if (rows(a) != rows(c) || cols(a) != cols(c))
             {
-                throw new DimensionMismatchException("c");
+                throw new DimensionMismatchException(nameof(c));
             }
 
             if (rows(a) != rows(result) || cols(a) != cols(result))
             {
-                throw new DimensionMismatchException("result");
+                throw new DimensionMismatchException(nameof(result));
             }
         }
     }

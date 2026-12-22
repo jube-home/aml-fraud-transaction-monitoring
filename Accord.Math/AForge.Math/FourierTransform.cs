@@ -337,7 +337,7 @@ namespace Accord.Math
         // Get array, indicating which data members should be swapped before FFT
         private static int[] GetReversedBits(int numberOfBits)
         {
-            if (numberOfBits < minBits || numberOfBits > maxBits)
+            if (numberOfBits is < minBits or > maxBits)
             {
                 throw new ArgumentOutOfRangeException();
             }
@@ -357,7 +357,7 @@ namespace Accord.Math
                     for (var j = 0; j < numberOfBits; j++)
                     {
                         newBits = (newBits << 1) | (oldBits & 1);
-                        oldBits = oldBits >> 1;
+                        oldBits >>= 1;
                     }
 
                     rBits[i] = newBits;

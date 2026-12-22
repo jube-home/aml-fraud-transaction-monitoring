@@ -18,12 +18,15 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.ResponseTime
 {
+    using MessagePack;
+
+    [MessagePackObject]
     public class ResponseTimePipelineEntry
     {
-        public string Stage { get; set; }
-        public long ElapsedMicroseconds { get; set; }
-        public long DurationMicroseconds { get; set; }
-        public long AllocatedBytes { get; set; }
-        public int ThreadId { get; set; }
+        [Key(0)] public string Stage { get; set; }
+        [Key(1)] public long ElapsedMicroseconds { get; set; }
+        [Key(2)] public long DurationMicroseconds { get; set; }
+        [Key(3)] public long AllocatedBytes { get; set; }
+        [Key(4)] public int ThreadId { get; set; }
     }
 }

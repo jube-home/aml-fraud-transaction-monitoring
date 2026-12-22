@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class MockArchiveRepository(DbContext dbContext)
@@ -28,11 +29,13 @@ namespace Jube.Data.Repository
             return dbContext.InsertAsync(model, token: token);
         }
 
-        public async Task<IEnumerable<string>> GetJsonByEntityAnalysisModelIdRandomLimitAsync(int entityAnalysisModelId, int limit, CancellationToken token = default)
+        public async Task<IEnumerable<string>> GetJsonByEntityAnalysisModelIdRandomLimitAsync(int entityAnalysisModelId,
+            int limit, CancellationToken token = default)
         {
             return await dbContext.MockArchive
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId)
-                .OrderBy(o => o.EntityAnalysisModelInstanceEntryGuid).Select(s => s.Json).Take(limit).ToListAsync(token).ConfigureAwait(false);
+                .OrderBy(o => o.EntityAnalysisModelInstanceEntryGuid).Select(s => s.Json).Take(limit).ToListAsync(token)
+                .ConfigureAwait(false);
         }
 
         public Task<int> GetLoadedCountAsync(int entityAnalysisModelId, CancellationToken token = default)

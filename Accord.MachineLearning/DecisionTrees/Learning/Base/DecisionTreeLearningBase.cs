@@ -82,7 +82,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The height must be greater than or equal to zero.");
                 }
 
@@ -103,7 +103,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The height must be greater than or equal to zero.");
                 }
 
@@ -133,7 +133,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The number of times must be greater than or equal to zero.");
                 }
 
@@ -199,14 +199,14 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
         {
             double info = 0;
 
-            for (var i = 0; i < partitions.Length; i++)
+            foreach (var partition in partitions)
             {
-                if (partitions[i] == null)
+                if (partition == null)
                 {
                     continue;
                 }
 
-                var p = partitions[i].Count / (double)samples;
+                var p = partition.Count / (double)samples;
 
                 if (p != 0)
                 {

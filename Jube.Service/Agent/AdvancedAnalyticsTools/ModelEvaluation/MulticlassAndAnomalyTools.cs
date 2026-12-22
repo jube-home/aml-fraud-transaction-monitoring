@@ -141,7 +141,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 throw new ArgumentException("Scores must be finite or NaN.", nameof(scores));
             }
 
-            var oriented = higherIsMoreAnomalous ? scores : scores.Select(s => -s).ToArray();
+            var oriented = higherIsMoreAnomalous ? scores : [.. scores.Select(s => -s)];
             var finite = oriented.Where(double.IsFinite).ToArray();
             var estimates = ContaminationEstimator.Estimate(oriented);
             var recommended = ContaminationEstimator.Recommend(estimates);
@@ -168,17 +168,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var available = estimates.Where(e => e.Share.HasValue).ToArray();
 
-            if (available.Length >= 2 &&
-                available.Max(e => e.Share!.Value) > 4d * Math.Max(available.Min(e => e.Share!.Value), 1e-4))
+            switch (available.Length)
             {
-                warnings.Add(new EvaluationWarning("EstimatesDisagree",
-                    "The estimates differ by more than a factor of four, so the scores probably form a continuum without a clear anomalous group."));
-            }
+                case >= 2 when available.Max(e => e.Share!.Value) >
+                               4d * Math.Max(available.Min(e => e.Share!.Value), 1e-4):
+                    warnings.Add(new EvaluationWarning("EstimatesDisagree",
+                        "The estimates differ by more than a factor of four, so the scores probably form a continuum without a clear anomalous group."));
 
-            if (available.Length == 0)
-            {
-                warnings.Add(new EvaluationWarning("NoSeparableGroup",
-                    "None of the methods found a separable anomalous group; choose the contamination from alert capacity instead."));
+                    break;
+                case 0:
+                    warnings.Add(new EvaluationWarning("NoSeparableGroup",
+                        "None of the methods found a separable anomalous group; choose the contamination from alert capacity instead."));
+
+                    break;
             }
 
             var text = recommended.HasValue
@@ -191,7 +193,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Estimates = estimates,
                 RecommendedShare = recommended,
                 RecommendedThreshold = threshold,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = text
             };
         }

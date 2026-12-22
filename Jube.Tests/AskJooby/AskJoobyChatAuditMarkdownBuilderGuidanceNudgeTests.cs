@@ -17,7 +17,6 @@ using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
-using Jube.Data.Repository.Models.AskJoobyDataCache;
 using Jube.Service.AskJoobyConversation;
 using Xunit;
 
@@ -138,7 +137,7 @@ namespace Jube.Test.AskJooby
 
             const string firstNudgeText = "also check the UK entity";
             const string secondNudgeText = "and flag it if sanctioned";
-            var drainedText = "- " + firstNudgeText + "\n- " + secondNudgeText;
+            const string drainedText = "- " + firstNudgeText + "\n- " + secondNudgeText;
 
             var entries = new List<AskJoobyMessage>
             {

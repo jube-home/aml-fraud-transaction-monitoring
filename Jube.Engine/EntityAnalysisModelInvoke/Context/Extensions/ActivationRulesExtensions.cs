@@ -20,7 +20,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
     public static class ActivationRulesExtensions
     {
-        public static async Task<Context> ExecuteActivationsAsync(this Context context)
+        public static async Task<Context> ExecuteActivationsAsync(this Context context, bool keptOnly = false)
         {
             context.TraceLog(
                 $"will now process {context.Snapshot.ModelActivationRules.Count} Activation Rules.");
@@ -29,11 +29,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             var (activationRuleCount, createCase, prevailingActivationRuleId, items)
                 = await context.IterateAndProcessAsync(context.EntityAnalysisModel.Services.CacheService,
-                        context.AvailableEntityAnalysisModels, context.EntityAnalysisModel.Services.RabbitMqChannel)
+                        context.AvailableEntityAnalysisModels, keptOnly)
                     .ConfigureAwait(false);
 
             context.ActivationRuleFinishResponseElevation(context.EntityAnalysisModelInstanceEntryPayload
                 .ResponseElevation.Value);
+
+            await context.ApplyResponseElevationRangeAsync().ConfigureAwait(false);
 
             context.ActivationRuleResponseElevationAddToCounters();
 

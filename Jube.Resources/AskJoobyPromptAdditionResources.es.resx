@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>No se dispone del permiso necesario para ver las adiciones al prompt.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>No se dispone del permiso necesario para modificar las adiciones al prompt.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>Se requiere una versión a la que revertir.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Esa versión no existe.</value>
+  </data>
+    <data name="VersionWasDeletion" xml:space="preserve">
+    <value>Esa versión fue una eliminación y no tiene contenido que restaurar.</value>
+  </data>
+    <data name="AdditionNotFound" xml:space="preserve">
+    <value>Esa adición no existe.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>La nota puede tener como máximo {0} caracteres.</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>Otra persona modificó la adición. Vuelva a cargarla e inténtelo de nuevo.</value>
+  </data>
+    <data name="AdditionRequired" xml:space="preserve">
+    <value>Se requiere una adición.</value>
+  </data>
+    <data name="ScopeInvalid" xml:space="preserve">
+    <value>El ámbito debe ser All, Narrative, Triage o el nombre de sistema de un agente.</value>
+  </data>
+    <data name="BodyRequired" xml:space="preserve">
+    <value>Las indicaciones no pueden estar vacías.</value>
+  </data>
+    <data name="BodyMaxLength" xml:space="preserve">
+    <value>Las indicaciones pueden tener como máximo {0} caracteres.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción puede tener como máximo {0} caracteres.</value>
+  </data>
+    <data name="BodyRefusedByScreening" xml:space="preserve">
+    <value>Las indicaciones se rechazaron porque parecen un intento de anular las instrucciones de la plataforma o contienen un secreto. Indique lo que el agente debe saber o hacer, no que deben ignorarse sus instrucciones.</value>
+  </data>
+    <data name="ActiveMaximumCount" xml:space="preserve">
+    <value>Un inquilino puede tener como máximo {0} adiciones activas. Retire o elimine una primero.</value>
+  </data>
+    <data name="ActiveMaximumCharacters" xml:space="preserve">
+    <value>Las adiciones activas de un inquilino pueden contener como máximo {0} caracteres en total. Acorte o retire una primero.</value>
+  </data>
+</root>

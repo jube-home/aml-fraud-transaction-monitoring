@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260404101600)]
-    public class ChangesToCoreModel : Migration
+    public class ChangesToCoreModel : AnnouncedMigration
     {
         public override void Up()
         {

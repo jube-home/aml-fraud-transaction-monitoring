@@ -24,6 +24,7 @@ namespace Jube.Validations.EntityAnalysisModelGatewayRule
     public sealed class
         EntityAnalysisModelGatewayRuleDtoValidator : AbstractValidator<EntityAnalysisModelGatewayRuleDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxRuleScriptLength = 65536;
         private static readonly int[] allowedRuleScriptTypeIds = [1, 2];
@@ -33,6 +34,13 @@ namespace Jube.Validations.EntityAnalysisModelGatewayRule
             RuleScriptParser? ruleScriptParser = null)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelGatewayRuleDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelGatewayRuleResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)

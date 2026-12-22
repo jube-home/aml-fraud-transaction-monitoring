@@ -72,12 +72,10 @@ namespace Accord.MachineLearning
                 // To store centroids of the clusters
                 Proportions = new double[k];
                 Clusters = new TCluster[k];
-                this.Owner = collection;
+                Owner = collection;
                 for (var i = 0; i < Clusters.Length; i++)
                 {
-                    Clusters[i] = new TCluster();
-                    Clusters[i].Owner = collection;
-                    Clusters[i].Index = i;
+                    Clusters[i] = new TCluster { Owner = collection, Index = i };
                 }
             }
 

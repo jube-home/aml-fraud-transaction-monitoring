@@ -26,6 +26,7 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -68,6 +69,7 @@ namespace Jube.Test.AskJooby
                     .Where(w => createdConversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .Select(w => w.Id).ToListAsync();
 
+                await dbContext.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).DeleteAsync();
                 await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyRun
@@ -116,8 +118,8 @@ namespace Jube.Test.AskJooby
             try
             {
                 await foreach (var item in service.SendMessageAsync(
-                                   conversationId, "Plan two independent workstreams and report back.", null, null,
-                                   CancellationToken.None))
+                                   conversationId, "Plan two independent workstreams and report back.",
+                                   token: CancellationToken.None))
                 {
                     kinds.Add(item.Kind);
                 }
@@ -208,7 +210,7 @@ namespace Jube.Test.AskJooby
                 [EnumeratorCancellation] CancellationToken cancellationToken = default)
             {
                 var messageList = messages.ToList();
-                var isSubTask = messageList.Any(m => (m.Text ?? string.Empty).Contains(SubTaskMarker));
+                var isSubTask = messageList.Any(m => m.Text.Contains(SubTaskMarker));
 
                 if (isSubTask)
                 {

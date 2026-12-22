@@ -14,6 +14,7 @@
 using System;
 using System.Linq;
 using System.Linq.Expressions;
+using Jube.Data.Helpers.Exceptions;
 
 namespace Jube.Data.Helpers
 {
@@ -23,6 +24,23 @@ namespace Jube.Data.Helpers
             this IQueryable<T> query, Expression<Func<T, TKey>> keySelector, bool descending)
         {
             return descending ? query.OrderByDescending(keySelector) : query.OrderBy(keySelector);
+        }
+
+        public static bool IsDescending(string sortDirection)
+        {
+            if (string.IsNullOrEmpty(sortDirection) || sortDirection.Equals("desc", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return sortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? false
+                : throw new SortNotRecognisedException("sortDirection", sortDirection, "it is 'asc' or 'desc'");
+        }
+
+        public static SortNotRecognisedException NotAColumn(string sortField)
+        {
+            return new SortNotRecognisedException("sortField", sortField, "it is a column the list sorts by");
         }
     }
 }

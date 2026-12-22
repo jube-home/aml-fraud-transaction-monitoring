@@ -94,11 +94,13 @@ namespace Jube.Charting.Charts
                     xExtent.Add(r.X2);
                 }
 
-                if (m.YDomain is null)
+                if (m.YDomain is not null)
                 {
-                    yExtent.Add(r.Y1);
-                    yExtent.Add(r.Y2);
+                    continue;
                 }
+
+                yExtent.Add(r.Y1);
+                yExtent.Add(r.Y2);
             }
 
             var hasData = (yExtent.Any || y2Extent.Any) && xExtent.Any;
@@ -206,19 +208,21 @@ namespace Jube.Charting.Charts
                 var x2 = xScale.Map(Resolve(r.X2, xScale));
                 var y2 = yScale.Map(Resolve(r.Y2, yScale));
 
-                if (double.IsFinite(x1) && double.IsFinite(y1) && double.IsFinite(x2) && double.IsFinite(y2))
+                if (!double.IsFinite(x1) || !double.IsFinite(y1) || !double.IsFinite(x2) || !double.IsFinite(y2))
                 {
-                    canvas.W.Open("line", ("class", r.Series is { } rs ? "ref s" + rs % ChartLimits.MaxSeries : "ref"),
-                        ("x1", Num.F(x1)), ("y1", Num.F(y1)), ("x2", Num.F(x2)),
-                        ("y2", Num.F(y2)));
-
-                    if (r.Label is not null)
-                    {
-                        canvas.W.Element("title", r.Label);
-                    }
-
-                    canvas.W.Close();
+                    continue;
                 }
+
+                canvas.W.Open("line", ("class", r.Series is { } rs ? "ref s" + rs % ChartLimits.MaxSeries : "ref"),
+                    ("x1", Num.F(x1)), ("y1", Num.F(y1)), ("x2", Num.F(x2)),
+                    ("y2", Num.F(y2)));
+
+                if (r.Label is not null)
+                {
+                    canvas.W.Element("title", r.Label);
+                }
+
+                canvas.W.Close();
             }
 
             var maxPer = series.Count == 0 ? 0 : series.Max(s => s.Points.Count);
@@ -294,42 +298,48 @@ namespace Jube.Charting.Charts
 
         private static (IScale, IReadOnlyList<Tick>) BuildX(XyModel m, double xMin, double xMax, Rect plot)
         {
-            if (m.XAxis == XAxisKind.Category)
+            switch (m.XAxis)
             {
-                var n = Math.Max(m.Categories?.Count ?? 0, 1);
-                var scale = new LinearScale(-0.5, n - 0.5, plot.Left, plot.Right);
-                var ticks = new List<Tick>();
-
-                for (var i = 0; i < n; i++)
+                case XAxisKind.Category:
                 {
-                    var label = m.Categories is not null && i < m.Categories.Count
-                        ? m.Categories[i]
-                        : (i + 1).ToString(CultureInfo.InvariantCulture);
+                    var n = Math.Max(m.Categories?.Count ?? 0, 1);
+                    var scale = new LinearScale(-0.5, n - 0.5, plot.Left, plot.Right);
+                    var ticks = new List<Tick>();
 
-                    ticks.Add(new Tick(i, scale.Map(i), label));
+                    for (var i = 0; i < n; i++)
+                    {
+                        var label = m.Categories is not null && i < m.Categories.Count
+                            ? m.Categories[i]
+                            : (i + 1).ToString(CultureInfo.InvariantCulture);
+
+                        ticks.Add(new Tick(i, scale.Map(i), label));
+                    }
+
+                    return (scale, ticks);
                 }
+                case XAxisKind.Time:
+                {
+                    var scale = new LinearScale(xMin, xMax, plot.Left, plot.Right);
+                    var count = (int)Math.Clamp(plot.Width / 90, 2, 12);
 
-                return (scale, ticks);
+                    var ticks = TimeTicks.Generate(TimeScale.FromSeconds(scale.DomainMin),
+                        TimeScale.FromSeconds(scale.DomainMax),
+                        count);
+
+                    return (scale, [.. ticks.Select(t => new Tick(t.Seconds, scale.Map(t.Seconds), t.Label))]);
+                }
+                case XAxisKind.Linear:
+                case XAxisKind.Log:
+                default:
+                {
+                    var target = (int)Math.Clamp(plot.Width / 80, 3, 12);
+
+                    var (xs, values) = AxisFactory.Numeric(xMin, xMax, plot.Left, plot.Right,
+                        m.XAxis == XAxisKind.Log ? AxisKind.Log : AxisKind.Linear, target, m.XDomain);
+
+                    return (xs, AxisFactory.ToTicks(xs, values, m.XFormat));
+                }
             }
-
-            if (m.XAxis == XAxisKind.Time)
-            {
-                var scale = new LinearScale(xMin, xMax, plot.Left, plot.Right);
-                var count = (int)Math.Clamp(plot.Width / 90, 2, 12);
-
-                var ticks = TimeTicks.Generate(TimeScale.FromSeconds(scale.DomainMin),
-                    TimeScale.FromSeconds(scale.DomainMax),
-                    count);
-
-                return (scale, [.. ticks.Select(t => new Tick(t.Seconds, scale.Map(t.Seconds), t.Label))]);
-            }
-
-            var target = (int)Math.Clamp(plot.Width / 80, 3, 12);
-
-            var (xs, values) = AxisFactory.Numeric(xMin, xMax, plot.Left, plot.Right,
-                m.XAxis == XAxisKind.Log ? AxisKind.Log : AxisKind.Linear, target, m.XDomain);
-
-            return (xs, AxisFactory.ToTicks(xs, values, m.XFormat));
         }
 
         private static double[][] Stack(XyModel m)
@@ -337,12 +347,9 @@ namespace Jube.Charting.Charts
             var series = m.Series;
             var n = series.Count == 0 ? 0 : series[0].Points.Count;
 
-            foreach (var s in series)
+            if (series.Any(s => s.Points.Count != n))
             {
-                if (s.Points.Count != n)
-                {
-                    throw new ChartSpecificationException("Stacked series must have the same number of points.");
-                }
+                throw new ChartSpecificationException("Stacked series must have the same number of points.");
             }
 
             var totals = new double[n];
@@ -404,16 +411,16 @@ namespace Jube.Charting.Charts
                 return i >= 0 && i < m.Categories.Count ? m.Categories[i] : NumberFormat.Value(x);
             }
 
-            if (m.XAxis == XAxisKind.Time)
+            if (m.XAxis != XAxisKind.Time)
             {
-                var t = TimeScale.FromSeconds(x);
-
-                return t.TimeOfDay == TimeSpan.Zero
-                    ? t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                    : t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                return m.XFormat is null ? NumberFormat.Value(x) : m.XFormat(x);
             }
 
-            return m.XFormat is null ? NumberFormat.Value(x) : m.XFormat(x);
+            var t = TimeScale.FromSeconds(x);
+
+            return t.TimeOfDay == TimeSpan.Zero
+                ? t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         }
 
         private static string YText(XyModel m, double y)
@@ -718,11 +725,13 @@ namespace Jube.Charting.Charts
                     rows.Add(new TipRow(series[si].Name + ": " + YText(m, p.Y), false, si));
                     var y = ys.Map(p.Y);
 
-                    if (double.IsFinite(y))
+                    if (!double.IsFinite(y))
                     {
-                        dots.Add((si, y));
-                        top = Math.Min(top, y);
+                        continue;
                     }
+
+                    dots.Add((si, y));
+                    top = Math.Min(top, y);
                 }
 
                 canvas.OpenMark(-1, string.Join(", ", rows.Select(r => r.Text)));
@@ -775,9 +784,8 @@ namespace Jube.Charting.Charts
                 canvas.Text(t.Position, labelY, t.Label, "tk ctr");
             }
 
-            for (var i = 0; i < bars.Count; i++)
+            foreach (var b in bars)
             {
-                var b = bars[i];
                 var x0 = xs.Map(b.X0);
                 var x1 = xs.Map(b.X1);
 
@@ -827,14 +835,16 @@ namespace Jube.Charting.Charts
                     ("y", Num.F(t.Position)));
             }
 
-            if (ticks.Count > 0 && !string.IsNullOrWhiteSpace(options.SecondaryYAxisTitle))
+            if (ticks.Count <= 0 || string.IsNullOrWhiteSpace(options.SecondaryYAxisTitle))
             {
-                var x = canvas.Width - ChartCanvas.Pad + 4;
-
-                canvas.W.Element("text", TextMetrics.Truncate(options.SecondaryYAxisTitle, plot.Height, 12),
-                    ("class", "at ctr"), ("x", "0"), ("y", "0"),
-                    ("transform", "translate(" + Num.F(x) + " " + Num.F(plot.CenterY) + ") rotate(90)"));
+                return;
             }
+
+            var x = canvas.Width - ChartCanvas.Pad + 4;
+
+            canvas.W.Element("text", TextMetrics.Truncate(options.SecondaryYAxisTitle, plot.Height, 12),
+                ("class", "at ctr"), ("x", "0"), ("y", "0"),
+                ("transform", "translate(" + Num.F(x) + " " + Num.F(plot.CenterY) + ") rotate(90)"));
         }
 
         private static void DrawBands(ChartCanvas canvas, XyModel m, IScale xs, IScale ys, Rect plot)
@@ -863,13 +873,15 @@ namespace Jube.Charting.Charts
                         ("width", Num.F(size)), ("height", Num.F(plot.Height)));
                 }
 
-                if (!string.IsNullOrEmpty(b.Label))
+                if (string.IsNullOrEmpty(b.Label))
                 {
-                    var label = TextMetrics.Truncate(b.Label, b.Horizontal ? plot.Width : size, 11);
-
-                    canvas.Text(b.Horizontal ? plot.Left + 6 : lo + 4, b.Horizontal ? lo + 13 : plot.Top + 13, label,
-                        "tk");
+                    continue;
                 }
+
+                var label = TextMetrics.Truncate(b.Label, b.Horizontal ? plot.Width : size, 11);
+
+                canvas.Text(b.Horizontal ? plot.Left + 6 : lo + 4, b.Horizontal ? lo + 13 : plot.Top + 13, label,
+                    "tk");
             }
         }
 

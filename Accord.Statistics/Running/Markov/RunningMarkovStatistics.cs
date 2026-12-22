@@ -172,9 +172,9 @@ namespace Accord.Statistics.Running
             }
 
             var logLikelihood = double.NegativeInfinity;
-            for (var i = 0; i < next.Length; i++)
+            foreach (var n in next)
             {
-                logLikelihood = Special.LogSum(logLikelihood, next[i]);
+                logLikelihood = Special.LogSum(logLikelihood, n);
             }
 
             return logLikelihood;

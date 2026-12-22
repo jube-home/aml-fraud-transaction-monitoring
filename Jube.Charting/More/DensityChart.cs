@@ -57,7 +57,7 @@ namespace Jube.Charting.More
 
         public BandChart Build()
         {
-            if (!(alpha is > 0 and < 1))
+            if (alpha is not (> 0 and < 1))
             {
                 throw new ChartSpecificationException("The confidence band alpha must be strictly between 0 and 1.");
             }
@@ -91,7 +91,7 @@ namespace Jube.Charting.More
                     ys.Add(complementary ? 1 - y : y);
                 }
 
-                var epsilon = count > 0 ? Math.Sqrt(Math.Log(2 / alpha) / (2 * count)) : 0;
+                var epsilon = count > 0 ? Math.Sqrt(Math.Log(2 / alpha) / ((double)2 * count)) : 0;
 
                 var bands = band && count > 0
                     ? new[]

@@ -71,6 +71,7 @@ namespace Jube.Test.Charting.Performance
 
             for (var l = 0; l < hidden.Length; l++)
             {
+                // ReSharper disable once AccessToModifiedClosure
                 builder.Hidden(Enumerable.Range(1, hidden[l]).Select(i => "h" + (l + 1) + "." + i),
                     Weights(hidden[l], previous, l), "Sigmoid, alpha 2",
                     [.. Enumerable.Range(0, hidden[l]).Select(i => Math.Round(Math.Cos(i) * 0.3, 3))]);

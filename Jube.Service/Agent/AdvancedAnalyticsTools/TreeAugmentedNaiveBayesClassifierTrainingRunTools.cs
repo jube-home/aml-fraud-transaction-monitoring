@@ -46,12 +46,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "precisely, with no approximation. As with plain naive Bayes, the raw posterior tends to be poorly " +
             "calibrated, so this training run recalibrates the raw score into a probability by fitting a logistic " +
             "(Platt) curve on a held-out validation split whenever both classes are present there; otherwise the " +
-            "native posterior is reported and a warning explains why. To follow the run, call " +
-            "GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, Failed or " +
-            "Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version " +
+            "native posterior is reported and a warning explains why. To get the outcome, call " +
+            "GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to finish and " +
+            "returns the result in one call, so there is no need to poll GetAdvancedAnalyticsTrainingRunStatus. " +
+            "Training never makes the resulting version " +
             "live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitTreeAugmentedNaiveBayesClassifierTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -104,7 +105,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         {
             return service.SubmitTrainingAsync(new AdvancedAnalyticsTreeAugmentedNaiveBayesClassifierTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instanceId,
+                AskJoobyAnalyticsInstanceId = instanceId,
                 ModelName = modelName,
                 CorrelationKey = correlationKey,
                 VariableNames = variableNames,

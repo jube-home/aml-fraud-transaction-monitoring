@@ -21,12 +21,14 @@ using Jube.App.Code.Watcher;
 using Jube.Data.Context;
 using Jube.Data.Security;
 using Jube.Dto.Authentication;
+using Jube.Resources;
 using Jube.Service.Authentication;
 using Jube.Service.Authentication.Interfaces;
 using Jube.Service.Authentication.Models;
 using Jube.Service.UserLogout;
 using Jube.Service.UserLogout.Models;
 using log4net;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -34,6 +36,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints
 {
@@ -45,12 +49,22 @@ namespace Jube.App.Endpoints
         public static void MapAuthenticationEndpoints(this IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(Base).WithTags("Authentication")
+                .AllowDuringPlatformHold()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
             group.MapPost("WirePasswordHash", WirePasswordHashAsync)
                 .AllowAnonymous()
                 .Produces<PasswordSchemeDto>()
                 .WithName("AuthenticationWirePasswordHash");
+
+            group.MapGet("Methods", Methods)
+                .AllowAnonymous()
+                .Produces<AuthenticationMethodsDto>()
+                .WithName("AuthenticationMethods");
+
+            group.MapGet("OAuth", OAuthChallenge)
+                .AllowAnonymous()
+                .WithName("AuthenticationOAuth");
 
             group.MapGet("ByNegotiate", ByNegotiateAsync)
                 .RequireAuthorization(new AuthorizeAttribute
@@ -68,6 +82,16 @@ namespace Jube.App.Endpoints
                 .AllowAnonymous()
                 .Produces<AuthenticationResponseDto>()
                 .WithName("AuthenticationByUserNamePassword");
+
+            group.MapPost("TotpEnrolment", TotpEnrolmentAsync)
+                .AllowAnonymous()
+                .Produces<TotpEnrolmentDto>()
+                .WithName("AuthenticationTotpEnrolment");
+
+            group.MapPost("TotpEnrolmentConfirm", TotpEnrolmentConfirmAsync)
+                .AllowAnonymous()
+                .Produces<AuthenticationResponseDto>()
+                .WithName("AuthenticationTotpEnrolmentConfirm");
 
             group.MapPost("ChangePassword", ChangePasswordAsync)
                 .RequireAuthorization()
@@ -119,7 +143,7 @@ namespace Jube.App.Endpoints
                 var outcome = await service.LogoutAsync(new AuthenticationLogoutRequest(presented,
                     httpContext.Connection.RemoteIpAddress?.ToString(),
                     httpContext.Connection.LocalIpAddress?.ToString(),
-                    httpContext.Request.Headers["User-Agent"].ToString(), sessionStart)).ConfigureAwait(false);
+                    httpContext.Request.Headers.UserAgent.ToString(), sessionStart)).ConfigureAwait(false);
 
                 if (outcome == LogoutOutcome.RevokeFailed)
                 {
@@ -141,6 +165,68 @@ namespace Jube.App.Endpoints
         {
             return RunAsync("WirePasswordHash", httpContext, log, dynamicEnvironment,
                 (service, context) => service.WirePasswordHashAsync(request, context.Identity, token));
+        }
+
+        private static Task<IResult> TotpEnrolmentAsync(AuthenticationRequestDto model, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+        {
+            return RunAsync("TotpEnrolment", httpContext, log, dynamicEnvironment,
+                (service, context) => service.BeginTotpEnrolmentAsync(model, context, token));
+        }
+
+        private static Task<IResult> TotpEnrolmentConfirmAsync(TotpEnrolmentConfirmRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            CancellationToken token)
+        {
+            return RunAsync("TotpEnrolmentConfirm", httpContext, log, dynamicEnvironment,
+                (service, context) => service.ConfirmTotpEnrolmentAsync(model, context, token));
+        }
+
+        private static IResult Methods(DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
+        {
+            return TypedResults.Ok(new AuthenticationMethodsDto
+            {
+                Negotiate = Enabled(dynamicEnvironment, "NegotiateAuthentication"),
+                OAuth = Enabled(dynamicEnvironment, "OAuthAuthentication"),
+                Totp = Enabled(dynamicEnvironment, "EnableMultifactorAuthentication")
+                       && "Totp".Equals(dynamicEnvironment.AppSettings("MultifactorAuthenticationProvider"),
+                           StringComparison.OrdinalIgnoreCase)
+                       && !Enabled(dynamicEnvironment, "NegotiateAuthentication")
+                       && !Enabled(dynamicEnvironment, "OAuthAuthentication"),
+                PasswordPublicKey = Enabled(dynamicEnvironment, "PasswordAsymmetricEncryption")
+                    ? dynamicEnvironment.AppSettings("PasswordAsymmetricEncryptionPublicKey")
+                    : null
+            });
+        }
+
+        private static IResult OAuthChallenge(string redirectUrl, HttpContext httpContext,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
+        {
+            if (!Enabled(dynamicEnvironment, "OAuthAuthentication"))
+            {
+                return TypedResults.NotFound();
+            }
+
+            if (Enabled(dynamicEnvironment, "NegotiateAuthentication"))
+            {
+                return TypedResults.Problem(
+                    "OAuthAuthentication and NegotiateAuthentication are mutually exclusive and cannot both be enabled.",
+                    statusCode: StatusCodes.Status409Conflict);
+            }
+
+            var target = LocalReturnUrl.Sanitise(redirectUrl);
+
+            if (httpContext.User.Identity?.IsAuthenticated == true)
+            {
+                return TypedResults.LocalRedirect(target);
+            }
+
+            return TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, ["OAuth"]);
+        }
+
+        private static bool Enabled(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, string name)
+        {
+            return dynamicEnvironment.AppSettings(name)?.Equals("True", StringComparison.OrdinalIgnoreCase) ?? false;
         }
 
         private static Task<IResult> ByNegotiateAsync(HttpContext httpContext, ILog log,
@@ -167,17 +253,19 @@ namespace Jube.App.Endpoints
                     var started = timeProvider.GetUtcNow();
                     var outcome = await service.ByUserNamePasswordAsync(model, context, token).ConfigureAwait(false);
 
-                    if (outcome.Kind == AuthenticationOutcomeKind.Ok && !string.IsNullOrEmpty(model?.NewPassword))
+                    if (outcome.Kind != AuthenticationOutcomeKind.Ok || string.IsNullOrEmpty(model?.NewPassword))
                     {
-                        await using var revokeContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-                        await TokenValidity.RevokeUserBeforeAsync(revokeContext, model.UserName, started, token)
-                            .ConfigureAwait(false);
-
-                        await RecordPasswordChangeAsync(httpContext, revokeContext, model.UserName)
-                            .ConfigureAwait(false);
+                        return outcome;
                     }
+
+                    await using var revokeContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                        dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+                    await TokenValidity.RevokeUserBeforeAsync(revokeContext, model.UserName, started, token)
+                        .ConfigureAwait(false);
+
+                    await RecordPasswordChangeAsync(httpContext, revokeContext, model.UserName)
+                        .ConfigureAwait(false);
 
                     return outcome;
                 });
@@ -187,7 +275,7 @@ namespace Jube.App.Endpoints
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
         {
             return RunAsync("ChangePassword", httpContext, log, dynamicEnvironment,
-                (service, context) => service.ChangePasswordAsync(model, context.Identity, token),
+                (service, context) => service.ChangePasswordAsync(model, context, token),
                 RotateSessionAfterPasswordChangeAsync);
         }
 
@@ -207,7 +295,8 @@ namespace Jube.App.Endpoints
 
                 var service = new AuthenticationLoginService(dbContext, dynamicEnvironment, log,
                     new HttpAuthenticationCookieIssuer(httpContext.Response, dynamicEnvironment, timeProvider),
-                    services.GetService<IMfaVerifier>() ?? new RsaMfaVerifier(dynamicEnvironment, log),
+                    services.GetService<IMfaVerifier>() ?? SelectVerifier(dynamicEnvironment, log),
+                    services.GetRequiredService<IStringLocalizerFactory>().Create(typeof(AuthenticationResources)),
                     services.GetService<IPasswordHashScheme>(), timeProvider,
                     loginSourceIpThrottle: services.GetRequiredService<LoginSourceIpThrottle>());
 
@@ -218,7 +307,7 @@ namespace Jube.App.Endpoints
                     callerIdentityApplies
                         ? new NegotiateIdentity(identity?.IsAuthenticated ?? false, identity?.Name)
                         : NegotiateIdentity.Anonymous,
-                    httpContext.Request.Headers["User-Agent"].ToString(),
+                    httpContext.Request.Headers.UserAgent.ToString(),
                     httpContext.Connection.LocalIpAddress?.ToString(),
                     httpContext.Connection.RemoteIpAddress?.ToString());
 
@@ -277,7 +366,15 @@ namespace Jube.App.Endpoints
                 UserLogoutReason.PasswordChange, UserLogoutOutcome.Revoked,
                 httpContext.Connection.RemoteIpAddress?.ToString(),
                 httpContext.Connection.LocalIpAddress?.ToString(),
-                httpContext.Request.Headers["User-Agent"].ToString()));
+                httpContext.Request.Headers.UserAgent.ToString()));
+        }
+
+        private static IMfaVerifier SelectVerifier(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        {
+            return "Totp".Equals(dynamicEnvironment.AppSettings("MultifactorAuthenticationProvider"),
+                StringComparison.OrdinalIgnoreCase)
+                ? new TotpMfaVerifier(dynamicEnvironment, log)
+                : new RsaMfaVerifier(dynamicEnvironment, log);
         }
 
         private static IResult ToResult(AuthenticationOutcome outcome)
@@ -288,6 +385,8 @@ namespace Jube.App.Endpoints
                     TypedResults.Ok(new PasswordSchemeDto { WirePasswordHash = outcome.WirePasswordHash.Value }),
                 AuthenticationOutcomeKind.Ok when outcome.Response != null => TypedResults.Ok(outcome.Response),
                 AuthenticationOutcomeKind.Ok => TypedResults.Ok(),
+                AuthenticationOutcomeKind.Enrolment when outcome.Enrolment != null =>
+                    TypedResults.Ok(outcome.Enrolment),
                 AuthenticationOutcomeKind.Accepted => TypedResults.StatusCode(StatusCodes.Status202Accepted),
                 AuthenticationOutcomeKind.Unauthorized => TypedResults.Unauthorized(),
                 AuthenticationOutcomeKind.Forbidden => TypedResults.Forbid(),

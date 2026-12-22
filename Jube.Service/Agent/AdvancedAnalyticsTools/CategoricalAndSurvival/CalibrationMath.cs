@@ -42,7 +42,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     continue;
                 }
 
-                result.Add(order.Skip(position).Take(size).ToArray());
+                result.Add([.. order.Skip(position).Take(size)]);
                 position += size;
             }
 

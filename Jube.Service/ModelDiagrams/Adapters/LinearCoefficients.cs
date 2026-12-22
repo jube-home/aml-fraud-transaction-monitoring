@@ -41,12 +41,9 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 return null;
             }
 
-            if (!usable.Any(e => e > 0 && double.IsFinite(e)))
-            {
-                return null;
-            }
-
-            return usable.Select(e => e > 0 && double.IsFinite(e) ? (double?)e : null).ToArray();
+            return usable.Any(e => e > 0 && double.IsFinite(e))
+                ? [.. usable.Select(e => e > 0 && double.IsFinite(e) ? (double?)e : null)]
+                : null;
         }
     }
 }

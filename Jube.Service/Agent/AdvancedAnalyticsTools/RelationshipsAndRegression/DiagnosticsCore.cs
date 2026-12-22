@@ -30,7 +30,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         public static (double R2, double Lm, int Columns) Auxiliary(double[] response, double[][] columns)
         {
             var fit = LinearFit.Fit(columns, response, null,
-                Enumerable.Range(1, columns[0].Length).Select(i => "a" + i).ToArray(), true);
+                [.. Enumerable.Range(1, columns[0].Length).Select(i => "a" + i)], true);
 
             return (fit.RSquared, fit.N * fit.RSquared, columns[0].Length);
         }
@@ -59,8 +59,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double[] StandardisedResiduals(LinearFit fit)
         {
-            return fit.Residuals.Select((e, i) => e / (fit.Sigma * Math.Sqrt(Math.Max(1e-12, 1 - fit.Leverage[i]))))
-                .ToArray();
+            return
+            [
+                .. fit.Residuals.Select((e, i) => e / (fit.Sigma * Math.Sqrt(Math.Max(1e-12, 1 - fit.Leverage[i]))))
+            ];
         }
 
         public static double[] ExternallyStudentised(LinearFit fit)
@@ -84,9 +86,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             var standardised = StandardisedResiduals(fit);
 
-            return standardised
-                .Select((r, i) => r * r * fit.Leverage[i] / (fit.K * Math.Max(1e-12, 1 - fit.Leverage[i])))
-                .ToArray();
+            return
+            [
+                .. standardised
+                    .Select((r, i) => r * r * fit.Leverage[i] / (fit.K * Math.Max(1e-12, 1 - fit.Leverage[i])))
+            ];
         }
 
         public static double FirstOrderAutocorrelation(double[] residuals)

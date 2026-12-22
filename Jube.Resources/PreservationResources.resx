@@ -46,6 +46,153 @@
     <value>No preservation file was supplied.</value>
   </data>
     <data name="InvalidPreservationFile" xml:space="preserve">
-    <value>The preservation file could not be decrypted. Check the password and that the file is a Jube export.</value>
+    <value>The preservation file could not be decrypted. Check the password and that the file is a Jube export. A file exported by an earlier release of Jube cannot be imported.</value>
+  </data>
+    <data name="PasswordTooShort" xml:space="preserve">
+    <value>The password must be at least 12 characters.</value>
+  </data>
+    <data name="WarningNoApprovalHistory" xml:space="preserve">
+    <value>The package carries no approval history, so every imported entity will be stamped as approved at its current version under your name.</value>
+  </data>
+    <data name="WarningNoRoles" xml:space="preserve">
+    <value>The package carries no roles, so all {0} of the tenant's roles will be removed.</value>
+  </data>
+    <data name="WarningProductionData" xml:space="preserve">
+    <value>The package carries data that may be large or sensitive: {0} list values, {1} dictionary pairs and {2} Exhaustive rows.</value>
+  </data>
+    <data name="WarningOlderFormat" xml:space="preserve">
+    <value>The package is format version {0}, which is older than the current version {1}.</value>
+  </data>
+    <data name="BlockerPrivilege" xml:space="preserve">
+    <value>The package or the tenant's current roles carry permissions you do not hold, so the import would be refused. Only a user holding every one of those permissions, or a landlord, can import.</value>
+  </data>
+    <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <value>The safety snapshot taken before an import could not be made, so nothing was imported.</value>
+  </data>
+    <data name="DiffNeedsSnapshot" xml:space="preserve">
+    <value>At least one side of a comparison must be a snapshot.</value>
+  </data>
+    <data name="DiffSameSnapshot" xml:space="preserve">
+    <value>A snapshot cannot be compared with itself.</value>
+  </data>
+    <data name="PackageTooLarge" xml:space="preserve">
+    <value>The package is larger than this server accepts.</value>
+  </data>
+    <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} approved process version(s) run as a user who does not exist in this tenant ({1}). They will still import and deploy, but their instances fail at the first service task until that user exists.</value>
+  </data>
+    <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>Process definition {0} failed validation ({1}) and will be skipped. Nothing of it is imported.</value>
+  </data>
+    <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>Process definition {0} fails validation ({1}), so the import would be refused. Correct it in the source, or choose to skip definitions that fail validation.</value>
+  </data>
+    <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>The package was refused because process definition {0} failed validation ({1}). Nothing was changed. Correct or remove that definition, or choose to skip definitions that fail validation, and import again.</value>
+  </data>
+    <data name="ExportTooLarge" xml:space="preserve">
+    <value>The package would be about {0} MB, over the export limit of {1} MB set for this installation. Switch off "{2}" and export again, or ask an administrator to raise PreservationExportMaxBytes.</value>
+  </data>
+    <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <value>The package would be about {0} MB, over the export limit of {1} MB set for this installation. Ask an administrator to raise PreservationExportMaxBytes.</value>
+  </data>
+    <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <value>Exhaustive training detail</value>
+  </data>
+    <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <value>Dataset upload content</value>
+  </data>
+    <data name="ExportOptionExhaustive" xml:space="preserve">
+    <value>Exhaustive</value>
+  </data>
+    <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <value>Advanced Analytics</value>
+  </data>
+    <data name="ExportOptionVisualisations" xml:space="preserve">
+    <value>Visualisations</value>
+  </data>
+    <data name="ExportOptionLists" xml:space="preserve">
+    <value>Lists</value>
+  </data>
+    <data name="ExportOptionDictionaries" xml:space="preserve">
+    <value>Dictionaries</value>
+  </data>
+    <data name="ExportOptionRoles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+    <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <value>Exhaustive instances that are queued or still training: {0}. A package holds them as they are now: a queued instance starts training in the environment that imports it, and an instance part way through training is restored part way and does not continue by itself.</value>
+  </data>
+    <data name="WarningInstancesQueued" xml:space="preserve">
+    <value>Exhaustive instances that were queued when the package was made: {0}. They are restored queued and will start training in this environment.</value>
+  </data>
+    <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <value>Exhaustive instances that were still training or stopping when the package was made: {0}. They are restored as they were in the package and will not continue by themselves; stop and train them again if their results are needed.</value>
+  </data>
+    <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <value>Exhaustive dataset rows</value>
+  </data>
+    <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <value>The safety snapshot of the current configuration would be about {0} MB, over the snapshot limit of {1} MB set for this installation, so nothing was changed. Ask an administrator to raise PreservationSnapshotMaxBytes.</value>
+  </data>
+    <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <value>Unpacked, the package would be about {0} MB, over the {1} MB that an import accepts on this installation. Switch off "{2}" and export again, or ask an administrator to raise PreservationImportMaxDecompressedBytes.</value>
+  </data>
+    <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <value>Unpacked, the package would be about {0} MB, over the {1} MB that an import accepts on this installation. Ask an administrator to raise PreservationImportMaxDecompressedBytes.</value>
+  </data>
+    <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <value>Exhaustive training detail, dataset rows and dataset upload content are too large to compare row by row, so they are left out of this comparison on both sides. Everything else is compared.</value>
+  </data>
+    <data name="OperationFailed" xml:space="preserve">
+    <value>The operation could not be completed.</value>
+  </data>
+    <data name="OperationStale" xml:space="preserve">
+    <value>The server running the operation stopped before it finished. Check whether the change was applied before starting it again.</value>
+  </data>
+    <data name="OperationStartAgain" xml:space="preserve">
+    <value>The operation could no longer be run. Start it again and enter the password.</value>
+  </data>
+    <data name="OperationQueueFull" xml:space="preserve">
+    <value>Too many Preservation operations are already waiting or running. Wait for one to finish or cancel one.</value>
+  </data>
+    <data name="OperationFinished" xml:space="preserve">
+    <value>The operation has already finished.</value>
+  </data>
+    <data name="OperationKeyUnavailable" xml:space="preserve">
+    <value>This installation has no server secret to protect the package key with, so the operation cannot be started.</value>
+  </data>
+    <data name="PackageQuotaFull" xml:space="preserve">
+    <value>Too many packages are already held for this tenant. Delete one or wait for one to expire.</value>
+  </data>
+    <data name="PackageNotFound" xml:space="preserve">
+    <value>The package was not found. It may have been emptied.</value>
+  </data>
+    <data name="PackageSequence" xml:space="preserve">
+    <value>The piece is not the one expected next.</value>
+  </data>
+    <data name="PackageChunkSize" xml:space="preserve">
+    <value>The piece is not the size the package expects.</value>
+  </data>
+    <data name="PackageChunkHash" xml:space="preserve">
+    <value>The piece did not arrive intact. Send it again.</value>
+  </data>
+    <data name="PackageWrongState" xml:space="preserve">
+    <value>The package is not in a state that allows this.</value>
+  </data>
+    <data name="PackageInUse" xml:space="preserve">
+    <value>The package is being used by an operation that is waiting or running.</value>
+  </data>
+    <data name="PackageRejectedByScanner" xml:space="preserve">
+    <value>A file inside the package was rejected by the malware scan. Nothing was imported.</value>
+  </data>
+    <data name="PackageScanUnavailable" xml:space="preserve">
+    <value>The package could not be scanned, so nothing was imported.</value>
+  </data>
+    <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>Process definition {0} uses the earlier expression form ({1}), which this build does not accept, so the import would be refused. Save the definition again with conditions written in words, or choose to skip definitions that fail validation.</value>
+  </data>
+    <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>The package was refused because process definition {0} uses the earlier expression form ({1}), which this build does not accept. Nothing was changed. Save the definition again with conditions written in words, or choose to skip definitions that fail validation, and import again.</value>
   </data>
 </root>

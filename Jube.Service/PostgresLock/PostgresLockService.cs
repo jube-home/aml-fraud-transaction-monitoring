@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Query.GetPostgresLocksQuery;
@@ -115,9 +116,10 @@ namespace Jube.Service.PostgresLock
                 "Case-insensitive substring match against UserName, Query or RelationName; null or empty matches every row.")]
             string? search = null,
             [Description(
-                "Column to sort by (e.g. 'granted', 'pid', 'relationName'); unrecognised or omitted falls back to ungranted-first, then pid.")]
+                "Column to sort by (e.g. 'granted', 'pid', 'relationName'); omitted falls back to ungranted-first, then pid, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -135,16 +137,22 @@ namespace Jube.Service.PostgresLock
 
                 await using var query = new GetPostgresLocksQuery(connectionString);
                 var rows = await query.ExecuteAsync(token).ConfigureAwait(false);
-                rows = rows.Select(r => r with { Query = SensitiveTextRedactor.Redact(r.Query) }).ToList();
+                rows = [.. rows.Select(r => r with { Query = SensitiveTextRedactor.Redact(r.Query) })];
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var lowerSearch = search.ToLower();
+                    var lowerSearch = search.ToLower(CultureInfo.CurrentCulture);
 
-                    rows = rows.Where(r =>
-                        (r.UserName != null && r.UserName.ToLower().Contains(lowerSearch)) ||
-                        (r.Query != null && r.Query.ToLower().Contains(lowerSearch)) ||
-                        (r.RelationName != null && r.RelationName.ToLower().Contains(lowerSearch))).ToList();
+                    rows =
+                    [
+                        .. rows.Where(r =>
+                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.RelationName != null && r.RelationName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                    ];
                 }
 
                 var dtos = rows.Select(r => new PostgresLockDto(
@@ -160,7 +168,8 @@ namespace Jube.Service.PostgresLock
                     log.Debug($"PostgresLock.List: {dtos.Count} rows user={userName}");
                 }
 
-                return new PayloadResult<PostgresLockDto>(dtos, dtos.Count, new PayloadStatistics(new()));
+                return new PayloadResult<PostgresLockDto>(dtos, dtos.Count,
+                    new PayloadStatistics(new Dictionary<string, ColumnStatistics>()));
             }
             catch (ForbiddenException)
             {
@@ -189,12 +198,12 @@ namespace Jube.Service.PostgresLock
         internal static List<PostgresLockDto> ApplySort(List<PostgresLockDto> dtos, string? sortField,
             string? sortDirection)
         {
+            var descending = DynamicOrdering.IsDescending(sortDirection);
+
             if (string.IsNullOrWhiteSpace(sortField))
             {
-                return dtos.OrderBy(d => d.Granted).ThenBy(d => d.Pid).ToList();
+                return [.. dtos.OrderBy(d => d.Granted).ThenBy(d => d.Pid)];
             }
-
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
 
             IEnumerable<PostgresLockDto> sorted = sortField switch
             {
@@ -207,10 +216,10 @@ namespace Jube.Service.PostgresLock
                 "relationName" => OrderBy(dtos, d => d.RelationName, descending),
                 "virtualTransactionId" => OrderBy(dtos, d => d.VirtualTransactionId, descending),
                 "fastPath" => OrderBy(dtos, d => d.FastPath, descending),
-                _ => dtos
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresLockDto> OrderBy<TKey>(List<PostgresLockDto> dtos,

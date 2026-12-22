@@ -143,43 +143,8 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    design[j] = double.IsFinite(row[j]) ? KModesClustererPipeline.Quantise(row[j]) : fill[j];
-                }
-
-                return design;
-            }
-
-            int[] DesignInt(double[] row, int rowIndex)
-            {
-                var design = Design(row);
-                var result = new int[design.Length];
-
-                for (var j = 0; j < design.Length; j++)
-                {
-                    var value = design[j];
-
-                    if (value < int.MinValue || value > int.MaxValue)
-                    {
-                        throw new ArgumentException(
-                            $"Row {rowIndex}, variable '{variableNames[j]}' has category code {value:g6} which does " +
-                            "not fit a 32-bit integer; K-Modes treats every already-numeric input as its own " +
-                            "discrete category and needs small integer-coded categories.");
-                    }
-
-                    result[j] = (int)value;
-                }
-
-                return result;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
-            var trainInts = trainX.Select((row, i) => DesignInt(row, i)).ToArray();
+            var trainInts = trainX.Select(DesignInt).ToArray();
 
             var distinctTrainRows = trainDesign
                 .Select(row => string.Join("|", row.Select(v => v.ToString("R", CultureInfo.InvariantCulture))))
@@ -236,11 +201,9 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
             var clusterSummaries = BuildClusterSummaries(options.Clusters, trainLabels, modes, trainDesign);
 
-            foreach (var summary in clusterSummaries.Where(s => s.Size == 0))
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(KModesWarningCodes.EmptyCluster,
-                    $"Cluster {summary.Index} received no training rows."));
-            }
+            warnings.AddRange(clusterSummaries.Where(s => s.Size == 0).Select(summary =>
+                new AdvancedAnalyticsWarning(KModesWarningCodes.EmptyCluster,
+                    $"Cluster {summary.Index} received no training rows.")));
 
             var trainInertia = clusterSummaries.Sum(s => s.WithinClusterMismatchTotal);
             double? validationInertia = null;
@@ -275,15 +238,16 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 }
             }
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(KModesWarningCodes.NoTestSet,
-                    "There is no test split, so there are no held-out diagnostics; do not promote on training figures alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(KModesWarningCodes.TinyTestSet,
-                    $"The test split has {testX.Length} rows; held-out diagnostics will be noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(KModesWarningCodes.NoTestSet,
+                        "There is no test split, so there are no held-out diagnostics; do not promote on training figures alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(KModesWarningCodes.TinyTestSet,
+                        $"The test split has {testX.Length} rows; held-out diagnostics will be noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -347,6 +311,41 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    design[j] = double.IsFinite(row[j]) ? KModesClustererPipeline.Quantise(row[j]) : fill[j];
+                }
+
+                return design;
+            }
+
+            int[] DesignInt(double[] row, int rowIndex)
+            {
+                var design = Design(row);
+                var result = new int[design.Length];
+
+                for (var j = 0; j < design.Length; j++)
+                {
+                    var value = design[j];
+
+                    if (value is < int.MinValue or > int.MaxValue)
+                    {
+                        throw new ArgumentException(
+                            $"Row {rowIndex}, variable '{variableNames[j]}' has category code {value:g6} which does " +
+                            "not fit a 32-bit integer; K-Modes treats every already-numeric input as its own " +
+                            "discrete category and needs small integer-coded categories.");
+                    }
+
+                    result[j] = (int)value;
+                }
+
+                return result;
+            }
         }
 
         private static KModesClusterSummary[] BuildClusterSummaries(int clusters, int[] labels, double[][] modes,
@@ -392,11 +391,13 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 {
                     var distance = MismatchCount(rows[i], modes[c]);
 
-                    if (distance < bestDistance)
+                    if (!(distance < bestDistance))
                     {
-                        bestDistance = distance;
-                        best = c;
+                        continue;
                     }
+
+                    bestDistance = distance;
+                    best = c;
                 }
 
                 labels[i] = best;
@@ -426,17 +427,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
         private static double MismatchCount(double[] a, double[] b)
         {
-            var total = 0d;
-
-            for (var i = 0; i < a.Length; i++)
-            {
-                if (Math.Abs(a[i] - b[i]) > 0.0001)
-                {
-                    total += 1d;
-                }
-            }
-
-            return total;
+            return a.Where((t, i) => Math.Abs(t - b[i]) > 0.0001).Aggregate(0d, (total, _) => total + 1d);
         }
 
         private static double? Silhouette(double[][] rows, int[] labels, int clusters)
@@ -564,17 +555,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
         {
             public double Distance(int[] x, int[] y)
             {
-                var sum = 0d;
-
-                for (var i = 0; i < x.Length; i++)
-                {
-                    if (x[i] != y[i])
-                    {
-                        sum += 1d;
-                    }
-                }
-
-                return sum;
+                return x.Where((t, i) => t != y[i]).Aggregate(0d, (sum, _) => sum + 1d);
             }
         }
     }

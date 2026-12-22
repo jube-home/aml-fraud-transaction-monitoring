@@ -17,11 +17,12 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
     using System.Collections.Generic;
     using System.Linq;
     using Cache;
-    using Cache.Redis.Serialization.DictionaryNoBoxing.MessagePack;
-    using Cache.Redis.Serialization.DictionaryNoBoxing.MessagePack.Models;
+    using Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack;
+    using Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack.Models;
     using Data.Extensions;
     using Dictionary;
     using DynamicEnvironment;
+    using Announcements;
     using FluentMigrator;
     using log4net;
     using MessagePack;
@@ -33,8 +34,10 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
     public class MigrateLegacyPayloadMessagePackValues(
         CacheService cacheService,
         DynamicEnvironment dynamicEnvironment,
-        ILog log) : Migration
+        ILog log) : AnnouncedMigration
     {
+        protected override bool WorksDuringUp => true;
+
         public override void Up()
         {
             MigratePayloadsInRedis();
@@ -141,15 +144,19 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
 
             const int batchSize = 1000;
 
+            var keys = 0;
+
             foreach (var key in redisServers.SelectMany(s => s.Keys(pattern: "Payload:*")))
             {
+                Progress($"{++keys} Redis keys processed so far.");
+
                 try
                 {
                     var batch = new List<HashEntry>(batchSize);
                     var splits = key.ToString().Split(":");
 
                     foreach (var entry in
-                             cacheService.ResilientRedisResilientRedisDatabase.HashScan(key, pageSize: 500))
+                             cacheService.ResilientRespResilientRespDatabase.HashScan(key, pageSize: 500))
                     {
                         if (!entry.Value.HasValue)
                         {
@@ -163,7 +170,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
                                 continue;
                             }
 
-                            if (entityAnalysisModel.tenantRegistryId != Int32.Parse(splits[1]))
+                            if (entityAnalysisModel.tenantRegistryId != int.Parse(splits[1]))
                             {
                                 continue;
                             }
@@ -188,7 +195,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
 
                             if (batch.Count >= batchSize)
                             {
-                                cacheService.ResilientRedisResilientRedisDatabase.HashSet(key, batch.ToArray());
+                                cacheService.ResilientRespResilientRespDatabase.HashSet(key, [.. batch]);
                                 batch.Clear();
                             }
                         }
@@ -200,7 +207,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
 
                     if (batch.Count > 0)
                     {
-                        cacheService.ResilientRedisResilientRedisDatabase.HashSet(key, batch.ToArray());
+                        cacheService.ResilientRespResilientRespDatabase.HashSet(key, [.. batch]);
                     }
                 }
                 catch (Exception ex)
@@ -208,6 +215,8 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
                     log.Error($"Could not migrate key {key}: {ex}");
                 }
             }
+
+            Write($"{keys} Redis keys processed.");
         }
 
         private static DictionaryNoBoxing<int> MapToNewReducedInternedPayload(

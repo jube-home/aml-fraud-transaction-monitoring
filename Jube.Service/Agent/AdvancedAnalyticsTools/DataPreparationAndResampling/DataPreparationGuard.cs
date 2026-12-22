@@ -62,7 +62,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         {
             if (names == null || names.Length == 0)
             {
-                return Enumerable.Range(0, columns).Select(i => prefix + i).ToArray();
+                return [.. Enumerable.Range(0, columns).Select(i => prefix + i)];
             }
 
             if (names.Length != columns)
@@ -86,7 +86,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     parameterName);
             }
 
-            return names.ToArray();
+            return [.. names];
         }
 
         public static double[] Column(double[][] data, int column)
@@ -103,7 +103,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         public static double[] FiniteColumn(double[][] data, int column)
         {
-            return Column(data, column).Where(v => !IsMissing(v)).ToArray();
+            return [.. Column(data, column).Where(v => !IsMissing(v))];
         }
 
         public static double[][] Build(int rows, int columns, Func<int, int, double> cell)
@@ -125,7 +125,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         public static double[][] Clone(double[][] data)
         {
-            return data.Select(r => (double[])r.Clone()).ToArray();
+            return [.. data.Select(r => (double[])r.Clone())];
         }
 
         public static void Vector(double[]? values, string parameterName, int minimum = 1)
@@ -211,14 +211,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         public static int[] Range(int count)
         {
-            return Enumerable.Range(0, count).ToArray();
+            return [.. Enumerable.Range(0, count)];
         }
 
         public static int[] Complement(int[] indices, int count)
         {
             var held = new HashSet<int>(indices);
 
-            return Enumerable.Range(0, count).Where(i => !held.Contains(i)).ToArray();
+            return [.. Enumerable.Range(0, count).Where(i => !held.Contains(i))];
         }
 
         public static void Shuffle(int[] values, Random random)
@@ -262,8 +262,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var indexes = keep.Select(k => ColumnIndex(names, k, parameterName)).ToArray();
 
-            return new FeatureTableResult(keep.ToArray(),
-                data.Select(r => indexes.Select(j => r[j]).ToArray()).ToArray());
+            return new FeatureTableResult([.. keep],
+                [.. data.Select(r => (double[])[.. indexes.Select(j => r[j])])]);
         }
     }
 }

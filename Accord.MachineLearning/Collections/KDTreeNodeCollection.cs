@@ -80,7 +80,7 @@ namespace Accord.Collections
         {
             if (size <= 0)
             {
-                throw new ArgumentOutOfRangeException("size");
+                throw new ArgumentOutOfRangeException(nameof(size));
             }
 
             Capacity = size;
@@ -99,18 +99,7 @@ namespace Accord.Collections
         ///     Gets the minimum distance between a node
         ///     in this collection and the query point.
         /// </summary>
-        public double Minimum
-        {
-            get
-            {
-                if (Count == 0)
-                {
-                    throw new InvalidOperationException();
-                }
-
-                return distances[0];
-            }
-        }
+        public double Minimum => Count == 0 ? throw new InvalidOperationException() : distances[0];
 
         /// <summary>
         ///     Gets the maximum distance between a node
@@ -125,12 +114,7 @@ namespace Accord.Collections
                     throw new InvalidOperationException();
                 }
 
-                if (Count == 1)
-                {
-                    return distances[0];
-                }
-
-                return distances[1];
+                return Count == 1 ? distances[0] : distances[1];
             }
         }
 
@@ -146,30 +130,14 @@ namespace Accord.Collections
                     return null;
                 }
 
-                if (Count == 1)
-                {
-                    return positions[0];
-                }
-
-                return positions[1];
+                return Count == 1 ? positions[0] : positions[1];
             }
         }
 
         /// <summary>
         ///     Gets the nearest node in the collection (with smallest distance).
         /// </summary>
-        public TNode Nearest
-        {
-            get
-            {
-                if (Count == 0)
-                {
-                    return null;
-                }
-
-                return positions[0];
-            }
-        }
+        public TNode Nearest => Count == 0 ? null : positions[0];
 
         /// <summary>
         ///     Gets the <see cref="NodeDistance{T}" />

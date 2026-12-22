@@ -16,9 +16,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Tt
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Cache.Redis;
-    using Cache.Redis.Interfaces;
-    using Cache.Redis.Models;
+    using Cache.Resp;
+    using Cache.Resp.Interfaces;
+    using Cache.Resp.Models;
     using EntityAnalysisModel;
     using EntityAnalysisModel.Models.Models;
 
@@ -115,13 +115,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Tt
 
                 return ttlCounter.TtlCounterInterval switch
                 {
-                    "d" => referenceDate.AddDays(ttlCounter.TtlCounterValue * -1),
-                    "h" => referenceDate.AddHours(ttlCounter.TtlCounterValue * -1),
-                    "n" => referenceDate.AddMinutes(ttlCounter.TtlCounterValue * -1),
-                    "s" => referenceDate.AddSeconds(ttlCounter.TtlCounterValue * -1),
+                    "d" => referenceDate.AddDays((double)ttlCounter.TtlCounterValue * -1),
+                    "h" => referenceDate.AddHours((double)ttlCounter.TtlCounterValue * -1),
+                    "n" => referenceDate.AddMinutes((double)ttlCounter.TtlCounterValue * -1),
+                    "s" => referenceDate.AddSeconds((double)ttlCounter.TtlCounterValue * -1),
                     "m" => referenceDate.AddMonths(ttlCounter.TtlCounterValue * -1),
                     "y" => referenceDate.AddYears(ttlCounter.TtlCounterValue * -1),
-                    _ => referenceDate.AddDays(ttlCounter.TtlCounterValue * -1)
+                    _ => referenceDate.AddDays((double)ttlCounter.TtlCounterValue * -1)
                 };
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

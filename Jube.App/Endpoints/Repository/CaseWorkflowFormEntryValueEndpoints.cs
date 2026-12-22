@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -36,6 +37,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseWorkflowFormEntryValueService.RequiredPermissions)
                 .WithTags("CaseWorkflowFormEntryValue");
 
             group.MapGet("ByCaseWorkflowFormEntryId", GetByCaseWorkflowFormEntryIdAsync)

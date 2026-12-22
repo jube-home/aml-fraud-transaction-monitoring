@@ -1,0 +1,1797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EntityAnalysisModelTag.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="EntityAnalysisModelTag.active" xml:space="preserve">
+        <value>نشط</value>
+    </data>
+    <data name="EntityAnalysisModelTag.locked" xml:space="preserve">
+        <value>مقفل</value>
+    </data>
+    <data name="EntityAnalysisModelTag.id" xml:space="preserve">
+        <value>المعرّف</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser" xml:space="preserve">
+        <value>أنشأه</value>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate" xml:space="preserve">
+        <value>تاريخ الإنشاء</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser" xml:space="preserve">
+        <value>حدّثه</value>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate" xml:space="preserve">
+        <value>تاريخ التحديث</value>
+    </data>
+    <data name="EntityAnalysisModelTag.version" xml:space="preserve">
+        <value>الإصدار</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser" xml:space="preserve">
+        <value>حذفه</value>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate" xml:space="preserve">
+        <value>تاريخ الحذف</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Identity" xml:space="preserve">
+        <value>الهوية</value>
+    </data>
+    <data name="EntityAnalysisModelTag.group.Audit" xml:space="preserve">
+        <value>التدقيق</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="EntityAnalysisModelTag.column.active" xml:space="preserve">
+        <value>نشط</value>
+    </data>
+    <data name="option.IntervalUnit.Second" xml:space="preserve">
+        <value>ثوانٍ</value>
+    </data>
+    <data name="option.IntervalUnit.Minute" xml:space="preserve">
+        <value>دقائق</value>
+    </data>
+    <data name="option.IntervalUnit.Hour" xml:space="preserve">
+        <value>ساعات</value>
+    </data>
+    <data name="option.IntervalUnit.Day" xml:space="preserve">
+        <value>أيام</value>
+    </data>
+    <data name="option.IntervalUnit.Month" xml:space="preserve">
+        <value>أشهر</value>
+    </data>
+    <data name="option.IntervalUnit.Year" xml:space="preserve">
+        <value>سنوات</value>
+    </data>
+    <data name="option.NotificationType.Email" xml:space="preserve">
+        <value>البريد الإلكتروني</value>
+    </data>
+    <data name="option.NotificationType.Sms" xml:space="preserve">
+        <value>رسالة نصية</value>
+    </data>
+    <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
+        <value>اسم هذا الوسم. يُخزَّن كرمز مميز لأن المحرك يستخدمه مفتاحًا ويمكن لشيفرة القواعد الإشارة إليه: كل محرف غير الحرف أو الرقم أو _ يصبح _، لذا يُخزَّن Reviewed by compliance بالشكل Reviewed_by_compliance. فريد ضمن النموذج (دون حساسية لحالة الأحرف). يُدمج في قسم الوسوم من حمولة الأرشيف للمعرّف EntityAnalysisModelEntityInstanceGuid المطابق.</value>
+        <comment>6fcf0519</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
+        <value>عند التفعيل يكون الوسم مؤهلاً للتطبيق على حمولة الأرشيف.</value>
+        <comment>9ecf021f</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.locked.description" xml:space="preserve">
+        <value>عند التفعيل يكون تسجيل الوسم مقفلاً ولا يمكن تعديله أو حذفه.</value>
+        <comment>c427ac09</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الوسم. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>b8b7a648</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لإنشاء هذا الوسم. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>2a046216</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الوسم آخر مرة. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>692dc498</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.updatedDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لآخر تحديث لهذا الوسم. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>b845bd79</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.version.description" xml:space="preserve">
+        <value>رقم إصدار التحكم المتفائل بالتزامن، يعيّنه الخادم ويزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حذف هذا الوسم (حذف منطقي). يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>2e8d7efb</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.deletedDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) للحذف المنطقي لهذا الوسم إن وجد. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>68166826</comment>
+    </data>
+    <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
+        <value>مثال: Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
+        <value>الاسم الذي تقرأ به القواعد الكيان، بصيغة Graph.{Name}، مثل AccountId أو Payee. يُخزَّن كرمز مميز لأنه مفتاح في حمولة الاستجابة والأرشيف وكلمة في شيفرة القواعد: كل محرف غير الحرف أو الرقم أو _ يصبح _، لذا يُخزَّن Payee Account بالشكل Payee_Account. فريد داخل النموذج.</value>
+        <comment>ea08f5ca</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
+        <value>مثلاً Payee</value>
+        <comment>81ff940b</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active" xml:space="preserve">
+        <value>نشط</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.active.description" xml:space="preserve">
+        <value>عند التفعيل، يُستدعى الكيان من المخطط في كل استدعاء للنموذج.</value>
+        <comment>ba3c6a3d</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.active" xml:space="preserve">
+        <value>نشط</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked" xml:space="preserve">
+        <value>مقفل</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.locked.description" xml:space="preserve">
+        <value>عند التفعيل، يكون الكيان مقفلاً ولا يمكن تعديله أو حذفه.</value>
+        <comment>17318987</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName" xml:space="preserve">
+        <value>الحقل</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
+        <value>حقل الطلب في هذا النموذج، المعلَّم كمفتاح أرشيف، الذي تعرّف قيمته الكيان في الرسم البياني، مثل AccountId أو ToAccountId. تذكر القائمة العقدة التي تُحفظ القيمة تحتها عندما تحفظها حواف الرسم البياني باسم آخر.</value>
+        <comment>e7f6f811</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
+        <value>الحقل</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
+        <value>مقترن مع</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
+        <value>الطرف الآخر من الحافة المطلوبة وقائعها (العدد والمبلغ وأول ظهور) وجسرها: اسم كيان آخر في هذا النموذج، مثل Payer مقترن مع Payee. اتركه فارغا إن لم يوجد.</value>
+        <comment>102a96f7</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
+        <value>مقترن مع</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
+        <value>الرسم البياني</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
+        <value>الرسم البياني الذي تسمّي حوافه العقدة وتعطي الوقائع مقابل الكيان المقترن. اتركه فارغا لاستخدام كل الحواف النشطة للمستأجر.</value>
+        <comment>a3a53da6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
+        <value>حمولة الاستجابة</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.responsePayload.description" xml:space="preserve">
+        <value>عند التفعيل، يُعاد كائن الكيان في JSON الاستجابة تحت Graph. متعارض مع مفتاح الأرشيف: يُعاد الكيان أو يُخزَّن، لا كلاهما.</value>
+        <comment>8648201c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable" xml:space="preserve">
+        <value>مفتاح الأرشيف</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.reportTable.description" xml:space="preserve">
+        <value>عند التفعيل، يُكتب كائن الكيان في JSON الأرشيف للتقارير والتدريب. متعارض مع حمولة الاستجابة.</value>
+        <comment>87f888f3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate" xml:space="preserve">
+        <value>تاريخ الإنشاء</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdDate.description" xml:space="preserve">
+        <value>طابع وقت الإنشاء المعيَّن من الخادم. للقراءة فقط.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser" xml:space="preserve">
+        <value>أنشأه</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الصف، معيَّن من الخادم. للقراءة فقط.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser" xml:space="preserve">
+        <value>حدّثه</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الصف مؤخراً، معيَّن من الخادم. للقراءة فقط.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate" xml:space="preserve">
+        <value>تاريخ التحديث</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.updatedDate.description" xml:space="preserve">
+        <value>طابع وقت آخر تحديث المعيَّن من الخادم. للقراءة فقط.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version" xml:space="preserve">
+        <value>الإصدار</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.version.description" xml:space="preserve">
+        <value>رقم الإصدار المعيَّن من الخادم، يزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
+        <value>الهوية</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>العقدة</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>الاقتران</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
+        <value>المخرجات</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
+        <value>التدقيق</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>المراجع</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>إعادة المعالجة</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
+        <value>الشبكة</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelGraphRecall" xml:space="preserve">
+        <value>استدعاء المخطط</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid" xml:space="preserve">
+        <value>الحقل المصدر</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceGuid.description" xml:space="preserve">
+        <value>حقل النموذج الذي يقرأه الاستخراج، يُختار من XPath الطلب والدوال المضمّنة وقواعد التجريد وحسابات التجريد وعدّادات TTL وتكييفات HTTP وقواعد التفعيل لنموذج سير العمل (النموذج نفسه يمثّل مفتاح الإدخال). يُشتق منه مسار JSON ومفتاح الأرشيف ونوع البيانات، ويمكن التعمّق في الاستخراج تمامًا عندما يكون الحقل معلّمًا كمفتاح أرشيف.</value>
+        <comment>9af5ba6a</comment>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>عضو المصدر</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>قيمة المصدر التي تتم قراءتها: 0 القيمة نفسها؛ لقاعدة التفعيل 1 مرئية، 2 مفروضة، 3 ظل؛ لتكييف HTTP 4 خطأ، 5 تسمية؛ وللنموذج تدل القيم 10 فما فوق على معلومة عن النموذج. استخدم زوج Guid والعضو الذي ترجعه CaseWorkflowXPathFields.</value>
+        <comment>2f2b16db</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
+        <value>اسم الإدخال الذي تقرأ به القواعد سجل معلومات IP كـ Svirfd.{Name}.{Member}، مثل Svirfd.Customer.Privacy.Vpn. يُخزَّن كرمز مميز لأنه مفتاح في حمولة الاستجابة والأرشيف وكلمة في شيفرة القواعد: كل محرف غير الحرف أو الرقم أو _ يصبح _، لذا يُخزَّن Customer Device بالشكل Customer_Device. فريد داخل النموذج.</value>
+        <comment>68cce695</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
+        <value>مثل Customer</value>
+        <comment>d4f90c87</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active" xml:space="preserve">
+        <value>نشط</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.active.description" xml:space="preserve">
+        <value>عند التفعيل، يتم البحث عن العنوان في كل استدعاء للنموذج.</value>
+        <comment>a03783be</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked" xml:space="preserve">
+        <value>مقفل</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.locked.description" xml:space="preserve">
+        <value>عند التفعيل، يكون هذا الإدخال مقفلاً ولا يمكن تعديله أو حذفه.</value>
+        <comment>d3777afa</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName" xml:space="preserve">
+        <value>الحقل</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.requestXPathName.description" xml:space="preserve">
+        <value>حقل الطلب في هذا النموذج بنوع البيانات IP الذي تكون قيمته هي العنوان الذي يتم البحث عنه.</value>
+        <comment>bfb592ae</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload" xml:space="preserve">
+        <value>حمولة الاستجابة</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.responsePayload.description" xml:space="preserve">
+        <value>عند التفعيل، يُعاد سجل معلومات IP بالكامل في JSON الاستجابة تحت Svirfd.</value>
+        <comment>bd6e75d5</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable" xml:space="preserve">
+        <value>الأرشيف</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.reportTable.description" xml:space="preserve">
+        <value>عند التفعيل، يُكتب السجل في JSON الأرشيف لإعداد التقارير والتدريب وسجل الحالة، الذي يقارنه ببحث جديد لإظهار الانحراف.</value>
+        <comment>08bbf83a</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative" xml:space="preserve">
+        <value>السرد</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.narrative.description" xml:space="preserve">
+        <value>عند التفعيل يُضاف السرد بلغة بسيطة إلى السجل، فيُعاد في الاستجابة ويُؤرشف معه. عطّله ليبقى السجل بيانات فقط.</value>
+        <comment>98a1314b</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate" xml:space="preserve">
+        <value>تاريخ الإنشاء</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdDate.description" xml:space="preserve">
+        <value>طابع وقت الإنشاء المعيَّن من الخادم. للقراءة فقط.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser" xml:space="preserve">
+        <value>أنشأه</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الصف، معيَّن من الخادم. للقراءة فقط.</value>
+        <comment>c7492dc3</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser" xml:space="preserve">
+        <value>حدّثه</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الصف مؤخراً، معيَّن من الخادم. للقراءة فقط.</value>
+        <comment>dfe8daba</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate" xml:space="preserve">
+        <value>تاريخ التحديث</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.updatedDate.description" xml:space="preserve">
+        <value>طابع وقت آخر تحديث المعيَّن من الخادم. للقراءة فقط.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version" xml:space="preserve">
+        <value>الإصدار</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.version.description" xml:space="preserve">
+        <value>رقم الإصدار المعيَّن من الخادم، يزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.active" xml:space="preserve">
+        <value>نشط</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.column.requestXPathName" xml:space="preserve">
+        <value>الحقل</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Identity" xml:space="preserve">
+        <value>الهوية</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Field" xml:space="preserve">
+        <value>الحقل</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Output" xml:space="preserve">
+        <value>المخرجات</value>
+    </data>
+    <data name="EntityAnalysisModelSvirfd.group.Audit" xml:space="preserve">
+        <value>التدقيق</value>
+    </data>
+    <data name="EntityAnalysisModel.child.EntityAnalysisModelSvirfd" xml:space="preserve">
+        <value>Svirfd</value>
+    </data>
+    <data name="option.FieldDataType.Ip" xml:space="preserve">
+        <value>IP</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled" xml:space="preserve">
+        <value>عمليات البحث عن بُعد في Svirfd</value>
+    </data>
+    <data name="TenantRegistry.svirfdRemoteLookupsEnabled.description" xml:space="preserve">
+        <value>عند الإيقاف لا يُرسل أي عنوان IP لهذا المستأجر إلى خدمة Svirfd البعيدة. لا تتأثر عمليات البحث المحلية وعمليات بحث الدليل. وحده الـ landlord يستطيع تغيير ذلك.</value>
+        <comment>8c1916e8</comment>
+    </data>
+    <data name="TenantRegistry.group.DataProtection" xml:space="preserve">
+        <value>حماية البيانات</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl" xml:space="preserve">
+        <value>عنوان URL لتكييف HTTP</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds" xml:space="preserve">
+        <value>مهلة تكييف HTTP (بالمللي ثانية)</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl" xml:space="preserve">
+        <value>التحقق من SSL لتكييف HTTP</value>
+    </data>
+    <data name="TenantRegistry.group.HttpAdaptation" xml:space="preserve">
+        <value>تكييف HTTP</value>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.description" xml:space="preserve">
+        <value>للـ landlord فقط. عنوان URL الأساسي الذي تُلحق به نقاط نهاية تكييف HTTP الخاصة بهذا المستأجر. اتركه فارغاً لاستخدام HttpAdaptationUrl المعتمد على مستوى التثبيت. يجب أن يكون عنوان https إلى مضيف عام دون بيانات اعتماد أو سلسلة استعلام أو جزء.</value>
+        <comment>ee19d732</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationTimeoutMilliseconds.description" xml:space="preserve">
+        <value>للـ landlord فقط. مهلة بالمللي ثانية لاستدعاءات تكييف HTTP الخاصة بهذا المستأجر، بين 100 و30000. الصفر يعني استخدام HttpAdaptationTimeout المعتمد على مستوى التثبيت.</value>
+        <comment>f8d39b15</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationValidateSsl.description" xml:space="preserve">
+        <value>للـ landlord فقط. عند التفعيل يتم التحقق من شهادة TLS لنقطة نهاية تكييف HTTP الخاصة بهذا المستأجر. ينطبق فقط عند تعيين HttpAdaptationUrl للمستأجر.</value>
+        <comment>2cf1b2e6</comment>
+    </data>
+    <data name="TenantRegistry.httpAdaptationUrl.placeholder" xml:space="preserve">
+        <value>https://scoring.example.com</value>
+        <comment>9591a0fb</comment>
+    </data>
+    <data name="TenantRegistry.name.description" xml:space="preserve">
+        <value>الاسم المعروض للمستأجر، ويظهر في مبدّل المستأجرين وفي الإدارة &gt; الأمان &gt; المستأجرون. فريد بين جميع المستأجرين في التثبيت (ليس لهذا الجدول نطاق أصل خاص به ليكون فريدًا ضمنه).</value>
+        <comment>9a55131b</comment>
+    </data>
+    <data name="TenantRegistry.name.placeholder" xml:space="preserve">
+        <value>مثال: Acme Bank</value>
+        <comment>c18a9b46</comment>
+    </data>
+    <data name="TenantRegistry.active.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون المستأجر متاحًا للاستخدام (مثلًا يمكن اختياره عبر مبدّل المستأجرين).</value>
+        <comment>81029c1e</comment>
+    </data>
+    <data name="TenantRegistry.locked.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون المستأجر مقفلًا للقراءة فقط ولا يمكن تعديله أو حذفه.</value>
+        <comment>01ae7e98</comment>
+    </data>
+    <data name="TenantRegistry.createdDate.description" xml:space="preserve">
+        <value>طابع زمني للإنشاء يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="TenantRegistry.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا المستأجر، يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>8352b7ce</comment>
+    </data>
+    <data name="TenantRegistry.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا المستأجر مؤخرًا، يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>6fe961d0</comment>
+    </data>
+    <data name="TenantRegistry.updatedDate.description" xml:space="preserve">
+        <value>طابع زمني لآخر تحديث يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="TenantRegistry.version.description" xml:space="preserve">
+        <value>رقم إصدار يعيّنه الخادم ويزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistry.name.description" xml:space="preserve">
+        <value>الاسم المعروض للدور، ويظهر للمسؤولين عند تخصيص الأذونات أو المستخدمين. فريد ضمن المستأجر (بغض النظر عن حالة الأحرف).</value>
+        <comment>31293430</comment>
+    </data>
+    <data name="RoleRegistry.name.placeholder" xml:space="preserve">
+        <value>مثال: محلل احتيال</value>
+        <comment>07225315</comment>
+    </data>
+    <data name="RoleRegistry.active.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون الدور متاحًا للتخصيص لمستخدم أو لنموذج.</value>
+        <comment>bd788127</comment>
+    </data>
+    <data name="RoleRegistry.locked.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون الدور مقفلًا للقراءة فقط ولا يمكن تعديله أو حذفه.</value>
+        <comment>5ae0abde</comment>
+    </data>
+    <data name="RoleRegistry.createdDate.description" xml:space="preserve">
+        <value>طابع زمني للإنشاء يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="RoleRegistry.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الدور، يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>8ec04d32</comment>
+    </data>
+    <data name="RoleRegistry.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الدور مؤخرًا، يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>fb01581b</comment>
+    </data>
+    <data name="RoleRegistry.updatedDate.description" xml:space="preserve">
+        <value>طابع زمني لآخر تحديث يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="RoleRegistry.version.description" xml:space="preserve">
+        <value>رقم إصدار يعيّنه الخادم ويزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="RoleRegistryPermission.permissionSpecificationId.description" xml:space="preserve">
+        <value>معرّف مواصفة الإذن الممنوح للدور -- العدد الصحيح نفسه الذي يُبنى عليه فحص الإذن في كل خدمة. يجب أن يشير إلى صف موجود في كتالوج مواصفات الأذونات.</value>
+        <comment>a04fe2e8</comment>
+    </data>
+    <data name="RoleRegistryPermission.active.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يُطبَّق منح هذا الإذن. وعندما تكون خاطئة يُتجاهل ولا يحصل الدور على الإذن.</value>
+        <comment>f16785e0</comment>
+    </data>
+    <data name="RoleRegistryPermission.locked.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون هذا المنح مقفلًا ولا يمكن تعديله أو حذفه.</value>
+        <comment>51b4242c</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="RoleRegistryPermission.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لإنشاء هذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الصف آخر مرة. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="RoleRegistryPermission.updatedDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لآخر تحديث لهذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="RoleRegistryPermission.version.description" xml:space="preserve">
+        <value>رقم إصدار التزامن المتفائل الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="PermissionSpecification.id.description" xml:space="preserve">
+        <value>المعرّف العددي الصحيح لمواصفة الإذن هذه الذي يعيّنه الخادم -- العدد الصحيح نفسه الذي تُبنى عليه فحوص الأذونات في كل خدمة. للقراءة فقط: يُملأ الكتالوج عبر ترحيل قاعدة البيانات ولا يُنشأ أو يُعدَّل عبر واجهة البرمجة هذه.</value>
+        <comment>d881018b</comment>
+    </data>
+    <data name="PermissionSpecification.name.description" xml:space="preserve">
+        <value>الاسم المعروض لمواصفة الإذن، ويظهر في القائمة المنسدلة للأذونات عند منح أذونات الدور. للقراءة فقط: يُملأ الكتالوج عبر ترحيل قاعدة البيانات ولا يُنشأ أو يُعدَّل عبر واجهة البرمجة هذه.</value>
+        <comment>cda60556</comment>
+    </data>
+    <data name="UserRegistry.name.description" xml:space="preserve">
+        <value>اسم تسجيل دخول المستخدم، ويطابق مطالبة Name في رمز JSON Web Token الصادر عند المصادقة. فريد ضمن المستأجر.</value>
+        <comment>1114b6a1</comment>
+    </data>
+    <data name="UserRegistry.roleRegistryGuid.description" xml:space="preserve">
+        <value>معرّف سجل الأدوار الذي عُيّن إليه هذا المستخدم. يحدد مستأجر المستخدم والأذونات التي يملكها.</value>
+        <comment>f99c9842</comment>
+    </data>
+    <data name="UserRegistry.email.description" xml:space="preserve">
+        <value>عنوان البريد الإلكتروني للمستخدم، ويُستخدم لتحديد صاحب الحساب. لا يُستخدم لتسليم كلمة المرور المؤقتة، التي تُعاد مرة واحدة إلى من أعاد تعيينها.</value>
+        <comment>2767b97d</comment>
+    </data>
+    <data name="UserRegistry.email.placeholder" xml:space="preserve">
+        <value>name@example.com</value>
+        <comment>7b17fb0b</comment>
+    </data>
+    <data name="UserRegistry.wirePasswordHash.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة تُملَّح كلمة المرور المؤقتة الصادرة عن إجراء إعادة تعيين كلمة المرور إضافيًا باسم المستخدم (Name) وتُجزَّأ بـ SHA-256 قبل تجزئة Argon2 (صيغة كلمة المرور 'wire' التي تتوقعها بعض تكاملات العملاء). لا يغيّر طريقة عرض كلمة المرور لمن يجري إعادة التعيين.</value>
+        <comment>13612f72</comment>
+    </data>
+    <data name="UserRegistry.passwordLocked.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون الحساب مقفلًا بعد محاولات كلمة مرور فاشلة متكررة ولا يمكنه المصادقة حتى تزيل إعادة تعيين كلمة المرور القفل. للقراءة فقط هنا؛ لا يُزال إلا بإجراء إعادة تعيين كلمة المرور.</value>
+        <comment>6c727df1</comment>
+    </data>
+    <data name="UserRegistry.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>254b452e</comment>
+    </data>
+    <data name="UserRegistry.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الحساب. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>7eb019f3</comment>
+    </data>
+    <data name="UserRegistry.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لإنشاء هذا الحساب. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>2c31adef</comment>
+    </data>
+    <data name="UserRegistry.version.description" xml:space="preserve">
+        <value>رقم إصدار التزامن المتفائل الذي يعيّنه الخادم ويزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>937d398b</comment>
+    </data>
+    <data name="UserRegistry.inheritedId.description" xml:space="preserve">
+        <value>معرّف منقول من استيراد حفظ لصف تثبيت سابق، إذا كان هذا الحساب قد نشأ منه. لا يُملأ ولا يُستخدم بخلاف ذلك. للقراءة فقط.</value>
+        <comment>cacf7d8d</comment>
+    </data>
+    <data name="UserRegistry.active.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يمكن للمستخدم المصادقة. وعندما تكون خاطئة يُرفض تسجيل الدخول بصرف النظر عن صحة كلمة المرور.</value>
+        <comment>13f02082</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.description" xml:space="preserve">
+        <value>اسم عدّاد OpenTelemetry الذي يزداد عند المطابقة، مثل "jube.logcounter.postgres_deadlock". فريد بين الصفوف النشطة بغض النظر عن حالة الأحرف. أحرف وأرقام و'.' و'_' و'-' فقط، وفق اصطلاحات تسمية أدوات OpenTelemetry.</value>
+        <comment>49fd6ad9</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.name.placeholder" xml:space="preserve">
+        <value>jube.logcounter.postgres_deadlock</value>
+        <comment>415927e2</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.description" xml:space="preserve">
+        <value>تعبير نمطي لـ .NET يُفحص مقابل كل سطر/رسالة سجل غير منظمة تصل إلى هذه النسخة (ApplicationLogEntry وPostgresLogEntry وContainerLogEntry وRespSlowOperation وEtcdClusterEvent وPatroniClusterEvent). كل مطابقة تزيد Name بواحد. يجب أن يُترجم -- يُتحقق منه عند الحفظ لا عند المطابقة. تعمل المطابقة في زمن خطي حيثما يسمح النمط؛ والأنماط التي تستخدم النظر الأمامي أو المراجع الخلفية أو المجموعات الذرية تعود إلى مطابِق تراجعي محدود بـ 100 مللي ثانية لكل سطر، وتُعلَّق القاعدة التي تتجاوز المهلة في خمسة أسطر متتالية حتى التحديث التالي بعد دقيقة.</value>
+        <comment>dfb2a18d</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.regex.placeholder" xml:space="preserve">
+        <value>deadlock detected</value>
+        <comment>5561729c</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.active.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة تُفحص هذه القاعدة مقابل أسطر السجل الواردة. وعندما تكون خاطئة تُتجاهل (ويتوقف عدّادها ببساطة عن الزيادة -- لا يُحذف الصف).</value>
+        <comment>d7167dd5</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.locked.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون هذا الصف مقفلًا ولا يمكن تعديله أو حذفه.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لإنشاء هذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الصف آخر مرة. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.updatedDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لآخر تحديث لهذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryLogCounter.version.description" xml:space="preserve">
+        <value>رقم إصدار التزامن المتفائل الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.description" xml:space="preserve">
+        <value>الاسم الدقيق لأداة/عدّاد OpenTelemetry المطلوب إيقاف تصديره، مثل "jube.engine.logs.warn.count". يُطابق بالكامل بغض النظر عن حالة الأحرف -- بلا أحرف بدل. أحرف وأرقام و'.' و'_' و'/' و'-' فقط. فريد بين الصفوف النشطة. ينطبق على كل أداة، بما فيها تلك التي ينشئها OpenTelemetryLogCounter ديناميكيًا: الاسم المستبعد هناك لا يُنشأ أصلًا فلا يبدأ بالزيادة أبدًا. أما أي عدّاد مسمّى آخر موجود مسبقًا فلا يسري ذلك إلا على أداة لا تصدّر فعليًا بعد -- أما التي تصدّر فتواصل حتى إعادة تشغيل العملية.</value>
+        <comment>7e24ca9e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.name.placeholder" xml:space="preserve">
+        <value>jube.engine.logs.warn.count</value>
+        <comment>2ddc8a48</comment>
+    </data>
+    <data name="OpenTelemetryExclude.active.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يُطبَّق هذا الاستبعاد. وعندما تكون خاطئة يُتجاهل (تُصدَّر الأداة بشكل طبيعي مع مراعاة أي استبعاد آخر).</value>
+        <comment>7d0dc62e</comment>
+    </data>
+    <data name="OpenTelemetryExclude.locked.description" xml:space="preserve">
+        <value>عندما تكون القيمة صحيحة يكون هذا الصف مقفلًا ولا يمكن تعديله أو حذفه.</value>
+        <comment>c9f595ac</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي أنشأ هذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>3b8cd8cf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لإنشاء هذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>bb91d7cb</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedUser.description" xml:space="preserve">
+        <value>المستخدم الذي حدّث هذا الصف آخر مرة. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>eeb46a72</comment>
+    </data>
+    <data name="OpenTelemetryExclude.updatedDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لآخر تحديث لهذا الصف. يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>666366bf</comment>
+    </data>
+    <data name="OpenTelemetryExclude.version.description" xml:space="preserve">
+        <value>رقم إصدار التزامن المتفائل الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>755d4fe7</comment>
+    </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>الإشعارات</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>البريد الإلكتروني لمهام العملية</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>للـ landlord فقط. ما إذا كان الأشخاص في هذا المستأجر يتلقون بريدًا إلكترونيًا عندما تنتظرهم مهمة عملية أو تتأخر: 0 استخدام إعداد التثبيت (متغير البيئة ProcessTaskEmail)، 1 تشغيل، 2 إيقاف. تُرسل المهمة التي يحتفظ بها شخص واحد إلى ذلك الشخص وحده، وتُرسل المهمة المعروضة على دور إلى كل من في الدور. لا يُرسل بريد إلى من لا عنوان بريد إلكتروني له، ويتلقى كل شخص بريدًا مرة واحدة عن كل مهمة ومرة أخرى عند تأخرها.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>لغة البريد الإلكتروني لمهام العملية</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>للـ landlord فقط. لغة رسائل البريد الإلكتروني لمهام العملية المرسلة إلى الأشخاص في هذا المستأجر: 0 استخدام إعداد التثبيت (متغير البيئة ProcessTaskEmailLanguage)، 1 الإنجليزية، 2 البولندية، 3 العربية، 4 الجورجية، 5 الإندونيسية، 6 السويدية، 7 الأردية، 8 الهندية، 9 الفرنسية، 10 الإسبانية. وهي لغة المستأجر لأن اللغة التي يقرأ بها الشخص الشاشة تُختار في متصفحه ولا تُحفظ للشخص.</value>
+        <comment>7196c9ef</comment>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>استخدام إعداد التثبيت</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
+        <value>إرسال بريد إلكتروني للأشخاص بشأن مهامهم</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>عدم إرسال بريد إلكتروني بشأن المهام أبدًا</value>
+    </data>
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>استخدام إعداد التثبيت</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>الأيقونة التي تُرسم على عقدة المصدر وفي مفتاح الرسم لنوع عقدتها، وتُختار من مجموعة Lucide. اتركها فارغة ليختار الرسم البياني واحدة من اسم المفتاح. عندما يعطي تعريفان للحافة أيقونتين مختلفتين لنوع العقدة نفسه، تُعتمد أيقونة التعريف ذي المعرّف الأصغر.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>الأيقونة التي تُرسم على عقدة الوجهة وفي مفتاح الرسم لنوع عقدتها، وتُختار من مجموعة Lucide. اتركها فارغة ليختار الرسم البياني واحدة من اسم المفتاح.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>الأيقونة التي تُعرض على الرابط نفسه في الرسم البياني وفي مفتاح الرسم، وتُختار من مجموعة Lucide. اتركها فارغة لعرض الرابط كخط عادي.</value>
+        <comment>87dc8e7d</comment>
+    </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>الحدث</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>يفعل</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>رسالة للربط</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>المتغيرات الممررة إلى العملية</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>التفاعل مع أحداث سببتها خطوة في عملية (قد يدور في حلقة)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>مفعّل</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>نسخة واحدة لكل حالة</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>عمليات البدء في الدقيقة</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>النُسخ في آن واحد</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>تُدار بواسطة ربط</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>أثناء تشغيل العملية</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>الهوية</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>المُشغِّل</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>الحدود</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>الحدث</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>يفعل</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>مفعّل</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>تُدار بواسطة ربط</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>يبدأ عملية</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>يرسل رسالة إلى عملية منتظرة</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>لا شيء</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>لا يمكن إغلاق الحالة</value>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>عند التفعيل تبدأ عملية BPMN نتيجةً لتطابق قاعدة التفعيل هذه. تعمل العملية دون حالة وتُعرَّف بقيمة Entity Analysis Model Instance Entry Guid الخاصة بالتطابق. لا تبدأ قاعدة في وضع الظل أي عملية أبدًا.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>مفتاح تعريف عملية BPMN المراد بدؤها. مطلوب عندما تكون قيمة EnableProcess صحيحة، بحد أقصى 64 حرفًا، ويجب أن يكون للعملية إصدار معتمد.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة عيّنة الدقيقة الواحدة لهذا الصف.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>اسم ثابت للمهمة الخلفية، مثل CachePruneTask أو GraphJobs:Build أو Purge:OpenTelemetryMetric. يُكتب صف كل دقيقة حتى لو لم تفعل المهمة شيئًا.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي كتبت هذا الصف.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1 ما دامت حلقة المهمة أو خدمتها قيد التشغيل، و0 بعد انتهائها أو تعطلها. القيمة 0 لمهمة يُفترض أن تعمل دائمًا تعني أن المهمة متوقفة: راجع LastError وLastFailedDate لمعرفة السبب.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>عدد الحلقات أو المهام التي تحمل اسم المهمة نفسه وما زالت قيد التشغيل وقت أخذ العيّنة.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>الدورات أو العناصر المكتملة خلال هذه الدقيقة، سواء نجحت أم لا.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>عمليات التشغيل خلال هذه الدقيقة التي فشلت.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>عمليات التشغيل خلال هذه الدقيقة التي لم يكن لديها ما تنفذه أو أجّلت عملها.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>ما جرت معالجته خلال هذه الدقيقة، مثل الصفوف المحذوفة أو الأحداث المفرغة أو الرسائل المُمرَّرة.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>إجمالي المللي ثانية المستغرقة في عمليات التشغيل المكتملة خلال هذه الدقيقة؛ اقسمه على Runs للحصول على المتوسط.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>أبطأ عملية تشغيل مفردة اكتملت خلال هذه الدقيقة، بالمللي ثانية.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>المدة التي كانت فيها أقدم عملية تشغيل لا تزال جارية قد استغرقتها وقت أخذ العيّنة، بالمللي ثانية؛ 0 إذا لم تكن هناك عملية جارية. القيمة الأعلى بكثير من الحد الأقصى المعتاد للمهمة تعني أن المهمة عالقة.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>عدد عمليات التشغيل المتتالية التي فشلت حتى وقت أخذ العيّنة؛ يُعاد تعيينه عند أول نجاح تالٍ. المهمة التي تبلغ 3 أو أكثر يُحذَّر منها في السجل.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>وقت UTC لبدء أحدث عملية تشغيل، إن وُجدت منذ بدء العقدة.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء أحدث عملية تشغيل، إن وُجدت منذ بدء العقدة.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>وقت UTC لأحدث فشل أو إنهاء غير متوقع، إن وُجد منذ بدء العقدة.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>فئة آخر إخفاق متبوعة بمرجع، مثل DatabaseTimeout (ref 1a2b3c4d)؛ ولا يُعرض نص الاستثناء أبدًا. ابحث عن المرجع في سجل التطبيق للعثور على الخطأ الكامل.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة فترة الدقيقة الواحدة لهذا الصف.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>اسم ثابت للمستدعي الذي نفّذ العبارات، مثل AskJooby أو DashboardCard أو CaseForm أو Other. لا توجد صفوف إلا للفترات التي نفّذ فيها المستهلك شيئًا.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي كتبت هذا الصف.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>العبارات المنفّذة في هذه الفترة، مهما كانت النتيجة.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>العبارات التي فشلت لأي سبب غير انتهاء المهلة أو الإلغاء.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>العبارات التي أوقفتها مهلة العبارة (SQLSTATE 57014) أو مهلة أمر العميل.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>العبارات التي ألغاها المستدعي، مثل إغلاق تبويب المتصفح أو إيقاف التشغيل.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>العبارات التي اقتُطعت نتيجتها أو رُفضت بسبب حد أقصى للصفوف.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>الصفوف المُعادة عبر العبارات في هذه الفترة.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>إجمالي المللي ثانية المستغرقة في تنفيذ العبارات؛ اقسمه على Executions للحصول على المتوسط.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>أبطأ عبارة مفردة في هذه الفترة، بالمللي ثانية.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة عيّنة الدقيقة الواحدة لهذا الصف.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>اسم ثابت للطابور أو المخزن المؤقت أو المهام المتراكمة أو المقياس، مثل CaseNarrativeRefreshQueue أو WafAttackCapture أو ApplicationLogCapture أو ProcessOutbox:Dead أو AMQP:jubeProcesses أو ConnectionPool:Busy. يُكتب صف كل دقيقة حتى لو كان الطابور فارغًا.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي كتبت هذا الصف.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>العناصر المنتظرة وقت أخذ العيّنة: صفوف في طوابير ProcessOutbox ورسائل في طوابير AMQP. أما في مقاييس AMQP :Consumers وConnectionPool فهي قيمة المقياس نفسها.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>أعلى عمق لوحظ خلال الدقيقة حيث يتتبعه الطابور بتكلفة زهيدة؛ وإلا فيساوي Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>العناصر المضافة خلال الدقيقة حيث يحتسبها الطابور أصلًا؛ وإلا 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>العناصر المسحوبة خلال الدقيقة حيث يحتسبها الطابور أصلًا؛ وإلا 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>العناصر المرفوضة أو المهملة خلال الدقيقة لأن الطابور كان ممتلئًا، حيث يحتسبها الطابور أصلًا؛ وإلا 0. أي قيمة أكبر من 0 تعني فقدان عمل.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>عمر أقدم عنصر منتظر وقت أخذ العيّنة بالمللي ثانية حيثما كان معروفًا؛ وفارغ حيث لا يستطيع الطابور تحديده.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لبدء عملية التقليم وكتابة صفها.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اسم نموذج تحليل الكيان الذي جرى تقليم ذاكرة الحمولة المؤقتة الخاصة به؛ فارغ إذا لم يعد النموذج موجودًا.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع الذي اعتمدته عملية التقليم بوصفه «الآن» عند تحديد الإدخالات المنتهية الصلاحية.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>عدد إدخالات المجموعة المرتبة المنتهية الصلاحية التي أزالتها هذه العملية من ذاكرة الحمولة المؤقتة.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأقدم إدخال أزالته العملية.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأحدث إدخال أزالته العملية.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء العملية؛ فارغ أثناء تشغيلها أو إذا انتهت دون إكمال.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>المدة التي استغرقتها الدفعة بالمللي ثانية، من إنشاء الصف حتى انتهاء الدفعة؛ فارغ ما دامت الدفعة غير منتهية أو إذا لم تنتهِ أبدًا.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>معرّف نموذج تحليل الكيان الذي جرى تقليم ذاكرة الحمولة المؤقتة الخاصة به.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لبدء عملية التقليم وكتابة صفها.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اسم نموذج تحليل الكيان الذي جرى تقليم ذاكرة أحدث حمولة المؤقتة الخاصة به؛ فارغ إذا لم يعد النموذج موجودًا.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>اسم العدّ الأحدث الذي قلّمته العملية. وهو اسم العدّاد المهيّأ، وليس قيمة مأخوذة من معاملة.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع الذي اعتمدته عملية التقليم بوصفه «الآن» عند تحديد الإدخالات المنتهية الصلاحية.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>عدد إدخالات المجموعة المرتبة المنتهية الصلاحية التي أزالتها هذه العملية من ذاكرة أحدث حمولة المؤقتة.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأقدم إدخال أزالته العملية.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأحدث إدخال أزالته العملية.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء العملية؛ فارغ أثناء تشغيلها أو إذا انتهت دون إكمال.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>المدة التي استغرقتها الدفعة بالمللي ثانية، من إنشاء الصف حتى انتهاء الدفعة؛ فارغ ما دامت الدفعة غير منتهية أو إذا لم تنتهِ أبدًا.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>معرّف نموذج تحليل الكيان الذي جرى تقليم ذاكرة أحدث حمولة المؤقتة الخاصة به.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لبدء عملية الإزالة وكتابة صفها.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>اسم عدّاد TTL الذي أُزيلت إدخالاته المنتهية الصلاحية؛ فارغ إذا لم يعد العدّاد موجودًا.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اسم نموذج تحليل الكيان الذي ينتمي إليه عدّاد TTL؛ فارغ إذا لم يعد موجودًا.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع الذي اعتمدته عملية الإزالة بوصفه «الآن» عند تحديد الإدخالات المنتهية الصلاحية.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>عدد إدخالات مجموعة التجزئة المنتهية الصلاحية التي أزالتها هذه العملية من الذاكرة المؤقتة.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأقدم إدخال أزالته العملية.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأحدث إدخال أزالته العملية.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء العملية؛ فارغ أثناء تشغيلها أو إذا انتهت دون إكمال.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>المدة التي استغرقتها الدفعة بالمللي ثانية، من إنشاء الصف حتى انتهاء الدفعة؛ فارغ ما دامت الدفعة غير منتهية أو إذا لم تنتهِ أبدًا.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>معرّف عدّاد TTL الذي أُزيلت إدخالاته المنتهية الصلاحية.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لتفريغ عدّادات هذا المفتاح.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي تنتمي هذه العدّادات إلى ذاكرتها المؤقتة المحلية؛ فارغ إذا لم يعد صف مثيل الذاكرة المؤقتة موجودًا.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>مفتاح الذاكرة المؤقتة البنيوي الذي تنتمي إليه العدّادات، مثل Payload:&lt;model id&gt;:&lt;identifier&gt;. وليس قيمة معاملة أبدًا.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>الطلبات على هذا المفتاح منذ التفريغ السابق.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>الطلبات على هذا المفتاح التي أخطأت الذاكرة المؤقتة المحلية وانتقلت إلى الذاكرة المؤقتة البعيدة منذ التفريغ السابق.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>إجمالي الوقت المستغرق في فك حزم القيم المخزنة مؤقتًا لهذا المفتاح منذ التفريغ السابق، بالميكروثانية.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>أحداث اشتراك مجموعة التجزئة المطبّقة على الذاكرة المؤقتة المحلية لهذا المفتاح منذ التفريغ السابق.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة المطبّقة على هذا المفتاح منذ التفريغ السابق.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة التي لم تجد شيئًا في الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة المستلمة عبر اشتراك منذ التفريغ السابق.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة عبر الاشتراك التي لم تجد شيئًا في الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>الطلبات التي أخطأت الذاكرة المؤقتة المحلية والبعيدة معًا منذ التفريغ السابق.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لتفريغ أرقام الذاكرة المؤقتة المحلية هذه.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي تنتمي هذه الأرقام إلى ذاكرتها المؤقتة المحلية؛ فارغ إذا لم يعد صف مثيل الذاكرة المؤقتة موجودًا.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>حجم الذاكرة المؤقتة المحلية وقت التفريغ، بالبايت.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>عدد الإدخالات في الذاكرة المؤقتة المحلية وقت التفريغ.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>البايتات المقروءة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>عمليات القراءة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>البايتات المضافة إلى الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>الإدخالات المضافة إلى الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>البايتات المُزالة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>الإدخالات المُزالة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>البايتات المطرودة بسياسة الأقل استخدامًا مؤخرًا منذ التفريغ السابق لأن الذاكرة المؤقتة كانت ممتلئة.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>الإدخالات المطرودة بسياسة الأقل استخدامًا مؤخرًا منذ التفريغ السابق لأن الذاكرة المؤقتة كانت ممتلئة.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>البايتات المستبدلة بالتحديثات منذ التفريغ السابق.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>الإدخالات المستبدلة بالتحديثات منذ التفريغ السابق.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة هذه الملاحظة.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي تصفها هذه الأرقام لمجمّعات ذاكرة التجزئة المؤقتة لديها؛ فارغ إذا لم يعد صف المثيل موجودًا.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>عدد مجمّعات ذاكرة التجزئة المؤقتة المترجمة التي احتفظت بها العقدة وقت هذه الملاحظة.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>الحجم الإجمالي لتلك المجمّعات بالبايت.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لتسجيل التنفيذ.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>اسم مصدر بيانات لوحة المعلومات الذي جرى تنفيذه؛ فارغ إذا لم يعد مصدر البيانات موجودًا.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>اسم لوحة المعلومات التي ينتمي إليها مصدر البيانات؛ فارغ إذا لم تعد موجودة.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي نُفّذ مصدر البيانات نيابةً عنه.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>ناجح عند عدم تسجيل أي خطأ، وانتهت المهلة عندما يكون الخطأ مهلة عبارة أو أمر، وإلا فاشل.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>عدد السجلات التي أعادها التنفيذ، و0 في حالة الفشل.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>المدة التي استغرقها التنفيذ بالمللي ثانية، بما في ذلك التنفيذ الفاشل أو الذي انتهت مهلته.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>فئة التنفيذ الفاشل: Timeout عندما أوقفته مهلة العبارة، وRowLimit عندما تجاوزت النتيجة أو إحدى القيم حد الحجم، وإلا Failed؛ فارغ عند النجاح. لا يُعاد نص الخطأ هنا أبدًا، ولا تُسجَّل قيم المعاملات أبدًا.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لانتهاء العبارة وكتابة صفها.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي نفّذت محادثته مع Ask Jooby العبارة.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>ناجح عند تنفيذ العبارة، وانتهت المهلة عندما كفّت قاعدة البيانات أو العميل عن الانتظار، وإلا فاشل. نص الخطأ نفسه لا يُعرض.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>عدد الصفوف التي أعادتها العبارة، و0 في حالة الفشل.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>المدة التي استغرقتها العبارة بالمللي ثانية، بما في ذلك العبارة الفاشلة أو التي انتهت مهلتها.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>عدد استدعاءات النموذج غير المتزامنة المنتظرة في قائمة الاستدعاء في الذاكرة وقت أخذ عيّنة هذا الصف.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>عدد الاستدعاءات الراجعة غير المتزامنة التي ما زالت تنتظر ردها وقت أخذ عيّنة هذا الصف.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>عدد الاستدعاءات غير المتزامنة الضمنية التي تأخر استرجاعها وقت أخذ عيّنة هذا الصف.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>تسجيل دخول المستخدم</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>المعرّف</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>تاريخ الإنشاء</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>المستخدم</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>فشل</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>نوع المصادقة</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>المخطط</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>نوع الفشل</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>سبب الفشل</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>رسالة الفشل</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>عنوان IP البعيد</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>عنوان IP المحلي</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>وكيل المستخدم</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>المستخدم، عنوان IP، وكيل المستخدم، رسالة الفشل تحتوي على</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>تسجيل خروج المستخدم</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>المعرّف</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>تاريخ الخروج</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>المستخدم</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>المستأجر</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>السبب</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>السبب</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>النتيجة</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>النتيجة</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>عنوان IP البعيد</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>عنوان IP المحلي</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>وكيل المستخدم</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>بدء الجلسة</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>الجلسة</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>أُنهي بواسطة</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>الرسالة</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>المستخدم، أُنهي بواسطة، عنوان IP، وكيل المستخدم، الرسالة تحتوي على</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>غير مخصص</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>مخصص</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>العد الأولي</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>قيد المعالجة</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>مكتمل</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>فشل</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>النموذج</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>من</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>إلى</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>المبلغ</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>«إلى» من نفس نوع «من»</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>الانضمام إلى عقدة لها اسم آخر</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>«من» هي نفسها</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>«إلى» هي نفسها</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>يربط</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>النموذج</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>من</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>إلى</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>النموذج الذي تُكوِّن معاملاته هذه الحافة. «من» و«إلى» و«المبلغ» حقول في هذا النموذج. يغذي نموذجان العقدة نفسها عندما تسمّي حوافهما العقدة نفسها.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>عند التفعيل تُحفظ قيمة «إلى» تحت العقدة نفسها التي لقيمة «من»، مثل حساب يدفع إلى حساب، فتتصل السلاسل. المستدعي الذي لا يرسل هذا الحقل ولا «الانضمام إلى عقدة لها اسم آخر» تُحفظ From Node Key وTo Node Key لديه كما أُرسلت.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>عند التفعيل يمكن حفظ «من» أو «إلى» تحت عقدة موجودة في هذا الرسم البياني باسم آخر، لنموذجين يسمّيان الشيء نفسه بشكل مختلف.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>بداية نافذة التواريخ المرجعية المؤرشفة التي قرأها التشغيل. تكون القيمة Null إذا لم تُسجَّل. يعيّنها الخادم؛ نسخة أُخذت عندما استلم المحرك التشغيل.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>نهاية نافذة التواريخ المرجعية المؤرشفة التي قرأها التشغيل. تكون القيمة Null إذا لم تُسجَّل. يعيّنها الخادم؛ نسخة أُخذت عندما استلم المحرك التشغيل.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) الذي يجب أن يكون سجل Archive قد أُنشئ عنده أو قبله كي يقرأه التشغيل. يعيّنه الخادم؛ نسخة أُخذت عندما استلم المحرك التشغيل.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>صيغة القاعدة التي استخدمها التشغيل: 1 = Builder، 2 = Coder. يعيّنها الخادم؛ نسخة أُخذت عندما استلم المحرك التشغيل.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>نص القاعدة الذي اختبر التشغيل كل سجل وفقه. يعيّنه الخادم؛ نسخة أُخذت عندما استلم المحرك التشغيل.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>النسبة المئوية (0-100) من سجلات النافذة المسحوبة قبل اختبار القاعدة. يعيّنها الخادم؛ نسخة أُخذت عندما استلم المحرك التشغيل.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>عدد سجلات Archive المطابقة التي اختلفت إعادة تشغيلها فأُعيدت كتابتها. يعيّنه الخادم.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>عدد سجلات Archive المطابقة التي ساوت إعادة تشغيلها السجل المؤرشف. يعيّنه الخادم.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>عدد سجلات Archive المطابقة التي تُركت كما هي لأن إعادة التشغيل لم تطابق أي Gateway Rule. يعيّنه الخادم.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>عدد سجلات Archive المطابقة التي احتفظ فيها تجريد بقيمته المؤرشفة أو حُسب على سجل تاريخي جزئي. يعيّنه الخادم.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>سبب فشل التشغيل الفاشل: 1 = خطأ غير متوقع، 2 = لم تُحمَّل القاعدة، 3 = القاعدة فارغة أو غير محللة، 4 = لم تُترجم القاعدة، 5 = لا توجد دالة Match، 6 = الفاصل الزمني غير صالح. تكون القيمة Null ما لم يفشل التشغيل. يعيّنه الخادم.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>جملة FailureCategoryId بلغة المستدعي. تكون القيمة Null ما لم يفشل التشغيل. يعيّنها الخادم.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>أحداث الحالة</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>ينطبق على</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>قرارات العمليات</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>عمليات الموافقة</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>مفعّل</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>مفعّل</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>عدد الأشخاص المطلوب منهم إكمال مهمة</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>عدد الأشخاص المطلوب منهم إكمال مهمة</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>يظل الاعتماد والرفض يعملان بجانب العملية</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>الموافقة</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>عملية BPMN التي تتولى الموافقة على تغييرات هذا النموذج. يجب أن يكون أحدث إصدار منها معتمداً.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>القيمة خطأ توقف عملية الموافقة دون حذفها.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>عدد الأشخاص المختلفين، غير مقدم الطلب، الذين يجب أن يكملوا مهمة قبل أن تعمل خطوة الموافقة، من 1 إلى 10. يمكن للمخطط طلب المزيد لا أقل.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>ما إذا كان زرا الموافقة والرفض العاديان يظلان يعملان بجانب العملية.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>اسم العرض لخطاف الإفراج، ويظهر لمن يفرج عن دفعة محتجزة.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>مثلاً: الإفراج عن المدفوعات السريعة</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>وصف نصي اختياري للغرض من خطاف الإفراج هذا، يدخله المستخدم. يُعاد إلى أدوات Ask Jooby. حتى 500 حرف.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>عند التفعيل، يُستخدم خطاف الإفراج للإفراج عن المدفوعات المحتجزة أو رفضها في حالات النموذج. يسري التغيير بعد اعتماده.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>عند التفعيل، يُقفل خطاف الإفراج للقراءة فقط ولا يمكن تعديله أو حذفه.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>اسم اختياري لحقل في حمولة المعاملة المحتجزة يحدد ما إذا كان خطاف الإفراج هذا يعالجها، مثل النظام المصدر. اتركه فارغًا لخطاف يعالج كل معاملة لا يعالجها خطاف أكثر تحديدًا.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>مثلاً: SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>القيمة التي يجب أن يساويها حقل الحمولة المسمى في SourceField، مع تجاهل حالة الأحرف، كي يعالج خطاف الإفراج هذا المعاملة. مطلوبة عند تحديد SourceField.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>مثلاً: FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>عنوان URL الذي يُستدعى للإفراج عن الدفعة؛ ولا يُعد إفراجًا إلا جواب يساوي 200 بالضبط. يجب كتابة المخطط والمضيف والمنفذ حرفيًا. لا يُسمح بالرموز [@Payload.FieldName@] و[@Hold.Name@] و[@Hold.Elevation@] و[@Hold.EntryGuid@] إلا في المسار والاستعلام.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>عنوان URL اختياري يُستدعى لرفض الدفعة، وفق قواعد ReleaseUrl نفسها. عند تركه فارغًا يُسجَّل الرفض دون استدعاء أي شيء.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>أسلوب HTTP المستخدم في الاستدعاء: 1 = POST، 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>قالب نص اختياري لطلب POST. يمكن استخدام رموز عنوان URL و[@Decision.Action@] و[@Decision.Reason@] و[@Decision.User@]، وتُهرَّب كل قيمة لتناسب JSON. عند تركه فارغًا يُرسل نص JSON ثابت.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>اسم اختياري لترويسة الطلب التي تحمل بيانات الاعتماد، مثل Authorization أو X-Api-Key. يُحدَّد مع CredentialVariable.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>اسم اختياري لمتغير البيئة الذي يحفظ بيانات الاعتماد. يجب أن يبدأ بـ JUBE_HOOK_T متبوعًا برقم المستأجر وشرطة سفلية. لا تُخزَّن بيانات الاعتماد نفسها في الإعدادات أبدًا.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>طابع وقت الإنشاء الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>المستخدم، يعيّنه الخادم، الذي أنشأ خطاف الإفراج هذا. للقراءة فقط.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>المستخدم، يعيّنه الخادم، الذي حدّث خطاف الإفراج هذا آخر مرة. للقراءة فقط.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>طابع وقت آخر تحديث الذي يعيّنه الخادم. للقراءة فقط.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>رقم الإصدار الذي يعيّنه الخادم، ويزداد مع كل تحديث. للقراءة فقط.</value>
+        <comment>da32c3e6</comment>
+    </data>
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>الثقة في الأدلة</value>
+  </data>
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>القيمة الافتراضية للبيئة</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>خصم التداخل</value>
+  </data>
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>القيمة الافتراضية للبيئة</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>القضايا المفترضة مسبقاً</value>
+  </data>
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>القيمة الافتراضية للبيئة</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>معدل التأكيد المسبق</value>
+  </data>
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>القيمة الافتراضية للبيئة</value>
+        <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>عند التفعيل تُرسل رسالة بعد الإفراج عن دفعة يعالجها هذا الخطاف أو رفضها. فكّر قبل إبلاغ الدافع: إذا احتُجزت الدفعة للاشتباه في غسل أموال فقد يكون إبلاغه غير قانوني، لذا اترك الخيار معطلا أو استخدم صياغة محايدة.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>قناة الرسالة: 1 بريد إلكتروني، 2 رسالة قصيرة. مطلوبة عند تفعيل EnableNotification.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>وجهة الرسالة: عناوين بريد إلكتروني أو رقم هاتف. يجب أن يعطي الرمز مثل [@Payload.Email@] قيمة واحدة بالضبط. مطلوبة عند تفعيل EnableNotification.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>موضوع البريد المرسل بعد الإفراج.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>نص الرسالة بعد الإفراج؛ اتركه فارغا لعدم الإرسال. يمكن استخدام الرموز [@Payload.FieldName@] و[@Hold.Name@] و[@Hold.Elevation@] و[@Hold.EntryGuid@] و[@Decision.Action@]. السبب والمستخدم صاحب القرار غير متاحين أبدا.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>موضوع البريد المرسل بعد الرفض.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>نص الرسالة بعد الرفض؛ اتركه فارغا لعدم الإرسال. يمكن استخدام رموز نص الإفراج نفسها.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>تم إرسال دفعتك</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>تم إرسال دفعتك [@Payload.PaymentId@].</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>بخصوص دفعتك</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>لم تُرسل دفعتك [@Payload.PaymentId@]. يرجى الاتصال بنا.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>وحدة مدة الاحتجاز: h ساعات، d أيام. للنطاق الذي يحتجز فقط. أرسلها مع HoldPeriodValue.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>عدد وحدات HoldPeriodInterval بعد الاحتجاز التي ينبغي خلالها الإفراج عن الدفعة أو رفضها، حتى 365 يوما. تعرض الدفعة المحتجزة موعد الاستحقاق وتظهر أولا بعد انقضائه؛ لا يتم أي إفراج أو رفض تلقائيا. اتركه فارغا لعدم وجود موعد.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>فارغ لعدم وجود موعد</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>تحدد الأدوار المستخدمين الذين يمكنهم إرسال المعاملات إلى هذا النموذج ومن ترى استعلامات تقاريرهم بياناته. ولا تخفي النموذج عن الإعدادات.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>تحدد الأدوار من يرى هذا العنصر ويستخدمه عند العمل على حالة.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>تحدد الأدوار من يمكنه فتح هذا العنصر.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>حد المراقبة</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>حد المراقبة</value>
+  </data>
+    <data name="option.GraphEdgeKind.IdentityLink" xml:space="preserve">
+        <value>رابط هوية</value>
+    </data>
+    <data name="option.GraphEdgeKind.MoneyFlow" xml:space="preserve">
+        <value>تدفق أموال</value>
+    </data>
+    <data name="option.GraphEdgeKind.Ownership" xml:space="preserve">
+        <value>ملكية</value>
+    </data>
+    <data name="option.GraphEdgeKind.Resolution" xml:space="preserve">
+        <value>حل</value>
+    </data>
+    <data name="option.GraphEdgeKind.Case" xml:space="preserve">
+        <value>حالة</value>
+    </data>
+</root>

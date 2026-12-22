@@ -175,24 +175,20 @@ namespace Accord.Statistics.Models.Markov.Learning
         [Obsolete("Please use the Learn(x, y) method instead.")]
         public double Run(int[][] inputs, int[] outputs)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var input in inputs)
             {
-                for (var j = 0; j < inputs[i].Length; j++)
+                foreach (var symbol in input)
                 {
-                    var symbol = inputs[i][j];
-
                     if (symbol < 0 || symbol >= Classifier.Symbols)
                     {
-                        var message = "Observation sequences should only contain symbols that are " +
-                                      "greater than or equal to 0, and lesser than the number of symbols passed to " +
-                                      "the HiddenMarkovClassifier. This classifier is expecting at most {0} symbols.";
+                        const string message = "Observation sequences should only contain symbols that are " +
+                                               "greater than or equal to 0, and lesser than the number of symbols passed to " +
+                                               "the HiddenMarkovClassifier. This classifier is expecting at most {0} symbols.";
 
-                        throw new ArgumentOutOfRangeException("inputs", string.Format(message, Classifier.Symbols));
+                        throw new ArgumentOutOfRangeException(nameof(inputs),
+                            string.Format(message, Classifier.Symbols));
                     }
                 }
             }

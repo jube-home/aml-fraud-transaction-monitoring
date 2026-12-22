@@ -36,10 +36,9 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var steps = s.Steps;
+            var steps = Spec.Steps;
             ChartLimits.Categories(steps.Count);
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
             var starts = new double[steps.Count];
             var ends = new double[steps.Count];
             var running = 0.0;
@@ -67,18 +66,18 @@ namespace Jube.Charting.Charts
                 extent.Add(ends[i]);
             }
 
-            if (s.ShowValues && extent.Any)
+            if (Spec.ShowValues && extent.Any)
             {
                 extent.Add(extent.Max + (extent.Max - extent.Min) * 0.08);
             }
 
             var summary = "Waterfall chart with " + steps.Count + " steps ending at " + format(running) + ".";
 
-            var canvas = new ChartCanvas(s.Options, id, summary,
+            var canvas = new ChartCanvas(Spec.Options, id, summary,
                 [new LegendEntry("Increase", 0), new LegendEntry("Decrease", 1), new LegendEntry("Total", 2)], 3,
                 [null, null, "#7d7c76"]);
             canvas.LimitInteractive(steps.Count);
-            var layout = CategoryLayout.Vertical(canvas, extent, steps.Count, s.ValueFormat);
+            var layout = CategoryLayout.Vertical(canvas, extent, steps.Count, Spec.ValueFormat);
             canvas.Begin();
             layout.DrawAxes(canvas, [.. steps.Select(t => t.Label)]);
             var y = layout.Value;
@@ -118,11 +117,13 @@ namespace Jube.Charting.Charts
                     canvas.Tooltip(x0 + w / 2, Math.Min(a, b), rows, false, 8);
                     canvas.CloseMark();
 
-                    if (s.ShowValues && canvas.Interactive)
+                    if (!Spec.ShowValues || !canvas.Interactive)
                     {
-                        var text = steps[i].IsTotal ? format(ends[i]) : (change >= 0 ? "+" : "") + format(change);
-                        canvas.Text(x0 + w / 2, Math.Min(a, b) - 5, text, "lbl ctr");
+                        continue;
                     }
+
+                    var text = steps[i].IsTotal ? format(ends[i]) : (change >= 0 ? "+" : "") + format(change);
+                    canvas.Text(x0 + w / 2, Math.Min(a, b) - 5, text, "lbl ctr");
                 }
 
                 canvas.W.Close();

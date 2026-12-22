@@ -75,30 +75,14 @@ namespace Accord.Collections
                     return null;
                 }
 
-                if (Index + 1 >= Parent.Children.Length)
-                {
-                    return null;
-                }
-
-                return Parent.Children[Index + 1];
+                return Index + 1 >= Parent.Children.Length ? null : Parent.Children[Index + 1];
             }
         }
 
         /// <summary>
         ///     Gets the previous sibling of this node.
         /// </summary>
-        public TNode Previous
-        {
-            get
-            {
-                if (Index == 0)
-                {
-                    return null;
-                }
-
-                return Parent.Children[Index - 1];
-            }
-        }
+        public TNode Previous => Index == 0 ? null : Parent.Children[Index - 1];
 
         /// <summary>
         ///     Gets or sets the collection of child nodes

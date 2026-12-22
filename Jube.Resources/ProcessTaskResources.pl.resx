@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do wykonania tej czynności.</value>
+  </data>
+    <data name="TaskNotFoundToSee" xml:space="preserve">
+    <value>Nie ma takiego zadania, które możesz zobaczyć.</value>
+  </data>
+    <data name="TaskNotFoundToClaim" xml:space="preserve">
+    <value>Nie ma takiego zadania, które możesz przejąć.</value>
+  </data>
+    <data name="TaskNotFoundToRelease" xml:space="preserve">
+    <value>Nie ma takiego zadania, które możesz zwolnić.</value>
+  </data>
+    <data name="TaskNotFoundToComplete" xml:space="preserve">
+    <value>Nie ma takiego zadania, które możesz ukończyć.</value>
+  </data>
+    <data name="ReleaseNotAllowed" xml:space="preserve">
+    <value>Zadanie może zwolnić tylko osoba, która je przejęła, albo administrator incydentów procesów.</value>
+  </data>
+    <data name="HandOverRequired" xml:space="preserve">
+    <value>Potrzebna jest osoba, której zadanie zostanie przekazane, oraz powód o długości do {0} znaków.</value>
+  </data>
+    <data name="PersonNotFound" xml:space="preserve">
+    <value>W tym najemcy nie ma takiej osoby.</value>
+  </data>
+    <data name="PersonCannotComplete" xml:space="preserve">
+    <value>Ta osoba nie może wykonywać zadań procesów.</value>
+  </data>
+    <data name="TaskNotOfferedToRole" xml:space="preserve">
+    <value>To zadanie nie jest oferowane roli tej osoby.</value>
+  </data>
+    <data name="PersonLacksPermissions" xml:space="preserve">
+    <value>Ta osoba nie ma uprawnień wymaganych przez proces.</value>
+  </data>
+    <data name="DifferentPersonRequired" xml:space="preserve">
+    <value>Proces wymaga innej osoby na tym kroku, a ta osoba już brała udział.</value>
+  </data>
+    <data name="TaskClaimedBy" xml:space="preserve">
+    <value>Zadanie zostało przejęte przez użytkownika {0}.</value>
+  </data>
+    <data name="TaskJustClaimed" xml:space="preserve">
+    <value>Zadanie zostało właśnie przejęte przez kogoś innego.</value>
+  </data>
+    <data name="OutcomeInvalid" xml:space="preserve">
+    <value>Wynik musi być krótkim słowem pisanym małymi literami, do 32 liter, cyfr lub łączników.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Powód może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="OutcomeRequired" xml:space="preserve">
+    <value>Ten krok wymaga wyniku wybranego spośród: {0}.</value>
+  </data>
+    <data name="OutcomeNotOffered" xml:space="preserve">
+    <value>Wynik „{0}” nie jest oferowany przez ten krok. Wybierz jeden z: {1}.</value>
+  </data>
+    <data name="OutcomeNeedsReason" xml:space="preserve">
+    <value>Wynik „{0}” wymaga podania powodu.</value>
+  </data>
+    <data name="TaskBeingCompleted" xml:space="preserve">
+    <value>Zadanie jest właśnie kończone przez kogoś innego.</value>
+  </data>
+    <data name="CaseFormRequired" xml:space="preserve">
+    <value>To zadanie wymaga przesłania formularza sprawy, aby je ukończyć.</value>
+  </data>
+    <data name="CaseFormMismatch" xml:space="preserve">
+    <value>Przesłane dane nie dotyczą sprawy i formularza tego zadania.</value>
+  </data>
+</root>

@@ -12,7 +12,10 @@
  */
 
 using FluentAssertions;
+using System.Threading;
+using System.Threading.Tasks;
 using Jube.AskJooby.Observability;
+using Microsoft.Extensions.AI;
 using Xunit;
 
 namespace Jube.Test.AskJooby
@@ -53,7 +56,7 @@ namespace Jube.Test.AskJooby
                 "an agent reading live activity twice in a turn may be watching for movement, and "
                 + "giving it the earlier reading would answer a question it did not ask");
 
-            ledger.CanRepeat("RedisMetricList").Should().BeFalse();
+            ledger.CanRepeat("RespMetricList").Should().BeFalse();
         }
 
         [Fact]
@@ -123,6 +126,46 @@ namespace Jube.Test.AskJooby
 
             ledger.ClaimNarration("PostgresActivityList", "{}").Should().BeTrue(
                 "a live reading asked twice is two different questions");
+        }
+
+        [Fact]
+        public async Task TheSameAgentAskingAThirdTimeIsToldToAnswerInsteadOfBeingHandedTheResultAgainAsync()
+        {
+            var runs = 0;
+            var function = new RepeatSuppressingAiFunction(AIFunctionFactory.Create(() =>
+            {
+                runs++;
+
+                return "Found 4 Bites.";
+            }, "SearchRag"), new RepeatedToolLedger());
+            var token = CancellationToken.None;
+
+            var first = await function.InvokeAsync(new AIFunctionArguments(), token);
+            var second = await function.InvokeAsync(new AIFunctionArguments(), token);
+            var third = await function.InvokeAsync(new AIFunctionArguments(), token);
+
+            second.Should().BeSameAs(first);
+            third.Should().Be(RepeatSuppressingAiFunction.RepeatNotice);
+            runs.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task AnotherAgentAskingTheSameThingStillGetsTheResultAsync()
+        {
+            var ledger = new RepeatedToolLedger();
+            var inner = AIFunctionFactory.Create(() => "Found 4 Bites.", "SearchRag");
+            var looping = new RepeatSuppressingAiFunction(inner, ledger);
+            var token = CancellationToken.None;
+
+            for (var call = 0; call < 3; call++)
+            {
+                await looping.InvokeAsync(new AIFunctionArguments(), token);
+            }
+
+            var other = await new RepeatSuppressingAiFunction(inner, ledger)
+                .InvokeAsync(new AIFunctionArguments(), token);
+
+            other!.ToString().Should().Be("Found 4 Bites.");
         }
     }
 }

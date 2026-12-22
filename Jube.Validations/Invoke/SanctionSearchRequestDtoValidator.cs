@@ -14,6 +14,7 @@
 using System.Globalization;
 using FluentValidation;
 using Jube.Dto.Invoke;
+using Jube.Dto.Options;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
 
@@ -25,6 +26,7 @@ namespace Jube.Validations.Invoke
         private const int DistanceMaximum = 50;
         private const double MaxDistanceRatioMaximum = 1;
         private const double MaxCoverageRatioMaximum = 100;
+        private const double MinimumSimilarityMaximum = 1;
 
         public SanctionSearchRequestDtoValidator(IStringLocalizer localiser)
         {
@@ -51,6 +53,24 @@ namespace Jube.Validations.Invoke
             RuleFor(p => p.MaxCoverageRatio)
                 .Must(v => string.IsNullOrWhiteSpace(v) || IsFiniteWithin(v, MaxCoverageRatioMaximum))
                 .WithMessage(_ => localiser[InvokeResources.MaxCoverageRatioInvalid]);
+
+            RuleFor(p => p.MatchAlgorithmId)
+                .Must(v => string.IsNullOrWhiteSpace(v) || IsMatchAlgorithm(v))
+                .WithMessage(_ => localiser[InvokeResources.MatchAlgorithmInvalid]);
+
+            RuleFor(p => p.MinimumSimilarity)
+                .Must(v => string.IsNullOrWhiteSpace(v) || IsFiniteWithin(v, MinimumSimilarityMaximum))
+                .WithMessage(_ => localiser[InvokeResources.MinimumSimilarityInvalid]);
+
+            RuleFor(p => p.Transliterate)
+                .Must(v => string.IsNullOrWhiteSpace(v) || bool.TryParse(v, out _))
+                .WithMessage(_ => localiser[InvokeResources.TransliterateInvalid]);
+        }
+
+        private static bool IsMatchAlgorithm(string value)
+        {
+            return byte.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+                   && Enum.IsDefined((SanctionMatchAlgorithm)parsed);
         }
 
         private static bool IsWholeNumberWithin(string value, int minimum, int maximum)

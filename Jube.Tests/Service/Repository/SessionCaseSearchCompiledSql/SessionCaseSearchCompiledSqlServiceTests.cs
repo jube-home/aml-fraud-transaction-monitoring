@@ -33,6 +33,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using Jube.Test.Service.Repository.SessionCaseSearchCompiledSql.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -236,7 +237,7 @@ namespace Jube.Test.Service.Repository.SessionCaseSearchCompiledSql
             FilterJson = FilterJson(seeded.CaseKeyValue)
         };
 
-        private Task<int> InsertRowAsync(DbContext dbContext, Seeded seeded, string user, byte? rebuild,
+        private static Task<int> InsertRowAsync(DbContext dbContext, Seeded seeded, string user, byte? rebuild,
             DateTime? rebuildDate)
         {
             return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.SessionCaseSearchCompiledSql
@@ -376,7 +377,7 @@ namespace Jube.Test.Service.Repository.SessionCaseSearchCompiledSql
         }
 
         [Fact]
-        public async Task InsertWithEmptyFilterRulesStoresAnUnpreparedRowWithTheDatabaseErrorAsync()
+        public async Task InsertWithEmptyFilterRulesCompilesToASearchThatMatchesEveryCaseTheUserMaySeeAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var user = fx.Seed.UserWithPermission;
@@ -387,8 +388,13 @@ namespace Jube.Test.Service.Repository.SessionCaseSearchCompiledSql
 
             var dto = await service.InsertAsync(request);
 
-            dto.Prepared.Should().Be(0);
-            dto.Error.Should().NotBeNullOrWhiteSpace();
+            dto.Prepared.Should().Be(1);
+            dto.Error.Should().BeNull();
+
+            var result = await service.ExecuteByGuidAsync(dto.Guid);
+
+            result.Rows.Should().ContainSingle();
+            result.Rows[0]["Id"].Should().Be(seeded.CaseId);
         }
 
         [Fact]
@@ -629,6 +635,24 @@ namespace Jube.Test.Service.Repository.SessionCaseSearchCompiledSql
             execution.CreatedUser.Should().Be(user);
             execution.CreatedDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
             execution.ResponseTime.Should().BeGreaterThanOrEqualTo(0);
+        }
+
+        [Fact]
+        public async Task ExecuteByGuidRecordsTheResponseTimeAsTotalMillisecondsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var user = fx.Seed.UserWithPermission;
+            var seeded = await SeedAsync(dbContext, user);
+            var service = await BuildServiceAsync(dbContext, user);
+            var compiled = await service.InsertAsync(Request(seeded));
+
+            var elapsed = await SlowCaseQuery.RunAsync(fx.ConnectionString,
+                () => service.ExecuteByGuidAsync(compiled.Guid));
+
+            var execution = await dbContext.GetTable<Data.Poco.SessionCaseSearchCompiledSqlExecution>()
+                .SingleAsync(e => e.SessionCaseSearchCompiledSqlId == compiled.Id);
+
+            execution.ResponseTime.Should().BeInRange(SlowCaseQuery.HeldMilliseconds, elapsed);
         }
 
         [Fact]

@@ -57,13 +57,9 @@ public abstract class QueryCaseTestBase(DatabaseFixture fx, ITestOutputHelper ou
 
     protected static bool TryGet(JsonElement element, string property, out JsonElement value)
     {
-        foreach (var candidate in element.EnumerateObject())
+        foreach (var candidate in element.EnumerateObject()
+                     .Where(c => string.Equals(c.Name, property, StringComparison.OrdinalIgnoreCase)))
         {
-            if (!string.Equals(candidate.Name, property, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
             value = candidate.Value;
 
             return true;
@@ -101,9 +97,9 @@ public abstract class QueryCaseTestBase(DatabaseFixture fx, ITestOutputHelper ou
         "<%= 7*7 %>", "<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "javascript:alert(1)",
         "../../etc/passwd", "..\\..\\windows\\win.ini", "$(id)", "`id`", "; id", "| id", "&& id",
         "\r\nX-Injected: 1", "%0d%0aX-Injected: 1", "*)(uid=*))(|(uid=*", "//*", "' or ''='", "{\"$ne\":null}",
-        "[$ne]=1", "%s%s%s%n", "{0}{1}", "‮evil", "İ", "ǅ", "＇ OR 1=1--", "\u0000", "\u0001\u001F",
+        "[$ne]=1", "%s%s%s%n", "{0}{1}", "‮evil", "İ", "ǅ", "＇ OR 1=1--", "\0", "\u0001\u001F",
         "true", "false", "null", "undefined", "NaN", "0", "-1", "2147483648", "1e999", "0x41", "\t", " ", "  x  ",
-        "😀", "K", "é", "AAAA\u0000BBBB"
+        "😀", "K", "é", "AAAA\0BBBB"
     ];
 
     protected static IEnumerable<string> Mutate(string seed)
@@ -132,9 +128,6 @@ public abstract class QueryCaseTestBase(DatabaseFixture fx, ITestOutputHelper ou
         Func<PenTestResponse, bool> foreignAcceptable, params string[] markers)
     {
         var secretMarkers = markers.Where(m => m.Length > 0).ToArray();
-
-        async Task<PenTestResponse> SendAsync(PenTestClient client) =>
-            run.Check(await client.SendAsync(method, target, body, contentType));
 
         var anonymous = await SendAsync(Anonymous);
         run.Expect(anonymous.IsRejection, anonymous, "ANON-NOT-REJECTED");
@@ -179,6 +172,11 @@ public abstract class QueryCaseTestBase(DatabaseFixture fx, ITestOutputHelper ou
         run.Expect(authorisedAcceptable(authorised), authorised, "AUTHORISED-UNEXPECTED");
         var bearer = await SendAsync(As(PenTestUser.WithPermission).AsBearer());
         run.Expect(authorisedAcceptable(bearer), bearer, "AUTHORISED-BEARER-UNEXPECTED");
+
+        return;
+
+        async Task<PenTestResponse> SendAsync(PenTestClient client) =>
+            run.Check(await client.SendAsync(method, target, body, contentType));
     }
 
     protected static async Task VerbTamperingAsync(PenTestRun run, PenTestClient client, string target,

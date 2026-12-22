@@ -21,12 +21,11 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using Extensions;
     using Jube.Data.Helpers;
     using LinqToDB;
-    using Microsoft.Extensions.Logging.Abstractions;
+    using LinqToDB.Async;
     using Poco;
     using Query;
 
@@ -88,8 +87,8 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelDictionaryKvp>>
-            GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(
-                int entityAnalysisModelDictionaryId, CancellationToken token = default, bool includeDeleted = false)
+            GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(int entityAnalysisModelDictionaryId,
+                bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelDictionaryKvp
                 .Where(w =>
@@ -134,7 +133,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<bool> ExistsUnresolvedDeletionAsync(int entityAnalysisModelDictionaryId, int excludeId,
-            string kvpKey, int approvalsRequired, CancellationToken token = default)
+            string kvpKey, CancellationToken token = default)
         {
             var candidates = await dbContext.EntityAnalysisModelDictionaryKvp
                 .Where(w =>
@@ -156,11 +155,11 @@ namespace Jube.Data.Repository
                 : new EntityApprovalRepository(dbContext);
 
             var approvals = await approvalRepository.GetRowsByKindAndEntityIdsAsync(
-                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp, candidates.Select(c => c.Id).ToList(), token)
+                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp, [.. candidates.Select(c => c.Id)], token)
                 .ConfigureAwait(false);
 
             return candidates.Any(c => EntityApprovalResolver.EffectiveVersion(
-                approvals.Where(a => a.EntityId == c.Id), c.Version ?? 1, approvalsRequired) != c.Version);
+                approvals.Where(a => a.EntityId == c.Id), c.Version ?? 1) != c.Version);
         }
 
         public async Task<EntityAnalysisModelDictionaryKvp> InsertAsync(EntityAnalysisModelDictionaryKvp model,
@@ -183,51 +182,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelDictionaryKvp>
-            UpdateAsync(EntityAnalysisModelDictionaryKvp model, CancellationToken token = default)
+        public Task<EntityAnalysisModelDictionaryKvp> UpdateAsync(EntityAnalysisModelDictionaryKvp model,
+            CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelDictionaryKvp
-                .FirstOrDefaultAsync(w => w.Id == model.Id
-                                          && w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow),
-                    token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            try
-            {
-                await dbContext.UpdateAsync(model, token: token);
-            }
-            catch (Exception ex) when (GrantInsertion.IsUniqueViolation(ex))
-            {
-                throw new InvalidOperationException("A live key with this text already exists.", ex);
-            }
-
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelDictionaryKvp, EntityAnalysisModelDictionaryKvpVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelDictionaryKvpVersion>(existing);
-            audit.EntityAnalysisModelDictionaryKvpId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task DeleteAsync(int id, CancellationToken token = default)
@@ -251,7 +209,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelDictionaryKvp>>
             GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(
-                int entityAnalysisModelDictionaryId, int approvalsRequired = 1,
+                int entityAnalysisModelDictionaryId,
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelDictionaryKvp
@@ -270,7 +228,54 @@ namespace Jube.Data.Repository
                     EntityApprovalKind.EntityAnalysisModelDictionaryKvp,
                     nameof(EntityAnalysisModelDictionaryKvpVersion.EntityAnalysisModelDictionaryKvpId),
                     tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModelDictionaryKvp> UpdateVersionedAsync(
+            EntityAnalysisModelDictionaryKvp model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelDictionaryKvp
+                .FirstOrDefaultAsync(w => w.Id == model.Id
+                                          && w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow),
+                    token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelDictionaryKvp>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            try
+            {
+                await dbContext.UpdateAsync(model, token: token);
+            }
+            catch (Exception ex) when (GrantInsertion.IsUniqueViolation(ex))
+            {
+                throw new InvalidOperationException("A live key with this text already exists.", ex);
+            }
+
+            var audit = EntityAnalysisModelDictionaryKvpVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelDictionaryKvpId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
@@ -288,11 +293,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelDictionaryKvp, EntityAnalysisModelDictionaryKvpVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelDictionaryKvpVersion>(existing);
+            var audit = EntityAnalysisModelDictionaryKvpVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelDictionaryKvpId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -315,7 +316,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelDictionaryKvpVersion>(existing);
+            var deletedState = EntityAnalysisModelDictionaryKvpVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelDictionaryKvpId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

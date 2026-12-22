@@ -88,7 +88,7 @@ namespace Jube.Test.Security.QueryExhaustive
             var second = string.Join(",", Enumerable.Range(0, inputs).Select(i => (i * 0.4 - 0.2).ToString("0.0#",
                 CultureInfo.InvariantCulture)));
 
-            var sigmoid = "{\"$type\":\"SigmoidFunction\",\"alpha\":2}";
+            const string sigmoid = "{\"$type\":\"SigmoidFunction\",\"alpha\":2}";
 
             var json = "{\"layers\":[{\"neurons\":[{\"weights\":[" + weights +
                        "],\"threshold\":0.1,\"activationFunction\":" +

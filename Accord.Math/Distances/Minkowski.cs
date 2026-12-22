@@ -74,10 +74,10 @@ namespace Accord.Math.Distances
         {
             if (p < 1)
             {
-                throw new ArgumentOutOfRangeException("p", "The Minkowski distance is not a metric for p < 1.");
+                throw new ArgumentOutOfRangeException(nameof(p), "The Minkowski distance is not a metric for p < 1.");
             }
 
-            this.Order = p;
+            Order = p;
         }
 
         /// <summary>
@@ -141,8 +141,10 @@ namespace Accord.Math.Distances
         /// </returns>
         public static Minkowski Nonmetric(double p)
         {
-            var minkowski = new Minkowski(1);
-            minkowski.Order = p;
+            var minkowski = new Minkowski(1)
+            {
+                Order = p
+            };
             return minkowski;
         }
 

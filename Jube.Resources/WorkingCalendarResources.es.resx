@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para hacer esto.</value>
+  </data>
+    <data name="CalendarRequired" xml:space="preserve">
+    <value>Se requiere un calendario laboral.</value>
+  </data>
+    <data name="TimeZoneInvalid" xml:space="preserve">
+    <value>La zona horaria no es una de las que conoce este servidor. Utilice un nombre IANA como Europe/London.</value>
+  </data>
+    <data name="DaysRequired" xml:space="preserve">
+    <value>Se necesita al menos un periodo laboral; de lo contrario, nada podría vencer nunca.</value>
+  </data>
+    <data name="DaysMaxCount" xml:space="preserve">
+    <value>Pueden guardarse como máximo {0} periodos laborales.</value>
+  </data>
+    <data name="WeekdayInvalid" xml:space="preserve">
+    <value>El día de la semana debe estar entre 0 (domingo) y 6 (sábado).</value>
+  </data>
+    <data name="PeriodInvalid" xml:space="preserve">
+    <value>Cada periodo laboral necesita un inicio y un fin con el formato HH:mm, con el fin posterior al inicio.</value>
+  </data>
+    <data name="PeriodsOverlap" xml:space="preserve">
+    <value>Los periodos laborales del mismo día de la semana no pueden solaparse.</value>
+  </data>
+    <data name="HolidaysMaxCount" xml:space="preserve">
+    <value>Pueden guardarse como máximo {0} festivos.</value>
+  </data>
+    <data name="HolidayDateInvalid" xml:space="preserve">
+    <value>Cada festivo necesita una fecha con el formato yyyy-MM-dd.</value>
+  </data>
+    <data name="HolidayNameLength" xml:space="preserve">
+    <value>Cada festivo necesita un nombre de 1 a {0} caracteres.</value>
+  </data>
+    <data name="HolidayDuplicate" xml:space="preserve">
+    <value>Una fecha solo puede ser festivo una vez.</value>
+  </data>
+</root>

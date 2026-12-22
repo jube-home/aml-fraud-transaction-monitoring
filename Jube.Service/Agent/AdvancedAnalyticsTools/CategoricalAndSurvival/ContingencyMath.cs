@@ -183,7 +183,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 EffectSizeLabel = EffectSize(v, minimumDimension),
                 SmallestExpectedCount = smallest,
                 FractionOfCellsExpectedBelowFive = fraction,
-                Warnings = warnings.ToArray()
+                Warnings = [.. warnings]
             };
         }
 
@@ -193,23 +193,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             double medium;
             double large;
 
-            if (minimumDimension <= 1)
+            switch (minimumDimension)
             {
-                small = 0.1;
-                medium = 0.3;
-                large = 0.5;
-            }
-            else if (minimumDimension == 2)
-            {
-                small = 0.07;
-                medium = 0.21;
-                large = 0.35;
-            }
-            else
-            {
-                small = 0.06;
-                medium = 0.17;
-                large = 0.29;
+                case <= 1:
+                    small = 0.1;
+                    medium = 0.3;
+                    large = 0.5;
+                    break;
+                case 2:
+                    small = 0.07;
+                    medium = 0.21;
+                    large = 0.35;
+                    break;
+                default:
+                    small = 0.06;
+                    medium = 0.17;
+                    large = 0.29;
+                    break;
             }
 
             if (v < small)
@@ -255,11 +255,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 for (var j = 0; j < columns; j++)
                 {
-                    if (j == 0 || table[i][j] > rowMaxima[i])
+                    if (j != 0 && !(table[i][j] > rowMaxima[i]))
                     {
-                        rowMaxima[i] = table[i][j];
-                        rowMaxColumn[i] = j;
+                        continue;
                     }
+
+                    rowMaxima[i] = table[i][j];
+                    rowMaxColumn[i] = j;
                 }
             }
 
@@ -270,11 +272,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 for (var i = 0; i < rows; i++)
                 {
-                    if (i == 0 || table[i][j] > columnMaxima[j])
+                    if (i != 0 && !(table[i][j] > columnMaxima[j]))
                     {
-                        columnMaxima[j] = table[i][j];
-                        columnMaxRow[j] = i;
+                        continue;
                     }
+
+                    columnMaxima[j] = table[i][j];
+                    columnMaxRow[j] = i;
                 }
             }
 
@@ -283,11 +287,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             for (var j = 0; j < columns; j++)
             {
-                if (columnTotals[j] > maxColumnTotal)
+                if (!(columnTotals[j] > maxColumnTotal))
                 {
-                    maxColumnTotal = columnTotals[j];
-                    maxColumnIndex = j;
+                    continue;
                 }
+
+                maxColumnTotal = columnTotals[j];
+                maxColumnIndex = j;
             }
 
             var maxRowTotal = 0d;
@@ -295,11 +301,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             for (var i = 0; i < rows; i++)
             {
-                if (rowTotals[i] > maxRowTotal)
+                if (!(rowTotals[i] > maxRowTotal))
                 {
-                    maxRowTotal = rowTotals[i];
-                    maxRowIndex = i;
+                    continue;
                 }
+
+                maxRowTotal = rowTotals[i];
+                maxRowIndex = i;
             }
 
             var sumRowMax = 0d;
@@ -506,14 +514,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
         private static double SumOfSquares(double[] values)
         {
-            double sum = 0;
-
-            foreach (var v in values)
-            {
-                sum += v * v;
-            }
-
-            return sum;
+            return values.Aggregate(0d, (sum, v) => sum + v * v);
         }
 
         public static InformationTheoryAssociationResult InformationTheory(double[][] table, bool useBits)
@@ -544,21 +545,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             double hColumn = 0;
             double hJoint = 0;
 
-            foreach (var r in rowTotals)
-            {
-                if (r > 0d)
-                {
-                    hRow -= r / n * Math.Log(r / n);
-                }
-            }
+            hRow = rowTotals.Where(r => r > 0d).Aggregate(hRow, (current, r) => current - r / n * Math.Log(r / n));
 
-            foreach (var c in columnTotals)
-            {
-                if (c > 0d)
-                {
-                    hColumn -= c / n * Math.Log(c / n);
-                }
-            }
+            hColumn = columnTotals.Where(c => c > 0d)
+                .Aggregate(hColumn, (current, c) => current - c / n * Math.Log(c / n));
 
             for (var i = 0; i < rows; i++)
             {

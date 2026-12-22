@@ -193,15 +193,9 @@ namespace Accord.MachineLearning.Boosting
         /// <returns>A model that has learned how to produce <paramref name="y" /> given <paramref name="x" />.</returns>
         public Boost<TModel> Learn(double[][] x, int[] y, double[] weights = null)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
-            if (y == null)
-            {
-                throw new ArgumentNullException("y");
-            }
+            ArgumentNullException.ThrowIfNull(y);
 
             if (weights == null)
             {
@@ -211,9 +205,9 @@ namespace Accord.MachineLearning.Boosting
             {
                 weights = (double[])weights.Clone();
                 double total = 0;
-                for (var i = 0; i < weights.Length; i++)
+                foreach (var weight in weights)
                 {
-                    total += weights[i];
+                    total += weight;
                 }
 
                 if (total > 0)
@@ -225,10 +219,7 @@ namespace Accord.MachineLearning.Boosting
                 }
             }
 
-            if (Model == null)
-            {
-                Model = new Boost<TModel>();
-            }
+            Model ??= new Boost<TModel>();
 
             double error;
             double weightSum = 0;
@@ -308,9 +299,9 @@ namespace Accord.MachineLearning.Boosting
 
 
             // Normalize weights for confidence calculation
-            for (var i = 0; i < Model.Models.Count; i++)
+            foreach (var weighted in Model.Models)
             {
-                Model.Models[i].Weight /= weightSum;
+                weighted.Weight /= weightSum;
             }
 
             return Model;

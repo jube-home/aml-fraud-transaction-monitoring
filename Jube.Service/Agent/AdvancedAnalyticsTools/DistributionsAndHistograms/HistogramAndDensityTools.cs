@@ -50,7 +50,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             DistributionGuard.PositiveCount(binCount, nameof(binCount));
 
             return HistogramEngine.FixedBins(values, binCount, scale, cumulative, $"FixedBinCount({binCount})",
-                new List<string>());
+                []);
         }
 
         [AdvancedAnalyticsTool("HistogramFixedBinWidth")]
@@ -75,7 +75,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
 
             return HistogramEngine.ByWidth(values, binWidth, scale, cumulative, $"FixedBinWidth({binWidth})",
-                new List<string>());
+                []);
         }
 
         [AdvancedAnalyticsTool("HistogramByBinningRule")]
@@ -146,7 +146,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 rows.Add(new BinSuggestion(rule.ToString(), bins, width));
             }
 
-            return new BinSuggestionResult(values.Length, values.Min(), values.Max(), rows.ToArray(), notes.ToArray());
+            return new BinSuggestionResult(values.Length, values.Min(), values.Max(), [.. rows], [.. notes]);
         }
 
         [AdvancedAnalyticsTool("Histogram2D")]
@@ -273,7 +273,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var probabilities = cumulative.Select(c => (double)c / values.Length).ToArray();
 
             return new EmpiricalCdfStepsResult(values.Length, distinct, counts, cumulative, probabilities,
-                probabilities.Select(p => 1.0 - p).ToArray());
+                [.. probabilities.Select(p => 1.0 - p)]);
         }
 
         [AdvancedAnalyticsTool("EmpiricalQuantileFunction")]
@@ -352,13 +352,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             DistributionGuard.Values(values, nameof(values));
             Limit(values, MaximumKernelValues);
 
-            if (gridCount < 3 || gridCount > 5000)
+            if (gridCount is < 3 or > 5000)
             {
                 throw new ArgumentException($"gridCount must be between 3 and 5000, got {gridCount}.",
                     nameof(gridCount));
             }
 
-            if (!(padding >= 0 && padding <= 10))
+            if (padding is not (>= 0 and <= 10))
             {
                 throw new ArgumentException($"padding must be between 0 and 10 bandwidths, got {padding}.",
                     nameof(padding));
@@ -386,7 +386,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             return new KernelDensityCurveResult(values.Length, kernel.ToString(), bandwidthRule.ToString(), h, x,
                 density,
-                locations, heights, locations.Length, notes.ToArray());
+                locations, heights, locations.Length, [.. notes]);
         }
 
         [AdvancedAnalyticsTool("KernelBandwidthRules")]
@@ -419,7 +419,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var sd = values.Length > 1 ? HistogramEngine.StandardDeviation(values) : 0.0;
 
             return new KernelBandwidthResult(values.Length, sd, HistogramEngine.InterquartileRange(values),
-                estimates.ToArray(), notes.ToArray());
+                [.. estimates], [.. notes]);
         }
 
         private static void Limit(double[] values, int maximum)
@@ -463,7 +463,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             if (max - min <= 0)
             {
-                return new[] { min - 0.5, min + 0.5 };
+                return [min - 0.5, min + 0.5];
             }
 
             var edges = new double[bins + 1];

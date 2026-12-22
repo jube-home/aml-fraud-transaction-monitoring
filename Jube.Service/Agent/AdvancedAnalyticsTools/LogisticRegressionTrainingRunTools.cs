@@ -15,6 +15,7 @@ using System.ComponentModel;
 using Jube.Engine.AdvancedAnalytics.Regression.Models;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Interfaces;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Models;
+using Jube.Service.Query.JobAwait;
 
 namespace Jube.Service.Agent.AdvancedAnalyticsTools
 {
@@ -26,9 +27,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [Description(
             "Queues a logistic regression training run for a background worker and returns its run id straight away, before anything is trained; use this for any dataset larger than the quick TrainLogisticRegression path allows, or whenever the rows already sit in the Advanced Analytics cache. " +
             "Give the rows inline (up to a configured cap) or a cache pointer to a stored table whose last column is the label. " +
-            "To follow the run, call GetTrainingRunStatus with the returned run id until it reports Succeeded, Failed or Cancelled, then call GetTrainingRunResult. Training never makes the resulting version live.")]
+            "To get the outcome, call GetTrainingRunResult with the returned run id: it waits for the run to finish and returns the result in one call, so there is no need to poll GetTrainingRunStatus. Training never makes the resulting version live.")]
         public Task<TrainingRunSubmissionView> SubmitLogisticRegressionTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -121,7 +122,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [AdvancedAnalyticsRequiresPermission(AdvancedAnalyticsPermissions.Analytics)]
         [Description(
             "Reads where a queued training run has got to: Pending while it waits for a worker, Running while it trains, then Succeeded, Failed or Cancelled, which are final. " +
-            "It also returns the elapsed seconds and, for a failed or cancelled run, the reason; run time grows in step with the amount of data. Poll it every few seconds until Finished is true.")]
+            "It also returns the elapsed seconds and, for a failed or cancelled run, the reason; run time grows in step with the amount of data. There is no need to poll it: the result tool " +
+            "waits for the run to finish.")]
         public Task<TrainingRunStatusView> GetTrainingRunStatusAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
@@ -147,12 +149,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [Description(
             "Returns the outcome of a training run and, once it Succeeded, the version it produced and its complete evidence: held-out metrics, coefficient significance, calibration, fit diagnostics and warnings. " +
             "Read the warnings and the test metrics from this evidence before deciding whether the version deserves promotion; a run that is not finished, or that failed or was cancelled, carries no evidence.")]
-        public Task<TrainingRunResultView> GetTrainingRunResultAsync(
+        public async Task<TrainingRunResultView> GetTrainingRunResultAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
+            [Description(
+                "How many seconds to wait for the run to finish before answering; 0 answers at once. Defaults to " +
+                "120 and is at most 150. A run still unfinished after the wait is returned as it stands.")]
+            int waitSeconds = JobAwaiter.DefaultWaitSeconds,
             CancellationToken cancellationToken = default)
         {
-            return runs.GetResultAsync(runId, cancellationToken);
+            await runs.WaitAsync(runId, waitSeconds, cancellationToken).ConfigureAwait(false);
+
+            return await runs.GetResultAsync(runId, cancellationToken).ConfigureAwait(false);
         }
     }
 }

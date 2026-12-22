@@ -121,7 +121,7 @@ namespace Accord.Math
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Tolerance should be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Tolerance should be positive.");
                 }
 
                 tolerance = value;
@@ -150,7 +150,7 @@ namespace Accord.Math
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The maximum number of iterations should be positive.");
                 }
 
@@ -201,12 +201,7 @@ namespace Accord.Math
                 }
 
                 // Check if we have reached an invalid or perfectly separable answer
-                if (double.IsNaN(NewValue) || (double.IsInfinity(OldValue) && double.IsInfinity(NewValue)))
-                {
-                    return true;
-                }
-
-                return false;
+                return double.IsNaN(NewValue) || (double.IsInfinity(OldValue) && double.IsInfinity(NewValue));
             }
         }
 

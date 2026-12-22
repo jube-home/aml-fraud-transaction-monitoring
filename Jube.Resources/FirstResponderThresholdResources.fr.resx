@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>Vous devez être connecté pour modifier les seuils du premier intervenant.</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>Seul le propriétaire de la plateforme peut consulter ou modifier les seuils du premier intervenant.</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>Aucun contrôle du premier intervenant ne correspond à cette clé.</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>Le contrôle utilise déjà son seuil par défaut ; il n’y a donc rien à réinitialiser.</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>Quelqu’un d’autre a modifié ce seuil depuis que vous l’avez ouvert. Rechargez-le et refaites votre modification.</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>Indiquez la version dont le seuil doit être rétabli.</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>Cette version de ce seuil n’existe pas.</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>Cette version a rétabli le contrôle à sa valeur par défaut ; il n’y a donc aucun seuil à rétablir. Utilisez plutôt « Réinitialiser ».</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>La note ne doit pas dépasser {0} caractères.</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>Le seuil doit être un nombre fini.</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>Le seuil doit être d’au moins {0}.</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>Le seuil ne doit pas dépasser {0}.</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>Le seuil de ce contrôle est fixe. Il peut seulement être désactivé ou activé.</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>La modification laisse le contrôle exactement à sa valeur par défaut. Utilisez plutôt « Réinitialiser » pour supprimer le remplacement.</value>
+    </data>
+</root>

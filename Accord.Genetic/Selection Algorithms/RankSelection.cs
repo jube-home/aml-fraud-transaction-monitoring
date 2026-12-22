@@ -64,7 +64,7 @@ namespace Accord.Genetic
             chromosomes.Sort();
 
             // calculate amount of ranges in the wheel
-            double ranges = currentSize * (currentSize + 1) / 2;
+            double ranges = currentSize * (currentSize + 1.0) / 2;
 
             // create wheel ranges
             var rangeMax = new double[currentSize];

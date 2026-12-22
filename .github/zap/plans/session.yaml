@@ -1,0 +1,154 @@
+# ZAP Automation Framework plan: the authentication surface as a browser session. ZAP signs in itself with the
+# scan identity's user name and password, holds the session cookie (adopting each refreshed cookie the
+# application issues), checks every hundred requests that it is still signed in and signs in again if not. This is
+# the path a browser takes, so it is where the same-origin check, the cookie flags and session handling are
+# attacked. The injection points here are the request headers and the cookies, on every request, and only those:
+# the bodies, queries and paths of the same ten operations are the authentication-key pass's, and a sign-in that
+# hashes a password per request does not leave time to attack them twice.
+#
+# Sign-out and the password change stay in: ZAP signs in again after the first, and cannot know the current
+# password the second demands (the scan stack sets PasswordAttempts out of reach, or the attack on the password
+# change would lock the scan identity out within its first few requests). Run by scan.sh, which supplies the ${...} values and inserts policy.yaml.
+
+env:
+  contexts:
+    - name: jube
+      urls:
+        - "${ZAP_TARGET}"
+      includePaths:
+        - "${ZAP_TARGET}/.*"
+      authentication:
+        method: json
+        parameters:
+          loginRequestUrl: "${ZAP_TARGET}/api/Authentication/ByUserNamePassword"
+          loginRequestBody: '{"userName":"{%username%}","password":"{%password%}"}'
+        verification:
+          method: poll
+          pollUrl: "${ZAP_TARGET}/api/Me"
+          pollFrequency: 100
+          pollUnits: requests
+          loggedInRegex: '"userName"'
+          loggedOutRegex: 'HTTP/1\.1 401'
+      sessionManagement:
+        method: cookie
+      users:
+        - name: scan
+          credentials:
+            username: "${ZAP_USER}"
+            password: "${ZAP_PASSWORD}"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    continueOnFailure: false
+    progressToStdout: true
+
+jobs:
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "Graal.js"
+      name: count-requests
+      source: /zap/wrk/scripts/count-requests.js
+
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 20
+      enableTags: false
+
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: The Origin a browser sends, which the same-origin check on cookie sessions requires
+        matchType: req_header
+        matchString: Origin
+        matchRegex: false
+        replacementString: "${ZAP_TARGET}"
+
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      targetUrl: "${ZAP_TARGET}"
+      context: jube
+      user: scan
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: activeScan-config
+    parameters:
+      maxRuleDurationInMins: ${ZAP_RULE_MINUTES}
+      maxScanDurationInMins: ${ZAP_SCAN_MINUTES}
+      maxAlertsPerRule: 20
+      handleAntiCSRFTokens: true
+      injectPluginIdInHeader: true
+      threadPerHost: ${ZAP_THREADS}
+    inputVectors:
+      urlQueryStringAndDataDrivenNodes:
+        enabled: false
+        addParam: false
+        odata: false
+      postData:
+        enabled: false
+        multiPartFormData: false
+        xml: false
+        json:
+          enabled: false
+          scanNullValues: false
+        googleWebToolkit: false
+        directWebRemoting: false
+      urlPath: false
+      httpHeaders:
+        enabled: true
+        allRequests: true
+      cookieData:
+        enabled: true
+        encodeCookieValues: false
+      scripts: true
+
+  # policy.yaml
+
+  - type: activeScan
+    parameters:
+      context: jube
+      user: scan
+      policy: "${ZAP_POLICY}"
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "Graal.js"
+      name: write-evidence
+      source: /zap/wrk/scripts/write-evidence.js
+
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: write-evidence
+
+  - type: report
+    parameters:
+      template: traditional-json-plus
+      reportDir: /zap/wrk
+      reportFile: report.json
+
+  - type: report
+    parameters:
+      template: traditional-html-plus
+      reportDir: /zap/wrk
+      reportFile: report.html
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md

@@ -39,5 +39,7 @@ namespace Jube.Resources
         public const string SourceLabelInvalid = nameof(SourceLabelInvalid);
         public const string JsonRequired = nameof(JsonRequired);
         public const string UploadTooLarge = nameof(UploadTooLarge);
+        public const string UploadQueueFull = nameof(UploadQueueFull);
+        public const string RowsNotCarried = nameof(RowsNotCarried);
     }
 }

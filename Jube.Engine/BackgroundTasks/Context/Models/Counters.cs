@@ -27,6 +27,7 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
         public int HttpCounterExhaustive;
         public int HttpCounterModel;
         public int HttpCounterModelAsync;
+        public int HttpCounterModelDuplicate;
         public int HttpCounterSanction;
         public int HttpCounterTag;
     }

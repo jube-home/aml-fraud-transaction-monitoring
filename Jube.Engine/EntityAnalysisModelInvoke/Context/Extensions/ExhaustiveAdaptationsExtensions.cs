@@ -15,10 +15,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.Exhaustive.Models;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Exhaustive.Utilities;
 using Jube.HttpAdaptationProtocol;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -28,19 +31,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
     {
         internal const int DefaultBudgetMilliseconds = 1000;
 
-        public static Context ExecuteExhaustiveAdaptation(this Context context)
+        public static ValueTask<Context> ExecuteExhaustiveAdaptationAsync(this Context context)
         {
-            return ExecuteExhaustiveAdaptation(context, ResolveBudgetTicks(context));
+            return ExecuteExhaustiveAdaptationAsync(context, ResolveBudgetTicks(context));
         }
 
-        internal static Context ExecuteExhaustiveAdaptation(Context context, long budgetTicks)
+        internal static async ValueTask<Context> ExecuteExhaustiveAdaptationAsync(Context context, long budgetTicks)
         {
             context.TraceLog($"will now perform Exhaustive and will loop through each.");
 
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
-            IterateAndProcess(context, items, stopwatch, budgetTicks);
+            await IterateAndProcessAsync(context, items, stopwatch, budgetTicks).ConfigureAwait(false);
 
             stopwatch.Stop();
 
@@ -74,8 +77,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return milliseconds <= 0 ? long.MaxValue : (long)(milliseconds * (Stopwatch.Frequency / 1000.0));
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items,
-            Stopwatch stageStopwatch, long budgetTicks)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items, Stopwatch stageStopwatch, long budgetTicks)
         {
             foreach (var exhaustive in context.Snapshot.ExhaustiveModels)
             {
@@ -103,10 +106,21 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 context.TraceLog($"evaluating Exhaustive Search Instance Id {exhaustive.Id}.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
+                    var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.ExhaustiveAdaptation,
+                        exhaustive.Id, exhaustive.Guid, exhaustive.Name).ConfigureAwait(false);
+
+                    if (before.Cancel)
+                    {
+                        context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.Add(exhaustive.Name,
+                            before.Value);
+
+                        continue;
+                    }
+
                     var data = new double[exhaustive.NetworkVariablesInOrder.Count];
 
                     for (var i = 0; i < exhaustive.NetworkVariablesInOrder.Count; i++)
@@ -143,8 +157,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         value = rawScore;
                     }
 
+                    value = (await context.RaiseAfterAsync(InlineScriptEventKind.ExhaustiveAdaptation, exhaustive.Id,
+                        exhaustive.Guid, exhaustive.Name, value).ConfigureAwait(false)).Value;
+
+                    var valueForLog = value;
+
                     context.TraceLog(
-                        $"has recalled a score of {value}. Will proceed to add the value to payload collection.");
+                        $"has recalled a score of {valueForLog}. Will proceed to add the value to payload collection.");
 
                     context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.Add(exhaustive.Name, value);
 
@@ -179,7 +198,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[exhaustive.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),
@@ -195,7 +214,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             var names = exhaustive.NetworkVariablesInOrder.Select(v => v.Name).ToArray();
             var relevance = RecallExplainability.Explain(exhaustive.TopologyNetwork, data, names);
-            var processingTypeIds = exhaustive.NetworkVariablesInOrder.Select(v => v.ProcessingTypeId).ToList();
+            var processingTypeIds = exhaustive.NetworkVariablesInOrder
+                .Select(v => AdaptationInputExtraction.EffectiveProcessingTypeId(v.ProcessingTypeId, v.Name)).ToList();
 
             return relevance.ToAdaptation(value, exhaustive.Name, exhaustive.TopologyNetwork.Layers.Length - 1,
                 exhaustive.TopologyNetwork.Layers.Sum(l => l.Neurons.Length), exhaustive.Calibration,
@@ -212,7 +232,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 return null;
             }
 
-            var processingTypeIds = exhaustive.NetworkVariablesInOrder.Select(v => v.ProcessingTypeId).ToList();
+            var processingTypeIds = exhaustive.NetworkVariablesInOrder
+                .Select(v => AdaptationInputExtraction.EffectiveProcessingTypeId(v.ProcessingTypeId, v.Name)).ToList();
 
             return explanation.ToAdaptation(value, exhaustive.Name, processingTypeIds);
         }
@@ -244,11 +265,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             var cleanName = AdaptationInputExtraction.CleanName(variable.Name);
 
+            var processingTypeId =
+                AdaptationInputExtraction.EffectiveProcessingTypeId(variable.ProcessingTypeId, variable.Name);
+
             context.TraceLog(
                 $"evaluating Exhaustive Search Instance Id {exhaustive.Id}." +
-                $" Will look up {cleanName} for processing type id {variable.ProcessingTypeId}.");
+                $" Will look up {cleanName} for processing type id {processingTypeId}.");
 
-            if (AdaptationInputExtraction.TryGetValue(context, variable.ProcessingTypeId, cleanName, out var value))
+            if (AdaptationInputExtraction.TryGetValue(context, processingTypeId, cleanName, out var value))
             {
                 data[i] = value;
 
@@ -294,11 +318,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             var cleanName = AdaptationInputExtraction.CleanName(variable.Name);
 
+            var processingTypeId =
+                AdaptationInputExtraction.EffectiveProcessingTypeId(variable.ProcessingTypeId, variable.Name);
+
             context.TraceLog(
                 $"evaluating Exhaustive Search Instance Id {exhaustive.Id}." +
-                $"  Will look up {cleanName} for processing type id {variable.ProcessingTypeId}.");
+                $"  Will look up {cleanName} for processing type id {processingTypeId}.");
 
-            if (AdaptationInputExtraction.TryGetValue(context, variable.ProcessingTypeId, cleanName, out var value))
+            if (AdaptationInputExtraction.TryGetValue(context, processingTypeId, cleanName, out var value))
             {
                 data[i] = variable.ZScore(value);
 

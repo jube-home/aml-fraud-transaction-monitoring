@@ -39,7 +39,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public double[] Score(double[][] rows)
         {
-            return rows.Select(r => -score(r)).ToArray();
+            return [.. rows.Select(r => -score(r))];
         }
 
         public static OneClassSvmModel Fit(double[][] x, double nu, int seed, CancellationToken token)
@@ -55,7 +55,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var model = SeededLibrary.Run(seed, () => learner.Learn(x));
 
-            return new OneClassSvmModel(row => model.Score(row), model.SupportVectors?.Length ?? 0);
+            return new OneClassSvmModel(model.Score, model.SupportVectors?.Length ?? 0);
         }
     }
 }

@@ -28,11 +28,11 @@ namespace Jube.Test.AskJooby
     {
         private sealed class FakeScriptExecutionClient : IScriptExecutionClient
         {
-            public RServerHealthResult? Health { get; set; }
-            public RServerPackagesResult? Packages { get; set; }
-            public RServerValidateResult? Validation { get; set; }
-            public RunScriptResult? RunResult { get; set; }
-            public InvalidOperationException? Throws { get; set; }
+            public RServerHealthResult? Health { get; init; }
+            public RServerPackagesResult? Packages { get; init; }
+            public RServerValidateResult? Validation { get; init; }
+            public RunScriptResult? RunResult { get; init; }
+            public InvalidOperationException? Throws { get; init; }
 
             public Task<RServerHealthResult> CheckHealthAsync(CancellationToken token = default)
             {

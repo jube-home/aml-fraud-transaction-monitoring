@@ -142,19 +142,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -299,12 +286,14 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     }
                 }
 
-                if (!double.IsFinite(b2) || !double.IsFinite(gb2) || w2.Any(v => !double.IsFinite(v)) ||
-                    b1.Any(v => !double.IsFinite(v)) || w1.Any(row => row.Any(v => !double.IsFinite(v))))
+                if (double.IsFinite(b2) && double.IsFinite(gb2) && w2.All(double.IsFinite) &&
+                    b1.All(double.IsFinite) && w1.All(row => row.All(double.IsFinite)))
                 {
-                    diverged = true;
-                    break;
+                    continue;
                 }
+
+                diverged = true;
+                break;
             }
 
             if (diverged)
@@ -397,17 +386,28 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
         }
 
         private static double MeanSquaredError(double[] predicted, double[] targets)
         {
-            var sum = 0d;
-
-            for (var i = 0; i < predicted.Length; i++)
+            var sum = predicted.Select((value, i) =>
             {
-                var e = predicted[i] - targets[i];
-                sum += e * e;
-            }
+                var e = value - targets[i];
+                return e * e;
+            }).Sum();
 
             return predicted.Length == 0 ? 0d : sum / predicted.Length;
         }

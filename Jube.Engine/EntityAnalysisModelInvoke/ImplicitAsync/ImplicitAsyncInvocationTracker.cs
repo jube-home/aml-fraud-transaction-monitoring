@@ -18,14 +18,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync
 {
     using EntityAnalysisModel = EntityAnalysisModel;
 
-    public class ImplicitAsyncInvocationTracker(ILog log) : IImplicitAsyncInvocationTracker
+    public class ImplicitAsyncInvocationTracker(ILog log, IBackgroundJobRegistry backgroundJobs = null)
+        : IImplicitAsyncInvocationTracker
     {
+        private readonly BackgroundJob overdueJob = (backgroundJobs ?? new BackgroundJobRegistry())
+            .Register("ImplicitAsyncOverdueInvocation", oneShot: true);
+
         private readonly ConcurrentDictionary<Guid, (int EntityAnalysisModelId, DateTime StartedAt)> pending = new();
         public int PendingCount => pending.Count;
 
@@ -47,12 +53,16 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync
                     $"{PendingCount} implicit async invocations overdue.");
             }
 
+            var run = overdueJob.Start();
+
             _ = invocation.ContinueWith(task =>
             {
                 pending.TryRemove(entityAnalysisModelInstanceEntryGuid, out _);
 
                 if (task.IsFaulted)
                 {
+                    run.Failed(task.Exception);
+
                     Interlocked.Increment(ref entityAnalysisModel.Counters
                         .ModelImplicitAsyncFaultedAfterTimeoutCounter);
 
@@ -62,6 +72,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync
                 }
                 else
                 {
+                    run.Items(1);
+
                     Interlocked.Increment(ref entityAnalysisModel.Counters
                         .ModelImplicitAsyncCompletedAfterTimeoutCounter);
 
@@ -72,6 +84,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync
                             "completed successfully after the caller had already timed out and moved on.");
                     }
                 }
+
+                run.Dispose();
             }, TaskScheduler.Default);
         }
     }

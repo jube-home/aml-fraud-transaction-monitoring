@@ -13,20 +13,30 @@
 
 using System.ComponentModel;
 using System.Text;
+using System.Globalization;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
+using Jube.AskJooby.Security;
+using Jube.AskJooby.Security.Interfaces;
+using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.Rag.Interfaces;
 
 namespace Jube.AskJooby.Tools.Rag
 {
     public sealed class RagSearchTool(
         IRagClient rag,
-        int topK = 5,
+        int topK = RagDefaults.TopK,
         double minScore = 0,
         IRetrievedBiteLedger? ledger = null,
         IRunRecorder? recorder = null,
-        string? runId = null)
+        string? runId = null,
+        double? relevanceFloor = null,
+        IAgentGuardRejectionLedger? guardRejectionLedger = null,
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null,
+        string? routingDomain = null)
     {
+        private const string ResultGuardPipelineName = "askjooby-rag-withheld";
         private const int MaxAllowedBites = 8;
         private const int MaxAllowedCandidates = 50;
 
@@ -36,12 +46,14 @@ namespace Jube.AskJooby.Tools.Rag
             "writing anything that depends on Jube-specific knowledge -- a token/extension name, " +
             "a rule structure, a table name -- rather than relying on what you already believe " +
             "about Jube. " +
-            "Two searches run underneath, a keyword one and a meaning-based one, and their two " +
-            "rankings are merged by reciprocal rank fusion before you see anything. That is worth " +
-            "knowing when you read the order: a Bite near the top is one BOTH searches liked, " +
-            "which is a stronger signal than a high score from either alone, and a Bite further " +
+            "Two searches run underneath, a keyword one and a meaning-based one, and their " +
+            "rankings are merged by reciprocal rank fusion before you see anything; when you work within " +
+            "a domain, a third meaning-based search over that domain's Bites joins the merge, so Bites of " +
+            "your own domain rank a little higher without anything else being left out. That is worth " +
+            "knowing when you read the order: a Bite near the top is one several searches liked, " +
+            "which is a stronger signal than a high score from any one alone, and a Bite further " +
             "down may still be the one that answers you -- it may simply have been found by only " +
-            "one of the two. Read what came back and judge it, rather than taking the first Bite " +
+            "one of them. Read what came back and judge it, rather than taking the first Bite " +
             "as the answer. " +
             "A reranker is also in place, and it changes how wide you should search. After the two " +
             "searches are merged, it reads your query against every candidate together and keeps the " +
@@ -52,7 +64,9 @@ namespace Jube.AskJooby.Tools.Rag
             "maxBites. " +
             "A Bite already given to you earlier in this turn is named rather than " +
             "printed again; it has not changed, so scroll up for it instead of searching again.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SearchRag(
+#pragma warning restore VSTHRD200
             [Description("The search query -- a natural-language description of what you need to know.")]
             string query,
             [Description(
@@ -76,13 +90,68 @@ namespace Jube.AskJooby.Tools.Rag
                        + "clarifying question -- do not keep searching.";
             }
 
+            var result = await SearchAllowedAsync(query, maxBites, candidates, token);
+            var notice = await CorpusNoticeAsync(token);
+
+            return string.IsNullOrWhiteSpace(notice)
+                ? result
+                : result + Environment.NewLine + Environment.NewLine + notice;
+        }
+
+        private async Task<string?> CorpusNoticeAsync(CancellationToken token)
+        {
+            try
+            {
+                return await rag.CorpusNoticeAsync(token);
+            }
+            catch (Exception) when (!token.IsCancellationRequested)
+            {
+                return null;
+            }
+        }
+
+        private async Task<string> SearchAllowedAsync(string query, int? maxBites, int? candidates,
+            CancellationToken token)
+        {
             var effectiveTopK = maxBites.HasValue ? Math.Clamp(maxBites.Value, 1, MaxAllowedBites) : topK;
             var width = candidates.HasValue ? Math.Clamp(candidates.Value, 1, MaxAllowedCandidates) : 0;
-            var hits = await rag.SearchAsync(query, effectiveTopK, minScore, width, recorder, runId, token);
+            var found = await rag.SearchAsync(query, effectiveTopK, minScore, width, recorder, runId, routingDomain,
+                token);
+
+            if (found.Count == 0)
+            {
+                return "No matching Bites found.";
+            }
+
+            var screened = await AskJoobyHitScreen.ScreenAsync(found, hit => $"{hit.QualifiedName}\n{hit.Content}",
+                ResultGuardPipelineName, "Bite", "Bites", guardRejectionLedger, agentGuardRules, token);
+
+            var withheldNote = AskJoobyHitScreen.WithheldNote(screened.Withheld, "Bite", "Bites");
+            var hits = screened.Clean;
 
             if (hits.Count == 0)
             {
-                return "No matching Bites found.";
+                return withheldNote + " Nothing else matched, so there is nothing from the Pasture to use for this "
+                                    + "question. Say plainly that the Pasture could not confirm it.";
+            }
+
+            var belowFloor = relevanceFloor is { } floor
+                ? hits.Where(hit => hit.Reranked && hit.Score < floor).ToList()
+                : [];
+
+            if (belowFloor.Count == hits.Count)
+            {
+                return "No sufficiently relevant Bites. The reranker's best relevance score was "
+                       + Score(belowFloor.Max(hit => hit.Score))
+                       + $", below the floor of {Score(relevanceFloor!.Value)}, so nothing was returned rather "
+                       + "than Bites that probably do not answer this. The Pasture may not cover this question. "
+                       + "Either ask a materially different question, or answer from what you already hold and "
+                       + "say plainly that the Pasture did not confirm it.";
+            }
+
+            if (belowFloor.Count > 0)
+            {
+                hits = [.. hits.Except(belowFloor)];
             }
 
             var fresh = new List<RagChunk>();
@@ -107,7 +176,12 @@ namespace Jube.AskJooby.Tools.Rag
             builder.AppendLine($"Found {hits.Count} Bite{(hits.Count == 1 ? "" : "s")}"
                                + (repeated.Count > 0
                                    ? $", {fresh.Count} of them new."
-                                   : "."));
+                                   : ".")
+                               + (belowFloor.Count > 0
+                                   ? $" {belowFloor.Count} lower scoring Bite{(belowFloor.Count == 1 ? " was" : "s were")} "
+                                     + "left out as not relevant enough."
+                                   : string.Empty)
+                               + (withheldNote.Length > 0 ? " " + withheldNote : string.Empty));
 
             if (repeated.Count > 0)
             {
@@ -135,18 +209,30 @@ namespace Jube.AskJooby.Tools.Rag
             }
 
             builder.AppendLine();
-            builder.AppendLine("[CRITICAL CONTEXT START]");
+            builder.AppendLine("Relevant Bites, most relevant first. Where the reranker scored a Bite its relevance "
+                               + "score is shown under its heading: higher is more relevant, and a low score means "
+                               + "the Bite may not answer the question.");
+            builder.AppendLine();
 
             foreach (var hit in fresh)
             {
                 builder.AppendLine($"[{hit.Category}/{hit.Kind}] {hit.QualifiedName} ({hit.SourceFile})");
+
+                if (hit.Reranked)
+                {
+                    builder.AppendLine($"Relevance score: {Score(hit.Score)}");
+                }
+
                 builder.AppendLine(hit.Content);
                 builder.AppendLine();
             }
 
-            builder.AppendLine("[CRITICAL CONTEXT END]");
-
             return builder.ToString();
+        }
+
+        private static string Score(double score)
+        {
+            return score.ToString("0.###", CultureInfo.InvariantCulture);
         }
     }
 }

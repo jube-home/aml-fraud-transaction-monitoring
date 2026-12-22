@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att läsa Archive Keys för den här modellen.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Endast plattformens ägare kan göra detta med Archive Keys.</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>Posten för Archive Keys hittades inte.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>Modellen hittades inte.</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>Archive Keys kan bara byggas om när de är indexerade eller har misslyckats.</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>Inte flaggat som Archive Key, eller ännu inte sett av motorn.</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>Träder i kraft efter godkännande och synkronisering på varje motornod.</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>I kö: Archive Keys byggs inom kort.</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>Archive Keys byggs: {0} %.</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>Bygget av Archive Keys fortsätter där det slutade: {0} %.</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>Archive Keys är byggda, slutförda {0}.</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>Det gick inte att bygga Archive Keys. {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>Inte längre flaggat som Archive Key. Redan byggda nycklar behålls.</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>Ett steg tog längre tid än databasen tillåter. Begär bygget igen för att fortsätta.</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>Samma nyckel hittades två gånger för en transaktion.</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>Databasen fick slut på resurser som diskutrymme, minne eller anslutningar.</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>Bygget stoppade på grund av ett oväntat databastillstånd.</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>Fälttypen är inte en som har Archive Keys.</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>Fältets guid krävs.</value>
+  </data>
+</root>

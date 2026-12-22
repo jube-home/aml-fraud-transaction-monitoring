@@ -98,10 +98,7 @@ namespace Accord.MachineLearning
         public override KMeansClusterCollection Learn(double[][] x, double[] weights = null)
         {
             // Initial argument checking
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length < K)
             {
@@ -109,10 +106,7 @@ namespace Accord.MachineLearning
                     "Not enough points. There should be more points than the number K of clusters.");
             }
 
-            if (weights == null)
-            {
-                weights = Vector.Ones(x.Length);
-            }
+            weights ??= Vector.Ones(x.Length);
 
             if (x.Length != weights.Length)
             {
@@ -159,8 +153,7 @@ namespace Accord.MachineLearning
             for (var current = 1; current < k; current++)
             {
                 // 3. Choose cluster with largest distortion
-                int choosen;
-                distortions.Max(current, out choosen);
+                distortions.Max(current, out var choosen);
 
                 // 4. Split cluster into two sub-clusters
                 var splits = split(clusters[choosen], kmeans);

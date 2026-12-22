@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.WafInclusion
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260924100100)]
-    public class AddTableWafSignature : Migration
+    public class AddTableWafSignature : AnnouncedMigration
     {
         public override void Up()
         {
@@ -39,7 +40,7 @@ namespace Jube.Migrations.Branches.WafInclusion
             Seed("OWASP-SQLI-UNION", "A1-Injection", "SQL injection: UNION SELECT",
                 @"(?i)union[\s/*]+select");
             Seed("OWASP-SQLI-TAUTOLOGY", "A1-Injection", "SQL injection: boolean tautology",
-                @"(?i)(\bor\b|\band\b)[\s(]+[\w""']+\s*(=|<>|like)\s*[\w""']+");
+                """(?i)(\bor\b|\band\b)[\s(]+[\w"']+\s*(=|<>|like)\s*[\w"']+""");
             Seed("OWASP-SQLI-STACKED", "A1-Injection", "SQL injection: stacked destructive statement",
                 @"(?i);\s*(drop|truncate|delete|update|insert|alter|create|grant)\s");
             Seed("OWASP-SQLI-TIMING", "A1-Injection", "SQL injection: timing function",

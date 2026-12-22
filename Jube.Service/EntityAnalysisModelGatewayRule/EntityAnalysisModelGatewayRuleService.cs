@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation;
 using Jube.Data.Context;
@@ -468,7 +469,9 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                      "EntityAnalysisModelGatewayRuleFilterFields), ordered by id and capped at " +
                      "'take' rows (max 200). If 'more' is true, call again with 'afterId' set " +
                      "to the last returned Id to continue. Invalid JSON is not an error: Valid " +
-                     "is false and Errors gives each problem with its JSON path.")]
+                     "is false and Errors gives each problem with its JSON path. " +
+                     "Rules whose name starts with Example on the demonstration model are worked " +
+                     "examples of the rule language; filter Description for the construct wanted.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<EntityAnalysisModelGatewayRuleDto>> FilterAsync(
             [Description(
@@ -575,7 +578,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
         [Description("Registers a new Gateway Rule under a Model in the caller's tenant. Not idempotent -- " +
                      "calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<GatewayRulePoco> InsertAsync(
+        public async Task<EntityAnalysisModelGatewayRuleDto> InsertAsync(
             [Description("The Gateway Rule to create.")]
             EntityAnalysisModelGatewayRuleDto? model,
             CancellationToken token = default)
@@ -620,7 +623,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                              $"user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelGatewayRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -758,7 +761,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                 "The Gateway Rule to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelGatewayRuleDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelGatewayRule", "Execute", userName,
@@ -859,7 +862,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                      "counter fields are overwritten with whatever the caller supplies (or their defaults if " +
                      "omitted) -- see the migration report for this pre-existing quirk.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<GatewayRulePoco> UpdateAsync(
+        public async Task<EntityAnalysisModelGatewayRuleDto> UpdateAsync(
             [Description("The Gateway Rule to update. Id selects the row; identity/tenant/audit fields are " +
                          "server-owned and ignored.")]
             EntityAnalysisModelGatewayRuleDto? model,
@@ -919,7 +922,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                         $"EntityAnalysisModelGatewayRule.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelGatewayRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -936,6 +939,12 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -1113,7 +1122,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                      "cycle without requiring an edit. Use after a rejection was explained and the maker still " +
                      "wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<GatewayRulePoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelGatewayRuleDto> ResubmitAsync(
             [Description("Numeric identifier of the Gateway Rule to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1155,7 +1164,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                         $"EntityAnalysisModelGatewayRule.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelGatewayRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1190,7 +1199,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                      "undeleting it, if the rejected change was a delete) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<GatewayRulePoco> RetractAsync(
+        public async Task<EntityAnalysisModelGatewayRuleDto> RetractAsync(
             [Description("Numeric identifier of the Gateway Rule to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1232,7 +1241,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                         $"EntityAnalysisModelGatewayRule.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelGatewayRuleMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {

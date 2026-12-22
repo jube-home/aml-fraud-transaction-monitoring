@@ -137,7 +137,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (a > b)
             {
-                throw new ArgumentOutOfRangeException("b",
+                throw new ArgumentOutOfRangeException(nameof(b),
                     "The starting number a must be lower than b.");
             }
 

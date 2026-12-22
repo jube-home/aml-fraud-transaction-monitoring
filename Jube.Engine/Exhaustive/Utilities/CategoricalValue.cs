@@ -28,45 +28,30 @@ namespace Jube.Engine.Exhaustive.Utilities
                 return null;
             }
 
-            switch (token.Type)
+            return token.Type switch
             {
-                case JTokenType.String:
-                    return token.Value<string>();
-                case JTokenType.Integer:
-                    return Convert.ToString(((JValue)token).Value, CultureInfo.InvariantCulture);
-                case JTokenType.Float:
-                    return CategoricalNormaliser.ToRaw(token.Value<double>());
-                case JTokenType.Boolean:
-                    return CategoricalNormaliser.ToRaw(token.Value<bool>());
-                case JTokenType.Date:
-                case JTokenType.Guid:
-                case JTokenType.Uri:
-                case JTokenType.TimeSpan:
-                    return ((JValue)token).ToString(CultureInfo.InvariantCulture);
-                default:
-                    return null;
-            }
+                JTokenType.String => token.Value<string>(),
+                JTokenType.Integer => Convert.ToString(((JValue)token).Value, CultureInfo.InvariantCulture),
+                JTokenType.Float => CategoricalNormaliser.ToRaw(token.Value<double>()),
+                JTokenType.Boolean => CategoricalNormaliser.ToRaw(token.Value<bool>()),
+                JTokenType.Date or JTokenType.Guid or JTokenType.Uri or JTokenType.TimeSpan =>
+                    ((JValue)token).ToString(CultureInfo.InvariantCulture),
+                _ => null
+            };
         }
 
         public static string FromInternalValue(InternalValue value)
         {
-            switch (value.Type)
+            return value.Type switch
             {
-                case InternalValue.ValueType.String:
-                    return value.AsString();
-                case InternalValue.ValueType.Int:
-                    return CategoricalNormaliser.ToRaw(value.AsInt());
-                case InternalValue.ValueType.Double:
-                    return CategoricalNormaliser.ToRaw(value.AsDouble());
-                case InternalValue.ValueType.Bool:
-                    return CategoricalNormaliser.ToRaw(value.AsBool());
-                case InternalValue.ValueType.DateTime:
-                    return value.AsDateTime().ToString("o", CultureInfo.InvariantCulture);
-                case InternalValue.ValueType.Guid:
-                    return value.AsGuid().ToString("D");
-                default:
-                    return null;
-            }
+                InternalValue.ValueType.String => value.AsString(),
+                InternalValue.ValueType.Int => CategoricalNormaliser.ToRaw(value.AsInt()),
+                InternalValue.ValueType.Double => CategoricalNormaliser.ToRaw(value.AsDouble()),
+                InternalValue.ValueType.Bool => CategoricalNormaliser.ToRaw(value.AsBool()),
+                InternalValue.ValueType.DateTime => value.AsDateTime().ToString("o", CultureInfo.InvariantCulture),
+                InternalValue.ValueType.Guid => value.AsGuid().ToString("D"),
+                _ => null
+            };
         }
     }
 }

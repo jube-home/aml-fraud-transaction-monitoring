@@ -32,6 +32,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
                     Guid = abstractionCalculation.Guid,
                     EntityAnalysisModelId = abstractionCalculation.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = abstractionCalculation.Name,
+                    Description = abstractionCalculation.Description,
                     Active = abstractionCalculation.Active == 1,
                     Locked = abstractionCalculation.Locked == 1,
                     ResponsePayload = abstractionCalculation.ResponsePayload == 1,
@@ -50,16 +51,18 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
         public static List<EntityAnalysisModelAbstractionCalculationDto> ToDto(
             IEnumerable<AbstractionCalculationPoco>? source)
         {
-            return (source ?? Enumerable.Empty<AbstractionCalculationPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static AbstractionCalculationPoco ToPoco(EntityAnalysisModelAbstractionCalculationDto dto)
         {
             return new AbstractionCalculationPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 ResponsePayload = (byte)(dto.ResponsePayload ? 1 : 0),

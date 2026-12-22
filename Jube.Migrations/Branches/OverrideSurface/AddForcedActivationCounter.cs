@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.OverrideSurface
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107500000)]
-    public class AddForcedActivationCounter : Migration
+    public class AddForcedActivationCounter : AnnouncedMigration
     {
         public override void Up()
         {

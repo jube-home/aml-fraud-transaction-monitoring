@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Endast plattformens ägare kan läsa statistiken för Archive Keys.</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>Indexet {0} på Archive Keys är ogiltigt eller byggs fortfarande, så sökningar kan inte använda det.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>Det unika indexet för Archive Keys saknas eller är ogiltigt, så en dubblettnyckel förhindras inte och motorn tar sin långsammare väg.</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>Indexet {0} är inte begränsat till levande nycklar och är därför större än nödvändigt.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>Det tidigare unika indexet {0} finns kvar bredvid det som ersätter det och ökar bara kostnaden för varje skrivning.</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>Indexet {0} har inte skannats sedan statistiken senast nollställdes.</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>Statistiken för tabellen {0} är gammal eller inaktuell, så uppskattningarna här kan vara felaktiga.</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>Tabellen {0} har en hög andel döda rader som väntar på vacuum.</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} fält misslyckades med att bygga sina Archive Keys och behöver begäras igen.</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} fält har väntat på synkronisering i mer än {1} minuter; en motornod kanske inte har laddat den godkända modellen.</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>Sökningar som skulle använda det läser mer av tabellen tills det är giltigt.</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>Om en uppgradering eller ett indexbygge fortfarande körs, vänta tills det är klart. Annars be en databasadministratör bygga om det på ett sätt som inte blockerar skrivningar till tabellen.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>Inget i databasen hindrar att samma nyckel skrivs två gånger för en transaktion.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>Uppgraderingen bygger detta index. Be en databasadministratör ta reda på varför det saknas eller är ogiltigt och köra uppgraderingen igen.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>Det indexerar både utgångna och aktiva nycklar, så det tar mer plats och kostar mer vid varje skrivning. Sökningar fungerar fortfarande.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>Uppgraderingen bygger ett filtrerat index bredvid med samma namn som slutar på _Partial. Kör uppgraderingen igen; inget är brådskande.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>Plattformen läser det inte längre, men databasen underhåller det fortfarande vid varje skrivning.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>Plattformen tar aldrig bort index. En databasadministratör kan ta bort det direkt i databasen, på ett sätt som inte blockerar skrivningar till tabellen.</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>Det filtrerade indexet {1} bredvid besvarar samma sökningar från färre rader, så databasen läser det i stället. Detta tar fortfarande plats och underhålls vid varje skrivning.</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>Inget behövs för att plattformen ska fungera. Plattformen tar aldrig bort index; en databasadministratör kan ta bort detta direkt i databasen, på ett sätt som inte blockerar skrivningar till tabellen.</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>Plattformen behåller detta index för en typ av sökning eller borttagning som inte har skett sedan databasens statistik senast nollställdes, till exempel för att ingen arkivnyckel ännu har ett värde av den typen eller för att statistiken nyligen nollställdes.</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>Inget. Behåll indexet; det används så snart en sådan sökning görs.</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>Plattformen skapar inte detta index, och inget har läst det sedan databasens statistik senast nollställdes. Det tar plats och underhålls vid varje skrivning.</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>Fråga den som skapade det om det fortfarande behövs.</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>Siffrorna på sidan och hur databasen planerar sina sökningar bygger på denna statistik.</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>Databasen samlar normalt in den själv. Om detta kvarstår, be en databasadministratör köra ANALYZE på tabellen och kontrollera att autovacuum är på.</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>Döda rader tar plats och gör sökningar långsammare tills de städas bort.</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>Databasen städar normalt själv. Om andelen förblir hög, be en databasadministratör kontrollera autovacuum och köra VACUUM på tabellen.</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>Sökningar på de fälten missar transaktioner som arkiverades innan fältet blev en arkivnyckel.</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>Öppna arkivnycklarna för varje berörd modell, filtrera status på misslyckade, öppna fältet för att läsa orsaken, åtgärda den och välj att skriva historiken igen.</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>Ett fälts historik skrivs inte förrän varje aktiv motornod har tagit upp den godkända modellen, så sökningar missar äldre transaktioner.</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>Kontrollera att varje motornod körs och har läst in den godkända modellen. Historiken startar sedan av sig själv.</value>
+  </data>
+</root>

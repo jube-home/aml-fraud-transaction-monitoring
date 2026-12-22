@@ -16,11 +16,15 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using MessagePack;
+
 namespace Jube.Dto.EntityApproval
 {
     using System.Collections.Generic;
 
+    [MessagePackObject]
     public sealed record EntityApprovalChangesDto(
-        bool HasEarlierVersion,
-        IReadOnlyList<EntityApprovalChangeDto> Changes);
+        [property: Key(0)] string Outcome,
+        [property: Key(1)] int? Against,
+        [property: Key(2)] IReadOnlyList<EntityApprovalChangeDto> Changes);
 }

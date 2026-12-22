@@ -34,14 +34,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             Scale = basis == PrincipalComponentBasis.Correlation
                 ? reportedStandardDeviations
-                : Enumerable.Repeat(1.0, analysis.Means.Length).ToArray();
+                : [.. Enumerable.Repeat(1.0, analysis.Means.Length)];
 
             Eigenvalues = analysis.Eigenvalues;
             SingularValues = analysis.SingularValues;
             Proportions = analysis.ComponentProportions;
             Cumulative = analysis.CumulativeProportions;
 
-            Loadings = analysis.ComponentVectors.Select(v => (double[])v.Clone()).ToArray();
+            Loadings = [.. analysis.ComponentVectors.Select(v => (double[])v.Clone())];
             signs = new double[Loadings.Length];
 
             for (var c = 0; c < Loadings.Length; c++)
@@ -100,12 +100,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
         public int ResolveComponents(int requested)
         {
-            if (requested == 0)
-            {
-                return Available;
-            }
-
-            return MultivariateGuard.Bounded(requested, "components", 1, Available);
+            return requested == 0 ? Available : MultivariateGuard.Bounded(requested, "components", 1, Available);
         }
 
         public double[][] Score(double[][] rows, int components)
@@ -113,11 +108,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             analysis.NumberOfOutputs = components;
             var scores = analysis.Transform(rows);
 
-            for (var i = 0; i < scores.Length; i++)
+            foreach (var row in scores)
             {
                 for (var c = 0; c < components; c++)
                 {
-                    scores[i][c] *= signs[c];
+                    row[c] *= signs[c];
                 }
             }
 
@@ -175,7 +170,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 loadings,
                 scaled,
                 Communalities(components),
-                returnScores ? Score(data, components) : Array.Empty<double[]>(),
+                returnScores ? Score(data, components) : [],
                 analysis.GetNumberOfComponents(0.8),
                 analysis.GetNumberOfComponents(0.9),
                 analysis.GetNumberOfComponents(0.95),

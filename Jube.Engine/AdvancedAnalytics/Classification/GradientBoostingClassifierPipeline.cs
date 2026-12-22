@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 using Jube.Analytics;
 
 namespace Jube.Engine.AdvancedAnalytics.Classification
@@ -25,17 +26,21 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         GradientBoostingTree[] trees,
         Calibrator? calibrator)
     {
+        private readonly double[] retainedMeans = (double[])means.Clone();
+        private readonly double[] retainedStandardDeviations = (double[])standardDeviations.Clone();
+
         private readonly double[] fill = (double[])fill.Clone();
-        private readonly double[] means = (double[])means.Clone();
-        private readonly double[] standardDeviations = (double[])standardDeviations.Clone();
 
         public int InputCount => fill.Length;
         public int TreeCount => trees.Length;
         public double BaseScore { get; } = baseScore;
         public double LearningRate { get; } = learningRate;
         public double[] Fill => (double[])fill.Clone();
-        public double[] Means => (double[])means.Clone();
-        public double[] StandardDeviations => (double[])standardDeviations.Clone();
+
+        public double[] Means => (double[])retainedMeans.Clone();
+
+        public double[] StandardDeviations => (double[])retainedStandardDeviations.Clone();
+
         public Calibrator? Calibrator { get; } = calibrator;
 
         public double[] Prepare(double[] row)
@@ -60,14 +65,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         public double RawScore(double[] row)
         {
             var prepared = Prepare(row);
-            var margin = BaseScore;
 
-            foreach (var tree in trees)
-            {
-                margin += LearningRate * tree.Predict(prepared);
-            }
-
-            return margin;
+            return trees.Aggregate(BaseScore, (margin, tree) => margin + LearningRate * tree.Predict(prepared));
         }
 
         public static double Sigmoid(double z)
@@ -93,19 +92,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         {
             var prepared = Prepare(row);
             var contributions = new double[fill.Length];
-            var baseValue = BaseScore;
 
-            foreach (var tree in trees)
-            {
-                baseValue += tree.WalkPath(prepared, LearningRate, contributions);
-            }
+            var baseValue = trees.Aggregate(BaseScore,
+                (current, tree) => current + tree.WalkPath(prepared, LearningRate, contributions));
 
-            var rawScore = baseValue;
-
-            for (var j = 0; j < contributions.Length; j++)
-            {
-                rawScore += contributions[j];
-            }
+            var rawScore = contributions.Aggregate(baseValue, (current, contribution) => current + contribution);
 
             return (rawScore, baseValue, contributions);
         }

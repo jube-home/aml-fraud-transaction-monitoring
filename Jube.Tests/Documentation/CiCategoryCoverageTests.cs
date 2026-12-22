@@ -37,7 +37,7 @@ namespace Jube.Test.Documentation
                     var commentStart = line.IndexOf('#');
                     var live = commentStart < 0 ? line : line[..commentStart];
 
-                    foreach (Match match in Regex.Matches(live, @"Category=([A-Za-z]+)"))
+                    foreach (Match match in categoryFilter.Matches(live))
                     {
                         categories.Add(match.Groups[1].Value);
                     }
@@ -64,8 +64,7 @@ namespace Jube.Test.Documentation
                     .Concat(t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .SelectMany(m => m.GetCustomAttributesData()))
                     .Where(w => w.AttributeType.Name == "TraitAttribute"
-                                && w.ConstructorArguments.Count == 2
-                                && Equals(w.ConstructorArguments[0].Value, "Category"))
+                                && w.ConstructorArguments is [{ Value: "Category" }, _])
                     .Select(s => s.ConstructorArguments[1].Value as string))
                 .Where(w => !string.IsNullOrWhiteSpace(w))
                 .Select(s => s!)
@@ -77,7 +76,9 @@ namespace Jube.Test.Documentation
 
             declared.Except(gated).Should().BeEmpty(
                 "a test class whose category no workflow filter names never runs in any gate; add the category to "
-                + "the units-and-services slice filter in jube-build-end-to-end-tests.yml, or retire the category");
+                + "UNITS_FILTER in pull-request.yml, or retire the category");
         }
+
+        private static readonly Regex categoryFilter = new("Category=([A-Za-z]+)");
     }
 }

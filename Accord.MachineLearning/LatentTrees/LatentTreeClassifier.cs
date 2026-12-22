@@ -32,89 +32,74 @@ namespace Accord.MachineLearning.LatentTrees
         public LatentTreeClassifier(int[] parents, int[] states, double[][][] conditionals,
             int[] featureNodes, double[][] binEdges, bool[] missingStates)
         {
-            if (parents == null)
-            {
-                throw new ArgumentNullException("parents");
-            }
+            ArgumentNullException.ThrowIfNull(parents);
 
-            if (states == null)
-            {
-                throw new ArgumentNullException("states");
-            }
+            ArgumentNullException.ThrowIfNull(states);
 
-            if (conditionals == null)
-            {
-                throw new ArgumentNullException("conditionals");
-            }
+            ArgumentNullException.ThrowIfNull(conditionals);
 
-            if (featureNodes == null)
-            {
-                throw new ArgumentNullException("featureNodes");
-            }
+            ArgumentNullException.ThrowIfNull(featureNodes);
 
-            if (binEdges == null)
-            {
-                throw new ArgumentNullException("binEdges");
-            }
+            ArgumentNullException.ThrowIfNull(binEdges);
 
-            if (missingStates == null)
-            {
-                throw new ArgumentNullException("missingStates");
-            }
+            ArgumentNullException.ThrowIfNull(missingStates);
 
             var nodes = parents.Length;
             if (nodes < 2)
             {
-                throw new ArgumentException("The tree must have a class node and at least one other node.", "parents");
+                throw new ArgumentException("The tree must have a class node and at least one other node.",
+                    nameof(parents));
             }
 
             if (states.Length != nodes)
             {
-                throw new DimensionMismatchException("states", "The number of states must match the number of nodes.");
+                throw new DimensionMismatchException(nameof(states),
+                    "The number of states must match the number of nodes.");
             }
 
             if (conditionals.Length != nodes)
             {
-                throw new DimensionMismatchException("conditionals",
+                throw new DimensionMismatchException(nameof(conditionals),
                     "The number of tables must match the number of nodes.");
             }
 
             if (binEdges.Length != featureNodes.Length)
             {
-                throw new DimensionMismatchException("binEdges", "There must be one set of bin edges per feature.");
+                throw new DimensionMismatchException(nameof(binEdges),
+                    "There must be one set of bin edges per feature.");
             }
 
             if (missingStates.Length != featureNodes.Length)
             {
-                throw new DimensionMismatchException("missingStates", "There must be one flag per feature.");
+                throw new DimensionMismatchException(nameof(missingStates), "There must be one flag per feature.");
             }
 
             if (parents[0] != -1)
             {
-                throw new ArgumentException("Node 0 must be the root class node with parent -1.", "parents");
+                throw new ArgumentException("Node 0 must be the root class node with parent -1.", nameof(parents));
             }
 
             if (states[0] < 2)
             {
-                throw new ArgumentOutOfRangeException("states", "The class node must have at least two states.");
+                throw new ArgumentOutOfRangeException(nameof(states), "The class node must have at least two states.");
             }
 
             for (var i = 1; i < nodes; i++)
             {
                 if (parents[i] < 0 || parents[i] >= i)
                 {
-                    throw new ArgumentException("Every node must have a parent with a lower index.", "parents");
+                    throw new ArgumentException("Every node must have a parent with a lower index.", nameof(parents));
                 }
 
                 if (states[i] < 1)
                 {
-                    throw new ArgumentOutOfRangeException("states", "Every node must have at least one state.");
+                    throw new ArgumentOutOfRangeException(nameof(states), "Every node must have at least one state.");
                 }
             }
 
             if (conditionals[0] == null || conditionals[0].Length != 1 || conditionals[0][0].Length != states[0])
             {
-                throw new DimensionMismatchException("conditionals",
+                throw new DimensionMismatchException(nameof(conditionals),
                     "The root table must hold one row with the class priors.");
             }
 
@@ -125,19 +110,19 @@ namespace Accord.MachineLearning.LatentTrees
                 var table = conditionals[i];
                 if (table == null || table.Length != states[parents[i]])
                 {
-                    throw new DimensionMismatchException("conditionals",
+                    throw new DimensionMismatchException(nameof(conditionals),
                         "Table " + i + " must have one row per parent state.");
                 }
 
-                for (var s = 0; s < table.Length; s++)
+                foreach (var tableRow in table)
                 {
-                    if (table[s] == null || table[s].Length != states[i])
+                    if (tableRow == null || tableRow.Length != states[i])
                     {
-                        throw new DimensionMismatchException("conditionals",
+                        throw new DimensionMismatchException(nameof(conditionals),
                             "Table " + i + " must have one column per state.");
                     }
 
-                    CheckDistribution(table[s], "conditionals");
+                    CheckDistribution(tableRow, "conditionals");
                 }
             }
 
@@ -158,30 +143,30 @@ namespace Accord.MachineLearning.LatentTrees
                 var node = featureNodes[f];
                 if (node < 1 || node >= nodes)
                 {
-                    throw new ArgumentOutOfRangeException("featureNodes",
+                    throw new ArgumentOutOfRangeException(nameof(featureNodes),
                         "Feature nodes must be non-root nodes of the tree.");
                 }
 
                 if (nodeFeatures[node] != -1)
                 {
-                    throw new ArgumentException("Two features refer to the same node.", "featureNodes");
+                    throw new ArgumentException("Two features refer to the same node.", nameof(featureNodes));
                 }
 
                 if (hasChild[node])
                 {
-                    throw new ArgumentException("A feature node must be a leaf.", "featureNodes");
+                    throw new ArgumentException("A feature node must be a leaf.", nameof(featureNodes));
                 }
 
                 nodeFeatures[node] = f;
                 if (binEdges[f] == null)
                 {
-                    throw new ArgumentNullException("binEdges");
+                    throw new ArgumentNullException(nameof(binEdges));
                 }
 
                 var expected = binEdges[f].Length + 1 + (missingStates[f] ? 1 : 0);
                 if (states[node] != expected)
                 {
-                    throw new DimensionMismatchException("states",
+                    throw new DimensionMismatchException(nameof(states),
                         "Feature " + f + " must have one state per bin plus a missing state when flagged.");
                 }
             }
@@ -190,7 +175,7 @@ namespace Accord.MachineLearning.LatentTrees
             {
                 if (!hasChild[i] && nodeFeatures[i] == -1)
                 {
-                    throw new ArgumentException("Every leaf must be an observed feature.", "parents");
+                    throw new ArgumentException("Every leaf must be an observed feature.", nameof(parents));
                 }
             }
 
@@ -243,7 +228,7 @@ namespace Accord.MachineLearning.LatentTrees
         {
             if (node < 0 || node >= Parents.Length)
             {
-                throw new ArgumentOutOfRangeException("node");
+                throw new ArgumentOutOfRangeException(nameof(node));
             }
 
             return node > 0 && NodeFeatures[node] < 0;
@@ -260,14 +245,14 @@ namespace Accord.MachineLearning.LatentTrees
                 }
             }
 
-            return list.ToArray();
+            return [.. list];
         }
 
         public int[] GetDescendantFeatures(int node)
         {
             if (node < 0 || node >= Parents.Length)
             {
-                throw new ArgumentOutOfRangeException("node");
+                throw new ArgumentOutOfRangeException(nameof(node));
             }
 
             var result = new List<int>();
@@ -288,7 +273,7 @@ namespace Accord.MachineLearning.LatentTrees
             }
 
             result.Sort();
-            return result.ToArray();
+            return [.. result];
         }
 
         public int[][] GetFeatureGroups()
@@ -335,14 +320,12 @@ namespace Accord.MachineLearning.LatentTrees
 
         public int[] Discretise(double[] input)
         {
-            if (input == null)
-            {
-                throw new ArgumentNullException("input");
-            }
+            ArgumentNullException.ThrowIfNull(input);
 
             if (input.Length != NumberOfInputs)
             {
-                throw new DimensionMismatchException("input", "The input must have " + NumberOfInputs + " values.");
+                throw new DimensionMismatchException(nameof(input),
+                    "The input must have " + NumberOfInputs + " values.");
             }
 
             var result = new int[input.Length];
@@ -356,14 +339,11 @@ namespace Accord.MachineLearning.LatentTrees
 
         public override double[] LogLikelihoods(double[] input, double[] result)
         {
-            if (result == null)
-            {
-                throw new ArgumentNullException("result");
-            }
+            ArgumentNullException.ThrowIfNull(result);
 
             if (result.Length < NumberOfClasses)
             {
-                throw new DimensionMismatchException("result", "The result array is too small.");
+                throw new DimensionMismatchException(nameof(result), "The result array is too small.");
             }
 
             var ws = new LatentTreeWorkspace(shape);
@@ -447,14 +427,12 @@ namespace Accord.MachineLearning.LatentTrees
 
         private double Propagate(double[] input, LatentTreeWorkspace ws)
         {
-            if (input == null)
-            {
-                throw new ArgumentNullException("input");
-            }
+            ArgumentNullException.ThrowIfNull(input);
 
             if (input.Length != NumberOfInputs)
             {
-                throw new DimensionMismatchException("input", "The input must have " + NumberOfInputs + " values.");
+                throw new DimensionMismatchException(nameof(input),
+                    "The input must have " + NumberOfInputs + " values.");
             }
 
             for (var v = 0; v < ws.Observed.Length; v++)
@@ -473,14 +451,14 @@ namespace Accord.MachineLearning.LatentTrees
         private static void CheckDistribution(double[] row, string name)
         {
             double sum = 0;
-            for (var i = 0; i < row.Length; i++)
+            foreach (var value in row)
             {
-                if (double.IsNaN(row[i]) || row[i] < 0 || double.IsInfinity(row[i]))
+                if (double.IsNaN(value) || value < 0 || double.IsInfinity(value))
                 {
                     throw new ArgumentOutOfRangeException(name, "Probabilities must be finite and non-negative.");
                 }
 
-                sum += row[i];
+                sum += value;
             }
 
             if (System.Math.Abs(sum - 1.0) > 1e-6)

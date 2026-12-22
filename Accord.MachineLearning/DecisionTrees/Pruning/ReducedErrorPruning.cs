@@ -215,7 +215,7 @@ namespace Accord.MachineLearning.DecisionTrees.Pruning
 
             public NodeInfo()
             {
-                subset = new List<int>();
+                subset = [];
             }
         }
     }

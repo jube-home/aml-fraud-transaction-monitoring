@@ -43,8 +43,8 @@ namespace Jube.Engine.Exhaustive.Calibration
         {
             return function switch
             {
-                ThresholdFunction or BernoulliFunction => OutputFamily.Hard,
-                SigmoidFunction => OutputFamily.Logit,
+                ThresholdFunction => OutputFamily.Hard,
+                SigmoidFunction or BernoulliFunction => OutputFamily.Logit,
                 _ => OutputFamily.Raw
             };
         }
@@ -105,14 +105,12 @@ namespace Jube.Engine.Exhaustive.Calibration
             {
                 var distinct = validationScores.Distinct().Count();
 
-                if (distinct == 1)
+                reason = distinct switch
                 {
-                    reason = "The validation scores are constant.";
-                }
-                else if (distinct == 2)
-                {
-                    reason = "The validation scores take only two distinct values, which is a hard output.";
-                }
+                    1 => "The validation scores are constant.",
+                    2 => "The validation scores take only two distinct values, which is a hard output.",
+                    _ => reason
+                };
             }
 
             Candidate chosen = null;
@@ -361,32 +359,34 @@ namespace Jube.Engine.Exhaustive.Calibration
 
             var testPositives = testLabels.Sum();
 
-            if (baseRate.HasValue && testPositives > 0 && testPositives < testLabels.Length)
+            if (!baseRate.HasValue || testPositives <= 0 || testPositives >= testLabels.Length)
             {
-                var testPrior = testPositives / (double)testLabels.Length;
-
-                var weights = testLabels.Select(l => l == 1
-                    ? baseRate.Value / testPrior
-                    : (1 - baseRate.Value) / (1 - testPrior)).ToArray();
-
-                var shifted = PriorShift.Apply(apply(testScores), calibrationPrior, baseRate.Value);
-                var raw = Clamp(testScores);
-
-                quality.TestAtBaseRate = new BaseRateQuality
-                {
-                    BaseRate = baseRate.Value,
-                    Brier =
-                    {
-                        Raw = Finite(BinaryMetrics.BrierScore(raw, testLabels, weights)),
-                        Calibrated = Finite(BinaryMetrics.BrierScore(shifted, testLabels, weights))
-                    },
-                    LogLoss =
-                    {
-                        Raw = Finite(BinaryMetrics.LogLoss(raw, testLabels, weights)),
-                        Calibrated = Finite(BinaryMetrics.LogLoss(shifted, testLabels, weights))
-                    }
-                };
+                return quality;
             }
+
+            var testPrior = testPositives / (double)testLabels.Length;
+
+            var weights = testLabels.Select(l => l == 1
+                ? baseRate.Value / testPrior
+                : (1 - baseRate.Value) / (1 - testPrior)).ToArray();
+
+            var shifted = PriorShift.Apply(apply(testScores), calibrationPrior, baseRate.Value);
+            var raw = Clamp(testScores);
+
+            quality.TestAtBaseRate = new BaseRateQuality
+            {
+                BaseRate = baseRate.Value,
+                Brier =
+                {
+                    Raw = Finite(BinaryMetrics.BrierScore(raw, testLabels, weights)),
+                    Calibrated = Finite(BinaryMetrics.BrierScore(shifted, testLabels, weights))
+                },
+                LogLoss =
+                {
+                    Raw = Finite(BinaryMetrics.LogLoss(raw, testLabels, weights)),
+                    Calibrated = Finite(BinaryMetrics.LogLoss(shifted, testLabels, weights))
+                }
+            };
 
             return quality;
         }

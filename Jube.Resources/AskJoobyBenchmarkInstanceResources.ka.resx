@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ ავტორიზებული არ ხართ.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>მოდელის შემოწმებისა და ბენჩმარკების გაშვება მხოლოდ ლენდლორდს (landlord) შეუძლია.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>გაშვება ვერ მოიძებნა.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>მოდელის პროფილი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ProfileInactive" xml:space="preserve">
+    <value>მოდელის პროფილი აქტიური არ არის.</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>გაშვება მოლოდინშია ან მიმდინარეობს, ამიტომ მისი ამოღება შეუძლებელია. ჯერ შეაჩერეთ.</value>
+  </data>
+    <data name="QueueFull" xml:space="preserve">
+    <value>ძალიან ბევრი გაშვება უკვე მოლოდინშია. დაელოდეთ, სანამ ერთ-ერთი დასრულდება.</value>
+  </data>
+    <data name="EgressNotConfirmed" xml:space="preserve">
+    <value>დაადასტურეთ, რომ გაშვების პრომპტები პროფილის ბოლო წერტილს იგზავნება.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>ტიპი უნდა იყოს 1, თავსებადობის შემოწმება, ან 2, ბენჩმარკი.</value>
+  </data>
+    <data name="RepeatsOutOfRange" xml:space="preserve">
+    <value>გამეორებები 1-დან {0}-მდე უნდა იყოს.</value>
+  </data>
+    <data name="AreaUnknown" xml:space="preserve">
+    <value>შესაძლებლობის ერთ-ერთი სფერო უცნობია.</value>
+  </data>
+    <data name="AskUnknown" xml:space="preserve">
+    <value>მოთხოვნის ერთ-ერთი ID კორპუსში არ არის.</value>
+  </data>
+    <data name="CompatibilityRequired" xml:space="preserve">
+    <value>ჯერ ამ პროფილის თავსებადობის შემოწმება გაუშვით. ბენჩმარკს დასრულებული შემოწმება სჭირდება.</value>
+  </data>
+    <data name="CompatibilityBlocked" xml:space="preserve">
+    <value>ამ პროფილის ბოლო თავსებადობის შემოწმება დამბლოკავ ზონდზე ჩავარდა. გამოასწორეთ და ბენჩმარკამდე შემოწმება თავიდან გაუშვით.</value>
+  </data>
+    <data name="TooManyToCompare" xml:space="preserve">
+    <value>ერთდროულად მაქსიმუმ 20 გაშვების შედარება შეიძლება.</value>
+  </data>
+    <data name="NothingToCompare" xml:space="preserve">
+    <value>შესადარებლად აირჩიეთ მინიმუმ ერთი გაშვება.</value>
+  </data>
+    <data name="StopCauseCompleted" xml:space="preserve">
+    <value>გაშვება დასრულდა.</value>
+  </data>
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <value>გაშვებამ ტოკენების ზღვარს მიაღწია და ნაწილობრივი შედეგით გაჩერდა.</value>
+  </data>
+    <data name="StopCauseCancelled" xml:space="preserve">
+    <value>გაშვება შეჩერდა.</value>
+  </data>
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <value>ბოლო წერტილი ზედიზედ ძალიან ბევრჯერ ჩავარდა.</value>
+  </data>
+    <data name="StopCauseStale" xml:space="preserve">
+    <value>მისი შემსრულებელი კვანძი დასრულებამდე გაჩერდა.</value>
+  </data>
+    <data name="StopCauseShutdown" xml:space="preserve">
+    <value>მისი შემსრულებელი კვანძი გამოირთო.</value>
+  </data>
+    <data name="StopCauseFailed" xml:space="preserve">
+    <value>გაშვების დასრულება ვერ მოხერხდა.</value>
+  </data>
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <value>ბოლო წერტილმა ზედიზედ რამდენჯერმე სწორად ვერ უპასუხა.</value>
+  </data>
+    <data name="ErrorUnauthorised" xml:space="preserve">
+    <value>ბოლო წერტილმა გასაღები უარყო.</value>
+  </data>
+    <data name="ErrorHostBlocked" xml:space="preserve">
+    <value>ბოლო წერტილის მისამართი დაუშვებელია.</value>
+  </data>
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <value>ბოლო წერტილი დაუშვებელ მისამართზე გარდაიქმნება.</value>
+  </data>
+    <data name="ErrorHostNotResolved" xml:space="preserve">
+    <value>ბოლო წერტილის ჰოსტის სახელი ვერ გარდაიქმნა.</value>
+  </data>
+    <data name="ErrorRedirectRefused" xml:space="preserve">
+    <value>ბოლო წერტილმა გადამისამართებით უპასუხა, რომელსაც არ მივყვებით.</value>
+  </data>
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
+    <value>შენახული გასაღების წაკითხვა ვერ მოხერხდა. დააყენეთ გასაღები თავიდან.</value>
+  </data>
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <value>დემონსტრაციული მონაცემები დაყენებული არ არის, ამიტომ გასაზომი არაფერია.</value>
+  </data>
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <value>გაშვება დემონსტრაციული ტენანტის მომხმარებელმა უნდა დაიწყოს.</value>
+  </data>
+    <data name="ErrorProfileDeleted" xml:space="preserve">
+    <value>მოდელის პროფილი წაიშალა, სანამ გაშვება მოლოდინში იყო.</value>
+  </data>
+    <data name="ErrorBuildChanged" xml:space="preserve">
+    <value>აპლიკაცია განახლდა, სანამ გაშვება შეჩერებული იყო. დაიწყეთ ახალი გაშვება.</value>
+  </data>
+    <data name="ErrorStale" xml:space="preserve">
+    <value>მისი შემსრულებელი კვანძი დასრულებამდე გაჩერდა.</value>
+  </data>
+    <data name="ErrorUnexpected" xml:space="preserve">
+    <value>გაშვების დასრულება ვერ მოხერხდა.</value>
+  </data>
+    <data name="AskErrorNone" xml:space="preserve">
+    <value>შეცდომა არ არის.</value>
+  </data>
+    <data name="AskErrorRateLimited" xml:space="preserve">
+    <value>ბოლო წერტილმა მოთხოვნის სიჩქარე შეზღუდა.</value>
+  </data>
+    <data name="AskErrorTimeout" xml:space="preserve">
+    <value>მოთხოვნას დრო ამოეწურა.</value>
+  </data>
+    <data name="AskErrorTransport" xml:space="preserve">
+    <value>ბოლო წერტილთან დაკავშირება ჩავარდა.</value>
+  </data>
+    <data name="AskErrorProviderRejected" xml:space="preserve">
+    <value>ბოლო წერტილმა მოთხოვნა უარყო.</value>
+  </data>
+    <data name="AskErrorBudgetStop" xml:space="preserve">
+    <value>გაშვებამ ტოკენების ზღვარს მიაღწია.</value>
+  </data>
+    <data name="AskErrorCancelled" xml:space="preserve">
+    <value>გაშვება მოთხოვნის დროს შეჩერდა.</value>
+  </data>
+    <data name="FailureStopReason" xml:space="preserve">
+    <value>სვლა მიზეზით გაჩერდა, რომელსაც მოთხოვნა არ იღებს.</value>
+  </data>
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
+    <value>მოსალოდნელი ინსტრუმენტი არ გამოძახებულა.</value>
+  </data>
+    <data name="FailureToolCallBudget" xml:space="preserve">
+    <value>ინსტრუმენტის გამოძახებები მოთხოვნით დაშვებულზე მეტი შესრულდა.</value>
+  </data>
+    <data name="FailureDelegationBudget" xml:space="preserve">
+    <value>დელეგირებები მოთხოვნით დაშვებულზე მეტი შესრულდა.</value>
+  </data>
+    <data name="FailureRagSearchBudget" xml:space="preserve">
+    <value>დოკუმენტაციის ძიებები მოთხოვნით დაშვებულზე მეტი შესრულდა.</value>
+  </data>
+    <data name="FailureModelCallBudget" xml:space="preserve">
+    <value>მოდელის გამოძახებები მოთხოვნით დაშვებულზე მეტი შესრულდა.</value>
+  </data>
+    <data name="FailureEffortTarget" xml:space="preserve">
+    <value>სვლის ძალისხმევა არ იყო პროპორციული ძალისხმევა, რომელსაც მოთხოვნა მიზნად ისახავს.</value>
+  </data>
+    <data name="FailureNoRootRun" xml:space="preserve">
+    <value>სვლამ გაშვება არ ჩაიწერა.</value>
+  </data>
+  <data name="LoadConcurrencyOutOfRange" xml:space="preserve">
+    <value>დატვირთვის ტესტი ერთდროულად 1-დან {0}-მდე მოთხოვნას ასრულებს.</value>
+  </data>
+  <data name="LoadPromptOutOfRange" xml:space="preserve">
+    <value>დატვირთვის ტესტის მოთხოვნა {0}-დან {1} ტოკენამდე უნდა იყოს.</value>
+  </data>
+</root>

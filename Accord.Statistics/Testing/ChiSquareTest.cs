@@ -149,15 +149,9 @@ namespace Accord.Statistics.Testing
         /// <param name="degreesOfFreedom">The chi-square distribution degrees of freedom.</param>
         public ChiSquareTest(double[] expected, double[] observed, int degreesOfFreedom)
         {
-            if (expected == null)
-            {
-                throw new ArgumentNullException("expected");
-            }
+            ArgumentNullException.ThrowIfNull(expected);
 
-            if (observed == null)
-            {
-                throw new ArgumentNullException("observed");
-            }
+            ArgumentNullException.ThrowIfNull(observed);
 
             var sum = compute(expected, observed);
 
@@ -169,10 +163,7 @@ namespace Accord.Statistics.Testing
         /// </summary>
         public ChiSquareTest(ConfusionMatrix matrix, bool yatesCorrection = false)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
 
             var row = matrix.RowTotals;
@@ -190,10 +181,7 @@ namespace Accord.Statistics.Testing
         /// </summary>
         public ChiSquareTest(GeneralConfusionMatrix matrix, bool yatesCorrection = false)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
 
             var df = (matrix.NumberOfClasses - 1) * (matrix.NumberOfClasses - 1);
@@ -215,7 +203,6 @@ namespace Accord.Statistics.Testing
         {
             var n = observations.Length;
             var E = new EmpiricalDistribution(observations);
-            var F = hypothesizedDistribution;
 
 
             // Create bins with the observations
@@ -226,7 +213,7 @@ namespace Accord.Statistics.Testing
             for (var i = 0; i <= bins; i++)
             {
                 var p = i / (double)bins;
-                ebins[i] = F.InverseDistributionFunction(p);
+                ebins[i] = hypothesizedDistribution.InverseDistributionFunction(p);
             }
 
 
@@ -243,8 +230,8 @@ namespace Accord.Statistics.Testing
                     break;
                 }
 
-                var Fa = F.DistributionFunction(a);
-                var Fb = F.DistributionFunction(b);
+                var Fa = hypothesizedDistribution.DistributionFunction(a);
+                var Fb = hypothesizedDistribution.DistributionFunction(b);
                 var samples = System.Math.Abs(Fb - Fa) * n;
 
                 expected[i] = samples;
@@ -357,7 +344,7 @@ namespace Accord.Statistics.Testing
             {
                 for (var j = 0; j < col.Length; j++)
                 {
-                    var e = row[i] * col[j] / (double)samples;
+                    var e = (double)row[i] * col[j] / (double)samples;
                     double o = values[i, j];
 
                     var u = o - e;

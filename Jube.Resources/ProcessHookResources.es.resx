@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para hacer esto.</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>Este evento de caso lo gestiona una vinculación de proceso en un formulario, una macro o un estado. Modifique la vinculación en su lugar.</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>Este evento de caso lo gestiona una vinculación de proceso en un formulario, una macro o un estado. Elimine la vinculación en su lugar.</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>El nombre debe tener de 1 a {0} caracteres.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind no es un evento declarado.</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode debe ser 1 para iniciar o 2 para correlacionar un mensaje.</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>Un evento de caso de correlación necesita un MessageName de hasta {0} caracteres.</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute debe estar entre 1 y {0}.</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances debe estar entre 1 y {0}.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy debe ser 0 (nada) o 1 (el caso no puede cerrarse mientras se ejecuta).</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>Solo un evento de caso que inicia un proceso puede retener un caso hasta que finalice.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>El nombre de variable asignado '{0}' no está permitido.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>El evento no expone '{0}'. Expone: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>No hay ningún proceso con la clave '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>El proceso '{0}' no tiene ninguna versión aprobada, por lo que un evento de caso no puede indicarlo.</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>No existe el evento de caso {0}.</value>
+  </data>
+    <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>El proceso {0} es de un tipo que no puede utilizarse aquí.</value>
+  </data>
+    <data name="CaseWorkflowRequired" xml:space="preserve">
+    <value>Un evento de caso pertenece a un flujo de trabajo de casos: créelo en el flujo de trabajo de casos.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>El flujo de trabajo de casos no existe.</value>
+  </data>
+    <data name="EventSetOnActivationRule" xml:space="preserve">
+    <value>«Regla de activación coincidente» se configura en la regla de activación, no como un evento de caso.</value>
+  </data>
+    <data name="EventKindFixed" xml:space="preserve">
+    <value>El evento de un evento de caso no puede cambiarse. Cree un nuevo evento de caso.</value>
+  </data>
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <value>Todos los flujos de trabajo de casos</value>
+  </data>
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <value>Este flujo de trabajo de casos</value>
+  </data>
+</root>

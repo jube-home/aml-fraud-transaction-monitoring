@@ -14,6 +14,13 @@
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.Sandbox.Harness;
+
+if (args.Length == 0 || args[0] != "example")
+{
+    return await Walkthrough.RunAsync() ? 0 : 1;
+}
+
 var context = new Context
 {
     EntityAnalysisModelInstanceEntryPayload = new EntityAnalysisModelInstanceEntryPayload
@@ -29,3 +36,5 @@ var context = new Context
 
 var exampleInlineScript = new Example();
 await exampleInlineScript.ExecuteAsync(context);
+
+return 0;

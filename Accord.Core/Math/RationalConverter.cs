@@ -164,7 +164,7 @@ namespace Accord.Math.Converters
                 return boolValue ? Rational.One : Rational.Zero;
             }
 
-            throw new ArgumentException("Inavlid value type: " + value.GetType().FullName, "value");
+            throw new ArgumentException("Inavlid value type: " + value.GetType().FullName, nameof(value));
         }
 
         /// <summary>
@@ -214,17 +214,14 @@ namespace Accord.Math.Converters
         {
             if (value == null)
             {
-                if (IsNullableType(destinationType))
-                {
-                    return null;
-                }
-
-                throw new InvalidCastException("Cannot convert null to type " + destinationType.FullName);
+                return IsNullableType(destinationType)
+                    ? null
+                    : throw new InvalidCastException("Cannot convert null to type " + destinationType.FullName);
             }
 
             if (value is not Rational r)
             {
-                throw new ArgumentException("value must be a rational.", "value");
+                throw new ArgumentException("value must be a rational.", nameof(value));
             }
 
             if (destinationType == typeof(Rational))
@@ -292,7 +289,8 @@ namespace Accord.Math.Converters
                 return !Rational.IsZero(r);
             }
 
-            throw new ArgumentException("Inavlid destinationType: " + destinationType.FullName, "destinationType");
+            throw new ArgumentException("Inavlid destinationType: " + destinationType.FullName,
+                nameof(destinationType));
         }
 
         private static bool IsNullableType(Type t)

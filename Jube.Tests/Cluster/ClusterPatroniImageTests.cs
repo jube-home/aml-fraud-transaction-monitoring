@@ -23,17 +23,17 @@ using Xunit;
 namespace Jube.Test.Cluster
 {
     [Trait("Category", "Unit")]
-    public class ClusterPatroniImageTests
+    public partial class ClusterPatroniImageTests
     {
         private const string Loader = "/usr/local/lib/patroni-secrets.sh";
         private const string Shim = "/usr/local/bin/patronictl";
         private const string RealBinary = "/opt/patroni/bin/patronictl";
 
-        private static readonly Regex generatedFile =
-            new(@"^RUN cat > (?<path>\S+) << 'EOF'$", RegexOptions.Compiled);
+        [GeneratedRegex(@"^RUN cat > (?<path>\S+) << 'EOF'$")]
+        private static partial Regex GeneratedFile();
 
-        private static readonly Regex environmentVariable =
-            new(@"^ENV (?<name>[A-Za-z_][A-Za-z0-9_]*)=""?(?<value>[^""]*)""?$", RegexOptions.Compiled);
+        [GeneratedRegex("""^ENV (?<name>[A-Za-z_][A-Za-z0-9_]*)="?(?<value>[^"]*)"?$""")]
+        private static partial Regex EnvironmentVariable();
 
         private static readonly IReadOnlyList<string> patroniSecrets =
         [
@@ -67,7 +67,7 @@ namespace Jube.Test.Cluster
             {
                 if (path == null)
                 {
-                    var match = generatedFile.Match(line);
+                    var match = GeneratedFile().Match(line);
 
                     if (match.Success)
                     {
@@ -97,7 +97,7 @@ namespace Jube.Test.Cluster
         private static Dictionary<string, string> EnvironmentVariables()
         {
             return Dockerfile()
-                .Select(line => environmentVariable.Match(line))
+                .Select(line => EnvironmentVariable().Match(line))
                 .Where(match => match.Success)
                 .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value,
                     StringComparer.Ordinal);

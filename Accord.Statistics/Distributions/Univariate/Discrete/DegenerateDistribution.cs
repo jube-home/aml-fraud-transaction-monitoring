@@ -219,12 +219,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         protected internal override double InnerDistributionFunction(int k)
         {
-            if (k < Value)
-            {
-                return 0;
-            }
-
-            return 1;
+            return k < Value ? 0 : 1;
         }
 
         /// <summary>
@@ -242,12 +237,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         protected internal override double InnerProbabilityMassFunction(int k)
         {
-            if (k == Value)
-            {
-                return 1;
-            }
-
-            return 0;
+            return k == Value ? 1 : 0;
         }
 
         /// <summary>

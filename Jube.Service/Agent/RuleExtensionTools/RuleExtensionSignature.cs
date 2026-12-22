@@ -54,7 +54,7 @@ namespace Jube.Service.Agent.RuleExtensionTools
 
                     builder.Append(parameter.Name).Append(" As ").Append(parameter.Type);
 
-                    if (parameter.Optional && parameter.Default is not null)
+                    if (parameter is { Optional: true, Default: not null })
                     {
                         builder.Append(" = ").Append(parameter.Default);
                     }

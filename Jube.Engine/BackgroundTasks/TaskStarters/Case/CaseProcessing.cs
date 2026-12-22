@@ -17,20 +17,22 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Case;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
+using Jube.Engine.CaseEscalation.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
-using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
+using Jube.Engine.CaseEscalation;
 using Jube.Engine.Helpers;
 using Jube.Engine.Observability;
 using Jube.Engine.Observability.Models;
 using log4net;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Jube.Data.Query.GetExistingCasePriorityQuery;
+using Jube.Data.Query.MarkCaseChecklistStaleQuery;
+using Jube.Data.Query.MarkCaseRiskRecheckQuery;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
 {
@@ -41,6 +43,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
             ILog log,
             JsonSerializationHelper jsonSerializationHelper,
             EntityAnalysisModelInstanceEntryPayload payload = null,
+            bool throwOnFailure = false,
             CancellationToken token = default)
         {
             var dbContext =
@@ -72,6 +75,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                     EntityAnalysisModelInstanceEntryGuid = createCase.EntityAnalysisModelInstanceEntryGuid,
                     CaseWorkflowGuid = createCase.CaseWorkflowGuid,
                     CaseWorkflowStatusGuid = createCase.CaseWorkflowStatusGuid,
+                    EntityAnalysisModelActivationRuleGuid = createCase.EntityAnalysisModelActivationRuleGuid,
                     CaseKey = createCase.CaseKey,
                     CaseKeyValue = createCase.CaseKeyValue,
                     Locked = 0,
@@ -144,23 +148,75 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                             .ConfigureAwait(false);
 
                     await repositoryCase.InsertAsync(model, token).ConfigureAwait(false);
+
+                    await new CaseStatusTransitionRepository(dbContext).EnterAsync(model.Id, model.CaseWorkflowGuid,
+                        model.CaseWorkflowStatusGuid, CaseTransitionEnterReason.Created, null,
+                        model.CreatedDate ?? DateTime.UtcNow, token).ConfigureAwait(false);
                 }
                 else
                 {
+                    if (existing.EntityAnalysisModelInstanceEntryGuid ==
+                        createCase.EntityAnalysisModelInstanceEntryGuid)
+                    {
+                        log.Warn($"Case Creation: entry {createCase.EntityAnalysisModelInstanceEntryGuid} was " +
+                                 $"delivered again and its case already exists, so the status notification and " +
+                                 $"HTTP call are not sent again and may not have run the first time. Tenant " +
+                                 $"{createCase.TenantRegistryId}, case workflow {createCase.CaseWorkflowGuid}, " +
+                                 $"case key {createCase.CaseKey} with value {createCase.CaseKeyValue}, case " +
+                                 $"{existing.CaseId}.");
+                    }
+
+                    try
+                    {
+                        await new MarkCaseChecklistStaleQuery(dbContext).ExecuteAsync([existing.CaseId], token)
+                            .ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        log.Error($"Case Creation: the checklist of case {existing.CaseId} could not be marked " +
+                                  $"stale: {ex}");
+                    }
+
+                    try
+                    {
+                        await new MarkCaseRiskRecheckQuery(dbContext)
+                            .ExecuteAsync([existing.CaseId], CaseRiskTrigger.ActivationAttached, token)
+                            .ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        log.Error($"Case Creation: the risk of case {existing.CaseId} could not be marked for " +
+                                  $"recheck: {ex}");
+                    }
+
                     var existingCasesWorkflowsStatus =
                         await repositoryCasesWorkflowsStatus.GetByGuidAsync(model.CaseWorkflowStatusGuid, token)
                             .ConfigureAwait(false);
 
-                    if (existingCasesWorkflowsStatus.Priority < existing.Priority)
+                    if (existingCasesWorkflowsStatus == null)
+                    {
+                        log.Warn($"Case Creation: case workflow status {model.CaseWorkflowStatusGuid} is deleted or " +
+                                 $"unknown, so case {existing.CaseId} is not escalated for entry " +
+                                 $"{createCase.EntityAnalysisModelInstanceEntryGuid}.");
+                    }
+                    else if (existingCasesWorkflowsStatus.Priority < existing.Priority)
                     {
                         finalCasesWorkflowsStatus =
                             await repositoryCasesWorkflowsStatus.GetByGuidAsync(model.CaseWorkflowStatusGuid, token)
                                 .ConfigureAwait(false);
 
+                        await CaseChecklistBypassSignal.RecordAsync(dbContext, existing.CaseId,
+                            CaseChecklistBypassSignal.EscalationActor, token).ConfigureAwait(false);
+
                         model.Id = existing.CaseId;
                         model.Locked = 0;
                         model.CaseWorkflowStatusGuid = createCase.CaseWorkflowStatusGuid;
+                        model.RiskRecheckTriggerId = (byte)CaseRiskTrigger.ActivationAttached;
                         await repositoryCase.UpdateCaseAsync(model, token).ConfigureAwait(false);
+
+                        await new CaseStatusTransitionRepository(dbContext).EnterAsync(model.Id,
+                            model.CaseWorkflowGuid, model.CaseWorkflowStatusGuid,
+                            CaseTransitionEnterReason.Escalated, null, DateTime.UtcNow, token).ConfigureAwait(false);
                     }
                 }
 
@@ -204,23 +260,18 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                                               createCase.Json,
                                               jsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
 
+                            var dispatch = await CaseStatusNotifier.PrepareAsync(new CaseStatusDispatchRequest(
+                                dbContext, createCase.TenantRegistryId, "Case creation", dynamicEnvironment, log,
+                                model, finalCasesWorkflowsStatus, context,
+                                jsonSerializationHelper.ArchiveJsonSerializer), token);
+
+                            await ReleaseConnectionAsync().ConfigureAwait(false);
+
                             if (finalCasesWorkflowsStatus.EnableNotification == 1)
                             {
                                 var notificationStopwatch = Stopwatch.StartNew();
 
-                                var notificationSubject =
-                                    context.ReplaceTokens(finalCasesWorkflowsStatus.NotificationSubject);
-                                var notificationDestination =
-                                    context.ReplaceTokens(finalCasesWorkflowsStatus.NotificationDestination);
-                                var notificationBody =
-                                    context.ReplaceTokens(finalCasesWorkflowsStatus.NotificationBody);
-
-                                var notification = new Notification(log, dynamicEnvironment);
-
-                                await notification.SendAsync(finalCasesWorkflowsStatus.NotificationTypeId ?? 1,
-                                    notificationDestination,
-                                    notificationSubject,
-                                    notificationBody, token);
+                                var notificationDestination = await dispatch.NotifyAsync(token);
 
                                 var notificationDuration =
                                     (long)(notificationStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
@@ -250,18 +301,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                             {
                                 var httpEndpointStopwatch = Stopwatch.StartNew();
 
-                                var endpoint = context.ReplaceTokens(finalCasesWorkflowsStatus.HttpEndpoint);
-
-                                if (finalCasesWorkflowsStatus.HttpEndpointTypeId == 1)
-                                {
-                                    await SendHttpEndpoint.PostAsync(endpoint,
-                                        PreparePostBodyString(model, jsonSerializationHelper.ArchiveJsonSerializer,
-                                            finalCasesWorkflowsStatus), log);
-                                }
-                                else
-                                {
-                                    await SendHttpEndpoint.GetAsync(endpoint, log);
-                                }
+                                var endpoint = await dispatch.CallAsync(token);
 
                                 var httpEndpointDuration =
                                     (long)(httpEndpointStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
@@ -303,6 +343,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Case Creation: error processing payload as {ex}.");
+
+                if (throwOnFailure)
+                {
+                    throw;
+                }
             }
             finally
             {
@@ -320,26 +365,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                     log.Info("Case Creation: closed the database connection.");
                 }
             }
-        }
 
-        private static string PreparePostBodyString(Data.Poco.Case createCase, JsonSerializer jsonSerializer,
-            CaseWorkflowStatus finalCasesWorkflowsStatus, EntityAnalysisModelInstanceEntryPayload payload = null)
-        {
-            var jObject = JObject.FromObject(createCase, jsonSerializer);
+            return;
 
-            if (payload == null)
+            async Task ReleaseConnectionAsync()
             {
-                jObject["context"] = JObject.Parse(createCase.Json);
+                await dbContext.CloseAsync().ConfigureAwait(false);
             }
-            else
-            {
-                jObject["context"] = JObject.FromObject(payload);
-            }
-
-            jObject["caseWorkflowStatus"] = finalCasesWorkflowsStatus.Name;
-            jObject.Remove("json");
-
-            return jObject.ToString();
         }
     }
 }

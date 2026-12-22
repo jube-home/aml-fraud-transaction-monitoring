@@ -73,15 +73,9 @@ namespace Jube.Service.ModelDiagrams.Adapters
             {
                 for (var f = 0; f < dimension; f++)
                 {
-                    var differ = 0;
-
-                    for (var other = 0; other < modes.Length; other++)
-                    {
-                        if (other != k && modes[other][f] != modes[k][f])
-                        {
-                            differ++;
-                        }
-                    }
+                    var differ = Enumerable.Range(0, modes.Length)
+                        // ReSharper disable once CompareOfFloatsByEqualityOperator
+                        .Count(other => other != k && modes[other][f] != modes[k][f]);
 
                     result[k][f] = (double)differ / (modes.Length - 1);
                 }

@@ -178,7 +178,7 @@ namespace Jube.App.Code
 
         public void Dispose()
         {
-            // Nothing to dispose.
+            GC.SuppressFinalize(this);
         }
 
         public Task SetPasswordHashAsync(ApplicationUser user, string passwordHash, CancellationToken cancellationToken)

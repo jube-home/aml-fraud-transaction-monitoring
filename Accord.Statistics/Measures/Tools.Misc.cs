@@ -91,7 +91,7 @@ namespace Accord.Statistics
 
             if (samples.Length == 0)
             {
-                return new double[0];
+                return [];
             }
 
             ranks[0] = 1;
@@ -180,12 +180,9 @@ namespace Accord.Statistics
         public static int[] Ties(this double[] ranks, out SortedDictionary<double, int> counts)
         {
             counts = new SortedDictionary<double, int>();
-            for (var i = 0; i < ranks.Length; i++)
+            foreach (var r in ranks)
             {
-                var r = ranks[i];
-
-                int c;
-                if (!counts.TryGetValue(r, out c))
+                if (!counts.TryGetValue(r, out var c))
                 {
                     c = 0;
                 }
@@ -310,10 +307,7 @@ namespace Accord.Statistics
         /// <param name="result">The destination array where the result of this operation should be stored.</param>
         public static double[] Center(this double[] values, double mean, double[] result = null)
         {
-            if (result == null)
-            {
-                result = new double[values.Length];
-            }
+            result ??= new double[values.Length];
 
             for (var i = 0; i < values.Length; i++)
             {

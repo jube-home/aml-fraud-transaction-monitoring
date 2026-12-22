@@ -11,12 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using FluentAssertions;
 using Jube.Charting.Text;
 using Xunit;
 
 namespace Jube.Test.Charting
 {
+    [Trait("Category", "Unit")]
     public class TextMetricsTests
     {
         [Fact]
@@ -38,7 +40,7 @@ namespace Jube.Test.Charting
         [Fact]
         public void TruncationAddsAnEllipsisAndRespectsTheWidth()
         {
-            var text = "The quick brown fox jumps over the lazy dog";
+            const string text = "The quick brown fox jumps over the lazy dog";
             var truncated = TextMetrics.Truncate(text, 80, 12);
             truncated.Should().EndWith("…");
             TextMetrics.Width(truncated, 12).Should().BeLessOrEqualTo(80.01);
@@ -51,12 +53,9 @@ namespace Jube.Test.Charting
             var truncated = TextMetrics.Truncate("😀😀😀😀😀😀😀😀😀😀", 40, 12);
             truncated.Should().EndWith("…");
 
-            foreach (var c in truncated)
+            foreach (var c in truncated.Where(char.IsHighSurrogate))
             {
-                if (char.IsHighSurrogate(c))
-                {
-                    truncated.IndexOf(c).Should().BeLessThan(truncated.Length - 2);
-                }
+                truncated.IndexOf(c).Should().BeLessThan(truncated.Length - 2);
             }
 
             var e = TextMetrics.Truncate("éééééééé", 30, 12);

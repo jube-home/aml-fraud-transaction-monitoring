@@ -21,8 +21,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
         public static DateTime FromDate(string ruleIntervalType, int ruleIntervalValue, string searchKeyTtlInterval,
             int searchKeyTtlIntervalValue, DateTime referenceDate)
         {
-            var fromDateModel = DateAndTime.DateAdd(ruleIntervalType, ruleIntervalValue * -1, referenceDate);
-            var fromDateSearchKey = DateAndTime.DateAdd(searchKeyTtlInterval, searchKeyTtlIntervalValue * -1,
+            var fromDateModel = DateAndTime.DateAdd(ruleIntervalType, (double)ruleIntervalValue * -1, referenceDate);
+            var fromDateSearchKey = DateAndTime.DateAdd(searchKeyTtlInterval, (double)searchKeyTtlIntervalValue * -1,
                 referenceDate);
 
             return fromDateSearchKey > fromDateModel ? fromDateSearchKey : fromDateModel;
@@ -31,8 +31,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
         public static bool SearchKeyShortensTheWindow(string ruleIntervalType, int ruleIntervalValue,
             string searchKeyTtlInterval, int searchKeyTtlIntervalValue, DateTime referenceDate)
         {
-            return DateAndTime.DateAdd(searchKeyTtlInterval, searchKeyTtlIntervalValue * -1, referenceDate) >
-                   DateAndTime.DateAdd(ruleIntervalType, ruleIntervalValue * -1, referenceDate);
+            return DateAndTime.DateAdd(searchKeyTtlInterval, (double)searchKeyTtlIntervalValue * -1, referenceDate) >
+                   DateAndTime.DateAdd(ruleIntervalType, (double)ruleIntervalValue * -1, referenceDate);
         }
     }
 }

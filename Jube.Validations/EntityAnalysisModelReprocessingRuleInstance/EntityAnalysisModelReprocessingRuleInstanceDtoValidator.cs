@@ -22,10 +22,11 @@ namespace Jube.Validations.EntityAnalysisModelReprocessingRuleInstance
     public sealed class EntityAnalysisModelReprocessingRuleInstanceDtoValidator :
         AbstractValidator<EntityAnalysisModelReprocessingRuleInstanceDto>
     {
-        private static readonly int[] allowedStatusIds = [0, 1, 2, 3, 4];
+        private static readonly int[] allowedStatusIds = [0, 1, 2, 3, 4, 5];
 
         public EntityAnalysisModelReprocessingRuleInstanceDtoValidator(
-            EntityAnalysisModelReprocessingRuleRepository reprocessingRuleRepository, IStringLocalizer localiser)
+            EntityAnalysisModelReprocessingRuleRepository reprocessingRuleRepository, IStringLocalizer localiser,
+            EntityAnalysisModelRepository entityAnalysisModelRepository)
         {
             RuleFor(p => p.EntityAnalysisModelReprocessingRuleId)
                 .GreaterThan(0)
@@ -42,6 +43,32 @@ namespace Jube.Validations.EntityAnalysisModelReprocessingRuleInstance
                         EntityAnalysisModelReprocessingRuleInstanceResources
                             .EntityAnalysisModelReprocessingRuleIdNotFound])
                 .WithErrorCode("EntityAnalysisModelReprocessingRuleIdNotFound");
+
+            RuleFor(p => p.EntityAnalysisModelReprocessingRuleId)
+                .MustAsync(async (id, cancellation) =>
+                {
+                    var rule = await reprocessingRuleRepository.GetByIdAsync(id, cancellation);
+
+                    return rule == null || rule.Active == 1;
+                })
+                .WithMessage(_ => localiser[EntityAnalysisModelReprocessingRuleInstanceResources.RuleInactive])
+                .WithErrorCode("RuleInactive")
+                .MustAsync(async (id, cancellation) =>
+                {
+                    var rule = await reprocessingRuleRepository.GetByIdAsync(id, cancellation);
+
+                    if (rule == null)
+                    {
+                        return true;
+                    }
+
+                    var model = await entityAnalysisModelRepository.GetByIdAsync(
+                        rule.EntityAnalysisModelId.GetValueOrDefault(), cancellation);
+
+                    return model is { Deleted: null or 0, Active: 1 };
+                })
+                .WithMessage(_ => localiser[EntityAnalysisModelReprocessingRuleInstanceResources.ModelInactive])
+                .WithErrorCode("ModelInactive");
 
             RuleFor(p => p.StatusId)
                 .Must(m => allowedStatusIds.Contains(m))

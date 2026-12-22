@@ -21,8 +21,7 @@ same linear congruential generator implemented in both, so the two independent i
 ## Calibration
 
 Platt scaling fits a `Calibrator` (`Slope`, `Intercept`, an input mode, and an epsilon) such that
-`p = sigmoid(Slope * x + Intercept)`, with `x` either the raw score or the logit of a score already clamped into
-(0, 1).
+`p = sigmoid(Slope * x + Intercept)`, with `x` either the raw score or the logit of a score already clamped into (0, 1).
 
 - Targets are Platt's smoothed values, `(positives + 1)/(positives + 2)` and `1/(negatives + 2)` with class weight
   sums, so a duplicated row is identical to a single row of weight 2.

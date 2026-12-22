@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.Integrity;
@@ -27,8 +28,11 @@ using EngineModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.E
 namespace Jube.Test.Engine.Integrity
 {
     [Trait("Category", "Unit")]
-    public sealed class ModelIntegrityRulesTests
+    public sealed partial class ModelIntegrityRulesTests
     {
+        [GeneratedRegex(@"\{(\d)\}")]
+        private static partial Regex PlaceholderPattern();
+
         private static readonly DateTime now = new(2026, 9, 23, 12, 0, 0, DateTimeKind.Utc);
         private static readonly ModelEntity field = new(ModelEntityKind.RequestXPath, 1, "AccountId", true);
         private static readonly ModelEntity counter = new(ModelEntityKind.TtlCounter, 2, "PerAccount", true);
@@ -159,10 +163,81 @@ namespace Jube.Test.Engine.Integrity
             checks.Should().NotContain(c => c.Code == IntegrityCode.EngineNodeStale && c.EntityName == "node-c",
                 "an instance silent for longer than the retention window drops out of the findings");
 
-            checks.Should().ContainSingle(c => c.Code == IntegrityCode.EngineModelNotLoaded &&
-                                               c.EntityName == "node-b");
+            checks.Should().NotContain(c => c.Code == IntegrityCode.EngineModelNotLoaded &&
+                                            (c.EntityName == "node-b" || c.EntityName == "node-c"),
+                "an instance that is not running is reported as stopped, not as having failed to load the model");
 
             checks.Should().NotContain(c => c.EntityName == "NotCompared" || c.EntityName == "Unused");
+        }
+
+        [Fact]
+        public void ALiveInstanceWithNoStateForTheModelHasNotLoadedIt()
+        {
+            var observation = new EngineObservation(EngineStateSourceKind.Snapshot,
+                [new EngineModelState("node-a", 1, 1, true, now, [])],
+                [
+                    new EngineNode("node-a", now.AddSeconds(-30), now.AddMinutes(-5)),
+                    new EngineNode("node-d", now.AddSeconds(-30), now.AddMinutes(-5))
+                ]);
+
+            var checks = ModelIntegrityRules.EngineChecks(observation, true, Graph().Entities, now,
+                TimeSpan.FromMinutes(10)).ToList();
+
+            checks.Should().ContainSingle(c => c.Code == IntegrityCode.EngineModelNotLoaded &&
+                                               c.EntityName == "node-d");
+        }
+
+        [Fact]
+        public void EveryFindingCarriesAMessageKeyWhoseResourceTakesExactlyItsArguments()
+        {
+            var state = new EngineModelState("node-a", 1, 1, false, now,
+            [
+                new EngineLoadedEntity("TtlCounter", 2, "PerAccount"),
+                new EngineLoadedEntity("ActivationRule", 99, "Deactivated")
+            ]);
+
+            var observation = new EngineObservation(EngineStateSourceKind.Snapshot, [state],
+            [
+                new EngineNode("node-a", now.AddMinutes(-1), now.AddMinutes(-5)),
+                new EngineNode("node-b", now.AddMinutes(-30), now.AddMinutes(-30)),
+                new EngineNode("node-d", now.AddSeconds(-30), now.AddMinutes(-5))
+            ]);
+
+            var checks = ModelIntegrityRules.DependencyChecks(Graph())
+                .Concat(ModelIntegrityRules.CompilationChecks([
+                    new CompileStatus("GatewayRule", 1, "Broken", true, false, "boom"),
+                    new CompileStatus("GatewayRule", 2, "Silent", true, false, null)
+                ]))
+                .Concat(ModelIntegrityRules.ConfigurationChecks(false, false, Graph(),
+                [
+                    new SearchWindowInput(1, "Week", "d", 7, "AccountId", "h", 12),
+                    new SearchWindowInput(2, "Day", "d", 1, "AccountId", "h", 0)
+                ], now))
+                .Concat(ModelIntegrityRules.EngineChecks(observation, true, Graph().Entities, now,
+                    TimeSpan.FromMinutes(10)))
+                .Concat(ModelIntegrityRules.EngineChecks(
+                    new EngineObservation(EngineStateSourceKind.Unavailable, [], []), true, Graph().Entities, now,
+                    TimeSpan.FromMinutes(10)))
+                .ToList();
+
+            var resources =
+                new System.Resources.ResourceManager(typeof(Resources.EntityAnalysisModelIntegrityResources));
+
+            checks.Should().NotBeEmpty();
+
+            foreach (var check in checks)
+            {
+                check.MessageKey.Should().NotBeNull(check.Code.ToString());
+
+                var template = resources.GetString("Message_" + check.MessageKey);
+                template.Should().NotBeNull(check.MessageKey);
+
+                var placeholders = PlaceholderPattern().Matches(template!)
+                    .Select(m => int.Parse(m.Groups[1].Value)).Distinct().Count();
+
+                (check.Arguments?.Count ?? 0).Should().Be(placeholders, check.MessageKey);
+                resources.GetString("Title_" + check.Code).Should().NotBeNullOrEmpty();
+            }
         }
 
         [Fact]
@@ -178,9 +253,7 @@ namespace Jube.Test.Engine.Integrity
         [Fact]
         public void TheSnapshotRecordsWhatTheEngineModelHasLoadedAndWhetherItStarted()
         {
-            var model = new EngineModel { Started = true };
-            model.Instance.Id = 7;
-            model.Instance.TenantRegistryId = 3;
+            var model = new EngineModel { Started = true, Instance = { Id = 7, TenantRegistryId = 3 } };
 
             model.Snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
                 { Id = 1, Name = "AccountId" });

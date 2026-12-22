@@ -105,12 +105,12 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.GetLength(0) != value.GetLength(1))
             {
-                throw new ArgumentException("Matrix is not a square matrix.", "value");
+                throw new ArgumentException("Matrix is not a square matrix.", nameof(value));
             }
 
             n = value.GetLength(1);
@@ -181,9 +181,9 @@ namespace Accord.Math.Decompositions
                 var tol = n * RealEigenvalues[0] * eps;
 
                 var r = 0;
-                for (var i = 0; i < RealEigenvalues.Length; i++)
+                foreach (var eigenvalue in RealEigenvalues)
                 {
-                    if (RealEigenvalues[i] > tol)
+                    if (eigenvalue > tol)
                     {
                         r++;
                     }
@@ -264,7 +264,7 @@ namespace Accord.Math.Decompositions
                 double h = 0;
                 for (var k = 0; k < i; k++)
                 {
-                    scale = scale + System.Math.Abs(RealEigenvalues[k]);
+                    scale += System.Math.Abs(RealEigenvalues[k]);
                 }
 
                 if (scale == 0)
@@ -294,7 +294,7 @@ namespace Accord.Math.Decompositions
                     }
 
                     ImaginaryEigenvalues[i] = scale * g;
-                    h = h - f * g;
+                    h -= f * g;
                     RealEigenvalues[i - 1] = f - g;
                     for (var j = 0; j < i; j++)
                     {
@@ -404,7 +404,7 @@ namespace Accord.Math.Decompositions
 
             double f = 0;
             double tst1 = 0;
-            var eps = 2 * Constants.DoubleEpsilon;
+            const double eps = 2 * Constants.DoubleEpsilon;
 
             for (var l = 0; l < n; l++)
             {
@@ -448,7 +448,7 @@ namespace Accord.Math.Decompositions
                             RealEigenvalues[i] -= h;
                         }
 
-                        f = f + h;
+                        f += h;
 
                         // Implicit QL transformation.
                         p = RealEigenvalues[m];
@@ -489,7 +489,7 @@ namespace Accord.Math.Decompositions
                     } while (System.Math.Abs(ImaginaryEigenvalues[l]) > eps * tst1);
                 }
 
-                RealEigenvalues[l] = RealEigenvalues[l] + f;
+                RealEigenvalues[l] += f;
                 ImaginaryEigenvalues[l] = 0;
             }
 
@@ -526,7 +526,7 @@ namespace Accord.Math.Decompositions
             // Nonsymmetric reduction to Hessenberg form.
             // This is derived from the Algol procedures orthes and ortran, by Martin and Wilkinson, 
             // Handbook for Auto. Comp., Vol.ii-Linear Algebra, and the corresponding Fortran subroutines in EISPACK.
-            var low = 0;
+            const int low = 0;
             var high = n - 1;
 
             for (var m = low + 1; m <= high - 1; m++)
@@ -536,7 +536,7 @@ namespace Accord.Math.Decompositions
                 double scale = 0;
                 for (var i = m; i <= high; i++)
                 {
-                    scale = scale + System.Math.Abs(H[i, m - 1]);
+                    scale += System.Math.Abs(H[i, m - 1]);
                 }
 
                 if (scale != 0)
@@ -555,8 +555,8 @@ namespace Accord.Math.Decompositions
                         g = -g;
                     }
 
-                    h = h - ort[m] * g;
-                    ort[m] = ort[m] - g;
+                    h -= ort[m] * g;
+                    ort[m] -= g;
 
                     // Apply Householder similarity transformation
                     // H = (I - u * u' / h) * H * (I - u * u') / h)
@@ -568,7 +568,7 @@ namespace Accord.Math.Decompositions
                             f += ort[i] * H[i, j];
                         }
 
-                        f = f / h;
+                        f /= h;
                         for (var i = m; i <= high; i++)
                         {
                             H[i, j] -= f * ort[i];
@@ -583,7 +583,7 @@ namespace Accord.Math.Decompositions
                             f += ort[j] * H[i, j];
                         }
 
-                        f = f / h;
+                        f /= h;
                         for (var j = m; j <= high; j++)
                         {
                             H[i, j] -= f * ort[j];
@@ -675,14 +675,16 @@ namespace Accord.Math.Decompositions
         /// </returns>
         public object Clone()
         {
-            var clone = new EigenvalueDecomposition();
-            clone.RealEigenvalues = (double[])RealEigenvalues.Clone();
-            clone.ImaginaryEigenvalues = (double[])ImaginaryEigenvalues.Clone();
-            clone.H = (double[,])H.Clone();
-            clone.n = n;
-            clone.ort = ort;
-            clone.symmetric = symmetric;
-            clone.Eigenvectors = (double[,])Eigenvectors.Clone();
+            var clone = new EigenvalueDecomposition
+            {
+                RealEigenvalues = (double[])RealEigenvalues.Clone(),
+                ImaginaryEigenvalues = (double[])ImaginaryEigenvalues.Clone(),
+                H = (double[,])H.Clone(),
+                n = n,
+                ort = ort,
+                symmetric = symmetric,
+                Eigenvectors = (double[,])Eigenvectors.Clone()
+            };
             return clone;
         }
 

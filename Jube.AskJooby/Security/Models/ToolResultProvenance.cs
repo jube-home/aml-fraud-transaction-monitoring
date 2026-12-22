@@ -16,6 +16,11 @@ namespace Jube.AskJooby.Security.Models
     public enum ToolResultProvenance
     {
         PlatformGenerated,
-        PreScreened
+        PreScreened,
+        PlatformData,
+        DelegateReport,
+        ExternalContent,
+        StoredConversationText,
+        CallerSupplied
     }
 }

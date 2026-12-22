@@ -1,0 +1,6771 @@
+{
+  "fields": {
+    "List.HighRiskTerms": "list",
+    "Payload.Amount": "double",
+    "Payload.Closed": "datetime",
+    "Payload.Count": "integer",
+    "Payload.Country": "string",
+    "Payload.Email": "string",
+    "Payload.Flag": "boolean",
+    "Payload.Limit": "double",
+    "Payload.Opened": "datetime",
+    "Payload.Other": "integer",
+    "Payload.Shadow": "boolean"
+  },
+  "generated": [
+    {
+      "operator": "equal",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"GB\") Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count = 3) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "equal",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount = 0.5) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "equal",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened = \"2026-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal",
+      "type": "boolean",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "equal",
+            "value": "True"
+          }
+        ]
+      },
+      "text": "If (Payload.Flag = True) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country <> \"GB\") Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "not_equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count <> 3) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "not_equal",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount <> 0.5) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "not_equal",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened <> \"2026-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal",
+      "type": "boolean",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "not_equal",
+            "value": "True"
+          }
+        ]
+      },
+      "text": "If (Payload.Flag <> True) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "in",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "in",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "in",
+            "value": "3, 5"
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIn(3, 5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "in",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "in",
+            "value": "0.5, 10000"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIn(0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_in",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_in",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchNotIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_in",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "not_in",
+            "value": "3, 5"
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchNotIn(3, 5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_in",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "not_in",
+            "value": "0.5, 10000"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchNotIn(0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "less",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count < 3) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount < 0.5) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "less",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened < \"2026-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_or_equal",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "less_or_equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count <= 3) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_or_equal",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less_or_equal",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount <= 0.5) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_or_equal",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "less_or_equal",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened <= \"2026-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count > 3) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0.5) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "greater",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened > \"2026-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_or_equal",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater_or_equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count >= 3) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_or_equal",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater_or_equal",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount >= 0.5) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_or_equal",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "greater_or_equal",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened >= \"2026-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "between",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "between",
+            "value": [
+              "3",
+              "12"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchInRange(3, 12).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "between",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "between",
+            "value": [
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInRange(0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "between",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "between",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "2026-02-01T00:00:00Z"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchInRange(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), \"2026-02-01T00:00:00Z\".ToIsoDateTime()).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_between",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "not_between",
+            "value": [
+              "3",
+              "12"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchInRange(3, 12).ToBoolean() = False) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_between",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "not_between",
+            "value": [
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInRange(0.5, 1000).ToBoolean() = False) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_between",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "not_between",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "2026-02-01T00:00:00Z"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchInRange(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), \"2026-02-01T00:00:00Z\".ToIsoDateTime()).ToBoolean() = False) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "begins_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "begins_with",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.StartsWith(\"GB\")) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_begins_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_begins_with",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.StartsWith(\"GB\") = False) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.Contains(\"GB\")) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_contains",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_contains",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsNone(\"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ends_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "ends_with",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.EndsWith(\"GB\")) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_ends_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_ends_with",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.EndsWith(\"GB\") = False) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_empty",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_empty",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNullOrEmpty().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_empty",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_empty",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotNullOrEmpty().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_null",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_null",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNull().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_null",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_null",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsNotNull()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "has",
+      "type": "list",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "List.HighRiskTerms",
+            "operator": "has",
+            "value": "Payload.Country"
+          }
+        ]
+      },
+      "text": "If (List.HighRiskTerms.contains(Payload.Country)) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal_field",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_equal_field",
+            "value": "Payload.Email"
+          }
+        ]
+      },
+      "text": "If (Payload.Country <> Payload.Email) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal_field",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "not_equal_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count <> Payload.Other) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal_field",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "not_equal_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount <> Payload.Limit) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_equal_field",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "not_equal_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened <> Payload.Closed) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal_field",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal_field",
+            "value": "Payload.Email"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = Payload.Email) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal_field",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "equal_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count = Payload.Other) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal_field",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "equal_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount = Payload.Limit) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal_field",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "equal_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened = Payload.Closed) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_field",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count > Payload.Other) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_field",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > Payload.Limit) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_field",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "greater_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened > Payload.Closed) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_or_equal_field",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater_or_equal_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count >= Payload.Other) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_or_equal_field",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater_or_equal_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount >= Payload.Limit) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "greater_or_equal_field",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "greater_or_equal_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened >= Payload.Closed) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_field",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "less_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count < Payload.Other) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_field",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount < Payload.Limit) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_field",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "less_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened < Payload.Closed) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_or_equal_field",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "less_or_equal_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count <= Payload.Other) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_or_equal_field",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less_or_equal_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount <= Payload.Limit) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "less_or_equal_field",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "less_or_equal_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened <= Payload.Closed) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "equal_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal_ignore_case",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchEqualIgnoreCase(\"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "in_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in_ignore_case",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchInIgnoreCase(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_crypto_wallet_address",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_crypto_wallet_address",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsCryptoWalletAddress().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_delimited_member",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_delimited_member",
+            "value": [
+              "GB",
+              "GB"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsDelimitedMember(\"GB\", \"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_in_any_cidr",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_in_any_cidr",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsInAnyCidr(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "number_in_text_within_percent_of",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "number_in_text_within_percent_of",
+            "value": [
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchNumberInTextWithinPercentOf(0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_all",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_all",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAll(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_all_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_all_ignore_case",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAllIgnoreCase(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_any",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_any",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAny(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_any_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_any_ignore_case",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAnyIgnoreCase(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_none",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_none",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsNone(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_none_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_none_ignore_case",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsNoneIgnoreCase(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_ignore_case",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsIgnoreCase(\"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "json_has_path",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "json_has_path",
+            "value": "$.a"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.JsonHasPath(\"$.a\")) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "matches",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "matches",
+            "value": "^G"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchMatches(\"^G\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_all_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_all_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAllInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_all_in_list_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_all_in_list_ignore_case",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAllInListIgnoreCase(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_any_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAnyInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_any_in_list_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_any_in_list_ignore_case",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsAnyInListIgnoreCase(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_none_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_none_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsNoneInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_none_in_list_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_none_in_list_ignore_case",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsNoneInListIgnoreCase(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ends_with_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "ends_with_any_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchEndsWithAnyInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "in_list_ignore_case",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in_list_ignore_case",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchInListIgnoreCase(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "json_text_array_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "json_text_array_any_in_list",
+            "value": [
+              "$.a",
+              "List.HighRiskTerms"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchJsonTextArrayAnyInList(\"$.a\", List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "not_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchNotInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "starts_with_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "starts_with_any_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchStartsWithAnyInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "has_sequential_digits",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "has_sequential_digits",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchHasSequentialDigits(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_all_same_character",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_all_same_character",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsAllSameCharacter().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_alpha",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_alpha",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsAlpha().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_alpha_numeric",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_alpha_numeric",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsAlphaNumeric().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_empty_string",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_empty_string",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsEmpty().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_null_or_white_space",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_null_or_white_space",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotNullOrWhiteSpace().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_null_or_white_space",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_null_or_white_space",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNullOrWhiteSpace().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_numeric",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_numeric",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNumeric().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "length_equal",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "length_equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLengthEqual(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "length_greater",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "length_greater",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLengthGreater(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "length_less",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "length_less",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLengthLess(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "length_in_range",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "length_in_range",
+            "value": [
+              "3",
+              "12"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLengthInRange(3, 12).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "shannon_entropy_above",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "shannon_entropy_above",
+            "value": "1000"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchShannonEntropyAbove(1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "shannon_entropy_below",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "shannon_entropy_below",
+            "value": "1000"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchShannonEntropyBelow(1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_aba_routing_number",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_aba_routing_number",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidAbaRoutingNumber()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_cusip",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_cusip",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidCusip()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_domain_name",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_domain_name",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidDomainName()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_isin",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_isin",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidIsin()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_country_code",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_country_code",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidCountryCode()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_currency_code",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_currency_code",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidCurrencyCode()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_lei",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_lei",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidLei()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_sedol",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_sedol",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidSedol()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_uuid",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_uuid",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidUuid()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_valid_bic",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_valid_bic",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotValidBic().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_valid_card_expiry",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_valid_card_expiry",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotValidCardExpiry().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_valid_iban",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_valid_iban",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotValidIban().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_valid_luhn",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_valid_luhn",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotValidLuhn().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_bic",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_bic",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsValidBic().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_card_expiry",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_card_expiry",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsValidCardExpiry().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_iban",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_iban",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsValidIban().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_json",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_json",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidJson()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_luhn",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_luhn",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsValidLuhn().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_xml",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_xml",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsValidXml()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "email_domain_equal",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "email_domain_equal",
+            "value": "example.com"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchEmailDomainEqual(\"example.com\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "email_domain_in",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "email_domain_in",
+            "value": "example.com, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchEmailDomainIn(\"example.com\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "email_domain_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "email_domain_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchEmailDomainInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_valid_email",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_valid_email",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotValidEmail().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_email",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_email",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsValidEmail().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_loopback_ip_address",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_loopback_ip_address",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsLoopbackIpAddress()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_private_ip_address",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_private_ip_address",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsPrivateIpAddress()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_public_ip_address",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_public_ip_address",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsPublicIpAddress()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_reserved_ip_address",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_reserved_ip_address",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsReservedIpAddress()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_in_cidr",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_in_cidr",
+            "value": "10.0.0.0/8"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsInCidr(\"10.0.0.0/8\")) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_not_valid_ip",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_valid_ip",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotValidIp().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_valid_ip",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_valid_ip",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsValidIp().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_fuzzy",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_fuzzy",
+            "value": [
+              "GB",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsFuzzy(\"GB\", 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_fuzzy_any",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_fuzzy_any",
+            "value": [
+              "1000",
+              "GB, FR"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsFuzzyAny(1000, \"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_fuzzy_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_fuzzy_any_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsFuzzyAnyInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_somehow_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_somehow_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsSomehowInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "contains_somehow_in_list_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains_somehow_in_list_with",
+            "value": [
+              "List.HighRiskTerms",
+              "lev=1"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsSomehowInListWith(List.HighRiskTerms, \"lev=1\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "damerau_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "damerau_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "3"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchDamerauInList(List.HighRiskTerms, 3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "dice_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "dice_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchDiceInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "email_alias_normalised_equal",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "email_alias_normalised_equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchEmailAliasNormalisedEqual(\"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "fuzzy_match_count_at_least",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "fuzzy_match_count_at_least",
+            "value": [
+              "List.HighRiskTerms",
+              "3",
+              "lev=1"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchFuzzyMatchCountAtLeast(List.HighRiskTerms, 3, \"lev=1\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "fuzzy_score_at_least",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "fuzzy_score_at_least",
+            "value": [
+              "List.HighRiskTerms",
+              "1000",
+              "lev=1"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchFuzzyScoreAtLeast(List.HighRiskTerms, 1000, \"lev=1\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "initials_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "initials_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchInitialsInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "jaro_winkler_at_least",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "jaro_winkler_at_least",
+            "value": [
+              "GB",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchJaroWinklerAtLeast(\"GB\", 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "jaro_winkler_at_least_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "jaro_winkler_at_least_any_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchJaroWinklerAtLeastAnyInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "jaro_winkler_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "jaro_winkler_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchJaroWinklerInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "levenshtein_at_most",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "levenshtein_at_most",
+            "value": [
+              "GB",
+              "3"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLevenshteinAtMost(\"GB\", 3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "levenshtein_at_most_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "levenshtein_at_most_any_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "3"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLevenshteinAtMostAnyInList(List.HighRiskTerms, 3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "levenshtein_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "levenshtein_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "3"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchLevenshteinInList(List.HighRiskTerms, 3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "normalised_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "normalised_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchNormalisedInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "similar_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "similar_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSimilarInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "similarity_at_least",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "similarity_at_least",
+            "value": [
+              "GB",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSimilarityAtLeast(\"GB\", 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "similarity_at_least_any_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "similarity_at_least_any_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSimilarityAtLeastAnyInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "somehow_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "somehow_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSomehowInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "somehow_in_list_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "somehow_in_list_with",
+            "value": [
+              "List.HighRiskTerms",
+              "lev=1"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSomehowInListWith(List.HighRiskTerms, \"lev=1\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "somehow_like",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "somehow_like",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSomehowLike(\"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "somehow_like_with",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "somehow_like_with",
+            "value": [
+              "GB",
+              "lev=1"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSomehowLikeWith(\"GB\", \"lev=1\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "soundex_equal",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "soundex_equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSoundexEqual(\"GB\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "soundex_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "soundex_in_list",
+            "value": "List.HighRiskTerms"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchSoundexInList(List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "token_set_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "token_set_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchTokenSetInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "token_sort_in_list",
+      "type": "string",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "token_sort_in_list",
+            "value": [
+              "List.HighRiskTerms",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchTokenSortInList(List.HighRiskTerms, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "between_exclusive_number",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "between_exclusive_number",
+            "value": [
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchBetween(0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "between_exclusive_number",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "between_exclusive_number",
+            "value": [
+              "3",
+              "12"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchBetween(3, 12).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "has_no_value",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "has_no_value",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHasNoValue().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "has_value",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "has_value",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHasValue().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_even",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_even",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsEven().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_finite",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_finite",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsFinite().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_inside_polygon",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_inside_polygon",
+            "value": [
+              "51.5",
+              "List.HighRiskTerms"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsInsidePolygon(51.5, List.HighRiskTerms).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_multiple_of",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_multiple_of",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsMultipleOf(0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_multiple_of",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_multiple_of",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsMultipleOf(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_na_n",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_na_n",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsNaN().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_negative",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_negative",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsNegative().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_negative",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_negative",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsNegative().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_odd",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_odd",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsOdd().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_positive",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_positive",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsPositive().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_positive",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_positive",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsPositive().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_prime",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_prime",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsPrime().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_whole_number",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_whole_number",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsWholeNumber().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_zero",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_zero",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsZero().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_zero",
+      "type": "integer",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "is_zero",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchIsZero().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_to_threshold_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_to_threshold_above",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceToThresholdAbove(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_to_threshold_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_to_threshold_below",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceToThresholdBelow(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_to_threshold_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_to_threshold_in_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceToThresholdInRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_to_threshold_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_to_threshold_outside_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceToThresholdOutsideRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "excess_over_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "excess_over_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchExcessOverAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "excess_over_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "excess_over_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchExcessOverBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "excess_over_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "excess_over_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchExcessOverInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "excess_over_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "excess_over_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchExcessOverOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "headroom_to_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "headroom_to_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHeadroomToAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "headroom_to_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "headroom_to_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHeadroomToBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "headroom_to_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "headroom_to_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHeadroomToInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "headroom_to_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "headroom_to_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHeadroomToOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_just_above_any_threshold",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_just_above_any_threshold",
+            "value": [
+              "20",
+              "1000, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsJustAboveAnyThreshold(20, 1000, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_just_above_threshold",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_just_above_threshold",
+            "value": [
+              "1000",
+              "20"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsJustAboveThreshold(1000, 20).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_just_below_any_threshold",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_just_below_any_threshold",
+            "value": [
+              "20",
+              "1000, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsJustBelowAnyThreshold(20, 1000, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_just_below_threshold",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_just_below_threshold",
+            "value": [
+              "1000",
+              "20"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsJustBelowThreshold(1000, 20).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_round_amount",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_round_amount",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsRoundAmount(0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_below_threshold_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_below_threshold_above",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentBelowThresholdAbove(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_below_threshold_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_below_threshold_below",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentBelowThresholdBelow(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_below_threshold_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_below_threshold_in_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentBelowThresholdInRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_below_threshold_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_below_threshold_outside_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentBelowThresholdOutsideRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "shortfall_below_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "shortfall_below_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShortfallBelowAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "shortfall_below_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "shortfall_below_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShortfallBelowBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "shortfall_below_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "shortfall_below_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShortfallBelowInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "shortfall_below_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "shortfall_below_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShortfallBelowOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "absolute_difference_from_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "absolute_difference_from_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchAbsoluteDifferenceFromAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "absolute_difference_from_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "absolute_difference_from_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchAbsoluteDifferenceFromBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "absolute_difference_from_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "absolute_difference_from_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchAbsoluteDifferenceFromInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "absolute_difference_from_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "absolute_difference_from_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchAbsoluteDifferenceFromOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "compound_growth_rate_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "compound_growth_rate_above",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCompoundGrowthRateAbove(0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "compound_growth_rate_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "compound_growth_rate_below",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCompoundGrowthRateBelow(0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "compound_growth_rate_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "compound_growth_rate_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCompoundGrowthRateInRange(0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "compound_growth_rate_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "compound_growth_rate_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCompoundGrowthRateOutsideRange(0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "decreased_by_more_than_percent",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "decreased_by_more_than_percent",
+            "value": [
+              "0.5",
+              "20"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDecreasedByMoreThanPercent(0.5, 20).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "deviates_from_by_percent",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "deviates_from_by_percent",
+            "value": [
+              "0.5",
+              "20"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDeviatesFromByPercent(0.5, 20).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "difference_from_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "difference_from_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDifferenceFromAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "difference_from_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "difference_from_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDifferenceFromBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "difference_from_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "difference_from_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDifferenceFromInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "difference_from_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "difference_from_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDifferenceFromOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "growth_factor_from_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "growth_factor_from_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGrowthFactorFromAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "growth_factor_from_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "growth_factor_from_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGrowthFactorFromBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "growth_factor_from_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "growth_factor_from_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGrowthFactorFromInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "growth_factor_from_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "growth_factor_from_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGrowthFactorFromOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "increased_by_more_than_percent",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "increased_by_more_than_percent",
+            "value": [
+              "0.5",
+              "20"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIncreasedByMoreThanPercent(0.5, 20).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_difference_from_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_difference_from_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDifferenceFromAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_difference_from_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_difference_from_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDifferenceFromBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_difference_from_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_difference_from_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDifferenceFromInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_difference_from_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_difference_from_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDifferenceFromOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "relative_change_from_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "relative_change_from_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRelativeChangeFromAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "relative_change_from_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "relative_change_from_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRelativeChangeFromBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "relative_change_from_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "relative_change_from_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRelativeChangeFromInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "relative_change_from_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "relative_change_from_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRelativeChangeFromOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "retention_after_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "retention_after_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRetentionAfterAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "retention_after_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "retention_after_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRetentionAfterBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "retention_after_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "retention_after_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRetentionAfterInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "retention_after_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "retention_after_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRetentionAfterOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "slope_from_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "slope_from_above",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSlopeFromAbove(0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "slope_from_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "slope_from_below",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSlopeFromBelow(0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "slope_from_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "slope_from_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSlopeFromInRange(0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "slope_from_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "slope_from_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSlopeFromOutsideRange(0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_percent_of",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "within_percent_of",
+            "value": [
+              "0.5",
+              "20"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWithinPercentOf(0.5, 20).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "complement_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "complement_above",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchComplementAbove(0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "complement_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "complement_below",
+            "value": "0.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchComplementBelow(0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "complement_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "complement_in_range",
+            "value": [
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchComplementInRange(0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "complement_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "complement_outside_range",
+            "value": [
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchComplementOutsideRange(0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "imbalance_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "imbalance_with_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImbalanceWithAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "imbalance_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "imbalance_with_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImbalanceWithBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "imbalance_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "imbalance_with_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImbalanceWithInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "imbalance_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "imbalance_with_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImbalanceWithOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "inverse_ratio_of_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "inverse_ratio_of_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInverseRatioOfAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "inverse_ratio_of_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "inverse_ratio_of_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInverseRatioOfBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "inverse_ratio_of_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "inverse_ratio_of_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInverseRatioOfInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "inverse_ratio_of_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "inverse_ratio_of_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInverseRatioOfOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "log_ratio_of_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "log_ratio_of_above",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchLogRatioOfAbove(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "log_ratio_of_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "log_ratio_of_below",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchLogRatioOfBelow(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "log_ratio_of_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "log_ratio_of_in_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchLogRatioOfInRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "log_ratio_of_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "log_ratio_of_outside_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchLogRatioOfOutsideRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_above",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfAbove(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_below",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfBelow(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_in_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfInRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_outside_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfOutsideRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_above",
+            "value": [
+              "1000",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioAbove(1000, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_below",
+            "value": [
+              "1000",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioBelow(1000, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_in_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioInRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_ratios_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_ratios_above",
+            "value": [
+              "1000",
+              "1000",
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfRatiosAbove(1000, 1000, 1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_ratios_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_ratios_below",
+            "value": [
+              "1000",
+              "1000",
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfRatiosBelow(1000, 1000, 1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_ratios_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_ratios_in_range",
+            "value": [
+              "1000",
+              "1000",
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfRatiosInRange(1000, 1000, 1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_ratios_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_ratios_outside_range",
+            "value": [
+              "1000",
+              "1000",
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfRatiosOutsideRange(1000, 1000, 1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_above",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfAbove(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_below",
+            "value": [
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfBelow(1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_in_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfInRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_of_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_of_outside_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOfOutsideRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "ratio_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "ratio_outside_range",
+            "value": [
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchRatioOutsideRange(1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_max_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_max_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfMaxAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_max_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_max_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfMaxBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_max_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_max_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfMaxInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_max_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_max_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfMaxOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "coefficient_of_variation_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "coefficient_of_variation_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCoefficientOfVariationAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "coefficient_of_variation_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "coefficient_of_variation_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCoefficientOfVariationBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "coefficient_of_variation_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "coefficient_of_variation_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCoefficientOfVariationInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "coefficient_of_variation_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "coefficient_of_variation_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchCoefficientOfVariationOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "entropy_of_shares_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "entropy_of_shares_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchEntropyOfSharesWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "entropy_of_shares_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "entropy_of_shares_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchEntropyOfSharesWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "entropy_of_shares_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "entropy_of_shares_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchEntropyOfSharesWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "entropy_of_shares_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "entropy_of_shares_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchEntropyOfSharesWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "geometric_mean_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "geometric_mean_with_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGeometricMeanWithAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "geometric_mean_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "geometric_mean_with_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGeometricMeanWithBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "geometric_mean_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "geometric_mean_with_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGeometricMeanWithInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "geometric_mean_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "geometric_mean_with_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchGeometricMeanWithOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "harmonic_mean_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "harmonic_mean_with_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHarmonicMeanWithAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "harmonic_mean_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "harmonic_mean_with_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHarmonicMeanWithBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "harmonic_mean_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "harmonic_mean_with_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHarmonicMeanWithInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "harmonic_mean_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "harmonic_mean_with_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHarmonicMeanWithOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "herfindahl_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "herfindahl_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHerfindahlWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "herfindahl_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "herfindahl_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHerfindahlWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "herfindahl_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "herfindahl_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHerfindahlWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "herfindahl_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "herfindahl_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchHerfindahlWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "max_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "max_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMaxWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "max_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "max_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMaxWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "max_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "max_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMaxWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "max_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "max_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMaxWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "mean_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "mean_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMeanWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "mean_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "mean_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMeanWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "mean_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "mean_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMeanWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "mean_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "mean_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMeanWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_max_normalise_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_max_normalise_above",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinMaxNormaliseAbove(0.5, 1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_max_normalise_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_max_normalise_below",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinMaxNormaliseBelow(0.5, 1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_max_normalise_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_max_normalise_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinMaxNormaliseInRange(0.5, 1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_max_normalise_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_max_normalise_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinMaxNormaliseOutsideRange(0.5, 1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "min_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "min_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchMinWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "modified_z_score_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "modified_z_score_above",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchModifiedZScoreAbove(0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "modified_z_score_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "modified_z_score_below",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchModifiedZScoreBelow(0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "modified_z_score_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "modified_z_score_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchModifiedZScoreInRange(0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "modified_z_score_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "modified_z_score_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchModifiedZScoreOutsideRange(0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_deviation_from_mean_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_deviation_from_mean_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDeviationFromMeanAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_deviation_from_mean_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_deviation_from_mean_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDeviationFromMeanBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_deviation_from_mean_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_deviation_from_mean_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDeviationFromMeanInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_deviation_from_mean_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_deviation_from_mean_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentDeviationFromMeanOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_range_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_range_above",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfRangeAbove(0.5, 1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_range_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_range_below",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfRangeBelow(0.5, 1000, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_range_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_range_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfRangeInRange(0.5, 1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "percent_of_range_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "percent_of_range_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchPercentOfRangeOutsideRange(0.5, 1000, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_sum_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_sum_with_above",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfSumWithAbove(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_sum_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_sum_with_below",
+            "value": [
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfSumWithBelow(0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_sum_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_sum_with_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfSumWithInRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "share_of_sum_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "share_of_sum_with_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchShareOfSumWithOutsideRange(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "spread_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "spread_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSpreadWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "spread_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "spread_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSpreadWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "spread_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "spread_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSpreadWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "spread_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "spread_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSpreadWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "sum_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "sum_with_above",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSumWithAbove(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "sum_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "sum_with_below",
+            "value": [
+              "0.5",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSumWithBelow(0.5, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "sum_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "sum_with_in_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSumWithInRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "sum_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "sum_with_outside_range",
+            "value": [
+              "0.5",
+              "1000",
+              "0.5, 10000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchSumWithOutsideRange(0.5, 1000, 0.5, 10000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "weighted_mean_with_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "weighted_mean_with_above",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWeightedMeanWithAbove(0.5, 0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "weighted_mean_with_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "weighted_mean_with_below",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWeightedMeanWithBelow(0.5, 0.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "weighted_mean_with_in_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "weighted_mean_with_in_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWeightedMeanWithInRange(0.5, 0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "weighted_mean_with_outside_range",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "weighted_mean_with_outside_range",
+            "value": [
+              "0.5",
+              "0.5",
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWeightedMeanWithOutsideRange(0.5, 0.5, 0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "z_score_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "z_score_above",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchZScoreAbove(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "z_score_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "z_score_below",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchZScoreBelow(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "z_score_outside",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "z_score_outside",
+            "value": [
+              "0.5",
+              "0.5",
+              "1000"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchZScoreOutside(0.5, 0.5, 1000).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_km_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_km_above",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceKmAbove(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_km_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_km_below",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceKmBelow(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_miles_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_miles_above",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceMilesAbove(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "distance_miles_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "distance_miles_below",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchDistanceMilesBelow(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "implied_speed_mph_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "implied_speed_mph_above",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImpliedSpeedMphAbove(51.5, 51.5, 51.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "implied_speed_mph_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "implied_speed_mph_below",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImpliedSpeedMphBelow(51.5, 51.5, 51.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "implied_speed_above",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "implied_speed_above",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImpliedSpeedAbove(51.5, 51.5, 51.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "implied_speed_below",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "implied_speed_below",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchImpliedSpeedBelow(51.5, 51.5, 51.5, 0.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_within_any_radius_km",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "is_within_any_radius_km",
+            "value": [
+              "51.5",
+              "List.HighRiskTerms",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchIsWithinAnyRadiusKm(51.5, List.HighRiskTerms, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "outside_radius_km",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "outside_radius_km",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchOutsideRadiusKm(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "outside_radius_miles",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "outside_radius_miles",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchOutsideRadiusMiles(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_radius_km",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "within_radius_km",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWithinRadiusKm(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_radius_miles",
+      "type": "double",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "within_radius_miles",
+            "value": [
+              "51.5",
+              "51.5",
+              "51.5",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchWithinRadiusMiles(51.5, 51.5, 51.5, 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "after",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "after",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchAfter(\"2026-01-01T00:00:00Z\".ToIsoDateTime()).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "before",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "before",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchBefore(\"2026-01-01T00:00:00Z\".ToIsoDateTime()).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "between_exclusive_date",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "between_exclusive_date",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "2026-02-01T00:00:00Z"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchBetween(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), \"2026-02-01T00:00:00Z\".ToIsoDateTime()).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "more_than_days_after",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "more_than_days_after",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchMoreThanDaysAfter(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "more_than_minutes_after",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "more_than_minutes_after",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchMoreThanMinutesAfter(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "same_day_as",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "same_day_as",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchSameDayAs(\"2026-01-01T00:00:00Z\".ToIsoDateTime()).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_days_of",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_days_of",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinDaysOf(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_hours_of",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_hours_of",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinHoursOf(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_minutes_of",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_minutes_of",
+            "value": [
+              "2026-01-01T00:00:00Z",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinMinutesOf(\"2026-01-01T00:00:00Z\".ToIsoDateTime(), 0.5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "day_of_month_in",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "day_of_month_in",
+            "value": "3, 5"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchDayOfMonthIn(3, 5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "day_of_week_in",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "day_of_week_in",
+            "value": "3, 5"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchDayOfWeekIn(3, 5).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_end_of_month",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_end_of_month",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsEndOfMonth().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_start_of_month",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_start_of_month",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsStartOfMonth().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_weekday",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_weekday",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsWeekday().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_weekend",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_weekend",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsWeekend().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_afternoon",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_afternoon",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsAfternoon().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_morning",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_morning",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsMorning().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "outside_business_hours",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "outside_business_hours",
+            "value": [
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchOutsideBusinessHours(9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "outside_weekday_business_hours",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "outside_weekday_business_hours",
+            "value": [
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchOutsideWeekdayBusinessHours(9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_business_hours",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_business_hours",
+            "value": [
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinBusinessHours(9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_weekday_business_hours",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_weekday_business_hours",
+            "value": [
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinWeekdayBusinessHours(9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_weekday_in_zone",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_weekday_in_zone",
+            "value": "Europe/London"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsWeekdayInZone(\"Europe/London\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_weekend_in_zone",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_weekend_in_zone",
+            "value": "Europe/London"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsWeekendInZone(\"Europe/London\").ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "outside_business_hours_in_zone",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "outside_business_hours_in_zone",
+            "value": [
+              "Europe/London",
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchOutsideBusinessHoursInZone(\"Europe/London\", 9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "outside_weekday_business_hours_in_zone",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "outside_weekday_business_hours_in_zone",
+            "value": [
+              "Europe/London",
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchOutsideWeekdayBusinessHoursInZone(\"Europe/London\", 9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_business_hours_in_zone",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_business_hours_in_zone",
+            "value": [
+              "Europe/London",
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinBusinessHoursInZone(\"Europe/London\", 9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "within_weekday_business_hours_in_zone",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "within_weekday_business_hours_in_zone",
+            "value": [
+              "Europe/London",
+              "9",
+              "17"
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchWithinWeekdayBusinessHoursInZone(\"Europe/London\", 9, 17).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_future",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_future",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsFuture().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_past",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_past",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsPast().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_today",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "is_today",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchIsToday().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "older_than_days",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "older_than_days",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchOlderThanDays(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "younger_than_days",
+      "type": "datetime",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Opened",
+            "operator": "younger_than_days",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Opened.MatchYoungerThanDays(3).ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_false",
+      "type": "boolean",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "is_false",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Flag.MatchIsFalse().ToBoolean()) Then\n  Return True\nEnd If"
+    },
+    {
+      "operator": "is_true",
+      "type": "boolean",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "is_true",
+            "value": null
+          }
+        ]
+      },
+      "text": "If (Payload.Flag.MatchIsTrue().ToBoolean()) Then\n  Return True\nEnd If"
+    }
+  ]
+}

@@ -1,11 +1,13 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 using System.Data;
 
 namespace Jube.Dictionary.Extensions
 {
     public static partial class Extensions
     {
+        [Description("Returns the SqlDbType for a SQL Server system type id.")]
         public static SqlDbType SqlSystemTypeToSqlDbType(this int @this)
         {
             switch (@this)

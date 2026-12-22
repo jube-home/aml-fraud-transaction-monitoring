@@ -42,11 +42,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "is grown; if given, and both a known-anomalous and a known-normal row fall in the validation split, " +
             "they are used only afterwards, to fit a logistic (Platt) curve that turns the raw score into a " +
             "probability, and to report a held-out ROC AUC as evidence of how well the score already separates the " +
-            "two classes. To follow the run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id " +
-            "until it reports Succeeded, Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. " +
+            "two classes. To get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it " +
+            "waits for the run to finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. " +
             "Training never makes the resulting version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitIsolationForestAnomalyTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance that the run and its trained model " +
+            [Description("Numeric identifier of the AskJooby Analytics instance that the run and its trained model " +
                          "belong to; every model name is only unique within one instance.")]
             int instanceId,
             [Description("Name of the model the trained version is filed under. An existing model of that name in " +
@@ -104,7 +105,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         {
             return service.SubmitTrainingAsync(new AdvancedAnalyticsIsolationForestAnomalyTrainingDto
             {
-                AdvancedAnalyticsInstanceId = instanceId,
+                AskJoobyAnalyticsInstanceId = instanceId,
                 ModelName = modelName,
                 CorrelationKey = correlationKey,
                 VariableNames = variableNames,

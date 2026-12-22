@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,40 +44,141 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("CaseWorkflowXPath");
 
             group.MapGet("ByCasesWorkflowIdActiveOnlyDrill/{id:int}", GetByCasesWorkflowIdActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowXPathService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowXPathDto>>()
                 .WithName("CaseWorkflowXPathListByWorkflowIdActiveDrillOnly");
 
             group.MapGet("ByCasesWorkflowGuidActiveOnlyDrill/{guid:guid}", GetByCasesWorkflowGuidActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowXPathService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowXPathDto>>()
                 .WithName("CaseWorkflowXPathListByWorkflowGuidActiveDrillOnly");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
                 .Produces<List<CaseWorkflowXPathDto>>()
                 .WithName("CaseWorkflowXPathList");
 
+            group.MapGet("Fields/{caseWorkflowId:int}", FieldsAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
+                .Produces<List<CaseWorkflowXPathFieldDto>>()
+                .WithName("CaseWorkflowXPathFields");
+
+            group.MapPost("Preview", PreviewAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
+                .Produces<CaseWorkflowXPathPreviewDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NoContent)
+                .WithName("CaseWorkflowXPathPreview");
+
             group.MapGet("ByCasesWorkflowId/{casesWorkflowId:int}", GetByCaseWorkflowIdAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
                 .Produces<List<CaseWorkflowXPathDto>>()
                 .WithName("CaseWorkflowXPathListByWorkflow");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
                 .Produces<CaseWorkflowXPathDto>()
                 .WithName("CaseWorkflowXPathGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
                 .Produces<CaseWorkflowXPathDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("CaseWorkflowXPathCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
                 .Produces<CaseWorkflowXPathDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowXPathUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(CaseWorkflowXPathService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowXPathDelete");
+        }
+
+        private static async Task<IResult> FieldsAsync(int caseWorkflowId, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CaseWorkflowXPathService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.FieldsAsync(caseWorkflowId, token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/Fields: unexpected failure user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> PreviewAsync([FromBody] CaseWorkflowXPathPreviewRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await CaseWorkflowXPathService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.PreviewAsync(request, token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.NoContent();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/Preview: unexpected failure user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
         }
 
         private static async Task<IResult> GetByCasesWorkflowIdActiveOnlyAsync(int id, HttpContext httpContext,
@@ -484,6 +587,21 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

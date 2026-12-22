@@ -82,7 +82,7 @@ namespace Jube.Test.AdvancedAnalytics.Repository
         }
 
         [Fact]
-        public async Task ExpiredEntryLooksLikeNotFoundAndIsRemovedByCleanupAsync()
+        public async Task ExpiredEntryLooksLikeNotFoundAndIsLogicallyDeletedByCleanupAsync()
         {
             var (data, rows, columns) = Packed(1, 2, 3);
             var put = await ForTenant(TenantA).PutAsync(data, rows, columns);
@@ -98,11 +98,18 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             var removed = await ForTenant(TenantA).DeleteExpiredAsync();
 
             removed.Should().BeGreaterThanOrEqualTo(1);
-            Db.AdvancedAnalyticsCache.Count(w => w.Guid == put.Guid).Should().Be(0);
+            Db.AdvancedAnalyticsCache.Count(w => w.Guid == put.Guid && w.Deleted == 0).Should().Be(0);
+
+            var kept = Db.AdvancedAnalyticsCache.Single(w => w.Guid == put.Guid);
+
+            kept.Deleted.Should().Be(1);
+            kept.DeletedDate.Should().NotBeNull();
+            kept.DeletedUser.Should().Be("Expiry");
+            kept.Data.Should().BeEmpty();
         }
 
         [Fact]
-        public async Task TenantCleanupLeavesOtherTenantsExpiredRowsAndAllTenantsCleanupRemovesThemAsync()
+        public async Task TenantCleanupLeavesOtherTenantsExpiredRowsAndAllTenantsCleanupLogicallyDeletesThemAsync()
         {
             var (data, rows, columns) = Packed(1);
             var a = await ForTenant(TenantA).PutAsync(data, rows, columns);
@@ -114,12 +121,13 @@ namespace Jube.Test.AdvancedAnalytics.Repository
 
             await ForTenant(TenantA).DeleteExpiredAsync();
 
-            Db.AdvancedAnalyticsCache.Count(w => w.Guid == a.Guid).Should().Be(0);
-            Db.AdvancedAnalyticsCache.Count(w => w.Guid == b.Guid).Should().Be(1);
+            Db.AdvancedAnalyticsCache.Count(w => w.Guid == a.Guid && w.Deleted == 0).Should().Be(0);
+            Db.AdvancedAnalyticsCache.Count(w => w.Guid == b.Guid && w.Deleted == 0).Should().Be(1);
 
             await ForTenant(TenantA).DeleteExpiredAllTenantsAsync();
 
-            Db.AdvancedAnalyticsCache.Count(w => w.Guid == b.Guid).Should().Be(0);
+            Db.AdvancedAnalyticsCache.Count(w => w.Guid == b.Guid && w.Deleted == 0).Should().Be(0);
+            Db.AdvancedAnalyticsCache.Count(w => w.Guid == b.Guid && w.Deleted == 1).Should().Be(1);
         }
 
         [Fact]

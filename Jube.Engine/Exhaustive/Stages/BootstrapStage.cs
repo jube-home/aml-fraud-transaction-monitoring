@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Analytics.Preparation;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Jube.Analytics.Bootstrap;
 using Jube.Engine.Exhaustive.Stages.Models;
 using log4net;
 
@@ -22,7 +22,7 @@ namespace Jube.Engine.Exhaustive.Stages
 {
     internal class BootstrapStage(ILog log, Random seeded)
     {
-        internal const string Method = "DVineCopula";
+        internal const string Method = MinorityBootstrapper.Method;
 
         internal async Task<bool> ExecuteAsync(InstanceRun run)
         {
@@ -42,86 +42,42 @@ namespace Jube.Engine.Exhaustive.Stages
                 return true;
             }
 
-            var positiveIndices = Enumerable.Range(0, outputs.Length).Where(i => outputs[i] > 0.5).ToArray();
-            var negativeIndices = Enumerable.Range(0, outputs.Length).Where(i => outputs[i] <= 0.5).ToArray();
-
-            var minorityLabel = positiveIndices.Length <= negativeIndices.Length ? 1d : 0d;
-            var minorityIndices = minorityLabel > 0.5 ? positiveIndices : negativeIndices;
-
             var targetPerClass = run.BootstrapTargetPerClass;
+            var result = MinorityBootstrapper.Sample(data, outputs, targetPerClass, seeded);
 
-            if (minorityIndices.Length >= targetPerClass || minorityIndices.Length < 2)
+            if (result.Skipped)
             {
-                if (log.IsInfoEnabled)
+                switch (result.SkipReason)
                 {
-                    log.Info(
-                        $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} has " +
-                        $"{minorityIndices.Length} minority class rows against a target of {targetPerClass}; " +
-                        "bootstrapping is not required.");
-                }
-
-                return true;
-            }
-
-            var deficit = targetPerClass - minorityIndices.Length;
-
-            if (log.IsInfoEnabled)
-            {
-                log.Info(
-                    $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} has only " +
-                    $"{minorityIndices.Length} minority class rows against a target of {targetPerClass}; " +
-                    $"fitting a vine copula on the minority class to synthesise {deficit} additional training rows.");
-            }
-
-            var minorityColumns = new double[variableCount][];
-
-            for (var v = 0; v < variableCount; v++)
-            {
-                var column = minorityIndices.Select(i => data[i][v]).ToArray();
-
-                var finite = column.Where(double.IsFinite).ToArray();
-
-                if (finite.Length != column.Length)
-                {
-                    var fillValue = finite.Length > 0 ? finite.Average() : 0d;
-
-                    for (var r = 0; r < column.Length; r++)
-                    {
-                        if (!double.IsFinite(column[r]))
+                    case "FitFailed":
+                        log.Error(
+                            $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} could not " +
+                            $"fit a bootstrap vine copula on the minority class as {result.Failure}; proceeding without bootstrapping.");
+                        break;
+                    case "NonFinite":
+                        log.Error(
+                            $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} bootstrap " +
+                            "vine copula sampled non-finite values (likely a zero-variance minority column); " +
+                            "proceeding without bootstrapping.");
+                        break;
+                    default:
+                        if (log.IsInfoEnabled)
                         {
-                            column[r] = fillValue;
+                            log.Info(
+                                $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} has " +
+                                $"{result.MinorityRows} minority class rows against a target of {targetPerClass}; " +
+                                "bootstrapping is not required.");
                         }
-                    }
+
+                        break;
                 }
 
-                minorityColumns[v] = column;
-            }
-
-            double[][] synthetic;
-
-            try
-            {
-                var vine = DVineCopula.Fit(minorityColumns);
-                synthetic = vine.Sample(deficit, new Random(seeded.Next()));
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                log.Error(
-                    $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} could not " +
-                    $"fit a bootstrap vine copula on the minority class as {ex}; proceeding without bootstrapping.");
-
                 return true;
             }
 
-            if (synthetic.Any(row => row.Any(value => double.IsNaN(value) || double.IsInfinity(value))))
-            {
-                log.Error(
-                    $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} bootstrap " +
-                    "vine copula sampled non-finite values (likely a zero-variance minority column); " +
-                    "proceeding without bootstrapping.");
-
-                return true;
-            }
+            var synthetic = result.Rows;
+            var deficit = synthetic.Length;
+            var minorityLabel = result.Label;
 
             run.SyntheticData = synthetic;
             run.SyntheticOutputs = [.. Enumerable.Repeat(minorityLabel, deficit)];

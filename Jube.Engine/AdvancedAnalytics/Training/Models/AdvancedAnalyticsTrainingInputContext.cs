@@ -31,5 +31,6 @@ namespace Jube.Engine.AdvancedAnalytics.Training.Models
         public required int VariableCount { get; init; }
         public required AdvancedAnalyticsTrainingSettings Settings { get; init; }
         public DateTime UtcNow { get; init; } = DateTime.UtcNow;
+        public AdvancedAnalyticsPartition Partition { get; init; }
     }
 }

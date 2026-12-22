@@ -122,7 +122,7 @@ namespace Accord.Math.Optimization
                                 x[i - 1 + _x_offset] = l[i - 1 + _l_offset];
                             }
 
-                            nbdd = nbdd + 1;
+                            nbdd += 1;
                         }
                         else if (nbd[i - 1 + _nbd_offset] >= 2
                                  && x[i - 1 + _x_offset] >= u[i - 1 + _u_offset])
@@ -133,7 +133,7 @@ namespace Accord.Math.Optimization
                                 x[i - 1 + _x_offset] = u[i - 1 + _u_offset];
                             }
 
-                            nbdd = nbdd + 1;
+                            nbdd += 1;
                         }
                     }
                 }
@@ -291,7 +291,7 @@ namespace Accord.Math.Optimization
 
             if (job % 100 / 10 != 0)
             {
-                Case = Case + 2;
+                Case += 2;
             }
 
             {
@@ -317,8 +317,7 @@ namespace Accord.Math.Optimization
             // solve t*x=b for t lower triangular
             //
 
-            b[1 - 1 + _b_offset] = b[1 - 1 + _b_offset]
-                                   / t[1 - 1 + (1 - 1) * ldt + _t_offset];
+            b[1 - 1 + _b_offset] /= t[1 - 1 + (1 - 1) * ldt + _t_offset];
 
             if (n < 2)
             {
@@ -332,8 +331,8 @@ namespace Accord.Math.Optimization
                     daxpy(n - j + 1, temp, t, j - 1 + (j - 1
                                                          - 1) * ldt + _t_offset, 1, b, j - 1 + _b_offset,
                         1);
-                    b[j - 1 + _b_offset] = b[j - 1 + _b_offset] / t[j - 1
-                                                                    + (j - 1) * ldt + _t_offset];
+                    b[j - 1 + _b_offset] /= t[j - 1
+                                              + (j - 1) * ldt + _t_offset];
                 }
             }
             return;
@@ -343,8 +342,7 @@ namespace Accord.Math.Optimization
             // 
             L50:
 
-            b[n - 1 + _b_offset] = b[n - 1 + _b_offset]
-                                   / t[n - 1 + (n - 1) * ldt + _t_offset];
+            b[n - 1 + _b_offset] /= t[n - 1 + (n - 1) * ldt + _t_offset];
 
             if (n < 2)
             {
@@ -360,8 +358,7 @@ namespace Accord.Math.Optimization
                         t, 1 - 1 + (j + 1 - 1) * ldt + _t_offset, 1,
                         b, 1 - 1 + _b_offset, 1);
 
-                    b[j - 1 + _b_offset] = b[j - 1 + _b_offset]
-                                           / t[j - 1 + (j - 1) * ldt + _t_offset];
+                    b[j - 1 + _b_offset] /= t[j - 1 + (j - 1) * ldt + _t_offset];
                 }
             }
 
@@ -370,8 +367,7 @@ namespace Accord.Math.Optimization
             // solve trans(t)*x=b for t lower triangular.
             // 
             L80:
-            b[n - 1 + _b_offset] = b[n - 1 + _b_offset]
-                                   / t[n - 1 + (n - 1) * ldt + _t_offset];
+            b[n - 1 + _b_offset] /= t[n - 1 + (n - 1) * ldt + _t_offset];
 
             if (n < 2)
             {
@@ -382,12 +378,11 @@ namespace Accord.Math.Optimization
                 for (jj = 2; jj <= n; jj++)
                 {
                     j = n - jj + 1;
-                    b[j - 1 + _b_offset] = b[j - 1 + _b_offset]
-                                           - ddot(jj - 1, t, j + 1 - 1 + (j - 1) * ldt + _t_offset,
-                                               1, b, j + 1 - 1 + _b_offset, 1);
+                    b[j - 1 + _b_offset] -= ddot(jj - 1, t, j + 1 - 1 + (j - 1) * ldt + _t_offset,
+                        1, b, j + 1 - 1 + _b_offset, 1);
 
-                    b[j - 1 + _b_offset] = b[j - 1 + _b_offset] / t[j - 1
-                                                                    + (j - 1) * ldt + _t_offset];
+                    b[j - 1 + _b_offset] /= t[j - 1
+                                              + (j - 1) * ldt + _t_offset];
                 }
             }
             return;
@@ -396,8 +391,7 @@ namespace Accord.Math.Optimization
             // solve trans(t)*x=b for t upper triangular.
             // 
             L110:
-            b[1 - 1 + _b_offset] = b[1 - 1 + _b_offset]
-                                   / t[1 - 1 + (1 - 1) * ldt + _t_offset];
+            b[1 - 1 + _b_offset] /= t[1 - 1 + (1 - 1) * ldt + _t_offset];
 
             if (n < 2)
             {
@@ -407,12 +401,10 @@ namespace Accord.Math.Optimization
             {
                 for (j = 2; j <= n; j++)
                 {
-                    b[j - 1 + _b_offset] = b[j - 1 + _b_offset]
-                                           - ddot(j - 1, t, 1 - 1 + (j - 1) * ldt + _t_offset,
-                                               1, b, 1 - 1 + _b_offset, 1);
+                    b[j - 1 + _b_offset] -= ddot(j - 1, t, 1 - 1 + (j - 1) * ldt + _t_offset,
+                        1, b, 1 - 1 + _b_offset, 1);
 
-                    b[j - 1 + _b_offset] = b[j - 1 + _b_offset]
-                                           / t[j - 1 + (j - 1) * ldt + _t_offset];
+                    b[j - 1 + _b_offset] /= t[j - 1 + (j - 1) * ldt + _t_offset];
                 }
             }
         }
@@ -509,8 +501,8 @@ namespace Accord.Math.Optimization
                     {
                         for (k = 1; k <= i - 1; k++)
                         {
-                            sum = sum + sy[i - 1 + (k - 1) * m
-                                                 + _sy_offset] * v[k - 1 + _v_offset] / sy[k - 1
+                            sum += sy[i - 1 + (k - 1) * m
+                                            + _sy_offset] * v[k - 1 + _v_offset] / sy[k - 1
                                 + (k - 1) * m + _sy_offset];
                         }
                     }
@@ -570,12 +562,12 @@ namespace Accord.Math.Optimization
                     {
                         for (k = i + 1; k <= col; k++)
                         {
-                            sum = sum + sy[k - 1 + (i - 1) * m + _sy_offset]
-                                * p[col + k - 1 + _p_offset] /
-                                sy[i - 1 + (i - 1) * m + _sy_offset];
+                            sum += sy[k - 1 + (i - 1) * m + _sy_offset]
+                                   * p[col + k - 1 + _p_offset] /
+                                   sy[i - 1 + (i - 1) * m + _sy_offset];
                         }
                     }
-                    p[i - 1 + _p_offset] = p[i - 1 + _p_offset] + sum;
+                    p[i - 1 + _p_offset] += sum;
                 }
             }
         }
@@ -885,20 +877,16 @@ namespace Accord.Math.Optimization
                     else
                     {
                         d[i - 1 + _d_offset] = neggi;
-                        f1 = f1 - neggi * neggi;
+                        f1 -= neggi * neggi;
 
                         // calculate p := p - W'e_i* (g_i).
                         {
                             for (j = 1; j <= col; j++)
                             {
-                                p[j - 1 + _p_offset] = p[j - 1
-                                                         + _p_offset] +
-                                                       wy[i - 1 + (pointr - 1) * n + _wy_offset] *
-                                                       neggi;
-                                p[col + j - 1 + _p_offset] = p[col + j - 1
-                                                               + _p_offset] +
-                                                             ws[i - 1 + (pointr - 1) * n + _ws_offset] *
-                                                             neggi;
+                                p[j - 1 + _p_offset] += wy[i - 1 + (pointr - 1) * n + _wy_offset] *
+                                                        neggi;
+                                p[col + j - 1 + _p_offset] += ws[i - 1 + (pointr - 1) * n + _ws_offset] *
+                                                              neggi;
                                 pointr = pointr % m + 1;
                             }
                         }
@@ -907,7 +895,7 @@ namespace Accord.Math.Optimization
                         {
                             // x(i) + d(i) is bounded; compute t(i).
 
-                            nbreak = nbreak + 1;
+                            nbreak += 1;
                             iorder[nbreak - 1 + _iorder_offset] = i;
                             t[nbreak - 1 + _t_offset] = tl / -neggi;
                             if (nbreak == 1 || t[nbreak - 1 + _t_offset] < bkmin)
@@ -920,7 +908,7 @@ namespace Accord.Math.Optimization
                         {
                             // x(i) + d(i) is bounded; compute t(i).
 
-                            nbreak = nbreak + 1;
+                            nbreak += 1;
                             iorder[nbreak - 1 + _iorder_offset] = i;
                             t[nbreak - 1 + _t_offset] = tu / neggi;
                             if (nbreak == 1 || t[nbreak - 1 + _t_offset] < bkmin)
@@ -932,7 +920,7 @@ namespace Accord.Math.Optimization
                         else
                         {
                             // x(i) + d(i) is not bounded.
-                            nfree = nfree - 1;
+                            nfree -= 1;
                             iorder[nfree - 1 + _iorder_offset] = i;
                             if (System.Math.Abs(neggi) > 0.0)
                             {
@@ -989,7 +977,7 @@ namespace Accord.Math.Optimization
                     return;
                 }
 
-                f2 = f2 - ddot(col2, v, _v_offset, 1, p, _p_offset, 1);
+                f2 -= ddot(col2, v, _v_offset, 1, p, _p_offset, 1);
             }
 
             var dtm = -(f1 / f2);
@@ -1079,9 +1067,9 @@ namespace Accord.Math.Optimization
             // Otherwise fix one variable and
             //   reset the corresponding component of d to zero.
             // 
-            tsum = tsum + dt;
-            nleft = nleft - 1;
-            iter = iter + 1;
+            tsum += dt;
+            nleft -= 1;
+            iter += 1;
             var dibp = d[ibp - 1 + _d_offset];
             d[ibp - 1 + _d_offset] = 0.0;
 
@@ -1114,7 +1102,7 @@ namespace Accord.Math.Optimization
             // 
             // Update the derivative information.
             // 
-            nseg = nseg + 1;
+            nseg += 1;
             var dibp2 = System.Math.Pow(dibp, 2);
 
             // 
@@ -1123,7 +1111,7 @@ namespace Accord.Math.Optimization
             // temporarily set f1 and f2 for col=0.
             //
             f1 = f1 + dt * f2 + dibp2 - theta * dibp * zibp;
-            f2 = f2 - theta * dibp2;
+            f2 -= theta * dibp2;
             // 
             if (col > 0)
             {
@@ -1164,7 +1152,7 @@ namespace Accord.Math.Optimization
                 daxpy(col2, -dibp, wbp, _wbp_offset, 1, p, _p_offset, 1);
 
                 // complete updating f1 and f2 while col > 0.
-                f1 = f1 + dibp * wmc;
+                f1 += dibp * wmc;
                 f2 = f2 + 2.0e0 * dibp * wmp - dibp2 * wmw;
             }
 
@@ -1207,7 +1195,7 @@ namespace Accord.Math.Optimization
                 dtm = 0.0;
             }
 
-            tsum = tsum + dtm;
+            tsum += dtm;
 
             // 
             // Move free variables (i.e., the ones w/o breakpoints) and 
@@ -2370,16 +2358,14 @@ namespace Accord.Math.Optimization
 
                 // 
                 // c          put new rows in blocks (1,1), (2,1) and (2,2).
-                var pbegin = 1;
-                var pend = nsub;
+                const int pbegin = 1;
                 var dbegin = nsub + 1;
-                var dend = n;
                 iy = col;
                 is2 = m + col;
                 ipntr = head + col - 1;
                 if (ipntr > m)
                 {
-                    ipntr = ipntr - m;
+                    ipntr -= m;
                 }
 
                 jpntr = head;
@@ -2393,21 +2379,21 @@ namespace Accord.Math.Optimization
 
                         // c             compute element jy of row 'col' of Y'ZZ'Y
                         {
-                            for (k = pbegin; k <= pend; k++)
+                            for (k = pbegin; k <= nsub; k++)
                             {
                                 k1 = ind[k - 1 + _ind_offset];
-                                temp1 = temp1 + wy[k1 - 1 + (ipntr - 1)
+                                temp1 += wy[k1 - 1 + (ipntr - 1)
                                     * n + _wy_offset] * wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
                             }
                         }
                         // c             compute elements jy of row 'col' of L_a and S'AA'S
                         {
-                            for (k = dbegin; k <= dend; k++)
+                            for (k = dbegin; k <= n; k++)
                             {
                                 k1 = ind[k - 1 + _ind_offset];
-                                temp2 = temp2 + ws[k1 - 1 + (ipntr - 1)
+                                temp2 += ws[k1 - 1 + (ipntr - 1)
                                     * n + _ws_offset] * ws[k1 - 1 + (jpntr - 1) * n + _ws_offset];
-                                temp3 = temp3 + ws[k1 - 1 + (ipntr - 1)
+                                temp3 += ws[k1 - 1 + (ipntr - 1)
                                     * n + _ws_offset] * wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
                             }
                         }
@@ -2425,7 +2411,7 @@ namespace Accord.Math.Optimization
                 jpntr = head + col - 1;
                 if (jpntr > m)
                 {
-                    jpntr = jpntr - m;
+                    jpntr -= m;
                 }
 
                 ipntr = head;
@@ -2436,10 +2422,10 @@ namespace Accord.Math.Optimization
                         temp3 = 0.0;
                         // c             compute element i of column 'col' of R_z
                         {
-                            for (k = pbegin; k <= pend; k++)
+                            for (k = pbegin; k <= nsub; k++)
                             {
                                 k1 = ind[k - 1 + _ind_offset];
-                                temp3 = temp3 + ws[k1 - 1 + (ipntr - 1)
+                                temp3 += ws[k1 - 1 + (ipntr - 1)
                                     * n + _ws_offset] * wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
                             }
                         }
@@ -2476,9 +2462,9 @@ namespace Accord.Math.Optimization
                                 for (k = 1; k <= nenter; k++)
                                 {
                                     k1 = indx2[k - 1 + _indx2_offset];
-                                    temp1 = temp1 + wy[k1 - 1 + (ipntr - 1)
+                                    temp1 += wy[k1 - 1 + (ipntr - 1)
                                         * n + _wy_offset] * wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
-                                    temp2 = temp2 + ws[k1 - 1 + (ipntr - 1)
+                                    temp2 += ws[k1 - 1 + (ipntr - 1)
                                         * n + _ws_offset] * ws[k1 - 1 + (jpntr - 1) * n + _ws_offset];
                                 }
                             }
@@ -2486,12 +2472,12 @@ namespace Accord.Math.Optimization
                                 for (k = ileave; k <= n; k++)
                                 {
                                     k1 = indx2[k - 1 + _indx2_offset];
-                                    temp3 = temp3 + wy[k1 - 1 + (ipntr
-                                                                 - 1) * n + _wy_offset] *
-                                        wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
-                                    temp4 = temp4 + ws[k1 - 1 + (ipntr
-                                                                 - 1) * n + _ws_offset] *
-                                        ws[k1 - 1 + (jpntr - 1) * n + _ws_offset];
+                                    temp3 += wy[k1 - 1 + (ipntr
+                                                          - 1) * n + _wy_offset] *
+                                             wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
+                                    temp4 += ws[k1 - 1 + (ipntr
+                                                          - 1) * n + _ws_offset] *
+                                             ws[k1 - 1 + (jpntr - 1) * n + _ws_offset];
                                 }
                             }
 
@@ -2523,16 +2509,16 @@ namespace Accord.Math.Optimization
                                 for (k = 1; k <= nenter; k++)
                                 {
                                     k1 = indx2[k - 1 + _indx2_offset];
-                                    temp1 = temp1 + ws[k1 - 1 + (ipntr
-                                                                 - 1) * n + _ws_offset] *
-                                        wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
+                                    temp1 += ws[k1 - 1 + (ipntr
+                                                          - 1) * n + _ws_offset] *
+                                             wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
                                 }
                             }
                             {
                                 for (k = ileave; k <= n; k++)
                                 {
                                     k1 = indx2[k - 1 + _indx2_offset];
-                                    temp3 = temp3 + ws[k1 - 1 + (ipntr - 1)
+                                    temp3 += ws[k1 - 1 + (ipntr - 1)
                                         * n + _ws_offset] * wy[k1 - 1 + (jpntr - 1) * n + _wy_offset];
                                 }
                             }
@@ -2591,9 +2577,7 @@ namespace Accord.Math.Optimization
                         }
                     }
 
-                    wn[iy - 1 + (iy - 1) * 2 * m + _wn_offset] = wn[iy - 1 + (iy - 1) * 2 * m
-                                                                           + _wn_offset] +
-                                                                 sy[iy - 1 + (iy - 1) * m + _sy_offset];
+                    wn[iy - 1 + (iy - 1) * 2 * m + _wn_offset] += sy[iy - 1 + (iy - 1) * m + _sy_offset];
                 }
             }
 
@@ -2632,11 +2616,9 @@ namespace Accord.Math.Optimization
                     {
                         for (js = is2; js <= col2; js++)
                         {
-                            wn[is2 - 1 + (js - 1) * 2 * m + _wn_offset] =
-                                wn[is2 - 1 + (js - 1) * 2 * m + _wn_offset]
-                                + ddot(col, wn, 1 - 1 + (is2 - 1) * 2 * m
-                                                      + _wn_offset, 1, wn,
-                                    1 - 1 + (js - 1) * 2 * m + _wn_offset, 1);
+                            wn[is2 - 1 + (js - 1) * 2 * m + _wn_offset] += ddot(col, wn, 1 - 1 + (is2 - 1) * 2 * m
+                                + _wn_offset, 1, wn,
+                                1 - 1 + (js - 1) * 2 * m + _wn_offset, 1);
                         }
                     }
                 }
@@ -2720,9 +2702,10 @@ namespace Accord.Math.Optimization
                             {
                                 for (var k = 1; k <= k1; k++)
                                 {
-                                    ddum = ddum + sy[i - 1 + (k - 1) * m
-                                                           + _sy_offset] * sy[j - 1 + (k - 1) * m
-                                        + _sy_offset] / sy[k - 1 + (k - 1) * m + _sy_offset];
+                                    ddum += sy[i - 1 + (k - 1) * m
+                                                     + _sy_offset] * sy[j - 1 + (k - 1) * m
+                                                                              + _sy_offset] /
+                                            sy[k - 1 + (k - 1) * m + _sy_offset];
                                 }
                             }
 
@@ -2816,7 +2799,7 @@ namespace Accord.Math.Optimization
                         // 
                         if (iwhere[k - 1 + _iwhere_offset] > 0)
                         {
-                            ileave = ileave - 1;
+                            ileave -= 1;
                             indx2[ileave - 1 + _indx2_offset] = k;
 
                             if (iprint >= 100)
@@ -2832,7 +2815,7 @@ namespace Accord.Math.Optimization
                         k = index[i - 1 + _index_offset];
                         if (iwhere[k - 1 + _iwhere_offset] <= 0)
                         {
-                            nenter = nenter + 1;
+                            nenter += 1;
                             indx2[nenter - 1 + _indx2_offset] = k;
 
 
@@ -2863,12 +2846,12 @@ namespace Accord.Math.Optimization
                 {
                     if (iwhere[i - 1 + _iwhere_offset] <= 0)
                     {
-                        nfree = nfree + 1;
+                        nfree += 1;
                         index[nfree - 1 + _index_offset] = i;
                     }
                     else
                     {
-                        iact = iact - 1;
+                        iact -= 1;
                         index[iact - 1 + _index_offset] = i;
                     }
                 }
@@ -2991,7 +2974,7 @@ namespace Accord.Math.Optimization
                 {
                     if (t[j + 1 - 1 + _t_offset] < t[j - 1 + _t_offset])
                     {
-                        j = j + 1;
+                        j += 1;
                     }
 
                     if (t[j - 1 + _t_offset] < ddum)
@@ -3169,8 +3152,8 @@ namespace Accord.Math.Optimization
                 && !csave.StartsWith("WARN", StringComparison.OrdinalIgnoreCase))
             {
                 task = "FG_LNSRCH";
-                ifun = ifun + 1;
-                nfgv = nfgv + 1;
+                ifun += 1;
+                nfgv += 1;
                 iback = ifun - 1;
                 if (stp == 1.0)
                 {
@@ -3452,7 +3435,7 @@ namespace Accord.Math.Optimization
             double dtd;
             double epsmch;
             double cpu1;
-            var cpu2 = 0.0d;
+            const double cpu2 = 0.0d;
             double cachyt;
             double sbtime;
             double lnscht;
@@ -3719,7 +3702,7 @@ namespace Accord.Math.Optimization
             }
 
             cachyt = cachyt + cpu2 - cpu1;
-            nintol = nintol + nseg;
+            nintol += nseg;
 
             // 
             // Count the entering and leaving variables for iter > 0; 
@@ -3867,13 +3850,13 @@ namespace Accord.Math.Optimization
                         info = -9;
 
                         // restore the actual number of f and g evaluations etc.
-                        nfgv = nfgv - 1;
-                        ifun = ifun - 1;
-                        iback = iback - 1;
+                        nfgv -= 1;
+                        ifun -= 1;
+                        iback -= 1;
                     }
 
                     task = "ABNORMAL_TERMINATION_IN_LNSRCH";
-                    iter = iter + 1;
+                    iter += 1;
 
                     goto L999;
                 }
@@ -3887,7 +3870,7 @@ namespace Accord.Math.Optimization
 
                 if (info == 0)
                 {
-                    nfgv = nfgv - 1;
+                    nfgv -= 1;
                 }
 
                 info = 0;
@@ -3907,7 +3890,7 @@ namespace Accord.Math.Optimization
             }
             // calculate and print out the quantities related to the new X.
 
-            iter = iter + 1;
+            iter += 1;
 
             // 
             // Compute the infinity norm of the projected (-)gradient.
@@ -3980,7 +3963,7 @@ namespace Accord.Math.Optimization
             if (dr <= epsmch * ddum)
             {
                 // skip the L-BFGS update.
-                nskip = nskip + 1;
+                nskip += 1;
                 updatd = false;
 
 
@@ -4001,7 +3984,7 @@ namespace Accord.Math.Optimization
             // cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
             // 
             updatd = true;
-            iupdat = iupdat + 1;
+            iupdat += 1;
 
             // 
             // c     Update matrices WS and WY and form the middle matrix in B.
@@ -4815,9 +4798,9 @@ namespace Accord.Math.Optimization
                         for (var j = 1; j <= nsub; j++)
                         {
                             k = ind[j - 1 + _ind_offset];
-                            temp1 = temp1 + wy[k - 1 + (pointr - 1)
+                            temp1 += wy[k - 1 + (pointr - 1)
                                 * n + _wy_offset] * d[j - 1 + _d_offset];
-                            temp2 = temp2 + ws[k - 1 + (pointr - 1)
+                            temp2 += ws[k - 1 + (pointr - 1)
                                 * n + _ws_offset] * d[j - 1 + _d_offset];
                         }
                     }
@@ -4953,8 +4936,8 @@ namespace Accord.Math.Optimization
             {
                 for (i = 1; i <= n; i++)
                 {
-                    dd_p = dd_p + (x[i - 1 + _x_offset]
-                                   - xx[i - 1 + _xx_offset]) * gg[i - 1 + _gg_offset];
+                    dd_p += (x[i - 1 + _x_offset]
+                             - xx[i - 1 + _xx_offset]) * gg[i - 1 + _gg_offset];
                 }
             }
 
@@ -5037,7 +5020,7 @@ namespace Accord.Math.Optimization
                 for (i = 1; i <= nsub; i++)
                 {
                     k = ind[i - 1 + _ind_offset];
-                    x[k - 1 + _x_offset] = x[k - 1 + _x_offset] + alpha * d[i - 1 + _d_offset];
+                    x[k - 1 + _x_offset] += alpha * d[i - 1 + _d_offset];
                 }
             }
 
@@ -5122,9 +5105,9 @@ namespace Accord.Math.Optimization
                                                            + _a_offset, 1, a,
                                         1 - 1 + (j - 1) * lda + _a_offset, 1);
 
-                            t = t / a[k - 1 + (k - 1) * lda + _a_offset];
+                            t /= a[k - 1 + (k - 1) * lda + _a_offset];
                             a[k - 1 + (j - 1) * lda + _a_offset] = t;
-                            s = s + t * t;
+                            s += t * t;
                         }
                     }
 
@@ -5219,7 +5202,7 @@ namespace Accord.Math.Optimization
             L40:
             var mp1 = m + 1;
             {
-                var _i_inc = 5;
+                const int _i_inc = 5;
                 for (i = mp1; i <= n; i += _i_inc)
                 {
                     dx[i - 1 + _dx_offset] = da * dx[i - 1 + _dx_offset];
@@ -5284,9 +5267,9 @@ namespace Accord.Math.Optimization
             {
                 for (i = 1; i <= n; i++)
                 {
-                    dtemp = dtemp + dx[ix - 1 + _dx_offset] * dy[iy - 1 + _dy_offset];
-                    ix = ix + incx;
-                    iy = iy + incy;
+                    dtemp += dx[ix - 1 + _dx_offset] * dy[iy - 1 + _dy_offset];
+                    ix += incx;
+                    iy += incy;
                 }
             }
             ddot = dtemp;
@@ -5309,7 +5292,7 @@ namespace Accord.Math.Optimization
             {
                 for (i = 1; i <= m; i++)
                 {
-                    dtemp = dtemp + dx[i - 1 + _dx_offset] * dy[i - 1 + _dy_offset];
+                    dtemp += dx[i - 1 + _dx_offset] * dy[i - 1 + _dy_offset];
                 }
             }
 
@@ -5321,7 +5304,7 @@ namespace Accord.Math.Optimization
             L40:
             var mp1 = m + 1;
             {
-                var _i_inc = 5;
+                const int _i_inc = 5;
                 for (i = mp1; i <= n; i += _i_inc)
                 {
                     dtemp = dtemp + dx[i - 1 + _dx_offset] * dy[i - 1
@@ -5373,8 +5356,8 @@ namespace Accord.Math.Optimization
                 for (i = 1; i <= n; i++)
                 {
                     dy[iy - 1 + _dy_offset] = dx[ix - 1 + _dx_offset];
-                    ix = ix + incx;
-                    iy = iy + incy;
+                    ix += incx;
+                    iy += incy;
                 }
             }
             return;
@@ -5405,7 +5388,7 @@ namespace Accord.Math.Optimization
             L40:
             var mp1 = m + 1;
             {
-                var _i_inc = 7;
+                const int _i_inc = 7;
                 for (i = mp1; i <= n; i += _i_inc)
                 {
                     dy[i - 1 + _dy_offset] = dx[i - 1 + _dx_offset];
@@ -5470,8 +5453,7 @@ namespace Accord.Math.Optimization
                     {
                         for (i = 1; i <= m; i++)
                         {
-                            dy[i - 1 + _dy_offset] = dy[i - 1 + _dy_offset]
-                                                     + da * dx[i - 1 + _dx_offset];
+                            dy[i - 1 + _dy_offset] += da * dx[i - 1 + _dx_offset];
                         }
                     }
                 }
@@ -5483,17 +5465,13 @@ namespace Accord.Math.Optimization
 
                 var mp1 = m + 1;
                 {
-                    var _i_inc = 4;
+                    const int _i_inc = 4;
                     for (i = mp1; i <= n; i += _i_inc)
                     {
-                        dy[i - 1 + _dy_offset] = dy[i - 1 + _dy_offset]
-                                                 + da * dx[i - 1 + _dx_offset];
-                        dy[i + 1 - 1 + _dy_offset] = dy[i + 1 - 1 + _dy_offset]
-                                                     + da * dx[i + 1 - 1 + _dx_offset];
-                        dy[i + 2 - 1 + _dy_offset] = dy[i + 2 - 1 + _dy_offset]
-                                                     + da * dx[i + 2 - 1 + _dx_offset];
-                        dy[i + 3 - 1 + _dy_offset] = dy[i + 3 - 1 + _dy_offset]
-                                                     + da * dx[i + 3 - 1 + _dx_offset];
+                        dy[i - 1 + _dy_offset] += da * dx[i - 1 + _dx_offset];
+                        dy[i + 1 - 1 + _dy_offset] += da * dx[i + 1 - 1 + _dx_offset];
+                        dy[i + 2 - 1 + _dy_offset] += da * dx[i + 2 - 1 + _dx_offset];
+                        dy[i + 3 - 1 + _dy_offset] += da * dx[i + 3 - 1 + _dx_offset];
                     }
                 }
             }
@@ -5518,10 +5496,9 @@ namespace Accord.Math.Optimization
                 {
                     for (i = 1; i <= n; i++)
                     {
-                        dy[iy - 1 + _dy_offset] = dy[iy - 1 + _dy_offset]
-                                                  + da * dx[ix - 1 + _dx_offset];
-                        ix = ix + incx;
-                        iy = iy + incy;
+                        dy[iy - 1 + _dy_offset] += da * dx[ix - 1 + _dx_offset];
+                        ix += incx;
+                        iy += incy;
                     }
                 }
             }

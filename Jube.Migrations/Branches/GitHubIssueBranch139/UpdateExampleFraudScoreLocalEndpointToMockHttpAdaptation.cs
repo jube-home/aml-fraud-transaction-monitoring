@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107240000)]
-    public class UpdateExampleFraudScoreLocalEndpointToMockHttpAdaptation : Migration
+    public class UpdateExampleFraudScoreLocalEndpointToMockHttpAdaptation : AnnouncedMigration
     {
         private const string OldHttpEndpoint = "/api/invoke/ExampleFraudScoreLocalEndpoint";
         private const string NewHttpEndpoint = "/api/MockHttpAdaptation/BayesianNetworkBootstrapStrength";

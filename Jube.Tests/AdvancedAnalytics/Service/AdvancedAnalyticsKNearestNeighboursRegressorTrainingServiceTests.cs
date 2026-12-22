@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Repository;
@@ -26,7 +27,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
 using Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models;
-using Jube.Service.Repository.AdvancedAnalyticsModel.Models;
+using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Service
 {
@@ -82,7 +83,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var submission = await service.SubmitTrainingAsync(
                 new AdvancedAnalyticsKNearestNeighboursRegressorTrainingDto
                 {
-                    AdvancedAnalyticsInstanceId = instance.Id,
+                    AskJoobyAnalyticsInstanceId = instance.Id,
                     ModelName = modelName,
                     VariableNames = names,
                     ProcessingTypeIds = [1, 1],
@@ -106,7 +107,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsKNearestNeighboursRegressorTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var executed = await executor.ExecuteAsync(run, arguments, default);
+            var executed = await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Result.Should().NotBeNull();
@@ -115,7 +116,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             executed.CreatedModel.Should().BeTrue();
             executed.Version.Should().NotBeNull();
 
-            var versionRow = await new AdvancedAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted)
+            var versionRow = await new AskJoobyAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted)
                 .GetByRunIdAsync(submission.RunId);
             versionRow.Should().NotBeNull();
 

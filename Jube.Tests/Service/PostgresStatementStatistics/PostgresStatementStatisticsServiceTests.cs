@@ -108,10 +108,20 @@ namespace Jube.Test.Service.PostgresStatementStatistics
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
             var serviceB = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var resultA = await serviceA.ListAsync();
-            var resultB = await serviceB.ListAsync();
+            var agreed = false;
+            long totalA = 0;
+            long totalB = 0;
 
-            resultA.Total.Should().Be(resultB.Total);
+            for (var attempt = 0; attempt < 10 && !agreed; attempt++)
+            {
+                totalA = (await serviceA.ListAsync()).Total;
+                totalB = (await serviceB.ListAsync()).Total;
+                agreed = totalA == totalB;
+            }
+
+            agreed.Should().BeTrue(
+                "the statement statistics are one set for the whole database, so two reads agree whenever no statement was recorded or evicted between them, and {0} then {1} never agreed in ten attempts",
+                totalA, totalB);
         }
 
         [Fact]

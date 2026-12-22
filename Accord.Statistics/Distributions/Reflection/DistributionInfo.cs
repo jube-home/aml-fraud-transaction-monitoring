@@ -63,7 +63,8 @@ namespace Accord.Statistics.Distributions.Reflection
 #else
             if (!baseType.IsAssignableFrom(type) || type.IsAbstract || type.IsInterface)
             {
-                throw new ArgumentException("The type must be a concrete class implementing IDistribution.", "type");
+                throw new ArgumentException("The type must be a concrete class implementing IDistribution.",
+                    nameof(type));
             }
 #endif
             DistributionType = type;
@@ -90,10 +91,7 @@ namespace Accord.Statistics.Distributions.Reflection
         {
             get
             {
-                if (isBuildable == null)
-                {
-                    isBuildable = GetConstructors().Any(x => x.IsBuildable);
-                }
+                isBuildable ??= GetConstructors().Any(x => x.IsBuildable);
 
                 return isBuildable.Value;
             }
@@ -187,7 +185,7 @@ namespace Accord.Statistics.Distributions.Reflection
             }
 #endif
 
-            return constructors.ToArray();
+            return [.. constructors];
         }
 
         /// <summary>
@@ -293,7 +291,7 @@ namespace Accord.Statistics.Distributions.Reflection
                 baseType.IsAssignableFrom(p) && !p.IsAbstract && !p.IsInterface);
 #endif
 
-            return distributions.ToArray();
+            return [.. distributions];
         }
 
         /// <summary>

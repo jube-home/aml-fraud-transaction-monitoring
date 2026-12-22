@@ -133,7 +133,7 @@ namespace Jube.Test.AskJooby
             var withDatabase = AgentDefinitions.CountAvailableTools(_ => true, true);
             var withoutDatabase = AgentDefinitions.CountAvailableTools(_ => true, false);
 
-            (withDatabase - withoutDatabase).Should().Be(16);
+            (withDatabase - withoutDatabase).Should().Be(19);
         }
 
         [Fact]

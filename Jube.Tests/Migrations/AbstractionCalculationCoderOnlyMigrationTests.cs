@@ -106,10 +106,10 @@ namespace Jube.Test.Migrations
         {
             var plan = Migration.Plan(
             [
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(1, 3, "Refunds Sum", "Total Sales Sum"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(2, 1, "Bad-Name", "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(3, 4, null, "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(4, 2, "A", "B")
+                new Migration.Row(1, 3, "Refunds Sum", "Total Sales Sum"),
+                new Migration.Row(2, 1, "Bad-Name", "Right"),
+                new Migration.Row(3, 4, null, "Right"),
+                new Migration.Row(4, 2, "A", "B")
             ]);
 
             plan.Should().HaveCount(4);
@@ -179,9 +179,9 @@ namespace Jube.Test.Migrations
         {
             var plan = Migration.Plan(
             [
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(1, 5, "Left", "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(2, null, "Left", "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(3, 0, "Left", "Right")
+                new Migration.Row(1, 5, "Left", "Right"),
+                new Migration.Row(2, null, "Left", "Right"),
+                new Migration.Row(3, 0, "Left", "Right")
             ]);
 
             plan.Should().BeEmpty();
@@ -200,7 +200,7 @@ namespace Jube.Test.Migrations
                 typeof(MigrationAttribute))!;
 
             attribute.Version.Should().Be(20260921130000);
-            typeof(Migration).GetMethod("Down")!.DeclaringType.Should().Be(typeof(Migration));
+            typeof(Migration).GetMethod("Down")!.DeclaringType.Should().Be<Migration>();
         }
 
         private static Calculation.Match CompileScript(string scriptText, params string[] abstractionNames)
@@ -222,7 +222,8 @@ namespace Jube.Test.Migrations
             rule = parser.WrapAbstractionCalculation(rule, true);
 
             var references = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location) &&
+                            a.GetName().Name?.EndsWith(".resources", StringComparison.Ordinal) != true)
                 .Select(a => a.Location)
                 .ToArray();
 
@@ -246,7 +247,7 @@ namespace Jube.Test.Migrations
 
             return match(new DictionaryNoBoxing<string>(), new PooledDictionary<string, double>(), dictionary,
                 new Dictionary<string, List<string>>(), new PooledDictionary<string, double>(),
-                new PooledDictionary<string, double>(), new PooledDictionary<string, double>(), TestLog.NoOp);
+                new PooledDictionary<string, double>(), new PooledDictionary<string, double>(), null, TestLog.NoOp);
         }
 
         private static Calculation.Match Migrated(int typeId, string left, string right)

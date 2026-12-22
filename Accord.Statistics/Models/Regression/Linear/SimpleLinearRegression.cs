@@ -119,10 +119,10 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length > 1)
             {
-                throw new ArgumentException("Simple regression supports only one-length input vectors", "inputs");
+                throw new ArgumentException("Simple regression supports only one-length input vectors", nameof(inputs));
             }
 
-            return new[] { Compute(inputs[0]) };
+            return [Compute(inputs[0])];
         }
 #pragma warning restore 612, 618
 
@@ -138,13 +138,13 @@ namespace Accord.Statistics.Models.Regression.Linear
         {
             if (inputs.Length != outputs.Length)
             {
-                throw new ArgumentException("Number of input and output samples does not match", "outputs");
+                throw new ArgumentException("Number of input and output samples does not match", nameof(outputs));
             }
 
             var X = new double[inputs.Length][];
             for (var i = 0; i < inputs.Length; i++)
             {
-                X[i] = new[] { 1.0, inputs[i] };
+                X[i] = [1.0, inputs[i]];
             }
 
 #pragma warning disable 612, 618
@@ -211,9 +211,10 @@ namespace Accord.Statistics.Models.Regression.Linear
         public double CoefficientOfDetermination(double[] inputs, double[] outputs, bool adjust,
             double[] weights = null)
         {
-            var rsquared = new RSquaredLoss(NumberOfInputs, outputs);
-
-            rsquared.Adjust = adjust;
+            var rsquared = new RSquaredLoss(NumberOfInputs, outputs)
+            {
+                Adjust = adjust
+            };
 
             if (weights != null)
             {
@@ -285,7 +286,7 @@ namespace Accord.Statistics.Models.Regression.Linear
 
             var b = format != null ? Intercept.ToString(format, formatProvider) : Intercept.ToString(formatProvider);
 
-            return string.Format("y(x) = {0}x + {1}", a, b);
+            return $"y(x) = {a}x + {b}";
         }
 
         /// <summary>
@@ -415,9 +416,9 @@ namespace Accord.Statistics.Models.Regression.Linear
             var meanX = inputs.Mean();
 
             double sx = 0;
-            for (var i = 0; i < inputs.Length; i++)
+            foreach (var value in inputs)
             {
-                var d = inputs[i] - meanX;
+                var d = value - meanX;
                 sx += d * d;
             }
 

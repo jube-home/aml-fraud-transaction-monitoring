@@ -22,30 +22,29 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
     using System.Collections.Concurrent;
     using System.Threading.Tasks;
     using Data.Poco;
-    using EntityAnalysisModelInvoke.Context;
     using EntityAnalysisModelInvoke.Models;
     using EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
-    using Jube.Cache.Redis.Callback;
+    using Jube.Cache.Resp.Callback;
     using Jube.Engine.BackgroundTasks.TaskStarters.Models;
+    using Jube.RespMessageQueue;
 
     public class ConcurrentQueues
     {
         public ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> Callbacks;
-        public ConcurrentQueue<Context> PendingEntityInvoke = new ConcurrentQueue<Context>();
-        public ConcurrentQueue<TagMessage> PendingTagging { get; set; } = new ConcurrentQueue<TagMessage>();
-        public ConcurrentQueue<Notification> PendingNotifications { get; set; }
+        public RespMessageQueue<AsyncInvokeMessage> PendingEntityInvoke { get; set; }
+        public RespMessageQueue<TagMessage> PendingTagging { get; set; }
+        public RespMessageQueue<Notification> PendingNotifications { get; set; }
+        public RespMessageQueue<Webhook> PendingWebhooks { get; set; }
+        public RespMessageQueue<ActivationProcess> PendingProcesses { get; set; }
 
-        public ConcurrentQueue<ActivationWatcher> PersistToActivationWatcherAsync { get; set; } =
-            new ConcurrentQueue<ActivationWatcher>();
+        public RespMessageQueue<ActivationWatcher> PersistToActivationWatcherAsync { get; set; }
 
-        public ConcurrentQueue<EntityAnalysisModelInstanceEntryPayload> PersistToDatabaseAsync { get; } =
-            new ConcurrentQueue<EntityAnalysisModelInstanceEntryPayload>();
+        public RespMessageQueue<EntityAnalysisModelInstanceEntryPayload> PersistToDatabaseAsync { get; set; }
 
-        public ConcurrentQueue<ResponseElevation> ResponseElevationEntries { get; } =
-            new ConcurrentQueue<ResponseElevation>();
+        public ConcurrentQueue<ResponseElevation> ResponseElevationEntries { get; } = new();
 
         // ReSharper disable once CollectionNeverUpdated.Global
-        public ConcurrentQueue<DateTime> ActivationWatcherCountJournal { get; } = new ConcurrentQueue<DateTime>();
-        public ConcurrentQueue<DateTime> BillingResponseElevationJournal { get; } = new ConcurrentQueue<DateTime>();
+        public ConcurrentQueue<DateTime> ActivationWatcherCountJournal { get; } = new();
+        public ConcurrentQueue<DateTime> BillingResponseElevationJournal { get; } = new();
     }
 }

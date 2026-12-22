@@ -24,7 +24,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
             [
                 new ServiceToolDescriptor(
                     "CaseByIdGet", OperationKind.Read, true, false,
-                    "Gets one case by Id with its status colours, formatted payload and visible activations; records a case-viewed event.",
+                    "Gets one case by Id with its status colours, formatted payload and visible activations; records a case-viewed event (not for immediate repeats or refresh=true).",
                     CaseByIdService.RequiredPermissions)
             ]);
         }

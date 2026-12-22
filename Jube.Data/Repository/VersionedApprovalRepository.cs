@@ -19,10 +19,9 @@ namespace Jube.Data.Repository
     using System.Reflection;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
-    using Microsoft.Extensions.Logging.Abstractions;
+    using LinqToDB.Async;
     using Models;
     using Poco;
     using Query;
@@ -43,10 +42,6 @@ namespace Jube.Data.Repository
         private const string GuidPropertyName = "Guid";
         private const string CreatedDatePropertyName = "CreatedDate";
         private const string CreatedUserPropertyName = "CreatedUser";
-
-        private static readonly IMapper archiveMapper = new Mapper(new MapperConfiguration(
-            cfg => { cfg.CreateMap<TEntity, TVersion>(); },
-            NullLoggerFactory.Instance));
 
         protected readonly DbContext DbContext = dbContext;
         protected readonly EntityApprovalKind Kind = kind;
@@ -88,7 +83,7 @@ namespace Jube.Data.Repository
             return existing;
         }
 
-        public async Task<TEntity> RetractAsync(int id, string note = null, int approvalsRequired = 1,
+        public async Task<TEntity> RetractAsync(int id, string note = null,
             CancellationToken token = default)
         {
             var existing = await LoadForMutationAsync(id, token).ConfigureAwait(false);
@@ -106,7 +101,7 @@ namespace Jube.Data.Repository
                 throw new InvalidOperationException("Only a rejected version can be retracted.");
             }
 
-            var baselineVersion = EntityApprovalResolver.EffectiveVersion(rows, currentVersion, approvalsRequired);
+            var baselineVersion = EntityApprovalResolver.EffectiveVersion(rows, currentVersion);
 
             if (!baselineVersion.HasValue)
             {
@@ -155,6 +150,8 @@ namespace Jube.Data.Repository
                 .Select(r => r.CreatedUser)
                 .Distinct(StringComparer.OrdinalIgnoreCase);
 
+            var carriedRequirement = EntityApprovalResolver.RequiredApprovals(rows, baselineVersionValue);
+
             await approvalRepository.InsertManyAsync(carriedApprovers.Select(approver => new EntityApproval
             {
                 EntityApprovalKindId = (int)Kind,
@@ -163,7 +160,8 @@ namespace Jube.Data.Repository
                 StateId = (int)EntityApprovalState.Approved,
                 CreatedUser = approver,
                 CreatedDate = DateTime.UtcNow,
-                CarriedForwardFromVersion = baselineVersionValue
+                CarriedForwardFromVersion = baselineVersionValue,
+                RequiredApprovals = carriedRequirement
             }), token).ConfigureAwait(false);
 
             return restored;
@@ -173,7 +171,7 @@ namespace Jube.Data.Repository
 
         protected Task ArchiveAsync(TEntity existing, CancellationToken token)
         {
-            var audit = archiveMapper.Map<TVersion>(existing);
+            var audit = VersionMappers.ToVersion<TEntity, TVersion>(existing);
             SetValue(typeof(TVersion).GetProperty(versionParentIdPropertyName), audit, IdOf(existing));
             return DbContext.InsertAsync(audit, token: token);
         }
@@ -187,7 +185,7 @@ namespace Jube.Data.Repository
             var rows = await approvalRepository.GetRowsByKindAndEntityIdsAsync(Kind, [id], token)
                 .ConfigureAwait(false);
 
-            return rows.Where(r => r.EntityId == id).ToList();
+            return [.. rows.Where(r => r.EntityId == id)];
         }
 
         private static int VersionOf(TEntity entity)

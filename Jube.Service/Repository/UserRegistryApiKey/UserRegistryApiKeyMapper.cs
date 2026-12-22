@@ -33,7 +33,7 @@ namespace Jube.Service.Repository.UserRegistryApiKey
             };
 
         public static List<UserRegistryApiKeyDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(UserRegistryApiKeyDto dto) => new()
         {

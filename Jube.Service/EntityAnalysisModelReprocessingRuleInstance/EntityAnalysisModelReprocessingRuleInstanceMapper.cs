@@ -33,32 +33,44 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                         reprocessingRuleInstance.EntityAnalysisModelReprocessingRuleId.GetValueOrDefault(),
                     StatusId = reprocessingRuleInstance.StatusId.GetValueOrDefault(),
                     StartedDate = ToOffset(reprocessingRuleInstance.StartedDate),
-                    AvailableCount = (int)reprocessingRuleInstance.AvailableCount.GetValueOrDefault(),
-                    SampledCount = (int)reprocessingRuleInstance.SampledCount.GetValueOrDefault(),
-                    MatchedCount = (int)reprocessingRuleInstance.MatchedCount.GetValueOrDefault(),
-                    ProcessedCount = (int)reprocessingRuleInstance.ProcessedCount.GetValueOrDefault(),
+                    AvailableCount = reprocessingRuleInstance.AvailableCount.GetValueOrDefault(),
+                    SampledCount = reprocessingRuleInstance.SampledCount.GetValueOrDefault(),
+                    MatchedCount = reprocessingRuleInstance.MatchedCount.GetValueOrDefault(),
+                    ProcessedCount = reprocessingRuleInstance.ProcessedCount.GetValueOrDefault(),
                     CompletedDate = ToOffset(reprocessingRuleInstance.CompletedDate),
-                    ErrorCount = (int)reprocessingRuleInstance.ErrorCount.GetValueOrDefault(),
+                    ErrorCount = reprocessingRuleInstance.ErrorCount.GetValueOrDefault(),
                     ReferenceDate = ToOffset(reprocessingRuleInstance.ReferenceDate),
                     CreatedUser = reprocessingRuleInstance.CreatedUser,
                     CreatedDate = ToOffset(reprocessingRuleInstance.CreatedDate),
                     UpdatedDate = ToOffset(reprocessingRuleInstance.UpdatedDate),
                     Version = reprocessingRuleInstance.Version,
                     DeletedUser = reprocessingRuleInstance.DeletedUser,
-                    DeletedDate = ToOffset(reprocessingRuleInstance.DeletedDate)
+                    DeletedDate = ToOffset(reprocessingRuleInstance.DeletedDate),
+                    WindowFromDate = ToOffset(reprocessingRuleInstance.WindowFromDate),
+                    WindowToDate = ToOffset(reprocessingRuleInstance.WindowToDate),
+                    SnapshotDate = ToOffset(reprocessingRuleInstance.SnapshotDate),
+                    RuleScriptTypeId = reprocessingRuleInstance.RuleScriptTypeId,
+                    RuleScript = reprocessingRuleInstance.RuleScript,
+                    ReprocessingSample = reprocessingRuleInstance.ReprocessingSample,
+                    RewrittenCount = reprocessingRuleInstance.RewrittenCount.GetValueOrDefault(),
+                    UnchangedCount = reprocessingRuleInstance.UnchangedCount.GetValueOrDefault(),
+                    NoGatewayMatchCount = reprocessingRuleInstance.NoGatewayMatchCount.GetValueOrDefault(),
+                    PartialHistoryCount = reprocessingRuleInstance.PartialHistoryCount.GetValueOrDefault(),
+                    FailureCategoryId = reprocessingRuleInstance.FailureCategoryId
                 };
         }
 
         public static List<EntityAnalysisModelReprocessingRuleInstanceDto> ToDto(
             IEnumerable<ReprocessingRuleInstancePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ReprocessingRuleInstancePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ReprocessingRuleInstancePoco ToPoco(EntityAnalysisModelReprocessingRuleInstanceDto dto)
         {
             return new ReprocessingRuleInstancePoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelReprocessingRuleId = dto.EntityAnalysisModelReprocessingRuleId,
                 StatusId = (byte)dto.StatusId,

@@ -24,19 +24,17 @@ namespace Jube.Analytics.Bootstrap
 
         public double LogDensity(double u, double v)
         {
-            var t = Parameter;
             var (a, b, m) = Components(u, v);
 
-            return -m - Math.Log(u) - Math.Log(v) + (1d - 2d * t) * Math.Log(m) +
-                   (t - 1d) * (Math.Log(a) + Math.Log(b)) + Math.Log(t - 1d + m);
+            return -m - Math.Log(u) - Math.Log(v) + (1d - 2d * Parameter) * Math.Log(m) +
+                   (Parameter - 1d) * (Math.Log(a) + Math.Log(b)) + Math.Log(Parameter - 1d + m);
         }
 
         public double ConditionalCdf(double u, double v)
         {
-            var t = Parameter;
             var (a, _, m) = Components(u, v);
 
-            return Math.Exp(-m) * Math.Pow(a, t - 1d) * Math.Pow(m, 1d - t) / u;
+            return Math.Exp(-m) * Math.Pow(a, Parameter - 1d) * Math.Pow(m, 1d - Parameter) / u;
         }
 
         public double InverseConditionalCdf(double u, double w)
@@ -78,11 +76,20 @@ namespace Jube.Analytics.Bootstrap
 
             var start = TauToParameter(tau);
 
+            var lower = Math.Max(MinimumTheta, start * 0.5);
+            var upper = start * 2d + 1d;
+            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
+            var logLikelihood = LogLikelihood(fitted);
+
+            return new FittedCopula(new GumbelCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
+
             double LogLikelihood(double theta)
             {
                 var copula = new GumbelCopula(theta);
+
                 var total = 0d;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var i = 0; i < u.Length; i++)
                 {
                     total += copula.LogDensity(u[i], v[i]);
@@ -90,21 +97,13 @@ namespace Jube.Analytics.Bootstrap
 
                 return total;
             }
-
-            var lower = Math.Max(MinimumTheta, start * 0.5);
-            var upper = start * 2d + 1d;
-            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
-            var logLikelihood = LogLikelihood(fitted);
-
-            return new FittedCopula(new GumbelCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
         }
 
         private (double A, double B, double M) Components(double u, double v)
         {
-            var t = Parameter;
             var a = -Math.Log(u);
             var b = -Math.Log(v);
-            var m = Math.Pow(Math.Pow(a, t) + Math.Pow(b, t), 1d / t);
+            var m = Math.Pow(Math.Pow(a, Parameter) + Math.Pow(b, Parameter), 1d / Parameter);
 
             return (a, b, m);
         }

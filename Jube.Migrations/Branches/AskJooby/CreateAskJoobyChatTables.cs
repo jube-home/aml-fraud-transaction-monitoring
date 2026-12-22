@@ -12,17 +12,18 @@
  */
 
 using System;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20260916092500)]
-    public class CreateAskJoobyChatTables : Migration
+    public class CreateAskJoobyChatTables : AnnouncedMigration
     {
         public override void Up()
         {
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS vector;");
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;");
 
             CreateAskJoobyConversation();
             CreateAskJoobyMessage();
@@ -139,7 +140,7 @@ namespace Jube.Migrations.Branches.AskJooby
                 "COMMENT ON COLUMN \"AskJoobyModelCall\".\"ModelTypeId\" IS " +
                 "'See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown (the provider reported a model " +
                 "string this deployment does not recognise), 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, " +
-                "3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.';");
+                "3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.';");
         }
 
         private void CreateAskJoobyRagChunk()

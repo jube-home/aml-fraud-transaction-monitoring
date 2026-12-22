@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,28 +20,84 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "The binned distribution of one variable within one class label, which is what a class separation plot is drawn from.")]
+    [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVariableHistogramClass")]
+    [ForeignKeyConstraint("FK_ESIVariableHistogramClass_Import", ["ImportId"], "Import", ["Id"])]
+    [ForeignKeyConstraint("FK_ESIVariableHistogramClass_Variable", ["ExhaustiveSearchInstanceVariableId"],
+        "ExhaustiveSearchInstanceVariable", ["Id"])]
+    [TableIndex("IX_ESIVariableHistogramClass_VariableId", ["ExhaustiveSearchInstanceVariableId"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceVariableHistogramClass_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstanceVariableHistogramClass
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? ExhaustiveSearchInstanceVariableId { get; set; }
-        [Column] [Nullable] [Key(2)] public int? BinSequence { get; set; }
-        [Column] [Nullable] [Key(3)] public double? BinRangeStart { get; set; }
-        [Column] [Nullable] [Key(4)] public double? BinRangeEnd { get; set; }
-        [Column] [Nullable] [Key(5)] public int? Frequency { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(7)] public byte? Deleted { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? ExhaustiveSearchInstanceVariableId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? BinSequence { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(3)]
+        public double? BinRangeStart { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(4)]
+        public double? BinRangeEnd { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int? Frequency { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(7)]
+        public byte? Deleted { get; set; }
 
         [Association(ThisKey = "ExhaustiveSearchInstanceVariableId", OtherKey = "Id",
-            CanBeNull = true, Relationship = Relationship.ManyToOne)]
+            CanBeNull = true)]
         [Key(8)]
         public ExhaustiveSearchInstanceVariable ExhaustiveSearchInstanceVariable { get; set; }
 
-        [Column] [Nullable] [Key(9)] public int? ImportId { get; set; }
-        [Column] [Nullable] [Key(10)] public int? ClassLabel { get; set; }
+        [Column(Order = 10)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(9)]
+        public int? ImportId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(10)]
+        public int? ClassLabel { get; set; }
     }
 }

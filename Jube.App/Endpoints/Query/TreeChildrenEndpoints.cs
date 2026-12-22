@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Service.Exceptions.Query.TreeChildren;
 using Jube.Service.Query.TreeChildren;
 using Jube.Service.Query.TreeChildren.Models;
@@ -102,9 +102,10 @@ namespace Jube.App.Endpoints.Query
             group.MapGet(node.Route, (HttpContext httpContext, ILog log,
                         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                         IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-                        CancellationToken token, int id = default) =>
+                        CancellationToken token, int id = 0) =>
                     HandleAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
                         node, (service, t) => call(service, id, t), token))
+                .RequirePermission(node.Permissions)
                 .Produces<List<T>>()
                 .WithName(node.ToolName);
         }
@@ -118,6 +119,7 @@ namespace Jube.App.Endpoints.Query
                         CancellationToken token, Guid? guid = null) =>
                     HandleAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
                         node, (service, t) => call(service, guid ?? Guid.Empty, t), token))
+                .RequirePermission(node.Permissions)
                 .Produces<List<T>>()
                 .WithName(node.ToolName);
         }
@@ -128,9 +130,10 @@ namespace Jube.App.Endpoints.Query
             group.MapGet(node.Route, (HttpContext httpContext, ILog log,
                         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                         IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-                        CancellationToken token, int key = default) =>
+                        CancellationToken token, int key = 0) =>
                     HandleAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
                         node, (service, t) => call(service, key, t), token))
+                .RequirePermission(node.Permissions)
                 .Produces<List<T>>()
                 .WithName(node.ToolName);
         }
@@ -154,8 +157,7 @@ namespace Jube.App.Endpoints.Query
             try
             {
                 var service = await TreeChildrenService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, serviceChangeBus, token,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")));
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(await run(service, token));
             }

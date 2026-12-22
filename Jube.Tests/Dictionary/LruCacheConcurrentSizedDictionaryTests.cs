@@ -263,12 +263,7 @@ namespace Jube.Test.Dictionary
             cache.Add("a", "1");
 
             IEnumerable nonGeneric = cache;
-            var count = 0;
-
-            foreach (var _ in nonGeneric)
-            {
-                count++;
-            }
+            var count = nonGeneric.Cast<object>().Count();
 
             count.Should().Be(1);
         }

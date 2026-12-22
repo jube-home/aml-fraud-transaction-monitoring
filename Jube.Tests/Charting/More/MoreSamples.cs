@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Charting.Core.Models;
 using System.Collections.Generic;
 using System.Linq;
 using Jube.Charting;
@@ -88,7 +89,7 @@ namespace Jube.Test.Charting.More
 
         private static double Volume(int i)
         {
-            return 1000 + 6 * i + 120 * Math.Sin(i * 2 * Math.PI / 7) + 40 * Math.Sin(i * 0.9);
+            return 1000 + (double)6 * i + 120 * Math.Sin((double)i * 2 * Math.PI / 7) + 40 * Math.Sin(i * 0.9);
         }
 
         public static ISvgChart Forecast()
@@ -99,12 +100,7 @@ namespace Jube.Test.Charting.More
             var actual = Enumerable.Range(0, total).Select(i => i < history ? Volume(i) : double.NaN).ToArray();
 
             var forecast = Enumerable.Range(0, total).Select(i =>
-                i >= history - 1 ? 1000 + 6 * i + 120 * Math.Sin(i * 2 * Math.PI / 7) : double.NaN).ToArray();
-
-            double Half(int i, double k)
-            {
-                return i < history - 1 ? double.NaN : k * (8 + 3.2 * (i - history + 1));
-            }
+                i >= history - 1 ? 1000 + (double)6 * i + 120 * Math.Sin((double)i * 2 * Math.PI / 7) : double.NaN).ToArray();
 
             var lo80 = Enumerable.Range(0, total).Select(i => forecast[i] - Half(i, 1.28)).ToArray();
             var hi80 = Enumerable.Range(0, total).Select(i => forecast[i] + Half(i, 1.28)).ToArray();
@@ -120,6 +116,11 @@ namespace Jube.Test.Charting.More
                 .Event(Day(12), "Campaign launch").ChangePoint(Day(33), "Rule change")
                 .Region(Day(20), Day(24), "Outage")
                 .Build();
+
+            double Half(int i, double k)
+            {
+                return i < history - 1 ? double.NaN : k * (8 + 3.2 * (i - history + 1));
+            }
         }
 
         public static ISvgChart RangeSelected()
@@ -173,11 +174,6 @@ namespace Jube.Test.Charting.More
             var segment = Enumerable.Range(0, rows).Select(i => new[] { "Retail", "Corporate", "Private" }[i % 3])
                 .ToArray();
 
-            double Base(int i)
-            {
-                return new[] { 1.0, 3.0, 6.0 }[i % 3];
-            }
-
             var amount = Enumerable.Range(0, rows)
                 .Select(i => Base(i) * (100 + 40 * Math.Sin(i * 1.7) + 20 * Math.Cos(i * 0.6))).ToArray();
 
@@ -199,6 +195,11 @@ namespace Jube.Test.Charting.More
                 .Dimension("Hour", hour, 0, 24).CategoricalDimension("Channel", channel).Dimension("Risk", risk)
                 .Groups(segment)
                 .Build();
+
+            double Base(int i)
+            {
+                return new[] { 1.0, 3.0, 6.0 }[i % 3];
+            }
         }
 
         public static ISvgChart Facets()
@@ -217,7 +218,7 @@ namespace Jube.Test.Charting.More
 
                 builder.LinePanel(channels[c], xs,
                 [
-                    .. xs.Select(x => 50 * k + 30 * k * Math.Sin((x - 3 * k) / 24 * 2 * Math.PI) + 5 * Math.Sin(x * k))
+                    .. xs.Select(x => (double)50 * k + (double)30 * k * Math.Sin((x - (double)3 * k) / 24 * 2 * Math.PI) + 5 * Math.Sin(x * k))
                 ]);
             }
 
@@ -228,18 +229,8 @@ namespace Jube.Test.Charting.More
         {
             const int rows = 90;
 
-            double Wave(int i, double f)
-            {
-                return Math.Sin(i * f) + 0.5 * Math.Cos(i * f * 2.3);
-            }
-
             var group = Enumerable.Range(0, rows).Select(i => new[] { "Retail", "Corporate", "Private" }[i % 3])
                 .ToArray();
-
-            double Base(int i)
-            {
-                return new[] { 1.0, 2.2, 3.5 }[i % 3];
-            }
 
             var amount = Enumerable.Range(0, rows).Select(i => 100 * Base(i) + 25 * Wave(i, 0.7)).ToArray();
             var velocity = Enumerable.Range(0, rows).Select(i => 2 * Base(i) + Wave(i, 1.3)).ToArray();
@@ -253,6 +244,16 @@ namespace Jube.Test.Charting.More
                 .Variable("Risk", risk)
                 .Groups(group)
                 .Build();
+
+            double Base(int i)
+            {
+                return new[] { 1.0, 2.2, 3.5 }[i % 3];
+            }
+
+            double Wave(int i, double f)
+            {
+                return Math.Sin(i * f) + 0.5 * Math.Cos(i * f * 2.3);
+            }
         }
 
         public static double[] Normal(int n, double mean, double deviation, int seed = 1)
@@ -260,7 +261,7 @@ namespace Jube.Test.Charting.More
             var values = Enumerable.Range(0, n).Select(i => mean + deviation * ChartStats.NormalQuantile((i + 0.5) / n))
                 .ToArray();
 
-            return [.. values.OrderBy(v => (int)((v * 7919 + seed * 104729) * 1000) % 977)];
+            return [.. values.OrderBy(v => (int)((v * 7919 + (double)seed * 104729) * 1000) % 977)];
         }
 
         public static double[] Bimodal(int n, double a, double b, double deviation)
@@ -360,18 +361,8 @@ namespace Jube.Test.Charting.More
         {
             const int n = 60;
 
-            double[] Wave(double f, double phase)
-            {
-                return [.. Enumerable.Range(0, n).Select(i => Math.Sin(i * f + phase))];
-            }
-
             var a = Wave(0.31, 0);
             var b = Wave(0.7, 1);
-
-            double[] Mix(double[] x, double[] y, double w)
-            {
-                return [.. x.Select((v, i) => v * w + y[i] * (1 - w) + 0.15 * Math.Sin(i * 3.1 + w))];
-            }
 
             return Chart.CorrelationMatrix().Title("Feature correlation").Subtitle("Ordered by hierarchical clustering")
                 .Variable("Amount", Mix(a, b, 0.95)).Variable("Distance", Mix(b, a, 0.9))
@@ -379,6 +370,16 @@ namespace Jube.Test.Charting.More
                 .Variable("Hour", Mix(b, a, 0.98)).Variable("Balance", Mix(a, b, 0.9)).Variable("Age", Mix(b, a, 0.8))
                 .Size(600, 520)
                 .Build();
+
+            double[] Mix(double[] x, double[] y, double w)
+            {
+                return [.. x.Select((v, i) => v * w + y[i] * (1 - w) + 0.15 * Math.Sin(i * 3.1 + w))];
+            }
+
+            double[] Wave(double f, double phase)
+            {
+                return [.. Enumerable.Range(0, n).Select(i => Math.Sin(i * f + phase))];
+            }
         }
 
         public static ISvgChart Adjacency()
@@ -423,9 +424,16 @@ namespace Jube.Test.Charting.More
             return builder.Build();
         }
 
-        public static ISvgChart Sankey()
+        public static ISvgChart Sankey(bool inline = false)
         {
-            return Chart.Sankey().Title("Alert disposition").Subtitle("Alerts flowing from source to outcome")
+            var builder = Chart.Sankey();
+
+            if (inline)
+            {
+                builder.StyleMode(ChartStyleMode.Inline);
+            }
+
+            return builder.Title("Alert disposition").Subtitle("Alerts flowing from source to outcome")
                 .Size(720, 420)
                 .Link("Card", "Rules", 420).Link("Transfer", "Rules", 300).Link("Cash", "Rules", 120)
                 .Link("Card", "Model", 260).Link("Transfer", "Model", 180)
@@ -448,6 +456,7 @@ namespace Jube.Test.Charting.More
                 var center = 6 + k * 8;
 
                 builder.Series(names[k],
+                    // ReSharper disable once AccessToModifiedClosure
                     [.. xs.Select(x => 20 + 80 * Math.Exp(-Math.Pow((x - center) / 9, 2)) + 6 * Math.Sin(x / 3 + k))]);
             }
 
@@ -461,7 +470,10 @@ namespace Jube.Test.Charting.More
             for (var k = 0; k < 24; k++)
             {
                 builder.Series("Series number " + k,
+                    // ReSharper disable once AccessToModifiedClosure
+                    // ReSharper disable AccessToModifiedClosure
                     [.. Enumerable.Range(0, 12).Select(i => k + Math.Sin(i / 2.0 + k))]);
+                // ReSharper restore AccessToModifiedClosure
             }
 
             return builder.Build();

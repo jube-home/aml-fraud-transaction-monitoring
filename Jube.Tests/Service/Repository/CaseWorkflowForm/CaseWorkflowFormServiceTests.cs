@@ -30,6 +30,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -103,7 +104,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -125,7 +126,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -133,7 +134,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -147,11 +148,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private async Task GrantFormRoleAsync(DbContext dbContext, Guid caseWorkflowFormGuid, string userName)
+        private static async Task GrantFormRoleAsync(DbContext dbContext, Guid caseWorkflowFormGuid, string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
@@ -163,7 +164,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -175,7 +176,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
             Locked = false,
             Html = "<div>Case Workflow Form</div>",
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -262,6 +263,28 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
         }
 
         [Fact]
+        public async Task InsertWithATemplateThatDoesNotCompileIsRefusedWithTheCompilerMessageAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.Html = "<div><script>alert(1)</script></div>";
+
+            var failure = (await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto)))
+                .Result.Errors.Should().ContainSingle(e => e.ErrorCode == "TemplateInvalid").Subject;
+
+            failure.PropertyName.Should().Be("Html");
+            failure.ErrorMessage.Should().Contain("<script> is not allowed");
+
+            dto.Html = new string('a', 65537);
+
+            (await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto)))
+                .Result.Errors.Should().Contain(e => e.PropertyName == "Html");
+        }
+
+        [Fact]
         public async Task InsertWithBlankHtmlThrowsValidationFailedAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -290,7 +313,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
         }
 
         [Fact]
-        public async Task InsertIgnoresDescriptionFieldAsync()
+        public async Task InsertPersistsDescriptionFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
@@ -302,7 +325,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
             var saved = await service.InsertAsync(dto);
             createdFormIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]
@@ -330,6 +353,28 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
             dto.EnableHttpEndpoint = true;
             dto.HttpEndpoint = "https://example.test/hook";
             dto.HttpEndpointTypeId = 99;
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+        }
+
+        [Theory]
+        [InlineData("not a url")]
+        [InlineData("/relative/path")]
+        [InlineData("ftp://example.test/hook")]
+        [InlineData("file:///etc/passwd")]
+        [InlineData("https://[@Payload.Host@]/hook")]
+        [InlineData("https://user:pass@example.test/hook")]
+        public async Task InsertWithAnHttpEndpointThatIsNotAWellFormedLiteralUrlThrowsValidationFailedAsync(
+            string endpoint)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.EnableHttpEndpoint = true;
+            dto.HttpEndpoint = endpoint;
+            dto.HttpEndpointTypeId = 1;
 
             await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
         }
@@ -428,6 +473,25 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
         }
 
         [Fact]
+        public async Task UpdateCannotMoveAFormToAnotherWorkflowOfTheSameTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var otherWorkflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var created = await service.InsertAsync(ValidDto(workflowId));
+            createdFormIds.Add(created.Id);
+
+            created.CaseWorkflowId = otherWorkflowId;
+            var updated = await service.UpdateAsync(created);
+
+            updated.CaseWorkflowId.Should().Be(workflowId);
+            (await dbContext.CaseWorkflowForm.Where(w => w.Id == created.Id)
+                .Select(w => w.CaseWorkflowId).FirstAsync()).Should().Be(workflowId);
+        }
+
+        [Fact]
         public async Task UpdatePreservesImportIdAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -444,7 +508,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 TenantRegistryId = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowForm.Where(w => w.Id == created.Id)

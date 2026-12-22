@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Dto.Options;
 using Jube.Data.Repository.Models;
 using System;
 using System.Linq;
@@ -21,6 +22,8 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
+using Jube.BackgroundJobs.PlatformHold;
+using Jube.RespMessageQueue.Models;
 using Jube.TaskCancellation.TaskHelper.Models;
 using Microsoft.VisualBasic;
 
@@ -32,28 +35,58 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("CountersTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
                     try
                     {
-                        foreach (var (key, value) in
-                                 from modelEntityKvp in context.Tasks.EntityAnalysisModelManager.Context
-                                     .EntityAnalysisModels.ActiveEntityAnalysisModels
-                                 where modelEntityKvp.Value.Counters.LastCountersChecked.AddMilliseconds(1000) <
-                                       DateTime.UtcNow
-                                 select modelEntityKvp)
+                        await PlatformHoldGate
+                            .WaitAsync("CountersTask", context.Services.TaskCoordinator.CancellationToken)
+                            .ConfigureAwait(false);
+
+                        using (var run = job.Start())
                         {
-                            ClearResponseElevationCounters(value, context.Services.TaskCoordinator.CancellationToken);
-                            ClearFrequencyCounters(value, context.Services.TaskCoordinator.CancellationToken);
-                            ClearActivationWatcherCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                            try
+                            {
+                                foreach (var (key, value) in
+                                         from modelEntityKvp in context.Tasks.EntityAnalysisModelManager.Context
+                                             .EntityAnalysisModels.ActiveEntityAnalysisModels
+                                         where modelEntityKvp.Value.Counters.LastCountersChecked.AddMilliseconds(1000) <
+                                               DateTime.UtcNow
+                                         select modelEntityKvp)
+                                {
+                                    await PlatformHoldGate.WaitWithinRunAsync("CountersTask",
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                            await UpdateQueueBalancesInDatabaseAtModelLevelAsync(value,
-                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                                    ClearResponseElevationCounters(value,
+                                        context.Services.TaskCoordinator.CancellationToken);
+                                    ClearFrequencyCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                                    ClearActivationWatcherCounters(value,
+                                        context.Services.TaskCoordinator.CancellationToken);
 
-                            await UpdateCountersInDatabaseAsync(value, key,
-                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                                    await UpdateQueueBalancesInDatabaseAtModelLevelAsync(value,
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                                    await UpdateCountersInDatabaseAsync(value, key,
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                                    run.Items(1);
+                                }
+
+                                if (run.ItemCount == 0)
+                                {
+                                    run.Skipped();
+                                }
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            {
+                                run.Failed(ex);
+
+                                throw;
+                            }
                         }
 
                         if (context.Services.Log.IsDebugEnabled)
@@ -79,6 +112,70 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             catch (Exception ex)
             {
                 context.Services.Log.Error($"ManageCountersAsync: has produced an error {ex}");
+            }
+        }
+
+        internal void ClearFrequencyCounters(EntityAnalysisModel value, CancellationToken token = default)
+        {
+            try
+            {
+                if (context.Services.Log.IsDebugEnabled)
+                {
+                    context.Services.Log.Debug(
+                        "Counter Management: Clearing Billing Response Elevation frequency Journal queue.");
+                }
+
+                var cancelled = token.IsCancellationRequested;
+
+                while (value.ConcurrentQueues.BillingResponseElevationJournal.TryPeek(out var responseElevationDate))
+                {
+                    if (cancelled)
+                    {
+                        value.ConcurrentQueues.BillingResponseElevationJournal.Clear();
+                        Interlocked.Exchange(ref value.Counters.ResponseElevationCount, 0);
+
+                        if (context.Services.Log.IsDebugEnabled)
+                        {
+                            context.Services.Log.Debug(
+                                "Counter Management: Cancellation requested. Drained Billing Response Elevation queue.");
+                        }
+
+                        break;
+                    }
+
+                    var expiry = DateAndTime.DateAdd(
+                        value.Counters.MaxResponseElevationInterval.ToString(),
+                        value.Counters.MaxResponseElevationValue,
+                        responseElevationDate);
+
+                    if (DateTime.UtcNow <= expiry)
+                    {
+                        if (context.Services.Log.IsDebugEnabled)
+                        {
+                            context.Services.Log.Debug(
+                                "Counter Management: No expired counters to remove from Billing Response Elevation queue.");
+                        }
+
+                        break;
+                    }
+
+                    if (!value.ConcurrentQueues.BillingResponseElevationJournal.TryDequeue(out responseElevationDate))
+                    {
+                        continue;
+                    }
+
+                    Interlocked.Decrement(ref value.Counters.ResponseElevationCount);
+
+                    if (context.Services.Log.IsDebugEnabled)
+                    {
+                        context.Services.Log.Debug(
+                            $"Counter Management: Removed entry with date {responseElevationDate}. Decremented Response Elevation Count to {value.Counters.ResponseElevationCount}.");
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                context.Services.Log.Error($"ClearFrequencyCounters: has produced an error {ex}");
             }
         }
 
@@ -142,70 +239,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
-        private void ClearFrequencyCounters(EntityAnalysisModel value, CancellationToken token = default)
-        {
-            try
-            {
-                if (context.Services.Log.IsDebugEnabled)
-                {
-                    context.Services.Log.Debug(
-                        "Counter Management: Clearing Billing Response Elevation frequency Journal queue.");
-                }
-
-                var cancelled = token.IsCancellationRequested;
-
-                while (value.ConcurrentQueues.BillingResponseElevationJournal.TryPeek(out var responseElevationDate))
-                {
-                    if (cancelled)
-                    {
-                        value.ConcurrentQueues.BillingResponseElevationJournal.Clear();
-                        Interlocked.Exchange(ref value.Counters.ResponseElevationCount, 0);
-
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug(
-                                "Counter Management: Cancellation requested. Drained Billing Response Elevation queue.");
-                        }
-
-                        break;
-                    }
-
-                    var expiry = DateAndTime.DateAdd(
-                        value.Counters.MaxResponseElevationInterval.ToString(),
-                        value.Counters.MaxResponseElevationValue,
-                        responseElevationDate);
-
-                    if (DateTime.UtcNow >= expiry)
-                    {
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug(
-                                "Counter Management: No expired counters to remove from Billing Response Elevation queue.");
-                        }
-
-                        break;
-                    }
-
-                    if (!value.ConcurrentQueues.BillingResponseElevationJournal.TryDequeue(out responseElevationDate))
-                    {
-                        continue;
-                    }
-
-                    Interlocked.Decrement(ref value.Counters.ResponseElevationCount);
-
-                    if (context.Services.Log.IsDebugEnabled)
-                    {
-                        context.Services.Log.Debug(
-                            $"Counter Management: Removed entry with date {responseElevationDate}. Decremented Response Elevation Count to {value.Counters.ResponseElevationCount}.");
-                    }
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                context.Services.Log.Error($"ClearFrequencyCounters: has produced an error {ex}");
-            }
-        }
-
         private void ClearActivationWatcherCounters(EntityAnalysisModel value, CancellationToken token = default)
         {
             try
@@ -266,7 +299,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
-        private async Task UpdateQueueBalancesInDatabaseAtModelLevelAsync(EntityAnalysisModel value,
+        internal async Task UpdateQueueBalancesInDatabaseAtModelLevelAsync(EntityAnalysisModel value,
             CancellationToken token = default)
         {
             try
@@ -293,11 +326,25 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                 "Counter Management: Has opened a database connection to invoke Insert_Entity_Analysis_Models_Asynchronous_Queue_Balances.");
                         }
 
+                        var archiveDepth = value.ConcurrentQueues.PersistToDatabaseAsync == null
+                            ? 0
+                            : (int)await value.ConcurrentQueues.PersistToDatabaseAsync.CountAsync(
+                                    new RespMessageQueueOwner(value.Instance.TenantRegistryId, value.Instance.Guid),
+                                    token)
+                                .ConfigureAwait(false);
+
+                        var activationWatcherDepth = value.ConcurrentQueues.PersistToActivationWatcherAsync == null
+                            ? 0
+                            : (int)await value.ConcurrentQueues.PersistToActivationWatcherAsync.CountAsync(
+                                    new RespMessageQueueOwner(value.Instance.TenantRegistryId, value.Instance.Guid),
+                                    token)
+                                .ConfigureAwait(false);
+
                         var insert = new EntityAnalysisModelAsynchronousQueueBalance
                         {
-                            Archive = value.ConcurrentQueues.PersistToDatabaseAsync.Count,
+                            Archive = archiveDepth,
                             EntityAnalysisModelGuid = value.Instance.Guid,
-                            ActivationWatcher = value.ConcurrentQueues.PersistToDatabaseAsync.Count,
+                            ActivationWatcher = activationWatcherDepth,
                             CreatedDate = DateTime.UtcNow,
                             Instance = Dns.GetHostName(),
                             ImplicitAsyncOverdue =
@@ -399,29 +446,16 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             var maxModelResponseTime =
                                 Interlocked.Exchange(ref value.Counters.MaxModelResponseTime, long.MinValue);
 
-                            int? archiveWalPendingCount = null;
-
-                            try
-                            {
-                                var walSize = await context.Services.CacheService.CacheWalRepository
-                                    .GetWalSizeAsync(value.Instance.TenantRegistryId, value.Instance.Guid,
-                                        Dns.GetHostName())
-                                    .ConfigureAwait(false);
-
-                                archiveWalPendingCount = (int)Math.Min(walSize, int.MaxValue);
-                            }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
-                            {
-                                context.Services.Log.Error(
-                                    $"Counter Management: Model {key} There was an error sampling the Archive WAL queue depth as {ex}.");
-                            }
-
                             var model = new EntityAnalysisModelProcessingCounter
                             {
                                 ModelInvoke = value.Counters.ModelInvokeCounter,
                                 GatewayMatch = value.Counters.ModelInvokeGatewayCounter,
                                 ResponseElevation = value.Counters.ModelResponseElevationCounter,
+                                ResponseElevationSum =
+                                    Interlocked.Exchange(ref value.Counters.ModelResponseElevationSum, 0),
                                 ResponseElevationValueLimit = value.Counters.ResponseElevationValueLimitCounter,
+                                ResponseElevationValueGatewayLimit =
+                                    value.Counters.ResponseElevationValueGatewayLimitCounter,
                                 ResponseElevationLimit = value.Counters.ResponseElevationFrequencyLimitCounter,
                                 ModelTotalResponseTime = value.Counters.ModelTotalResponseTime,
                                 MinResponseTimeMicroseconds =
@@ -437,8 +471,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                 ImplicitAsyncCompletedAfterTimeout =
                                     value.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter,
                                 ImplicitAsyncFaultedAfterTimeout =
-                                    value.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter,
-                                ArchiveWalPendingCount = archiveWalPendingCount
+                                    value.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter
                             };
 
                             if (context.Services.Log.IsDebugEnabled)
@@ -493,6 +526,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     Interlocked.Exchange(ref value.Counters.ModelTotalResponseTime, 0);
                     Interlocked.Exchange(ref value.Counters.ResponseElevationValueLimitCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ResponseElevationFrequencyLimitCounter, 0);
+                    Interlocked.Exchange(ref value.Counters.ResponseElevationValueGatewayLimitCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ActivationWatcherCount, 0);
                     Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncInvokeCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncTimeoutCounter, 0);

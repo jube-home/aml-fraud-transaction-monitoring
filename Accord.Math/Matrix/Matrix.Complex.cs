@@ -47,10 +47,7 @@ namespace Accord.Math
         /// </summary>
         public static Complex[] Abs(this Complex[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             var r = new Complex[x.Length];
             for (var i = 0; i < x.Length; i++)
@@ -66,15 +63,12 @@ namespace Accord.Math
         /// </summary>
         public static Complex Sum(this Complex[] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             var r = Complex.Zero;
-            for (var i = 0; i < x.Length; i++)
+            foreach (var v in x)
             {
-                r += x[i];
+                r += v;
             }
 
             return r;
@@ -85,15 +79,9 @@ namespace Accord.Math
         /// </summary>
         public static Complex[] Multiply(this Complex[] a, Complex[] b)
         {
-            if (a == null)
-            {
-                throw new ArgumentNullException("a");
-            }
+            ArgumentNullException.ThrowIfNull(a);
 
-            if (b == null)
-            {
-                throw new ArgumentNullException("b");
-            }
+            ArgumentNullException.ThrowIfNull(b);
 
             var r = new Complex[a.Length];
             for (var i = 0; i < a.Length; i++)
@@ -245,10 +233,7 @@ namespace Accord.Math
         /// <param name="c">An array of complex numbers.</param>
         public static double[,] ToArray(this Complex[] c)
         {
-            if (c == null)
-            {
-                throw new ArgumentNullException("c");
-            }
+            ArgumentNullException.ThrowIfNull(c);
 
             var arr = new double[c.Length, 2];
             for (var i = 0; i < c.GetLength(0); i++)
@@ -273,19 +258,13 @@ namespace Accord.Math
         /// </returns>
         public static Complex[] ToComplex(this double[] real, double[] imag)
         {
-            if (real == null)
-            {
-                throw new ArgumentNullException("real");
-            }
+            ArgumentNullException.ThrowIfNull(real);
 
-            if (imag == null)
-            {
-                throw new ArgumentNullException("imag");
-            }
+            ArgumentNullException.ThrowIfNull(imag);
 
             if (real.Length != imag.Length)
             {
-                throw new DimensionMismatchException("imag");
+                throw new DimensionMismatchException(nameof(imag));
             }
 
             var arr = new Complex[real.Length];
@@ -304,10 +283,7 @@ namespace Accord.Math
         /// <returns>The range of magnitude values in the complex vector.</returns>
         public static DoubleRange Range(this Complex[] array)
         {
-            if (array == null)
-            {
-                throw new ArgumentNullException("array");
-            }
+            ArgumentNullException.ThrowIfNull(array);
 
             var min = array[0].Magnitude;
             var max = array[0].Magnitude;
@@ -342,15 +318,9 @@ namespace Accord.Math
                 return true;
             }
 
-            if (objA == null)
-            {
-                throw new ArgumentNullException("objA");
-            }
+            ArgumentNullException.ThrowIfNull(objA);
 
-            if (objB == null)
-            {
-                throw new ArgumentNullException("objB");
-            }
+            ArgumentNullException.ThrowIfNull(objB);
 
             for (var i = 0; i < objA.Length; i++)
             {
@@ -386,15 +356,9 @@ namespace Accord.Math
                 return true;
             }
 
-            if (objA == null)
-            {
-                throw new ArgumentNullException("objA");
-            }
+            ArgumentNullException.ThrowIfNull(objA);
 
-            if (objB == null)
-            {
-                throw new ArgumentNullException("objB");
-            }
+            ArgumentNullException.ThrowIfNull(objB);
 
             for (var i = 0; i < objA.Length; i++)
             {

@@ -53,6 +53,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             for (var i = 0; i < values.Length; i++)
             {
                 var actual = VariableTransformationApplier.ApplyNumeric(kind, parameters, values[i]);
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 var same = expected[i][0] == actual || (double.IsNaN(expected[i][0]) && double.IsNaN(actual));
                 same.Should().BeTrue($"value {values[i]} under {kind}");
             }
@@ -68,7 +69,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             var lambda = fitted.Lambdas[0];
 
-            double testValue = 6.0;
+            const double testValue = 6.0;
 
             var expected = scaling.ApplyPowerTransformer([[testValue]], [lambda],
                 PowerTransformMethod.BoxCox).Table[0][0];
@@ -89,7 +90,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             var lambda = fitted.Lambdas[0];
 
-            double testValue = -2.0;
+            const double testValue = -2.0;
 
             var expected = scaling.ApplyPowerTransformer([[testValue]], [lambda]).Table[0][0];
 
@@ -113,7 +114,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var center = fitted.Centers[0];
             var scale = fitted.Scales[0];
 
-            double testValue = 12.0;
+            const double testValue = 12.0;
             var expected = scaling.ApplyTableScaler([[testValue]], [center], [scale])[0][0];
 
             var actual = VariableTransformationApplier.ApplyNumeric(kind, Json(new { center, scale }), testValue);
@@ -131,7 +132,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var fitted = scaling.FitQuantileTransformer([.. fitData.Select(v => new[] { v })], output: output);
             var references = fitted.ReferenceQuantiles[0];
 
-            double testValue = 6.5;
+            const double testValue = 6.5;
             var expected = scaling.ApplyQuantileTransformer([[testValue]], [references], output)[0][0];
 
             var actual = VariableTransformationApplier.ApplyNumeric(kind, Json(new { referenceQuantiles = references }),
@@ -148,7 +149,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var lower = fitted.LowerBounds[0];
             var upper = fitted.UpperBounds[0];
 
-            double testValue = 250.0;
+            const double testValue = 250.0;
             var expected = scaling.ApplyOutlierClipper([[testValue]], [lower], [upper]).Table[0][0];
 
             var actual = VariableTransformationApplier.ApplyNumeric(VariableTransformationKind.Winsorise,
@@ -175,7 +176,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 _ => binning.DiscretiseCustomEdges(fitData, [5.0, 15.0]).Edges
             };
 
-            double testValue = 11.5;
+            const double testValue = 11.5;
             var expected = binning.ApplyBinEdges([testValue], edges)[0];
 
             var actual = VariableTransformationApplier.ApplyNumeric(kind, Json(new { edges }), testValue);
@@ -190,7 +191,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             int[] labels = [0, 0, 0, 0, 1, 1, 1, 1];
             var edges = binning.DiscretiseSupervised(fitData, labels).Edges;
 
-            double testValue = 7.0;
+            const double testValue = 7.0;
             var expected = binning.ApplyBinEdges([testValue], edges)[0];
 
             var actual = VariableTransformationApplier.ApplyNumeric(VariableTransformationKind.DiscretiseSupervised,
@@ -203,7 +204,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         public void DiscretisationOfAMissingValueReturnsMinusOne()
         {
             var actual = VariableTransformationApplier.ApplyNumeric(VariableTransformationKind.DiscretiseCustomEdges,
-                Json(new { edges = new[] { 5.0, 10.0 } }), double.NaN);
+                Json(new { edges = (double[])[5.0, 10.0] }), double.NaN);
 
             actual.Should().Be(-1);
         }
@@ -211,7 +212,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Fact]
         public void CyclicalSinAndCosMatchFeatureEngineeringToolsEncodeCyclicalFeature()
         {
-            double testValue = 6.0;
+            const double testValue = 6.0;
             var expected = engineering.EncodeCyclicalFeature([testValue]).Table[0];
 
             var sin = VariableTransformationApplier.ApplyNumeric(VariableTransformationKind.CyclicalSin,
@@ -254,9 +255,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Fact]
         public void OneHotIndicatorMatchesEncodingToolsApplyOneHotEncoderForOneSelectedCategory()
         {
-            var fit = encoding.FitOneHotEncoder([["US"], ["CA"], ["US"]]);
-            var categories = fit.Categories;
-            var featureIndex = Array.IndexOf(fit.FeatureNames, "column_0=US");
+            var (_, categories, featureNames, _) = encoding.FitOneHotEncoder([["US"], ["CA"], ["US"]]);
+            var featureIndex = Array.IndexOf(featureNames, "column_0=US");
 
             var expected = encoding.ApplyOneHotEncoder([["US"]], categories)[0][featureIndex];
 
@@ -348,7 +348,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Fact]
         public void EveryNumericTransformationOfAMissingValueIsNaNExceptDiscretisationWhichIsMinusOne()
         {
-            foreach (VariableTransformationKind kind in Enum.GetValues(typeof(VariableTransformationKind)))
+            foreach (var kind in Enum.GetValues<VariableTransformationKind>())
             {
                 if (kind == VariableTransformationKind.None || VariableTransformationApplier.IsCategorical(kind))
                 {

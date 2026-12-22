@@ -56,7 +56,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record LinearRegressionResult
     {
-        public RegressionCoefficientRow[] Coefficients { get; init; } = Array.Empty<RegressionCoefficientRow>();
+        public RegressionCoefficientRow[] Coefficients { get; init; } = [];
         public int Observations { get; init; }
         public int RowsDropped { get; init; }
         public int PredictorCount { get; init; }
@@ -82,12 +82,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public double[]? Residuals { get; init; }
         public PredictionRow[]? Predictions { get; init; }
         public double XCentre { get; init; }
-        public string[] Warnings { get; init; } = Array.Empty<string>();
+        public string[] Warnings { get; init; } = [];
     }
 
     public sealed record PredictionRow
     {
-        public double[] Input { get; init; } = Array.Empty<double>();
+        public double[] Input { get; init; } = [];
         public double Prediction { get; init; }
         public double StandardErrorOfMean { get; init; }
         public double MeanLower { get; init; }
@@ -99,14 +99,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record LinearPredictionResult
     {
-        public PredictionRow[] Predictions { get; init; } = Array.Empty<PredictionRow>();
+        public PredictionRow[] Predictions { get; init; } = [];
         public double ConfidenceLevel { get; init; }
         public double ResidualStandardError { get; init; }
         public double ResidualDegreesOfFreedom { get; init; }
         public int Observations { get; init; }
         public int RowsDropped { get; init; }
         public int ExtrapolatedRows { get; init; }
-        public string[] Warnings { get; init; } = Array.Empty<string>();
+        public string[] Warnings { get; init; } = [];
     }
 
     public sealed record PolynomialDegreeScore
@@ -124,7 +124,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record PolynomialDegreeSelection
     {
-        public PolynomialDegreeScore[] Degrees { get; init; } = Array.Empty<PolynomialDegreeScore>();
+        public PolynomialDegreeScore[] Degrees { get; init; } = [];
         public int BestByAic { get; init; }
         public int BestByBic { get; init; }
         public int BestByAdjustedRSquared { get; init; }
@@ -146,7 +146,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     public sealed record RidgeRegressionResult
     {
         public double Lambda { get; init; }
-        public RidgeCoefficientRow[] Coefficients { get; init; } = Array.Empty<RidgeCoefficientRow>();
+        public RidgeCoefficientRow[] Coefficients { get; init; } = [];
         public double Intercept { get; init; }
         public double EffectiveDegreesOfFreedom { get; init; }
         public double RSquared { get; init; }
@@ -155,14 +155,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public int Observations { get; init; }
         public int RowsDropped { get; init; }
         public double[]? FittedValues { get; init; }
-        public string[] Warnings { get; init; } = Array.Empty<string>();
+        public string[] Warnings { get; init; } = [];
     }
 
     public sealed record RidgePathPoint
     {
         public double Lambda { get; init; }
-        public double[] Estimates { get; init; } = Array.Empty<double>();
-        public double[] StandardisedEstimates { get; init; } = Array.Empty<double>();
+        public double[] Estimates { get; init; } = [];
+        public double[] StandardisedEstimates { get; init; } = [];
         public double Intercept { get; init; }
         public double EffectiveDegreesOfFreedom { get; init; }
         public double RSquared { get; init; }
@@ -171,8 +171,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record RidgePathResult
     {
-        public string[] Variables { get; init; } = Array.Empty<string>();
-        public RidgePathPoint[] Path { get; init; } = Array.Empty<RidgePathPoint>();
+        public string[] Variables { get; init; } = [];
+        public RidgePathPoint[] Path { get; init; } = [];
         public double BestLambdaByGcv { get; init; }
         public int BestIndex { get; init; }
         public int Observations { get; init; }
@@ -180,9 +180,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record NonNegativeLeastSquaresResult
     {
-        public string[] Variables { get; init; } = Array.Empty<string>();
-        public double[] Coefficients { get; init; } = Array.Empty<double>();
-        public string[] ActiveVariables { get; init; } = Array.Empty<string>();
+        public string[] Variables { get; init; } = [];
+        public double[] Coefficients { get; init; } = [];
+        public string[] ActiveVariables { get; init; } = [];
         public double ResidualSumOfSquares { get; init; }
         public double UncentredRSquared { get; init; }
         public double RootMeanSquaredError { get; init; }
@@ -195,8 +195,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     {
         public LinearRegressionResult InlierModel { get; init; } = new();
         public LinearRegressionResult OrdinaryModel { get; init; } = new();
-        public int[] InlierRows { get; init; } = Array.Empty<int>();
-        public int[] OutlierRows { get; init; } = Array.Empty<int>();
+        public int[] InlierRows { get; init; } = [];
+        public int[] OutlierRows { get; init; } = [];
         public double InlierFraction { get; init; }
         public double Threshold { get; init; }
         public int TrialsPerformed { get; init; }
@@ -205,8 +205,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record MultivariateRegressionResult
     {
-        public string[] Outputs { get; init; } = Array.Empty<string>();
-        public LinearRegressionResult[] Models { get; init; } = Array.Empty<LinearRegressionResult>();
+        public string[] Outputs { get; init; } = [];
+        public LinearRegressionResult[] Models { get; init; } = [];
     }
 
     public sealed record PlsComponentSummary
@@ -220,23 +220,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record PartialLeastSquaresResult
     {
-        public string[] Variables { get; init; } = Array.Empty<string>();
+        public string[] Variables { get; init; } = [];
         public int Components { get; init; }
-        public double[] Coefficients { get; init; } = Array.Empty<double>();
+        public double[] Coefficients { get; init; } = [];
         public double Intercept { get; init; }
         public double RSquared { get; init; }
         public double ResidualStandardError { get; init; }
-        public PlsComponentSummary[] ComponentSummaries { get; init; } = Array.Empty<PlsComponentSummary>();
-        public double[] VariableImportance { get; init; } = Array.Empty<double>();
+        public PlsComponentSummary[] ComponentSummaries { get; init; } = [];
+        public double[] VariableImportance { get; init; } = [];
         public int Observations { get; init; }
         public int RowsDropped { get; init; }
     }
 
     public sealed record NestedModelComparison
     {
-        public string[] FullVariables { get; init; } = Array.Empty<string>();
-        public string[] ReducedVariables { get; init; } = Array.Empty<string>();
-        public string[] DroppedVariables { get; init; } = Array.Empty<string>();
+        public string[] FullVariables { get; init; } = [];
+        public string[] ReducedVariables { get; init; } = [];
+        public string[] DroppedVariables { get; init; } = [];
         public double FStatistic { get; init; }
         public double DegreesOfFreedomDifference { get; init; }
         public double ResidualDegreesOfFreedomFull { get; init; }
@@ -259,21 +259,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public string Variable { get; init; } = string.Empty;
         public double CriterionValue { get; init; }
         public double PValue { get; init; }
-        public string[] ModelAfterStep { get; init; } = Array.Empty<string>();
+        public string[] ModelAfterStep { get; init; } = [];
     }
 
     public sealed record StepwiseRegressionResult
     {
-        public string[] SelectedVariables { get; init; } = Array.Empty<string>();
-        public string[] RemovedVariables { get; init; } = Array.Empty<string>();
-        public StepwiseStep[] Steps { get; init; } = Array.Empty<StepwiseStep>();
+        public string[] SelectedVariables { get; init; } = [];
+        public string[] RemovedVariables { get; init; } = [];
+        public StepwiseStep[] Steps { get; init; } = [];
         public LinearRegressionResult FinalModel { get; init; } = new();
         public string Criterion { get; init; } = string.Empty;
     }
 
     public sealed record SubsetModelScore
     {
-        public string[] Variables { get; init; } = Array.Empty<string>();
+        public string[] Variables { get; init; } = [];
         public int Size { get; init; }
         public double RSquared { get; init; }
         public double AdjustedRSquared { get; init; }
@@ -285,8 +285,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record BestSubsetResult
     {
-        public SubsetModelScore[] TopModels { get; init; } = Array.Empty<SubsetModelScore>();
-        public SubsetModelScore[] BestPerSize { get; init; } = Array.Empty<SubsetModelScore>();
+        public SubsetModelScore[] TopModels { get; init; } = [];
+        public SubsetModelScore[] BestPerSize { get; init; } = [];
         public int ModelsEvaluated { get; init; }
         public int ModelsSkippedAsCollinear { get; init; }
         public string Criterion { get; init; } = string.Empty;
@@ -304,7 +304,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record LinearCrossValidationResult
     {
-        public CrossValidationFold[] Folds { get; init; } = Array.Empty<CrossValidationFold>();
+        public CrossValidationFold[] Folds { get; init; } = [];
         public double CrossValidatedRmse { get; init; }
         public double CrossValidatedMae { get; init; }
         public double CrossValidatedRSquared { get; init; }
@@ -328,15 +328,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public double CooksDistance { get; init; }
         public double Dffits { get; init; }
         public double CovarianceRatio { get; init; }
-        public double[] Dfbetas { get; init; } = Array.Empty<double>();
-        public string[] Flags { get; init; } = Array.Empty<string>();
+        public double[] Dfbetas { get; init; } = [];
+        public string[] Flags { get; init; } = [];
     }
 
     public sealed record InfluenceDiagnosticsResult
     {
-        public InfluenceRow[] Rows { get; init; } = Array.Empty<InfluenceRow>();
-        public InfluenceRow[] MostInfluential { get; init; } = Array.Empty<InfluenceRow>();
-        public string[] Terms { get; init; } = Array.Empty<string>();
+        public InfluenceRow[] Rows { get; init; } = [];
+        public InfluenceRow[] MostInfluential { get; init; } = [];
+        public string[] Terms { get; init; } = [];
         public double LeverageThreshold { get; init; }
         public double CooksDistanceThreshold { get; init; }
         public double DffitsThreshold { get; init; }
@@ -349,7 +349,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public double LeaveOneOutRmse { get; init; }
         public int Observations { get; init; }
         public int RowsDropped { get; init; }
-        public int[] KeptRowIndices { get; init; } = Array.Empty<int>();
+        public int[] KeptRowIndices { get; init; } = [];
     }
 
     public sealed record DiagnosticTestResult
@@ -408,7 +408,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record VarianceInflationResult
     {
-        public CollinearityRow[] Variables { get; init; } = Array.Empty<CollinearityRow>();
+        public CollinearityRow[] Variables { get; init; } = [];
         public double MaximumVif { get; init; }
         public double MeanVif { get; init; }
         public int Observations { get; init; }
@@ -420,14 +420,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public int Index { get; init; }
         public double SingularValue { get; init; }
         public double ConditionIndex { get; init; }
-        public double[] VarianceProportions { get; init; } = Array.Empty<double>();
+        public double[] VarianceProportions { get; init; } = [];
         public string Severity { get; init; } = string.Empty;
     }
 
     public sealed record ConditionDiagnosticsResult
     {
-        public string[] Terms { get; init; } = Array.Empty<string>();
-        public ConditionIndexRow[] Rows { get; init; } = Array.Empty<ConditionIndexRow>();
+        public string[] Terms { get; init; } = [];
+        public ConditionIndexRow[] Rows { get; init; } = [];
         public double ConditionNumber { get; init; }
         public double CorrelationMatrixConditionNumber { get; init; }
         public double Determinant { get; init; }
@@ -438,12 +438,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record AddedVariablePlotResult
     {
-        public double[] XResiduals { get; init; } = Array.Empty<double>();
-        public double[] YResiduals { get; init; } = Array.Empty<double>();
+        public double[] XResiduals { get; init; } = [];
+        public double[] YResiduals { get; init; } = [];
         public double Slope { get; init; }
         public double PartialCorrelation { get; init; }
         public int Observations { get; init; }
-        public int[] KeptRowIndices { get; init; } = Array.Empty<int>();
+        public int[] KeptRowIndices { get; init; } = [];
     }
 
     public sealed record AssumptionCheck
@@ -458,7 +458,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record AssumptionReport
     {
-        public AssumptionCheck[] Checks { get; init; } = Array.Empty<AssumptionCheck>();
+        public AssumptionCheck[] Checks { get; init; } = [];
         public int FailedCount { get; init; }
         public double RSquared { get; init; }
         public int Observations { get; init; }
@@ -480,7 +480,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     {
         public string Family { get; init; } = string.Empty;
         public string Formula { get; init; } = string.Empty;
-        public NonlinearParameterRow[] Parameters { get; init; } = Array.Empty<NonlinearParameterRow>();
+        public NonlinearParameterRow[] Parameters { get; init; } = [];
         public bool Converged { get; init; }
         public double ResidualSumOfSquares { get; init; }
         public double ResidualStandardError { get; init; }
@@ -490,13 +490,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public double Bic { get; init; }
         public double LogLikelihood { get; init; }
         public double ResidualDegreesOfFreedom { get; init; }
-        public double[] StartValuesUsed { get; init; } = Array.Empty<double>();
+        public double[] StartValuesUsed { get; init; } = [];
         public double[]? FittedValues { get; init; }
         public double[]? Residuals { get; init; }
         public CurvePrediction[]? Predictions { get; init; }
         public int Observations { get; init; }
         public int RowsDropped { get; init; }
-        public string[] Warnings { get; init; } = Array.Empty<string>();
+        public string[] Warnings { get; init; } = [];
     }
 
     public sealed record CurvePrediction
@@ -520,14 +520,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public double Aic { get; init; }
         public double Bic { get; init; }
         public double AkaikeWeight { get; init; }
-        public double[] Parameters { get; init; } = Array.Empty<double>();
-        public string[] ParameterNames { get; init; } = Array.Empty<string>();
+        public double[] Parameters { get; init; } = [];
+        public string[] ParameterNames { get; init; } = [];
         public int Rank { get; init; }
     }
 
     public sealed record CurveFamilyComparisonResult
     {
-        public CurveFamilyComparisonRow[] Families { get; init; } = Array.Empty<CurveFamilyComparisonRow>();
+        public CurveFamilyComparisonRow[] Families { get; init; } = [];
         public string BestByAic { get; init; } = string.Empty;
         public string BestByBic { get; init; } = string.Empty;
         public int Observations { get; init; }
@@ -551,7 +551,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     {
         public string Family { get; init; } = string.Empty;
         public string Link { get; init; } = string.Empty;
-        public GlmCoefficientRow[] Coefficients { get; init; } = Array.Empty<GlmCoefficientRow>();
+        public GlmCoefficientRow[] Coefficients { get; init; } = [];
         public bool Converged { get; init; }
         public int Iterations { get; init; }
         public double Deviance { get; init; }
@@ -570,12 +570,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         public int RowsDropped { get; init; }
         public double[]? FittedMeans { get; init; }
         public double[]? DevianceResiduals { get; init; }
-        public string[] Warnings { get; init; } = Array.Empty<string>();
+        public string[] Warnings { get; init; } = [];
     }
 
     public sealed record GlmPredictionRow
     {
-        public double[] Input { get; init; } = Array.Empty<double>();
+        public double[] Input { get; init; } = [];
         public double LinearPredictor { get; init; }
         public double LinearPredictorStandardError { get; init; }
         public double Mean { get; init; }
@@ -585,7 +585,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record GlmPredictionResult
     {
-        public GlmPredictionRow[] Predictions { get; init; } = Array.Empty<GlmPredictionRow>();
+        public GlmPredictionRow[] Predictions { get; init; } = [];
         public string Family { get; init; } = string.Empty;
         public string Link { get; init; } = string.Empty;
         public double ConfidenceLevel { get; init; }
@@ -596,7 +596,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     {
         public string Link { get; init; } = string.Empty;
         public string Direction { get; init; } = string.Empty;
-        public double[] Values { get; init; } = Array.Empty<double>();
+        public double[] Values { get; init; } = [];
         public int InvalidCount { get; init; }
     }
 
@@ -616,7 +616,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 
     public sealed record InformationCriterionComparison
     {
-        public InformationCriterionRow[] Models { get; init; } = Array.Empty<InformationCriterionRow>();
+        public InformationCriterionRow[] Models { get; init; } = [];
         public string BestByAic { get; init; } = string.Empty;
         public string BestByBic { get; init; } = string.Empty;
         public int Observations { get; init; }

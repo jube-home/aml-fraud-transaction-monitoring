@@ -116,7 +116,7 @@ namespace Jube.Service.DotNetRuntimeMetric
                      "DTO's continuous measured columns (ProcessorCount, Gen0/1/2CollectionCount, " +
                      "TotalAllocatedBytes, HeapSizeBytes, FragmentedBytes, MemoryLoadBytes, " +
                      "HighMemoryLoadThresholdBytes, WorkingSetBytes, PrivateMemoryBytes, ThreadCount, " +
-                     "ThreadPoolWorkerThreadsAvailable, ThreadPoolWorkerThreadsMax, " +
+                     "ThreadPoolWorkerThreadsAvailable, ThreadPoolWorkerThreadsMax, ThreadPoolWorkerThreadsBusy, " +
                      "ThreadPoolCompletionPortThreadsAvailable, ThreadPoolCompletionPortThreadsMax, " +
                      "ThreadPoolQueueLength, CpuTimeMicroseconds, RuntimeAvailableMemoryBytes, " +
                      "RuntimeCommittedMemoryBytes, ContainerCpuLimitCores, ContainerCpuUsageMicroseconds, " +
@@ -141,9 +141,10 @@ namespace Jube.Service.DotNetRuntimeMetric
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour. Not surfaced in any admin UI; intended for an agent building an unbiased baseline sample of activity to compare against later, rather than for browsing.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by (e.g. 'createdDate', 'heapSizeBytes', 'threadCount'); unrecognised or omitted falls back to most-recent-first.")]
+                "Column to sort by (e.g. 'createdDate', 'heapSizeBytes', 'threadCount'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -188,7 +189,8 @@ namespace Jube.Service.DotNetRuntimeMetric
                     r.ContainerCpuLimitCores, r.ContainerCpuUsageMicroseconds, r.ContainerCpuThrottledPeriods,
                     r.ContainerCpuThrottledMicroseconds, r.ContainerMemoryLimitBytes,
                     r.ContainerMemoryUsageBytes, r.GcPauseTimeMicroseconds.GetValueOrDefault(),
-                    r.LockContentionCount.GetValueOrDefault())).ToList();
+                    r.LockContentionCount.GetValueOrDefault(),
+                    r.ThreadPoolWorkerThreadsBusy.GetValueOrDefault())).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

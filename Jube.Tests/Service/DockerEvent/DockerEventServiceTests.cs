@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.DockerEvent;
 using Jube.Service.Exceptions.DockerEvent;
 using Jube.Service.Reactivity;
@@ -310,7 +311,7 @@ namespace Jube.Test.Service.DockerEvent
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var uniqueActorName = $"{DatabaseFixture.Prefix}sort{Guid.NewGuid():N}";
@@ -319,14 +320,14 @@ namespace Jube.Test.Service.DockerEvent
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: uniqueActorName, sortField: "action",
+            var act = () => service.ListAsync(search: uniqueActorName, sortField: "action",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.Action).Should().Equal("b-action", "a-action");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var uniqueActorName = $"{DatabaseFixture.Prefix}sort{Guid.NewGuid():N}";
@@ -337,9 +338,9 @@ namespace Jube.Test.Service.DockerEvent
             await CreateEntryAsync(dbContext, "container", "second", uniqueActorName, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: uniqueActorName, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: uniqueActorName, sortField: "notARealColumn");
 
-            result.Rows.Select(r => r.Action).Should().Equal("second", "first");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

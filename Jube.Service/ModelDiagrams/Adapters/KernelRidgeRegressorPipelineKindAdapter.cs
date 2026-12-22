@@ -43,8 +43,8 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             return SupportSetProjection.Build(rows, names,
                 [
-                    new ProjectedGroup("Pulls the prediction down", indexes.Where(i => alpha[i] < 0).ToArray()),
-                    new ProjectedGroup("Pulls the prediction up", indexes.Where(i => alpha[i] >= 0).ToArray())
+                    new ProjectedGroup("Pulls the prediction down", [.. indexes.Where(i => alpha[i] < 0)]),
+                    new ProjectedGroup("Pulls the prediction up", [.. indexes.Where(i => alpha[i] >= 0)])
                 ],
                 i => "Support row " + (i + 1) + ", dual weight " + ModelJson.Format(alpha[i]), options,
                 "Kernel ridge regressor", rows.Length + " support rows, " + kernel,

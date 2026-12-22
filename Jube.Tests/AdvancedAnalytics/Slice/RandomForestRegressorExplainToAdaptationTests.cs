@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class RandomForestRegressorExplainToAdaptationTests
     {
         private static RandomForestRegressorExplain Explain()

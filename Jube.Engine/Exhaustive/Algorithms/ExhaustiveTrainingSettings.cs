@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
+
 namespace Jube.Engine.Exhaustive.Algorithms
 {
     public class ExhaustiveTrainingSettings
@@ -40,13 +42,17 @@ namespace Jube.Engine.Exhaustive.Algorithms
                 MinVariableCount = int.Parse(environment.AppSettings("ExhaustiveMinVariableCount")),
                 MaxVariableCount = int.Parse(environment.AppSettings("ExhaustiveMaxVariableCount")),
                 TrainingDataSamplePercentage =
-                    double.Parse(environment.AppSettings("ExhaustiveTrainingDataSamplePercentage")),
+                    double.Parse(environment.AppSettings("ExhaustiveTrainingDataSamplePercentage"),
+                        CultureInfo.InvariantCulture),
                 CrossValidationDataSamplePercentage =
-                    double.Parse(environment.AppSettings("ExhaustiveCrossValidationDataSamplePercentage")),
+                    double.Parse(environment.AppSettings("ExhaustiveCrossValidationDataSamplePercentage"),
+                        CultureInfo.InvariantCulture),
                 TestingDataSamplePercentage =
-                    double.Parse(environment.AppSettings("ExhaustiveTestingDataSamplePercentage")),
+                    double.Parse(environment.AppSettings("ExhaustiveTestingDataSamplePercentage"),
+                        CultureInfo.InvariantCulture),
                 ValidationTestingActivationThreshold =
-                    double.Parse(environment.AppSettings("ExhaustiveValidationTestingActivationThreshold")),
+                    double.Parse(environment.AppSettings("ExhaustiveValidationTestingActivationThreshold"),
+                        CultureInfo.InvariantCulture),
                 TopologySinceImprovementLimit =
                     int.Parse(environment.AppSettings("ExhaustiveTopologySinceImprovementLimit")),
                 LayerDepthLimit = int.Parse(environment.AppSettings("ExhaustiveLayerDepthLimit")),
@@ -61,7 +67,8 @@ namespace Jube.Engine.Exhaustive.Algorithms
                     int.Parse(environment.AppSettings("ExhaustiveTopologyFinalisationEpochs")),
                 SimulationsCount = int.Parse(environment.AppSettings("ExhaustiveSimulationsCount")),
                 ChallengerModelBaseProbability =
-                    double.Parse(environment.AppSettings("ExhaustiveChallengerModelBaseProbability"))
+                    double.Parse(environment.AppSettings("ExhaustiveChallengerModelBaseProbability"),
+                        CultureInfo.InvariantCulture)
             };
         }
     }

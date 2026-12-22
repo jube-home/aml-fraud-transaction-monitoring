@@ -30,7 +30,7 @@ namespace Jube.Service.EntityAnalysisInlineScript
 
         public static List<EntityAnalysisInlineScriptDto> ToDto(IEnumerable<InlineScriptPoco>? source)
         {
-            return (source ?? Enumerable.Empty<InlineScriptPoco>()).Select(ToDto).ToList();
+            return [.. (source ?? []).Select(ToDto)];
         }
     }
 }

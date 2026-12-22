@@ -73,13 +73,10 @@ namespace Accord.Statistics.Models.Fields.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
-            if (Model == null)
-            {
-                Model = Create(x, y);
-            }
+            Model ??= Create(x, y);
 
             InnerRun(x, y);
 

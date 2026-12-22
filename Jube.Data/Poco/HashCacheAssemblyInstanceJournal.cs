@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,12 +20,45 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Periodic samples of an assembly cache's size and count, which is how its growth is seen.")]
+    [PrimaryKeyConstraint("PK_HashCacheAssemblyInstanceJournal")]
+    [ForeignKeyConstraint("FK_HashCacheAssemblyInstanceJournal_HashCacheAssemblyInstanceId",
+        ["HashCacheAssemblyInstanceId"], "HashCacheAssemblyInstance", ["Id"])]
+    [TableIndex("IX_HashCacheAssemblyInstanceJournal_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_HashCacheAssemblyInstanceJournal_HashCacheAssemblyInstanceId", ["HashCacheAssemblyInstanceId"])]
     public class HashCacheAssemblyInstanceJournal
     {
-        [Column] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Nullable] [Key(1)] public long? HashCacheAssemblyInstanceId { get; set; }
-        [Column] [Nullable] [Key(2)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(3)] public long? Count { get; set; }
-        [Column] [Nullable] [Key(4)] public long? Bytes { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public long? HashCacheAssemblyInstanceId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(2)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(3)]
+        public long? Count { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(4)]
+        public long? Bytes { get; set; }
     }
 }

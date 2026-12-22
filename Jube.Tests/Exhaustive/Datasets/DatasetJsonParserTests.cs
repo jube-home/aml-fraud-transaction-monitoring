@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive.Datasets
 {
+    [Trait("Category", "Unit")]
     public class DatasetJsonParserTests
     {
         private static readonly DatasetLimits limits = DatasetLimits.Default;
@@ -102,8 +103,8 @@ namespace Jube.Test.Exhaustive.Datasets
             JsonSerializer.Serialize(objects.Report.Columns).Should()
                 .Be(JsonSerializer.Serialize(columnar.Report.Columns));
 
-            objects.Rows.Select(r => DatasetRowJson.Serialise(r)).Should()
-                .Equal(columnar.Rows.Select(r => DatasetRowJson.Serialise(r)));
+            objects.Rows.Select(DatasetRowJson.Serialise).Should()
+                .Equal(columnar.Rows.Select(DatasetRowJson.Serialise));
         }
 
         [Fact]
@@ -381,7 +382,7 @@ namespace Jube.Test.Exhaustive.Datasets
         [Fact]
         public async Task ByteOrderMark_IsRejectedAsync()
         {
-            var body = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("[{\"a\":1}]")).ToArray();
+            var body = Encoding.UTF8.GetPreamble().Concat([.. "[{\"a\":1}]"u8]).ToArray();
 
             Rejected((await ParseAsync(body)).Report, "ByteOrderMark");
         }
@@ -398,8 +399,8 @@ namespace Jube.Test.Exhaustive.Datasets
         [Fact]
         public async Task InvalidUtf8_InAString_IsRejectedAsync()
         {
-            var body = Encoding.UTF8.GetBytes("[{\"a\":\"x").Concat(new byte[] { 0xC3, 0x28 })
-                .Concat(Encoding.UTF8.GetBytes("\"}]")).ToArray();
+            var body = "[{\"a\":\"x"u8.ToArray().Concat(new byte[] { 0xC3, 0x28 })
+                .Concat([.. "\"}]"u8]).ToArray();
 
             var (report, _) = await ParseAsync(body);
 
@@ -606,8 +607,8 @@ namespace Jube.Test.Exhaustive.Datasets
             drip.Report.Success.Should().BeTrue();
             drip.Report.RowCount.Should().Be(whole.Report.RowCount);
 
-            drip.Rows.Select(r => DatasetRowJson.Serialise(r)).Should()
-                .Equal(whole.Rows.Select(r => DatasetRowJson.Serialise(r)));
+            drip.Rows.Select(DatasetRowJson.Serialise).Should()
+                .Equal(whole.Rows.Select(DatasetRowJson.Serialise));
         }
 
         [Fact]
@@ -633,7 +634,7 @@ namespace Jube.Test.Exhaustive.Datasets
         public Task SinkFailure_PropagatesAsync()
         {
             var act = async () => await DatasetJsonParser.ParseAsync(
-                new MemoryStream(Encoding.UTF8.GetBytes("[{\"a\":1},{\"a\":2}]")), limits,
+                new MemoryStream([.. "[{\"a\":1},{\"a\":2}]"u8]), limits,
                 (_, _) => throw new InvalidOperationException("sink"));
 
             return act.Should().ThrowAsync<InvalidOperationException>().WithMessage("sink");
@@ -647,7 +648,7 @@ namespace Jube.Test.Exhaustive.Datasets
             var token = cts.Token;
 
             var act = async () => await DatasetJsonParser.ParseAsync(
-                new MemoryStream(Encoding.UTF8.GetBytes("[{\"a\":1}]")), limits, null, token);
+                new MemoryStream([.. "[{\"a\":1}]"u8]), limits, null, token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
         }
@@ -683,7 +684,7 @@ namespace Jube.Test.Exhaustive.Datasets
 
             var (jsonReport, jsonRows) = await ParseAsync(json);
 
-            jsonRows.Select(r => DatasetRowJson.Serialise(r)).Should().Equal(csvRows);
+            jsonRows.Select(DatasetRowJson.Serialise).Should().Equal(csvRows);
 
             JsonSerializer.Serialize(jsonReport.Columns).Should()
                 .Be(JsonSerializer.Serialize(csvReport.Columns));
@@ -692,7 +693,7 @@ namespace Jube.Test.Exhaustive.Datasets
         [Fact]
         public async Task CsvParser_NamesJsonContentAsync()
         {
-            var report = await DatasetCsvParser.ParseAsync(new MemoryStream(Encoding.UTF8.GetBytes("[{\"a\":1}]")),
+            var report = await DatasetCsvParser.ParseAsync(new MemoryStream([.. "[{\"a\":1}]"u8]),
                 limits, null);
 
             report.Success.Should().BeFalse();
@@ -702,12 +703,12 @@ namespace Jube.Test.Exhaustive.Datasets
         [Fact]
         public void LargeIntegerLiteral_Detection()
         {
-            DatasetJsonParser.IsLargeIntegerLiteral(Encoding.ASCII.GetBytes("9007199254740992")).Should().BeFalse();
-            DatasetJsonParser.IsLargeIntegerLiteral(Encoding.ASCII.GetBytes("9007199254740993")).Should().BeTrue();
-            DatasetJsonParser.IsLargeIntegerLiteral(Encoding.ASCII.GetBytes("-9007199254740993")).Should().BeTrue();
-            DatasetJsonParser.IsLargeIntegerLiteral(Encoding.ASCII.GetBytes("12345678901234567890")).Should().BeTrue();
-            DatasetJsonParser.IsLargeIntegerLiteral(Encoding.ASCII.GetBytes("1e20")).Should().BeFalse();
-            DatasetJsonParser.IsLargeIntegerLiteral(Encoding.ASCII.GetBytes("123456789.12345678")).Should().BeFalse();
+            DatasetJsonParser.IsLargeIntegerLiteral("9007199254740992"u8).Should().BeFalse();
+            DatasetJsonParser.IsLargeIntegerLiteral("9007199254740993"u8).Should().BeTrue();
+            DatasetJsonParser.IsLargeIntegerLiteral("-9007199254740993"u8).Should().BeTrue();
+            DatasetJsonParser.IsLargeIntegerLiteral("12345678901234567890"u8).Should().BeTrue();
+            DatasetJsonParser.IsLargeIntegerLiteral("1e20"u8).Should().BeFalse();
+            DatasetJsonParser.IsLargeIntegerLiteral("123456789.12345678"u8).Should().BeFalse();
         }
 
         private sealed class RepeatStream(string prefix, byte filler, long count) : Stream

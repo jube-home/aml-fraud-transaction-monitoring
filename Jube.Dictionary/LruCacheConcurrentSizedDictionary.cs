@@ -50,60 +50,27 @@ namespace Jube.Dictionary
             this.sizeEstimator = sizeEstimator ?? throw new ArgumentNullException(nameof(sizeEstimator));
         }
 
-        public bool IsFull
-        {
-            get { return TotalSize > maxSizeBytes; }
-        }
+        public bool IsFull => TotalSize > maxSizeBytes;
 
-        public long EvictionBytes
-        {
-            get { return Interlocked.Read(ref evictionBytes); }
-        }
+        public long EvictionBytes => Interlocked.Read(ref evictionBytes);
 
-        public long EvictionCount
-        {
-            get { return Interlocked.Read(ref evictionCount); }
-        }
+        public long EvictionCount => Interlocked.Read(ref evictionCount);
 
-        public long RequestBytes
-        {
-            get { return Interlocked.Read(ref requestBytes); }
-        }
+        public long RequestBytes => Interlocked.Read(ref requestBytes);
 
-        public long RequestCount
-        {
-            get { return Interlocked.Read(ref request); }
-        }
+        public long RequestCount => Interlocked.Read(ref request);
 
-        public long UpdateCount
-        {
-            get { return Interlocked.Read(ref update); }
-        }
+        public long UpdateCount => Interlocked.Read(ref update);
 
-        public long UpdateBytes
-        {
-            get { return Interlocked.Read(ref updateBytes); }
-        }
+        public long UpdateBytes => Interlocked.Read(ref updateBytes);
 
-        public long AddCounter
-        {
-            get { return Interlocked.Read(ref add); }
-        }
+        public long AddCounter => Interlocked.Read(ref add);
 
-        public long AddBytes
-        {
-            get { return Interlocked.Read(ref addBytes); }
-        }
+        public long AddBytes => Interlocked.Read(ref addBytes);
 
-        public long RemoveCount
-        {
-            get { return Interlocked.Read(ref remove); }
-        }
+        public long RemoveCount => Interlocked.Read(ref remove);
 
-        public long RemoveBytes
-        {
-            get { return Interlocked.Read(ref removeBytes); }
-        }
+        public long RemoveBytes => Interlocked.Read(ref removeBytes);
 
         public bool ContainsKey(TKey key)
         {
@@ -130,25 +97,13 @@ namespace Jube.Dictionary
             Interlocked.Exchange(ref totalSize, 0);
         }
 
-        public ICollection<TKey> Keys
-        {
-            get { return dict.Keys.ToList(); }
-        }
+        public ICollection<TKey> Keys => [.. dict.Keys];
 
-        public ICollection<TValue> Values
-        {
-            get { return dict.Values.Select(e => e.Value).ToList(); }
-        }
+        public ICollection<TValue> Values => [.. dict.Values.Select(e => e.Value)];
 
-        public int Count
-        {
-            get { return dict.Count; }
-        }
+        public int Count => dict.Count;
 
-        public bool IsReadOnly
-        {
-            get { return false; }
-        }
+        public bool IsReadOnly => false;
 
         public TValue this[TKey key]
         {
@@ -163,7 +118,7 @@ namespace Jube.Dictionary
 
                 return entry.Value;
             }
-            set { AddOrUpdate(key, value); }
+            set => AddOrUpdate(key, value);
         }
 
         public void Add(TKey key, TValue value)
@@ -199,7 +154,7 @@ namespace Jube.Dictionary
                 return true;
             }
 
-            value = default(TValue);
+            value = default;
 
             return false;
         }
@@ -228,10 +183,7 @@ namespace Jube.Dictionary
             return dict.Select(kvp => new KeyValuePair<TKey, TValue>(kvp.Key, kvp.Value.Value)).GetEnumerator();
         }
 
-        public long TotalSize
-        {
-            get { return Interlocked.Read(ref totalSize); }
-        }
+        public long TotalSize => Interlocked.Read(ref totalSize);
 
         public long EstimatedSizeBytes()
         {

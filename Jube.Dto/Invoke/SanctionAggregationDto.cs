@@ -16,17 +16,20 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using MessagePack;
+
 namespace Jube.Dto.Invoke
 {
+    [MessagePackObject]
     public class SanctionAggregationDto
     {
-        public double? Sum { get; set; }
-        public double? Average { get; set; }
-        public double? Count { get; set; }
-        public double? Max { get; set; }
-        public double? Min { get; set; }
-        public double? First { get; set; }
-        public double? Last { get; set; }
-        public double? Confidence { get; set; }
+        [Key(0)] public double? Sum { get; set; }
+        [Key(1)] public double? Average { get; set; }
+        [Key(2)] public double? Count { get; set; }
+        [Key(3)] public double? Max { get; set; }
+        [Key(4)] public double? Min { get; set; }
+        [Key(5)] public double? First { get; set; }
+        [Key(6)] public double? Last { get; set; }
+        [Key(7)] public double? Confidence { get; set; }
     }
 }

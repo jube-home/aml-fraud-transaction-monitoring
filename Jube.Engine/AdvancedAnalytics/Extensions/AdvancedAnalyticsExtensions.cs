@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Jube.Engine.AdvancedAnalytics.Models;
 using Jube.Engine.BackgroundTasks.Context;
@@ -56,12 +57,9 @@ namespace Jube.Engine.AdvancedAnalytics.Extensions
         {
             var model = entityAnalysisModels.FindAdvancedAnalyticsModel(guid);
 
-            if (model == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            return Score(model.Recall, model.VariablesInOrder, jObject, trace);
+            return model == null
+                ? throw new KeyNotFoundException()
+                : Score(model.Recall, model.VariablesInOrder, jObject, trace);
         }
 
         internal static double Score(Func<double[], double[]> recall,
@@ -88,7 +86,7 @@ namespace Jube.Engine.AdvancedAnalytics.Extensions
                 {
                     try
                     {
-                        value = Convert.ToDouble(token);
+                        value = Convert.ToDouble(token, CultureInfo.CurrentCulture);
                     }
                     catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
                     {

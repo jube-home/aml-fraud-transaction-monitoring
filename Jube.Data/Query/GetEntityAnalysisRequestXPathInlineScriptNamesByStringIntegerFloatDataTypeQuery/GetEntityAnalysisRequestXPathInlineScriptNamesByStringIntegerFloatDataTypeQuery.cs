@@ -13,6 +13,7 @@
 
 namespace Jube.Data.Query.GetEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeQuery
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
@@ -48,13 +49,13 @@ namespace Jube.Data.Query.GetEntityAnalysisRequestXPathInlineScriptNamesByString
                 new EntityAnalysisModelInlineScriptRepository(dbContext, tenantRegistryId);
 
             var entityAnalysisModelInlineScripts = await entityAnalysisModelInlineScriptRepository
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false);
+                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false);
 
             entityAnalysisModelInlineScripts = entityAnalysisModelInlineScripts.Where(w => w.Active == 1);
             var entityAnalysisInlineScriptRepository = new EntityAnalysisInlineScriptRepository(dbContext);
 
             var entityAnalysisModelRequestXpaths = await entityAnalysisModelRequestXpath
-                .GetByEntityAnalysisModelIdByDataTypeAsync(entityAnalysisModelId, token, 1, 3);
+                .GetByEntityAnalysisModelIdByDataTypeAsync(entityAnalysisModelId, token, 1, 3, 8);
 
             entityAnalysisModelRequestXpaths = entityAnalysisModelRequestXpaths.Where(w => w.Active == 1);
 
@@ -80,7 +81,7 @@ namespace Jube.Data.Query.GetEntityAnalysisRequestXPathInlineScriptNamesByString
 
                 var inlineScriptKeys = SyntaxTreeHelpers
                     .GetPublicProperties(entityAnalysisInlineScript.Code, entityAnalysisInlineScript.LanguageId == 2)
-                    .Where(w => w.Value.DataTypeId == 1 || w.Value.DataTypeId == 3)
+                    .Where(w => w.Value.DataTypeId is 1 or 3)
                     .Select(s => new GetEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeQueryDto
                     {
                         Name = s.Key,
@@ -96,7 +97,7 @@ namespace Jube.Data.Query.GetEntityAnalysisRequestXPathInlineScriptNamesByString
 
             var entityAnalysisModelInlineFunctions =
                 (await entityAnalysisInlineFunctionRepository.GetByEntityAnalysisModelIdOrderByIdAsync(
-                    entityAnalysisModelId, token)).Where(w => w.Active == 1).ToList();
+                    entityAnalysisModelId, token: token)).Where(w => w.Active == 1).ToList();
 
             var entityAnalysisModelInlineFunctionsStaging = entityAnalysisModelInlineFunctions
                 .Where(w => w.ReturnDataTypeId == 1)
@@ -107,7 +108,7 @@ namespace Jube.Data.Query.GetEntityAnalysisRequestXPathInlineScriptNamesByString
                 });
 
             searchKeys.AddRange(entityAnalysisModelInlineFunctionsStaging);
-            searchKeys = [.. searchKeys.OrderBy(o => o.Name)];
+            searchKeys = [.. searchKeys.OrderBy(o => o.Name, StringComparer.InvariantCulture)];
 
             return searchKeys;
         }

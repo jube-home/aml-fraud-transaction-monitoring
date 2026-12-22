@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstanceTrialInstanceListQuery");
 
             group.MapGet("{id:int}", GetAsync)
+                .RequirePermission(ExhaustiveSearchInstanceTrialInstanceListQueryService.RequiredPermissions)
                 .Produces<List<ExhaustiveSearchInstanceTrialInstanceListQueryDto>>()
                 .WithName("ExhaustiveSearchInstanceTrialInstanceListQueryGet");
 
@@ -50,7 +52,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstanceTrialInstanceListQuery");
 
             detailGroup.MapGet("{id:int}", GetDetailAsync)
-                .Produces<ExhaustiveSearchInstanceTrialInstanceDetailDto>()
+                .RequirePermission(ExhaustiveSearchInstanceTrialInstanceListQueryService.RequiredPermissions)
+                .Produces<ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto>()
                 .WithName("ExhaustiveSearchInstanceTrialInstanceDetailGet");
         }
 

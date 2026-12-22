@@ -33,12 +33,9 @@ namespace Jube.Charting.Charts
             ChartLimits.Categories(n);
             ChartLimits.Points((long)n * series.Count);
 
-            foreach (var s in series)
+            if (series.Any(s => s.Values.Count != n))
             {
-                if (s.Values.Count != n)
-                {
-                    throw new ChartSpecificationException("Every combination series needs one value per category.");
-                }
+                throw new ChartSpecificationException("Every combination series needs one value per category.");
             }
 
             var names = series.Select(s => s.Name).ToArray();
@@ -318,12 +315,14 @@ namespace Jube.Charting.Charts
                 }
             }
 
-            if (!line.IsEmpty)
+            if (line.IsEmpty)
             {
-                canvas.W.Open("path", ("class", "ln"), ("d", line.ToString()));
-                canvas.W.Element("title", s.Name);
-                canvas.W.Close();
+                return;
             }
+
+            canvas.W.Open("path", ("class", "ln"), ("d", line.ToString()));
+            canvas.W.Element("title", s.Name);
+            canvas.W.Close();
         }
     }
 }

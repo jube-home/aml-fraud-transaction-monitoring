@@ -15,6 +15,7 @@ using System.ComponentModel;
 using Jube.Engine.AdvancedAnalytics.Clustering.Models;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Interfaces;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Models;
+using Jube.Service.Query.JobAwait;
 
 namespace Jube.Service.Agent.AdvancedAnalyticsTools
 {
@@ -27,9 +28,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "Queues a k-means clustering training run for a background worker and returns its run id straight away, before anything is trained. " +
             "K-means clustering groups rows into k clusters using only the numbers themselves, with no labels and no notion of right or wrong answer: starting from k centres, every row is assigned to whichever centre is nearest, each centre is then moved to the mean of the rows assigned to it, and this repeats until assignments stop changing or the iteration cap is reached. " +
             "Clustering is unsupervised: give the rows inline, one array of numbers per case with NaN for a missing value; every column is a feature that contributes to the distance calculation, there is no label column. " +
-            "To follow the run, call GetTrainingRunStatus with the returned run id until it reports Succeeded, Failed or Cancelled, then call GetTrainingRunResult. Training never makes the resulting version live.")]
+            "To get the outcome, call GetTrainingRunResult with the returned run id: it waits for the run to finish and returns the result in one call, so there is no need to poll GetTrainingRunStatus. Training never makes the resulting version live.")]
         public Task<ClustererTrainingRunSubmissionView> SubmitKMeansClustererTrainingAsync(
-            [Description("Numeric identifier of the Advanced Analytics instance the run and its model belong to.")]
+            [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,
             [Description(
                 "Name of the model the trained version is filed under. An existing model of that name receives a new version; otherwise a model is created.")]
@@ -93,7 +94,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [AdvancedAnalyticsRequiresPermission(AdvancedAnalyticsPermissions.Analytics)]
         [Description(
             "Reads where a queued clustering training run has got to: Pending while it waits for a worker, Running while it trains, then Succeeded, Failed or Cancelled, which are final. " +
-            "It also returns the elapsed seconds and, for a failed or cancelled run, the reason. Poll it every few seconds until Finished is true.")]
+            "It also returns the elapsed seconds and, for a failed or cancelled run, the reason. There is no need to poll it: the result tool waits for the run to finish.")]
         public Task<ClustererTrainingRunStatusView> GetClustererTrainingRunStatusAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
@@ -119,12 +120,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         [Description(
             "Returns the outcome of a clustering training run and, once it Succeeded, the version it produced and its complete evidence: per-cluster size and proportion of rows, inertia (the total squared distance of rows to their assigned centre; lower means tighter clusters, and it always falls as k rises so it is not by itself a reason to raise k), a silhouette score where cheap to compute (how much closer, on average, rows sit to their own cluster than to the next nearest one, from -1 to 1, higher meaning better separated) and warnings. " +
             "Read the warnings before deciding whether the version deserves promotion; a run that is not finished, or that failed or was cancelled, carries no evidence.")]
-        public Task<ClustererTrainingRunResultView> GetClustererTrainingRunResultAsync(
+        public async Task<ClustererTrainingRunResultView> GetClustererTrainingRunResultAsync(
             [Description("The run id returned when the training was submitted.")]
             int runId,
+            [Description(
+                "How many seconds to wait for the run to finish before answering; 0 answers at once. Defaults to " +
+                "120 and is at most 150. A run still unfinished after the wait is returned as it stands.")]
+            int waitSeconds = JobAwaiter.DefaultWaitSeconds,
             CancellationToken cancellationToken = default)
         {
-            return runs.GetResultAsync(runId, cancellationToken);
+            await runs.WaitAsync(runId, waitSeconds, cancellationToken).ConfigureAwait(false);
+
+            return await runs.GetResultAsync(runId, cancellationToken).ConfigureAwait(false);
         }
     }
 }

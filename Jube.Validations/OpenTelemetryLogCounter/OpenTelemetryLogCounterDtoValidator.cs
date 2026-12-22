@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Text.RegularExpressions;
 using FluentValidation;
+using Jube.Data.Helpers;
 using Jube.Dto.OpenTelemetryLogCounter;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
@@ -21,12 +21,19 @@ namespace Jube.Validations.OpenTelemetryLogCounter
 {
     public sealed class OpenTelemetryLogCounterDtoValidator : AbstractValidator<OpenTelemetryLogCounterDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 255;
         private const int MaxRegexLength = 2000;
-        private static readonly TimeSpan regexMatchTimeout = TimeSpan.FromSeconds(1);
 
         public OpenTelemetryLogCounterDtoValidator(IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[OpenTelemetryLogCounterResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .NotEmpty()
                 .WithMessage(_ => localiser[OpenTelemetryLogCounterResources.NameRequired])
@@ -62,7 +69,7 @@ namespace Jube.Validations.OpenTelemetryLogCounter
 
             try
             {
-                _ = new Regex(pattern, RegexOptions.None, regexMatchTimeout);
+                _ = LogCounterRegex.Create(pattern);
 
                 return true;
             }

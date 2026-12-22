@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن لإدارة إعفاءات العقوبات.</value>
+  </data>
+    <data name="ScreenedNameRequired" xml:space="preserve">
+    <value>الاسم الذي تم فحصه مطلوب.</value>
+  </data>
+    <data name="ScreenedNameMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز الاسم الذي تم فحصه {0} حرفًا.</value>
+  </data>
+    <data name="ScreenedNameNothingToMatch" xml:space="preserve">
+    <value>الاسم الذي تم فحصه لا يحتوي على ما يمكن مطابقته.</value>
+  </data>
+    <data name="SanctionEntryReferenceRequired" xml:space="preserve">
+    <value>مرجع الإدخال مطلوب.</value>
+  </data>
+    <data name="SanctionEntryReferenceMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز مرجع الإدخال {0} حرفًا.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>السبب مطلوب.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز السبب {0} حرفًا.</value>
+  </data>
+    <data name="ExpiryDateNotInFuture" xml:space="preserve">
+    <value>يجب أن يكون تاريخ الانتهاء في المستقبل.</value>
+  </data>
+    <data name="SanctionEntrySourceIdInvalid" xml:space="preserve">
+    <value>قائمة العقوبات غير موجودة.</value>
+  </data>
+    <data name="ExemptionAlreadyExists" xml:space="preserve">
+    <value>يوجد بالفعل إعفاء لهذا الاسم وهذا الإدخال قيد الانتظار أو معتمد.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز الملاحظة {0} حرفًا.</value>
+  </data>
+    <data name="ExemptionNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الإعفاء.</value>
+  </data>
+    <data name="ExemptionAlreadyDecided" xml:space="preserve">
+    <value>تم البت في الإعفاء بالفعل.</value>
+  </data>
+    <data name="DecideOwnRequestDenied" xml:space="preserve">
+    <value>لا يمكن لأحد البت في طلبه الخاص.</value>
+  </data>
+    <data name="RetractDenied" xml:space="preserve">
+    <value>لا يمكن السحب إلا من قبل مقدم الطلب أو أحد المعتمدين.</value>
+  </data>
+    <data name="ExemptionNotPendingOrApproved" xml:space="preserve">
+    <value>لم يعد الإعفاء قيد الانتظار أو معتمدًا.</value>
+  </data>
+</root>

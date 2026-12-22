@@ -14,6 +14,7 @@
 using FluentValidation;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelSanction;
+using Jube.Dto.Options;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
 
@@ -21,6 +22,7 @@ namespace Jube.Validations.EntityAnalysisModelSanction
 {
     public sealed class EntityAnalysisModelSanctionDtoValidator : AbstractValidator<EntityAnalysisModelSanctionDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxMultipartStringDataNameLength = 256;
         private static readonly char[] allowedCacheIntervals = ['s', 'n', 'h', 'd'];
@@ -30,6 +32,13 @@ namespace Jube.Validations.EntityAnalysisModelSanction
             IStringLocalizer localiser,
             EntityAnalysisModelRepository entityAnalysisModelRepository)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelSanctionResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
@@ -99,6 +108,17 @@ namespace Jube.Validations.EntityAnalysisModelSanction
                 .WithMessage(_ => localiser[EntityAnalysisModelSanctionResources.MaxCoverageRatioRange])
                 .WithErrorCode("MaxCoverageRatioRange")
                 .When(p => p.MaxCoverageRatio.HasValue);
+
+            RuleFor(p => p.MatchAlgorithmId)
+                .Must(m => !m.HasValue || Enum.IsDefined((SanctionMatchAlgorithm)m.Value))
+                .WithMessage(_ => localiser[EntityAnalysisModelSanctionResources.MatchAlgorithmInvalid])
+                .WithErrorCode("MatchAlgorithmInvalid");
+
+            RuleFor(p => p.MinimumSimilarity)
+                .InclusiveBetween(0, 1)
+                .WithMessage(_ => localiser[EntityAnalysisModelSanctionResources.MinimumSimilarityRange])
+                .WithErrorCode("MinimumSimilarityRange")
+                .When(p => p.MinimumSimilarity.HasValue);
         }
     }
 }

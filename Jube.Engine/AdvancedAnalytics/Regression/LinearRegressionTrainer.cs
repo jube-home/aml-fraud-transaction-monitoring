@@ -156,31 +156,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var trainingCount = trainY.Length;
             var reject = options.MissingValuePolicy == LinearMissingValuePolicy.Reject;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[columnCount];
-                var position = 0;
-
-                foreach (var j in activeInputs)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-
-                    if (standardise)
-                    {
-                        value = Standardisation.ZScore(value, means[j], deviations[j]);
-                    }
-
-                    design[position++] = value;
-                }
-
-                foreach (var j in indicators)
-                {
-                    design[position++] = double.IsFinite(row[j]) ? 0d : 1d;
-                }
-
-                return design;
-            }
-
             var design = new double[trainingCount][];
 
             for (var i = 0; i < trainingCount; i++)
@@ -220,17 +195,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var pipeline = new LinearRegressionPipeline(standardise, reject, fill, means, deviations,
                 [.. indicators], fullWeights, intercept);
 
-            double[] Predict(double[][] rows)
-            {
-                return [.. rows.Select(pipeline.Predict)];
-            }
-
             var trainPredicted = Predict(trainX);
             var validationPredicted = Predict(validationX);
             var testPredicted = Predict(testX);
 
-            var predictorCount = columnCount;
-            var residualDf = trainingCount - predictorCount - 1;
+            var residualDf = trainingCount - columnCount - 1;
             var rss = 0d;
 
             for (var i = 0; i < trainingCount; i++)
@@ -257,11 +226,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     activePosition < 0 ? null : correlationInfo?[activePosition]);
             }
 
-            var observationsPerVariable = predictorCount == 0 ? double.NaN : trainingCount / (double)predictorCount;
+            var observationsPerVariable = columnCount == 0 ? double.NaN : trainingCount / (double)columnCount;
 
-            var trainMetrics = Metrics("Train", trainY, trainPredicted, predictorCount);
-            var validationMetrics = Metrics("Validation", validationY, validationPredicted, predictorCount);
-            var testMetrics = Metrics("Test", testY, testPredicted, predictorCount);
+            var trainMetrics = Metrics("Train", trainY, trainPredicted, columnCount);
+            var validationMetrics = Metrics("Validation", validationY, validationPredicted, columnCount);
+            var testMetrics = Metrics("Test", testY, testPredicted, columnCount);
 
             AddFitWarnings(warnings, trainMetrics?.RSquared, observationsPerVariable, table, correlationInfo,
                 activeInputs, variableNames);
@@ -305,7 +274,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 TestMetrics = testMetrics,
                 Coefficients = table,
                 Preprocessing = preprocessing,
-                Fit = new LinearFitInfo(predictorCount, observationsPerVariable, residualDf, StandardErrorBasis()),
+                Fit = new LinearFitInfo(columnCount, observationsPerVariable, residualDf, StandardErrorBasis()),
                 Warnings = [.. warnings],
                 SnapshotJson = snapshotJson,
                 TrainRows = (int[])trainRows.Clone(),
@@ -318,6 +287,36 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 Weights = pipeline.Weights,
                 Intercept = pipeline.Intercept
             };
+
+            double[] Design(double[] row)
+            {
+                var designRow = new double[columnCount];
+                var position = 0;
+
+                foreach (var j in activeInputs)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+
+                    if (standardise)
+                    {
+                        value = Standardisation.ZScore(value, means[j], deviations[j]);
+                    }
+
+                    designRow[position++] = value;
+                }
+
+                foreach (var j in indicators)
+                {
+                    designRow[position++] = double.IsFinite(row[j]) ? 0d : 1d;
+                }
+
+                return designRow;
+            }
+
+            double[] Predict(double[][] rows)
+            {
+                return [.. rows.Select(pipeline.Predict)];
+            }
         }
 
         private static string StandardErrorBasis()
@@ -372,15 +371,17 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         $"Row {i} has {inputs[i].Length} values but there are {variableNames.Length} variable names (rows must all be the same length).");
                 }
 
-                if (options.MissingValuePolicy == LinearMissingValuePolicy.Reject)
+                if (options.MissingValuePolicy != LinearMissingValuePolicy.Reject)
                 {
-                    for (var j = 0; j < inputs[i].Length; j++)
+                    continue;
+                }
+
+                for (var j = 0; j < inputs[i].Length; j++)
+                {
+                    if (!double.IsFinite(inputs[i][j]))
                     {
-                        if (!double.IsFinite(inputs[i][j]))
-                        {
-                            throw new ArgumentException(
-                                $"Row {i}, variable '{variableNames[j]}' is missing (NaN or infinite) and the missing value policy is Reject.");
-                        }
+                        throw new ArgumentException(
+                            $"Row {i}, variable '{variableNames[j]}' is missing (NaN or infinite) and the missing value policy is Reject.");
                     }
                 }
             }
@@ -424,57 +425,52 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var rows = new List<LinearCoefficient>();
             var columnCount = weights.Length;
 
-            LinearCoefficient Row(string name, string kind, double estimate, int infoIndex)
-            {
-                double? standardError = null;
-
-                if (residualDf > 0 && double.IsFinite(sigma2) && sigma2 >= 0 && infoIndex < information.Length)
-                {
-                    var variance = sigma2 * information[infoIndex][infoIndex];
-
-                    if (variance > 0 && double.IsFinite(variance))
-                    {
-                        standardError = Math.Sqrt(variance);
-                    }
-                }
-
-                return Describe(name, kind, estimate, standardError, residualDf);
-            }
-
             rows.Add(Row("(Intercept)", "Intercept", intercept, columnCount));
 
             var activeLookup = activeInputs.Select((j, k) => (j, k)).ToDictionary(t => t.j, t => t.k);
 
-            for (var j = 0; j < names.Length; j++)
-            {
-                rows.Add(activeLookup.TryGetValue(j, out var position)
-                    ? Row(names[j], "Predictor", weights[position], position)
-                    : new LinearCoefficient(names[j], "Predictor", 0d, null, null, null));
-            }
+            rows.AddRange(names.Select((name, j) => activeLookup.TryGetValue(j, out var position)
+                ? Row(name, "Predictor", weights[position], position)
+                : new LinearCoefficient(name, "Predictor", 0d, null, null, null)));
 
-            for (var k = 0; k < indicators.Count; k++)
-            {
-                rows.Add(Row(names[indicators[k]] + "__missing", "MissingIndicator", weights[activeInputs.Length + k],
-                    activeInputs.Length + k));
-            }
+            rows.AddRange(indicators.Select((indicator, k) => Row(names[indicator] + "__missing", "MissingIndicator",
+                weights[activeInputs.Length + k], activeInputs.Length + k)));
 
             return [.. rows];
+
+            LinearCoefficient Row(string name, string kind, double estimate, int infoIndex)
+            {
+                if (residualDf <= 0 || !double.IsFinite(sigma2) || sigma2 < 0 || infoIndex >= information.Length)
+                {
+                    return Describe(name, kind, estimate, null, residualDf);
+                }
+
+                double? standardError = null;
+                var variance = sigma2 * information[infoIndex][infoIndex];
+
+                if (variance > 0 && double.IsFinite(variance))
+                {
+                    standardError = Math.Sqrt(variance);
+                }
+
+                return Describe(name, kind, estimate, standardError, residualDf);
+            }
         }
 
         internal static LinearCoefficient Describe(string name, string kind, double estimate, double? standardError,
             int residualDf)
         {
-            double? t = null;
+            if (standardError is not ({ } se and > 0))
+            {
+                return new LinearCoefficient(name, kind, estimate, standardError, null, null);
+            }
+
+            var t = estimate / se;
             double? p = null;
 
-            if (standardError is { } se and > 0)
+            if (residualDf > 0)
             {
-                t = estimate / se;
-
-                if (residualDf > 0)
-                {
-                    p = new TDistribution(residualDf).ComplementaryDistributionFunction(Math.Abs(t.Value)) * 2d;
-                }
+                p = new TDistribution(residualDf).ComplementaryDistributionFunction(Math.Abs(t)) * 2d;
             }
 
             return new LinearCoefficient(name, kind, estimate, standardError, t, p);
@@ -551,15 +547,16 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         private static void AddFitWarnings(List<LinearWarning> warnings, double? trainRSquared,
             double observationsPerVariable, LinearCoefficient[] table, double?[] vifs, int[] active, string[] names)
         {
-            if (!trainRSquared.HasValue)
+            switch (trainRSquared)
             {
-                warnings.Add(new LinearWarning(LinearWarningCodes.NoVariation,
-                    "The outcome has no variation in the training split, so R squared is undefined."));
-            }
-            else if (trainRSquared.Value > 0.9999)
-            {
-                warnings.Add(new LinearWarning(LinearWarningCodes.AlmostPerfectFit,
-                    "The fit is almost perfect (R squared above 0.9999) on the training split; standard errors and p-values are unreliable because the residual variance is close to zero."));
+                case null:
+                    warnings.Add(new LinearWarning(LinearWarningCodes.NoVariation,
+                        "The outcome has no variation in the training split, so R squared is undefined."));
+                    break;
+                case > 0.9999:
+                    warnings.Add(new LinearWarning(LinearWarningCodes.AlmostPerfectFit,
+                        "The fit is almost perfect (R squared above 0.9999) on the training split; standard errors and p-values are unreliable because the residual variance is close to zero."));
+                    break;
             }
 
             if (double.IsFinite(observationsPerVariable) && observationsPerVariable < MinimumObservationsPerVariable)

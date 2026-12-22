@@ -84,8 +84,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 RowLabels = rowLabels,
                 ColumnLabels = columnLabels,
                 Counts = counts,
-                RowTotals = counts.Select(r => r.Sum()).ToArray(),
-                ColumnTotals = Enumerable.Range(0, columnLabels.Length).Select(j => counts.Sum(r => r[j])).ToArray(),
+                RowTotals = [.. counts.Select(r => r.Sum())],
+                ColumnTotals = [.. Enumerable.Range(0, columnLabels.Length).Select(j => counts.Sum(r => r[j]))],
                 Total = pairs.Count,
                 SkippedPairs = skipped
             };
@@ -282,8 +282,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
                 var association = ContingencyMath.Analyse(table, categories, ["NonEvent", "Event"]);
 
-                var value = BinningMath.InformationValue(categories, categories.Select(_ => double.NaN).ToArray(),
-                    categories.Select(_ => double.NaN).ToArray(), eventCounts, nonEventCounts, 0.5, 0);
+                var value = BinningMath.InformationValue(categories, [.. categories.Select(_ => double.NaN)],
+                    [.. categories.Select(_ => double.NaN)], eventCounts, nonEventCounts, 0.5, 0);
 
                 var information = ContingencyMath.InformationTheory(table, true);
                 pValues.Add((results.Count, association.PValue));

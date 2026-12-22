@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220426071427)]
-    public class AddEntityAnalysisModelAsynchronousQueueBalanceTable : Migration
+    public class AddEntityAnalysisModelAsynchronousQueueBalanceTable : AnnouncedMigration
     {
         public override void Up()
         {

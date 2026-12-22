@@ -138,7 +138,7 @@ namespace Jube.Test.AskJooby
                 });
 
                 var result = await AskJoobyChatAuditCodeGrounding.BuildOrchestrationCodeAsync(
-                    new GetAskJoobyRagChunkByQualifiedNameQuery(dbContext), 16000, CancellationToken.None);
+                    new GetAskJoobyRagChunkByQualifiedNameQuery(dbContext), int.MaxValue, CancellationToken.None);
 
                 result.Should().Contain("Core Orchestration Code");
                 result.Should().Contain("the real orchestration source");

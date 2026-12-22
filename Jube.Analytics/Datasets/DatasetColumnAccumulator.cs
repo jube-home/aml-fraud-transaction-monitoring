@@ -18,19 +18,10 @@ using Jube.Analytics.Datasets.Models;
 
 namespace Jube.Analytics.Datasets
 {
-    public sealed class DatasetColumnAccumulator
+    public sealed partial class DatasetColumnAccumulator
     {
         public const int MaxRawDistinctTracked = 500;
         private const double MaxExactInteger = 9007199254740992d;
-
-        private static readonly Regex thousandsPattern =
-            new(@"^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-        private static readonly Regex decimalCommaPattern =
-            new(@"^[+-]?\d+,\d+$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-        private static readonly Regex numericStringPattern =
-            new(@"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         public readonly CategoricalCounter Categorical = new();
         private readonly Dictionary<string, long> rawDistinct = new(StringComparer.Ordinal);
@@ -113,16 +104,16 @@ namespace Jube.Analytics.Datasets
                 FormulaLike++;
             }
 
-            if (thousandsPattern.IsMatch(text))
+            if (ThousandsPattern().IsMatch(text))
             {
                 ThousandsHint = true;
             }
-            else if (decimalCommaPattern.IsMatch(text))
+            else if (DecimalCommaPattern().IsMatch(text))
             {
                 DecimalCommaHint = true;
             }
 
-            if (countNumericStrings && numericStringPattern.IsMatch(text))
+            if (countNumericStrings && NumericStringPattern().IsMatch(text))
             {
                 NumericStrings++;
             }
@@ -152,5 +143,14 @@ namespace Jube.Analytics.Datasets
 
             rawDistinct[text] = 1;
         }
+
+        [GeneratedRegex(@"^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$", RegexOptions.CultureInvariant)]
+        private static partial Regex ThousandsPattern();
+
+        [GeneratedRegex(@"^[+-]?\d+,\d+$", RegexOptions.CultureInvariant)]
+        private static partial Regex DecimalCommaPattern();
+
+        [GeneratedRegex(@"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$", RegexOptions.CultureInvariant)]
+        private static partial Regex NumericStringPattern();
     }
 }

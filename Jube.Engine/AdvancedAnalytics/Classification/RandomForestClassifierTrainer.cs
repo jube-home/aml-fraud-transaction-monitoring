@@ -146,18 +146,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             var validationDesign = validationX.Select(Design).ToArray();
             var testDesign = testX.Select(Design).ToArray();
@@ -219,11 +207,13 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             for (var t = 0; t < trees.Length; t++)
             for (var i = 0; i < trainDesign.Length; i++)
             {
-                if (!built[t].InBag[i])
+                if (built[t].InBag[i])
                 {
-                    oobSums[i] += trees[t].Predict(trainDesign[i]);
-                    oobCounts[i]++;
+                    continue;
                 }
+
+                oobSums[i] += trees[t].Predict(trainDesign[i]);
+                oobCounts[i]++;
             }
 
             var covered = Enumerable.Range(0, trainDesign.Length).Where(i => oobCounts[i] > 0).ToArray();
@@ -241,25 +231,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 warnings.Add(new AdvancedAnalyticsWarning(RandomForestWarningCodes.OutOfBagUnavailable,
                     "Too few training rows were left out of every tree's bootstrap sample to compute an honest " +
                     "out-of-bag estimate."));
-            }
-
-            double[] RawScores(double[][] design)
-            {
-                var scores = new double[design.Length];
-
-                for (var i = 0; i < design.Length; i++)
-                {
-                    var sum = 0d;
-
-                    foreach (var tree in trees)
-                    {
-                        sum += tree.Predict(design[i]);
-                    }
-
-                    scores[i] = sum / trees.Length;
-                }
-
-                return scores;
             }
 
             var trainRaw = RawScores(trainDesign);
@@ -290,11 +261,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                             "Calibration could not be fitted on the validation split: " + exception.Message));
                     }
                 }
-            }
-
-            double[] Calibrate(double[] raw)
-            {
-                return calibrator.HasValue ? calibrator.Value.Apply(raw) : raw;
             }
 
             var trainProbabilities = Calibrate(trainRaw);
@@ -333,7 +299,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         "The calibrator has a non-positive slope: on the validation split the forest ranks cases the wrong way round."));
                 }
 
-                if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(RandomForestWarningCodes.CalibrationSlopeFar,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the raw vote fraction was over- or under-confident."));
@@ -418,6 +384,35 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return design;
+            }
+
+            double[] RawScores(double[][] design)
+            {
+                var scores = new double[design.Length];
+
+                for (var i = 0; i < design.Length; i++)
+                {
+                    scores[i] = trees.Sum(tree => tree.Predict(design[i])) / trees.Length;
+                }
+
+                return scores;
+            }
+
+            double[] Calibrate(double[] raw)
+            {
+                return calibrator.HasValue ? calibrator.Value.Apply(raw) : raw;
+            }
         }
 
         private static RandomForestTree BuildTree(double[][] design, int[] y, int[] sampleRows, int featuresPerSplit,
@@ -428,6 +423,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var left = new List<int>();
             var right = new List<int>();
             var value = new List<double>();
+
+            BuildNode(sampleRows, 0);
+
+            return new RandomForestTree([.. featureIndex], [.. threshold], [.. left], [.. right],
+                [.. value]);
 
             int BuildNode(int[] rows, int depth)
             {
@@ -482,14 +482,16 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
                         var gain = parentImpurity - weightedImpurity;
 
-                        if (gain > bestGain + 1e-12)
+                        if (!(gain > bestGain + 1e-12))
                         {
-                            bestGain = gain;
-                            bestFeature = feature;
-                            bestThreshold = candidateThreshold;
-                            bestLeftRows = leftRows;
-                            bestRightRows = rightRows;
+                            continue;
                         }
+
+                        bestGain = gain;
+                        bestFeature = feature;
+                        bestThreshold = candidateThreshold;
+                        bestLeftRows = leftRows;
+                        bestRightRows = rightRows;
                     }
                 }
 
@@ -509,11 +511,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
                 return nodeIndex;
             }
-
-            BuildNode(sampleRows, 0);
-
-            return new RandomForestTree([.. featureIndex], [.. threshold], [.. left], [.. right],
-                [.. value]);
         }
 
         private static int[] SampleFeatures(Random random, int total, int count)
@@ -546,19 +543,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
-            double? auc = null;
-            double? ap = null;
-
-            if (bothClasses)
-            {
-                auc = Number(BinaryMetrics.RocAuc(probabilities, labels));
-                ap = Number(BinaryMetrics.AveragePrecision(probabilities, labels));
-            }
+            var auc = bothClasses ? Number(BinaryMetrics.RocAuc(probabilities, labels)) : null;
+            var ap = bothClasses ? Number(BinaryMetrics.AveragePrecision(probabilities, labels)) : null;
 
             var confusion = BinaryMetrics.Confusion(probabilities, labels, threshold);
 
@@ -567,6 +553,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 Number(BinaryMetrics.BrierScore(probabilities, labels)), threshold, confusion.TruePositives,
                 confusion.FalsePositives, confusion.TrueNegatives, confusion.FalseNegatives,
                 Number(confusion.Precision), Number(confusion.Recall), Number(confusion.F1), Number(confusion.Mcc));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

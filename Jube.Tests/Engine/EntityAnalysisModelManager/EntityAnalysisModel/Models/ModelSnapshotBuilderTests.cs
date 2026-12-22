@@ -129,8 +129,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                 }
             }.Build();
 
-            var builder = new ModelSnapshotBuilder(previous);
-            builder.DistinctSearchKeys["CardNumber"] = new DistinctSearchKey { SearchKey = "CardNumber" };
+            var builder = new ModelSnapshotBuilder(previous)
+            {
+                DistinctSearchKeys = { ["CardNumber"] = new DistinctSearchKey { SearchKey = "CardNumber" } }
+            };
 
             using var scope = new AssertionScope();
             previous.DistinctSearchKeys.Should().ContainKey("AccountId");

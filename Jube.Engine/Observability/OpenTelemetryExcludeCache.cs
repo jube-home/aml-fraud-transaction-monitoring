@@ -11,30 +11,80 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 
 namespace Jube.Engine.Observability
 {
-    public sealed class OpenTelemetryExcludeCache(string connectionString, ILog log)
+    public sealed class OpenTelemetryExcludeCache(
+        Func<string> connectionString,
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
+        public OpenTelemetryExcludeCache(string connectionString, ILog log,
+            IBackgroundJobRegistry backgroundJobs = null)
+            : this(() => connectionString, log, backgroundJobs)
+        {
+        }
+
         public bool IsExcluded(string name)
         {
             return !string.IsNullOrEmpty(name) && excludedNames.Contains(name);
         }
 
+        public void Apply(IEnumerable<string> names)
+        {
+            var refreshed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var name in names)
+            {
+                if (!string.IsNullOrEmpty(name))
+                {
+                    refreshed.Add(name);
+                }
+            }
+
+            excludedNames = refreshed;
+        }
+
+        public async Task RefreshAsync(CancellationToken token)
+        {
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
+
+            var repository = new OpenTelemetryExcludeRepository(dbContext);
+
+            var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
+
+            Apply([.. rows.Select(row => row.Name)]);
+        }
+
         public async Task StartAsync(CancellationToken token)
         {
+            var job = jobs.Register("OpenTelemetryExcludeCacheTask");
+
             while (!token.IsCancellationRequested)
             {
+                BackgroundJobRun run = null;
+
                 try
                 {
+                    await PlatformHoldGate.WaitAsync("OpenTelemetryExcludeCacheTask", token).ConfigureAwait(false);
+
+                    run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
+                    run.Dispose();
                     await Task.Delay(PollIntervalMilliseconds, token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
@@ -43,6 +93,9 @@ namespace Jube.Engine.Observability
                 }
                 catch (Exception ex)
                 {
+                    run?.Failed(ex);
+                    run?.Dispose();
+
                     log.Error($"OpenTelemetryExcludeCache: Could not refresh exclude list: {ex}. Waiting for retry.");
 
                     try
@@ -54,33 +107,15 @@ namespace Jube.Engine.Observability
                         break;
                     }
                 }
+                finally
+                {
+                    run?.Dispose();
+                }
             }
         }
 
         private const int PollIntervalMilliseconds = 60000;
         private const int RetryDelayMilliseconds = 5000;
         private volatile HashSet<string> excludedNames = [];
-
-        private async Task RefreshAsync(CancellationToken token)
-        {
-            await using var dbContext =
-                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
-
-            var repository = new OpenTelemetryExcludeRepository(dbContext);
-
-            var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
-
-            var refreshed = new HashSet<string>(StringComparer.Ordinal);
-
-            foreach (var row in rows)
-            {
-                if (!string.IsNullOrEmpty(row.Name))
-                {
-                    refreshed.Add(row.Name);
-                }
-            }
-
-            excludedNames = refreshed;
-        }
     }
 }

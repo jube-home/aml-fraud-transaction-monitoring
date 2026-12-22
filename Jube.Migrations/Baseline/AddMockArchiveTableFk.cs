@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20221029131100)]
-    public class AddMockArchiveFk : Migration
+    public class AddMockArchiveFk : AnnouncedMigration
     {
         public override void Up()
         {

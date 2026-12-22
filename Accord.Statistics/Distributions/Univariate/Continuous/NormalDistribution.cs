@@ -202,7 +202,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (stdDev <= 0)
             {
-                throw new ArgumentOutOfRangeException("stdDev",
+                throw new ArgumentOutOfRangeException(nameof(stdDev),
                     "Standard deviation must be positive.");
             }
 
@@ -260,11 +260,11 @@ namespace Accord.Statistics.Distributions.Univariate
             if (weights != null)
             {
 #if DEBUG
-                for (var i = 0; i < weights.Length; i++)
+                foreach (var weight in weights)
                 {
-                    if (double.IsNaN(weights[i]) || double.IsInfinity(weights[i]))
+                    if (double.IsNaN(weight) || double.IsInfinity(weight))
                     {
-                        throw new ArgumentException("Invalid numbers in the weight vector.", "weights");
+                        throw new ArgumentException("Invalid numbers in the weight vector.", nameof(weights));
                     }
                 }
 #endif
@@ -436,10 +436,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (!entropy.HasValue)
-                {
-                    entropy = 0.5 * (System.Math.Log(2.0 * System.Math.PI * variance) + 1);
-                }
+                entropy ??= 0.5 * (System.Math.Log(2.0 * System.Math.PI * variance) + 1);
 
                 return entropy.Value;
             }
@@ -531,14 +528,14 @@ namespace Accord.Statistics.Distributions.Univariate
             var icdf = mean + stdDev * inv;
 
 #if DEBUG
-            if (p < 0.0 || p > 1.0)
+            if (p is < 0.0 or > 1.0)
             {
-                throw new ArgumentOutOfRangeException("p", "Value must be between 0 and 1.");
+                throw new ArgumentOutOfRangeException(nameof(p), "Value must be between 0 and 1.");
             }
 
             if (double.IsNaN(p))
             {
-                throw new ArgumentOutOfRangeException("p", "Value is Not-a-Number (NaN).");
+                throw new ArgumentOutOfRangeException(nameof(p), "Value is Not-a-Number (NaN).");
             }
 
             var baseValue = base.InnerInverseDistributionFunction(p);
@@ -646,7 +643,7 @@ namespace Accord.Statistics.Distributions.Univariate
             var normalOptions = options as NormalOptions;
             if (options != null && normalOptions == null)
             {
-                throw new ArgumentException("The specified options' type is invalid.", "options");
+                throw new ArgumentException("The specified options' type is invalid.", nameof(options));
             }
 
             Fit(observations, weights, normalOptions);
@@ -695,7 +692,7 @@ namespace Accord.Statistics.Distributions.Univariate
         public MultivariateNormalDistribution ToMultivariateDistribution()
         {
             return new MultivariateNormalDistribution(
-                new[] { mean }, new[,] { { variance } });
+                [mean], new[,] { { variance } });
         }
 
         /// <summary>

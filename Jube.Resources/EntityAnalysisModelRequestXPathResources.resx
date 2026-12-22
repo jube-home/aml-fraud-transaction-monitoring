@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root"
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
                 xmlns="">
         <xsd:element name="root" msdata:IsDataSet="true">
             <xsd:complexType>
@@ -54,13 +55,16 @@
     <value>This name already exists.</value>
   </data>
     <data name="DataTypeIdInvalid" xml:space="preserve">
-    <value>The data type must be String, Integer, Float, Date, Boolean, Latitude or Longitude.</value>
+    <value>The data type must be String, Integer, Float, Date, Boolean, Latitude, Longitude or IP.</value>
   </data>
     <data name="XPathRequired" xml:space="preserve">
     <value>An XPath (JSONPath) is required.</value>
   </data>
     <data name="XPathMaxLength" xml:space="preserve">
     <value>The XPath must be {0} characters or fewer.</value>
+  </data>
+    <data name="XPathRegexNotPermitted" xml:space="preserve">
+    <value>The XPath must not use the regular expression operator (=~).</value>
   </data>
     <data name="DefaultValueRequired" xml:space="preserve">
     <value>A default value is required.</value>
@@ -78,24 +82,33 @@
     <value>The search key TTL interval must be Seconds, Minutes, Hours or Days.</value>
   </data>
     <data name="SearchKeyTtlIntervalValueRange" xml:space="preserve">
-    <value>The search key TTL interval value must be zero or greater.</value>
+    <value>The search key TTL interval value must be zero or more and within the limit for the chosen interval.</value>
   </data>
     <data name="SearchKeyFetchLimitRange" xml:space="preserve">
-    <value>The search key fetch limit must be zero or greater.</value>
+    <value>The search key fetch limit must be between 0 and 1,000,000.</value>
   </data>
     <data name="SearchKeyCacheIntervalInvalid" xml:space="preserve">
     <value>The search key cache interval must be Seconds, Minutes, Hours or Days.</value>
   </data>
     <data name="SearchKeyCacheValueRange" xml:space="preserve">
-    <value>The search key cache interval value must be zero or greater.</value>
+    <value>The search key cache interval value must be zero or more and within the limit for the chosen interval.</value>
   </data>
     <data name="SearchKeyCacheFetchLimitRange" xml:space="preserve">
-    <value>The search key cache fetch limit must be zero or greater.</value>
+    <value>The search key cache fetch limit must be between 0 and 1,000,000.</value>
   </data>
     <data name="SearchKeyCacheTtlIntervalInvalid" xml:space="preserve">
     <value>The search key cache TTL interval must be Seconds, Minutes, Hours or Days.</value>
   </data>
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
-    <value>The search key cache TTL interval value must be zero or greater.</value>
+    <value>The search key cache TTL interval value must be zero or more and within the limit for the chosen interval.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
+    <data name="XPathInvalid" xml:space="preserve">
+    <value>The path is not a valid XPath expression.</value>
+  </data>
+    <data name="JsonPathInvalid" xml:space="preserve">
+    <value>The path is not a valid JSONPath expression.</value>
   </data>
 </root>

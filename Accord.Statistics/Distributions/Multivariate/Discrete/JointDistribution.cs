@@ -330,7 +330,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             {
                 if (observations.Length != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The weight vector should have the same size as the observations");
                 }
 
@@ -341,16 +341,16 @@ namespace Accord.Statistics.Distributions.Multivariate
             }
             else
             {
-                for (var i = 0; i < observations.Length; i++)
+                foreach (var observation in observations)
                 {
-                    Frequencies[ravel(observations[i])]++;
+                    Frequencies[ravel(observation)]++;
                 }
             }
 
             double sum = 0;
-            for (var i = 0; i < Frequencies.Length; i++)
+            foreach (var frequency in Frequencies)
             {
-                sum += Frequencies[i];
+                sum += frequency;
             }
 
             if (sum != 0 && sum != 1)
@@ -370,17 +370,19 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public override object Clone()
         {
-            var d = new JointDistribution(Dimension);
-            d.positions = positions.Copy();
-            d.Frequencies = Frequencies.Copy();
-            d.Lengths = Lengths.Copy();
-            d.Minimum = Minimum.Copy();
+            var d = new JointDistribution(Dimension)
+            {
+                positions = positions.Copy(),
+                Frequencies = Frequencies.Copy(),
+                Lengths = Lengths.Copy(),
+                Minimum = Minimum.Copy()
+            };
             return d;
         }
 
         private void init(int[] starts, int[] symbols)
         {
-            this.Lengths = symbols;
+            Lengths = symbols;
             Minimum = starts;
             positions = new int[symbols.Length];
 
@@ -391,9 +393,9 @@ namespace Accord.Statistics.Distributions.Multivariate
             }
 
             var total = 1;
-            for (var i = 0; i < symbols.Length; i++)
+            foreach (var symbol in symbols)
             {
-                total *= symbols[i];
+                total *= symbol;
             }
 
             Frequencies = new double[total];
@@ -466,7 +468,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (a > b)
             {
-                throw new ArgumentOutOfRangeException("b",
+                throw new ArgumentOutOfRangeException(nameof(b),
                     "The starting number a must be lower than b.");
             }
 
@@ -593,7 +595,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             {
                 if (observations.Length != weights.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The weight vector should have the same size as the observations");
                 }
 
@@ -604,16 +606,16 @@ namespace Accord.Statistics.Distributions.Multivariate
             }
             else
             {
-                for (var i = 0; i < observations.Length; i++)
+                foreach (var observation in observations)
                 {
-                    Frequencies[ravel(observations[i])]++;
+                    Frequencies[ravel(observation)]++;
                 }
             }
 
             double sum = 0;
-            for (var i = 0; i < Frequencies.Length; i++)
+            foreach (var frequency in Frequencies)
             {
-                sum += Frequencies[i];
+                sum += frequency;
             }
 
             if (sum != 0 && sum != 1)

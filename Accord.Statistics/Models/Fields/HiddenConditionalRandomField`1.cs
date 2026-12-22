@@ -203,8 +203,7 @@ namespace Accord.Statistics.Models.Fields
             }
 
             // Choose the class with maximum likelihood
-            int imax;
-            logLikelihoods.Max(out imax);
+            logLikelihoods.Max(out var imax);
 
             return imax;
         }
@@ -215,8 +214,7 @@ namespace Accord.Statistics.Models.Fields
         [Obsolete("Please use the Decide() method instead.")]
         public int Compute(T[] observations, out double logLikelihood)
         {
-            double[] logLikelihoods;
-            var i = compute(observations, out logLikelihoods);
+            var i = compute(observations, out var logLikelihoods);
             logLikelihood = logLikelihoods[i];
             return i;
         }
@@ -396,9 +394,7 @@ namespace Accord.Statistics.Models.Fields
         /// </summary>
         public double Partition(T[] x, int y)
         {
-            double logLikelihood;
-
-            ForwardBackwardAlgorithm.Forward(Function.Factors[y], x, y, out logLikelihood);
+            ForwardBackwardAlgorithm.Forward(Function.Factors[y], x, y, out double logLikelihood);
 
             var z = System.Math.Exp(logLikelihood);
 
@@ -412,15 +408,11 @@ namespace Accord.Statistics.Models.Fields
         /// </summary>
         public double LogPartition(T[] x, int y)
         {
-            double logLikelihood;
+            ForwardBackwardAlgorithm.Forward(Function.Factors[y], x, y, out double logLikelihood);
 
-            ForwardBackwardAlgorithm.Forward(Function.Factors[y], x, y, out logLikelihood);
+            Debug.Assert(!double.IsNaN(logLikelihood));
 
-            var z = logLikelihood;
-
-            Debug.Assert(!double.IsNaN(z));
-
-            return z;
+            return logLikelihood;
         }
 
         /// <summary>
@@ -432,9 +424,7 @@ namespace Accord.Statistics.Models.Fields
 
             for (var j = 0; j < NumberOfOutputs; j++)
             {
-                double logLikelihood;
-
-                ForwardBackwardAlgorithm.Forward(Function.Factors[j], x, j, out logLikelihood);
+                ForwardBackwardAlgorithm.Forward(Function.Factors[j], x, j, out double logLikelihood);
 
                 sum += System.Math.Exp(logLikelihood);
             }
@@ -453,9 +443,7 @@ namespace Accord.Statistics.Models.Fields
 
             for (var j = 0; j < NumberOfOutputs; j++)
             {
-                double logLikelihood;
-
-                ForwardBackwardAlgorithm.Forward(Function.Factors[j], x, j, out logLikelihood);
+                ForwardBackwardAlgorithm.Forward(Function.Factors[j], x, j, out double logLikelihood);
 
                 sum += System.Math.Exp(logLikelihood);
             }
@@ -494,11 +482,9 @@ namespace Accord.Statistics.Models.Fields
             System.Threading.Tasks.Parallel.For(0, logLikelihoods.Length, y =>
 #endif
             {
-                double logLikelihood;
-
                 // Compute the factor log-likelihood for the output
                 ForwardBackwardAlgorithm.LogForward(Function.Factors[y],
-                    observations, y, out logLikelihood);
+                    observations, y, out var logLikelihood);
 
                 // Accumulate output's likelihood
                 logLikelihoods[y] = logLikelihood;

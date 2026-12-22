@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,11 +20,39 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("The individual entries one latest payload removal batch expired.")]
+    [PrimaryKeyConstraint("PK_CachePayloadLatestRemovalBatchEntry")]
+    [ForeignKeyConstraint("FK_CachePayloadLatestRemovalBatchEntry_CachePayloadLatestRemova",
+        ["CachePayloadLatestRemovalBatchId"], "CachePayloadLatestRemovalBatch", ["Id"])]
+    [TableIndex("IX_CachePayloadLatestRemovalBatchEntry_CachePayloadLatestRemova",
+        ["CachePayloadLatestRemovalBatchId"])]
     public class CachePayloadLatestRemovalBatchEntry
     {
-        [Column] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Nullable] [Key(1)] public long CachePayloadLatestRemovalBatchId { get; set; }
-        [Column] [Nullable] [Key(2)] public string Value { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime ReferenceDate { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [Key(1)]
+        public long CachePayloadLatestRemovalBatchId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Value { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(3)]
+        public DateTime ReferenceDate { get; set; }
     }
 }

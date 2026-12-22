@@ -36,6 +36,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
         internal static ChallengerTrainingResult Train(AdvancedAnalyticsModelKind kind, Random seeded,
             double[][] inputs, int[] labels, string[] names)
         {
+            // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             var (modelJson, metricsJson) = kind switch
             {
                 AdvancedAnalyticsModelKind.LogisticRegressionPipeline => FromLogisticRegression(

@@ -28,6 +28,7 @@ namespace Jube.Data.Query.GetAskJoobyRagChunkByHashQuery
                                           "StartLine", "EndLine", "QualifiedName", "Content", 0::float8 AS "Score"
                                    FROM "AskJoobyRagChunk"
                                    WHERE "Hash" = ANY(@hashes)
+                                     AND "Deleted" = 0
                                    """;
 
         public Task<List<SearchAskJoobyRagChunkQueryDto>> ExecuteAsync(
@@ -39,7 +40,7 @@ namespace Jube.Data.Query.GetAskJoobyRagChunkByHashQuery
             }
 
             return dbContext.QueryToListAsync<SearchAskJoobyRagChunkQueryDto>(Sql, token,
-                new DataParameter("hashes", Enumerable.ToArray(hashes)));
+                new DataParameter("hashes", hashes.ToArray()));
         }
     }
 }

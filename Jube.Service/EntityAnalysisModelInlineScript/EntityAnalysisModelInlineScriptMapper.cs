@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                     Guid = inlineScript.Guid,
                     EntityAnalysisModelId = inlineScript.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = inlineScript.Name,
+                    Description = inlineScript.Description,
                     Active = inlineScript.Active == 1,
                     Locked = inlineScript.Locked == 1,
                     EntityAnalysisInlineScriptId = inlineScript.EntityAnalysisInlineScriptId.GetValueOrDefault(),
@@ -46,16 +47,18 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
 
         public static List<EntityAnalysisModelInlineScriptDto> ToDto(IEnumerable<InlineScriptPoco>? source)
         {
-            return (source ?? Enumerable.Empty<InlineScriptPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static InlineScriptPoco ToPoco(EntityAnalysisModelInlineScriptDto dto)
         {
             return new InlineScriptPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 EntityAnalysisInlineScriptId = dto.EntityAnalysisInlineScriptId

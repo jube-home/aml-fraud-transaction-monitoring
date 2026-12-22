@@ -13,6 +13,7 @@
 
 using System.Text.Json;
 using Jube.AskJooby.DataCache.Interfaces;
+using Jube.Data.Helpers.Exceptions;
 using Microsoft.Extensions.AI;
 
 namespace Jube.Service.Agent.PageAgentToolBinder
@@ -34,9 +35,21 @@ namespace Jube.Service.Agent.PageAgentToolBinder
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            var result = await cache.InvokeIsolatedAsync(serviceType,
-                async () => await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false),
-                cancellationToken).ConfigureAwait(false);
+            object? result;
+
+            using (AgentInvocationScope.Enter())
+            {
+                try
+                {
+                    result = await cache.InvokeIsolatedAsync(serviceType,
+                        async () => await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false),
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (SortNotRecognisedException ex)
+                {
+                    return ex.Message;
+                }
+            }
 
             return await LargeResultPointer.ReduceAsync(result, Name, resultCache, maxResultCharacters,
                 JsonSerializerOptions, cancellationToken).ConfigureAwait(false);

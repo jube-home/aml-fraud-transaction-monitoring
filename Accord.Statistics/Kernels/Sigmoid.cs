@@ -181,7 +181,7 @@ namespace Accord.Statistics.Kernels
 
             var max = norm.Max();
 
-            var r = -System.Math.E;
+            const double r = -System.Math.E;
             var a = -r / max;
 
             return new Sigmoid(a, r);
@@ -199,7 +199,7 @@ namespace Accord.Statistics.Kernels
         {
             if (samples > inputs.Length)
             {
-                throw new ArgumentOutOfRangeException("samples");
+                throw new ArgumentOutOfRangeException(nameof(samples));
             }
 
             var distances = Products(inputs, samples);
@@ -214,10 +214,8 @@ namespace Accord.Statistics.Kernels
 
             range = new DoubleRange(q1, q9);
 
-            var max = qm;
-
-            var r = -System.Math.E;
-            var a = -r / max;
+            const double r = -System.Math.E;
+            var a = -r / qm;
 
             return new Sigmoid(a, r);
         }

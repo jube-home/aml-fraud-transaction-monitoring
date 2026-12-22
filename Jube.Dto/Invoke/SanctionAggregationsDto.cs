@@ -16,11 +16,14 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using MessagePack;
+
 namespace Jube.Dto.Invoke
 {
+    [MessagePackObject]
     public class SanctionAggregationsDto
     {
-        public SanctionAggregationDto? Total { get; set; }
-        public List<SanctionSourceAggregationDto>? BySource { get; set; }
+        [Key(0)] public SanctionAggregationDto? Total { get; set; }
+        [Key(1)] public List<SanctionSourceAggregationDto>? BySource { get; set; }
     }
 }

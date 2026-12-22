@@ -38,22 +38,12 @@ namespace Accord.Math
     {
         internal static int GetLength<T>(T[][] values, int dimension)
         {
-            if (dimension == 1)
-            {
-                return values.Length;
-            }
-
-            return values[0].Length;
+            return dimension == 1 ? values.Length : values[0].Length;
         }
 
         internal static int GetLength<T>(T[,] values, int dimension)
         {
-            if (dimension == 1)
-            {
-                return values.GetLength(0);
-            }
-
-            return values.GetLength(1);
+            return dimension == 1 ? values.GetLength(0) : values.GetLength(1);
         }
 
         /// <summary>
@@ -73,18 +63,18 @@ namespace Accord.Math
             }
 
             min = max = values[0][0];
-            for (var i = 0; i < values.Length; i++)
+            foreach (var row in values)
             {
-                for (var j = 0; j < values[i].Length; j++)
+                foreach (var item in row)
                 {
-                    if (values[i][j].CompareTo(min) < 0)
+                    if (item.CompareTo(min) < 0)
                     {
-                        min = values[i][j];
+                        min = item;
                     }
 
-                    if (values[i][j].CompareTo(max) > 0)
+                    if (item.CompareTo(max) > 0)
                     {
-                        max = values[i][j];
+                        max = item;
                     }
                 }
             }
@@ -175,8 +165,7 @@ namespace Accord.Math
         public static Tuple<int, int> ArgMax<T>(this T[][] matrix)
             where T : IComparable<T>
         {
-            Tuple<int, int> index;
-            Max(matrix, out index);
+            Max(matrix, out var index);
             return index;
         }
 
@@ -211,8 +200,7 @@ namespace Accord.Math
         public static Tuple<int, int> ArgMin<T>(this T[][] matrix)
             where T : IComparable<T>
         {
-            Tuple<int, int> index;
-            Min(matrix, out index);
+            Min(matrix, out var index);
             return index;
         }
 
@@ -252,13 +240,13 @@ namespace Accord.Math
             where T : IComparable<T>
         {
             var max = matrix[0][0];
-            for (var i = 0; i < matrix.Length; i++)
+            foreach (var row in matrix)
             {
-                for (var j = 0; j < matrix[i].Length; j++)
+                foreach (var item in row)
                 {
-                    if (matrix[i][j].CompareTo(max) > 0)
+                    if (item.CompareTo(max) > 0)
                     {
-                        max = matrix[i][j];
+                        max = item;
                     }
                 }
             }

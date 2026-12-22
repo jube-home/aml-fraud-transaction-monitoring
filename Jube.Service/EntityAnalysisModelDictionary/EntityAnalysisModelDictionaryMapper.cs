@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelDictionary
                     Guid = dictionary.Guid,
                     EntityAnalysisModelGuid = dictionary.EntityAnalysisModelGuid,
                     Name = dictionary.Name,
+                    Description = dictionary.Description,
                     DataName = dictionary.DataName,
                     Active = dictionary.Active == 1,
                     Locked = dictionary.Locked == 1,
@@ -47,16 +48,18 @@ namespace Jube.Service.EntityAnalysisModelDictionary
 
         public static List<EntityAnalysisModelDictionaryDto> ToDto(IEnumerable<DictionaryPoco>? source)
         {
-            return (source ?? Enumerable.Empty<DictionaryPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static DictionaryPoco ToPoco(EntityAnalysisModelDictionaryDto dto)
         {
             return new DictionaryPoco
             {
+                Version = dto.Version,
                 Id = dto.Id,
                 EntityAnalysisModelGuid = dto.EntityAnalysisModelGuid,
                 Name = dto.Name,
+                Description = dto.Description,
                 DataName = dto.DataName,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),

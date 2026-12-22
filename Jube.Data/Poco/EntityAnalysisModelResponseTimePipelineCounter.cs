@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,29 +20,96 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment(
+        "Timing and allocation for each stage of the invocation pipeline in sequence, for one model on one instance, which is how the time inside a single invocation is attributed stage by stage.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelResponseTimePipelineCounter")]
+    [TableIndex("IX_EntityAnalysisModelResponseTimePipelineCounter_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_EntityAnalysisModelResponseTimePipelineCounter_EntityAnalysi", ["EntityAnalysisModelGuid"])]
+    [TableIndex("IX_EntityAnalysisModelResponseTimePipelineCounter_StageId", ["StageId"])]
     public class EntityAnalysisModelResponseTimePipelineCounter
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public Guid EntityAnalysisModelGuid { get; set; }
-        [Column] [Nullable] [Key(2)] public int? StageId { get; set; }
-        [Column] [Nullable] [Key(3)] public int? SequenceNumber { get; set; }
-        [Column] [Nullable] [Key(4)] public long? TotalMicroseconds { get; set; }
-        [Column] [Nullable] [Key(5)] public long? MinMicroseconds { get; set; }
-        [Column] [Nullable] [Key(6)] public long? MaxMicroseconds { get; set; }
-        [Column] [Nullable] [Key(7)] public long? TotalAllocatedBytes { get; set; }
-        [Column] [Nullable] [Key(8)] public long? MinAllocatedBytes { get; set; }
-        [Column] [Nullable] [Key(9)] public long? MaxAllocatedBytes { get; set; }
-        [Column] [Nullable] [Key(10)] public int? InvokeCount { get; set; }
-        [Column] [Nullable] [Key(11)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(12)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(1)]
+        public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Association(ThisKey = "EntityAnalysisModelGuid", OtherKey = "Guid", CanBeNull = true,
-            Relationship = Relationship.ManyToOne)]
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? StageId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(3)]
+        public int? SequenceNumber { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(4)]
+        public long? TotalMicroseconds { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(5)]
+        public long? MinMicroseconds { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(6)]
+        public long? MaxMicroseconds { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(7)]
+        public long? TotalAllocatedBytes { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(8)]
+        public long? MinAllocatedBytes { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(9)]
+        public long? MaxAllocatedBytes { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(10)]
+        public int? InvokeCount { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(11)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(12)]
+        public string Instance { get; set; }
+
+        [Association(ThisKey = "EntityAnalysisModelGuid", OtherKey = "Guid", CanBeNull = true)]
         [Key(13)]
         public EntityAnalysisModel EntityAnalysisModel { get; set; }
     }

@@ -197,7 +197,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                     "The Wald interval is unreliable with fewer than 10 successes or failures; prefer Wilson.");
             }
 
-            result.Warnings = warnings.ToArray();
+            result.Warnings = [.. warnings];
 
             result.Interpretation =
                 $"{successes} of {trials} is a proportion of {Format(result.Estimate)}; the true proportion lies between {Format(result.Lower)} and {Format(result.Upper)} with {Format(confidenceLevel * 100)}% confidence ({method}).";
@@ -248,8 +248,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 ConfidenceLevel = confidenceLevel,
                 SampleSize = n,
                 Warnings = n < 30
-                    ? new[] { "The interval assumes normal data and is wide and fragile with fewer than 30 values." }
-                    : Array.Empty<string>(),
+                    ? ["The interval assumes normal data and is wide and fragile with fewer than 30 values."]
+                    : [],
                 Interpretation =
                     $"The sample {label} is {Format(variance)}; the true {label} lies between {Format(lower)} and {Format(upper)} with {Format(confidenceLevel * 100)}% confidence."
             };
@@ -278,11 +278,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             for (var candidate = n / 2; candidate >= 1; candidate--)
             {
-                if (binomial.DistributionFunction(candidate - 1) <= tail)
+                if (!(binomial.DistributionFunction(candidate - 1) <= tail))
                 {
-                    rank = candidate;
-                    break;
+                    continue;
                 }
+
+                rank = candidate;
+                break;
             }
 
             var warnings = new List<string>();
@@ -310,7 +312,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 ConfidenceLevel = confidenceLevel,
                 AchievedConfidenceLevel = achieved,
                 SampleSize = n,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation =
                     $"The sample median is {Format(median)}; the true median lies between {Format(sorted[lowerIndex])} and {Format(sorted[upperIndex])} with at least {Format(Math.Round(achieved * 100, 1))}% confidence."
             };
@@ -441,6 +443,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 case HypothesisTail.Less:
                     lower = reference.InverseDistributionFunction(alpha);
                     break;
+                case HypothesisTail.TwoSided:
                 default:
                     lower = reference.InverseDistributionFunction(alpha / 2);
                     upper = reference.InverseDistributionFunction(1 - alpha / 2);
@@ -518,6 +521,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                         analysis.Samples = Math.Ceiling(analysis.Samples);
                         analysis.ComputePower();
                         break;
+                    case HypothesisPowerSolveFor.EffectSize:
                     default:
                         analysis.ComputeEffect();
                         RequireSolved(analysis.Effect, "effect size");
@@ -615,6 +619,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                         analysis.Samples2 = Math.Ceiling(analysis.Samples1 * allocationRatio);
                         analysis.ComputePower();
                         break;
+                    case HypothesisPowerSolveFor.EffectSize:
                     default:
                         analysis.ComputeEffect();
                         RequireSolved(analysis.Effect, "effect size");
@@ -750,6 +755,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
                     break;
                 }
+                case HypothesisPValueAdjustment.BenjaminiHochberg:
+                case HypothesisPValueAdjustment.BenjaminiYekutieli:
                 default:
                 {
                     var harmonic = method == HypothesisPValueAdjustment.BenjaminiYekutieli
@@ -816,6 +823,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                     RequireDegrees(degreesOfFreedom, nameof(degreesOfFreedom));
 
                     return new ChiSquareDistribution((int)Math.Round(degreesOfFreedom));
+                case HypothesisStatisticDistribution.F:
                 default:
                     RequirePositive(degreesOfFreedom, nameof(degreesOfFreedom));
                     RequirePositive(degreesOfFreedom2, nameof(degreesOfFreedom2));

@@ -28,6 +28,14 @@ namespace Jube.Data.Security
     {
         public const string IssuedMillisecondsClaim = "jube_iat_ms";
 
+        private const string TenantDisabledPredicate =
+            "EXISTS (SELECT 1 FROM \"RoleRegistry\" rr " +
+            "INNER JOIN \"TenantRegistry\" tr ON rr.\"TenantRegistryId\" = tr.\"Id\" " +
+            "WHERE rr.\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" " +
+            "AND (rr.\"Deleted\" = 0 OR rr.\"Deleted\" IS NULL) " +
+            "AND COALESCE(tr.\"Landlord\", 0) <> 1 " +
+            "AND (COALESCE(tr.\"Active\", 0) <> 1 OR COALESCE(tr.\"Deleted\", 0) = 1))";
+
         public static async Task RevokeUserBeforeAsync(DbContext dbContext, string userName, DateTimeOffset cutoff,
             CancellationToken token = default)
         {
@@ -40,7 +48,7 @@ namespace Jube.Data.Security
 
             await dbContext.ExecuteAsync(
                 "UPDATE \"UserRegistry\" SET \"TokensValidFrom\" = GREATEST(COALESCE(\"TokensValidFrom\", @cutoff), @cutoff) " +
-                "WHERE \"Name\" = @name",
+                "WHERE \"Name\" = @name", token,
                 new DataParameter("cutoff", cutoffUtc, DataType.DateTime2),
                 new DataParameter("name", userName, DataType.NVarChar)).ConfigureAwait(false);
         }
@@ -61,7 +69,8 @@ namespace Jube.Data.Security
             var rows = await dbContext.QueryToListAsync<SessionStateRow>(
                 "SELECT max(\"TokensValidFrom\") AS \"ValidFrom\", " +
                 "min(CASE WHEN COALESCE(\"PasswordLocked\", 0) = 1 OR COALESCE(\"Active\", 0) <> 1 " +
-                "OR COALESCE(\"Deleted\", 0) = 1 THEN 1 ELSE 0 END) AS \"Blocked\" " +
+                "OR COALESCE(\"Deleted\", 0) = 1 OR " + TenantDisabledPredicate +
+                " THEN 1 ELSE 0 END) AS \"Blocked\" " +
                 "FROM \"UserRegistry\" WHERE \"Name\" = @name",
                 new DataParameter("name", userName, DataType.NVarChar)).ConfigureAwait(false);
 
@@ -88,7 +97,8 @@ namespace Jube.Data.Security
             var rows = await dbContext.QueryToListAsync<SessionState>(
                 "SELECT \"Name\", max(\"TokensValidFrom\") AS \"ValidFrom\", " +
                 "min(CASE WHEN COALESCE(\"PasswordLocked\", 0) = 1 OR COALESCE(\"Active\", 0) <> 1 " +
-                "OR COALESCE(\"Deleted\", 0) = 1 THEN 1 ELSE 0 END) AS \"Blocked\" " +
+                "OR COALESCE(\"Deleted\", 0) = 1 OR " + TenantDisabledPredicate +
+                " THEN 1 ELSE 0 END) AS \"Blocked\" " +
                 "FROM \"UserRegistry\" WHERE \"Name\" = ANY(@names) GROUP BY \"Name\"",
                 new DataParameter("names", userNames.ToArray())).ConfigureAwait(false);
 
@@ -108,7 +118,14 @@ namespace Jube.Data.Security
         public static async Task<bool> IsRevokedAsync(DbContext dbContext, string userName, string issuedMilliseconds,
             DateTime? issuedAtUtc)
         {
-            var (validFrom, blocked) = await GetSessionStateAsync(dbContext, userName).ConfigureAwait(false);
+            return IsRevoked(await GetSessionStateAsync(dbContext, userName).ConfigureAwait(false),
+                issuedMilliseconds, issuedAtUtc);
+        }
+
+        public static bool IsRevoked((long? ValidFromMilliseconds, bool Blocked) state, string issuedMilliseconds,
+            DateTime? issuedAtUtc)
+        {
+            var (validFrom, blocked) = state;
 
             if (blocked)
             {

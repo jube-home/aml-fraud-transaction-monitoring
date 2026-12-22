@@ -80,14 +80,11 @@ namespace Accord.MachineLearning.DecisionTrees
         public DecisionBranchNodeCollection(int attributeIndex, DecisionNode[] nodes)
             : base(nodes)
         {
-            if (nodes == null)
-            {
-                throw new ArgumentNullException("nodes");
-            }
+            ArgumentNullException.ThrowIfNull(nodes);
 
             if (nodes.Length == 0)
             {
-                throw new ArgumentException("Node collection is empty.", "nodes");
+                throw new ArgumentException("Node collection is empty.", nameof(nodes));
             }
 
             AttributeIndex = attributeIndex;
@@ -105,19 +102,8 @@ namespace Accord.MachineLearning.DecisionTrees
         ///     this stage of the decision process, given
         ///     by the current <see cref="AttributeIndex" />
         /// </summary>
-        public DecisionVariable Attribute
-        {
-            get
-            {
-                // TODO: Remove the obsolete attribute and make owner mandatory.
-                if (owner == null)
-                {
-                    return null;
-                }
-
-                return owner.Owner.Attributes[AttributeIndex];
-            }
-        }
+        // TODO: Remove the obsolete attribute and make owner mandatory.
+        public DecisionVariable Attribute => owner?.Owner.Attributes[AttributeIndex];
 
         /// <summary>
         ///     Gets or sets the decision node that contains this collection.
@@ -147,7 +133,7 @@ namespace Accord.MachineLearning.DecisionTrees
         public override string ToString()
         {
             var values = string.Join(", ", this.Select(x => x.ToString()).ToArray());
-            return string.Format("{0} ({1}) => {2}", Attribute, AttributeIndex, values);
+            return $"{Attribute} ({AttributeIndex}) => {values}";
         }
     }
 }

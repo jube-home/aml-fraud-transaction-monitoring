@@ -71,16 +71,16 @@ namespace Jube.Charting.Diagrams
                 return n.Prediction!;
             }
 
-            if (n.ClassCounts is { Count: > 0 })
+            if (n.ClassCounts is not { Count: > 0 })
             {
-                var m = Majority(n);
-                var name = m < spec.ClassNames.Count ? spec.ClassNames[m] : "class " + m;
-                var total = n.ClassCounts.Sum();
-
-                return total > 0 ? name + " " + NumberFormat.Percent(n.ClassCounts[m] / total, 0) : name;
+                return n.Value is { } v ? spec.ValueName + " " + NumberFormat.Value(v) : "leaf";
             }
 
-            return n.Value is { } v ? spec.ValueName + " " + NumberFormat.Value(v) : "leaf";
+            var m = Majority(n);
+            var name = m < spec.ClassNames.Count ? spec.ClassNames[m] : "class " + m;
+            var total = n.ClassCounts.Sum();
+
+            return total > 0 ? name + " " + NumberFormat.Percent(n.ClassCounts[m] / total, 0) : name;
         }
 
         public static string Stats(TreeNode n, TreeDiagramSpec spec)

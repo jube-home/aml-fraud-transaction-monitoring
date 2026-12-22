@@ -39,7 +39,8 @@ namespace Jube.Data.Query.GetArchiveDistinctEntryKeyValue
 
                 await using var command =
                     new ResilientNpgsqlCommand(
-                        (ResilientNpgsqlConnection.ResilientNpgsqlConnection)dbContext.Connection, sql);
+                        (ResilientNpgsqlConnection.ResilientNpgsqlConnection)await dbContext
+                            .OpenDbConnectionAsync(token).ConfigureAwait(false), sql);
                 command.Parameters.AddWithValue("key", key);
                 command.Parameters.AddWithValue("dateFrom", dateFrom);
                 command.Parameters.AddWithValue("dateTo", dateTo);
@@ -79,7 +80,8 @@ namespace Jube.Data.Query.GetArchiveDistinctEntryKeyValue
 
                 await using var command =
                     new ResilientNpgsqlCommand(
-                        (ResilientNpgsqlConnection.ResilientNpgsqlConnection)dbContext.Connection, sql);
+                        (ResilientNpgsqlConnection.ResilientNpgsqlConnection)await dbContext
+                            .OpenDbConnectionAsync(token).ConfigureAwait(false), sql);
                 command.Parameters.AddWithValue("entityAnalysisModelGuid", entityAnalysisModelGuid);
                 command.Parameters.AddWithValue("key", key);
                 await command.PrepareAsync(token).ConfigureAwait(false);

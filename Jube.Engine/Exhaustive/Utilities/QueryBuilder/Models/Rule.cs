@@ -29,6 +29,7 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder.Models
         public string Operator { get; set; }
         public JToken Value { get; set; }
         public string Condition { get; set; }
+        public bool? Not { get; set; }
         public List<Rule> Rules { get; set; }
     }
 }

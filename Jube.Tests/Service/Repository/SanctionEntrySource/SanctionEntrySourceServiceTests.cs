@@ -16,17 +16,24 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
+using Jube.Dto.Options;
 using Jube.Service.Exceptions.Repository.SanctionEntrySource;
+using Jube.Service.Query.SanctionEntryImport;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
+using Jube.Test.UploadScan.Models;
+using Jube.UploadScan.Models;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -59,6 +66,12 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
                 .DeleteAsync();
             await dbContext.SanctionEntry.Where(w => createdSourceIds.Contains(w.SanctionEntrySourceId ?? 0))
                 .DeleteAsync();
+            var importIds = await dbContext.SanctionEntryImport
+                .Where(w => createdSourceIds.Contains(w.SanctionEntrySourceId ?? 0)).Select(w => w.Id).ToListAsync();
+
+            await dbContext.SanctionEntryImportFile.Where(w => importIds.Contains(w.SanctionEntryImportId))
+                .DeleteAsync();
+
             await dbContext.SanctionEntryImport
                 .Where(w => createdSourceIds.Contains(w.SanctionEntrySourceId ?? 0)).DeleteAsync();
 
@@ -213,6 +226,27 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
         }
 
         [Fact]
+        public async Task ImportOfAFileOverTheSizeCapThrowsDtoValidationExceptionAndWritesNothingAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var sourceId = await CreateSourceAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var (stream, _) = BuildCsv("Name,Reference\r\nRobert Mugabe,REF001\r\n");
+            var before = await dbContext.SanctionEntryImport.CountAsync(w => w.SanctionEntrySourceId == sourceId);
+
+            await using (stream)
+            {
+                var exception = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                    service.ImportAsync(stream, SanctionEntrySourceService.MaximumImportBytes + 1, sourceId));
+
+                exception.Result.Errors.Should().Contain(e => e.ErrorCode == "FilesTooLarge");
+            }
+
+            (await dbContext.SanctionEntryImport.CountAsync(w => w.SanctionEntrySourceId == sourceId))
+                .Should().Be(before);
+        }
+
+        [Fact]
         public async Task ImportWithUnknownSanctionEntrySourceIdThrowsDtoValidationExceptionAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -252,6 +286,23 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
         }
 
         [Fact]
+        public async Task AnUploadWhoseFileNameCarriesANulCharacterIsQueuedUnderTheNameWithoutItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var sourceId = await CreateSourceAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var (stream, length) = BuildCsv("Name,Reference\r\nRobert Mugabe,REF001\r\n");
+
+            await using (stream)
+            {
+                var queued = await service.ImportAsync(stream, length, sourceId, "sd\0n.csv\0");
+
+                queued!.StatusId.Should().Be((int)SanctionEntryImportStatus.Pending);
+                queued.FileName.Should().Be("sdn.csv");
+            }
+        }
+
+        [Fact]
         public async Task ImportInsertsEntryAndRecordsSuccessfulImportRowAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -262,7 +313,17 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
 
             await using (stream)
             {
-                await service.ImportAsync(stream, length, sourceId);
+                var queued = await service.ImportAsync(stream, length, sourceId, "sdn.csv");
+
+                queued!.StatusId.Should().Be((int)SanctionEntryImportStatus.Pending);
+                queued.FileName.Should().Be("sdn.csv");
+            }
+
+            (await dbContext.SanctionEntry.Where(w => w.SanctionEntrySourceId == sourceId).CountAsync()).Should()
+                .Be(0, "an upload is only queued; the import job reads it");
+
+            while (await new SanctionEntryImportJob(fx.ConnectionString, TestLog.NoOp).RunNextAsync("test"))
+            {
             }
 
             var entries = await dbContext.SanctionEntry.Where(w => w.SanctionEntrySourceId == sourceId).ToListAsync();
@@ -275,6 +336,7 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
                 .ToListAsync();
             imports.Should().ContainSingle();
             imports[0].Successful.Should().Be(1);
+            imports[0].StatusId.Should().Be((short)SanctionEntryImportStatus.Succeeded);
             imports[0].TotalRows.Should().Be(1);
             imports[0].InsertedCount.Should().Be(1);
             imports[0].RevivedCount.Should().Be(0);
@@ -285,6 +347,43 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
             capturingBus.Published[0].Area.Should().Be("SanctionEntrySource");
             capturingBus.Published[0].Kind.Should().Be(ServiceChangeKind.Created);
             capturingBus.Published[0].EntityId.Should().Be(imports[0].Id);
+        }
+
+        [Fact]
+        public async Task ASecondUploadForASourceIsRefusedWhileOneIsWaitingAndAnotherSourceIsNotAffectedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var sourceId = await CreateSourceAsync(dbContext);
+            var otherSourceId = await CreateSourceAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var woken = JobWakeSignal.WaitAsync(JobWakeNames.SanctionEntryImport, TimeSpan.FromSeconds(30),
+                CancellationToken.None);
+
+            await using (var first = BuildCsv("Name,Reference\r\nRobert Mugabe,REF001\r\n").Stream)
+            {
+                (await service.ImportAsync(first, first.Length, sourceId)).Should().NotBeNull();
+            }
+
+            (await woken).Should().BeTrue();
+
+            await using (var second = BuildCsv("Name,Reference\r\nSomeone Else,REF002\r\n").Stream)
+            {
+                var refused = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                    service.ImportAsync(second, second.Length, sourceId));
+
+                refused.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "ImportAlreadyActive");
+            }
+
+            await using (var other = BuildCsv("Name,Reference\r\nSomeone Else,REF002\r\n").Stream)
+            {
+                (await service.ImportAsync(other, other.Length, otherSourceId)).Should().NotBeNull();
+            }
+
+            (await dbContext.SanctionEntryImportFile.CountAsync(w =>
+                    dbContext.SanctionEntryImport.Any(i => i.Id == w.SanctionEntryImportId
+                                                           && (i.SanctionEntrySourceId == sourceId
+                                                               || i.SanctionEntrySourceId == otherSourceId))))
+                .Should().Be(2);
         }
 
         [Fact]
@@ -323,6 +422,38 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
             await service.GetAsync();
 
             auditLog.Entries.Should().ContainSingle(e => e.Message.Contains("op=List"));
+        }
+
+        [Fact]
+        public async Task AnUploadTheScanRefusesQueuesNothingAndAClearedOneIsQueuedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var sourceId = await CreateSourceAsync(dbContext);
+            var refusing = (await BuildServiceAsync(dbContext, fx.Seed.LandlordUser)).WithUploadScanGate(
+                new DelegateUploadScanGate((_, _) => UploadScanOutcome.Infected), localizers);
+
+            await using (var csv = BuildCsv("Name,Reference\r\nSomeone,REF001\r\n").Stream)
+            {
+                var refused = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                    refusing.ImportAsync(csv, csv.Length, sourceId, "list.csv"));
+
+                refused.Result.Errors.Single().ErrorCode.Should().Be("FileRejectedByScanner");
+                refused.Result.Errors.Single().ErrorMessage.Should().Be("The file was rejected by the malware scan.");
+            }
+
+            (await dbContext.SanctionEntryImport.CountAsync(w => w.SanctionEntrySourceId == sourceId)).Should().Be(0);
+
+            var gate = new DelegateUploadScanGate();
+            var allowing = (await BuildServiceAsync(dbContext, fx.Seed.LandlordUser))
+                .WithUploadScanGate(gate, localizers);
+
+            await using (var csv = BuildCsv("Name,Reference\r\nSomeone,REF001\r\n").Stream)
+            {
+                (await allowing.ImportAsync(csv, csv.Length, sourceId, "list.csv")).Should().NotBeNull();
+            }
+
+            gate.Requests.Single().Subject.Source.Should().Be(UploadScanSource.SanctionUpload);
+            gate.Requests.Single().Content.Should().StartWith([.. "Name,Reference"u8]);
         }
     }
 }

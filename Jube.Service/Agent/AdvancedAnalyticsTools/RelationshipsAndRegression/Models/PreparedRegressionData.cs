@@ -20,12 +20,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
 {
     internal sealed class PreparedRegressionData
     {
-        public double[][] X { get; init; } = Array.Empty<double[]>();
-        public double[] Y { get; init; } = Array.Empty<double>();
+        public double[][] X { get; init; } = [];
+        public double[] Y { get; init; } = [];
         public double[]? Weights { get; init; }
-        public string[] Names { get; init; } = Array.Empty<string>();
+        public string[] Names { get; init; } = [];
         public int Dropped { get; init; }
-        public int[] KeptRows { get; init; } = Array.Empty<int>();
+        public int[] KeptRows { get; init; } = [];
         public int N => Y.Length;
         public int P => Names.Length;
     }

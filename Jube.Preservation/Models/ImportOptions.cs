@@ -21,5 +21,12 @@ namespace Jube.Preservation.Models
     public class ImportOptions
     {
         public string? Password { get; set; }
+        public bool SkipInvalidProcessDefinitions { get; set; }
+        public string? LegacySalt { get; set; }
+        public bool LegacyFixedInitialisationVectorEnabled { get; set; } = true;
+        public long MaximumDecompressedBytes { get; set; } = 1_073_741_824;
+        public long MaximumSnapshotBytes { get; set; } = 104_857_600;
+        public byte[]? KeyMaterial { get; set; }
+        public Func<IReadOnlyList<ReadOnlyMemory<byte>>, CancellationToken, Task>? InspectFiles { get; set; }
     }
 }

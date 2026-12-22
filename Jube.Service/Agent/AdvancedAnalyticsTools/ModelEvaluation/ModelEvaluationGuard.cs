@@ -140,7 +140,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public static void Folds(int folds, string paramName = "folds")
         {
-            if (folds != 0 && (folds < 2 || folds > ModelEvaluationLimits.MaximumFolds))
+            if (folds != 0 && folds is < 2 or > ModelEvaluationLimits.MaximumFolds)
             {
                 throw new ArgumentException(
                     $"Cross validation folds must be 0 (single split) or between 2 and {ModelEvaluationLimits.MaximumFolds}.",
@@ -150,7 +150,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public static void StrictFolds(int folds, string paramName = "folds")
         {
-            if (folds < 2 || folds > ModelEvaluationLimits.MaximumFolds)
+            if (folds is < 2 or > ModelEvaluationLimits.MaximumFolds)
             {
                 throw new ArgumentException($"Folds must be between 2 and {ModelEvaluationLimits.MaximumFolds}.",
                     paramName);
@@ -225,7 +225,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             }
 
             if (layers.Length > ModelEvaluationLimits.MaximumHiddenLayers ||
-                layers.Any(l => l < 1 || l > ModelEvaluationLimits.MaximumHiddenUnits))
+                layers.Any(l => l is < 1 or > ModelEvaluationLimits.MaximumHiddenUnits))
             {
                 throw new ArgumentException(
                     $"Give at most {ModelEvaluationLimits.MaximumHiddenLayers} hidden layers of 1 to {ModelEvaluationLimits.MaximumHiddenUnits} units each.",

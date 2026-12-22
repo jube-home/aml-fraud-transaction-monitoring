@@ -1,0 +1,38 @@
+[
+  {
+    "rule": "js/remote-property-injection",
+    "path": "^Jube\\.App/Vue/src/api/wireRuntime\\.ts$",
+    "reason": "FALSE POSITIVE: setOwn defines the one name that reaches the prototype, __proto__, as an own property before any assignment, so no name in a payload can change a prototype. wire.spec.ts holds it in 'does not let a column named __proto__ reach the prototype' and 'reads a map member whose key is __proto__ as an own property and leaves the prototype alone'.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/sensitive-data-transmission",
+    "path": "^Jube\\.Tests/Service/Authentication/AuthApiHost\\.cs$",
+    "reason": "FALSE POSITIVE: A test's own in-process host: the body sent is the test's credential to the endpoint the test is exercising, and it never leaves the process.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/invalid-string-formatting",
+    "path": "^Jube\\.Dictionary/Extensions/String\\.Format\\.cs$",
+    "reason": "FALSE POSITIVE: The extension passes the caller's format through; the only caller that supplies too few arguments is a test that asserts the FormatException.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/unsynchronized-static-access",
+    "path": "^Jube\\.AskJooby/Tools/Delegation/SpawnAgentTool\\.cs$",
+    "reason": "FALSE POSITIVE: The agent catalogue is written only by the static constructor of AgentDefinitions and the methods it calls, which the runtime completes before any thread can read it.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/empty-collection",
+    "path": "^Jube\\.Tests/Dictionary/PooledDictionaryTests\\.cs$",
+    "reason": "FALSE POSITIVE: The tests are of an empty dictionary: the count and the value of a missing key.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/empty-collection",
+    "path": "^Accord\\.MachineLearning/Bayes/NaiveBayes\\.cs$",
+    "reason": "FALSE POSITIVE: The field belongs to the shape of a model saved by an earlier library version and is filled by deserialisation, not by code.",
+    "review_by": "2027-06-21"
+  }
+]

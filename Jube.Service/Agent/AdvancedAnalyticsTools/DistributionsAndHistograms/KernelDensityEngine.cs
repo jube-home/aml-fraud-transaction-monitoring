@@ -20,25 +20,26 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 {
     internal static class KernelDensityEngine
     {
-        public static double Bandwidth(double[] values, BandwidthRule rule, double? manual)
+        public static double Bandwidth(double[] values, BandwidthRule rule, double? bandwidth)
         {
             var n = values.Length;
 
             if (rule == BandwidthRule.Manual)
             {
-                if (!manual.HasValue || !(manual.Value > 0) || !double.IsFinite(manual.Value))
+                if (bandwidth is not > 0 || !double.IsFinite(bandwidth.Value))
                 {
                     throw new ArgumentException(
-                        "bandwidth must be a positive number when bandwidthRule is Manual.", "bandwidth");
+                        "bandwidth must be a positive number when bandwidthRule is Manual.", nameof(bandwidth));
                 }
 
-                return manual.Value;
+                return bandwidth.Value;
             }
 
             var sd = n > 1 ? values.StandardDeviation() : 0.0;
 
             double h;
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (rule)
             {
                 case BandwidthRule.SilvermanRobust:
@@ -63,7 +64,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     "The values have no spread (all identical or a single value), so the automatic bandwidth is 0. Give bandwidthRule Manual and a positive bandwidth.",
-                    "values");
+                    nameof(values));
             }
 
             return h;
@@ -118,14 +119,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 var left = i == 0 ? double.NegativeInfinity : density[i - 1];
                 var right = i == x.Length - 1 ? double.NegativeInfinity : density[i + 1];
 
-                if (density[i] > left && density[i] >= right && density[i] > 0)
+                if (!(density[i] > left && density[i] >= right && density[i] > 0))
                 {
-                    locations.Add(x[i]);
-                    densities.Add(density[i]);
+                    continue;
                 }
+
+                locations.Add(x[i]);
+                densities.Add(density[i]);
             }
 
-            return (locations.ToArray(), densities.ToArray());
+            return ([.. locations], [.. densities]);
         }
     }
 }

@@ -13,12 +13,15 @@
 
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Query.GetEntityVersionHistoryQuery;
 using Jube.Data.Repository;
 using Jube.Resources;
 using Jube.Service.Exceptions.Query.EntityVersionHistory;
 using Jube.Service.Query.Interfaces;
+using System.ComponentModel;
+using Jube.Dto.EntityAnalysisModelList;
+using Jube.Service.Agent.Models;
+using Jube.Service.Query.VersionHistory;
 using Jube.Service.Security;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -29,12 +32,19 @@ namespace Jube.Service.Query.EntityAnalysisModelListVersionHistory
         EntityAnalysisModelListVersionHistoryService, EntityAnalysisModelListVersion>
     {
         private static readonly int[] permissions = [3];
+
+        private static readonly IReadOnlySet<string> exposedFields =
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelListDto),
+                typeof(EntityAnalysisModelListVersion));
+
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelListVersion> query;
         private readonly EntityAnalysisModelListRepository parentRepository;
         private readonly PermissionValidation permissionValidation;
         private readonly ILog log;
         private readonly IStringLocalizer strings;
         private readonly string userName;
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         private EntityAnalysisModelListVersionHistoryService(DbContext dbContext, string userName,
             int tenantRegistryId, PermissionValidation permissionValidation, ILog log, IStringLocalizer strings)
@@ -152,24 +162,22 @@ namespace Jube.Service.Query.EntityAnalysisModelListVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        public async Task<IReadOnlyList<VersionFieldChange>> CompareAsync(int fromId, int toId,
+        [Description("Lists the saved versions of one List in the caller's tenant, newest first and capped at "
+                     + "the newest 200, one row per version with the List's settings as they stood when it was "
+                     + "saved, the version number, who saved it and when. Use it to see what a List used to say "
+                     + "or who changed it; the current List is read with its own Get. Returns an empty list when "
+                     + "the List does not exist or is not in the caller's tenant. Fields the List page does not "
+                     + "show, such as stored secrets, are left out.")]
+        [ServiceOperation("EntityAnalysisModelListListVersions", OperationKind.Read, Idempotent = true)]
+        public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
+            [Description("Numeric identifier of the List whose versions are wanted, the List itself and not one "
+                         + "of its versions.")]
+            int parentId,
             CancellationToken token = default)
         {
-            EnsurePermitted("EntityAnalysisModelListVersionHistory.Compare");
-            var from = await query.ByIdAsync(fromId, token).ConfigureAwait(false);
-            var to = await query.ByIdAsync(toId, token).ConfigureAwait(false);
+            var rows = await GetByParentIdAsync(parentId, token).ConfigureAwait(false);
 
-            if (!await IsOwnedAsync(from, token).ConfigureAwait(false))
-            {
-                from = null;
-            }
-
-            if (!await IsOwnedAsync(to, token).ConfigureAwait(false))
-            {
-                to = null;
-            }
-
-            return VersionDiff.Compare(from, to);
+            return VersionHistoryProjection.ProjectNewest(rows, exposedFields);
         }
 
         private async Task<bool> IsOwnedAsync(EntityAnalysisModelListVersion? version, CancellationToken token)

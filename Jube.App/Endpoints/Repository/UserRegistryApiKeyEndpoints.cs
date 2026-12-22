@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Cache;
 using Jube.Data.Context;
 using Jube.Dto.Repository.UserRegistryApiKey;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(UserRegistryApiKeyService.RequiredPermissions)
                 .WithTags("UserRegistryApiKey");
 
             group.MapGet("ByUserRegistryId/{userRegistryId:int}", ByUserRegistryIdAsync)

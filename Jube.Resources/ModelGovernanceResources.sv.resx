@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att hantera modeller.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Autentisering krävs.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>Modellen kunde inte hittas.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>Modelltypen måste vara en entitetsanalysmodell, en uttömmande anpassning, en tränad modell för avancerad analys eller en HTTP-anpassning.</value>
+  </data>
+    <data name="OwnerUserRequired" xml:space="preserve">
+    <value>Ägaren krävs.</value>
+  </data>
+    <data name="OwnerUserMaxLength" xml:space="preserve">
+    <value>Ägaren får vara högst {0} tecken.</value>
+  </data>
+    <data name="IntendedPurposeRequired" xml:space="preserve">
+    <value>Det avsedda syftet krävs.</value>
+  </data>
+    <data name="IntendedPurposeMaxLength" xml:space="preserve">
+    <value>Det avsedda syftet får vara högst {0} tecken.</value>
+  </data>
+    <data name="HumanOversightRequired" xml:space="preserve">
+    <value>Redogörelsen för mänsklig tillsyn krävs.</value>
+  </data>
+    <data name="HumanOversightMaxLength" xml:space="preserve">
+    <value>Redogörelsen för mänsklig tillsyn får vara högst {0} tecken.</value>
+  </data>
+    <data name="RiskTierIdInvalid" xml:space="preserve">
+    <value>Risknivån måste vara låg, medel eller hög.</value>
+  </data>
+    <data name="StatementChanged" xml:space="preserve">
+    <value>Redogörelsen ändrades av någon annan. Kontrollera den och försök igen.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>Inget utlöstes under perioden.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>Transaktioner</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>Aktiverade</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>Tröskel överskriden</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>Alla transaktioner per månad</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} per månad</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>Transaktioner där den utlöstes och hur många av dem som har varje tagg</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>Månad</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>Ägaren måste vara en aktiv användare som har Read Write Model.</value>
+  </data>
+</root>

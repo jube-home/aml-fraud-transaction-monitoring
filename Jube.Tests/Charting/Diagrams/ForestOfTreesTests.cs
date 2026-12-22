@@ -23,6 +23,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class ForestOfTreesTests
     {
         [Fact]
@@ -44,8 +45,8 @@ namespace Jube.Test.Charting.Diagrams
             svg.Should().Contain(">Tree 1<").And.Contain(">Tree 4<").And.NotContain(">Tree 5<");
             svg.Should().Contain("nd tr0 ").And.Contain("nd tr3 ").And.NotContain("nd tr4 ");
             var layouts = DiagramSamples.Forest().Build().Layouts();
-            Regex.Matches(svg, "class=\"tp tn\\d+\"").Count.Should().Be(layouts.Sum(l => l.Nodes.Count));
-            Regex.Matches(svg, "class=\"tp tx\\d+\"").Count.Should().Be(layouts.Sum(l => l.Edges.Count));
+            Regex.Count(svg, "class=\"tp tn\\d+\"").Should().Be(layouts.Sum(l => l.Nodes.Count));
+            Regex.Count(svg, "class=\"tp tx\\d+\"").Should().Be(layouts.Sum(l => l.Edges.Count));
             svg.Should().Contain(".nd.tr0:not(.n0)").And.Contain(".nd.tr1:not(.n" + layouts[0].Nodes.Count + ")");
         }
 
@@ -76,7 +77,7 @@ namespace Jube.Test.Charting.Diagrams
                 b.Importance("extra" + i, 0.001 * i);
             }
 
-            Regex.Matches(b.Render(), "class=\"rb\"").Count.Should().Be(12);
+            Regex.Count(b.Render(), "class=\"rb\"").Should().Be(12);
         }
 
         [Fact]

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -208,7 +209,8 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 EnsurePermitted(readPermissions, "EntityAnalysisModelInlineScript.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelInlineScriptMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -588,7 +590,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
         [Description("Registers a new Inline Script invocation under a Model in the caller's tenant. Not " +
                      "idempotent -- calling twice creates two rows.")]
         [ServiceOperation("EntityAnalysisModelInlineScriptCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<InlineScriptPoco> InsertAsync(
+        public async Task<EntityAnalysisModelInlineScriptDto> InsertAsync(
             [Description("The Inline Script registration to create.")]
             EntityAnalysisModelInlineScriptDto? model,
             CancellationToken token = default)
@@ -632,7 +634,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                              $"user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineScriptMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -720,7 +722,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
             [Description("The model's inline script to run; only the model id and the inline script id are read.")]
             EntityAnalysisModelInlineScriptDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelInlineScript", "Execute", userName,
@@ -772,8 +774,13 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 var binaryPath = Path.GetDirectoryName(typeof(InlineScriptRunner).Assembly.Location) ?? string.Empty;
                 var frameworkPath = Path.GetDirectoryName(typeof(object).Assembly.Location) ?? string.Empty;
 
+                var modelFormat = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                        .GetByIdAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false))
+                    ?.EntryPayloadLocationTypeId;
+
                 var run = await InlineScriptRunner.RunAsync(script.Code, script.LanguageId ?? 1, script.Dependency,
-                        binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log, token)
+                        binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log,
+                        modelFormat == 2, token)
                     .ConfigureAwait(false);
 
                 op.Rows(run.Properties.Count);
@@ -791,24 +798,31 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                             }
                         ],
                     Succeeded = run.Succeeded,
-                    Properties = run.Properties.Select(p => new InvocationContextValueDto
-                    {
-                        Name = "Payload." + p.Key,
-                        Group = "Payload",
-                        DataType = p.Value switch
+                    Properties =
+                    [
+                        .. run.Properties.Select(p => new EntityAnalysisModelInvocationContextValueDto
                         {
-                            int => "integer", double => "double", DateTime => "datetime", bool => "boolean",
-                            _ => "string"
-                        },
-                        Value = InvocationContextBuilder.FormatValue(p.Value),
-                        Origin = "Computed"
-                    }).ToList(),
+                            Name = "Payload." + p.Key,
+                            Group = "Payload",
+                            DataType = p.Value switch
+                            {
+                                int => "integer", double => "double", DateTime => "datetime", bool => "boolean",
+                                _ => "string"
+                            },
+                            Value = InvocationContextBuilder.FormatValue(p.Value),
+                            Origin = "Computed"
+                        })
+                    ],
                     RuntimeError = run.Error == null ? null : $"{run.Error.GetType().Name}: {run.Error.Message}",
                     TimedOut = run.TimedOut,
                     DurationMicroseconds = run.DurationMicroseconds,
-                    EngineBehaviour = run.Error != null || (run.Compiled && !run.Succeeded)
+                    EngineBehaviour = run.Error != null || run is { Compiled: true, Succeeded: false }
                         ? "The engine catches this, logs it and adds none of the script's properties to the payload."
-                        : null
+                        : run.ResponseRejectedReason != null
+                            ? $"The engine would not use the response of a Response Inline Script, and would send the platform response, because {run.ResponseRejectedReason}."
+                            : null,
+                    ResponseBody = run.ResponseBody,
+                    ResponseContentType = run.ResponseContentType
                 };
             }
             catch (ForbiddenException)
@@ -847,7 +861,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                      "Id. Idempotent -- repeating the same update has no further effect beyond incrementing " +
                      "Version.")]
         [ServiceOperation("EntityAnalysisModelInlineScriptUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<InlineScriptPoco> UpdateAsync(
+        public async Task<EntityAnalysisModelInlineScriptDto> UpdateAsync(
             [Description(
                 "The Inline Script registration to update. Id selects the row; identity/tenant/audit fields " +
                 "are server-owned and ignored.")]
@@ -908,7 +922,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                         $"EntityAnalysisModelInlineScript.Update: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineScriptMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -925,6 +939,12 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 op.Outcome("notfound");
                 throw;
             }
+            catch (VersionConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -1048,7 +1068,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                      "fresh approval cycle without requiring an edit. Use after a rejection was explained and the " +
                      "maker still wants the same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelInlineScriptResubmit", OperationKind.Write, Idempotent = false)]
-        public async Task<InlineScriptPoco> ResubmitAsync(
+        public async Task<EntityAnalysisModelInlineScriptDto> ResubmitAsync(
             [Description("Numeric identifier of the Inline Script registration to resubmit.")]
             int id,
             [Description("Optional note explaining why this is being resubmitted.")]
@@ -1090,7 +1110,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                         $"EntityAnalysisModelInlineScript.Resubmit: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineScriptMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -1125,7 +1145,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                      "(including undeleting it, if the rejected change was a delete) without opening a new " +
                      "approval cycle. Use when the maker agrees with the rejection and wants to abandon the change.")]
         [ServiceOperation("EntityAnalysisModelInlineScriptRetract", OperationKind.Write, Idempotent = false)]
-        public async Task<InlineScriptPoco> RetractAsync(
+        public async Task<EntityAnalysisModelInlineScriptDto> RetractAsync(
             [Description("Numeric identifier of the Inline Script registration to retract.")]
             int id,
             [Description("Optional note explaining why this is being retracted.")]
@@ -1167,7 +1187,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                         $"EntityAnalysisModelInlineScript.Retract: Id={saved.Id} version->{saved.Version} user={userName}");
                 }
 
-                return saved;
+                return EntityAnalysisModelInlineScriptMapper.ToDto(saved);
             }
             catch (ForbiddenException)
             {

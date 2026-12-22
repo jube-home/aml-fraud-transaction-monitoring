@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Repository.Models;
+using Jube.Process.Abstractions.Models;
 using Jube.Service.EntityApproval.Models;
 
 namespace Jube.Service.EntityApproval
@@ -27,32 +28,43 @@ namespace Jube.Service.EntityApproval
     using Data.Query;
     using Data.Query.GetEntityApprovalSubjectByEntityIdQuery;
     using Data.Query.GetEntityApprovalSubjectsByKindAndParentQuery;
+    using Data.Query.GetEntityApprovalSubjectsByOverrideScopeQuery;
     using Data.Query.GetEntityApprovalSubjectsByKindQuery;
     using Data.Query.GetEntityApprovalSubjectsByModelQuery;
+    using Data.Query.GetModelApprovalRequirementsQuery;
     using Data.Query.Models;
     using Data.Repository;
     using Exceptions.EntityApproval;
     using log4net;
+    using Npgsql;
     using Parser.Dependency;
+    using Reactivity.Interfaces;
     using Security;
 
     public sealed class EntityApprovalService
     {
         public const int AllowApprovalPermission = 44;
         public const int ViewPendingApprovalsPermission = 45;
+        public const short ApprovalDecision = 9;
         private const int MaxNoteLength = 1000;
         private static readonly int[] approvePermissions = [AllowApprovalPermission];
         private static readonly int[] viewPermissions = [ViewPendingApprovalsPermission, AllowApprovalPermission];
         private readonly DbContext dbContext;
-        private readonly int approvalsRequired;
+        private readonly ApprovalRequirements approvalRequirements;
+        private readonly Dictionary<int, ApprovalRequirements> requirementsByModelId = [];
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly EntityApprovalRepository repository;
+        private readonly IServiceChangeBus serviceChangeBus;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
+        public static IReadOnlyList<int> ApprovePermissions => approvePermissions;
+        public static IReadOnlyList<int> ViewPermissions => viewPermissions;
+
         public static async Task<EntityApprovalService> CreateAsync(DbContext dbContext, string userName,
-            ILog log, int approvalsRequired, CancellationToken token = default)
+            ILog log, ApprovalRequirements approvalRequirements, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(userName))
             {
@@ -71,28 +83,173 @@ namespace Jube.Service.EntityApproval
                 .ConfigureAwait(false);
 
             return new EntityApprovalService(dbContext, userName, tenantRegistryId.Value, permissionValidation, log,
-                approvalsRequired);
+                approvalRequirements, serviceChangeBus);
         }
 
         public EntityApprovalService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, int approvalsRequired)
+            PermissionValidation permissionValidation, ILog log, ApprovalRequirements approvalRequirements,
+            IServiceChangeBus serviceChangeBus)
         {
+            this.serviceChangeBus = serviceChangeBus;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             this.log = log;
-            this.approvalsRequired = approvalsRequired < 1 ? ApprovalsRequiredResolver.Default : approvalsRequired;
+            this.approvalRequirements = approvalRequirements;
             repository = new EntityApprovalRepository(dbContext, tenantRegistryId);
         }
 
-        public async Task<EntityApproval> ApproveAsync(EntityApprovalKind kind, int entityId, int version,
+        public Task<EntityApproval> ApproveAsync(EntityApprovalKind kind, int entityId, int version,
             string? note = null, CancellationToken token = default)
+        {
+            RefuseHoldDecision(kind);
+
+            return PublishedAsync(ApproveCoreAsync(kind, entityId, version, note, false, token));
+        }
+
+        internal Task<EntityApproval> ApproveViaProcessAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, CancellationToken token = default)
+        {
+            RefuseHoldDecision(kind);
+
+            return PublishedAsync(ApproveCoreAsync(kind, entityId, version, note, true, token));
+        }
+
+        internal Task<EntityApproval> ApproveHoldDecisionAsync(int entityId, int version, string? note,
+            CancellationToken token = default)
+        {
+            return PublishedAsync(ApproveCoreAsync(EntityApprovalKind.EntityAnalysisModelHoldDecision, entityId,
+                version, note, false, token));
+        }
+
+        public Task<EntityApproval> RejectAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note = null, CancellationToken token = default)
+        {
+            RefuseHoldDecision(kind);
+
+            return PublishedAsync(RejectCoreAsync(kind, entityId, version, note, false, token));
+        }
+
+        internal Task<EntityApproval> RejectViaProcessAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, CancellationToken token = default)
+        {
+            RefuseHoldDecision(kind);
+
+            return PublishedAsync(RejectCoreAsync(kind, entityId, version, note, true, token));
+        }
+
+        internal Task<EntityApproval> RejectHoldDecisionAsync(int entityId, int version, string? note,
+            CancellationToken token = default)
+        {
+            return PublishedAsync(RejectCoreAsync(EntityApprovalKind.EntityAnalysisModelHoldDecision, entityId,
+                version, note, false, token));
+        }
+
+        public async Task<bool> ApproveWhenNoneRequiredAsync(EntityApprovalKind kind, int entityId,
+            CancellationToken token = default)
+        {
+            var subject = await new GetEntityApprovalSubjectByEntityIdQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(kind, entityId, token).ConfigureAwait(false);
+
+            if (subject is null
+                || await RequiredAsync(subject, token).ConfigureAwait(false) != ApprovalRequirements.Minimum)
+            {
+                return false;
+            }
+
+            var rows = await repository.GetRowsByKindAndEntityIdsAsync(kind, [entityId], token)
+                .ConfigureAwait(false);
+
+            if (rows.Any(r => r.EntityId == entityId && r.EntityVersion == subject.Version))
+            {
+                return false;
+            }
+
+            try
+            {
+                await repository.InsertAsync(new EntityApproval
+                {
+                    EntityApprovalKindId = (int)kind,
+                    EntityId = entityId,
+                    EntityVersion = subject.Version,
+                    StateId = (int)EntityApprovalState.Approved,
+                    CreatedUser = subject.MakerUser ?? userName,
+                    CreatedDate = DateTime.UtcNow,
+                    RequiredApprovals = ApprovalRequirements.Minimum
+                }, token).ConfigureAwait(false);
+            }
+            catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                return false;
+            }
+
+            if (log.IsInfoEnabled)
+            {
+                log.Info($"EntityApproval.NoneRequired: kind={kind} id={entityId} version={subject.Version} " +
+                         $"maker={subject.MakerUser}");
+            }
+
+            Publish(kind, entityId, subject.Version);
+
+            return true;
+        }
+
+        private async Task<EntityApproval> PublishedAsync(Task<EntityApproval> decision)
+        {
+#pragma warning disable VSTHRD003
+            var recorded = await decision.ConfigureAwait(false);
+#pragma warning restore VSTHRD003
+
+            Publish((EntityApprovalKind)recorded.EntityApprovalKindId!.Value, recorded.EntityId!.Value,
+                recorded.EntityVersion!.Value);
+
+            return recorded;
+        }
+
+        private void Publish(EntityApprovalKind kind, int entityId, int version)
+        {
+            EntityApprovalChangePublish.FireAndForget(serviceChangeBus, kind, tenantRegistryId, entityId, version,
+                userName, log);
+        }
+
+        private async Task RefuseWhenOnlyAProcessMayDecideAsync(
+            EntityApprovalSubject subject, bool viaProcess, CancellationToken token)
+        {
+            if (viaProcess)
+            {
+                return;
+            }
+
+            var guid = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                .GetByIdAsync(subject.ModelId, token).ConfigureAwait(false))?.Guid ?? Guid.Empty;
+
+            if (guid == Guid.Empty)
+            {
+                return;
+            }
+
+            var binding = await new ProcessBindingRepository(dbContext, tenantRegistryId, userName)
+                .GetByEntityAsync((short)ProcessBindingEntityKind.Model, guid, ApprovalDecision, token)
+                .ConfigureAwait(false);
+
+            if (binding is { Enabled: true, AllowOutside: false })
+            {
+                throw Refused("The approvals of this model go through a process.",
+                    $"{subject.Name} belongs to a model whose changes are approved by the process " +
+                    $"'{binding.DefinitionKey}'. Send the change to that process instead of approving it here.");
+            }
+        }
+
+        private async Task<EntityApproval> ApproveCoreAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, bool viaProcess, CancellationToken token)
         {
             RequirePermission(approvePermissions);
             RefuseLongNote(note);
 
             var subject = await LoadCurrentAsync(kind, entityId, version, token).ConfigureAwait(false);
+
+            await RefuseWhenOnlyAProcessMayDecideAsync(subject, viaProcess, token).ConfigureAwait(false);
 
             RefuseOwnChange(subject, "approve");
 
@@ -115,15 +272,17 @@ namespace Jube.Service.EntityApproval
                     $"{subject.Name} version {version} already carries your approval.");
             }
 
-            if (EntityApprovalResolver.EffectiveVersion(entityRows, version, approvalsRequired) == version)
+            if (EntityApprovalResolver.EffectiveVersion(entityRows, version) == version)
             {
                 throw Refused("This version is already in effect.", $"{subject.Name} version {version} is approved.");
             }
 
-            await CheckPreflightAsync(kind, subject, approvalsRequired, token).ConfigureAwait(false);
+            await CheckPreflightAsync(kind, subject, token).ConfigureAwait(false);
 
-            var approval = await RecordAsync(kind, entityId, version, EntityApprovalState.Approved, note, token)
-                .ConfigureAwait(false);
+            var required = await RequiredAsync(subject, token).ConfigureAwait(false);
+
+            var approval = await RecordAsync(kind, entityId, version, EntityApprovalState.Approved, note, required,
+                token).ConfigureAwait(false);
 
             if (log.IsInfoEnabled)
             {
@@ -133,13 +292,16 @@ namespace Jube.Service.EntityApproval
             return approval;
         }
 
-        public async Task<EntityApproval> RejectAsync(EntityApprovalKind kind, int entityId, int version,
-            string? note = null, CancellationToken token = default)
+        private async Task<EntityApproval> RejectCoreAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, bool viaProcess, CancellationToken token)
         {
             RequirePermission(approvePermissions);
             RefuseLongNote(note);
 
             var subject = await LoadCurrentAsync(kind, entityId, version, token).ConfigureAwait(false);
+
+            await RefuseWhenOnlyAProcessMayDecideAsync(subject, viaProcess, token).ConfigureAwait(false);
+
             RefuseOwnChange(subject, "reject");
 
             var rows = await repository.GetRowsByKindAndEntityIdsAsync(kind, [entityId], token)
@@ -153,14 +315,14 @@ namespace Jube.Service.EntityApproval
                     $"{subject.Name} version {version} was rejected; an edit opens a new approval cycle.");
             }
 
-            if (EntityApprovalResolver.EffectiveVersion(entityRows, version, approvalsRequired) == version)
+            if (EntityApprovalResolver.EffectiveVersion(entityRows, version) == version)
             {
                 throw Refused("This version is in effect, so it cannot be rejected. The live rule is left alone.",
                     $"{subject.Name} version {version} is approved and live; a rejection would withdraw it.");
             }
 
-            var rejection = await RecordAsync(kind, entityId, version, EntityApprovalState.Rejected, note, token)
-                .ConfigureAwait(false);
+            var rejection = await RecordAsync(kind, entityId, version, EntityApprovalState.Rejected, note, null,
+                token).ConfigureAwait(false);
 
             if (log.IsInfoEnabled)
             {
@@ -170,19 +332,28 @@ namespace Jube.Service.EntityApproval
             return rejection;
         }
 
-        private Task<EntityApproval> RecordAsync(EntityApprovalKind kind, int entityId, int version,
-            EntityApprovalState state, string? note, CancellationToken token)
+        private async Task<EntityApproval> RecordAsync(EntityApprovalKind kind, int entityId, int version,
+            EntityApprovalState state, string? note, int? required, CancellationToken token)
         {
-            return repository.InsertAsync(new EntityApproval
+            try
             {
-                EntityApprovalKindId = (int)kind,
-                EntityId = entityId,
-                EntityVersion = version,
-                StateId = (int)state,
-                Note = note,
-                CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow
-            }, token);
+                return await repository.InsertAsync(new EntityApproval
+                {
+                    EntityApprovalKindId = (int)kind,
+                    EntityId = entityId,
+                    EntityVersion = version,
+                    StateId = (int)state,
+                    Note = note,
+                    CreatedUser = userName,
+                    CreatedDate = DateTime.UtcNow,
+                    RequiredApprovals = required
+                }, token).ConfigureAwait(false);
+            }
+            catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                throw Refused("You have already decided this version.",
+                    $"{kind} {entityId} version {version} already carries your decision.");
+            }
         }
 
         private static void RefuseLongNote(string? note)
@@ -190,6 +361,16 @@ namespace Jube.Service.EntityApproval
             if (note is { Length: > MaxNoteLength })
             {
                 throw Refused("The note is too long.", $"A note can be at most {MaxNoteLength} characters.");
+            }
+        }
+
+        private static void RefuseHoldDecision(EntityApprovalKind kind)
+        {
+            if (kind == EntityApprovalKind.EntityAnalysisModelHoldDecision)
+            {
+                throw Refused("Decide this on the Held payments panel of the model.",
+                    "Approving a request to release or refuse a held payment calls the bank at once, so it is " +
+                    "approved or rejected only where the payment can be read.");
             }
         }
 
@@ -218,7 +399,8 @@ namespace Jube.Service.EntityApproval
             var rows = await repository.GetRowsByKindAndEntityIdsAsync(kind, [entityId], token)
                 .ConfigureAwait(false);
 
-            return StatusOf(subject, rows.Where(r => r.EntityId == entityId).ToList());
+            return StatusOf(subject, [.. rows.Where(r => r.EntityId == entityId)],
+                await RequiredAsync(subject, token).ConfigureAwait(false));
         }
 
         public async Task<List<EntityApprovalStatus>> ValueStatusAsync(EntityApprovalKind parentKind, int parentId,
@@ -240,21 +422,31 @@ namespace Jube.Service.EntityApproval
                 .ExecuteAsync(valueKind, parentId, token).ConfigureAwait(false);
 
             var rows = await repository.GetRowsByKindAndEntityIdsAsync(valueKind,
-                subjects.Select(s => s.EntityId).Distinct().ToList(), token).ConfigureAwait(false);
+                [.. subjects.Select(s => s.EntityId).Distinct()], token).ConfigureAwait(false);
 
-            return subjects
-                .Select(subject => StatusOf(subject, rows.Where(r => r.EntityId == subject.EntityId).ToList()))
-                .OrderByDescending(status => status.Pending)
-                .ThenBy(status => status.Name, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            var statuses = new List<EntityApprovalStatus>(subjects.Count);
+
+            foreach (var subject in subjects)
+            {
+                statuses.Add(StatusOf(subject, [.. rows.Where(r => r.EntityId == subject.EntityId)],
+                    await RequiredAsync(subject, token).ConfigureAwait(false)));
+            }
+
+            return
+            [
+                .. statuses
+                    .OrderByDescending(status => status.Pending)
+                    .ThenBy(status => status.Name, StringComparer.OrdinalIgnoreCase)
+            ];
         }
 
-        private EntityApprovalStatus StatusOf(EntityApprovalSubject subject, List<EntityApprovalRow> entityRows)
+        private EntityApprovalStatus StatusOf(EntityApprovalSubject subject, List<EntityApprovalRow> entityRows,
+            int required)
         {
             var kind = subject.Kind;
             var entityId = subject.EntityId;
 
-            var pending = EntityApprovalResolver.IsPending(entityRows, subject.Version, approvalsRequired);
+            var pending = EntityApprovalResolver.IsPending(entityRows, subject.Version);
             var rejected = EntityApprovalResolver.IsRejected(entityRows, subject.Version);
 
             var approvers = entityRows
@@ -278,18 +470,22 @@ namespace Jube.Service.EntityApproval
                     .FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
                 : null;
 
+            var effective = EntityApprovalResolver.EffectiveVersion(entityRows, subject.Version);
+
             return new EntityApprovalStatus(
                 kind,
                 entityId,
                 subject.Name,
                 subject.Version,
-                EntityApprovalResolver.EffectiveVersion(entityRows, subject.Version, approvalsRequired),
+                effective,
                 subject.Deleted,
                 pending,
                 rejected,
                 subject.MakerUser,
                 approvers.Count,
-                approvalsRequired,
+                effective == subject.Version
+                    ? EntityApprovalResolver.RequiredApprovals(entityRows, subject.Version)
+                    : required,
                 pending && !rejected && (!isMaker || permissionValidation.Landlord) && !alreadyApprovedByMe
                 && permissionValidation.Validate(approvePermissions),
                 note,
@@ -327,27 +523,60 @@ namespace Jube.Service.EntityApproval
         }
 
         public async Task<EntityApprovalChanges> ChangesAsync(EntityApprovalKind kind, int entityId, int version,
-            CancellationToken token = default)
+            int? against = null, CancellationToken token = default)
         {
             RequirePermission(viewPermissions);
 
-            await LoadCurrentAsync(kind, entityId, version, token).ConfigureAwait(false);
+            var subject = await new GetEntityApprovalSubjectByEntityIdQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(kind, entityId, token).ConfigureAwait(false);
 
-            var (current, earlier) = await EntityApprovalChangeSources.LoadAsync(dbContext, kind, entityId, version,
+            if (subject is null || version < 1 || version > subject.Version)
+            {
+                throw new KeyNotFoundException($"{kind} {entityId} version {version} was not found in this tenant.");
+            }
+
+            if (against >= version)
+            {
+                throw Refused("The version to compare with must be earlier.",
+                    $"Version {against.Value} is not earlier than version {version}.");
+            }
+
+            var (current, atVersion) = await EntityApprovalChangeSources.LoadAsync(dbContext, kind, entityId,
+                version, token).ConfigureAwait(false);
+
+            var to = version == subject.Version ? current : atVersion;
+
+            if (to is null || EntityApprovalChangeSources.VersionOf(to) != version)
+            {
+                throw new KeyNotFoundException($"{kind} {entityId} version {version} was not found in this tenant.");
+            }
+
+            var fromAtMost = against ?? version - 1;
+            var (_, atFrom) = await EntityApprovalChangeSources.LoadAsync(dbContext, kind, entityId, fromAtMost,
                 token).ConfigureAwait(false);
 
-            if (current is null)
+            var from = fromAtMost == subject.Version ? current : atFrom;
+
+            if (from is null)
             {
-                throw new KeyNotFoundException($"{kind} {entityId} was not found in this tenant.");
+                return new EntityApprovalChanges(EntityApprovalChangeOutcome.Created, null, []);
             }
 
-            if (earlier is null)
+            var fromVersion = EntityApprovalChangeSources.VersionOf(from);
+            var deleted = EntityApprovalChangeSources.IsDeleted(to);
+            var wasDeleted = EntityApprovalChangeSources.IsDeleted(from);
+
+            if (deleted && !wasDeleted)
             {
-                return new EntityApprovalChanges(false, []);
+                return new EntityApprovalChanges(EntityApprovalChangeOutcome.Deleted, fromVersion, []);
             }
 
-            return new EntityApprovalChanges(true,
-                VersionDiff.Compare(earlier, current, EntityApprovalChangeSources.ReviewIgnoredFields));
+            return new EntityApprovalChanges(
+                wasDeleted && !deleted
+                    ? EntityApprovalChangeOutcome.Restored
+                    : EntityApprovalChangeOutcome.Changed,
+                fromVersion,
+                VersionDiff.Compare(from, to, EntityApprovalChangeSources.IgnoredFieldsFor(kind)));
         }
 
         public async Task<BulkApprovalResult> ApproveValuesAsync(EntityApprovalKind parentKind, int parentId,
@@ -362,22 +591,22 @@ namespace Jube.Service.EntityApproval
 
             var pending = await PendingOfAsync(children, token).ConfigureAwait(false);
 
-            var approved = 0;
+            var approved = new List<EntityApprovalSubject>();
             var refusals = new List<string>();
 
             await dbContext.InTransactionAsync(async () =>
             {
-                approved = 0;
+                approved.Clear();
                 refusals.Clear();
 
                 foreach (var value in pending)
                 {
                     try
                     {
-                        await ApproveAsync(valueKind, value.EntityId, value.Version, null, token)
+                        await ApproveCoreAsync(valueKind, value.EntityId, value.Version, null, false, token)
                             .ConfigureAwait(false);
 
-                        approved++;
+                        approved.Add(value);
                     }
                     catch (ApprovalRefusedException ex)
                     {
@@ -386,13 +615,66 @@ namespace Jube.Service.EntityApproval
                 }
             }, token).ConfigureAwait(false);
 
+            foreach (var value in approved)
+            {
+                Publish(valueKind, value.EntityId, value.Version);
+            }
+
             if (log.IsInfoEnabled)
             {
-                log.Info($"EntityApproval.ApproveValues: parent={parentKind} id={parentId} approved={approved} " +
+                log.Info($"EntityApproval.ApproveValues: parent={parentKind} id={parentId} approved={approved.Count} " +
                          $"refused={refusals.Count} user={userName}");
             }
 
-            return new BulkApprovalResult(approved, refusals);
+            return new BulkApprovalResult(approved.Count, refusals);
+        }
+
+        public async Task<BulkApprovalResult> ApproveOverridesAsync(string overrideKey, string? overrideKeyValue,
+            CancellationToken token = default)
+        {
+            RequirePermission(approvePermissions);
+
+            var subjects = await new GetEntityApprovalSubjectsByOverrideScopeQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(overrideKey, overrideKeyValue, token).ConfigureAwait(false);
+
+            var pending = await PendingOfAsync(subjects, token).ConfigureAwait(false);
+
+            var approved = new List<EntityApprovalSubject>();
+            var refusals = new List<string>();
+
+            await dbContext.InTransactionAsync(async () =>
+            {
+                approved.Clear();
+                refusals.Clear();
+
+                foreach (var subject in pending)
+                {
+                    try
+                    {
+                        await ApproveCoreAsync(subject.Kind, subject.EntityId, subject.Version, null, false, token)
+                            .ConfigureAwait(false);
+
+                        approved.Add(subject);
+                    }
+                    catch (ApprovalRefusedException ex)
+                    {
+                        refusals.Add($"{subject.Name}: {string.Join(" ", ex.Reasons)}");
+                    }
+                }
+            }, token).ConfigureAwait(false);
+
+            foreach (var subject in approved)
+            {
+                Publish(subject.Kind, subject.EntityId, subject.Version);
+            }
+
+            if (log.IsInfoEnabled)
+            {
+                log.Info($"EntityApproval.ApproveOverrides: key={overrideKey} value={overrideKeyValue} " +
+                         $"approved={approved.Count} refused={refusals.Count} user={userName}");
+            }
+
+            return new BulkApprovalResult(approved.Count, refusals);
         }
 
         private async Task<List<EntityApprovalSubject>> PendingOfAsync(IEnumerable<EntityApprovalSubject> subjects,
@@ -407,18 +689,26 @@ namespace Jube.Service.EntityApproval
                 var rows = await repository.GetRowsByKindAndEntityIdsAsync(group.Key, ids, token)
                     .ConfigureAwait(false);
 
-                foreach (var subject in group)
-                {
-                    var entityRows = rows.Where(r => r.EntityId == subject.EntityId).ToList();
-
-                    if (EntityApprovalResolver.IsPending(entityRows, subject.Version, approvalsRequired))
-                    {
-                        pending.Add(subject);
-                    }
-                }
+                pending.AddRange(group.Where(subject => EntityApprovalResolver.IsPending(
+                    [.. rows.Where(r => r.EntityId == subject.EntityId)], subject.Version)));
             }
 
             return pending;
+        }
+
+        private async Task<int> RequiredAsync(EntityApprovalSubject subject, CancellationToken token)
+        {
+            if (requirementsByModelId.TryGetValue(subject.ModelId, out var requirements))
+            {
+                return requirements.For(subject.Kind);
+            }
+
+            requirements = await new GetModelApprovalRequirementsQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(subject.ModelId, approvalRequirements, token).ConfigureAwait(false);
+
+            requirementsByModelId[subject.ModelId] = requirements;
+
+            return requirements.For(subject.Kind);
         }
 
         private void RequirePermission(int[] specifications)
@@ -458,7 +748,7 @@ namespace Jube.Service.EntityApproval
         }
 
         private async Task CheckPreflightAsync(EntityApprovalKind kind, EntityApprovalSubject subject,
-            int approvals, CancellationToken token)
+            CancellationToken token)
         {
             var graphKind = EntityApprovalGraphKind.Of(kind);
 
@@ -468,7 +758,7 @@ namespace Jube.Service.EntityApproval
             }
 
             var graph = await ModelDependencyGraphBuilder.BuildAsync(dbContext, tenantRegistryId, userName,
-                subject.ModelId, log, token, approvals).ConfigureAwait(false);
+                subject.ModelId, log, token).ConfigureAwait(false);
 
             var candidate = new ModelEntity(graphKind.Value, subject.EntityId, subject.Name, subject.Active, false);
 
@@ -499,11 +789,12 @@ namespace Jube.Service.EntityApproval
 
         private static EntityApprovalKind ValueKindOf(EntityApprovalKind parentKind)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             return parentKind switch
             {
                 EntityApprovalKind.EntityAnalysisModelList => EntityApprovalKind.EntityAnalysisModelListValue,
                 EntityApprovalKind.EntityAnalysisModelDictionary => EntityApprovalKind.EntityAnalysisModelDictionaryKvp,
-                EntityApprovalKind.EntityAnalysisModel => EntityApprovalKind.AdvancedAnalyticsInstance,
+                EntityApprovalKind.EntityAnalysisModel => EntityApprovalKind.AskJoobyAnalyticsInstance,
                 _ => throw new ApprovalRefusedException(
                     "Only lists, dictionaries and models have values to approve.", [])
             };

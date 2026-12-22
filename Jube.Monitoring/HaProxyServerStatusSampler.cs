@@ -52,16 +52,10 @@ namespace Jube.Monitoring
                 return results;
             }
 
-            foreach (var line in lines.Skip(1))
-            {
-                var fields = line.Split(',');
-
-                if (typeIndex >= fields.Length || fields[typeIndex] != "2")
-                {
-                    continue;
-                }
-
-                results.Add(new HaProxyServerStatus
+            results.AddRange(lines.Skip(1)
+                .Select(line => line.Split(','))
+                .Where(fields => typeIndex < fields.Length && fields[typeIndex] == "2")
+                .Select(fields => new HaProxyServerStatus
                 {
                     PxName = Field(fields, columnIndex, "pxname"),
                     SvName = Field(fields, columnIndex, "svname"),
@@ -80,8 +74,7 @@ namespace Jube.Monitoring
                     Hrsp2Xx = LongField(fields, columnIndex, "hrsp_2xx"),
                     Hrsp5Xx = LongField(fields, columnIndex, "hrsp_5xx"),
                     Mode = Field(fields, columnIndex, "mode")
-                });
-            }
+                }));
 
             return results;
         }

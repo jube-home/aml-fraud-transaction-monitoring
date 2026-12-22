@@ -32,6 +32,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -109,7 +110,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -124,7 +125,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = modelOwner,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -140,7 +141,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 Deleted = statusDeleted,
                 Priority = 1,
                 CreatedUser = modelOwner,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -153,7 +154,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                     RoleRegistryGuid = await RoleOfAsync(dbContext, user),
                     CreatedUser = modelOwner,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -166,7 +167,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                     RoleRegistryGuid = await RoleOfAsync(dbContext, user),
                     CreatedUser = modelOwner,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -187,7 +188,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 CaseKey = key,
                 CaseKeyValue = value,
                 CreatedDate = DateTime.UtcNow,
-                Json = "{}",
+                Json = "{}"
             });
             createdCaseIds.Add(caseId);
 
@@ -202,7 +203,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                     CreatedUser = e.User,
                     CreatedDate = e.Created,
                     CaseKey = key,
-                    CaseKeyValue = value,
+                    CaseKeyValue = value
                 });
             }
 
@@ -315,6 +316,19 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
         [InlineData(13, "Suspend Open")]
         [InlineData(14, "Allocate Lock")]
         [InlineData(15, "Process Expired Case")]
+        [InlineData(16, "Peek")]
+        [InlineData(17, "Automatic Escalation")]
+        [InlineData(18, "Lock Broken")]
+        [InlineData(19, "Diary Cleared")]
+        [InlineData(20, "QA Sampled")]
+        [InlineData(21, "Checklist Item Shown")]
+        [InlineData(22, "Checklist Item Hidden")]
+        [InlineData(23, "Checklist Item Checked")]
+        [InlineData(24, "Checklist Item Unchecked")]
+        [InlineData(25, "Checklist Gate Blocked")]
+        [InlineData(26, "Checklist Gate Overridden")]
+        [InlineData(27, "Checklist Gate Bypassed")]
+        [InlineData(28, "Checklist Item SLA Breached")]
         [InlineData(99, "Unknown")]
         [InlineData(null, "Unknown")]
         public async Task EventTypeIdIsMappedToDisplayNameAsync(int? typeId, string expected)

@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107730000)]
-    public class DropAdvancedAnalyticsRScriptRun : Migration
+    public class DropAdvancedAnalyticsRScriptRun : AnnouncedMigration
     {
         public override void Up()
         {

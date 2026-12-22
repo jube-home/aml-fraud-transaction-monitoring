@@ -17,6 +17,7 @@ namespace Jube.Resources
     {
         public const string KindNotRecognised = nameof(KindNotRecognised);
         public const string EntityIdRequired = nameof(EntityIdRequired);
+        public const string OverrideKeyRequired = nameof(OverrideKeyRequired);
         public const string VersionRequired = nameof(VersionRequired);
         public const string NoteMaxLength = nameof(NoteMaxLength);
     }

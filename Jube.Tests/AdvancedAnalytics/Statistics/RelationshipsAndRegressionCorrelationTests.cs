@@ -20,6 +20,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.Model
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionCorrelationTests
     {
         private readonly CorrelationTools tools = new();
@@ -85,7 +86,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         public void SpearmanMatchesTheClosedFormOnAnscombeQuartetOne()
         {
             const double sumSquaredRankDifferences = 40;
-            var expected = 1 - 6 * sumSquaredRankDifferences / (11 * (11 * 11 - 1));
+            const double expected = 1 - 6 * sumSquaredRankDifferences / (11 * (11 * 11 - 1));
 
             var result =
                 tools.SpearmanRankCorrelation(RelationshipsFixtures.AnscombeOneX, RelationshipsFixtures.AnscombeOneY);

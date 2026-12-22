@@ -366,3 +366,12 @@ MigrationBackup/
 
 # Idea / Rider
 .idea/
+# Jube.App/wwwroot is the Vite build output of Jube.App/Vue (npm run build-only, run by the MSBuild BuildVue target); only the chart stylesheet is source
+Jube.App/wwwroot/*
+!Jube.App/wwwroot/css/
+!Jube.App/wwwroot/icons/
+
+# CI harness state (ci/local.sh, ci/build.sh): build outputs, shard plans, snapshots, results
+.ci/
+
+http-client.private.env.json

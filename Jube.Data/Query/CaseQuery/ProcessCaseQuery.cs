@@ -59,11 +59,11 @@ namespace Jube.Data.Query.CaseQuery
 
                 try
                 {
-                    var jToken = json.SelectToken(xPath.XPath);
+                    var jToken = xPath.Select(json);
 
                     if (jToken != null)
                     {
-                        getCaseByIdFieldEntryDto.Value = jToken.Value<string>();
+                        getCaseByIdFieldEntryDto.Value = jToken is JObject ? bool.TrueString : jToken.Value<string>();
                         getCaseByIdFieldEntryDto.Name = xPath.Name;
                         getCaseByIdFieldEntryDto.ConditionalRegularExpressionFormatting
                             = xPath.ConditionalRegularExpressionFormatting;
@@ -124,16 +124,27 @@ namespace Jube.Data.Query.CaseQuery
             }
 
             foreach (var activationJToken in jTokensActivation.OfType<JObject>())
-            foreach (var property in activationJToken.Properties())
             {
-                if (property.Value is JObject jValue && jValue["visible"]?.Type == JTokenType.Integer
-                                                     && (int)jValue["visible"] == 1)
+                foreach (var property in activationJToken.Properties())
                 {
-                    getCaseByIdDto.Activation.Add(new GetCaseByIdActivationDto { Name = property.Name });
+                    if (property.Value is JObject jValue && IsVisible(jValue["visible"]))
+                    {
+                        getCaseByIdDto.Activation.Add(new GetCaseByIdActivationDto { Name = property.Name });
+                    }
                 }
             }
 
             return getCaseByIdDto;
+        }
+
+        private static bool IsVisible(JToken token)
+        {
+            return token switch
+            {
+                { Type: JTokenType.Boolean } => token.Value<bool>(),
+                { Type: JTokenType.Integer } => token.Value<long>() == 1,
+                _ => false
+            };
         }
     }
 }

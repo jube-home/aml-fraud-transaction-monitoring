@@ -59,7 +59,7 @@ namespace Accord.Collections
         public OrderedDictionary()
         {
             dictionary = new Dictionary<TKey, TValue>();
-            list = new List<TKey>();
+            list = [];
         }
 
         /// <summary>
@@ -85,7 +85,7 @@ namespace Accord.Collections
         public OrderedDictionary(IEqualityComparer<TKey> comparer)
         {
             dictionary = new Dictionary<TKey, TValue>(comparer);
-            list = new List<TKey>();
+            list = [];
         }
 
         /// <summary>
@@ -102,7 +102,7 @@ namespace Accord.Collections
         public OrderedDictionary(int capacity, IEqualityComparer<TKey> comparer)
         {
             dictionary = new Dictionary<TKey, TValue>(capacity, comparer);
-            list = new List<TKey>();
+            list = [];
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace Accord.Collections
         public OrderedDictionary(IDictionary<TKey, TValue> dictionary, IEqualityComparer<TKey> comparer)
         {
             this.dictionary = new Dictionary<TKey, TValue>(dictionary, comparer);
-            list = new List<TKey>();
+            list = [];
         }
 
         /// <summary>
@@ -154,7 +154,7 @@ namespace Accord.Collections
         /// </summary>
         public ICollection<TValue> Values
         {
-            get { return list.Select(x => dictionary[x]).ToList(); }
+            get { return [.. list.Select(x => dictionary[x])]; }
         }
 
         /// <summary>

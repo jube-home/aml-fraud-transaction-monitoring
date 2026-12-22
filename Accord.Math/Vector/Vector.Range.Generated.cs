@@ -791,7 +791,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -800,14 +800,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -864,8 +864,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -873,15 +873,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -1081,7 +1081,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -1090,14 +1090,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -1154,8 +1154,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -1163,15 +1163,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -1226,7 +1226,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -1235,14 +1235,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -1299,8 +1299,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -1308,15 +1308,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -1371,7 +1371,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -1380,14 +1380,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -1444,8 +1444,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -1453,15 +1453,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -1516,7 +1516,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -1525,14 +1525,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -1589,8 +1589,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -1598,15 +1598,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -1661,7 +1661,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -1670,14 +1670,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -1734,8 +1734,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -1743,15 +1743,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -1806,7 +1806,7 @@ namespace Accord.Math
 
                 r = new float[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (float)(a +  i * stepSize);
+                    r[i] = (float)(a +  (float)((double)i * stepSize));
             }
             else
             {
@@ -1815,14 +1815,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a - i * stepSize);
+                        r[i] = (float)(a - (float)((double)i * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize));
                     r = new float[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (float)(a + i * stepSize);
+                        r[i] = (float)(a + (float)((double)i * stepSize));
                 }
             }
 
@@ -1879,8 +1879,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (float)(a +  i * stepSize);
-                last = (float)(a +  steps * stepSize);
+                    yield return (float)(a +  (float)((double)i * stepSize));
+                last = (float)(a +  (float)((double)steps * stepSize));
             }
             else
             {
@@ -1888,15 +1888,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(a - b) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a - i * stepSize);
-                    last = (float)(a - steps * stepSize);
+                        yield return (float)(a - (float)((double)i * stepSize));
+                    last = (float)(a - (float)((double)steps * stepSize));
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((float)(b - a) / (float)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (float)(a + i * stepSize);
-                    last = (float)(a + steps * stepSize);
+                        yield return (float)(a + (float)((double)i * stepSize));
+                    last = (float)(a + (float)((double)steps * stepSize));
                 }
             }
 
@@ -2086,7 +2086,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -2095,14 +2095,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -2159,8 +2159,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -2168,15 +2168,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 
@@ -2376,7 +2376,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -2385,14 +2385,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -2449,8 +2449,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -2458,15 +2458,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 
@@ -2521,7 +2521,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -2530,14 +2530,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -2594,8 +2594,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -2603,15 +2603,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 
@@ -2666,7 +2666,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -2675,14 +2675,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -2739,8 +2739,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -2748,15 +2748,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 
@@ -2811,7 +2811,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -2820,14 +2820,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -2884,8 +2884,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -2893,15 +2893,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 
@@ -2956,7 +2956,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -2965,14 +2965,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -3029,8 +3029,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -3038,15 +3038,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 
@@ -3101,7 +3101,7 @@ namespace Accord.Math
 
                 r = new double[steps];
                 for (uint i = 0; i < r.Length; i++)
-                    r[i] = (double)(a +  i * stepSize);
+                    r[i] = (double)(a +  (double)i * stepSize);
             }
             else
             {
@@ -3110,14 +3110,14 @@ namespace Accord.Math
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a - i * stepSize);
+                        r[i] = (double)(a - (double)i * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize));
                     r = new double[steps];
                     for (uint i = 0; i < r.Length; i++)
-                        r[i] = (double)(a + i * stepSize);
+                        r[i] = (double)(a + (double)i * stepSize);
                 }
             }
 
@@ -3174,8 +3174,8 @@ namespace Accord.Math
 
                 uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                 for (uint i = 0; i < steps; i++)
-                    yield return (double)(a +  i * stepSize);
-                last = (double)(a +  steps * stepSize);
+                    yield return (double)(a +  (double)i * stepSize);
+                last = (double)(a +  (double)steps * stepSize);
             }
             else
             {
@@ -3183,15 +3183,15 @@ namespace Accord.Math
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(a - b) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a - i * stepSize);
-                    last = (double)(a - steps * stepSize);
+                        yield return (double)(a - (double)i * stepSize);
+                    last = (double)(a - (double)steps * stepSize);
                 }
                 else
                 {
                     uint steps = (uint)System.Math.Ceiling(((double)(b - a) / (double)stepSize)) - 1;
                     for (uint i = 0; i < steps; i++)
-                        yield return (double)(a + i * stepSize);
-                    last = (double)(a + steps * stepSize);
+                        yield return (double)(a + (double)i * stepSize);
+                    last = (double)(a + (double)steps * stepSize);
                 }
             }
 

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using MessagePack;
 using System.Collections.Generic;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -20,8 +21,9 @@ using System.Collections.Generic;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.ResponseTime
 {
+    [MessagePackObject]
     public class ResponseTimePipeline
     {
-        public List<ResponseTimePipelineEntry> Entries { get; } = [];
+        [Key(0)] public List<ResponseTimePipelineEntry> Entries { get; set; } = [];
     }
 }

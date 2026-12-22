@@ -168,7 +168,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceVariable
             "variables by name and processing type only, so this changes what live field the network's fixed " +
             "weight position reads at the next recall; the learned weight itself is unchanged, so retarget to a " +
             "field with a similar scale and distribution to the one the model was trained on.")]
-        [ServiceOperation("ExhaustiveSearchInstanceVariableReallocate", OperationKind.Write)]
+        [ServiceOperation("ExhaustiveSearchInstanceVariableReallocate", OperationKind.Write, Idempotent = true)]
         public async Task<ExhaustiveSearchInstanceVariableReallocateDto> ReallocateAsync(
             [Description("Integer Id of the Exhaustive Search Instance Variable.")]
             int id,

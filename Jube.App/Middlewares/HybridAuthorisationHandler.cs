@@ -21,7 +21,7 @@ namespace Jube.App.Middlewares
     using System.Text;
     using System.Text.Encodings.Web;
     using System.Threading.Tasks;
-    using ApiTokensCache;
+    using Service.ApiTokensCache;
     using Data.Context;
     using Code;
     using Data.Security;
@@ -38,6 +38,7 @@ namespace Jube.App.Middlewares
         ILoggerFactory logger,
         UrlEncoder encoder,
         ApiTokensCache apiTokensCache,
+        ApiKeyUserStateCache apiKeyUserStateCache,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log)
         : AuthenticationHandler<HybridAuthOptions>(options, logger, encoder)
@@ -62,7 +63,7 @@ namespace Jube.App.Middlewares
             }
 
             if (Request.Cookies.TryGetValue("authentication-jwt", out var cookieToken)
-                && !String.IsNullOrEmpty(cookieToken))
+                && !string.IsNullOrEmpty(cookieToken))
             {
                 return await ValidateJwtAsync(cookieToken);
             }
@@ -70,7 +71,7 @@ namespace Jube.App.Middlewares
             return AuthenticateResult.NoResult();
         }
 
-        private Task<AuthenticateResult> ValidateApiKeyAsync(string apiKey)
+        private async Task<AuthenticateResult> ValidateApiKeyAsync(string apiKey)
         {
             try
             {
@@ -82,18 +83,27 @@ namespace Jube.App.Middlewares
                 }
                 catch (KeyNotFoundException)
                 {
-                    return Task.FromResult(Fail("API Key Not Found."));
+                    return Fail("API Key Not Found.");
                 }
 
-                return Task.FromResult(Success([
+                var state = await apiKeyUserStateCache
+                    .GetAsync(userName, Request.Path.StartsWithSegments("/api/Invoke"))
+                    .ConfigureAwait(false);
+
+                if (state.Blocked)
+                {
+                    return Fail("API Key Not Found.");
+                }
+
+                return Success([
                     new Claim(ClaimTypes.Name, userName), new Claim(ClaimTypes.AuthenticationMethod, "ApiHmacKey")
-                ]));
+                ]);
             }
             catch (Exception ex)
             {
                 log.Error($"ValidateApiKeyAsync Authentication service unavailable given exception: {ex}");
 
-                return Task.FromResult(Fail("ValidateApiKeyAsync Authentication service unavailable."));
+                return Fail("ValidateApiKeyAsync Authentication service unavailable.");
             }
         }
 
@@ -142,7 +152,7 @@ namespace Jube.App.Middlewares
 
             var username = principal.FindFirstValue(ClaimTypes.Name);
 
-            if (String.IsNullOrEmpty(username))
+            if (string.IsNullOrEmpty(username))
             {
                 return Fail("Malformed token claims.");
             }
@@ -156,11 +166,9 @@ namespace Jube.App.Middlewares
 
             try
             {
-                await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                    dynamicEnvironment.AppSettings("ConnectionString"), log);
+                var state = await SessionStateAsync(username).ConfigureAwait(false);
 
-                if (await TokenValidity.IsRevokedAsync(dbContext, username, issuedMilliseconds,
-                        (validated as JwtSecurityToken)?.IssuedAt).ConfigureAwait(false))
+                if (TokenValidity.IsRevoked(state, issuedMilliseconds, (validated as JwtSecurityToken)?.IssuedAt))
                 {
                     return Fail("Token has been revoked.");
                 }
@@ -173,6 +181,14 @@ namespace Jube.App.Middlewares
             }
 
             return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
+        }
+
+        private async Task<(long? ValidFromMilliseconds, bool Blocked)> SessionStateAsync(string userName)
+        {
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            return await TokenValidity.GetSessionStateAsync(dbContext, userName).ConfigureAwait(false);
         }
 
         private static AuthenticateResult Fail(string reason)
@@ -197,13 +213,20 @@ namespace Jube.App.Middlewares
                 return Task.CompletedTask;
             }
 
-            var loginUrl = "/Account/Login";
+            const string loginUrl = "/login";
             var returnUrl = Request.Path + Request.QueryString;
-            var redirectUrl = $"{loginUrl}?RedirectUrl={WebUtility.UrlEncode(returnUrl)}";
+            var redirectUrl = $"{loginUrl}?redirect={WebUtility.UrlEncode(returnUrl)}";
 
             Response.Redirect(redirectUrl);
 
             return Task.CompletedTask;
+        }
+
+        protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
+        {
+            return Request.Path.StartsWithSegments("/api")
+                ? TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden).ExecuteAsync(Context)
+                : base.HandleForbiddenAsync(properties);
         }
     }
 }

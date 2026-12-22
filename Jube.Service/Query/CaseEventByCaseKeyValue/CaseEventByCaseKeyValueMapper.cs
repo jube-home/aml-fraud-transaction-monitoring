@@ -22,6 +22,7 @@ namespace Jube.Service.Query.CaseEventByCaseKeyValue
         {
             Id = source.Id,
             CaseId = source.CaseId,
+            CaseEventTypeId = source.CaseEventTypeId,
             CaseEventType = source.CaseEventType,
             CreatedDate = source.CreatedDate,
             CreatedUser = source.CreatedUser,
@@ -32,6 +33,6 @@ namespace Jube.Service.Query.CaseEventByCaseKeyValue
         public static List<CaseEventByCaseKeyValueDto> ToDto(
             IEnumerable<global::Jube.Data.Query.GetCaseEventByCaseKeyValueQuery.GetCaseEventByCaseKeyValueQueryDto>
                 source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

@@ -129,7 +129,7 @@ namespace Accord.Statistics.Models.Fields.Features
                 var obs = x[t];
                 if (obs < 0)
                 {
-                    throw new ArgumentOutOfRangeException("x", "Values should be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(x), "Values should be positive.");
                 }
 
                 marginal = Special.LogSum(marginal, lnFwd[t, state] + lnBwd[t, state] + System.Math.Log(obs));

@@ -18,6 +18,7 @@ using System.Globalization;
 using FluentAssertions;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRulesWithSearchKeys;
+using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRulesWithSearchKeys.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Helpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
@@ -74,7 +75,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
                         document.Add(key, i);
                         break;
                     default:
-                        throw new ArgumentOutOfRangeException(nameof(value), value,
+                        throw new ArgumentOutOfRangeException(nameof(fields), value,
                             "Unsupported test fixture value type.");
                 }
             }
@@ -111,6 +112,35 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
 
             var result = EntityAnalysisModelAbstractionRuleAggregatorUtility.Aggregate(
                 NewPayload(), noMatches, rule, TestLog.NoOp);
+
+            result.Should().Be(0);
+        }
+
+        [Fact]
+        public void AggregateReturnsTheCursorResultCarriedByTheScanForTheCursorResultFunction()
+        {
+            var rule = NewRule(46, null!);
+            var scanned = new AbstractionMatchList { CursorResult = 12.5 };
+            var matches = new ConcurrentDictionary<int, List<DictionaryNoBoxing<string>>> { [rule.Id] = scanned };
+
+            var result = EntityAnalysisModelAbstractionRuleAggregatorUtility.Aggregate(
+                NewPayload(), matches, rule, TestLog.NoOp);
+
+            result.Should().Be(12.5);
+        }
+
+        [Fact]
+        public void AggregateReturnsZeroForTheCursorResultFunctionWhenTheMatchesDidNotComeFromACursorScan()
+        {
+            var rule = NewRule(46, null!);
+
+            var matches = new ConcurrentDictionary<int, List<DictionaryNoBoxing<string>>>
+            {
+                [rule.Id] = [Doc(("Amount", 10d))]
+            };
+
+            var result = EntityAnalysisModelAbstractionRuleAggregatorUtility.Aggregate(
+                NewPayload(), matches, rule, TestLog.NoOp);
 
             result.Should().Be(0);
         }
@@ -726,7 +756,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
             var offsetReduced = new List<DictionaryNoBoxing<string>> { testRecord };
             var rule = NewRule(16, "EventDate", intervalType: "d");
 
-            DateTime.TryParse(new InternalValue(currentRaw).ToString(), out var expectedCurrent);
+            DateTime.TryParse(new InternalValue(currentRaw).ToString(), CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var expectedCurrent);
 
             DateTimeOffset.TryParse(new InternalValue(testRaw).ToString(), CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal, out var expectedTestOffset);
@@ -759,19 +790,19 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
         }
 
         [Fact]
-        public void SinceThrowsWhenTheFullMatchesListIsEmptyRatherThanDegradingGracefully()
+        public void SinceReturnsZeroWhenTheFullMatchesListIsEmpty()
         {
             var rule = NewRule(16, "EventDate", intervalType: "d");
             var emptyList = new List<DictionaryNoBoxing<string>>();
 
-            Action act = () => EntityAnalysisModelAbstractionRuleAggregatorUtility.AggregateSince(
+            var result = EntityAnalysisModelAbstractionRuleAggregatorUtility.AggregateSince(
                 NewPayload(), emptyList, emptyList, rule, TestLog.NoOp);
 
-            act.Should().Throw<ArgumentOutOfRangeException>();
+            result.Should().Be(0d);
         }
 
         [Fact]
-        public void SinceHasNoLocalGuardSoAnEmptyOffsetWindowIsCaughtOnlyByTheOuterErrorHandler()
+        public void SinceReturnsZeroForAnEmptyOffsetWindowWithoutLoggingAnError()
         {
             var rule = NewRule(16, enableOffset: true, offsetType: 1, offsetValue: 10,
                 searchFunctionKey: "EventDate", intervalType: "d");
@@ -786,7 +817,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
                 NewPayload(), matches, rule, log);
 
             result.Should().Be(0d);
-            log.Entries.Should().Contain(e => e.Level == "ERROR");
+            log.Entries.Should().NotContain(e => e.Level == "ERROR");
         }
 
         [Theory]

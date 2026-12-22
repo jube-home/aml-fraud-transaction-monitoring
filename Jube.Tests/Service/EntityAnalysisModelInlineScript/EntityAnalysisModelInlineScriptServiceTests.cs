@@ -35,6 +35,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -145,6 +146,19 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             return saved.Id;
         }
 
+        private async Task<int> CreateInlineScriptWithCodeAsync(DbContext dbContext, string code)
+        {
+            var saved = await new EntityAnalysisInlineScriptRepository(dbContext).InsertAsync(
+                new Data.Poco.EntityAnalysisInlineScript
+                {
+                    Name = $"{DatabaseFixture.Prefix}Script{Guid.NewGuid():N}"[..40], Code = code, LanguageId = 2
+                }).ConfigureAwait(false);
+
+            createdInlineScriptIds.Add(saved.Id);
+
+            return saved.Id;
+        }
+
         private static EntityAnalysisModelInlineScriptDto NewDto(int entityAnalysisModelId,
             int entityAnalysisInlineScriptId, string name)
         {
@@ -230,7 +244,7 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             var saved = await service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("Update")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, otherInlineScriptId, saved.Name);
+            var dto = NewDto(modelId, otherInlineScriptId, saved.Name!);
             dto.Id = saved.Id;
 
             var updated = await service.UpdateAsync(dto);
@@ -285,7 +299,7 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
 
             await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByIdAsync(seedRow.Id));
 
-            var updateDto = NewDto(modelId, inlineScriptId, seedRow.Name);
+            var updateDto = NewDto(modelId, inlineScriptId, seedRow.Name!);
             updateDto.Id = seedRow.Id;
             await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(seedRow.Id));
@@ -349,7 +363,7 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             var byId = await otherTenant.GetByIdAsync(saved.Id);
             byId.Should().BeNull();
 
-            var updateDto = NewDto(modelId, inlineScriptId, saved.Name);
+            var updateDto = NewDto(modelId, inlineScriptId, saved.Name!);
             updateDto.Id = saved.Id;
             await Assert.ThrowsAsync<DtoValidationException>(() => otherTenant.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.DeleteAsync(saved.Id));
@@ -484,6 +498,61 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             ex.Result.Errors.Should().Contain(e => e.ErrorCode == "EntityAnalysisInlineScriptIdInvalid");
         }
 
+        [Theory]
+        [InlineData("public class Example { public string Joined\u203Fname { get; set; } }", "Joined\u203Fname")]
+        [InlineData("public class Example { public string \u2167 { get; set; } }", "\u2167")]
+        [InlineData("public class Example { public string @class { get; set; } }", "@class")]
+        public async Task AnInlineScriptWithAPropertyNameThatIsNotATokenIsRefusedNamingThePropertyAsync(string code,
+            string property)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var inlineScriptId = await CreateInlineScriptWithCodeAsync(dbContext, code);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("NotToken"))));
+
+            ex.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "InlineScriptPropertyNameNotToken")
+                .Which.ErrorMessage.Should().Contain(property);
+        }
+
+        [Fact]
+        public async Task AnInlineScriptWhosePropertyNamesAreTokensIsAcceptedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var inlineScriptId = await CreateInlineScriptWithCodeAsync(dbContext,
+                "public class Example { public string Customer_Ref { get; set; } public int Caf\u00e9 { get; set; } }");
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var saved = await service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("Token")));
+            createdIds.Add(saved.Id);
+
+            saved.Id.Should().BeGreaterThan(0);
+        }
+
+        [Fact]
+        public async Task ARegistrationAlreadyHoldingAScriptWithAnUnusualPropertyNameCanStillBeEditedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var inlineScriptId = await CreateInlineScriptAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("Legacy")));
+            createdIds.Add(saved.Id);
+
+            await dbContext.GetTable<Data.Poco.EntityAnalysisInlineScript>().Where(w => w.Id == inlineScriptId)
+                .Set(s => s.Code, "public class Example { public string Joined\u203Fname { get; set; } }")
+                .UpdateAsync();
+
+            saved.Description = "Edited";
+
+            var updated = await service.UpdateAsync(saved);
+
+            updated.Description.Should().Be("Edited");
+        }
+
         [Fact]
         public async Task TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync()
         {
@@ -514,10 +583,9 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             var saved = await service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("TamperUpdate")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, inlineScriptId, saved.Name);
+            var dto = NewDto(modelId, inlineScriptId, saved.Name!);
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -540,7 +608,7 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelInlineScript>()
                 .Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
 
-            var dto = NewDto(modelId, inlineScriptId, saved.Name);
+            var dto = NewDto(modelId, inlineScriptId, saved.Name!);
             dto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
         }
@@ -557,7 +625,7 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
 
             await service.DeleteAsync(saved.Id);
 
-            var dto = NewDto(modelId, inlineScriptId, saved.Name);
+            var dto = NewDto(modelId, inlineScriptId, saved.Name!);
             dto.Id = saved.Id;
             await service.UpdateAsync(dto);
 
@@ -651,8 +719,11 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelInlineScript>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -700,7 +771,7 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelInlineScript,
                 saved.Id, 1, tenantRegistryId);
 
-            var updateDto = NewDto(modelId, otherInlineScriptId, saved.Name);
+            var updateDto = NewDto(modelId, otherInlineScriptId, saved.Name!);
             updateDto.Id = saved.Id;
             await service.UpdateAsync(updateDto);
 
@@ -742,7 +813,9 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelInlineScript>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 

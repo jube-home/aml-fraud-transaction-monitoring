@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20260923000000)]
-    public class AddAdvancedAnalyticsTrainingRunModelKindColumn : Migration
+    public class AddAdvancedAnalyticsTrainingRunModelKindColumn : AnnouncedMigration
     {
         public override void Up()
         {

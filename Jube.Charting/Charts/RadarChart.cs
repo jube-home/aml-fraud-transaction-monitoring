@@ -38,31 +38,27 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var n = s.Axes.Count;
-            ChartLimits.Series(s.Series.Count);
+            var n = Spec.Axes.Count;
+            ChartLimits.Series(Spec.Series.Count);
             ChartLimits.Categories(n);
-            ChartLimits.Points((long)n * s.Series.Count);
+            ChartLimits.Points((long)n * Spec.Series.Count);
 
-            foreach (var series in s.Series)
+            if (Spec.Series.Any(series => series.Values.Count != n))
             {
-                if (series.Values.Count != n)
-                {
-                    throw new ChartSpecificationException("Every radar series needs one value per axis.");
-                }
+                throw new ChartSpecificationException("Every radar series needs one value per axis.");
             }
 
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
             var extent = new Extent();
             extent.Add(0);
 
-            foreach (var v in s.Series.SelectMany(x => x.Values))
+            foreach (var v in Spec.Series.SelectMany(x => x.Values))
             {
                 extent.Add(v);
             }
 
-            var lo = s.Min ?? Math.Min(extent.Min, 0);
-            var hi = s.Max ?? (extent.Any ? extent.Max : 1);
+            var lo = Spec.Min ?? Math.Min(extent.Min, 0);
+            var hi = Spec.Max ?? (extent.Any ? extent.Max : 1);
 
             if (hi <= lo)
             {
@@ -72,42 +68,32 @@ namespace Jube.Charting.Charts
             var ringValues = ExtendedTicks.Generate(lo, hi, 4, true).ToList();
             lo = ringValues[0];
             hi = ringValues[^1];
-            var names = s.Series.Select(x => x.Name).ToArray();
-            var colours = Guard.Colours(s.Series.Select(x => x.Color));
+            var names = Spec.Series.Select(x => x.Name).ToArray();
+            var colours = Guard.Colours(Spec.Series.Select(x => x.Color));
             var legend = names.Select((nm, i) => new LegendEntry(nm, i)).ToList();
 
             var summary = Guard.Summary("Radar chart", names, n + " axes: " +
                                                               string.Join(", ",
-                                                                  s.Axes.Take(8)
+                                                                  Spec.Axes.Take(8)
                                                                       .Select(a => TextMetrics.Truncate(a, 80, 12))) +
                                                               ".");
 
-            var canvas = new ChartCanvas(s.Options, id, summary, legend, s.Series.Count, colours);
-            canvas.LimitInteractive((long)n * s.Series.Count);
+            var canvas = new ChartCanvas(Spec.Options, id, summary, legend, Spec.Series.Count, colours);
+            canvas.LimitInteractive((long)n * Spec.Series.Count);
             canvas.FramePlain(8);
             var plot = canvas.Plot;
-            var labelRoom = 70.0;
+            const double labelRoom = 70.0;
             var radius = Math.Max(Math.Min(plot.Width / 2 - labelRoom, plot.Height / 2 - 24), 30);
             var cx = plot.CenterX;
             var cy = plot.CenterY;
             canvas.Begin();
 
-            double Angle(int i)
-            {
-                return -Math.PI / 2 + 2 * Math.PI * i / Math.Max(n, 1);
-            }
-
-            double Radius(double v)
-            {
-                return (v - lo) / (hi - lo) * radius;
-            }
-
             RadialGrid.Draw(canvas, cx, cy, radius, n, Angle, [.. ringValues.Select(v => (Radius(v), format(v)))],
-                [.. s.Axes], 0);
+                [.. Spec.Axes], 0);
 
-            for (var si = 0; si < s.Series.Count; si++)
+            for (var si = 0; si < Spec.Series.Count; si++)
             {
-                var series = s.Series[si];
+                var series = Spec.Series[si];
 
                 var pts = series.Values.Select((v, i) => double.IsFinite(v)
                     ? (X: cx + Math.Cos(Angle(i)) * Radius(v), Y: cy + Math.Sin(Angle(i)) * Radius(v))
@@ -125,7 +111,7 @@ namespace Jube.Charting.Charts
                 if (complete)
                 {
                     path.Close();
-                    canvas.W.Empty("path", ("class", s.Filled ? "ar" : "ar off"), ("d", path.ToString()));
+                    canvas.W.Empty("path", ("class", Spec.Filled ? "ar" : "ar off"), ("d", path.ToString()));
                 }
 
                 if (!path.IsEmpty)
@@ -144,7 +130,7 @@ namespace Jube.Charting.Charts
 
                     var rows = new List<TipRow>
                     {
-                        new(s.Axes[i], true),
+                        new(Spec.Axes[i], true),
                         new(series.Name + ": " + format(series.Values[i]), false, si)
                     };
 
@@ -168,6 +154,16 @@ namespace Jube.Charting.Charts
             }
 
             return canvas.End();
+
+            double Angle(int i)
+            {
+                return -Math.PI / 2 + 2 * Math.PI * i / Math.Max(n, 1);
+            }
+
+            double Radius(double v)
+            {
+                return (v - lo) / (hi - lo) * radius;
+            }
         }
     }
 }

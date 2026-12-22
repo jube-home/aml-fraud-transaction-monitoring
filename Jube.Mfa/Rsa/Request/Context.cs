@@ -15,8 +15,8 @@ namespace Jube.Mfa.Rsa.Request
 {
     public class Context
     {
-        public string AuthnAttemptId { get; set; } = String.Empty;
+        public string AuthnAttemptId { get; set; } = string.Empty;
         public string MessageId { get; set; } = Guid.NewGuid().ToString();
-        public string InResponseTo { get; set; } = String.Empty;
+        public string InResponseTo { get; set; } = string.Empty;
     }
 }

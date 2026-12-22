@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para hacer esto.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>No existe tal vinculación.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>Una vinculación no puede pasar a otra entidad ni cambiar lo que decide: elimínela y añada otra.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>No hay ningún formulario, macro, estado, flujo de trabajo de casos, acción ni modelo con ese guid en este inquilino.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>Un proceso que decide no puede además retener el caso: CompletionPolicy debe ser 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers debe estar entre 1 y 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>Una aprobación no caduca: deje vacío el valor de caducidad.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>Solo la aprobación de los cambios de un modelo puede rechazar los botones ordinarios Aprobar y Rechazar.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>La caducidad debe ser de 1 hora a 365 días, o dejarse vacía.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>Solo un proceso que decide necesita aprobadores: RequiredApprovers debe ser 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>Solo un proceso que decide puede caducar: deje vacío el valor de caducidad.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy debe ser 0 (nada) o 1 (el caso no puede cerrarse mientras el proceso se ejecuta); una vinculación de estado también puede usar 2 (el caso no puede salir del estado).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey debe tener de 1 a 64 caracteres.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>No existe tal {0} en este inquilino.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>El nombre de variable asignado '{0}' no está permitido.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>El evento no expone '{0}'. Expone: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>No hay ningún proceso con la clave '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>El proceso '{0}' no tiene ninguna versión aprobada, por lo que no puede vincularse.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>El proceso '{0}' nunca llega a un paso {1}, por lo que una solicitud enviada a él nunca podría llevarse a cabo.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>Esta entidad ya tiene una vinculación para esa decisión: ábrala para modificarla.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind debe ser 1 (formulario), 2 (macro), 3 (estado), 4 (flujo de trabajo de casos), 5 (acción) o 6 (modelo).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>La decisión {0} no está disponible para este tipo de entidad. Un flujo de trabajo admite 1, 3, 4 o 5; un estado, 0 o 2; un formulario, 0 o 6; una macro, 0 o 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>El modo 2 es el único modo para un proceso que decide: establezca Decision en la acción que decide.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>El modo 1 es el único modo para un proceso que se inicia cuando se utiliza la entidad.</value>
+  </data>
+    <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Elija una de las unidades ofrecidas.</value>
+  </data>
+    <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Introduzca un número entero de {0} a {1}.</value>
+  </data>
+    <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>El proceso {0} es de un tipo que no puede utilizarse aquí.</value>
+  </data>
+</root>

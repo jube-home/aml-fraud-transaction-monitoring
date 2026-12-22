@@ -89,12 +89,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 summaries,
                 fit.LogLikelihood,
                 k,
-                2 * k - 2 * fit.LogLikelihood,
+                (double)2 * k - 2 * fit.LogLikelihood,
                 k * Math.Log(n) - 2 * fit.LogLikelihood,
                 assignments,
                 returnResponsibilities ? responsibilities : null,
                 fit.Converged,
-                notes.ToArray());
+                [.. notes]);
         }
 
         [AdvancedAnalyticsTool("SelectGaussianMixtureComponents")]
@@ -112,7 +112,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             DistributionGuard.Values(values, nameof(values), 10);
 
-            if (maximumComponents < 1 || maximumComponents > 10)
+            if (maximumComponents is < 1 or > 10)
             {
                 throw new ArgumentException($"maximumComponents must be between 1 and 10, got {maximumComponents}.",
                     nameof(maximumComponents));
@@ -136,7 +136,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     var fit = MixtureEngine.Fit(entry, values, k, seed, 300, 1e-7, restarts);
                     var p = 3 * k - 1;
 
-                    rows.Add(new MixtureSelectionRow(k, fit.LogLikelihood, p, 2 * p - 2 * fit.LogLikelihood,
+                    rows.Add(new MixtureSelectionRow(k, fit.LogLikelihood, p, (double)2 * p - 2 * fit.LogLikelihood,
                         p * Math.Log(values.Length) - 2 * fit.LogLikelihood, fit.Converged));
                 }
                 catch (ArgumentException ex)
@@ -152,10 +152,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
 
             return new MixtureSelectionResult(
-                rows.ToArray(),
+                [.. rows],
                 rows.OrderBy(r => r.Bic).First().Components,
                 rows.OrderBy(r => r.Aic).First().Components,
-                notes.ToArray());
+                [.. notes]);
         }
 
         [AdvancedAnalyticsTool("FitMixtureModel")]
@@ -215,13 +215,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 values.Length,
                 fit.Weights,
                 fit.Parameters,
-                entry.Parameters.Select(p => p.Name).ToArray(),
+                [.. entry.Parameters.Select(p => p.Name)],
                 fit.LogLikelihood,
                 k,
-                2 * k - 2 * fit.LogLikelihood,
+                (double)2 * k - 2 * fit.LogLikelihood,
                 k * Math.Log(values.Length) - 2 * fit.LogLikelihood,
                 MixtureEngine.Assign(responsibilities),
-                notes.ToArray());
+                [.. notes]);
         }
 
         [AdvancedAnalyticsTool("EvaluateMixtureDistribution")]
@@ -245,7 +245,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             DistributionGuard.Values(weights, nameof(weights));
             DistributionGuard.Points(points, nameof(points));
 
-            if (weights.Any(w => w < 0 || w > 1) || Math.Abs(weights.Sum() - 1.0) > 1e-6)
+            if (weights.Any(w => w is < 0 or > 1) || Math.Abs(weights.Sum() - 1.0) > 1e-6)
             {
                 throw new ArgumentException(
                     $"weights must each be between 0 and 1 and sum to 1 (they sum to {weights.Sum()}).",
@@ -309,19 +309,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     nameof(components));
             }
 
-            if (maxIterations < 10 || maxIterations > 2000)
+            if (maxIterations is < 10 or > 2000)
             {
                 throw new ArgumentException($"maxIterations must be between 10 and 2000, got {maxIterations}.",
                     nameof(maxIterations));
             }
 
-            if (!(tolerance >= 1e-12 && tolerance <= 0.1))
+            if (tolerance is not (>= 1e-12 and <= 0.1))
             {
                 throw new ArgumentException($"tolerance must be between 1e-12 and 0.1, got {tolerance}.",
                     nameof(tolerance));
             }
 
-            if (restarts < 1 || restarts > 20)
+            if (restarts is < 1 or > 20)
             {
                 throw new ArgumentException($"restarts must be between 1 and 20, got {restarts}.", nameof(restarts));
             }

@@ -16,7 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository.Models;
-using LinqToDB;
+using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetAskJoobyStartupStatsQuery
 {
@@ -25,7 +25,8 @@ namespace Jube.Data.Query.GetAskJoobyStartupStatsQuery
         public async Task<GetAskJoobyStartupStatsQueryDto> ExecuteAsync(int tenantRegistryId, string userName,
             CancellationToken token = default)
         {
-            var bites = await dbContext.AskJoobyRagChunk.CountAsync(token).ConfigureAwait(false);
+            var bites = await dbContext.AskJoobyRagChunk.Where(w => w.Deleted == 0)
+                .CountAsync(token).ConfigureAwait(false);
 
             var trails = await dbContext.AskJoobyConversation
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null))

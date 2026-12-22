@@ -59,7 +59,7 @@ namespace Accord.Math
         /// </remarks>
         public ContinuousHistogram(int[] values, Range range)
         {
-            this.Values = values;
+            Values = values;
             this.range = range;
 
             Update();

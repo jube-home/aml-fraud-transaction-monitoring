@@ -33,11 +33,13 @@ namespace Jube.Charting.Charts
                     ring.Line(cx + Math.Cos(angle(i)) * r, cy + Math.Sin(angle(i)) * r);
                 }
 
-                if (spokes >= 3)
+                if (spokes < 3)
                 {
-                    ring.Close();
-                    canvas.W.Empty("path", ("class", "gl"), ("d", ring.ToString()));
+                    continue;
                 }
+
+                ring.Close();
+                canvas.W.Empty("path", ("class", "gl"), ("d", ring.ToString()));
             }
 
             for (var i = 0; i < spokes; i++)

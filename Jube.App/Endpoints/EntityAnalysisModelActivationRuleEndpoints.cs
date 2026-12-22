@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -19,6 +21,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Dto.EntityAnalysisModelActivationRule;
 using Jube.Dto.EntityApproval;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Service.EntityAnalysisModelActivationRule;
 using Jube.Service.Exceptions.EntityAnalysisModelActivationRule;
 using Jube.Service.Exceptions.EntityApproval;
@@ -43,45 +46,67 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelActivationRule");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ListPermissions)
                 .Produces<List<EntityAnalysisModelActivationRuleDto>>()
                 .WithName("EntityAnalysisModelActivationRuleGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ReadPermissions)
                 .Produces<List<EntityAnalysisModelActivationRuleDto>>()
                 .WithName("EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId");
 
+            group.MapGet("Processes", ProcessesAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ReadPermissions)
+                .Produces<List<ProcessBindingProcessDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("EntityAnalysisModelActivationRuleProcesses");
+
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ReadPermissions)
                 .Produces<EntityAnalysisModelActivationRuleDto>()
                 .WithName("EntityAnalysisModelActivationRuleGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelActivationRuleCreate");
 
+            group.MapPost("SaveShadowVariant", SaveShadowVariantAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
+                .Produces<ShadowVariantResultDto>()
+                .Produces<object>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("EntityAnalysisModelActivationRuleSaveShadowVariant");
+
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleDelete");
 
             group.MapPost("{id:int}/Reset", ResetCounterAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleReset");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
@@ -204,6 +229,63 @@ namespace Jube.App.Endpoints
             catch (Exception e)
             {
                 log.Error($"GET {Base}/ByEntityAnalysisModelId/{entityAnalysisModelId}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> ProcessesAsync(
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"GET {Base}/Processes: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await EntityAnalysisModelActivationRuleService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.ProcessesAsync(token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/Processes: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/Processes: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"GET {Base}/Processes: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/Processes: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -336,6 +418,51 @@ namespace Jube.App.Endpoints
             }
         }
 
+        private static async Task<IResult> SaveShadowVariantAsync(
+            [FromBody] ShadowVariantRequestDto model, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await EntityAnalysisModelActivationRuleService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.SaveShadowVariantAsync(model, token));
+            }
+            catch (Exception ex) when (ex is NotAuthenticatedException or ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.NotFound();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"POST {Base}/SaveShadowVariant: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
         private static async Task<IResult> UpdateAsync(
             [FromBody] EntityAnalysisModelActivationRuleDto model, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
@@ -395,6 +522,21 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

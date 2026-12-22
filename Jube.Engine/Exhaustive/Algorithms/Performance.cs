@@ -77,7 +77,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
                     correct[i] = 0;
                 }
 
-                if ((Math.Abs(actualValue - 1) < 0.0001) & (Math.Abs(predictedValue - 1) < 0.0001))
+                if ((Math.Abs(actualValue - 1) < 0.0001) && (Math.Abs(predictedValue - 1) < 0.0001))
                 {
                     Tp += 1;
                 }
@@ -92,7 +92,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
                     Fp += 1;
                 }
 
-                if ((predictedValue == 0) & (Math.Abs(actualValue - 1) < 0.0001))
+                if ((predictedValue == 0) && (Math.Abs(actualValue - 1) < 0.0001))
                 {
                     Fn += 1;
                 }

@@ -38,12 +38,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             for (var i = 0; i < rows.Length; i++)
             {
-                var sum = 0d;
-
-                foreach (var tree in trees)
-                {
-                    sum += tree.Predict(rows[i]);
-                }
+                var row = rows[i];
+                var sum = trees.Aggregate(0d, (current, tree) => current + tree.Predict(row));
 
                 result[i] = sum / trees.Length;
             }
@@ -79,7 +75,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             return new ModelDescription(
                 $"A {kind} of CART trees, each grown on a bootstrap sample; the score is the mean of the leaf probabilities. The out of bag ROC AUC is an honest estimate from the rows each tree did not see.",
-                facts.ToArray(),
+                [.. facts],
                 [],
                 null,
                 ModelText.Rank(names, importance));
@@ -123,7 +119,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 trees[t] = CartTree.Fit(x, target, w, rows, options, random);
             });
 
-            double? oob = null;
             var sums = new double[n];
             var counts = new int[n];
 
@@ -131,25 +126,33 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 for (var i = 0; i < n; i++)
                 {
-                    if (!bags[t][i])
+                    if (bags[t][i])
                     {
-                        sums[i] += trees[t].Predict(x[i]);
-                        counts[i]++;
+                        continue;
                     }
+
+                    sums[i] += trees[t].Predict(x[i]);
+                    counts[i]++;
                 }
             }
 
             var covered = Enumerable.Range(0, n).Where(i => counts[i] > 0).ToArray();
 
-            if (covered.Length > 10)
+            if (covered.Length <= 10)
             {
-                var scores = covered.Select(i => sums[i] / counts[i]).ToArray();
-                var labels = covered.Select(i => y[i]).ToArray();
-                var auc = BinaryMetrics.RocAuc(scores, labels);
-                oob = double.IsNaN(auc) ? null : auc;
+                return Result(null);
             }
 
-            return new ForestBinaryModel(trees, oob, bagging ? "bagged ensemble" : "random forest");
+            var scores = covered.Select(i => sums[i] / counts[i]).ToArray();
+            var labels = covered.Select(i => y[i]).ToArray();
+            var auc = BinaryMetrics.RocAuc(scores, labels);
+
+            return Result(double.IsNaN(auc) ? null : auc);
+
+            ForestBinaryModel Result(double? oob)
+            {
+                return new ForestBinaryModel(trees, oob, bagging ? "bagged ensemble" : "random forest");
+            }
         }
     }
 }

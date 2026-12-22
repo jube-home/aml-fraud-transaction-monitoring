@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Only a landlord may run model checks and benchmarks.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>The run was not found.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>The model profile was not found.</value>
+  </data>
+    <data name="ProfileInactive" xml:space="preserve">
+    <value>The model profile is not active.</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>The run is pending or running, so it cannot be removed. Stop it first.</value>
+  </data>
+    <data name="QueueFull" xml:space="preserve">
+    <value>Too many runs are already waiting. Wait for one to finish.</value>
+  </data>
+    <data name="EgressNotConfirmed" xml:space="preserve">
+    <value>Confirm that the prompts of the run are sent to the endpoint of the profile.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>The kind must be 1, a compatibility check, or 2, a benchmark.</value>
+  </data>
+    <data name="RepeatsOutOfRange" xml:space="preserve">
+    <value>The repeats must be from 1 to {0}.</value>
+  </data>
+    <data name="AreaUnknown" xml:space="preserve">
+    <value>One of the capability areas is not known.</value>
+  </data>
+    <data name="AskUnknown" xml:space="preserve">
+    <value>One of the ask ids is not in the corpus.</value>
+  </data>
+    <data name="CompatibilityRequired" xml:space="preserve">
+    <value>Run a compatibility check of this profile first. A benchmark needs one that has completed.</value>
+  </data>
+    <data name="CompatibilityBlocked" xml:space="preserve">
+    <value>The latest compatibility check of this profile failed a blocking probe. Fix it and run the check again before a benchmark.</value>
+  </data>
+    <data name="TooManyToCompare" xml:space="preserve">
+    <value>At most 20 runs can be compared at once.</value>
+  </data>
+    <data name="NothingToCompare" xml:space="preserve">
+    <value>Choose at least one run to compare.</value>
+  </data>
+    <data name="StopCauseCompleted" xml:space="preserve">
+    <value>The run completed.</value>
+  </data>
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <value>The run reached its token cap and stopped with a partial result.</value>
+  </data>
+    <data name="StopCauseCancelled" xml:space="preserve">
+    <value>The run was stopped.</value>
+  </data>
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <value>The endpoint failed too many times in a row.</value>
+  </data>
+    <data name="StopCauseStale" xml:space="preserve">
+    <value>The node running it stopped before it finished.</value>
+  </data>
+    <data name="StopCauseShutdown" xml:space="preserve">
+    <value>The node running it was shut down.</value>
+  </data>
+    <data name="StopCauseFailed" xml:space="preserve">
+    <value>The run could not be completed.</value>
+  </data>
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <value>The endpoint did not answer correctly several times in a row.</value>
+  </data>
+    <data name="ErrorUnauthorised" xml:space="preserve">
+    <value>The endpoint refused the key.</value>
+  </data>
+    <data name="ErrorHostBlocked" xml:space="preserve">
+    <value>The endpoint address is not allowed.</value>
+  </data>
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <value>The endpoint resolves to an address that is not allowed.</value>
+  </data>
+    <data name="ErrorHostNotResolved" xml:space="preserve">
+    <value>The endpoint host name could not be resolved.</value>
+  </data>
+    <data name="ErrorRedirectRefused" xml:space="preserve">
+    <value>The endpoint answered with a redirect, which is not followed.</value>
+  </data>
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
+    <value>The stored key could not be read. Set the key again.</value>
+  </data>
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <value>The demonstration data is not installed, so there is nothing to benchmark against.</value>
+  </data>
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <value>The run must be started by a user of the demonstration tenant.</value>
+  </data>
+    <data name="ErrorProfileDeleted" xml:space="preserve">
+    <value>The model profile was deleted while the run waited.</value>
+  </data>
+    <data name="ErrorBuildChanged" xml:space="preserve">
+    <value>The application was upgraded while the run was paused. Start a new run.</value>
+  </data>
+    <data name="ErrorStale" xml:space="preserve">
+    <value>The node running it stopped before it finished.</value>
+  </data>
+    <data name="ErrorUnexpected" xml:space="preserve">
+    <value>The run could not be completed.</value>
+  </data>
+    <data name="AskErrorNone" xml:space="preserve">
+    <value>No error.</value>
+  </data>
+    <data name="AskErrorRateLimited" xml:space="preserve">
+    <value>The endpoint rate limited the ask.</value>
+  </data>
+    <data name="AskErrorTimeout" xml:space="preserve">
+    <value>The ask timed out.</value>
+  </data>
+    <data name="AskErrorTransport" xml:space="preserve">
+    <value>The connection to the endpoint failed.</value>
+  </data>
+    <data name="AskErrorProviderRejected" xml:space="preserve">
+    <value>The endpoint rejected the request.</value>
+  </data>
+    <data name="AskErrorBudgetStop" xml:space="preserve">
+    <value>The run reached its token cap.</value>
+  </data>
+    <data name="AskErrorCancelled" xml:space="preserve">
+    <value>The run was stopped during the ask.</value>
+  </data>
+    <data name="FailureStopReason" xml:space="preserve">
+    <value>The turn stopped for a reason the ask does not accept.</value>
+  </data>
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
+    <value>An expected tool was not called.</value>
+  </data>
+    <data name="FailureToolCallBudget" xml:space="preserve">
+    <value>More tool calls were made than the ask allows.</value>
+  </data>
+    <data name="FailureDelegationBudget" xml:space="preserve">
+    <value>More delegations were made than the ask allows.</value>
+  </data>
+    <data name="FailureRagSearchBudget" xml:space="preserve">
+    <value>More documentation searches were made than the ask allows.</value>
+  </data>
+    <data name="FailureModelCallBudget" xml:space="preserve">
+    <value>More model calls were made than the ask allows.</value>
+  </data>
+    <data name="FailureEffortTarget" xml:space="preserve">
+    <value>The effort of the turn was not the proportionate one the ask targets.</value>
+  </data>
+    <data name="FailureNoRootRun" xml:space="preserve">
+    <value>The turn recorded no run.</value>
+  </data>
+  <data name="LoadConcurrencyOutOfRange" xml:space="preserve">
+    <value>A load sweep holds between 1 and {0} requests in flight.</value>
+  </data>
+  <data name="LoadPromptOutOfRange" xml:space="preserve">
+    <value>A load sweep prompt must be between {0} and {1} tokens.</value>
+  </data>
+</root>

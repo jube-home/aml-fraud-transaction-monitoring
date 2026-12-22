@@ -185,23 +185,23 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (successes < 0)
             {
-                throw new ArgumentOutOfRangeException("successes", "The number of success must be positive");
+                throw new ArgumentOutOfRangeException(nameof(successes), "The number of success must be positive");
             }
 
             if (successes == int.MaxValue)
             {
-                throw new ArgumentOutOfRangeException("successes",
+                throw new ArgumentOutOfRangeException(nameof(successes),
                     "The number of success must be less than Int32.MaxValue");
             }
 
             if (trials <= 0)
             {
-                throw new ArgumentOutOfRangeException("trials", "The number of trials must be positive");
+                throw new ArgumentOutOfRangeException(nameof(trials), "The number of trials must be positive");
             }
 
             if (successes > trials)
             {
-                throw new ArgumentOutOfRangeException("successes",
+                throw new ArgumentOutOfRangeException(nameof(successes),
                     "The number of successes should be lesser than or equal to the number of trials");
             }
 
@@ -217,12 +217,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (alpha <= 0)
             {
-                throw new ArgumentOutOfRangeException("alpha", "The shape parameter alpha must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(alpha), "The shape parameter alpha must be positive.");
             }
 
             if (beta <= 0)
             {
-                throw new ArgumentOutOfRangeException("beta", "The shape parameter beta must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(beta), "The shape parameter beta must be positive.");
             }
 
             initialize(alpha, beta);
@@ -363,10 +363,10 @@ namespace Accord.Statistics.Distributions.Univariate
                 if (weights == null)
                 {
                     double sum1 = 0, sum2 = 0;
-                    for (var i = 0; i < observations.Length; i++)
+                    foreach (var observation in observations)
                     {
-                        sum1 += System.Math.Log(observations[i]);
-                        sum2 += System.Math.Log(1 - observations[i]);
+                        sum1 += System.Math.Log(observation);
+                        sum2 += System.Math.Log(1 - observation);
                     }
 
                     fitMLE(sum1, sum2, observations.Length);
@@ -412,8 +412,8 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void initialize(double alpha, double beta)
         {
-            this.Alpha = alpha;
-            this.Beta = beta;
+            Alpha = alpha;
+            Beta = beta;
 
             constant = 1.0 / Math.Beta.Function(alpha, beta);
             entropy = null;
@@ -581,10 +581,10 @@ namespace Accord.Statistics.Distributions.Univariate
                 if (weights == null)
                 {
                     double sum1 = 0, sum2 = 0;
-                    for (var i = 0; i < observations.Length; i++)
+                    foreach (var observation in observations)
                     {
-                        sum1 += System.Math.Log(observations[i]);
-                        sum2 += System.Math.Log(1 - observations[i]);
+                        sum1 += System.Math.Log(observation);
+                        sum2 += System.Math.Log(1 - observation);
                     }
 
                     fitMLE(sum1, sum2, observations.Length);
@@ -655,10 +655,10 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double[] Gradient(double[] observations, double alpha, double beta)
         {
             double sum1 = 0, sum2 = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                sum1 += System.Math.Log(observations[i]);
-                sum2 += System.Math.Log(1 - observations[i]);
+                sum1 += System.Math.Log(observation);
+                sum2 += System.Math.Log(1 - observation);
             }
 
             var g = new double[2];
@@ -704,10 +704,10 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double LogLikelihood(double[] observations, double alpha, double beta)
         {
             double sum1 = 0, sum2 = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                sum1 += System.Math.Log(observations[i]);
-                sum2 += System.Math.Log(1 - observations[i]);
+                sum1 += System.Math.Log(observation);
+                sum2 += System.Math.Log(1 - observation);
             }
 
             return LogLikelihood(sum1, sum2, observations.Length, alpha, beta);

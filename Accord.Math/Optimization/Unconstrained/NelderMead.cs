@@ -275,7 +275,7 @@ namespace Accord.Math.Optimization
             {
                 if (Capacity > 0 && (value <= 0 || value > Capacity))
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The number of variables must be higher than 0 and less than or"
                         + " equal to the maximum number of variables initially passed to the"
                         + " Nelder-Mead constructor (it was passed " + Capacity + ").");
@@ -387,9 +387,9 @@ namespace Accord.Math.Optimization
 
             Status = minimize();
 
-            return Status == NelderMeadStatus.Success ||
-                   Status == NelderMeadStatus.FunctionToleranceReached ||
-                   Status == NelderMeadStatus.SolutionToleranceReached;
+            return Status is NelderMeadStatus.Success
+                or NelderMeadStatus.FunctionToleranceReached
+                or NelderMeadStatus.SolutionToleranceReached;
         }
 
         private NelderMeadStatus minimize()
@@ -523,12 +523,9 @@ namespace Accord.Math.Optimization
                 return NelderMeadStatus.MaximumEvaluationsReached;
             }
 
-            if (nlopt_stop_time(Convergence))
-            {
-                return NelderMeadStatus.MaximumTimeReached;
-            }
-
-            return NelderMeadStatus.Success;
+            return nlopt_stop_time(Convergence)
+                ? NelderMeadStatus.MaximumTimeReached
+                : NelderMeadStatus.Success;
         }
 
         /// <summary>

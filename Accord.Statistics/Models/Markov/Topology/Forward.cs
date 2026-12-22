@@ -155,13 +155,13 @@ namespace Accord.Statistics.Models.Markov.Topology
             if (states <= 0)
             {
                 throw new ArgumentOutOfRangeException(
-                    "states", "Number of states should be higher than zero.");
+                    nameof(states), "Number of states should be higher than zero.");
             }
 
             if (deepness > states)
             {
                 throw new ArgumentOutOfRangeException(
-                    "deepness", "Deepness level should be lesser or equal to the number of states.");
+                    nameof(deepness), "Deepness level should be lesser or equal to the number of states.");
             }
 
 

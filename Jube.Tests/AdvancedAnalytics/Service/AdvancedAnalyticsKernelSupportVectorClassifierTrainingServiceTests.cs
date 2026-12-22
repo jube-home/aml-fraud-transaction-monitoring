@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Engine.AdvancedAnalytics.Classification;
@@ -25,10 +26,10 @@ using Jube.Service.Repository.AdvancedAnalyticsTrainingRun;
 using Jube.Test.AdvancedAnalytics.Slice;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Xunit;
-using Jube.Service.Repository.AdvancedAnalyticsModel.Models;
+using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Service
 {
@@ -106,7 +107,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                 LogManager.GetLogger("Test"));
 
             var executed = await executor.ExecuteAsync(pendingRun, arguments, arguments.Inputs!, arguments.Labels!,
-                default);
+                CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Version.Should().NotBeNull();

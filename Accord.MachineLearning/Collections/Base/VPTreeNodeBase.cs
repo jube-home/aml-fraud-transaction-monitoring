@@ -79,6 +79,16 @@ namespace Accord.Collections
             return ReferenceEquals(Position, other.Position);
         }
 
+        public override bool Equals(object obj)
+        {
+            return base.Equals(obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
         /// <summary>
         ///     Returns a <see cref="System.String" /> that represents this instance.
         /// </summary>
@@ -89,8 +99,7 @@ namespace Accord.Collections
         {
             var sb = new StringBuilder();
             sb.Append("[(");
-            var list = Position as IList;
-            if (list != null)
+            if (Position is IList list)
             {
                 for (var i = 0; i < list.Count; i++)
                 {

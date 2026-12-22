@@ -27,6 +27,7 @@ using Jube.Service.Repository.RoleRegistry;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using LinqToDB.Data;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -35,6 +36,7 @@ using Xunit;
 
 namespace Jube.Test.Service.RoleGrantAccess
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     [Trait("Category", "Service")]
     [Collection("Database")]
     public abstract class RoleGrantAccessBase(DatabaseFixture fx) : IAsyncLifetime
@@ -43,8 +45,7 @@ namespace Jube.Test.Service.RoleGrantAccess
         [
             "CaseWorkflowRole", "CaseWorkflowStatusRole", "CaseWorkflowXPathRole", "CaseWorkflowActionRole",
             "CaseWorkflowDisplayRole", "CaseWorkflowFilterRole", "CaseWorkflowFormRole", "CaseWorkflowMacroRole",
-            "VisualisationRegistryRole", "VisualisationRegistryDatasourceRole", "VisualisationRegistryParameterRole",
-            "EntityAnalysisModelRole"
+            "VisualisationRegistryRole", "EntityAnalysisModelRole"
         ];
 
         private static readonly IStringLocalizerFactory localizers =
@@ -103,6 +104,7 @@ namespace Jube.Test.Service.RoleGrantAccess
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
                 .Where(w => modelIds.Contains(w.EntityAnalysisModelId)).DeleteAsync();
 
+            await ArchiveKeySeed.CleanupAsync(dbContext, modelIds);
             await dbContext.EntityAnalysisModel.Where(w => modelIds.Contains(w.Id)).DeleteAsync();
 
             var registryIds = createdRegistryIds.ToList();
@@ -152,6 +154,21 @@ namespace Jube.Test.Service.RoleGrantAccess
 
             return new RoleGrantWorld(tenantRegistryId, fx.Seed.UserWithPermission, roleAId, roleAGuid, userA, roleBId,
                 roleBGuid, userB, tenantBRoleGuid, fx.Seed.UserTenantB);
+        }
+
+        protected async Task<string> CreateLandlordInTenantAsync(int tenantRegistryId)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var seededLandlordRoleGuid = await dbContext.UserRegistry.Where(u => u.Name == fx.Seed.LandlordUser)
+                .Select(u => u.RoleRegistryGuid).FirstAsync();
+
+            var landlordTenantId = await dbContext.RoleRegistry.Where(r => r.Guid == seededLandlordRoleGuid)
+                .Select(r => r.TenantRegistryId).FirstAsync();
+
+            var (_, landlordRoleGuid) = await InsertRoleAsync(dbContext, "Landlord", landlordTenantId.Required());
+
+            return await InsertUserAsync(dbContext, "Landlord", landlordRoleGuid, tenantRegistryId);
         }
 
         private async Task<(int Id, Guid Guid)> InsertRoleAsync(DbContext dbContext, string label,
@@ -282,7 +299,7 @@ namespace Jube.Test.Service.RoleGrantAccess
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
-                ShowInDirectory = 1,
+                ContextKindId = 1,
                 Version = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow
@@ -508,3 +525,4 @@ namespace Jube.Test.Service.RoleGrantAccess
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

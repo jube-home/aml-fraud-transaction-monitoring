@@ -22,15 +22,9 @@ namespace Jube.Data.Query
 
     public static class EntityApprovalResolver
     {
-        public static int? EffectiveVersion(IEnumerable<EntityApprovalRow> approvals, int currentVersion,
-            int approvalsRequired = 1)
+        public static int? EffectiveVersion(IEnumerable<EntityApprovalRow> approvals, int currentVersion)
         {
             ArgumentNullException.ThrowIfNull(approvals);
-
-            if (approvalsRequired < 1)
-            {
-                approvalsRequired = 1;
-            }
 
             int? effective = null;
 
@@ -42,7 +36,7 @@ namespace Jube.Data.Query
                     continue;
                 }
 
-                if (!IsApproved(byVersion, approvalsRequired))
+                if (!IsApproved(byVersion))
                 {
                     continue;
                 }
@@ -54,7 +48,7 @@ namespace Jube.Data.Query
         }
 
         public static Dictionary<int, int> EffectiveVersionsByEntity(IEnumerable<EntityApprovalRow> approvals,
-            IReadOnlyDictionary<int, int> currentVersionByEntityId, int approvalsRequired = 1)
+            IReadOnlyDictionary<int, int> currentVersionByEntityId)
         {
             ArgumentNullException.ThrowIfNull(approvals);
             ArgumentNullException.ThrowIfNull(currentVersionByEntityId);
@@ -71,7 +65,7 @@ namespace Jube.Data.Query
                     continue;
                 }
 
-                var version = EffectiveVersion(rows, currentVersion, approvalsRequired);
+                var version = EffectiveVersion(rows, currentVersion);
 
                 if (version.HasValue)
                 {
@@ -89,35 +83,62 @@ namespace Jube.Data.Query
             return approvals.Any(a => a.EntityVersion == version && a.State == EntityApprovalState.Rejected);
         }
 
-        public static bool IsPending(IEnumerable<EntityApprovalRow> approvals, int version,
-            int approvalsRequired = 1)
+        public static bool IsPending(IEnumerable<EntityApprovalRow> approvals, int version)
         {
             ArgumentNullException.ThrowIfNull(approvals);
 
             var rows = approvals.Where(w => w.EntityVersion == version).ToList();
 
-            return !IsApproved(rows, approvalsRequired)
+            return !IsApproved(rows)
                    && rows.All(a => a.State != EntityApprovalState.Rejected);
         }
 
-        private static bool IsApproved(IEnumerable<EntityApprovalRow> versionApprovals, int approvalsRequired)
+        public static int RequiredApprovals(IEnumerable<EntityApprovalRow> approvals, int version)
+        {
+            ArgumentNullException.ThrowIfNull(approvals);
+
+            return RequiredOf(approvals.Where(w => w.EntityVersion == version));
+        }
+
+        private static bool IsApproved(IEnumerable<EntityApprovalRow> versionApprovals)
         {
             var approvers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var rows = versionApprovals.ToList();
 
-            foreach (var approval in versionApprovals)
+            foreach (var approval in rows)
             {
-                if (approval.State == EntityApprovalState.Rejected)
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
+                switch (approval.State)
                 {
-                    return false;
-                }
+                    case EntityApprovalState.Rejected:
+                        return false;
+                    case EntityApprovalState.Approved:
+                        approvers.Add(approval.CreatedUser ?? string.Empty);
 
-                if (approval.State == EntityApprovalState.Approved)
-                {
-                    approvers.Add(approval.CreatedUser ?? string.Empty);
+                        break;
                 }
             }
 
-            return approvers.Count >= approvalsRequired;
+            return approvers.Count > 0 && approvers.Count >= RequiredOf(rows);
+        }
+
+        private static int RequiredOf(IEnumerable<EntityApprovalRow> versionApprovals)
+        {
+            var required = 0;
+            var recorded = false;
+
+            foreach (var approval in versionApprovals)
+            {
+                if (approval.State != EntityApprovalState.Approved)
+                {
+                    continue;
+                }
+
+                recorded = true;
+                required = Math.Max(required, approval.RequiredApprovals ?? ApprovalRequirements.Default);
+            }
+
+            return recorded ? required : ApprovalRequirements.Default;
         }
     }
 }

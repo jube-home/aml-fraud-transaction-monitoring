@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>No se encontró la instancia de AskJooby Analytics.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="NameMaxLength" xml:space="preserve">
+    <value>El nombre debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="NameAlreadyExists" xml:space="preserve">
+    <value>Ya existe una instancia de AskJooby Analytics con este nombre.</value>
+  </data>
+    <data name="ModelInvalid" xml:space="preserve">
+    <value>Se requiere un Modelo válido.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>El Modelo no se encontró en su inquilino o se ha eliminado.</value>
+  </data>
+    <data name="AlreadyAllocated" xml:space="preserve">
+    <value>Esta instancia ya está asignada a otro Modelo. Desasígnela primero.</value>
+  </data>
+    <data name="ActiveRequiresAllocation" xml:space="preserve">
+    <value>Una instancia solo puede estar en producción una vez asignada a un Modelo.</value>
+  </data>
+    <data name="PromotePermissionRequired" xml:space="preserve">
+    <value>Cambiar si una instancia está en producción, o eliminar una instancia asignada, requiere el permiso Promover modelo.</value>
+  </data>
+    <data name="InstanceIdInvalid" xml:space="preserve">
+    <value>Se requiere una instancia válida.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres como máximo.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>El umbral de supervisión debe ser un número.</value>
+  </data>
+</root>

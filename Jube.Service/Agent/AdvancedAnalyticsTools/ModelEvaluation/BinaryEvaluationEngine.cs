@@ -78,25 +78,27 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 if (k == 0 && prepared.Note != null)
                 {
                     warnings.Add(new EvaluationWarning(
-                        candidate.Imbalance == ClassImbalanceHandling.BalancedWeights && !candidate.SupportsWeights
+                        candidate is { Imbalance: ClassImbalanceHandling.BalancedWeights, SupportsWeights: false }
                             ? EvaluationWarningCodes.WeightsUnsupported
                             : EvaluationWarningCodes.Resampled, prepared.Note));
                 }
 
                 models[k] = BinaryLearners.Fit(candidate, prepared.X, prepared.Y, prepared.W, context);
 
-                if (candidates.Length > 1)
+                if (candidates.Length <= 1)
                 {
-                    var rawTrain = models[k].Score(trainT);
-                    var rawValidation = validationBoth ? models[k].Score(validationT) : rawTrain;
-                    var against = validationBoth ? validationY : trainY;
-                    var trainAuc = BinaryMetrics.RocAuc(rawTrain, trainY);
-                    var selectionAuc = BinaryMetrics.RocAuc(rawValidation, against);
-                    scores[k] = double.IsNaN(selectionAuc) ? double.NegativeInfinity : selectionAuc;
-
-                    sweep.Add(new SweepRow(candidateLabels[k], ModelMath.Finite(trainAuc),
-                        validationBoth ? ModelMath.Finite(selectionAuc) : null, false));
+                    continue;
                 }
+
+                var rawTrain = models[k].Score(trainT);
+                var rawValidation = validationBoth ? models[k].Score(validationT) : rawTrain;
+                var against = validationBoth ? validationY : trainY;
+                var trainAuc = BinaryMetrics.RocAuc(rawTrain, trainY);
+                var selectionAuc = BinaryMetrics.RocAuc(rawValidation, against);
+                scores[k] = double.IsNaN(selectionAuc) ? double.NegativeInfinity : selectionAuc;
+
+                sweep.Add(new SweepRow(candidateLabels[k], ModelMath.Finite(trainAuc),
+                    validationBoth ? ModelMath.Finite(selectionAuc) : null, false));
             }
 
             if (candidates.Length > 1)
@@ -161,18 +163,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var outputsProbability = chosen.OutputsProbability;
             var applied = calibrator;
-
-            double[] ToProbability(double[] raw)
-            {
-                if (applied.HasValue)
-                {
-                    return applied.Value.Apply(raw).Select(v => Math.Min(1d, Math.Max(0d, v))).ToArray();
-                }
-
-                return outputsProbability
-                    ? raw.Select(v => Math.Min(1d, Math.Max(0d, v))).ToArray()
-                    : raw.Select(ModelMath.Sigmoid).ToArray();
-            }
 
             if (calibrator == null && config.Imbalance != ClassImbalanceHandling.None)
             {
@@ -240,10 +230,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 TestMetrics = testMetrics,
                 Description = description,
                 Warnings = warnings,
-                Sweep = sweep.ToArray()
+                Sweep = [.. sweep]
             };
 
             return mapped;
+
+            double[] ToProbability(double[] raw)
+            {
+                if (applied.HasValue)
+                {
+                    return [.. applied.Value.Apply(raw).Select(v => Math.Min(1d, Math.Max(0d, v)))];
+                }
+
+                return outputsProbability
+                    ? [.. raw.Select(v => Math.Min(1d, Math.Max(0d, v)))]
+                    : [.. raw.Select(ModelMath.Sigmoid)];
+            }
         }
 
         public static void AddResultWarnings(List<EvaluationWarning> warnings, LearnerConfig config,
@@ -282,29 +284,34 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     $"The classes are imbalanced {ratio:0}:1 and no imbalance handling was used; prefer average precision over accuracy and consider BalancedWeights."));
             }
 
-            if (test.RocAuc.HasValue)
+            if (!test.RocAuc.HasValue)
             {
-                if (train?.RocAuc is { } trainAuc && trainAuc - test.RocAuc.Value > ModelEvaluationLimits.OverfitGap)
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.Overfit,
-                        $"Training ROC AUC {trainAuc:0.###} is far above test ROC AUC {test.RocAuc.Value:0.###}: the model is overfitting; reduce its flexibility or add data."));
-                }
+                return;
+            }
 
-                if (test.RocAuc.Value >= ModelEvaluationLimits.SuspiciousAuc)
-                {
+            if (train?.RocAuc is { } trainAuc && trainAuc - test.RocAuc.Value > ModelEvaluationLimits.OverfitGap)
+            {
+                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.Overfit,
+                    $"Training ROC AUC {trainAuc:0.###} is far above test ROC AUC {test.RocAuc.Value:0.###}: the model is overfitting; reduce its flexibility or add data."));
+            }
+
+            switch (test.RocAuc.Value)
+            {
+                case >= ModelEvaluationLimits.SuspiciousAuc:
                     warnings.Add(new EvaluationWarning(EvaluationWarningCodes.SuspiciouslyPerfect,
                         "The test ROC AUC is almost perfect; check for a predictor that leaks the outcome (a field only known after the event) before trusting it."));
-                }
-                else if (test.RocAuc.Value < 0.45)
-                {
+
+                    break;
+                case < 0.45:
                     warnings.Add(new EvaluationWarning(EvaluationWarningCodes.AntiPredictive,
                         "The test ROC AUC is below 0.5: the model ranks cases the wrong way round on unseen data."));
-                }
-                else if (test.RocAuc.Value < 0.55)
-                {
+
+                    break;
+                case < 0.55:
                     warnings.Add(new EvaluationWarning(EvaluationWarningCodes.NoSignal,
                         "The test ROC AUC is close to 0.5: the predictors show no detectable signal for this outcome with this model."));
-                }
+
+                    break;
             }
         }
 
@@ -312,7 +319,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var trainFraction = 1d - options.ValidationFraction - options.TestFraction;
 
-            var split = DataSplit.Split(labels.Select(l => (double)l).ToArray(), trainFraction,
+            var split = DataSplit.Split([.. labels.Select(l => (double)l)], trainFraction,
                 options.ValidationFraction,
                 options.TestFraction, seed);
 
@@ -327,7 +334,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             return leftovers.Length == 0
                 ? split
-                : new DataSplitIndices(split.Train.Concat(leftovers).ToArray(), split.Validation, split.Test);
+                : new DataSplitIndices([.. split.Train.Concat(leftovers)], split.Validation, split.Test);
         }
 
         public static IReadOnlyList<DataSplitIndices> FoldSplits(int[] labels, EvaluationOptions options)
@@ -340,7 +347,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var trainPart = folds[f].Train;
 
-                var inner = DataSplit.Split(trainPart.Select(i => doubles[i]).ToArray(),
+                var inner = DataSplit.Split([.. trainPart.Select(i => doubles[i])],
                     1d - options.ValidationFraction, options.ValidationFraction, 0d,
                     SeededLibrary.Derive(options.Seed, f + 1));
 
@@ -401,7 +408,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             foreach (var warning in runs.SelectMany(r => r.Warnings))
             {
-                if (!warnings.Any(w => w.Code == warning.Code))
+                if (warnings.All(w => w.Code != warning.Code))
                 {
                     warnings.Add(warning);
                 }
@@ -416,14 +423,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             if (cv)
             {
                 summary.Add(ModelMath.Summarise("RocAuc",
-                    runs.Select(r => r.TestMetrics?.RocAuc ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.RocAuc ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("AveragePrecision",
-                    runs.Select(r => r.TestMetrics?.AveragePrecision ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.AveragePrecision ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("LogLoss",
-                    runs.Select(r => r.TestMetrics?.LogLoss ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.LogLoss ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("BrierScore",
-                    runs.Select(r => r.TestMetrics?.BrierScore ?? double.NaN).ToList()));
-                summary.Add(ModelMath.Summarise("F1", runs.Select(r => r.TestMetrics?.F1 ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.BrierScore ?? double.NaN)]));
+                summary.Add(ModelMath.Summarise("F1", [.. runs.Select(r => r.TestMetrics?.F1 ?? double.NaN)]));
                 var aucs = summary[0];
 
                 if (aucs.StandardDeviation is > 0.1)
@@ -441,16 +448,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             if (cv && runs.Any(r => r.Sweep.Length > 0))
             {
-                sweep = runs[0].Sweep
-                    .Select((s, k) => s with
-                    {
-                        TrainScore = ModelMath.Finite(ModelMath.Mean(runs
-                            .Select(r => r.Sweep[k].TrainScore ?? double.NaN)
-                            .Where(double.IsFinite).ToList())),
-                        ValidationScore = ModelMath.Finite(ModelMath.Mean(runs
-                            .Select(r => r.Sweep[k].ValidationScore ?? double.NaN).Where(double.IsFinite).ToList())),
-                        Selected = runs.Count(r => r.Sweep[k].Selected) > runs.Count / 2d
-                    }).ToArray();
+                sweep =
+                [
+                    .. runs[0].Sweep
+                        .Select((s, k) => s with
+                        {
+                            TrainScore = ModelMath.Finite(ModelMath.Mean([
+                                .. runs
+                                    .Select(r => r.Sweep[k].TrainScore ?? double.NaN)
+                                    .Where(double.IsFinite)
+                            ])),
+                            ValidationScore = ModelMath.Finite(ModelMath.Mean([
+                                .. runs
+                                    .Select(r => r.Sweep[k].ValidationScore ?? double.NaN).Where(double.IsFinite)
+                            ])),
+                            Selected = runs.Count(r => r.Sweep[k].Selected) > runs.Count / 2d
+                        })
+                ];
             }
 
             var positives = y.Count(v => v == 1);
@@ -473,12 +487,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Validation = cv ? null : first.ValidationMetrics,
                 Train = cv ? null : first.TrainMetrics,
                 Folds = folds,
-                FoldSummary = summary.ToArray(),
+                FoldSummary = [.. summary],
                 Calibration = first.Calibration,
                 Sweep = sweep,
                 Importance = importance,
                 Model = first.Description,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = ""
             };
 
@@ -530,10 +544,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var testMetrics =
                 ClassificationMetricsBuilder.Build(trained.TestPredictions.Probabilities, testY, threshold);
 
-            foreach (var warning in trained.Warnings)
-            {
-                warnings.Add(new EvaluationWarning(warning.Code, warning.Message));
-            }
+            warnings.AddRange(trained.Warnings.Select(warning => new EvaluationWarning(warning.Code, warning.Message)));
 
             var positives = trainY.Count(v => v == 1);
             AddResultWarnings(warnings, config, trainMetrics, testMetrics, positives, trainY.Length - positives);
@@ -552,7 +563,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var description = new ModelDescription(
                 "Logistic regression from TrainLogisticRegression, evaluated on the same splits as the other families. Coefficients are on the original variable scale; importance is the absolute Wald z statistic.",
-                facts.ToArray(),
+                [.. facts],
                 [],
                 null,
                 ModelText.Rank(names, importance));
@@ -560,8 +571,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             return new BinaryRun
             {
                 Config = config,
-                PredictRaw = rows => recall.PredictProbabilities(rows),
-                Predict = rows => recall.PredictProbabilities(rows),
+                PredictRaw = recall.PredictProbabilities,
+                Predict = recall.PredictProbabilities,
                 RawIsProbability = true,
                 Calibrator = null,
                 TrainRows = split.Train,

@@ -22,6 +22,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.Interfaces
 
         Task<TrainingRunStatusView> GetStatusAsync(int runId, CancellationToken token = default);
         Task<TrainingRunStatusView> CancelAsync(int runId, CancellationToken token = default);
+        Task WaitAsync(int runId, int waitSeconds, CancellationToken token = default);
         Task<TrainingRunResultView> GetResultAsync(int runId, CancellationToken token = default);
     }
 }

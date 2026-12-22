@@ -41,6 +41,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 throw new ArgumentException(
                     "The baseline standard deviation is 0 or undefined (the baseline is constant or too short), so deviations cannot be scaled. Supply standardDeviation explicitly or use a longer baseline.",
+                    // ReSharper disable once NotResolvedInText
                     "standardDeviation");
             }
         }
@@ -69,7 +70,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var v = TimeSeriesGuard.Finite(values, nameof(values), 3);
             TimeSeriesGuard.AtLeast(baselineCount, 0, nameof(baselineCount));
 
-            if (kSigma < 0 || double.IsNaN(kSigma))
+            if (kSigma is < 0 or double.NaN)
             {
                 throw new ArgumentException($"kSigma must be 0 or more but was {kSigma}.", nameof(kSigma));
             }
@@ -126,7 +127,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            return new CusumResult(upper, lower, alarms.ToArray(), directions.ToArray(), starts.ToArray(), mean, sd,
+            return new CusumResult(upper, lower, [.. alarms], [.. directions], [.. starts], mean, sd,
                 kSigma,
                 hSigma);
         }
@@ -148,7 +149,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var v = TimeSeriesGuard.Finite(values, nameof(values), 2);
             TimeSeriesGuard.Positive(lambda, nameof(lambda));
 
-            if (delta < 0 || double.IsNaN(delta))
+            if (delta is < 0 or double.NaN)
             {
                 throw new ArgumentException($"delta must be 0 or more but was {delta}.", nameof(delta));
             }
@@ -179,20 +180,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var up = increase[t] > lambda;
                 var down = decrease[t] > lambda;
 
-                if (up || down)
+                if (!up && !down)
                 {
-                    alarms.Add(t);
-                    directions.Add(up && (!down || increase[t] >= decrease[t]) ? "Up" : "Down");
-                    count = 0;
-                    mean = 0;
-                    sumUp = 0;
-                    minUp = 0;
-                    sumDown = 0;
-                    maxDown = 0;
+                    continue;
                 }
+
+                alarms.Add(t);
+                directions.Add(up && (!down || increase[t] >= decrease[t]) ? "Up" : "Down");
+                count = 0;
+                mean = 0;
+                sumUp = 0;
+                minUp = 0;
+                sumDown = 0;
+                maxDown = 0;
             }
 
-            return new PageHinkleyResult(increase, decrease, alarms.ToArray(), directions.ToArray(), delta, lambda);
+            return new PageHinkleyResult(increase, decrease, [.. alarms], [.. directions], delta, lambda);
         }
 
         [AdvancedAnalyticsTool("EwmaControlChart")]
@@ -218,7 +221,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var v = TimeSeriesGuard.Finite(values, nameof(values), 3);
 
-            if (!(lambda > 0 && lambda <= 1))
+            if (lambda is not (> 0 and <= 1))
             {
                 throw new ArgumentException($"lambda must be above 0 and at most 1 but was {lambda}.", nameof(lambda));
             }
@@ -238,7 +241,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 z = lambda * v[t] + (1 - lambda) * z;
 
                 var width = limitWidth * sd *
-                            Math.Sqrt(lambda / (2 - lambda) * (1 - Math.Pow(1 - lambda, 2 * (t + 1))));
+                            Math.Sqrt(lambda / (2 - lambda) * (1 - Math.Pow(1 - lambda, (double)2 * (t + 1))));
 
                 ewma[t] = z;
                 upperLimits[t] = mean + width;
@@ -250,7 +253,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            return new EwmaChartResult(ewma, upperLimits, lowerLimits, alarms.ToArray(), mean, sd, lambda, limitWidth);
+            return new EwmaChartResult(ewma, upperLimits, lowerLimits, [.. alarms], mean, sd, lambda, limitWidth);
         }
 
         [AdvancedAnalyticsTool("ShewhartControlChartAlarms")]
@@ -295,20 +298,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     rule3.Add(t);
                 }
 
-                if (t >= 7)
+                if (t < 7)
                 {
-                    var side = Math.Sign(z[t]);
+                    continue;
+                }
 
-                    if (side != 0 && Enumerable.Range(t - 7, 8).All(k => Math.Sign(z[k]) == side))
-                    {
-                        rule4.Add(t);
-                    }
+                var side = Math.Sign(z[t]);
+
+                if (side != 0 && Enumerable.Range(t - 7, 8).All(k => Math.Sign(z[k]) == side))
+                {
+                    rule4.Add(t);
                 }
             }
 
             var all = rule1.Concat(rule2).Concat(rule3).Concat(rule4).Distinct().OrderBy(x => x).ToArray();
 
-            return new ShewhartChartResult(z, rule1.ToArray(), rule2.ToArray(), rule3.ToArray(), rule4.ToArray(), all,
+            return new ShewhartChartResult(z, [.. rule1], [.. rule2], [.. rule3], [.. rule4], all,
                 mean,
                 sd);
         }
@@ -391,6 +396,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     }
 
                     break;
+                case SpikeMethod.InterquartileFence:
                 default:
                     var q1 = v.Quantile(0.25);
                     var q3 = v.Quantile(0.75);
@@ -407,7 +413,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var spikes = Enumerable.Range(0, n).Where(t => !double.IsNaN(scores[t]) && Math.Abs(scores[t]) > threshold)
                 .ToArray();
 
-            return new SpikeDetectionResult(scores, spikes, spikes.Select(t => v[t]).ToArray(), method.ToString(),
+            return new SpikeDetectionResult(scores, spikes, [.. spikes.Select(t => v[t])], method.ToString(),
                 threshold);
         }
 
@@ -477,6 +483,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var chosen = new List<int>();
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var t in candidates)
             {
                 if (chosen.All(c => Math.Abs(c - t) >= window))
@@ -487,8 +494,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             chosen.Sort();
 
-            return new LevelShiftResult(scores, chosen.ToArray(), chosen.Select(t => sizes[t]).ToArray(),
-                chosen.Select(t => scores[t]).ToArray(), window);
+            return new LevelShiftResult(scores, [.. chosen], [.. chosen.Select(t => sizes[t])],
+                [.. chosen.Select(t => scores[t])], window);
         }
 
         [AdvancedAnalyticsTool("MeanShiftChangePoints")]
@@ -526,7 +533,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 diffs[i] = v[i + 1] - v[i];
             }
 
-            var sigma = TimeSeriesGuard.Median(diffs.Select(Math.Abs).ToArray()) / (0.6745 * Math.Sqrt(2));
+            var sigma = TimeSeriesGuard.Median([.. diffs.Select(Math.Abs)]) / (0.6745 * Math.Sqrt(2));
             sigma = Math.Max(sigma, Math.Max(1e-6 * TimeSeriesGuard.SampleStandardDeviation(v), 1e-12));
             var penalty = penaltyMultiplier * 2 * sigma * sigma * Math.Log(n);
             var prefix = new double[n + 1];
@@ -536,30 +543,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 prefix[i + 1] = prefix[i] + v[i];
                 prefixSquares[i + 1] = prefixSquares[i] + v[i] * v[i];
-            }
-
-            (int Split, double Gain) Best(int start, int end)
-            {
-                var bestSplit = -1;
-                var bestGain = 0.0;
-                var total = end - start + 1;
-
-                for (var s = start + minSegmentLength; s <= end - minSegmentLength + 1; s++)
-                {
-                    var n1 = s - start;
-                    var n2 = end - s + 1;
-                    var m1 = (prefix[s] - prefix[start]) / n1;
-                    var m2 = (prefix[end + 1] - prefix[s]) / n2;
-                    var gain = (double)n1 * n2 / total * (m1 - m2) * (m1 - m2);
-
-                    if (gain > bestGain)
-                    {
-                        bestGain = gain;
-                        bestSplit = s;
-                    }
-                }
-
-                return (bestSplit, bestGain);
             }
 
             var segments = new List<(int Start, int End)> { (0, n - 1) };
@@ -575,12 +558,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 {
                     var (split, gain) = Best(segments[i].Start, segments[i].End);
 
-                    if (split >= 0 && gain > candidateGain)
+                    if (split < 0 || !(gain > candidateGain))
                     {
-                        candidate = i;
-                        candidateGain = gain;
-                        candidateSplit = split;
+                        continue;
                     }
+
+                    candidate = i;
+                    candidateGain = gain;
+                    candidateSplit = split;
                 }
 
                 if (candidate < 0 || candidateGain <= penalty)
@@ -597,12 +582,40 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var ordered = points.OrderBy(p => p.Index).ToArray();
 
             return new SeriesMeanShiftResult(
-                ordered.Select(p => p.Index).ToArray(),
-                ordered.Select(p => p.Gain).ToArray(),
-                segments.Select(s => new MeanShiftSegment(s.Start, s.End, s.End - s.Start + 1,
-                    (prefix[s.End + 1] - prefix[s.Start]) / (s.End - s.Start + 1))).ToArray(),
+                [.. ordered.Select(p => p.Index)],
+                [.. ordered.Select(p => p.Gain)],
+                [
+                    .. segments.Select(s => new MeanShiftSegment(s.Start, s.End, s.End - s.Start + 1,
+                        (prefix[s.End + 1] - prefix[s.Start]) / (s.End - s.Start + 1)))
+                ],
                 sigma,
                 penalty);
+
+            (int Split, double Gain) Best(int start, int end)
+            {
+                var bestSplit = -1;
+                var bestGain = 0.0;
+                var total = end - start + 1;
+
+                for (var s = start + minSegmentLength; s <= end - minSegmentLength + 1; s++)
+                {
+                    var n1 = s - start;
+                    var n2 = end - s + 1;
+                    var m1 = (prefix[s] - prefix[start]) / n1;
+                    var m2 = (prefix[end + 1] - prefix[s]) / n2;
+                    var gain = (double)n1 * n2 / total * (m1 - m2) * (m1 - m2);
+
+                    if (!(gain > bestGain))
+                    {
+                        continue;
+                    }
+
+                    bestGain = gain;
+                    bestSplit = s;
+                }
+
+                return (bestSplit, bestGain);
+            }
         }
 
         [AdvancedAnalyticsTool("DrawdownAnalysis")]
@@ -637,12 +650,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 run = drawdowns[t] < 0 ? run + 1 : 0;
                 longest = Math.Max(longest, run);
 
-                if (peak - v[t] > worst)
+                if (!(peak - v[t] > worst))
                 {
-                    worst = peak - v[t];
-                    worstPeakIndex = peakIndex;
-                    worstTrough = t;
+                    continue;
                 }
+
+                worst = peak - v[t];
+                worstPeakIndex = peakIndex;
+                worstTrough = t;
             }
 
             var peakLevel = v[worstPeakIndex];
@@ -650,11 +665,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var t = worstTrough + 1; t < n; t++)
             {
-                if (v[t] >= peakLevel)
+                if (!(v[t] >= peakLevel))
                 {
-                    recovery = t;
-                    break;
+                    continue;
                 }
+
+                recovery = t;
+                break;
             }
 
             if (worst == 0)

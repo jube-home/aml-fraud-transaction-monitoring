@@ -130,10 +130,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (!stdDev.HasValue)
-                {
-                    stdDev = System.Math.Sqrt(Variance);
-                }
+                stdDev ??= System.Math.Sqrt(Variance);
 
                 return stdDev.Value;
             }
@@ -258,10 +255,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (mode == null)
-                {
-                    mode = BrentSearch.Maximize(ProbabilityDensityFunction, Quartiles.Min, Quartiles.Max, 1e-10);
-                }
+                mode ??= BrentSearch.Maximize(ProbabilityDensityFunction, Quartiles.Min, Quartiles.Max, 1e-10);
 
                 return mode.Value;
             }
@@ -307,20 +301,15 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </value>
         public virtual DoubleRange GetRange(double percentile)
         {
-            if (percentile <= 0 || percentile > 1)
+            if (percentile is <= 0 or > 1)
             {
-                throw new ArgumentOutOfRangeException("percentile", "The percentile must be between 0 and 1.");
+                throw new ArgumentOutOfRangeException(nameof(percentile), "The percentile must be between 0 and 1.");
             }
 
             var a = InverseDistributionFunction(1.0 - percentile);
             var b = InverseDistributionFunction(percentile);
 
-            if (b > a)
-            {
-                return new DoubleRange(a, b);
-            }
-
-            return new DoubleRange(b, a);
+            return b > a ? new DoubleRange(a, b) : new DoubleRange(b, a);
         }
 
         /// <summary>
@@ -331,10 +320,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (median == null)
-                {
-                    median = InverseDistributionFunction(0.5);
-                }
+                median ??= InverseDistributionFunction(0.5);
 
                 return median.Value;
             }
@@ -360,7 +346,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(x))
             {
-                throw new ArgumentOutOfRangeException("x", "The input argument is NaN.");
+                throw new ArgumentOutOfRangeException(nameof(x), "The input argument is NaN.");
             }
 
             if (double.IsNegativeInfinity(Support.Min) && double.IsNegativeInfinity(x))
@@ -385,7 +371,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 throw new InvalidOperationException("CDF computation generated NaN values.");
             }
 
-            if (result < 0 || result > 1)
+            if (result is < 0 or > 1)
             {
                 throw new InvalidOperationException("CDF computation generated values out of the [0,1] range.");
             }
@@ -412,7 +398,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (a > b)
             {
-                throw new ArgumentOutOfRangeException("b",
+                throw new ArgumentOutOfRangeException(nameof(b),
                     "The start of the interval a must be smaller than b.");
             }
 
@@ -445,7 +431,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(x))
             {
-                throw new ArgumentOutOfRangeException("x", "The input argument is NaN.");
+                throw new ArgumentOutOfRangeException(nameof(x), "The input argument is NaN.");
             }
 
             if (double.IsNegativeInfinity(Support.Min) && double.IsNegativeInfinity(x))
@@ -470,7 +456,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 throw new InvalidOperationException("CCDF computation generated NaN values.");
             }
 
-            if (result < 0 || result > 1)
+            if (result is < 0 or > 1)
             {
                 throw new InvalidOperationException("CCDF computation generated values out of the [0,1] range.");
             }
@@ -499,14 +485,14 @@ namespace Accord.Statistics.Distributions.Univariate
 #endif
             double p)
         {
-            if (p < 0.0 || p > 1.0)
+            if (p is < 0.0 or > 1.0)
             {
-                throw new ArgumentOutOfRangeException("p", "Value must be between 0 and 1.");
+                throw new ArgumentOutOfRangeException(nameof(p), "Value must be between 0 and 1.");
             }
 
             if (double.IsNaN(p))
             {
-                throw new ArgumentOutOfRangeException("p", "Value is Not-a-Number (NaN).");
+                throw new ArgumentOutOfRangeException(nameof(p), "Value is Not-a-Number (NaN).");
             }
 
             if (p == 0)
@@ -735,7 +721,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 {
                     while (f > p && !double.IsInfinity(lower))
                     {
-                        lower = lower - 2 * lower;
+                        lower -= 2 * lower;
                         f = DistributionFunction(lower);
                     }
                 }
@@ -743,7 +729,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 {
                     while (f < p && !double.IsInfinity(lower))
                     {
-                        lower = lower - 2 * lower;
+                        lower -= 2 * lower;
                         f = DistributionFunction(lower);
                     }
                 }
@@ -822,7 +808,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(x))
             {
-                throw new ArgumentOutOfRangeException("x", "The input argument is NaN.");
+                throw new ArgumentOutOfRangeException(nameof(x), "The input argument is NaN.");
             }
 
             if (x < Support.Min || x > Support.Max)
@@ -887,7 +873,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(x))
             {
-                throw new ArgumentOutOfRangeException("x", "The input argument is NaN.");
+                throw new ArgumentOutOfRangeException(nameof(x), "The input argument is NaN.");
             }
 
             if (x < Support.Min || x > Support.Max)
@@ -1405,21 +1391,19 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         void IDistribution.Fit(Array observations, double[] weights, IFittingOptions options)
         {
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate, weights, options);
                 return;
             }
 
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate.Concatenate(), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Invalid input type.", "observations");
+            throw new ArgumentException("Invalid input type.", nameof(observations));
         }
 
         /// <summary>
@@ -1445,21 +1429,19 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         void IDistribution.Fit(Array observations, int[] weights, IFittingOptions options)
         {
-            var univariate = observations as double[];
-            if (univariate != null)
+            if (observations is double[] univariate)
             {
                 Fit(univariate, weights, options);
                 return;
             }
 
-            var multivariate = observations as double[][];
-            if (multivariate != null)
+            if (observations is double[][] multivariate)
             {
                 Fit(multivariate.Concatenate(), weights, options);
                 return;
             }
 
-            throw new ArgumentException("Invalid input type.", "observations");
+            throw new ArgumentException("Invalid input type.", nameof(observations));
         }
 
         #endregion

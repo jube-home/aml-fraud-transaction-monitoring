@@ -20,9 +20,11 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModelAbstractionRule;
+using Jube.Engine.Exhaustive.Utilities;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.EntityAnalysisModelAbstractionRule;
 using Jube.Service.Exceptions.EntityAnalysisModelAbstractionRule;
@@ -35,6 +37,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -166,6 +169,23 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
         }
 
         [Fact]
+        public async Task TheSearchKeyIsStoredAndReturnedAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("Token"));
+            dto.SearchKey = "Account Id";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.SearchKey.Should().Be("Account_Id");
+            (await dbContext.EntityAnalysisModelAbstractionRule.Where(w => w.Id == saved.Id)
+                .Select(s => s.SearchKey).FirstAsync()).Should().Be("Account_Id");
+        }
+
+        [Fact]
         public async Task GetAllReturnsCreatedRowAndGetByIdReturnsItAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -212,7 +232,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("Update")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             dto.SearchValue = 5;
 
@@ -266,7 +286,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
 
             await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByIdAsync(seedRow.Id));
 
-            var updateDto = NewDto(modelId, seedRow.Name);
+            var updateDto = NewDto(modelId, seedRow.Name!);
             updateDto.Id = seedRow.Id;
             await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(seedRow.Id));
@@ -329,7 +349,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             var byId = await otherTenant.GetByIdAsync(saved.Id);
             byId.Should().BeNull();
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.DeleteAsync(saved.Id));
@@ -640,6 +660,235 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             ex.Result.Errors.Should().Contain(e => e.ErrorCode == "OffsetValueRange");
         }
 
+        [Theory]
+        [InlineData("s", int.MaxValue)]
+        [InlineData("n", 52_560_001)]
+        [InlineData("h", 876_001)]
+        [InlineData("d", 36_501)]
+        public async Task SearchValueAboveTheIntervalLimitIsRejectedAsync(string interval, int value)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("HugeSearchValue"));
+            dto.SearchInterval = interval;
+            dto.SearchValue = value;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "SearchValueRange");
+        }
+
+        [Fact]
+        public async Task SearchValueAtTheIntervalLimitIsAcceptedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("LimitSearchValue"));
+            dto.SearchInterval = "d";
+            dto.SearchValue = 36_500;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+        }
+
+        [Theory]
+        [InlineData(1_000_001)]
+        [InlineData(int.MaxValue)]
+        public async Task OffsetValueAboveTheFetchLimitIsRejectedAsync(int value)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("HugeOffsetValue"));
+            dto.Offset = true;
+            dto.OffsetValue = value;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "OffsetValueRange");
+        }
+
+        [Fact]
+        public async Task IterationOrderDefaultsToAscendingWhenTheClientDoesNotSendItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var saved = await service.InsertAsync(NewDto(modelId, UniqueName("DefaultOrder")));
+            createdIds.Add(saved.Id);
+
+            saved.IterationOrderId.Should().Be(1);
+            saved.SearchFunctionParameters.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task IterationOrderAndFunctionParametersRoundTripAndAreCarriedIntoTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("OrderAndParameters"));
+            dto.IterationOrderId = 2;
+            dto.SearchFunctionTypeId = 23;
+            dto.SearchFunctionKey = "IP";
+            dto.SearchFunctionParameters = new Dictionary<string, double> { ["unbiased"] = 0 };
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.IterationOrderId.Should().Be(2);
+            saved.SearchFunctionTypeId.Should().Be(23);
+            saved.SearchFunctionParameters.Should().ContainKey("unbiased");
+
+            var read = await service.GetByIdAsync(saved.Id);
+
+            read!.SearchFunctionParameters.Should().Equal(new Dictionary<string, double> { ["unbiased"] = 0 });
+
+            dto.Id = saved.Id;
+            dto.IterationOrderId = 1;
+            dto.SearchFunctionParameters = [];
+
+            var updated = await service.UpdateAsync(dto);
+
+            updated.IterationOrderId.Should().Be(1);
+            updated.SearchFunctionParameters.Should().BeNull();
+
+            var version = await dbContext.GetTable<EntityAnalysisModelAbstractionRuleVersion>()
+                .Where(w => w.EntityAnalysisModelAbstractionRuleId == saved.Id).SingleAsync();
+
+            version.IterationOrderId.Should().Be(2);
+            version.SearchFunctionParameters.Should().Contain("unbiased");
+        }
+
+        [Fact]
+        public async Task FunctionParametersStoredAsTrueOrFalseAreReadBackAsOneOrZeroAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("StoredBoolean"));
+            dto.SearchFunctionTypeId = 23;
+            dto.SearchFunctionKey = "IP";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            await dbContext.GetTable<Data.Poco.EntityAnalysisModelAbstractionRule>()
+                .Where(w => w.Id == saved.Id)
+                .Set(s => s.SearchFunctionParameters, "{\"unbiased\": true}")
+                .UpdateAsync();
+
+            var read = await service.GetByIdAsync(saved.Id);
+
+            read!.SearchFunctionParameters.Should().Equal(new Dictionary<string, double> { ["unbiased"] = 1 });
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(3)]
+        [InlineData(-1)]
+        public async Task IterationOrderOtherThanAscendingOrDescendingIsRejectedAsync(int iterationOrderId)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("BadOrder"));
+            dto.IterationOrderId = iterationOrderId;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "IterationOrderIdInvalid");
+        }
+
+        [Theory]
+        [InlineData(19, "trimFraction", 0.9)]
+        [InlineData(19, "fraction", 0.1)]
+        [InlineData(19, "trimFraction", double.NaN)]
+        [InlineData(23, "unbiased", 2)]
+        [InlineData(32, "position", 0)]
+        [InlineData(32, "position", 1.5)]
+        [InlineData(3, "anything", 1)]
+        public async Task FunctionParametersThatDoNotFitTheFunctionAreRejectedAsync(int functionTypeId,
+            string name, double value)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("BadParameters"));
+            dto.SearchFunctionTypeId = functionTypeId;
+            dto.SearchFunctionKey = "IP";
+            dto.SearchFunctionParameters = new Dictionary<string, double> { [name] = value };
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "SearchFunctionParametersInvalid");
+        }
+
+        [Fact]
+        public async Task MoreFunctionParametersThanAnyFunctionTakesAreRejectedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("ManyParameters"));
+            dto.SearchFunctionTypeId = 19;
+            dto.SearchFunctionKey = "IP";
+            dto.SearchFunctionParameters = Enumerable.Range(0, 17).ToDictionary(i => "p" + i, i => (double)i);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "SearchFunctionParametersInvalid");
+        }
+
+        [Theory]
+        [InlineData(17)]
+        [InlineData(45)]
+        public async Task TheCatalogueFunctionTypesAreAcceptedAsync(int functionTypeId)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("CatalogueFunction"));
+            dto.SearchFunctionTypeId = functionTypeId;
+            dto.SearchFunctionKey = "IP";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.SearchFunctionTypeId.Should().Be(functionTypeId);
+        }
+
+        [Fact]
+        public async Task TheCursorResultFunctionNeedsNoFunctionKeyAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("CursorResult"));
+            dto.SearchFunctionTypeId = 46;
+            dto.SearchFunctionKey = null;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.SearchFunctionTypeId.Should().Be(46);
+        }
+
+        [Theory]
+        [InlineData(9)]
+        [InlineData(10)]
+        [InlineData(47)]
+        public async Task FunctionTypesOutsideTheEnumerationAreRejectedAsync(int functionTypeId)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("UnknownFunction"));
+            dto.SearchFunctionTypeId = functionTypeId;
+            dto.SearchFunctionKey = "IP";
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "SearchFunctionTypeIdInvalid");
+        }
+
         [Fact]
         public async Task OffsetNotValidatedWhenOffsetDisabledAsync()
         {
@@ -683,10 +932,9 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("TamperUpdate")));
             createdIds.Add(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             dto.CreatedUser = "someone-else";
-            dto.Version = 999;
             dto.UpdatedUser = "also-tampered";
 
             var updated = await service.UpdateAsync(dto);
@@ -708,7 +956,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelAbstractionRule>()
                 .Where(w => w.Id == saved.Id).Set(s => s.Locked, (byte)1).UpdateAsync();
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
         }
@@ -724,7 +972,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
 
             await service.DeleteAsync(saved.Id);
 
-            var dto = NewDto(modelId, saved.Name);
+            var dto = NewDto(modelId, saved.Name!);
             dto.Id = saved.Id;
             await service.UpdateAsync(dto);
 
@@ -813,8 +1061,11 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
             resubmitted.Version.Should().Be(3);
-            resubmitted.Deleted.Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelAbstractionRule>()
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -859,7 +1110,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelAbstractionRule,
                 saved.Id, 1, tenantRegistryId);
 
-            var updateDto = NewDto(modelId, saved.Name);
+            var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             updateDto.SearchValue = 5;
             await service.UpdateAsync(updateDto);
@@ -901,7 +1152,9 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             var retracted = await service.RetractAsync(saved.Id);
 
             retracted.Version.Should().Be(3);
-            retracted.Deleted.GetValueOrDefault().Should().Be(0,
+            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelAbstractionRule>()
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -1124,6 +1377,55 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Fact]
+        public async Task TheExhaustiveColumnOfANameTypedWithASpaceIsTheTokenTheArchiveHoldsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Col");
+            var dto = NewDto(modelId, $"{stem} Count");
+            dto.Active = true;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            var fields = await new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery(dbContext,
+                tenantRegistryId).ExecuteAsync(modelId, 5, true);
+            var variable = Extraction.BuildVariablesFromFields(fields).Values
+                .Single(v => v.Name.StartsWith("Abstraction.", StringComparison.Ordinal));
+
+            variable.Name.Should().Be($"Abstraction.{stem}_Count");
+            variable.ValueJsonPath.Should().Be($"abstraction.{stem}_Count");
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

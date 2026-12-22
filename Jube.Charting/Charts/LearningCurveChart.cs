@@ -40,11 +40,6 @@ namespace Jube.Charting.Charts
                     "Iterations must have one value per training or validation value.");
             }
 
-            double X(int i)
-            {
-                return s.Iterations is null ? i + 1 : s.Iterations[i];
-            }
-
             var series = new List<PointSeries>();
 
             if (s.Train.Count > 0)
@@ -105,6 +100,11 @@ namespace Jube.Charting.Charts
                 Highlights = highlights,
                 SummaryDetail = n + " iterations."
             }, id));
+
+            double X(int i)
+            {
+                return s.Iterations is null ? i + 1 : s.Iterations[i];
+            }
         }
     }
 }

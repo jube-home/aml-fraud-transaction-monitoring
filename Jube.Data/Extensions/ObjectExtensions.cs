@@ -14,47 +14,51 @@
 namespace Jube.Data.Extensions
 {
     using System;
+    using System.Globalization;
 
     public static class ObjectExtensions
     {
-        public static string AsString(this object obj)
+        extension(object obj)
         {
-            return (string)obj;
-        }
+            public string AsString()
+            {
+                return (string)obj;
+            }
 
-        public static double AsDouble(this object obj)
-        {
-            return (double)obj;
-        }
+            public double AsDouble()
+            {
+                return (double)obj;
+            }
 
-        public static int AsInt(this object obj)
-        {
-            return (int)obj;
-        }
+            public int AsInt()
+            {
+                return (int)obj;
+            }
 
-        public static long AsLong(this object obj)
-        {
-            return (long)obj;
-        }
+            public long AsLong()
+            {
+                return (long)obj;
+            }
 
-        public static short AsShort(this object obj)
-        {
-            return (short)obj;
-        }
+            public short AsShort()
+            {
+                return (short)obj;
+            }
 
-        public static byte AsByte(this object obj)
-        {
-            return (byte)obj;
-        }
+            public byte AsByte()
+            {
+                return (byte)obj;
+            }
 
-        public static Guid AsGuid(this object obj)
-        {
-            return Guid.Parse(obj.ToString() ?? String.Empty);
-        }
+            public Guid AsGuid()
+            {
+                return Guid.Parse(obj.ToString() ?? string.Empty);
+            }
 
-        public static DateTime AsDateTime(this object obj)
-        {
-            return DateTime.SpecifyKind(Convert.ToDateTime(obj), DateTimeKind.Utc);
+            public DateTime AsDateTime()
+            {
+                return DateTime.SpecifyKind(Convert.ToDateTime(obj, CultureInfo.CurrentCulture), DateTimeKind.Utc);
+            }
         }
     }
 }

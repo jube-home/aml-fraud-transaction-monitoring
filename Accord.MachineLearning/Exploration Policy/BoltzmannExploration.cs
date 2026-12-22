@@ -87,7 +87,7 @@ namespace Accord.MachineLearning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Temperature should be greather than zero.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Temperature should be greather than zero.");
                 }
 
                 temperature = value;
@@ -106,10 +106,7 @@ namespace Accord.MachineLearning
         /// </remarks>
         public int ChooseAction(double[] actionEstimates)
         {
-            if (actionEstimates == null)
-            {
-                throw new ArgumentNullException("actionEstimates");
-            }
+            ArgumentNullException.ThrowIfNull(actionEstimates);
 
             // actions count
             var actionsCount = actionEstimates.Length;

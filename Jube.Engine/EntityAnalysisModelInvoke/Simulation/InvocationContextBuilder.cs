@@ -17,6 +17,7 @@ using System.Globalization;
 using System.Linq;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction;
 using Jube.Engine.EntityAnalysisModelInvoke.Simulation.Models;
+using Jube.GraphRecallProtocol;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
@@ -74,9 +75,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
             ["AbstractionCalculation"] = "abstractionCalculation",
             ["ExhaustiveAdaptation"] = "exhaustiveAdaptation",
             ["AdvancedAnalyticsAdaptation"] = "advancedAnalyticsAdaptation",
+            ["Graph"] = "graph",
             ["HTTPAdaptation"] = "httpAdaptation",
             ["Dictionary"] = "dictionary",
-            ["Activation"] = "activation"
+            ["Activation"] = "activation",
+            ["ThresholdBreach"] = "thresholdBreach"
         };
 
         public static InvocationContext Blank(int entityAnalysisModelId,
@@ -304,12 +307,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                     "Not recorded in the archived transaction.");
             }
 
-            if (field.Namespace == "Activation")
+            switch (field.Namespace)
             {
-                return new InvocationValue(field, group[field.Key] != null, InvocationValueOrigin.Archive);
+                case "Activation":
+                    return new InvocationValue(field, group[field.Key] != null, InvocationValueOrigin.Archive);
+                case "ThresholdBreach":
+                    return new InvocationValue(field,
+                        group[field.Key] is { Type: JTokenType.Boolean } breach && breach.Value<bool>(),
+                        InvocationValueOrigin.Archive);
             }
 
-            var token = group[field.Key];
+            var token = field.Namespace == "Graph" ? GraphToken(group, field.Key) : group[field.Key];
 
             if (field.Namespace == "HTTPAdaptation" && token is JObject adaptation)
             {
@@ -339,11 +347,27 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                     $"The archived value is not a valid {field.DataType}; shown as recorded.");
         }
 
+        private static JToken GraphToken(JObject group, string key)
+        {
+            if (!GraphEntityMembers.Split(key, out var entityName, out var memberName) ||
+                !GraphEntityMembers.TryGet(memberName, out var member))
+            {
+                return null;
+            }
+
+            var token = group[entityName];
+
+            return member.Segments.Aggregate(token,
+                (current, segment) => current is JObject owner ? owner[GraphEntityMembers.CamelCase(segment)] : null);
+        }
+
         private static string EntryId(JObject json, string entryXPath)
         {
             try
             {
-                return string.IsNullOrEmpty(entryXPath) ? string.Empty : json.SelectToken(entryXPath)?.ToString() ?? "";
+                return string.IsNullOrEmpty(entryXPath)
+                    ? string.Empty
+                    : Data.Helpers.BoundedJsonPath.Select(json, entryXPath)?.ToString() ?? "";
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

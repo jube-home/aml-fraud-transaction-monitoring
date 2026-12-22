@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,35 +44,42 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("VisualisationRegistryParameter");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(VisualisationRegistryParameterService.RequiredPermissions)
                 .Produces<List<VisualisationRegistryParameterDto>>()
                 .WithName("VisualisationRegistryParameterList");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(VisualisationRegistryParameterService.RequiredPermissions)
                 .Produces<VisualisationRegistryParameterDto>()
                 .WithName("VisualisationRegistryParameterGetById");
 
             group.MapGet("ByVisualisationRegistryId/{visualisationRegistryId:int}",
                     GetByVisualisationRegistryIdAsync)
+                .RequirePermission(VisualisationRegistryParameterService.ActiveOnlyPermissions)
                 .Produces<List<VisualisationRegistryParameterDto>>()
                 .WithName("VisualisationRegistryParameterListByVisualisationRegistryId");
 
             group.MapGet("ByVisualisationRegistryIdActiveOnly/{visualisationRegistryId:int}",
                     GetByVisualisationRegistryIdActiveOnlyAsync)
+                .RequirePermission(VisualisationRegistryParameterService.ActiveOnlyPermissions)
                 .Produces<List<VisualisationRegistryParameterDto>>()
                 .WithName("VisualisationRegistryParameterListByVisualisationRegistryIdActiveOnly");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(VisualisationRegistryParameterService.RequiredPermissions)
                 .Produces<VisualisationRegistryParameterDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("VisualisationRegistryParameterCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(VisualisationRegistryParameterService.RequiredPermissions)
                 .Produces<VisualisationRegistryParameterDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("VisualisationRegistryParameterUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(VisualisationRegistryParameterService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("VisualisationRegistryParameterDelete");
@@ -434,6 +443,21 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (VersionConflictException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = "VersionConflict",
+                    message = ex.Message,
+                    suppliedVersion = ex.SuppliedVersion,
+                    currentVersion = ex.CurrentVersion
+                });
             }
             catch (OperationCanceledException)
             {

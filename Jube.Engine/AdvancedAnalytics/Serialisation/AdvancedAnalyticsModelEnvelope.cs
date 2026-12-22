@@ -66,7 +66,7 @@ namespace Jube.Engine.AdvancedAnalytics.Serialisation
                 throw new AdvancedAnalyticsSnapshotException("Envelope kind is missing.");
             }
 
-            if (SchemaVersion < 1 || SchemaVersion > CurrentSchemaVersion)
+            if (SchemaVersion is < 1 or > CurrentSchemaVersion)
             {
                 throw new AdvancedAnalyticsSnapshotException(
                     $"Envelope schema version {SchemaVersion} is not supported; supported versions are 1 to {CurrentSchemaVersion}.");

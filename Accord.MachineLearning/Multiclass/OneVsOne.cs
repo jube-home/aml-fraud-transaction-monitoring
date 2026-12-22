@@ -199,12 +199,7 @@ namespace Accord.MachineLearning
                     return null;
                 }
 
-                if (classA > classB)
-                {
-                    return Models[classA - 1][classB];
-                }
-
-                return Models[classB - 1][classA];
+                return classA > classB ? Models[classA - 1][classB] : Models[classB - 1][classA];
             }
             set
             {
@@ -229,7 +224,7 @@ namespace Accord.MachineLearning
         {
             if (classes <= 1)
             {
-                throw new ArgumentException("Number of classes must be higher than 1.", "classes");
+                throw new ArgumentException("Number of classes must be higher than 1.", nameof(classes));
             }
 
             NumberOfOutputs = classes;
@@ -290,12 +285,7 @@ namespace Accord.MachineLearning
                 return DecideByVoting(input);
             }
 
-            if (Track)
-            {
-                return DecideByElimination(input, lastDecisionPath.Value);
-            }
-
-            return DecideByElimination(input);
+            return Track ? DecideByElimination(input, lastDecisionPath.Value) : DecideByElimination(input);
         }
 
         /// <summary>
@@ -362,12 +352,9 @@ namespace Accord.MachineLearning
                 return DistanceByVoting(input, result);
             }
 
-            if (Track)
-            {
-                return DistanceByElimination(input, result, lastDecisionPath.Value);
-            }
-
-            return DistanceByElimination(input, result);
+            return Track
+                ? DistanceByElimination(input, result, lastDecisionPath.Value)
+                : DistanceByElimination(input, result);
         }
 
         /// <summary>

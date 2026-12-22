@@ -493,12 +493,7 @@ namespace Accord.Collections
         {
             var node = Find(item);
 
-            if (node == null)
-            {
-                return null;
-            }
-
-            return Remove(node);
+            return node == null ? null : Remove(node);
         }
 
         /// <summary>
@@ -546,10 +541,7 @@ namespace Accord.Collections
             }
 
             mp = node.Parent;
-            if (m != null)
-            {
-                m.Parent = mp;
-            }
+            m?.Parent = mp;
 
             if (node.Color == RedBlackTreeNodeType.Black)
             {
@@ -586,10 +578,7 @@ namespace Accord.Collections
                             && (s.Left == null || s.Left.Color == RedBlackTreeNodeType.Black)
                             && (s.Right == null || s.Right.Color == RedBlackTreeNodeType.Black))
                         {
-                            if (s != null)
-                            {
-                                s.Color = RedBlackTreeNodeType.Red;
-                            }
+                            s?.Color = RedBlackTreeNodeType.Red;
 
                             m = mp;
                             mp = m.Parent;
@@ -602,10 +591,7 @@ namespace Accord.Collections
                             && (s.Left == null || s.Left.Color == RedBlackTreeNodeType.Black)
                             && (s.Right == null || s.Right.Color == RedBlackTreeNodeType.Black))
                         {
-                            if (s != null)
-                            {
-                                s.Color = RedBlackTreeNodeType.Red;
-                            }
+                            s?.Color = RedBlackTreeNodeType.Red;
 
                             mp.Color = RedBlackTreeNodeType.Black;
                         }
@@ -702,12 +688,7 @@ namespace Accord.Collections
                     // p.k <= k
                     var r = FindLessThanOrEqualTo(node.Right, value);
 
-                    if (r != null)
-                    {
-                        return r;
-                    }
-
-                    return node;
+                    return r ?? node;
                 }
 
                 // if (p.k > k)
@@ -755,12 +736,7 @@ namespace Accord.Collections
                     // p.k < k
                     var r = FindLessThan(node.Right, value);
 
-                    if (r != null)
-                    {
-                        return r;
-                    }
-
-                    return node;
+                    return r ?? node;
                 }
 
                 // if (p.k >= k)
@@ -806,12 +782,7 @@ namespace Accord.Collections
                     // p.k > k
                     var l = FindGreaterThan(node.Left, value);
 
-                    if (l != null)
-                    {
-                        return l;
-                    }
-
-                    return node;
+                    return l ?? node;
                 }
 
                 // if (p.k <= k)
@@ -988,10 +959,7 @@ namespace Accord.Collections
             n.Parent = p.Parent;
             p.Parent = n;
 
-            if (p.Right != null)
-            {
-                p.Right.Parent = p;
-            }
+            p.Right?.Parent = p;
         }
 
         private void rotate_right(RedBlackTreeNode<T> p)
@@ -1020,10 +988,7 @@ namespace Accord.Collections
             n.Parent = p.Parent;
             p.Parent = n;
 
-            if (p.Left != null)
-            {
-                p.Left.Parent = p;
-            }
+            p.Left?.Parent = p;
         }
 
         internal bool check_node(RedBlackTreeNode<T> n, ref int nblack)
@@ -1094,12 +1059,7 @@ namespace Accord.Collections
                 return true;
             }
 
-            if (root.Color != RedBlackTreeNodeType.Black)
-            {
-                return false;
-            }
-
-            return check_node(root, ref nblack);
+            return root.Color == RedBlackTreeNodeType.Black && check_node(root, ref nblack);
         }
     }
 }

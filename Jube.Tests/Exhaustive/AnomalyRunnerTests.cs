@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class AnomalyRunnerTests
     {
         private static double[][] SvmData(int seed)
@@ -46,7 +47,8 @@ namespace Jube.Test.Exhaustive
             AnomalyParameters? parameters = null, double[][]? positives = null)
         {
             return new AnomalyRunRequest(data, [.. data[0].Select((_, j) => $"v{j}")], algorithm,
-                parameters ?? new AnomalyParameters(), probability, 17, positives, TrainSupport.Log);
+                parameters ?? new AnomalyParameters(), probability, 17, positives,
+                new EngineAnomalyDetectorSupplier(TrainSupport.Log));
         }
 
         [Fact]
@@ -109,11 +111,10 @@ namespace Jube.Test.Exhaustive
             var (data, _) = AnomalyFixtures.ClusterWithOutliers(3, 400);
             var wide = data.Select(r => r.Concat([5d, r[0] * 2]).ToArray()).ToArray();
 
-            var result = AnomalyRunner.Run(Request(wide, AnomalyAlgorithm.IsolationForest, 0.05),
+            var (labels, report) = AnomalyRunner.Run(Request(wide, AnomalyAlgorithm.IsolationForest, 0.05),
                 CancellationToken.None);
 
-            result.Labels.Sum().Should().Be(20);
-            var report = result.Report;
+            labels.Sum().Should().Be(20);
             report.Algorithm.Should().Be("IsolationForest");
             report.Reduction.Should().Be("Standard");
             report.Scaling.Should().Be("Robust");

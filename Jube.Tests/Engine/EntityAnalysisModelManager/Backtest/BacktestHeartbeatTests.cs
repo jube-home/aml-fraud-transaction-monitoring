@@ -16,6 +16,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.BackgroundJobs;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelInvoke.Simulation;
@@ -23,6 +24,7 @@ using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Engine.EntityAnalysisModelManager.Backtest
@@ -83,7 +85,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Backtest
 
         private BacktestHeartbeat Start()
         {
-            return new BacktestHeartbeat(fx.GetDbContext, instanceId, interval, TestLog.NoOp);
+            return new BacktestHeartbeat(fx.GetDbContext, instanceId, interval, TestLog.NoOp,
+                new BackgroundJobRegistry());
         }
 
         [Theory]
@@ -196,15 +199,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Backtest
         {
             var calls = 0;
 
-            await using (new BacktestHeartbeat(() =>
-                         {
-                             if (++calls == 1)
-                             {
-                                 throw new InvalidOperationException("database unavailable");
-                             }
-
-                             return fx.GetDbContext();
-                         }, instanceId, interval, TestLog.NoOp))
+            await using (new BacktestHeartbeat(() => ++calls == 1
+                             ? throw new InvalidOperationException("database unavailable")
+                             : fx.GetDbContext(), instanceId, interval, TestLog.NoOp, new BackgroundJobRegistry()))
             {
                 await Task.Delay(interval * 3);
             }

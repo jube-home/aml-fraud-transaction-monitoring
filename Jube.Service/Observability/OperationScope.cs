@@ -15,12 +15,18 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
+using Jube.Service.UserState;
 using log4net;
 
 namespace Jube.Service.Observability
 {
     public sealed class OperationScope : IDisposable
     {
+        private static readonly HashSet<string> userStateAreas = new(StringComparer.Ordinal)
+        {
+            "UserRegistry", "RoleRegistry", "RoleRegistryPermission", "TenantRegistry", "UserInTenant"
+        };
+
         private readonly Activity? activity;
         private readonly string actor;
         private readonly string area;
@@ -34,6 +40,7 @@ namespace Jube.Service.Observability
         private ServiceChangeKind? kind;
         private string outcome = "ok";
         private int? rowCount;
+        private int? subjectId;
         private int? version;
 
         private OperationScope(string area, string operation, string? actor, int? tenantId, ILog audit, ILog log,
@@ -87,21 +94,16 @@ namespace Jube.Service.Observability
                     $"trace={activity?.TraceId.ToString() ?? "-"} span={activity?.SpanId.ToString() ?? "-"}");
             }
 
+            if (outcome == "ok" && kind != null && userStateAreas.Contains(area))
+            {
+                UserStateChangeSignalRegistry.Current.Changed(null);
+            }
+
             if (outcome == "ok" && entityId is { } id && kind is { } k)
             {
-                try
-                {
-                    _ = serviceChangeBus.PublishAsync(new ServiceChangeEvent(
+                ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(
                         area, tenantId ?? 0, k, id, version, actor, DateTimeOffset.UtcNow,
-                        activity?.TraceId.ToString() ?? "-"));
-                }
-                catch (Exception ex)
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn($"{area}.{operation}: change-event publish failed", ex);
-                    }
-                }
+                        activity?.TraceId.ToString() ?? "-", subjectId), log, $"{area}.{operation}");
             }
 
             activity?.Dispose();
@@ -127,6 +129,16 @@ namespace Jube.Service.Observability
         {
             entityId = id;
             activity?.SetTag("jube.entity.id", id);
+        }
+
+        public void Entity(long id)
+        {
+            Entity((int)Math.Min(id, int.MaxValue));
+        }
+
+        public void Subject(int? id)
+        {
+            subjectId = id;
         }
 
         public void Rows(int n)

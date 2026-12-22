@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>منتظم</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>تمام اجازتیں رکھتا ہے، موجودہ بھی اور وہ بھی جو پلیٹ فارم بعد میں شامل کرے، بشمول ڈیفالٹ مواد فراہم کرنا۔ اسے احتیاط سے دیں۔</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>عمل کا جائزہ کار</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>عمل کے کاموں اور ان کے پیچھے کیسز کا جائزہ لیتا ہے۔ ڈیفالٹ مواد فراہم کرنے کے سوا تمام اجازتیں رکھتا ہے۔ عمل کے کام اس کے نام سے اسے بھیجے جاتے ہیں۔</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>عمل کا نگران</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>عمل کے کاموں اور بالا افسران تک معاملات کی نگرانی کرتا ہے۔ عمل کی تعریفیں لکھنے، عمل کے ہکس کا انتظام، عمل کی نگرانی، Ask Jooby کے انتظام اور ڈیفالٹ مواد فراہم کرنے کے سوا تمام اجازتیں رکھتا ہے۔ عمل کے کام اس کے نام سے اسے بھیجے جاتے ہیں۔</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>عمل کا تجزیہ کار</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>عمل کی پہلی صف: کیسز اور ٹیگز پر کام کرتا ہے، روکی گئی ادائیگیاں جاری کرتا ہے، کیس رپورٹس دیکھتا ہے اور عمل کے کام مکمل کرتا ہے۔ عمل کے کام اس کے نام سے اسے بھیجے جاتے ہیں۔</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>کیس تجزیہ کار</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>پہلی صف کا تفتیش کار: کیسز پر کام کرتا ہے، دبانے کی درخواست کرتا ہے، ٹیگ لگاتا اور کیس رپورٹس درج کرتا ہے، ڈیش بورڈز، پابندیاں اور گراف دیکھتا ہے، عمل شروع اور مکمل کرتا ہے اور Ask Jooby استعمال کرتا ہے۔ منظوری یا انتظام نہیں کر سکتا۔</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>کیس نگران</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>کیس تجزیہ کاروں کی نگرانی کرتا ہے: دبانے، کیس رپورٹس اور اداروں کی خطرے کی درجہ بندی کی منظوری دیتا ہے، روکی گئی ادائیگیاں جاری کرتا ہے، چیک لسٹ کا دروازہ عبور کرتا ہے، جبری اوور رائیڈ لگاتا ہے، ادائیگی روکنے کا فیصلہ کرتا ہے اور بنانے والے اور جانچنے والے کے اصول کے تحت منظوری دیتا ہے۔</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>تعمیل افسر</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>منی لانڈرنگ رپورٹنگ افسر: کیسز پر کام کرتا ہے، کیس رپورٹس درج اور منظور کرتا ہے، دبانے، خطرے کی درجہ بندی اور مٹانے کی منظوری دیتا ہے، فرد کے ڈیٹا کی برآمد کی درخواست کرتا ہے، گراف کے ادارے حل کرتا ہے اور بنانے والے اور جانچنے والے کے اصول کے تحت منظوری دیتا ہے۔</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>فراڈ تجزیہ کار</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>لین دین فراڈ کا تفتیش کار: کیسز پر کام کرتا ہے، دبانے کی درخواست کرتا ہے، فعال ہونے کی نگرانی کرتا ہے، گراف اور IP معلومات دیکھتا ہے، روکی گئی ادائیگیاں جاری کرتا ہے، ادائیگی روکنے کا فیصلہ کرتا ہے اور عمل کے کام مکمل کرتا ہے۔</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>پابندیاں افسر</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>اسکریننگ کا ماہر: پابندیوں کے اندراجات اور ذرائع سنبھالتا ہے، پابندیاں دیکھتا ہے، ان سے بننے والے کیسز پر کام کرتا ہے، کیس رپورٹس درج کرتا ہے اور عمل کے کام مکمل کرتا ہے۔</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>ماڈل ڈیزائنر</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>شناخت کے ماڈل ڈیزائن کرتا ہے: ماڈل، درخواست اور ان لائن تعریفیں، HTTP موافقتیں، مکمل تلاش، جدید تجزیات، دوبارہ پروسیسنگ، فہرستیں، لغات، کاؤنٹرز اور ٹیگز۔ انجن کو ہم آہنگ کرتا ہے۔</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>قواعد اور حکمت عملی کا منتظم</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>شناخت کی حکمت عملی کا مالک: گیٹ وے، تجرید اور فعال کرنے کے قواعد، حسابات، فہرستیں، لغات، کاؤنٹرز اور ٹیگز، بیک ٹیسٹ اور دوبارہ پروسیسنگ۔ انجن کو ہم آہنگ کرتا ہے۔</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>صرف مطالعہ آڈیٹر</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>صرف دیکھتا ہے، کبھی تبدیل نہیں کرتا: ڈیش بورڈز، پابندیاں، واچر، کاؤنٹرز، زیر التوا منظوریاں، گراف، ماڈل کی سالمیت، کیس رپورٹس اور عمل کی نگرانی دیکھتا ہے۔ کوئی پڑھنے اور لکھنے کی اجازت نہیں رکھتا۔</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>ڈیش بورڈ ناظر</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>صرف وہ ڈیش بورڈز دیکھتا ہے جو اس کردار کو دیے گئے ہیں، اور کچھ نہیں۔</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>پلیٹ فارم آپریٹر</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>پلیٹ فارم کو چلتا رکھتا ہے: انجن کو ہم آہنگ کرتا ہے، واچر، کاؤنٹرز، Svirfd اور ماڈل کی سالمیت دیکھتا ہے، عمل کے واقعات اور نگرانی کا انتظام کرتا ہے اور تحفظ کے ذریعے درآمد و برآمد کرتا ہے۔</value>
+  </data>
+</root>

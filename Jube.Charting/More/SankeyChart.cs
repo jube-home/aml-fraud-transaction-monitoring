@@ -45,9 +45,7 @@ namespace Jube.Charting.More
 
         private string Draw(string id)
         {
-            var s = Spec;
-
-            if (!(s.NodeWidth is >= 2 and <= 60) || !(s.NodePadding is >= 0 and <= 60))
+            if (Spec.NodeWidth is not (>= 2 and <= 60) || Spec.NodePadding is not (>= 0 and <= 60))
             {
                 throw new ChartSpecificationException("Node width must be 2 to 60 and node padding 0 to 60.");
             }
@@ -55,40 +53,19 @@ namespace Jube.Charting.More
             var nodes = new List<N>();
             var lookup = new Dictionary<string, int>(StringComparer.Ordinal);
 
-            int Node(string name, string? colour)
-            {
-                if (!lookup.TryGetValue(name, out var i))
-                {
-                    i = nodes.Count;
-                    lookup[name] = i;
-                    nodes.Add(new N { Index = i, Name = name, Color = colour });
-
-                    if (nodes.Count > MaxNodes)
-                    {
-                        throw new ChartLimitException("sankey node count", nodes.Count, MaxNodes);
-                    }
-                }
-                else if (colour is not null)
-                {
-                    nodes[i].Color = colour;
-                }
-
-                return i;
-            }
-
-            foreach (var node in s.Nodes)
+            foreach (var node in Spec.Nodes)
             {
                 Node(node.Name, ColourCheck.Normalise(node.Color));
             }
 
-            if (s.Links.Count > MaxLinks)
+            if (Spec.Links.Count > MaxLinks)
             {
-                throw new ChartLimitException("sankey link count", s.Links.Count, MaxLinks);
+                throw new ChartLimitException("sankey link count", Spec.Links.Count, MaxLinks);
             }
 
             var links = new List<L>();
 
-            foreach (var link in s.Links)
+            foreach (var link in Spec.Links)
             {
                 if (!double.IsFinite(link.Value) || link.Value <= 0)
                 {
@@ -119,8 +96,8 @@ namespace Jube.Charting.More
                 n.Value = Math.Max(n.In, n.Out);
             }
 
-            var maxLayer = AssignLayers(nodes, links, s.Justify);
-            var format = s.ValueFormat ?? NumberFormat.Value;
+            var maxLayer = AssignLayers(nodes, links, Spec.Justify);
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
 
             var summary = "Sankey chart with " + nodes.Count + " nodes and " + links.Count + " links" +
                           (links.Count > 0
@@ -129,7 +106,8 @@ namespace Jube.Charting.More
 
             var colours = Guard.Colours(nodes.Select(n => n.Color));
 
-            var canvas = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], nodes.Count,
+            var canvas = new ChartCanvas(Spec.Options with { Legend = LegendPosition.None }, id, summary, [],
+                nodes.Count,
                 colours);
 
             var marks = nodes.Count + links.Count;
@@ -141,14 +119,14 @@ namespace Jube.Charting.More
             var plot = canvas.Frame(0, 0);
             canvas.Begin();
 
-            Layout(nodes, links, maxLayer, plot, s);
+            Layout(nodes, links, maxLayer, plot, Spec);
 
-            var gap = maxLayer > 0 ? (plot.Width - s.NodeWidth) / maxLayer : plot.Width;
+            var gap = maxLayer > 0 ? (plot.Width - Spec.NodeWidth) / maxLayer : plot.Width;
 
             foreach (var n in nodes)
             {
                 var labelRight = n.Layer * 2 <= maxLayer && !(maxLayer > 0 && n.Layer == maxLayer);
-                var room = Math.Max(gap - s.NodeWidth - 10, 30);
+                var room = Math.Max(gap - Spec.NodeWidth - 10, 30);
 
                 var text = TextMetrics.Truncate(n.Name, room, 11);
 
@@ -158,14 +136,14 @@ namespace Jube.Charting.More
                 }
 
                 canvas.W.Element("text", text, ("class", labelRight ? "sk mid" : "sk end mid"),
-                    ("x", Num.F(labelRight ? n.X0 + s.NodeWidth + 6 : n.X0 - 6)), ("y", Num.F(n.Center)));
+                    ("x", Num.F(labelRight ? n.X0 + Spec.NodeWidth + 6 : n.X0 - 6)), ("y", Num.F(n.Center)));
             }
 
             foreach (var l in links)
             {
                 var a = nodes[l.Source];
                 var b = nodes[l.Target];
-                var x0 = a.X0 + s.NodeWidth;
+                var x0 = a.X0 + Spec.NodeWidth;
                 var x1 = b.X0;
                 var xm = (x0 + x1) / 2;
 
@@ -213,11 +191,11 @@ namespace Jube.Charting.More
                 canvas.OpenMark(n.Index, string.Join(", ", rows.Select(r => r.Text)), classes.Trim());
 
                 canvas.W.Empty("rect", ("class", "bar"), ("x", Num.F(n.X0)), ("y", Num.F(n.Y0)),
-                    ("width", Num.F(s.NodeWidth)),
+                    ("width", Num.F(Spec.NodeWidth)),
                     ("height", Num.F(Math.Max(n.Y1 - n.Y0, 1))), ("rx", "2"));
 
-                var right = n.X0 + s.NodeWidth + 6 + 60 < plot.Right || n.Layer == 0 || maxLayer == 0;
-                canvas.Tooltip(right ? n.X0 + s.NodeWidth : n.X0, n.Center, rows, right, 6);
+                var right = n.X0 + Spec.NodeWidth + 6 + 60 < plot.Right || n.Layer == 0 || maxLayer == 0;
+                canvas.Tooltip(right ? n.X0 + Spec.NodeWidth : n.X0, n.Center, rows, right, 6);
                 canvas.CloseMark();
             }
 
@@ -227,6 +205,27 @@ namespace Jube.Charting.More
             }
 
             return canvas.End();
+
+            int Node(string name, string? colour)
+            {
+                if (!lookup.TryGetValue(name, out var i))
+                {
+                    i = nodes.Count;
+                    lookup[name] = i;
+                    nodes.Add(new N { Index = i, Name = name, Color = colour });
+
+                    if (nodes.Count > MaxNodes)
+                    {
+                        throw new ChartLimitException("sankey node count", nodes.Count, MaxNodes);
+                    }
+                }
+                else if (colour is not null)
+                {
+                    nodes[i].Color = colour;
+                }
+
+                return i;
+            }
         }
 
         private static CssRules Css(string k, List<N> nodes, List<L> links, bool pathMode)
@@ -238,12 +237,14 @@ namespace Jube.Charting.More
                 DiagramRules.SankeyNode(css, i);
             }
 
-            if (pathMode)
+            if (!pathMode)
             {
-                for (var j = 0; j < links.Count; j++)
-                {
-                    DiagramRules.SankeyLink(css, j);
-                }
+                return css;
+            }
+
+            for (var j = 0; j < links.Count; j++)
+            {
+                DiagramRules.SankeyLink(css, j);
             }
 
             return css;
@@ -269,9 +270,8 @@ namespace Jube.Charting.More
 
                 foreach (var node in order)
                 {
-                    foreach (var li in node.Outgoing)
+                    foreach (var t in node.Outgoing.Select(li => links[li].Target))
                     {
-                        var t = links[li].Target;
                         down[node.Index].Add(t);
                         down[node.Index].UnionWith(down[t]);
                     }
@@ -279,9 +279,8 @@ namespace Jube.Charting.More
 
                 foreach (var node in nodes.OrderBy(x => x.Layer))
                 {
-                    foreach (var li in node.Incoming)
+                    foreach (var src in node.Incoming.Select(li => links[li].Source))
                     {
-                        var src = links[li].Source;
                         up[node.Index].Add(src);
                         up[node.Index].UnionWith(up[src]);
                     }
@@ -365,9 +364,8 @@ namespace Jube.Charting.More
                 var i = queue.Dequeue();
                 processed++;
 
-                foreach (var li in nodes[i].Outgoing)
+                foreach (var t in nodes[i].Outgoing.Select(li => links[li].Target))
                 {
-                    var t = links[li].Target;
                     nodes[t].Layer = Math.Max(nodes[t].Layer, nodes[i].Layer + 1);
 
                     if (--indegree[t] == 0)
@@ -384,12 +382,14 @@ namespace Jube.Charting.More
 
             var max = nodes.Count == 0 ? 0 : nodes.Max(n => n.Layer);
 
-            if (justify)
+            if (!justify)
             {
-                foreach (var n in nodes.Where(n => n.Outgoing.Count == 0 && n.Incoming.Count > 0))
-                {
-                    n.Layer = max;
-                }
+                return max;
+            }
+
+            foreach (var n in nodes.Where(n => n.Outgoing.Count == 0 && n.Incoming.Count > 0))
+            {
+                n.Layer = max;
             }
 
             return max;
@@ -402,14 +402,9 @@ namespace Jube.Charting.More
 
             var ky = double.PositiveInfinity;
 
-            foreach (var layer in layers)
+            foreach (var (layer, total) in layers.Select(l => (l, total: l.Sum(n => n.Value))).Where(x => x.total > 0))
             {
-                var total = layer.Sum(n => n.Value);
-
-                if (total > 0)
-                {
-                    ky = Math.Min(ky, Math.Max(plot.Height - (layer.Count - 1) * s.NodePadding, 4) / total);
-                }
+                ky = Math.Min(ky, Math.Max(plot.Height - (layer.Count - 1) * s.NodePadding, 4) / total);
             }
 
             if (!double.IsFinite(ky))
@@ -492,13 +487,15 @@ namespace Jube.Charting.More
                 var list = neighbours(n).ToList();
                 var weight = list.Sum(t => t.Value);
 
-                if (weight > 0)
+                if (!(weight > 0))
                 {
-                    var target = list.Sum(t => t.Center * t.Value) / weight;
-                    var dy = target - n.Center;
-                    n.Y0 += dy;
-                    n.Y1 += dy;
+                    continue;
                 }
+
+                var target = list.Sum(t => t.Center * t.Value) / weight;
+                var dy = target - n.Center;
+                n.Y0 += dy;
+                n.Y1 += dy;
             }
 
             Collide(layer, plot, padding);
@@ -524,23 +521,25 @@ namespace Jube.Charting.More
 
             var overflow = y - padding - plot.Bottom;
 
-            if (overflow > 0)
+            if (!(overflow > 0))
             {
-                y = plot.Bottom;
+                return;
+            }
 
-                for (var i = layer.Count - 1; i >= 0; i--)
+            y = plot.Bottom;
+
+            for (var i = layer.Count - 1; i >= 0; i--)
+            {
+                var n = layer[i];
+                var dy = n.Y1 - y;
+
+                if (dy > 0)
                 {
-                    var n = layer[i];
-                    var dy = n.Y1 - y;
-
-                    if (dy > 0)
-                    {
-                        n.Y0 -= dy;
-                        n.Y1 -= dy;
-                    }
-
-                    y = n.Y0 - padding;
+                    n.Y0 -= dy;
+                    n.Y1 -= dy;
                 }
+
+                y = n.Y0 - padding;
             }
         }
 

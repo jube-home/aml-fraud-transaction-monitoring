@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class PredictorSignificanceTests
     {
         [Fact]
@@ -139,7 +140,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void SeparatedConstantAndSparseVariablesReturnANoteInsteadOfNumbers()
         {
             var random = new Random(5);
-            var n = 300;
+            const int n = 300;
             var labels = Enumerable.Range(0, n).Select(i => i % 2).ToArray();
 
             var inputs = labels.Select((l, i) => new[]

@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionLinearTests
     {
         private static readonly double[] longleyEstimates =
@@ -509,7 +510,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var x = RelationshipsFixtures.AnscombeOneX.Select((v, i) => new[] { v, Math.Cos(i) }).ToArray();
             var y1 = RelationshipsFixtures.AnscombeOneY;
-            var y2 = RelationshipsFixtures.AnscombeOneX.Select((v, i) => 3 * v - 4 + Math.Sin(i * 2)).ToArray();
+            var y2 = RelationshipsFixtures.AnscombeOneX.Select((v, i) => 3 * v - 4 + Math.Sin((double)i * 2)).ToArray();
             var outputs = y1.Select((v, i) => new[] { v, y2[i] }).ToArray();
 
             var result = tools.FitMultivariateLinearRegression(x, outputs, null, ["yield", "cost"]);
@@ -559,7 +560,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             var result = robust.FitRidgeRegression(rows, y, 10);
 
-            var shrink = 10d / 20d;
+            const double shrink = 10d / 20d;
             result.Coefficients[0].Estimate.Should().BeApproximately(slope * shrink, 1e-10);
             result.Coefficients[0].OrdinaryLeastSquaresEstimate.Should().BeApproximately(slope, 1e-10);
             result.EffectiveDegreesOfFreedom.Should().BeApproximately(shrink, 1e-10);

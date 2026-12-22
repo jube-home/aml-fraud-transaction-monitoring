@@ -14,6 +14,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 {
@@ -21,6 +22,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("CachePruneTask");
+
             try
             {
                 if (context.Services.Log.IsDebugEnabled)
@@ -47,17 +50,43 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate
+                        .WaitAsync("CachePruneTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
+
                     if (context.Services.Log.IsDebugEnabled)
                     {
                         context.Services.Log.Debug(
                             $"Cache Prune: There are {context.EntityAnalysisModels.ActiveEntityAnalysisModels.Count} active models.");
                     }
 
-                    foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
+                    using (var run = job.Start())
                     {
-                        context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+                        foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
+                        {
+                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
 
-                        await PruneModelAsync(model, limit).ConfigureAwait(false);
+                            try
+                            {
+                                await PruneModelAsync(model, limit).ConfigureAwait(false);
+
+                                run.Items(1);
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException ||
+                                                       !context.Services.TaskCoordinator.CancellationToken
+                                                           .IsCancellationRequested)
+                            {
+                                run.Failed(ex);
+
+                                context.Services.Log.Error(
+                                    $"Cache Prune: A prune cycle for model {model.Instance.Id} has failed and the task will continue after the wait of {waitCachePrune}. The error is {ex}");
+                            }
+                        }
+
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
                     }
 
                     await Task.Delay(waitCachePrune, context.Services.TaskCoordinator.CancellationToken)
@@ -123,6 +152,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     $"Cache Prune: For model {model.Instance.Id} deletion routine has returned in the Payload repository.");
             }
 
+            await context.Services.CacheService.CacheInvokeIdempotencyRepository.DeleteByReferenceDateAsync(
+                model.Instance.TenantRegistryId, model.Instance.Guid,
+                thresholdReferenceDatePayload.Value, limit,
+                TimeSpan.FromSeconds(GetInvokeIdempotencyMinimumRetentionSecondsOrDefault()), DateTime.UtcNow,
+                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+            if (context.Services.Log.IsDebugEnabled)
+            {
+                context.Services.Log.Debug(
+                    $"Cache Prune: For model {model.Instance.Id} deletion routine has returned in the Invoke Idempotency repository.");
+            }
+
             await context.Services.CacheService.CachePayloadLatestRepository.DeleteByReferenceDateAsync(
                 model.Instance.TenantRegistryId, model.Instance.Guid,
                 referenceDate.Value, thresholdReferenceDatePayload.Value, limit,
@@ -151,16 +192,25 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             var thresholdReferenceDate = model.Cache.CacheTtlInterval switch
             {
-                'd' => referenceDate.Value.AddDays(model.Cache.CacheTtlIntervalValue * -1),
-                'h' => referenceDate.Value.AddHours(model.Cache.CacheTtlIntervalValue * -1),
-                'n' => referenceDate.Value.AddMinutes(model.Cache.CacheTtlIntervalValue * -1),
-                's' => referenceDate.Value.AddSeconds(model.Cache.CacheTtlIntervalValue * -1),
+                'd' => referenceDate.Value.AddDays((double)model.Cache.CacheTtlIntervalValue * -1),
+                'h' => referenceDate.Value.AddHours((double)model.Cache.CacheTtlIntervalValue * -1),
+                'n' => referenceDate.Value.AddMinutes((double)model.Cache.CacheTtlIntervalValue * -1),
+                's' => referenceDate.Value.AddSeconds((double)model.Cache.CacheTtlIntervalValue * -1),
                 'm' => referenceDate.Value.AddMonths(model.Cache.CacheTtlIntervalValue * -1),
                 'y' => referenceDate.Value.AddYears(model.Cache.CacheTtlIntervalValue * -1),
-                _ => referenceDate.Value.AddDays(model.Cache.CacheTtlIntervalValue * -1)
+                _ => referenceDate.Value.AddDays((double)model.Cache.CacheTtlIntervalValue * -1)
             };
 
             return thresholdReferenceDate;
+        }
+
+        internal int GetInvokeIdempotencyMinimumRetentionSecondsOrDefault()
+        {
+            return int.TryParse(
+                context.Services.DynamicEnvironment.AppSettings("InvokeIdempotencyMinimumRetentionSeconds"),
+                out var seconds) && seconds >= 0
+                ? seconds
+                : 3600;
         }
 
         internal int GetDeletionLimitOrDefaultIfNull()

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Threading.Tasks;
 using Jube.Cache;
@@ -30,8 +31,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return null;
             }
 
-            if (context.EntityAnalysisModelInstanceEntryPayload
-                .EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+            if (!context.Effects.Allows(ReplayEffect.CaseCreation))
             {
                 context.TraceLog(
                     $"activation rule guid {evaluateActivationRule.Guid} would have created a case for case workflow id {evaluateActivationRule.CaseWorkflowGuid} but will not, as this is reprocessing rule instance {context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId} replaying a transaction that has already happened.");
@@ -42,11 +42,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             if (context.Environment.AppSettings("ActivationRuleIdempotency")
                 .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
-                if (!await cacheService.CacheActivationCaseIdempotencyRepository.CheckAndClaimIdempotencyAsync(
-                        context.EntityAnalysisModel.Instance.TenantRegistryId,
-                        context.EntityAnalysisModel.Instance.Guid,
-                        context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                        evaluateActivationRule.Guid))
+                if (!await context.ClaimActivationAsync(cacheService.CacheActivationCaseIdempotencyRepository,
+                        evaluateActivationRule.Guid).ConfigureAwait(false))
                 {
                     context.TraceLog(
                         $"activation rule guid {evaluateActivationRule.Guid} has failed case idempotency check.");
@@ -77,7 +74,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryPayload
                     .EntityAnalysisModelInstanceEntryGuid,
                 CaseWorkflowGuid = evaluateActivationRule.CaseWorkflowGuid,
-                CaseWorkflowStatusGuid = evaluateActivationRule.CaseWorkflowStatusGuid
+                CaseWorkflowStatusGuid = evaluateActivationRule.CaseWorkflowStatusGuid,
+                EntityAnalysisModelActivationRuleGuid = evaluateActivationRule.Guid
             };
 
             ApplySuspendBypass(context, evaluateActivationRule, createCase);

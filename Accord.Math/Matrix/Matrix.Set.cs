@@ -289,19 +289,13 @@ namespace Accord.Math
         /// <param name="indices">Array of indices.</param>
         public static void Set<T>(this T[] destination, T value, int[] indices)
         {
-            if (destination == null)
-            {
-                throw new ArgumentNullException("destination");
-            }
+            ArgumentNullException.ThrowIfNull(destination);
 
-            if (indices == null)
-            {
-                throw new ArgumentNullException("indices");
-            }
+            ArgumentNullException.ThrowIfNull(indices);
 
-            for (var i = 0; i < indices.Length; i++)
+            foreach (var i in indices)
             {
-                destination[index(indices[i], destination.Length)] = value;
+                destination[index(i, destination.Length)] = value;
             }
         }
 
@@ -329,14 +323,11 @@ namespace Accord.Math
         /// <param name="index">The index of the element to be set.</param>
         public static void Set<T>(this T[] destination, T value, int index)
         {
-            if (destination == null)
-            {
-                throw new ArgumentNullException("destination");
-            }
+            ArgumentNullException.ThrowIfNull(destination);
 
             if (index >= destination.Length)
             {
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
 
             index = Matrix.index(index, destination.Length);
@@ -352,19 +343,13 @@ namespace Accord.Math
         /// <param name="indices">Array of indices.</param>
         public static void Set<T>(this List<T> destination, T value, int[] indices)
         {
-            if (destination == null)
-            {
-                throw new ArgumentNullException("destination");
-            }
+            ArgumentNullException.ThrowIfNull(destination);
 
-            if (indices == null)
-            {
-                throw new ArgumentNullException("indices");
-            }
+            ArgumentNullException.ThrowIfNull(indices);
 
-            for (var i = 0; i < indices.Length; i++)
+            foreach (var i in indices)
             {
-                destination[indices[i]] = value;
+                destination[i] = value;
             }
         }
 
@@ -372,35 +357,17 @@ namespace Accord.Math
                 T[,] dst, int[] dstRowIndices, int[] dstColumnIndices,
             T[,] src, int[] srcRowIndices, int[] srcColumnIndices)
         {
-            if (src == null)
-            {
-                throw new ArgumentNullException("src");
-            }
+            ArgumentNullException.ThrowIfNull(src);
 
-            if (dst == null)
-            {
-                throw new ArgumentNullException("dst");
-            }
+            ArgumentNullException.ThrowIfNull(dst);
 
-            if (srcRowIndices == null)
-            {
-                srcRowIndices = Math.Vector.Range(0, src.Rows());
-            }
+            srcRowIndices ??= Math.Vector.Range(0, src.Rows());
 
-            if (srcColumnIndices == null)
-            {
-                srcColumnIndices = Math.Vector.Range(0, src.Columns());
-            }
+            srcColumnIndices ??= Math.Vector.Range(0, src.Columns());
 
-            if (dstRowIndices == null)
-            {
-                dstRowIndices = Math.Vector.Range(0, dst.Rows());
-            }
+            dstRowIndices ??= Math.Vector.Range(0, dst.Rows());
 
-            if (dstColumnIndices == null)
-            {
-                dstColumnIndices = Math.Vector.Range(0, dst.Columns());
-            }
+            dstColumnIndices ??= Math.Vector.Range(0, dst.Columns());
 
             for (var i = 0; i < srcRowIndices.Length; i++)
             {
@@ -420,35 +387,17 @@ namespace Accord.Math
                 T[][] dst, int[] dstRowIndices, int[] dstColumnIndices,
             T[][] src, int[] srcRowIndices, int[] srcColumnIndices)
         {
-            if (src == null)
-            {
-                throw new ArgumentNullException("src");
-            }
+            ArgumentNullException.ThrowIfNull(src);
 
-            if (dst == null)
-            {
-                throw new ArgumentNullException("dst");
-            }
+            ArgumentNullException.ThrowIfNull(dst);
 
-            if (srcRowIndices == null)
-            {
-                srcRowIndices = Math.Vector.Range(0, src.Rows());
-            }
+            srcRowIndices ??= Math.Vector.Range(0, src.Rows());
 
-            if (srcColumnIndices == null)
-            {
-                srcColumnIndices = Math.Vector.Range(0, src.Columns());
-            }
+            srcColumnIndices ??= Math.Vector.Range(0, src.Columns());
 
-            if (dstRowIndices == null)
-            {
-                dstRowIndices = Math.Vector.Range(0, dst.Rows());
-            }
+            dstRowIndices ??= Math.Vector.Range(0, dst.Rows());
 
-            if (dstColumnIndices == null)
-            {
-                dstColumnIndices = Math.Vector.Range(0, dst.Columns());
-            }
+            dstColumnIndices ??= Math.Vector.Range(0, dst.Columns());
 
             for (var i = 0; i < srcRowIndices.Length; i++)
             {

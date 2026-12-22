@@ -114,7 +114,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (concentration <= 0)
             {
-                throw new ArgumentOutOfRangeException("concentration",
+                throw new ArgumentOutOfRangeException(nameof(concentration),
                     "Concentration parameter α must be higher than 0.");
             }
 
@@ -136,15 +136,15 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (concentrations.Length < 2)
             {
-                throw new DimensionMismatchException("concentrations",
+                throw new DimensionMismatchException(nameof(concentrations),
                     "Concentration length must be greater than 2.");
             }
 
-            for (var i = 0; i < concentrations.Length; i++)
+            foreach (var concentration in concentrations)
             {
-                if (concentrations[i] <= 0)
+                if (concentration <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("concentrations",
+                    throw new ArgumentOutOfRangeException(nameof(concentrations),
                         "Concentration parameters must be higher than 0.");
                 }
             }
@@ -161,10 +161,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             get
             {
-                if (mean == null)
-                {
-                    mean = alphas.Divide(alphas.Sum());
-                }
+                mean ??= alphas.Divide(alphas.Sum());
 
                 return mean;
             }

@@ -37,31 +37,29 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var v = s.Values;
-            ChartLimits.Points(v.Count);
-            var name = s.Name ?? "Values";
+            ChartLimits.Points(Spec.Values.Count);
+            var name = Spec.Name ?? "Values";
             var extent = new Extent();
 
-            foreach (var x in v)
+            foreach (var x in Spec.Values)
             {
                 extent.Add(x);
             }
 
-            if (s.Kind is SparklineKind.Column or SparklineKind.Area or SparklineKind.WinLoss)
+            if (Spec.Kind is SparklineKind.Column or SparklineKind.Area or SparklineKind.WinLoss)
             {
                 extent.Add(0);
             }
 
-            var summary = "Sparkline of " + v.Count + " values" + (extent.Any
+            var summary = "Sparkline of " + Spec.Values.Count + " values" + (extent.Any
                 ? " from " + NumberFormat.Value(extent.Min) + " to " + NumberFormat.Value(extent.Max) +
                   ", last value " +
-                  NumberFormat.Value(v.Count > 0 ? v[^1] : double.NaN) + "."
+                  NumberFormat.Value(Spec.Values.Count > 0 ? Spec.Values[^1] : double.NaN) + "."
                 : ".");
 
-            var options = s.Options with { Legend = LegendPosition.None, Title = s.Options.Title };
+            var options = Spec.Options with { Legend = LegendPosition.None, Title = Spec.Options.Title };
             var canvas = new ChartCanvas(options, id, summary, [], 1, []);
-            canvas.LimitInteractive(v.Count);
+            canvas.LimitInteractive(Spec.Values.Count);
             var plot = new Rect(4, 4, canvas.Width - 4, canvas.Height - 4);
             canvas.SetPlot(plot);
             canvas.Begin();
@@ -74,38 +72,33 @@ namespace Jube.Charting.Charts
             var lo = extent.Min;
             var hi = extent.Max;
             var ys = new LinearScale(lo, hi, plot.Bottom, plot.Top);
-            var n = v.Count;
+            var n = Spec.Values.Count;
             var step = n > 1 ? plot.Width / (n - 1) : 0;
-
-            double X(int i)
-            {
-                return n > 1 ? plot.Left + i * step : plot.CenterX;
-            }
 
             canvas.OpenSeries(0);
 
-            if (s.Kind is SparklineKind.Column or SparklineKind.WinLoss)
+            if (Spec.Kind is SparklineKind.Column or SparklineKind.WinLoss)
             {
                 var band = new BandScale(n, plot.Left, plot.Right);
                 var zero = ys.Map(0);
 
                 for (var i = 0; i < n; i++)
                 {
-                    if (!double.IsFinite(v[i]))
+                    if (!double.IsFinite(Spec.Values[i]))
                     {
                         continue;
                     }
 
-                    var label = (s.Labels is { } l && i < l.Count ? l[i] + ": " : string.Empty) +
-                                NumberFormat.Value(v[i]);
+                    var label = (Spec.Labels is { } l && i < l.Count ? l[i] + ": " : string.Empty) +
+                                NumberFormat.Value(Spec.Values[i]);
 
-                    canvas.OpenMark(v[i] < 0 && s.Kind == SparklineKind.WinLoss ? 1 : 0, label);
+                    canvas.OpenMark(Spec.Values[i] < 0 && Spec.Kind == SparklineKind.WinLoss ? 1 : 0, label);
 
-                    var y = s.Kind == SparklineKind.WinLoss
-                        ? plot.Top + plot.Height / 2 - Math.Sign(v[i]) * plot.Height * 0.4
-                        : ys.Map(v[i]);
+                    var y = Spec.Kind == SparklineKind.WinLoss
+                        ? plot.Top + plot.Height / 2 - Math.Sign(Spec.Values[i]) * plot.Height * 0.4
+                        : ys.Map(Spec.Values[i]);
 
-                    var y0 = s.Kind == SparklineKind.WinLoss ? plot.Top + plot.Height / 2 : zero;
+                    var y0 = Spec.Kind == SparklineKind.WinLoss ? plot.Top + plot.Height / 2 : zero;
 
                     canvas.W.Empty("rect", ("class", "bar m"), ("x", Num.F(band.Start(i))),
                         ("y", Num.F(Math.Min(y, y0))),
@@ -121,17 +114,17 @@ namespace Jube.Charting.Charts
 
                 for (var i = 0; i < n; i++)
                 {
-                    path.Line(X(i), double.IsFinite(v[i]) ? ys.Map(v[i]) : double.NaN);
+                    path.Line(X(i), double.IsFinite(Spec.Values[i]) ? ys.Map(Spec.Values[i]) : double.NaN);
                 }
 
-                if (s.Kind == SparklineKind.Area)
+                if (Spec.Kind == SparklineKind.Area)
                 {
                     var i = 0;
                     var zero = ys.Map(Math.Clamp(0, lo, hi));
 
                     while (i < n)
                     {
-                        if (!double.IsFinite(v[i]))
+                        if (!double.IsFinite(Spec.Values[i]))
                         {
                             i++;
                             continue;
@@ -140,9 +133,9 @@ namespace Jube.Charting.Charts
                         var start = i;
                         var area = new PathBuilder().Move(X(start), zero);
 
-                        while (i < n && double.IsFinite(v[i]))
+                        while (i < n && double.IsFinite(Spec.Values[i]))
                         {
-                            area.Line(X(i), ys.Map(v[i]));
+                            area.Line(X(i), ys.Map(Spec.Values[i]));
                             i++;
                         }
 
@@ -159,45 +152,51 @@ namespace Jube.Charting.Charts
 
                 var marks = new HashSet<int>();
 
-                if (s.MarkLast)
+                if (Spec.MarkLast)
                 {
                     for (var i = n - 1; i >= 0; i--)
                     {
-                        if (double.IsFinite(v[i]))
+                        if (!double.IsFinite(Spec.Values[i]))
                         {
-                            marks.Add(i);
-                            break;
+                            continue;
                         }
+
+                        marks.Add(i);
+                        break;
                     }
                 }
 
-                if (s.MarkExtremes)
+                if (Spec.MarkExtremes)
                 {
                     for (var i = 0; i < n; i++)
                     {
-                        if (double.IsFinite(v[i]) && (Math.Abs(v[i] - lo) < 0.0001 || Math.Abs(v[i] - hi) < 0.0001))
+                        if (!double.IsFinite(Spec.Values[i]) ||
+                            !(Math.Abs(Spec.Values[i] - lo) < 0.0001 || Math.Abs(Spec.Values[i] - hi) < 0.0001))
                         {
-                            marks.Add(i);
+                            continue;
                         }
+
+                        marks.Add(i);
                     }
                 }
 
                 for (var i = 0; i < n; i++)
                 {
-                    if (!double.IsFinite(v[i]))
+                    if (!double.IsFinite(Spec.Values[i]))
                     {
                         continue;
                     }
 
-                    var label = (s.Labels is { } l && i < l.Count ? l[i] + ": " : string.Empty) +
-                                NumberFormat.Value(v[i]);
+                    var label = (Spec.Labels is { } l && i < l.Count ? l[i] + ": " : string.Empty) +
+                                NumberFormat.Value(Spec.Values[i]);
                     canvas.OpenMark(0, label);
 
-                    canvas.W.Empty("circle", ("class", "hit"), ("cx", Num.F(X(i))), ("cy", Num.F(ys.Map(v[i]))),
+                    canvas.W.Empty("circle", ("class", "hit"), ("cx", Num.F(X(i))),
+                        ("cy", Num.F(ys.Map(Spec.Values[i]))),
                         ("r", Num.F(Math.Max(step / 2, 4))));
 
                     canvas.W.Empty("circle", ("class", marks.Contains(i) ? "pt" : "pt h"), ("cx", Num.F(X(i))),
-                        ("cy", Num.F(ys.Map(v[i]))), ("r", "3"));
+                        ("cy", Num.F(ys.Map(Spec.Values[i]))), ("r", "3"));
 
                     canvas.CloseMark();
                 }
@@ -206,6 +205,11 @@ namespace Jube.Charting.Charts
             canvas.W.Close();
 
             return canvas.End();
+
+            double X(int i)
+            {
+                return n > 1 ? plot.Left + i * step : plot.CenterX;
+            }
         }
     }
 }
