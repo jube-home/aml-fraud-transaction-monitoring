@@ -101,13 +101,7 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release -p:SkipClientBuild=true
       - name: Unit tests
-        env:
-          DOTNET_PROCESSOR_COUNT: "5"
-        run: >
-          dotnet test Jube.Tests/bin/Release/net10.0/Jube.Tests.dll
-          --filter "Category=Unit"
-          --logger "trx;LogFileName=unit-tests.trx"
-          --results-directory ./TestResults
+        run: ci/units.sh TestResults
 
       - name: Upload the results
         if: always()
