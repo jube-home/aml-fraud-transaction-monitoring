@@ -20,7 +20,7 @@
 #
 # Runner sizes, shard counts and the ZAP gate mode are repository variables with the defaults below, so they can be
 # tuned without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, CI_RUNNER_ZAP,
-# ZAP_GATE (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE. No runner may be larger than 16 vCPU: the first job
+# CI_RUNNER_FLEX (the weekly Trivy scan, on a flex runner that may wait for spare capacity), ZAP_GATE (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE. No runner may be larger than 16 vCPU: the first job
 # fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger one (ci/runner-cap.sh).
 
 name: Pull request gate
@@ -75,6 +75,7 @@ jobs:
           CI_RUNNER_LARGE: ${{ vars.CI_RUNNER_LARGE }}
           CI_RUNNER_SOAK: ${{ vars.CI_RUNNER_SOAK }}
           CI_RUNNER_ZAP: ${{ vars.CI_RUNNER_ZAP }}
+          CI_RUNNER_FLEX: ${{ vars.CI_RUNNER_FLEX }}
         run: ci/runner-cap.sh
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
