@@ -3,7 +3,7 @@
 # pipeline or to the code is known to pass before it reaches a pull request.
 #
 #   ci/local.sh lint                 actionlint and zizmor over the workflows, syntax of every CI script
-#   ci/local.sh develop              the Develop workflow on a clean clone of HEAD: lint, a Release build, ci/units.sh against a Redis
+#   ci/local.sh develop              the Develop workflow on a clean clone of HEAD with CI=true: lint, a Release build, ci/units.sh against a Redis
 #                                    on port 6379 (the image is read from develop.yml)
 #   ci/local.sh vue                  the Vue job (vue.yml's steps) on a clean clone of HEAD
 #   ci/local.sh helm                 the Helm job (helm.yml's commands); needs helm installed
@@ -100,13 +100,13 @@ develop() {
   dir=$(mktemp -d "${TMPDIR:-/tmp}/jube-develop.XXXXXX")
   sha=$(git rev-parse HEAD)
   git clone -q --no-checkout "$root" "$dir"
-  git -C "$dir" sparse-checkout set --no-cone '/*' '!/Jube.App/Rag/Corpus/'
   git -C "$dir" checkout -q "$sha"
   docker rm -f "$name" >/dev/null 2>&1 || true
   docker run -d --name "$name" -p 6379:6379 "$image" >/dev/null
   until docker exec "$name" redis-cli ping >/dev/null 2>&1; do sleep 1; done
   (
     cd "$dir"
+    export CI=true
     dotnet restore && dotnet build --no-restore -c Release -p:SkipClientBuild=true || exit 1
     env -u JubeTestConnectionString -u JubeTestRespConnectionString -u ConnectionString ci/units.sh "$root/.ci/develop-results"
   ) || status=1
