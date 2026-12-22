@@ -44,6 +44,7 @@ jobs:
           CI_RUNNER_SOAK: ${{ vars.CI_RUNNER_SOAK }}
           CI_RUNNER_ZAP: ${{ vars.CI_RUNNER_ZAP }}
           CI_RUNNER_FLEX: ${{ vars.CI_RUNNER_FLEX }}
+          CI_RUNNER_UNITS: ${{ vars.CI_RUNNER_UNITS }}
         run: ci/runner-cap.sh
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
@@ -68,7 +69,7 @@ jobs:
         run: ci/local.sh lint
 
   units:
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_UNITS || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     services:
       resp:
