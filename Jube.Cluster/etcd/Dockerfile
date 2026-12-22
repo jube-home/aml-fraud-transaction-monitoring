@@ -1,4 +1,4 @@
-FROM quay.io/coreos/etcd:v3.5.34 AS etcd-binaries
+FROM quay.io/coreos/etcd:v3.5.37 AS etcd-binaries
 
 FROM alpine:3.21
 
