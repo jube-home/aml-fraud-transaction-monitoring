@@ -3,6 +3,9 @@
 # pipeline or to the code is known to pass before it reaches a pull request.
 #
 #   ci/local.sh lint                 actionlint and zizmor over the workflows, syntax of every CI script
+#   ci/local.sh develop              the Develop workflow: lint, a Release build, the Category=Unit tests against a Redis
+#                                    on port 6379 (the image, filter and processor count are read from develop.yml)
+#   ci/local.sh ready develop|master what to run before a push: develop is the Develop workflow, master is all
 #   ci/local.sh build                ci/build.sh with the workflow's filters, planned for this machine
 #   ci/local.sh tests [suite] [n]    run a suite's planned shards, n side by side (default: units-and-services, 3)
 #   ci/local.sh images               ci/images.sh
@@ -51,6 +54,30 @@ tests() {
   done
   python3 ci/shards.py timings .ci/timings.json "$suite" .ci/results/"$suite"-*/first-run.trx
   return "$failed"
+}
+
+develop() {
+  local name=jube-ci-develop-resp status=0 image filter processors
+  image=$(awk '/^  units:/ { in_job = 1 } in_job && /image:/ { print $2; exit }' .github/workflows/develop.yml)
+  filter=$(sed -n 's/.*--filter "\(.*\)".*/\1/p' .github/workflows/develop.yml | head -1)
+  processors=$(awk '/DOTNET_PROCESSOR_COUNT:/ { gsub(/"/, "", $2); print $2; exit }' .github/workflows/develop.yml)
+  [[ -n $image && -n $filter ]] || { echo "could not read the Redis image and the filter from develop.yml" >&2; exit 1; }
+  if ss -ltn | grep -q ':6379 '; then
+    echo "port 6379 is in use; the tests connect to localhost:6379" >&2
+    exit 1
+  fi
+  lint
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  docker run -d --name "$name" -p 6379:6379 "$image" >/dev/null
+  until docker exec "$name" redis-cli ping >/dev/null 2>&1; do sleep 1; done
+  dotnet restore && dotnet build --no-restore -c Release -p:SkipClientBuild=true || status=1
+  if (( status == 0 )); then
+    env -u JubeTestConnectionString -u JubeTestRespConnectionString -u ConnectionString \
+      ${processors:+DOTNET_PROCESSOR_COUNT=$processors} \
+      dotnet test Jube.Tests/bin/Release/net10.0/Jube.Tests.dll --filter "$filter" || status=1
+  fi
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  return "$status"
 }
 
 zap() {
@@ -130,6 +157,14 @@ PY
 
 case "${1:-}" in
   lint) lint ;;
+  develop) develop ;;
+  ready)
+    case "${2:-}" in
+      develop) develop ;;
+      master) "$0" all ;;
+      *) echo "usage: ci/local.sh ready develop|master" >&2; exit 2 ;;
+    esac
+    ;;
   codeql) codeql_scan ;;
   build) UNITS_SHARDS=${UNITS_SHARDS:-6} PENTEST_SHARDS=${PENTEST_SHARDS:-2} ci/build.sh ;;
   tests) shift; tests "$@" ;;
