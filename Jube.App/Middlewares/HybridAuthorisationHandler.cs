@@ -99,7 +99,7 @@ namespace Jube.App.Middlewares
                     new Claim(ClaimTypes.Name, userName), new Claim(ClaimTypes.AuthenticationMethod, "ApiHmacKey")
                 ]);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"ValidateApiKeyAsync Authentication service unavailable given exception: {ex}");
 
@@ -145,7 +145,7 @@ namespace Jube.App.Middlewares
             {
                 return Fail("Token has expired.");
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Fail("Invalid token.");
             }
@@ -173,7 +173,7 @@ namespace Jube.App.Middlewares
                     return Fail("Token has been revoked.");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("ValidateJwtAsync could not check token revocation.", ex);
 

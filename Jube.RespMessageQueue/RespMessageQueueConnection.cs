@@ -58,7 +58,7 @@ namespace Jube.RespMessageQueue
             {
                 Database.KeyDelete(RespMessageQueueKeys.Consumer(ConsumerId));
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Log.Warn(
                     $"RESP message queue: the heartbeat key could not be removed on disposal ({ex.GetType().Name}); it expires by itself.");
@@ -80,11 +80,9 @@ namespace Jube.RespMessageQueue
                 abandoned.TryRemove(entry.Key, out _);
             }
 
-            foreach (var member in await database.SetMembersAsync(RespMessageQueueKeys.ProcessingSet)
-                         .ConfigureAwait(false))
+            foreach (var processingKey in (await database.SetMembersAsync(RespMessageQueueKeys.ProcessingSet)
+                             .ConfigureAwait(false)).Select(member => member.ToString()))
             {
-                var processingKey = member.ToString();
-
                 if (!RespMessageQueueKeys.TryParseProcessing(processingKey, out var listKey, out var consumerId)
                     || consumerId == ConsumerId
                     || await database.KeyExistsAsync(RespMessageQueueKeys.Consumer(consumerId)).ConfigureAwait(false))
@@ -162,7 +160,7 @@ namespace Jube.RespMessageQueue
                     await SweepAsync().ConfigureAwait(false);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Log.Warn(
                     $"RESP message queue: the heartbeat or sweep failed ({ex.GetType().Name}) and runs again at the next interval.");

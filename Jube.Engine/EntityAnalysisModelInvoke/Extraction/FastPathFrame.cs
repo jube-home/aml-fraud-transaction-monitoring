@@ -15,7 +15,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
     internal struct FastPathFrame(FastPathPlanNode node, bool isArray)
     {
-        internal FastPathPlanNode node = node;
+        internal readonly FastPathPlanNode node = node;
         internal FastPathPlanNode child;
         internal readonly bool isArray = isArray;
         internal int index = -1;

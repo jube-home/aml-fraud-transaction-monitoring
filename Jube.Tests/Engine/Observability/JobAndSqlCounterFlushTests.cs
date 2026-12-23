@@ -166,7 +166,7 @@ namespace Jube.Test.Engine.Observability
                     await Task.Delay(250);
                 }
 
-                row.Should().NotBeNull("the flusher writes a row for every registered job in each cycle");
+                (row is null).Should().BeFalse("the flusher writes a row for every registered job in each cycle");
                 row!.Alive.Should().Be(1);
             }
             finally

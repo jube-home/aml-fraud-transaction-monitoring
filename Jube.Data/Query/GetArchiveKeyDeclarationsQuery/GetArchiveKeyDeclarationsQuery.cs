@@ -31,7 +31,7 @@ namespace Jube.Data.Query.GetArchiveKeyDeclarationsQuery
             var live = dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
                 .Where(w => w.Deleted == 0 && w.HeartbeatDate > cutoff && w.TenantRegistryId != null
                             && w.Instance != null)
-                .Select(s => new { s.Instance, TenantRegistryId = s.TenantRegistryId.Value });
+                .Select(s => new { s.Instance, TenantRegistryId = (int)s.TenantRegistryId });
 
             return (from snapshot in dbContext.EntityAnalysisModelEngineSnapshot
                     join node in live on new { snapshot.Instance, snapshot.TenantRegistryId }

@@ -81,7 +81,7 @@ namespace Jube.CaseRisk.Journal
             var varianceX = pairs.Sum(p => (p.X - meanX) * (p.X - meanX));
             var varianceY = pairs.Sum(p => (p.Y - meanY) * (p.Y - meanY));
 
-            if (varianceX == 0 || varianceY == 0)
+            if (varianceX is 0 || varianceY is 0)
             {
                 return (null, pairs.Count);
             }

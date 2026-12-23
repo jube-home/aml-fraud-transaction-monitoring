@@ -164,7 +164,7 @@ namespace Jube.Service.Query.PaymentHold
 
                 return noted.Archive == null ? decided : noted;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 log.Error($"{Area}: the message about a decided hold could not be sent or recorded " +
                           $"entry={command.EntityAnalysisModelInstanceEntryGuid} user={userName}", e);
@@ -236,7 +236,7 @@ namespace Jube.Service.Query.PaymentHold
                     CorrelationId = result?.CorrelationId ?? Guid.NewGuid()
                 }, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 log.Error($"{Area}: the audit of a hold message could not be written user={userName}", e);
             }

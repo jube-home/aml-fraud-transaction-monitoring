@@ -102,7 +102,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{id}/Files: 500 user={user}", e);
 
@@ -150,7 +150,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/{id}/Files: 500 user={user}", e);
 
@@ -198,7 +198,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/Files/{fileId}: 500 user={user}", e);
 
@@ -241,7 +241,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"DELETE {Base}/Files/{fileId}: 500 user={user}", e);
 

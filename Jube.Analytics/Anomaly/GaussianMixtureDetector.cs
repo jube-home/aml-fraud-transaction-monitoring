@@ -46,37 +46,7 @@ namespace Jube.Analytics.Anomaly
 
             var rng = new Random(AnomalyInput.DeriveSeed(seed, 2));
             means = new double[Components][];
-            var first = rng.Next(n);
-            means[0] = (double[])data[first].Clone();
-            var nearest = data.Select(r => DenseLinearAlgebra.SquaredDistance(r, means[0])).ToArray();
-
-            for (var c = 1; c < Components; c++)
-            {
-                var total = nearest.Sum();
-                var target = rng.NextDouble() * total;
-                var pick = 0;
-                var acc = 0d;
-
-                for (var i = 0; i < n; i++)
-                {
-                    acc += nearest[i];
-
-                    if (!(acc >= target))
-                    {
-                        continue;
-                    }
-
-                    pick = i;
-                    break;
-                }
-
-                means[c] = (double[])data[pick].Clone();
-
-                for (var i = 0; i < n; i++)
-                {
-                    nearest[i] = Math.Min(nearest[i], DenseLinearAlgebra.SquaredDistance(data[i], means[c]));
-                }
-            }
+            SeedMeans(data, n, rng);
 
             var globalMean = DenseLinearAlgebra.Mean(data);
             var globalVariance = new double[d];
@@ -119,110 +89,11 @@ namespace Jube.Analytics.Anomaly
             for (var iteration = 0; iteration < iterations; iteration++)
             {
                 token.ThrowIfCancellationRequested();
-                var likelihood = 0d;
-
-                for (var i = 0; i < n; i++)
-                {
-                    var logs = new double[Components];
-
-                    for (var c = 0; c < Components; c++)
-                    {
-                        logs[c] = Math.Log(weight[c]) + ComponentLogDensity(c, data[i]);
-                    }
-
-                    var max = logs.Max();
-                    var sum = 0d;
-
-                    for (var c = 0; c < Components; c++)
-                    {
-                        sum += Math.Exp(logs[c] - max);
-                    }
-
-                    likelihood += max + Math.Log(sum);
-
-                    for (var c = 0; c < Components; c++)
-                    {
-                        resp[i][c] = Math.Exp(logs[c] - max) / sum;
-                    }
-                }
+                var likelihood = ExpectationStep(data, n, resp);
 
                 for (var c = 0; c < Components; c++)
                 {
-                    var mass = 0d;
-
-                    for (var i = 0; i < n; i++)
-                    {
-                        mass += resp[i][c];
-                    }
-
-                    mass = Math.Max(mass, 1e-9);
-                    weight[c] = mass / n;
-                    var m = new double[d];
-
-                    for (var i = 0; i < n; i++)
-                    {
-                        for (var j = 0; j < d; j++)
-                        {
-                            m[j] += resp[i][c] * data[i][j];
-                        }
-                    }
-
-                    for (var j = 0; j < d; j++)
-                    {
-                        m[j] /= mass;
-                    }
-
-                    means[c] = m;
-                    var v = new double[d];
-
-                    for (var i = 0; i < n; i++)
-                    {
-                        for (var j = 0; j < d; j++)
-                        {
-                            v[j] += resp[i][c] * (data[i][j] - m[j]) * (data[i][j] - m[j]);
-                        }
-                    }
-
-                    for (var j = 0; j < d; j++)
-                    {
-                        variances[c][j] = Math.Max(v[j] / mass, floor[j]);
-                    }
-
-                    if (!FullCovariance)
-                    {
-                        continue;
-                    }
-
-                    var s = new double[d, d];
-
-                    for (var i = 0; i < n; i++)
-                    {
-                        var r = resp[i][c];
-
-                        for (var a = 0; a < d; a++)
-                        {
-                            var ca = r * (data[i][a] - m[a]);
-
-                            for (var b = a; b < d; b++)
-                            {
-                                s[a, b] += ca * (data[i][b] - m[b]);
-                            }
-                        }
-                    }
-
-                    for (var a = 0; a < d; a++)
-                    {
-                        for (var b = a; b < d; b++)
-                        {
-                            s[a, b] /= mass;
-                            s[b, a] = s[a, b];
-                        }
-
-                        s[a, a] = Math.Max(s[a, a], floor[a]) + 1e-3 * globalVariance.Average();
-                    }
-
-                    factors[c] = DenseLinearAlgebra.Cholesky(s) ??
-                                 throw new ArgumentException("A mixture component covariance is singular.");
+                    MaximiseComponent(c, data, n, d, resp, floor, globalVariance);
                 }
 
                 Refresh(Components, d);
@@ -236,18 +107,166 @@ namespace Jube.Analytics.Anomaly
             }
         }
 
+        private void SeedMeans(double[][] data, int n, Random rng)
+        {
+            var first = rng.Next(n);
+            means[0] = (double[])data[first].Clone();
+            var nearest = data.Select(r => DenseLinearAlgebra.SquaredDistance(r, means[0])).ToArray();
+
+            for (var c = 1; c < Components; c++)
+            {
+                var total = nearest.Sum();
+                var target = rng.NextDouble() * total;
+                var pick = 0;
+                var acc = 0d;
+
+                for (var i = 0; i < n; i++)
+                {
+                    acc += nearest[i];
+
+                    if ((acc >= target) is false)
+                    {
+                        continue;
+                    }
+
+                    pick = i;
+                    break;
+                }
+
+                means[c] = (double[])data[pick].Clone();
+
+                for (var i = 0; i < n; i++)
+                {
+                    nearest[i] = Math.Min(nearest[i], DenseLinearAlgebra.SquaredDistance(data[i], means[c]));
+                }
+            }
+        }
+
+        private double ExpectationStep(double[][] data, int n, double[][] resp)
+        {
+            var likelihood = 0d;
+
+            for (var i = 0; i < n; i++)
+            {
+                var logs = new double[Components];
+
+                for (var c = 0; c < Components; c++)
+                {
+                    logs[c] = Math.Log(weight[c]) + ComponentLogDensity(c, data[i]);
+                }
+
+                var max = logs.Max();
+                var sum = 0d;
+
+                for (var c = 0; c < Components; c++)
+                {
+                    sum += Math.Exp(logs[c] - max);
+                }
+
+                likelihood += max + Math.Log(sum);
+
+                for (var c = 0; c < Components; c++)
+                {
+                    resp[i][c] = Math.Exp(logs[c] - max) / sum;
+                }
+            }
+
+            return likelihood;
+        }
+
+        private void MaximiseComponent(int c, double[][] data, int n, int d, double[][] resp, double[] floor,
+            double[] globalVariance)
+        {
+            var mass = 0d;
+
+            for (var i = 0; i < n; i++)
+            {
+                mass += resp[i][c];
+            }
+
+            mass = Math.Max(mass, 1e-9);
+            weight[c] = mass / n;
+            var m = new double[d];
+
+            for (var i = 0; i < n; i++)
+            {
+                for (var j = 0; j < d; j++)
+                {
+                    m[j] += resp[i][c] * data[i][j];
+                }
+            }
+
+            for (var j = 0; j < d; j++)
+            {
+                m[j] /= mass;
+            }
+
+            means[c] = m;
+            var v = new double[d];
+
+            for (var i = 0; i < n; i++)
+            {
+                for (var j = 0; j < d; j++)
+                {
+                    v[j] += resp[i][c] * (data[i][j] - m[j]) * (data[i][j] - m[j]);
+                }
+            }
+
+            for (var j = 0; j < d; j++)
+            {
+                variances[c][j] = Math.Max(v[j] / mass, floor[j]);
+            }
+
+            if (!FullCovariance)
+            {
+                return;
+            }
+
+            UpdateFullCovariance(c, data, n, d, resp, m, mass, floor, globalVariance);
+        }
+
+        private void UpdateFullCovariance(int c, double[][] data, int n, int d, double[][] resp, double[] m,
+            double mass, double[] floor, double[] globalVariance)
+        {
+            var s = new double[d, d];
+
+            for (var i = 0; i < n; i++)
+            {
+                var r = resp[i][c];
+
+                for (var a = 0; a < d; a++)
+                {
+                    var ca = r * (data[i][a] - m[a]);
+
+                    for (var b = a; b < d; b++)
+                    {
+                        s[a, b] += ca * (data[i][b] - m[b]);
+                    }
+                }
+            }
+
+            for (var a = 0; a < d; a++)
+            {
+                for (var b = a; b < d; b++)
+                {
+                    s[a, b] /= mass;
+                    s[b, a] = s[a, b];
+                }
+
+                s[a, a] = Math.Max(s[a, a], floor[a]) + 1e-3 * globalVariance.Average();
+            }
+
+            factors[c] = DenseLinearAlgebra.Cholesky(s) ??
+                         throw new ArgumentException("A mixture component covariance is singular.");
+        }
+
         private void Refresh(int k, int d)
         {
             for (var c = 0; c < k; c++)
             {
-                if (FullCovariance)
-                {
-                    constants[c] = -0.5 * (d * Math.Log(2d * Math.PI) + DenseLinearAlgebra.LogDeterminant(factors[c]));
-                }
-                else
-                {
-                    constants[c] = -0.5 * (d * Math.Log(2d * Math.PI) + variances[c].Sum(Math.Log));
-                }
+                constants[c] = FullCovariance
+                    ? -0.5 * (d * Math.Log(2d * Math.PI) + DenseLinearAlgebra.LogDeterminant(factors[c]))
+                    : -0.5 * (d * Math.Log(2d * Math.PI) + variances[c].Sum(Math.Log));
             }
         }
 

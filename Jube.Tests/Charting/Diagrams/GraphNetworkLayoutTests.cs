@@ -76,9 +76,8 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void NoTwoNodeBoxesOverlapOnTheSamplesAndEveryPointIsInsideTheCanvas()
         {
-            foreach (var sample in Samples())
+            foreach (var layout in Samples().Select(sample => sample.Build().Layout()))
             {
-                var layout = sample.Build().Layout();
                 NoOverlap(layout);
 
                 foreach (var node in layout.Nodes)

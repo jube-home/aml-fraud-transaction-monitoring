@@ -55,12 +55,12 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.Data", "Jube.Data.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.Data", "Jube.Data.csproj")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory!.FullName, "Jube.Data", "Repository");
+            return Path.Join(directory!.FullName, "Jube.Data", "Repository");
         }
 
         private static bool IsCovered(ConfigurableArea area)
@@ -96,7 +96,7 @@ namespace Jube.Test.Convention
             var areas = ConfigurableAreas.All().ToDictionary(k => k.Name, v => v, StringComparer.Ordinal);
 
             var stale = notYetCovered
-                .Where(w => !areas.ContainsKey(w) || IsCovered(areas[w]))
+                .Where(w => !areas.TryGetValue(w, out var area) || IsCovered(area))
                 .ToList();
 
             stale.Should().BeEmpty("a covered area must come off the not yet covered list");
@@ -108,7 +108,7 @@ namespace Jube.Test.Convention
             var areas = ConfigurableAreas.All().ToDictionary(k => k.Name, v => v, StringComparer.Ordinal);
 
             var stale = notConfigurableEntries
-                .Where(w => !areas.ContainsKey(w.Key) || string.IsNullOrWhiteSpace(w.Value) || IsCovered(areas[w.Key]))
+                .Where(w => !areas.TryGetValue(w.Key, out var area) || string.IsNullOrWhiteSpace(w.Value) || IsCovered(area))
                 .Select(s => s.Key)
                 .ToList();
 

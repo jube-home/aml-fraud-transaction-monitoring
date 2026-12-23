@@ -27,7 +27,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
     {
         public static double Ratio(double numerator, double denominator)
         {
-            return denominator == 0d ? double.NaN : numerator / denominator;
+            return denominator is 0d ? double.NaN : numerator / denominator;
         }
 
         public static void CheckBeta(double beta)
@@ -129,35 +129,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
         }
 
-        public static MulticlassMetricsResult Multiclass(int[][] matrix, string[] classes, double beta, double level,
-            KappaWeighting weighting, int topConfusions)
+        private static List<MulticlassClassRow> BuildPerClassRows(int[][] matrix, string[] classes, double beta,
+            int[] rowTotals, int[] columnTotals, int total)
         {
-            var k = classes.Length;
-            var rowTotals = new int[k];
-            var columnTotals = new int[k];
-            var total = 0;
-            var trace = 0;
-
-            for (var i = 0; i < k; i++)
-            {
-                for (var j = 0; j < k; j++)
-                {
-                    rowTotals[i] += matrix[i][j];
-                    columnTotals[j] += matrix[i][j];
-                    total += matrix[i][j];
-                }
-
-                trace += matrix[i][i];
-            }
-
-            if (total == 0)
-            {
-                throw new ArgumentException("The confusion matrix has no observations.");
-            }
-
             var perClass = new List<MulticlassClassRow>();
 
-            for (var c = 0; c < k; c++)
+            for (var c = 0; c < classes.Length; c++)
             {
                 var tp = matrix[c][c];
                 var fn = rowTotals[c] - tp;
@@ -185,6 +162,37 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     MatthewsCorrelation = binary.Mcc
                 });
             }
+
+            return perClass;
+        }
+
+        public static MulticlassMetricsResult Multiclass(int[][] matrix, string[] classes, double beta, double level,
+            KappaWeighting weighting, int topConfusions)
+        {
+            var k = classes.Length;
+            var rowTotals = new int[k];
+            var columnTotals = new int[k];
+            var total = 0;
+            var trace = 0;
+
+            for (var i = 0; i < k; i++)
+            {
+                for (var j = 0; j < k; j++)
+                {
+                    rowTotals[i] += matrix[i][j];
+                    columnTotals[j] += matrix[i][j];
+                    total += matrix[i][j];
+                }
+
+                trace += matrix[i][i];
+            }
+
+            if (total == 0)
+            {
+                throw new ArgumentException("The confusion matrix has no observations.");
+            }
+
+            var perClass = BuildPerClassRows(matrix, classes, beta, rowTotals, columnTotals, total);
 
             var macro = new MulticlassAverageRow
             {
@@ -232,7 +240,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
 
             var mccDenominator = Math.Sqrt((s * s - sumPredicted) * (s * s - sumActual));
-            var mcc = mccDenominator == 0d ? 0d : (trace * s - sumProducts) / mccDenominator;
+            var mcc = mccDenominator is 0d ? 0d : (trace * s - sumProducts) / mccDenominator;
 
             var kappa = double.NaN;
             var kappaSe = double.NaN;

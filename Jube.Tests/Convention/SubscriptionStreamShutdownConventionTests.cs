@@ -26,7 +26,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryStreamHeldOpenForASubscriberEndsWhenTheHostIsStopping()
         {
-            var streams = Directory.EnumerateFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App", "Endpoints"),
+            var streams = Directory.EnumerateFiles(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App", "Endpoints"),
                     "*.cs", SearchOption.AllDirectories)
                 .Select(File.ReadAllText)
                 .Where(text => text.Contains("registry.Track(", StringComparison.Ordinal))

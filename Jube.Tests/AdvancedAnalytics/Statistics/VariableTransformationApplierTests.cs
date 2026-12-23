@@ -53,8 +53,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             for (var i = 0; i < values.Length; i++)
             {
                 var actual = VariableTransformationApplier.ApplyNumeric(kind, parameters, values[i]);
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                var same = expected[i][0] == actual || (double.IsNaN(expected[i][0]) && double.IsNaN(actual));
+                var same = expected[i][0].Equals(actual) || (double.IsNaN(expected[i][0]) && double.IsNaN(actual));
                 same.Should().BeTrue($"value {values[i]} under {kind}");
             }
         }

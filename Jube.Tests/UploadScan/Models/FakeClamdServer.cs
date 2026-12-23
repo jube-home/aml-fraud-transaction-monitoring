@@ -94,7 +94,7 @@ namespace Jube.Test.UploadScan.Models
 
         private async Task<bool> ReadContentAsync(Stream stream, CancellationToken token)
         {
-            var content = new MemoryStream();
+            using var content = new MemoryStream();
             var prefix = new byte[4];
 
             while (true)

@@ -35,13 +35,7 @@ namespace Jube.Data.Query
         {
             var a = LinesOf(before);
             var b = LinesOf(after);
-            var start = 0;
-
-            while (start < a.Length && start < b.Length && a[start] == b[start])
-            {
-                start++;
-            }
-
+            var start = CommonPrefixLength(a, b);
             var endA = a.Length;
             var endB = b.Length;
 
@@ -53,19 +47,33 @@ namespace Jube.Data.Query
 
             var lines = new List<VersionDiffLine>();
 
-            for (var i = 0; i < start; i++)
-            {
-                lines.Add(new VersionDiffLine(Same, a[i]));
-            }
+            AddSame(lines, a, 0, start);
 
             lines.AddRange(Middle(a[start..endA], b[start..endB]));
 
-            for (var i = endA; i < a.Length; i++)
-            {
-                lines.Add(new VersionDiffLine(Same, a[i]));
-            }
+            AddSame(lines, a, endA, a.Length);
 
             return WithContext(lines);
+        }
+
+        private static int CommonPrefixLength(string[] a, string[] b)
+        {
+            var start = 0;
+
+            while (start < a.Length && start < b.Length && a[start] == b[start])
+            {
+                start++;
+            }
+
+            return start;
+        }
+
+        private static void AddSame(List<VersionDiffLine> lines, string[] source, int from, int to)
+        {
+            for (var i = from; i < to; i++)
+            {
+                lines.Add(new VersionDiffLine(Same, source[i]));
+            }
         }
 
         private static string[] LinesOf(string text)
@@ -86,18 +94,15 @@ namespace Jube.Data.Query
             }
 
             var width = b.Length + 1;
-            var table = new int[(a.Length + 1) * width];
+            var table = BuildTable(a, b, width);
 
-            for (var i = a.Length - 1; i >= 0; i--)
-            {
-                for (var j = b.Length - 1; j >= 0; j--)
-                {
-                    table[i * width + j] = a[i] == b[j]
-                        ? table[(i + 1) * width + j + 1] + 1
-                        : Math.Max(table[(i + 1) * width + j], table[i * width + j + 1]);
-                }
-            }
+            WalkTable(a, b, table, width, result);
 
+            return result;
+        }
+
+        private static void WalkTable(string[] a, string[] b, int[] table, int width, List<VersionDiffLine> result)
+        {
             var x = 0;
             var y = 0;
 
@@ -128,8 +133,23 @@ namespace Jube.Data.Query
             {
                 result.Add(new VersionDiffLine(Added, b[y++]));
             }
+        }
 
-            return result;
+        private static int[] BuildTable(string[] a, string[] b, int width)
+        {
+            var table = new int[(a.Length + 1) * width];
+
+            for (var i = a.Length - 1; i >= 0; i--)
+            {
+                for (var j = b.Length - 1; j >= 0; j--)
+                {
+                    table[i * width + j] = a[i] == b[j]
+                        ? table[(i + 1) * width + j + 1] + 1
+                        : Math.Max(table[(i + 1) * width + j], table[i * width + j + 1]);
+                }
+            }
+
+            return table;
         }
 
         private static List<VersionDiffLine> WithContext(List<VersionDiffLine> lines)

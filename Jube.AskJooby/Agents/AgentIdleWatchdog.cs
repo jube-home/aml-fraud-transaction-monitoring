@@ -83,7 +83,7 @@ namespace Jube.AskJooby.Agents
                     catch (OperationCanceledException)
                     {
                     }
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         _ = pending.Exception;
                     }

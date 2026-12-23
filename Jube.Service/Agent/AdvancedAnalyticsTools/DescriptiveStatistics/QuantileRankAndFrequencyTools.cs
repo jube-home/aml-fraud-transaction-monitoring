@@ -296,8 +296,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 {
                     var end = start;
 
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    while (end + 1 < order.Length && keys[order[end + 1]] == keys[order[start]])
+                    while (end + 1 < order.Length && keys[order[end + 1]].Equals(keys[order[start]]))
                     {
                         end++;
                     }

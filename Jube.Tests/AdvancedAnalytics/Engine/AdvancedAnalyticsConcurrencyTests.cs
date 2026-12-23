@@ -86,7 +86,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
                         results.Add(AdvancedAnalyticsExtensions.Recall([entityModel], guid,
                             JObject.Parse("{\"Field\":0.5}")));
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         failures.Add(ex);
                     }

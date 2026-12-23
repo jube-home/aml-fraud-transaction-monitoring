@@ -40,7 +40,7 @@ namespace Jube.App.Wire
             {
                 WireEndpointCatalogue.PayloadTypesOf(WireEndpointCatalogue.Map(failures));
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 failures.Add(exception.GetBaseException().Message);
             }

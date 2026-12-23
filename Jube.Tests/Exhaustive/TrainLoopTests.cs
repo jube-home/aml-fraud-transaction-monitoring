@@ -139,10 +139,10 @@ namespace Jube.Test.Exhaustive
             var (_, recorder) = await RunAsync(TrainSupport.Settings(3));
 
             // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var trial in recorder.TrialInstances)
+            foreach (var rows in recorder.TrialInstances.Select(trial =>
+                         recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
+                             .ToList()))
             {
-                var rows = recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
-                    .ToList();
                 rows.Should().NotBeEmpty();
                 rows[^1].Finalisation.Should().Be(1);
                 var exploration = rows.Where(r => r.Finalisation == 0).ToList();
@@ -161,10 +161,10 @@ namespace Jube.Test.Exhaustive
             var (_, recorder) = await RunAsync(settings);
 
             // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var trial in recorder.TrialInstances)
+            foreach (var rows in recorder.TrialInstances.Select(trial =>
+                         recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
+                             .ToList()))
             {
-                var rows = recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
-                    .ToList();
 
                 rows[^2].TrialsSinceImprovement.Should().Be(settings.TopologySinceImprovementLimit - 1);
                 rows[^1].TrialsSinceImprovement.Should().Be(settings.TopologySinceImprovementLimit);

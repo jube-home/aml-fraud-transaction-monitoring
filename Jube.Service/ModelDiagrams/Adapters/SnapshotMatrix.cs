@@ -70,7 +70,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
                 for (var r = 0; r < n; r++)
                 {
-                    if (r == c || a[r][c] == 0)
+                    if (r == c || a[r][c] is 0)
                     {
                         continue;
                     }

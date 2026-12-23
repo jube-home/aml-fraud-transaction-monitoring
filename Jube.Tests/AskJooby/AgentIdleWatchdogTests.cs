@@ -117,6 +117,7 @@ namespace Jube.Test.AskJooby
             await foreach (var _ in AgentIdleWatchdog.WithIdleTimeoutAsync(
                                StallsAsync, TimeSpan.FromMilliseconds(120)))
             {
+                continue;
             }
 
             cancelled.Task.IsCompletedSuccessfully.Should().BeTrue(
@@ -169,7 +170,7 @@ namespace Jube.Test.AskJooby
         [Fact]
         public async Task CallerCancellationStillPropagatesRatherThanBeingTreatedAsIdlenessAsync()
         {
-            var cts = new CancellationTokenSource();
+            using var cts = new CancellationTokenSource();
             var idle = false;
 
             await FluentActions.Awaiting(ActAsync).Should().ThrowAsync<OperationCanceledException>();

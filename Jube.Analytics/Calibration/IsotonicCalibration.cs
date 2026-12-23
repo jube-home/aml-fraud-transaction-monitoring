@@ -44,7 +44,7 @@ namespace Jube.Analytics.Calibration
                 throw new InvalidOperationException("Isotonic calibration needs at least one finite, weighted row.");
             }
 
-            if (x.Select(v => v).Distinct().Count() < 2)
+            if (x.Distinct().Count() < 2)
             {
                 throw new InvalidOperationException("Isotonic calibration needs scores that are not all equal.");
             }

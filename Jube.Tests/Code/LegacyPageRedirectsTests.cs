@@ -34,7 +34,7 @@ public sealed class LegacyPageRedirectsTests
 
     private static ClientRouteTable Routes()
     {
-        var file = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "wwwroot", ClientRouteTable.FileName);
+        var file = Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "wwwroot", ClientRouteTable.FileName);
 
         return ClientRouteTable.Parse(JsonSerializer.Deserialize<List<string>>(File.ReadAllText(file))!);
     }

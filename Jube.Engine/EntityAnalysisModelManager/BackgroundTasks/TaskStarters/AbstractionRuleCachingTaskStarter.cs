@@ -97,7 +97,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                                     if (record.DistinctFetchToDate.HasValue)
                                                     {
                                                         value.Dependencies.LastAbstractionRuleCache.Add(
-                                                            record.SearchKey ?? string.Empty,
+                                                            record.SearchKey,
                                                             record.DistinctFetchToDate.Value);
 
                                                         if (context.Services.Log.IsDebugEnabled)
@@ -155,7 +155,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                                             throw;
                                         }
-                                        catch (Exception ex)
+                                        catch (Exception ex) when (ex is not OutOfMemoryException)
                                         {
                                             try
                                             {
@@ -205,7 +205,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                 context.Services.Log.Info(
                                     $"Graceful Cancellation AbstractionRuleCachingAsync: has produced an error {ex}");
                             }
-                            catch (Exception ex)
+                            catch (Exception ex) when (ex is not OutOfMemoryException)
                             {
                                 run.Failed(ex);
                                 context.Services.Log.Error($"AbstractionRuleCachingAsync: Error outside of loop {ex}");

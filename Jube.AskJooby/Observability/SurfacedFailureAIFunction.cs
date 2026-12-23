@@ -36,7 +36,7 @@ namespace Jube.AskJooby.Observability
             {
                 throw;
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return new ToolInvocationFailure(Name, Describe(exception));
             }

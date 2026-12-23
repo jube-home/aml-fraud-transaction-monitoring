@@ -43,13 +43,11 @@ namespace Jube.Parser
                             return true;
                         }
                     }
-                    else if (s.StartsWith("&H", StringComparison.OrdinalIgnoreCase))
+                    else if (s.StartsWith("&H", StringComparison.OrdinalIgnoreCase) &&
+                             long.TryParse(s.AsSpan("&H".Length), NumberStyles.AllowHexSpecifier,
+                                 provider, out _))
                     {
-                        if (long.TryParse(s.AsSpan("&H".Length), NumberStyles.AllowHexSpecifier,
-                                provider, out _))
-                        {
-                            return true;
-                        }
+                        return true;
                     }
 
                     break;

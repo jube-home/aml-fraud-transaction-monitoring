@@ -56,14 +56,14 @@ namespace Jube.Data.Repository
         {
             var query = dbContext.DockerContainerMetric.AsQueryable();
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.OccurredDate >= from.Value);
+                query = query.Where(w => w.OccurredDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.OccurredDate <= to.Value);
+                query = query.Where(w => w.OccurredDate <= toValue);
             }
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -77,9 +77,9 @@ namespace Jube.Data.Repository
                     (w.Status != null && w.Status.ToLower().Contains(lowerSearch)));
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

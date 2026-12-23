@@ -350,8 +350,7 @@ namespace Jube.Test.Exhaustive
                 JObject.Parse("{\"Payload.Country=US\":{\"a\":1}}")).Should().BeTrue();
 
             Inputs(model, "{\"Abstraction.A\":0,\"Payload.Country=US\":1}").Skip(1).Should()
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                .OnlyContain(v => v == 0 || v == 1);
+                .OnlyContain(v => v.Equals(0) || v.Equals(1));
         }
 
         [Fact]

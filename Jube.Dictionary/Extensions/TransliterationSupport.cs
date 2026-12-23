@@ -69,10 +69,8 @@ namespace Jube.Dictionary.Extensions
         {
             var builder = new StringBuilder(value.Length);
 
-            foreach (var character in value)
+            foreach (var lower in value.Select(character => char.ToLowerInvariant(character)))
             {
-                var lower = char.ToLowerInvariant(character);
-
                 if (leetspeak.TryGetValue(lower, out var digit))
                 {
                     builder.Append(digit);

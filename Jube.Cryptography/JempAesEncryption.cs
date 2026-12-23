@@ -90,7 +90,7 @@ namespace Jube.Cryptography
 
                 return result;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidEncryptionException(ex.Message);
             }
@@ -117,7 +117,7 @@ namespace Jube.Cryptography
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidDecryptionException(ex.Message);
             }
@@ -144,7 +144,7 @@ namespace Jube.Cryptography
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidDecryptionException(ex.Message);
             }
@@ -165,7 +165,7 @@ namespace Jube.Cryptography
                 header = CreateHeader();
                 key = DeriveKey(password, header);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidEncryptionException(ex.Message);
             }
@@ -189,7 +189,7 @@ namespace Jube.Cryptography
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidDecryptionException(ex.Message);
             }

@@ -63,7 +63,7 @@ namespace Jube.Test.Exhaustive
                 return;
             }
 
-            var (header, rows) = ReadCsv(Path.Combine(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"));
+            var (header, rows) = ReadCsv(Path.Join(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"));
             var columnIndex = header.Select((name, index) => (name, index)).ToDictionary(t => t.name, t => t.index);
             var dependentIndex = columnIndex["Dependent"];
 
@@ -91,15 +91,15 @@ namespace Jube.Test.Exhaustive
                 sb.AppendLine(string.Join(",", fields));
             }
 
-            File.WriteAllText(Path.Combine(dir, FileName), sb.ToString());
+            File.WriteAllText(Path.Join(dir, FileName), sb.ToString());
         }
 
         [Fact]
         public void TheCommittedFileIsRowAlignedWithMockCsvAndEveryCategoryIsAKnownLabel()
         {
-            var (mockHeader, mockRows) = ReadCsv(Path.Combine(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"));
+            var (mockHeader, mockRows) = ReadCsv(Path.Join(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"));
 
-            var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Exhaustive", FileName))
+            var lines = File.ReadAllLines(Path.Join(AppContext.BaseDirectory, "Exhaustive", FileName))
                 .Where(l => !string.IsNullOrWhiteSpace(l)).ToArray();
 
             var header = lines[0].Split(',');
@@ -126,7 +126,7 @@ namespace Jube.Test.Exhaustive
         [Fact]
         public void EveryCategoricalColumnUsesEveryOneOfItsLabelsAtLeastOnce()
         {
-            var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Exhaustive", FileName))
+            var lines = File.ReadAllLines(Path.Join(AppContext.BaseDirectory, "Exhaustive", FileName))
                 .Where(l => !string.IsNullOrWhiteSpace(l)).ToArray();
 
             var body = lines.Skip(1).Select(l => l.Split(',')).ToArray();

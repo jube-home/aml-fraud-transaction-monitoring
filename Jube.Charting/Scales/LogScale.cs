@@ -23,7 +23,7 @@ namespace Jube.Charting.Scales
 
         public LogScale(double domainMin, double domainMax, double rangeStart, double rangeEnd)
         {
-            if (!(domainMin > 0) || !(domainMax > 0) || !double.IsFinite(domainMin) || !double.IsFinite(domainMax))
+            if (domainMin is not > 0 || domainMax is not > 0 || !double.IsFinite(domainMin) || !double.IsFinite(domainMax))
             {
                 throw new ChartSpecificationException("A log scale needs a positive finite domain.");
             }
@@ -49,7 +49,7 @@ namespace Jube.Charting.Scales
 
         public double Map(double value)
         {
-            if (!(value > 0) || double.IsInfinity(value))
+            if (value is not > 0 || double.IsInfinity(value))
             {
                 return double.NaN;
             }

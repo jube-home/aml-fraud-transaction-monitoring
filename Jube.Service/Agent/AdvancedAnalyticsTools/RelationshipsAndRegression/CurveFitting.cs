@@ -35,7 +35,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     nameof(x));
             }
 
-            if (definition.RequiresPositiveX && x.Any(v => !(v > 0)))
+            if (definition.RequiresPositiveX && x.Any(v => v is not > 0))
             {
                 throw new ArgumentException(
                     $"The {definition.Family} curve needs every x greater than 0. Remove or shift the non-positive values.",
@@ -47,7 +47,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 throw new ArgumentException($"The {definition.Family} curve needs every x to be 0 or more.", nameof(x));
             }
 
-            if (!(x.Max() > x.Min()))
+            if ((x.Max() > x.Min()) is false)
             {
                 throw new ArgumentException("x is constant, so no curve can be fitted.", nameof(x));
             }
@@ -82,7 +82,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 new NonlinearLeastSquares(regression, solver) { ComputeStandardErrors = false }.Learn(inputs, y);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 throw new ArgumentException(
                     $"The {definition.Family} curve could not be fitted from the starting values {string.Join(", ", initial.Select(v => v.ToString("0.####", CultureInfo.CurrentCulture)))}: the search produced non-finite numbers. Try different startValues or another family.",
@@ -144,7 +144,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     inverse = null;
                 }
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 inverse = null;
             }
@@ -181,7 +181,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 .Max();
 
             var scale = Math.Sqrt(rss) * Math.Sqrt(normal.Select((r, a) => r[a]).Max());
-            var converged = rss == 0 || gradientNorm <= 1e-5 * Math.Max(scale, 1e-300);
+            var converged = rss is 0 || gradientNorm <= 1e-5 * Math.Max(scale, 1e-300);
 
             if (!converged)
             {
@@ -210,7 +210,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 throw new ArgumentException("predictAt must contain finite numbers only.", nameof(predictAt));
             }
 
-            if (definition.RequiresPositiveX && predictAt.Any(v => !(v > 0)))
+            if (definition.RequiresPositiveX && predictAt.Any(v => v is not > 0))
             {
                 throw new ArgumentException(
                     $"The {definition.Family} curve needs every predictAt value greater than 0.",

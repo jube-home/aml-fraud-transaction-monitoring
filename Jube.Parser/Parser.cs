@@ -318,12 +318,9 @@ namespace Jube.Parser
                 return;
             }
 
-            foreach (var name in EvalExpressionRegistry.Entries.Keys)
+            foreach (var name in EvalExpressionRegistry.Entries.Keys.Where(name => !this.ruleScriptTokens.Contains(name)))
             {
-                if (!this.ruleScriptTokens.Contains(name))
-                {
-                    this.ruleScriptTokens.Add(name);
-                }
+                this.ruleScriptTokens.Add(name);
             }
         }
 
@@ -524,7 +521,7 @@ namespace Jube.Parser
                                     var permissionTokensCount = ruleScriptToken.Split(" ".ToCharArray()).Length;
                                     //Find out how many tokens exist inside this token.
 
-                                    var testToken = "";
+                                    var testTokenBuilder = new StringBuilder();
                                     int f;
 
                                     //This joins up the token for matching based on the next number of tokens
@@ -532,17 +529,19 @@ namespace Jube.Parser
                                     {
                                         if (f > 0)
                                         {
-                                            testToken += " ";
+                                            testTokenBuilder.Append(' ');
                                         }
 
                                         var extend = j + f; //We are adding the tokens that come after.
 
                                         if (extend < tokens.Length)
                                         {
-                                            testToken += tokens[extend];
+                                            testTokenBuilder.Append(tokens[extend]);
                                         }
                                         //A new test token has been constructed, for example, End If
                                     }
+
+                                    var testToken = testTokenBuilder.ToString();
 
                                     if (string.Equals(ruleScriptToken, testToken,
                                             StringComparison.OrdinalIgnoreCase))
@@ -629,7 +628,7 @@ namespace Jube.Parser
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsInfoEnabled)
                 {
@@ -1095,7 +1094,7 @@ namespace Jube.Parser
 
                 foreach (var t in tokens)
                 {
-                    var replaceString = string.Empty;
+                    var replaceBuilder = new StringBuilder();
                     var findString = string.Empty;
 
                     if (specialTokens.Contains(t, StringComparer.OrdinalIgnoreCase))
@@ -1128,7 +1127,8 @@ namespace Jube.Parser
                                 if (EntityAnalysisModelRequestXPaths != null ||
                                     EntityAnalysisModelInlineScriptProperties != null)
                                 {
-                                    if (EntityAnalysisModelRequestXPaths.TryGetValue(elements[k], out var value))
+                                    if (EntityAnalysisModelRequestXPaths != null &&
+                                        EntityAnalysisModelRequestXPaths.TryGetValue(elements[k], out var value))
                                     {
                                         if (!EntityAnalysisModelRequestXPaths[elements[k]].Cache &&
                                             showOnlyCacheForPayload)
@@ -1235,7 +1235,8 @@ namespace Jube.Parser
                                             }
                                         }
                                     }
-                                    else if (EntityAnalysisModelInlineScriptProperties.TryGetValue(elements[k],
+                                    else if (EntityAnalysisModelInlineScriptProperties != null &&
+                                             EntityAnalysisModelInlineScriptProperties.TryGetValue(elements[k],
                                                  out var inlineScriptPropertyType))
                                     {
                                         asFunction = inlineScriptPropertyType switch
@@ -1313,189 +1314,165 @@ namespace Jube.Parser
                                     parsedRule.SelectedPayloadData.Add(elements[k], selectedPayloadData);
                                 }
 
-                                replaceString = replaceString + "Data(\"" + elements[k] + "\")." + asFunction;
+                                replaceBuilder.Append("Data(\"" + elements[k] + "\")." + asFunction);
                             }
                             else if (string.Equals("TTLCounter", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsTtlCounters != null)
+                                if (EntityAnalysisModelsTtlCounters != null && EntityAnalysisModelsTtlCounters.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsTtlCounters.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: TTL Counter does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: TTL Counter does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "TTLCounter(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("TTLCounter(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("abstraction", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsAbstractionRule != null)
+                                if (EntityAnalysisModelsAbstractionRule != null && EntityAnalysisModelsAbstractionRule.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsAbstractionRule.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Abstraction does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Abstraction does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "Abstraction(\"" + elements[k] +
-                                                "\")";
+                                replaceBuilder.Append("Abstraction(\"" + elements[k] +
+                                                "\")");
                             }
                             else if (string.Equals("dictionary", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsDictionaries != null)
+                                if (EntityAnalysisModelsDictionaries != null && EntityAnalysisModelsDictionaries.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsDictionaries.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "KVP(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("KVP(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("Sanction", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsSanctions != null)
+                                if (EntityAnalysisModelsSanctions != null && EntityAnalysisModelsSanctions.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsSanctions.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Sanction does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Sanction does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "Sanctions.GetValueOrThrow(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("Sanctions.GetValueOrThrow(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("abstractionCalculation", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelAbstractionCalculations != null)
+                                if (EntityAnalysisModelAbstractionCalculations != null && EntityAnalysisModelAbstractionCalculations.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelAbstractionCalculations.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Abstraction calculation does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Abstraction calculation does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "Calculation(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("Calculation(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("exhaustiveAdaptation", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsExhaustiveAdaptations != null)
+                                if (EntityAnalysisModelsExhaustiveAdaptations != null && EntityAnalysisModelsExhaustiveAdaptations.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsExhaustiveAdaptations.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Exhaustive adaptation does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Exhaustive adaptation does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "ExhaustiveAdaptation(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("ExhaustiveAdaptation(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("advancedAnalyticsAdaptation", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsAdvancedAnalyticsAdaptations != null)
+                                if (EntityAnalysisModelsAdvancedAnalyticsAdaptations != null && EntityAnalysisModelsAdvancedAnalyticsAdaptations.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsAdvancedAnalyticsAdaptations.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Advanced analytics adaptation does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Advanced analytics adaptation does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "AdvancedAnalyticsAdaptation(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("AdvancedAnalyticsAdaptation(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("Graph", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsGraph != null)
+                                if (EntityAnalysisModelsGraph != null && EntityAnalysisModelsGraph.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsGraph.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Graph entity does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Graph entity does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
                                 if (elements.Length > k + 1)
@@ -1516,13 +1493,13 @@ namespace Jube.Parser
                                         parsedRule.ErrorSpans.Add(errorSpan);
                                     }
 
-                                    replaceString = GraphEntityMembers.IsMethod(member)
-                                        ? replaceString + "Graph(\"" + elements[k] + "\")?." + member
-                                        : replaceString + "(Graph(\"" + elements[k] + "\")?." + member + ")";
+                                    replaceBuilder.Append(GraphEntityMembers.IsMethod(member)
+                                        ? "Graph(\"" + elements[k] + "\")?." + member
+                                        : "(Graph(\"" + elements[k] + "\")?." + member + ")");
                                 }
                                 else
                                 {
-                                    replaceString = replaceString + "Graph(\"" + elements[k] + "\")";
+                                    replaceBuilder.Append("Graph(\"" + elements[k] + "\")");
                                 }
 
                                 replaceKey = findString;
@@ -1532,20 +1509,17 @@ namespace Jube.Parser
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsSvirfd != null)
+                                if (EntityAnalysisModelsSvirfd != null && EntityAnalysisModelsSvirfd.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsSvirfd.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Svirfd entry does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Svirfd entry does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
                                 var svirfdEntity = "Svirfd(\"" + elements[k] + "\")";
@@ -1570,19 +1544,19 @@ namespace Jube.Parser
 
                                     if (SvirfdMembers.IsMethod(memberPath))
                                     {
-                                        replaceString = replaceString + svirfdEntity + "?." + memberPath;
+                                        replaceBuilder.Append(svirfdEntity + "?." + memberPath);
                                     }
                                     else
                                     {
                                         var chain = string.Join("?.",
                                             memberPath.Split('.').Select(SvirfdMembers.VisualBasicSegment));
 
-                                        replaceString = replaceString + "(" + svirfdEntity + "?." + chain + ")";
+                                        replaceBuilder.Append("(" + svirfdEntity + "?." + chain + ")");
                                     }
                                 }
                                 else
                                 {
-                                    replaceString += svirfdEntity;
+                                    replaceBuilder.Append(svirfdEntity);
                                 }
 
                                 replaceKey = findString;
@@ -1592,23 +1566,20 @@ namespace Jube.Parser
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsHttpAdaptations != null)
+                                if (EntityAnalysisModelsHttpAdaptations != null && EntityAnalysisModelsHttpAdaptations.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsHttpAdaptations.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: HTTP adaptation does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: HTTP adaptation does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "(HTTPAdaptation(\"" + elements[k] + "\")?.Value)";
+                                replaceBuilder.Append("(HTTPAdaptation(\"" + elements[k] + "\")?.Value)");
                             }
 
                             else if (string.Equals("list", firstString,
@@ -1616,23 +1587,20 @@ namespace Jube.Parser
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsLists != null)
+                                if (EntityAnalysisModelsLists != null && EntityAnalysisModelsLists.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsLists.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: List does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: List does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "List(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("List(\"" + elements[k] + "\")");
                             }
 
                             else if (string.Equals("Activation", firstString,
@@ -1640,52 +1608,46 @@ namespace Jube.Parser
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsActivationRules != null)
+                                if (EntityAnalysisModelsActivationRules != null && EntityAnalysisModelsActivationRules.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsActivationRules.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Activation Rule does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Activation Rule does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "Activation.Contains(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("Activation.Contains(\"" + elements[k] + "\")");
                             }
                             else if (string.Equals("ThresholdBreach", firstString,
                                          StringComparison.OrdinalIgnoreCase))
                             {
                                 findString = firstString + "." + elements[k];
 
-                                if (EntityAnalysisModelsThresholdBreaches != null)
+                                if (EntityAnalysisModelsThresholdBreaches != null && EntityAnalysisModelsThresholdBreaches.All(w => w != elements[k]))
                                 {
-                                    if (EntityAnalysisModelsThresholdBreaches.All(w => w != elements[k]))
+                                    var errorSpan = new ErrorSpan
                                     {
-                                        var errorSpan = new ErrorSpan
-                                        {
-                                            Message =
-                                                $"Line {i + 1}: Score does not exist for {elements[k]}.",
-                                            Line = i,
-                                            Column = ColumnOf(originalLine, findString),
-                                            EndColumn = EndColumnOf(originalLine, findString)
-                                        };
-                                        parsedRule.ErrorSpans.Add(errorSpan);
-                                    }
+                                        Message =
+                                            $"Line {i + 1}: Score does not exist for {elements[k]}.",
+                                        Line = i,
+                                        Column = ColumnOf(originalLine, findString),
+                                        EndColumn = EndColumnOf(originalLine, findString)
+                                    };
+                                    parsedRule.ErrorSpans.Add(errorSpan);
                                 }
 
-                                replaceString = replaceString + "ThresholdBreach.Contains(\"" + elements[k] + "\")";
+                                replaceBuilder.Append("ThresholdBreach.Contains(\"" + elements[k] + "\")");
                             }
 
                             else
                             {
                                 findString = firstString + "." + elements[k];
-                                replaceString = replaceString + firstString + "." + elements[k];
+                                replaceBuilder.Append(firstString + "." + elements[k]);
                             }
                         }
                         else
@@ -1701,7 +1663,7 @@ namespace Jube.Parser
 
                     RuleReference.TryAdd(parsedRule.References, elements[0], elements[1], i);
 
-                    dictionaryFindReplace.TryAdd(replaceKey, replaceString);
+                    dictionaryFindReplace.TryAdd(replaceKey, replaceBuilder.ToString());
                 }
 
                 var tracked = new TrackedLine(lines[i]);

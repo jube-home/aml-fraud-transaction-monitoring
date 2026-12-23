@@ -69,8 +69,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 deviations[j] = Math.Sqrt(variance);
 
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (observed[0] == observed[^1])
+                if (observed[0].Equals(observed[^1]))
                 {
                     constants.Add(j);
                 }

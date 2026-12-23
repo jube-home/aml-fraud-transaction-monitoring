@@ -22,7 +22,7 @@ namespace Jube.Service.RegulatoryReport
         public static ReportProfile Load(string directory)
         {
             var root = Path.GetFullPath(directory);
-            var file = Path.Combine(root, ProfileFile);
+            var file = Path.Join(root, ProfileFile);
 
             if (!File.Exists(file))
             {
@@ -72,7 +72,7 @@ namespace Jube.Service.RegulatoryReport
 
         private static string ReadInside(string root, string relative)
         {
-            var path = Path.GetFullPath(Path.Combine(root, relative));
+            var path = Path.GetFullPath(Path.Join(root, relative));
 
             if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             {

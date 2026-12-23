@@ -72,12 +72,9 @@ namespace Jube.Test.Analytics
             var labels = Labels(1000, 100);
             var split = DataSplit.Split(labels, 0.6, 0.2, 0.2, 5);
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            split.Train.Count(i => labels[i] == 1).Should().Be(60);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            split.Validation.Count(i => labels[i] == 1).Should().Be(20);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            split.Test.Count(i => labels[i] == 1).Should().Be(20);
+            split.Train.Count(i => labels[i] is 1).Should().Be(60);
+            split.Validation.Count(i => labels[i] is 1).Should().Be(20);
+            split.Test.Count(i => labels[i] is 1).Should().Be(20);
         }
 
         [Fact]

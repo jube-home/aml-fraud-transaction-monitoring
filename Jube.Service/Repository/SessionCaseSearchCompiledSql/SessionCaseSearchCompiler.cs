@@ -184,7 +184,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
                     model.Prepared = 1;
                 }
-                catch (Exception e)
+                catch (Exception e) when (e is not OutOfMemoryException)
                 {
                     model.Prepared = 0;
                     log.Info("SessionCaseSearchCompiledSql: the compiled SQL could not be prepared: " + e.Message);

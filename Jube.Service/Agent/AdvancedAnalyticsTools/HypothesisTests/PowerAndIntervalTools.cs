@@ -278,7 +278,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             for (var candidate = n / 2; candidate >= 1; candidate--)
             {
-                if (!(binomial.DistributionFunction(candidate - 1) <= tail))
+                if ((binomial.DistributionFunction(candidate - 1) <= tail) is false)
                 {
                     continue;
                 }

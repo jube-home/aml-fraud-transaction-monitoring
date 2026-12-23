@@ -137,7 +137,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 log.Info(
                     $"Json to Context Extractor: Entity {model.Instance.Id}: extracted entry via {model.References.EntryXPath}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -155,7 +155,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 log.Info(
                     $"Json to Context Extractor: Entity {model.Instance.Id}: extracted reference date {referenceDateValue}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -318,7 +318,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         return false;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 json.TrySelectToString(xPath.XPath, out var value);
 
@@ -507,7 +507,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         $"Json to Context Extractor: {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} processed field {xPath.Name} of type {xPath.DataTypeId}");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsInfoEnabled)
                 {

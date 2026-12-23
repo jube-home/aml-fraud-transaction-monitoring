@@ -33,9 +33,12 @@ namespace Jube.Data.Helpers
                 return true;
             }
 
-            return sortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase)
-                ? false
-                : throw new SortNotRecognisedException("sortDirection", sortDirection, "it is 'asc' or 'desc'");
+            if (!sortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new SortNotRecognisedException("sortDirection", sortDirection, "it is 'asc' or 'desc'");
+            }
+
+            return false;
         }
 
         public static SortNotRecognisedException NotAColumn(string sortField)

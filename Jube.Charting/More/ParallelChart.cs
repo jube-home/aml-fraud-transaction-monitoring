@@ -293,7 +293,7 @@ namespace Jube.Charting.More
             var lo = d.Domain?.Min ?? (extent.Any ? extent.Min : 0);
             var hi = d.Domain?.Max ?? (extent.Any ? extent.Max : 1);
 
-            if (!(hi > lo))
+            if ((hi > lo) is false)
             {
                 lo -= 1;
                 hi += 1;

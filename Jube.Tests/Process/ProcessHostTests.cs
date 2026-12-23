@@ -820,10 +820,9 @@ namespace Jube.Test.Process
                     .Be(1);
             }
 
-            foreach (var area in new[] { "ProcessTask", "ProcessInstance", "ProcessSearch" })
+            foreach (var change in new[] { "ProcessTask", "ProcessInstance", "ProcessSearch" }
+                         .Select(area => bus.Of(area).Should().ContainSingle().Which))
             {
-                var change = bus.Of(area).Should().ContainSingle().Which;
-
                 change.TenantRegistryId.Should().Be(tenant);
                 change.EntityId.Should().Be(4812);
             }

@@ -47,12 +47,9 @@ namespace Jube.Engine.Observability
         {
             var refreshed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var name in names)
+            foreach (var name in names.Where(w => !string.IsNullOrEmpty(w)))
             {
-                if (!string.IsNullOrEmpty(name))
-                {
-                    refreshed.Add(name);
-                }
+                refreshed.Add(name);
             }
 
             excludedNames = refreshed;
@@ -91,7 +88,7 @@ namespace Jube.Engine.Observability
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run?.Failed(ex);
                     run?.Dispose();

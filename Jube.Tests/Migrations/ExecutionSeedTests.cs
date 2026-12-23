@@ -65,7 +65,7 @@ namespace Jube.Test.Migrations
 
         private static JObject Capture()
         {
-            return JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), CapturePath)));
+            return JObject.Parse(File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), CapturePath)));
         }
 
         private static JArray Rows(string feature, string table)
@@ -76,7 +76,7 @@ namespace Jube.Test.Migrations
         private static JArray ReplayRows(string table)
         {
             var capture =
-                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), ReplayCapturePath)));
+                JObject.Parse(File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), ReplayCapturePath)));
 
             return (JArray)capture["features"]!["AgentReplays"]![table]!;
         }
@@ -84,7 +84,7 @@ namespace Jube.Test.Migrations
         private static JArray ConfigurationRows(string feature, string table)
         {
             var capture =
-                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(),
+                JObject.Parse(File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(),
                     ConfigurationCapturePath)));
 
             return (JArray)capture["features"]![feature]![table]!;
@@ -93,7 +93,7 @@ namespace Jube.Test.Migrations
         private static JArray EngineRows(string feature, string table)
         {
             var capture =
-                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), EngineCapturePath)));
+                JObject.Parse(File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), EngineCapturePath)));
 
             return (JArray)capture["features"]![feature]![table]!;
         }
@@ -101,7 +101,7 @@ namespace Jube.Test.Migrations
         private static JArray CaseAiRows(string feature, string table)
         {
             var capture =
-                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), CaseAiCapturePath)));
+                JObject.Parse(File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), CaseAiCapturePath)));
 
             return (JArray)capture["features"]![feature]![table]!;
         }
@@ -124,7 +124,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public void TheCataloguePageNamesTheCaptureAndTheMigrationItDescribes()
         {
-            var catalogue = File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), CataloguePath));
+            var catalogue = File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), CataloguePath));
 
             catalogue.Should().Contain(CapturePath);
             catalogue.Should().Contain("SeedDemonstrationFromExecution");
@@ -177,8 +177,7 @@ namespace Jube.Test.Migrations
             var ranges = EngineRows("ResponseElevationRanges", "EntityAnalysisModelResponseElevationRange");
 
             watched.Should().Contain(w => w["PreviousLatitude"]!.Type != JTokenType.Null
-                                          // ReSharper disable once CompareOfFloatsByEqualityOperator
-                                          && w["PreviousLatitude"]!.Value<double>() != w["Latitude"]!.Value<double>(),
+                                          && !w["PreviousLatitude"]!.Value<double>().Equals(w["Latitude"]!.Value<double>()),
                 "the capture holds an activation whose key had moved");
             ranges.Should().Contain(r => r["Hold"]!.Value<int>() == 1).And
                 .Contain(r => r["Decline"]!.Value<int>() == 1);
@@ -191,9 +190,8 @@ namespace Jube.Test.Migrations
             (await CountAsync(
                     "\"ActivationWatcher\" where \"PreviousLatitude\" is not null and \"PreviousLatitude\" <> \"Latitude\""))
                 .Should().BeGreaterThanOrEqualTo(watched.Count(w => w["PreviousLatitude"]!.Type != JTokenType.Null
-                                                                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                                                                    && w["PreviousLatitude"]!.Value<double>() !=
-                                                                    w["Latitude"]!.Value<double>()));
+                                                                    && !w["PreviousLatitude"]!.Value<double>().Equals(
+                                                                        w["Latitude"]!.Value<double>())));
 
             foreach (var range in ranges)
             {
@@ -358,9 +356,8 @@ namespace Jube.Test.Migrations
 
             var results = ReplayRows("CaseAgentReplayResult");
 
-            foreach (var replay in Replays())
+            foreach (var guid in Replays().Select(replay => replay["Guid"]!.Value<string>()))
             {
-                var guid = replay["Guid"]!.Value<string>();
                 var captured = results.Count(r => r["ReplayGuid"]!.Value<string>() == guid);
                 var scored = results.Count(r => r["ReplayGuid"]!.Value<string>() == guid
                                                 && r["RecommendedOutcomeId"]!.Type != JTokenType.Null);

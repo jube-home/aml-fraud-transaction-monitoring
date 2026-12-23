@@ -40,7 +40,7 @@ namespace Jube.Service.Query.FirstResponder
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 failed = true;
                 timedOut = limit.IsCancellationRequested;

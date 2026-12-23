@@ -68,31 +68,24 @@ namespace Jube.Engine.Exhaustive.Algorithms
                 predicted[i] = predictedValue;
                 actual[i] = actualValue;
 
-                if (Math.Abs(predictedValue - dependent[i][0]) < 0.0001)
-                {
-                    correct[i] = 1;
-                }
-                else
-                {
-                    correct[i] = 0;
-                }
+                correct[i] = Math.Abs(predictedValue - dependent[i][0]) < 0.0001 ? 1 : 0;
 
                 if ((Math.Abs(actualValue - 1) < 0.0001) && (Math.Abs(predictedValue - 1) < 0.0001))
                 {
                     Tp += 1;
                 }
 
-                if ((actualValue == 0) & (predictedValue == 0))
+                if ((actualValue is 0) & (predictedValue is 0))
                 {
                     Tn += 1;
                 }
 
-                if ((Math.Abs(predictedValue - 1) < 0.0001) & (actualValue == 0))
+                if ((Math.Abs(predictedValue - 1) < 0.0001) & (actualValue is 0))
                 {
                     Fp += 1;
                 }
 
-                if ((predictedValue == 0) && (Math.Abs(actualValue - 1) < 0.0001))
+                if ((predictedValue is 0) && (Math.Abs(actualValue - 1) < 0.0001))
                 {
                     Fn += 1;
                 }
@@ -181,7 +174,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
                 varianceY += dy * dy;
             }
 
-            if (varianceX == 0 || varianceY == 0)
+            if (varianceX is 0 || varianceY is 0)
             {
                 return 0;
             }

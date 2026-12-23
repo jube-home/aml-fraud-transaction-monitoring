@@ -237,12 +237,12 @@ namespace Jube.Test.Repository
             {
                 await dbContext.InsertWithInt64IdentityAsync(duplicate);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 thrown = ex;
             }
 
-            thrown.Should().NotBeNull();
+            (thrown is null).Should().BeFalse();
             thrown!.ToString().Should().Contain("23505");
         }
     }

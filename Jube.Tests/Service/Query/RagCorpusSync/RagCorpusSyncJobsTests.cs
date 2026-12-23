@@ -141,7 +141,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             using var corpus = new SyntheticRagCorpus();
             var registry = new BackgroundJobRegistry();
 
-            await RunToEndAsync(scenario, System.IO.Path.Combine(corpus.Directory, "nowhere"), true, registry);
+            await RunToEndAsync(scenario, System.IO.Path.Join(corpus.Directory, "nowhere"), true, registry);
 
             var sample = registry.Find("RagCorpusSyncJobs:Sync")!.Sample();
 

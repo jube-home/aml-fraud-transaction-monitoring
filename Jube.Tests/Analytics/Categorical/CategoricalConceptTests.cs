@@ -165,7 +165,7 @@ namespace Jube.Test.Analytics.Categorical
             encoder.Encode("NG", after);
 
             encoder.HasOther.Should().BeFalse();
-            unseen.Should().OnlyContain(v => v == 0);
+            unseen.Should().OnlyContain(v => v.Equals(0));
             after.Should().Equal(before);
         }
 

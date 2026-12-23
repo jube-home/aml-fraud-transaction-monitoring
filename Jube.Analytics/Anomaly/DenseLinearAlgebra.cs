@@ -54,7 +54,7 @@ namespace Jube.Analytics.Anomaly
                 {
                     var ca = centred[a];
 
-                    if (ca == 0d)
+                    if (ca is 0d)
                     {
                         continue;
                     }
@@ -96,7 +96,7 @@ namespace Jube.Analytics.Anomaly
 
                     if (i == j)
                     {
-                        if (!(sum > 1e-12))
+                        if (sum is not > 1e-12)
                         {
                             return null;
                         }
@@ -185,7 +185,7 @@ namespace Jube.Analytics.Anomaly
                         }
 
                         var theta = (a[q, q] - a[p, p]) / (2d * a[p, q]);
-                        var t = Math.Sign(theta == 0 ? 1 : theta) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1d));
+                        var t = Math.Sign(theta is 0 ? 1 : theta) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1d));
                         var c = 1d / Math.Sqrt(t * t + 1d);
                         var s = t * c;
 

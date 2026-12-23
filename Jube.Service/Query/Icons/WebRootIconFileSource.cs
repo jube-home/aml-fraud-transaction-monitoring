@@ -19,7 +19,7 @@ namespace Jube.Service.Query.Icons
     {
         public IEnumerable<string> GetFileNames()
         {
-            var directoryPath = Path.Combine(webRootPath, "icons");
+            var directoryPath = Path.Join(webRootPath, "icons");
 
             return Directory.GetFiles(directoryPath).Select(file => Path.GetFileName(file));
         }

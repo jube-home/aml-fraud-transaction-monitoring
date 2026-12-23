@@ -69,7 +69,7 @@ namespace Jube.App.Wire
             {
                 return Activator.CreateInstance(type);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return null;
             }
@@ -98,7 +98,7 @@ namespace Jube.App.Wire
 
         private static object Real(double value)
         {
-            return value != 0 && double.IsFinite(value) ? value : null;
+            return value is not 0 && double.IsFinite(value) ? value : null;
         }
 
         private static object Whole(long value)

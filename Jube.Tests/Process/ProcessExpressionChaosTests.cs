@@ -44,7 +44,7 @@ namespace Jube.Test.Process
             {
                 return await Task.Run(action).WaitAsync(hang);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 throw new InvalidOperationException(
                     $"Iteration {iteration} raised {exception.GetType().Name} for {ProcessChaos.Escaped(input)}",
@@ -80,8 +80,7 @@ namespace Jube.Test.Process
                 var input = chaos.Input();
                 var tree = await BoundedAsync(() => Parse(input), iteration, input);
 
-                tree.Should().Match<ExpressionNode?>(t => t != null == ConditionOracle.Accepts(input),
-                    Context(iteration, input));
+                (tree is not null).Should().Be(ConditionOracle.Accepts(input), Context(iteration, input));
 
                 if (tree is null)
                 {

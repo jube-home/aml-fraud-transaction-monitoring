@@ -69,7 +69,9 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
             var model = IngestionModel.Create();
             var bytes = Encoding.UTF8.GetBytes(IngestionModel.Body);
 
-            var context = await Invoke.InvokeAsync(model, new MemoryStream(bytes), bytes.Length);
+            using var stream = new MemoryStream(bytes);
+
+            var context = await Invoke.InvokeAsync(model, stream, bytes.Length);
 
             context.EntityAnalysisModelInstanceEntryPayload.EntityInstanceEntryId.Should().Be("T-1");
             context.EntityAnalysisModelInstanceEntryPayload.ResponseJson.Should().NotBeNullOrEmpty();
@@ -81,7 +83,9 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
             var model = IngestionModel.Create();
             var before = DateTime.UtcNow;
 
-            var context = await Invoke.InvokeAsync(model, new MemoryStream());
+            using var empty = new MemoryStream();
+
+            var context = await Invoke.InvokeAsync(model, empty);
 
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             payload.EntityInstanceEntryId.Should().Be("");

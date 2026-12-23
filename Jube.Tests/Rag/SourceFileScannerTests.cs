@@ -26,7 +26,7 @@ namespace Jube.Test.Rag
     [Trait("Category", "Unit")]
     public sealed class SourceFileScannerTests : IDisposable
     {
-        private readonly string root = Path.Combine(Path.GetTempPath(), "chunker-tests-" + Guid.NewGuid());
+        private readonly string root = Path.Join(Path.GetTempPath(), "chunker-tests-" + Guid.NewGuid());
 
         public SourceFileScannerTests()
         {
@@ -43,7 +43,7 @@ namespace Jube.Test.Rag
 
         private void WriteFile(string relativePath, string content = "")
         {
-            var full = Path.Combine(root, relativePath);
+            var full = Path.Join(root, relativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllText(full, content);
         }

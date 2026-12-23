@@ -85,7 +85,7 @@ namespace Jube.Engine.InboundQueue
                     {
                         break;
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         run.Failed(ex);
                         log.Error("InboundQueue: the cycle failed; will try again.", ex);
@@ -196,7 +196,7 @@ namespace Jube.Engine.InboundQueue
 
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"InboundQueue: processing row {row.Id} failed.", ex);
                     await FailAsync(repository, row, "Exception " + ex.GetType().Name).ConfigureAwait(false);

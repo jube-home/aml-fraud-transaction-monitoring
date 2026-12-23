@@ -61,7 +61,7 @@ namespace Jube.Test.AdvancedAnalytics.RScript
         [Fact]
         public void TheCompose_FileRunsJubeRInternallyAndPublishesNoHostPort()
         {
-            var compose = File.ReadAllText(Path.Combine(RepositoryRoot(), "docker-compose.yml"));
+            var compose = File.ReadAllText(Path.Join(RepositoryRoot(), "docker-compose.yml"));
             var block = ServiceBlock(compose, "jube-r");
 
             block.Should().Contain("context: ./Jube.R", "the image must be built from the R server's own folder");
@@ -84,7 +84,7 @@ namespace Jube.Test.AdvancedAnalytics.RScript
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "docker-compose.yml")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "docker-compose.yml")))
             {
                 directory = directory.Parent;
             }

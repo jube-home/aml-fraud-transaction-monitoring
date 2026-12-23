@@ -41,16 +41,16 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
             var names = await dbContext.EntityAnalysisModelRequestXpath
                 .Where(w => w.EntityAnalysisModel.Guid == entityAnalysisModelGuid
                             && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                            && (w.Deleted == 0 || w.Deleted == null)
+                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
+                .Where(w => (w.Deleted == 0 || w.Deleted == null)
                             && (w.DataTypeId == 1 || w.DataTypeId == 8)
                             && w.Active == 1)
                 .Select(s => s.Name)
                 .Union(dbContext.EntityAnalysisModelInlineFunction
                     .Where(w => w.EntityAnalysisModel.Guid == entityAnalysisModelGuid
                                 && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                                && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                                && (w.Deleted == 0 || w.Deleted == null)
+                                && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
+                    .Where(w => (w.Deleted == 0 || w.Deleted == null)
                                 && w.ReturnDataTypeId == 1
                                 && w.Active == 1)
                     .Select(s => s.Name)).OrderBy(s => s).ToListAsync(token);
@@ -74,16 +74,16 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
             var names = await dbContext.EntityAnalysisModelRequestXpath
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
                             && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                            && (w.Deleted == 0 || w.Deleted == null)
+                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
+                .Where(w => (w.Deleted == 0 || w.Deleted == null)
                             && (w.DataTypeId == 1 || w.DataTypeId == 8)
                             && w.Active == 1)
                 .Select(s => s.Name)
                 .Union(dbContext.EntityAnalysisModelInlineFunction
                     .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
                                 && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                                && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                                && (w.Deleted == 0 || w.Deleted == null)
+                                && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
+                    .Where(w => (w.Deleted == 0 || w.Deleted == null)
                                 && w.ReturnDataTypeId == 1
                                 && w.Active == 1)
                     .Select(s => s.Name)).OrderBy(s => s).ToListAsync(token);

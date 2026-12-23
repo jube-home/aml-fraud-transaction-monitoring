@@ -107,7 +107,7 @@ namespace Jube.App.Code
                 await new PlatformHoldNodeRepository(writeContext)
                     .MarkStoppedAsync(instance, clock(), timeout.Token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -134,7 +134,7 @@ namespace Jube.App.Code
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (!readFailing && log.IsWarnEnabled)
                 {
@@ -186,7 +186,7 @@ namespace Jube.App.Code
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (!writeFailing && log.IsWarnEnabled)
                 {

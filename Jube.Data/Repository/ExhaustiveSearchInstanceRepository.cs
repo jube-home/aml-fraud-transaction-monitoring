@@ -225,11 +225,8 @@ namespace Jube.Data.Repository
         public async Task StopAsync(Guid exhaustiveSearchInstanceGuid, CancellationToken token = default)
         {
             var stoppedWhileAwaiting = await dbContext.ExhaustiveSearchInstance
-                .Where(d =>
-                    (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Guid == exhaustiveSearchInstanceGuid
-                    && (d.Deleted == 0 || d.Deleted == null)
-                    && (d.StatusId == 0 || d.StatusId == null))
+                .Where(d => (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Guid == exhaustiveSearchInstanceGuid)
+                .Where(d => (d.Deleted == 0 || d.Deleted == null) && (d.StatusId == 0 || d.StatusId == null))
                 .Set(s => s.UpdatedDate, DateTime.UtcNow)
                 .Set(s => s.StatusId, (byte)19)
                 .UpdateAsync(token).ConfigureAwait(false);
@@ -252,10 +249,9 @@ namespace Jube.Data.Repository
 
         public async Task<bool> IsStoppingOrStoppedAsync(int id, CancellationToken token = default)
         {
-            return await dbContext.ExhaustiveSearchInstance.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                && (w.StatusId == 18 || w.StatusId == 19)
-                && w.Id == id && (w.Deleted == 0 || w.Deleted == null), token).ConfigureAwait(false) == null;
+            return await dbContext.ExhaustiveSearchInstance.Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && (w.StatusId == 18 || w.StatusId == 19))
+                .Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null))
+                .FirstOrDefaultAsync(token).ConfigureAwait(false) == null;
         }
 
         public async Task UpdateStatusAsync(int id, byte statusId, CancellationToken token = default)
@@ -450,14 +446,10 @@ namespace Jube.Data.Repository
         private async Task<ExhaustiveSearchInstance> UpdateVersionedAsync(ExhaustiveSearchInstance model,
             CancellationToken token)
         {
-            var existing = dbContext.ExhaustiveSearchInstance
-                .FirstOrDefault(w => w.Id
-                                     == model.Id
-                                     && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                                         !tenantRegistryId
-                                             .HasValue)
-                                     && (w.StatusId == 0 || w.StatusId == null)
-                                     && (w.Locked == 0 || w.Locked == null));
+            var existing = await dbContext.ExhaustiveSearchInstance
+                .Where(w => w.Id == model.Id && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
+                .Where(w => (w.StatusId == 0 || w.StatusId == null) && (w.Locked == 0 || w.Locked == null))
+                .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             if (existing == null
                 || !await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
@@ -493,11 +485,9 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.ExhaustiveSearchInstance
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Locked == 0 || w.Locked == null)
-                    && (w.Deleted == 0 || w.Deleted == null), token).ConfigureAwait(false);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == id)
+                .Where(w => (w.Locked == 0 || w.Locked == null) && (w.Deleted == 0 || w.Deleted == null))
+                .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             if (existing == null)
             {
@@ -510,11 +500,8 @@ namespace Jube.Data.Repository
             await dbContext.InsertAsync(audit, token: token).ConfigureAwait(false);
 
             var records = await dbContext.ExhaustiveSearchInstance
-                .Where(d =>
-                    (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Locked == 0 || d.Locked == null)
-                    && (d.Deleted == 0 || d.Deleted == null))
+                .Where(d => (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Id == id)
+                .Where(d => (d.Locked == 0 || d.Locked == null) && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)

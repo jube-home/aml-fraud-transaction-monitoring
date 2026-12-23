@@ -67,7 +67,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 context.Services.Log.Info(
                     $"Graceful Cancellation ApplicationLogEntryStarter: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"ApplicationLogEntryStarter: has produced an error {ex}");
             }
@@ -94,7 +94,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout, CancellationToken.None)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error(
                     $"ApplicationLogEntryStarter: The final flush on stopping has failed as {ex}.");

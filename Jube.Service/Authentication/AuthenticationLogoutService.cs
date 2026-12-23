@@ -70,7 +70,7 @@ namespace Jube.Service.Authentication
                 await TokenValidity.RevokeUserBeforeAsync(dbContext, userName, timeProvider.GetUtcNow(),
                     timeout.Token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 outcome = LogoutOutcome.RevokeFailed;
 
@@ -83,7 +83,7 @@ namespace Jube.Service.Authentication
             {
                 abortConnections?.Invoke(userName);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Logout: could not close the hub connections of user={Safe(userName)}.", ex);
             }

@@ -22,7 +22,7 @@ namespace Jube.Dictionary.Extensions
         {
             var factor = 1d + percent / 100d;
 
-            return factor == 0 ? double.NaN : CalculationSupport.Finite(@this / factor);
+            return factor is 0 ? double.NaN : CalculationSupport.Finite(@this / factor);
         }
     }
 }

@@ -47,7 +47,7 @@ namespace Jube.Cache.Resp
 
                     return 0;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -71,7 +71,7 @@ namespace Jube.Cache.Resp
                     return (double)await resilientRespResilientRespDatabase.HashGetAsync(respKey, respHSetKey)
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -96,7 +96,7 @@ namespace Jube.Cache.Resp
                     await resilientRespResilientRespDatabase.HashIncrementAsync(respKey, respHSetKey, increment)
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }

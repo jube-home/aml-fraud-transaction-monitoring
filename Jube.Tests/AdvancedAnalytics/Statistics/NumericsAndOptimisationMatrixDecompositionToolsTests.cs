@@ -228,9 +228,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             var a = new[] { new[] { 3.0, 1.0 }, new[] { 4.0, 2.0 } };
 
-            foreach (var modified in new[] { true, false })
+            foreach (var result in new[] { true, false }.Select(modified => tools.GramSchmidtOrthogonalisation(a, modified)))
             {
-                var result = tools.GramSchmidtOrthogonalisation(a, modified);
                 NumericsTestSupport.MatrixShouldMatch(Multiply(result.Q, result.R), a, 1e-10);
 
                 NumericsTestSupport.MatrixShouldMatch(Multiply(Transpose(result.Q), result.Q),

@@ -255,7 +255,7 @@ namespace Jube.Charting.Diagrams
 
             for (var i = 1; i < s.X.Count; i++)
             {
-                if (!(x <= s.X[i]))
+                if ((x <= s.X[i]) is false)
                 {
                     continue;
                 }

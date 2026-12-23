@@ -20,14 +20,14 @@ namespace Jube.Dictionary.Extensions
             [Description("The degree of the root, for example 3 for the cube root.")]
             double degree)
         {
-            if (double.IsNaN(@this) || !double.IsFinite(degree) || degree == 0)
+            if (double.IsNaN(@this) || !double.IsFinite(degree) || degree is 0)
             {
                 return double.NaN;
             }
 
             if (@this < 0)
             {
-                var isOddInteger = Math.Abs(degree % 2) == 1;
+                var isOddInteger = Math.Abs(degree % 2) is 1;
 
                 return isOddInteger ? CalculationSupport.Finite(-Math.Pow(-@this, 1d / degree)) : double.NaN;
             }

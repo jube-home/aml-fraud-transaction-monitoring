@@ -153,7 +153,7 @@ namespace Jube.Service.Invoke
 
                 return InvokeResult.Empty(408);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Callback Fetch: Has seen an error as {ex}. Returning 500.");
 
@@ -180,7 +180,7 @@ namespace Jube.Service.Invoke
             {
                 state = await userStates.GetAsync(userName).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"The state of user {userName} is not held and could not be read; refusing: {ex.Message}");
 
@@ -329,10 +329,11 @@ namespace Jube.Service.Invoke
                     from u in dbContext.UserRegistry
                     join rr in dbContext.RoleRegistry on u.RoleRegistryGuid equals rr.Guid
                     join r in dbContext.EntityAnalysisModelRole on rr.Guid equals r.RoleRegistryGuid
-                    where u.Name == userName && u.Active == 1 && (u.Deleted == 0 || u.Deleted == null)
-                          && (rr.Deleted == 0 || rr.Deleted == null)
-                          && (r.Deleted == 0 || r.Deleted == null)
-                          && r.EntityAnalysisModelGuid == entityAnalysisModel.Guid
+                    where u.Name == userName && u.Active == 1
+                    where u.Deleted == 0 || u.Deleted == null
+                    where rr.Deleted == 0 || rr.Deleted == null
+                    where r.Deleted == 0 || r.Deleted == null
+                    where r.EntityAnalysisModelGuid == entityAnalysisModel.Guid
                     select r)
                 .AnyAsync(token).ConfigureAwait(false);
 
@@ -517,7 +518,7 @@ namespace Jube.Service.Invoke
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Sanction Fetch: Has seen an error as {ex}. Returning 500.");
 
@@ -603,7 +604,7 @@ namespace Jube.Service.Invoke
                 {
                     log.Info(
                         $"Tagging: Controller has Put request with guid {model.EntityAnalysisModelInstanceEntryGuid}," +
-                        $" name {model.Tag}.");
+                        $" name {string.Join(", ", model.Tag ?? [])}.");
                 }
 
                 Interlocked.Increment(ref engine.Context.Counters.HttpCounterTag);
@@ -634,12 +635,12 @@ namespace Jube.Service.Invoke
                 {
                     log.Info(
                         "Tagging: Controller has put tag in queue with guid " +
-                        $"{tag.EntityAnalysisModelInstanceEntryGuid} and tags {model.Tag}.  Returning Ok.");
+                        $"{tag.EntityAnalysisModelInstanceEntryGuid} and tags {string.Join(", ", model.Tag ?? [])}.  Returning Ok.");
                 }
 
                 return InvokeResult.Empty(200);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error(
                     "Tagging: An error has been created while tagging guid " +
@@ -879,7 +880,7 @@ namespace Jube.Service.Invoke
 
                     return InvokeResult.Forbidden();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     log.Error($"HTTP Handler Entity: Error as {ex}.  Returning 500.");
 
@@ -897,7 +898,7 @@ namespace Jube.Service.Invoke
 
                 return InvokeResult.Empty(ex.StatusCode);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error(
                     $"HTTP Handler Entity: Error as {ex}.  Returning 500.");
@@ -1060,7 +1061,7 @@ namespace Jube.Service.Invoke
 
                 return InvokeResult.Empty(ex.StatusCode);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Exhaustive Recall:  An error has been raised as {ex}.  Returning 500.");
 
@@ -1106,7 +1107,7 @@ namespace Jube.Service.Invoke
             {
                 return InvokeResult.Empty(ex.StatusCode);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Exhaustive Batch Recall:  An error has been raised as {ex}.  Returning 500.");
 
@@ -1138,7 +1139,7 @@ namespace Jube.Service.Invoke
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return InvokeResult.Json(400, new { code = "UploadRejected", message = ex.Message });
             }
@@ -1389,7 +1390,7 @@ namespace Jube.Service.Invoke
 
                 return InvokeResult.Empty(ex.StatusCode);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Advanced Analytics Recall: An error has been raised as {ex}. Returning 500.");
 

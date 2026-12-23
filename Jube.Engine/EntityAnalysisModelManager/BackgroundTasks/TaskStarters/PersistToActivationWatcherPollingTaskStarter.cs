@@ -42,7 +42,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 context.Services.Log.Info(
                     $"Graceful Cancellation PersistToActivationWatcherPollingAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"PersistToActivationWatcherPollingAsync: has produced an error {ex}");
             }

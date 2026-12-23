@@ -17,6 +17,30 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 {
     internal static class ContingencyMath
     {
+        private static void RequireObservedMargins(double[][] table, string[] rowLabels, string[] columnLabels,
+            double[] rowTotals, double[] columnTotals)
+        {
+            for (var i = 0; i < rowTotals.Length; i++)
+            {
+                if (rowTotals[i] <= 0d)
+                {
+                    throw new ArgumentException(
+                        $"Row {i} ('{rowLabels[i]}') has no observations, so its expected counts are zero. Remove that row and call again.",
+                        nameof(table));
+                }
+            }
+
+            for (var j = 0; j < columnTotals.Length; j++)
+            {
+                if (columnTotals[j] <= 0d)
+                {
+                    throw new ArgumentException(
+                        $"Column {j} ('{columnLabels[j]}') has no observations, so its expected counts are zero. Remove that column and call again.",
+                        nameof(table));
+                }
+            }
+        }
+
         public static ContingencyAssociationResult Analyse(double[][] table, string[] rowLabels, string[] columnLabels)
         {
             var rows = table.Length;
@@ -40,25 +64,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 throw new ArgumentException("The table has no observations: every count is zero.", nameof(table));
             }
 
-            for (var i = 0; i < rows; i++)
-            {
-                if (rowTotals[i] <= 0d)
-                {
-                    throw new ArgumentException(
-                        $"Row {i} ('{rowLabels[i]}') has no observations, so its expected counts are zero. Remove that row and call again.",
-                        nameof(table));
-                }
-            }
-
-            for (var j = 0; j < columns; j++)
-            {
-                if (columnTotals[j] <= 0d)
-                {
-                    throw new ArgumentException(
-                        $"Column {j} ('{columnLabels[j]}') has no observations, so its expected counts are zero. Remove that column and call again.",
-                        nameof(table));
-                }
-            }
+            RequireObservedMargins(table, rowLabels, columnLabels, rowTotals, columnTotals);
 
             var expected = new double[rows][];
             var pearson = new double[rows][];
@@ -225,6 +231,84 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             return v < large ? "medium" : "large";
         }
 
+        private static (double[] Maxima, int[] MaxIndex) RowMaxima(double[][] table, int rows, int columns)
+        {
+            var rowMaxima = new double[rows];
+            var rowMaxColumn = new int[rows];
+
+            for (var i = 0; i < rows; i++)
+            {
+                for (var j = 0; j < columns; j++)
+                {
+                    if (j != 0 && (table[i][j] > rowMaxima[i]) is false)
+                    {
+                        continue;
+                    }
+
+                    rowMaxima[i] = table[i][j];
+                    rowMaxColumn[i] = j;
+                }
+            }
+
+            return (rowMaxima, rowMaxColumn);
+        }
+
+        private static (double[] Maxima, int[] MaxIndex) ColumnMaxima(double[][] table, int rows, int columns)
+        {
+            var columnMaxima = new double[columns];
+            var columnMaxRow = new int[columns];
+
+            for (var j = 0; j < columns; j++)
+            {
+                for (var i = 0; i < rows; i++)
+                {
+                    if (i != 0 && (table[i][j] > columnMaxima[j]) is false)
+                    {
+                        continue;
+                    }
+
+                    columnMaxima[j] = table[i][j];
+                    columnMaxRow[j] = i;
+                }
+            }
+
+            return (columnMaxima, columnMaxRow);
+        }
+
+        private static (double Total, int Index) LargestTotal(double[] totals)
+        {
+            var maxTotal = 0d;
+            var maxIndex = 0;
+
+            for (var k = 0; k < totals.Length; k++)
+            {
+                if ((totals[k] > maxTotal) is false)
+                {
+                    continue;
+                }
+
+                maxTotal = totals[k];
+                maxIndex = k;
+            }
+
+            return (maxTotal, maxIndex);
+        }
+
+        private static (double Lambda, double StandardError) LambdaGiven(double n, double sumMax, double maxTotal,
+            double sumMaxInModal)
+        {
+            var denominator = n - maxTotal;
+
+            if (denominator <= 0d)
+            {
+                return (double.NaN, double.NaN);
+            }
+
+            return ((sumMax - maxTotal) / denominator, Math.Sqrt(Math.Max(0d,
+                (n - sumMax) * (sumMax + maxTotal - 2d * sumMaxInModal) /
+                Math.Pow(denominator, 3))));
+        }
+
         public static GoodmanKruskalLambdaResult Lambda(double[][] table)
         {
             var rows = table.Length;
@@ -248,67 +332,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 throw new ArgumentException("The table has no observations: every count is zero.", nameof(table));
             }
 
-            var rowMaxima = new double[rows];
-            var rowMaxColumn = new int[rows];
-
-            for (var i = 0; i < rows; i++)
-            {
-                for (var j = 0; j < columns; j++)
-                {
-                    if (j != 0 && !(table[i][j] > rowMaxima[i]))
-                    {
-                        continue;
-                    }
-
-                    rowMaxima[i] = table[i][j];
-                    rowMaxColumn[i] = j;
-                }
-            }
-
-            var columnMaxima = new double[columns];
-            var columnMaxRow = new int[columns];
-
-            for (var j = 0; j < columns; j++)
-            {
-                for (var i = 0; i < rows; i++)
-                {
-                    if (i != 0 && !(table[i][j] > columnMaxima[j]))
-                    {
-                        continue;
-                    }
-
-                    columnMaxima[j] = table[i][j];
-                    columnMaxRow[j] = i;
-                }
-            }
-
-            var maxColumnTotal = 0d;
-            var maxColumnIndex = 0;
-
-            for (var j = 0; j < columns; j++)
-            {
-                if (!(columnTotals[j] > maxColumnTotal))
-                {
-                    continue;
-                }
-
-                maxColumnTotal = columnTotals[j];
-                maxColumnIndex = j;
-            }
-
-            var maxRowTotal = 0d;
-            var maxRowIndex = 0;
-
-            for (var i = 0; i < rows; i++)
-            {
-                if (!(rowTotals[i] > maxRowTotal))
-                {
-                    continue;
-                }
-
-                maxRowTotal = rowTotals[i];
-                maxRowIndex = i;
-            }
+            var (rowMaxima, rowMaxColumn) = RowMaxima(table, rows, columns);
+            var (columnMaxima, columnMaxRow) = ColumnMaxima(table, rows, columns);
+            var (maxColumnTotal, maxColumnIndex) = LargestTotal(columnTotals);
+            var (maxRowTotal, maxRowIndex) = LargestTotal(rowTotals);
 
             var sumRowMax = 0d;
             var sumRowMaxInModal = 0d;
@@ -336,41 +363,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 }
             }
 
-            double columnGivenRow;
-            double columnGivenRowSe;
-            var denominatorColumn = n - maxColumnTotal;
-
-            if (denominatorColumn <= 0d)
-            {
-                columnGivenRow = double.NaN;
-                columnGivenRowSe = double.NaN;
-            }
-            else
-            {
-                columnGivenRow = (sumRowMax - maxColumnTotal) / denominatorColumn;
-
-                columnGivenRowSe = Math.Sqrt(Math.Max(0d,
-                    (n - sumRowMax) * (sumRowMax + maxColumnTotal - 2d * sumRowMaxInModal) /
-                    Math.Pow(denominatorColumn, 3)));
-            }
-
-            double rowGivenColumn;
-            double rowGivenColumnSe;
-            var denominatorRow = n - maxRowTotal;
-
-            if (denominatorRow <= 0d)
-            {
-                rowGivenColumn = double.NaN;
-                rowGivenColumnSe = double.NaN;
-            }
-            else
-            {
-                rowGivenColumn = (sumColumnMax - maxRowTotal) / denominatorRow;
-
-                rowGivenColumnSe = Math.Sqrt(Math.Max(0d,
-                    (n - sumColumnMax) * (sumColumnMax + maxRowTotal - 2d * sumColumnMaxInModal) /
-                    Math.Pow(denominatorRow, 3)));
-            }
+            var (columnGivenRow, columnGivenRowSe) =
+                LambdaGiven(n, sumRowMax, maxColumnTotal, sumRowMaxInModal);
+            var (rowGivenColumn, rowGivenColumnSe) =
+                LambdaGiven(n, sumColumnMax, maxRowTotal, sumColumnMaxInModal);
 
             var symmetricDenominator = 2d * n - maxRowTotal - maxColumnTotal;
 
@@ -387,6 +383,49 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 LambdaSymmetric = symmetric,
                 Total = n
             };
+        }
+
+        private static (double TiedRow, double TiedColumn) TiedPairs(double[][] table, int rows, int columns,
+            double[] rowTotals, double[] columnTotals)
+        {
+            double tiedRow = 0;
+            double tiedColumn = 0;
+
+            for (var i = 0; i < rows; i++)
+            {
+                tiedRow += (rowTotals[i] * rowTotals[i] - SumOfSquares(table[i])) / 2d;
+            }
+
+            for (var j = 0; j < columns; j++)
+            {
+                double squares = 0;
+
+                for (var i = 0; i < rows; i++)
+                {
+                    squares += table[i][j] * table[i][j];
+                }
+
+                tiedColumn += (columnTotals[j] * columnTotals[j] - squares) / 2d;
+            }
+
+            return (tiedRow, tiedColumn);
+        }
+
+        private static double GammaStandardError(double[][] table, int rows, int columns, double[,] concordantCells,
+            double[,] discordantCells, double doubleConcordant, double doubleDiscordant)
+        {
+            double sum = 0;
+
+            for (var i = 0; i < rows; i++)
+            {
+                for (var j = 0; j < columns; j++)
+                {
+                    var term = doubleDiscordant * concordantCells[i, j] - doubleConcordant * discordantCells[i, j];
+                    sum += table[i][j] * term * term;
+                }
+            }
+
+            return 4d * Math.Sqrt(sum) / Math.Pow(doubleConcordant + doubleDiscordant, 2d);
         }
 
         public static OrdinalAssociationResult Ordinal(double[][] table, double level)
@@ -449,44 +488,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var p = doubleConcordant / 2d;
             var q = doubleDiscordant / 2d;
 
-            double tiedRow = 0;
-            double tiedColumn = 0;
-
-            for (var i = 0; i < rows; i++)
-            {
-                tiedRow += (rowTotals[i] * rowTotals[i] - SumOfSquares(table[i])) / 2d;
-            }
-
-            for (var j = 0; j < columns; j++)
-            {
-                double squares = 0;
-
-                for (var i = 0; i < rows; i++)
-                {
-                    squares += table[i][j] * table[i][j];
-                }
-
-                tiedColumn += (columnTotals[j] * columnTotals[j] - squares) / 2d;
-            }
+            var (tiedRow, tiedColumn) = TiedPairs(table, rows, columns, rowTotals, columnTotals);
 
             var gamma = p + q > 0d ? (p - q) / (p + q) : double.NaN;
-            var gammaSe = double.NaN;
-
-            if (p + q > 0d)
-            {
-                double sum = 0;
-
-                for (var i = 0; i < rows; i++)
-                {
-                    for (var j = 0; j < columns; j++)
-                    {
-                        var term = doubleDiscordant * concordantCells[i, j] - doubleConcordant * discordantCells[i, j];
-                        sum += table[i][j] * term * term;
-                    }
-                }
-
-                gammaSe = 4d * Math.Sqrt(sum) / Math.Pow(doubleConcordant + doubleDiscordant, 2d);
-            }
+            var gammaSe = p + q > 0d
+                ? GammaStandardError(table, rows, columns, concordantCells, discordantCells, doubleConcordant,
+                    doubleDiscordant)
+                : double.NaN;
 
             var z = CategoricalGuards.TwoSidedZ(level);
             var tauBDenominator = Math.Sqrt((p + q + tiedRow) * (p + q + tiedColumn));

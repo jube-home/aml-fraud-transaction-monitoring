@@ -67,7 +67,7 @@ namespace Jube.Case
 
                 return DispatchResult.Failure("The send was cancelled.");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error(
                     $"Notification Dispatch: failed to send the SMS request. Error: {ex.GetType().Name}: {ex.Message}");

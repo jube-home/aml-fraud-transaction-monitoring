@@ -153,7 +153,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     sum += (a[t] - mx) * (b[t + k] - my);
                 }
 
-                correlations[i] = sx == 0 || sy == 0 ? double.NaN : sum / (n * sx * sy);
+                correlations[i] = sx is 0 || sy is 0 ? double.NaN : sum / (n * sx * sy);
             }
 
             var bound = z / Math.Sqrt(n);
@@ -242,7 +242,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            var d = denominator == 0 ? double.NaN : numerator / denominator;
+            var d = denominator is 0 ? double.NaN : numerator / denominator;
 
             var reading = double.IsNaN(d)
                 ? "Undefined because every residual is zero."
@@ -302,8 +302,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var v = TimeSeriesGuard.Finite(values, nameof(values), 4);
             TimeSeriesGuard.Unit(alpha, nameof(alpha), false, false);
             var median = TimeSeriesGuard.Median(v);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var signs = v.Where(x => x != median).Select(x => x > median).ToArray();
+            var signs = v.Where(x => !x.Equals(median)).Select(x => x > median).ToArray();
             var above = signs.Count(s => s);
             var below = signs.Length - above;
 
@@ -328,7 +327,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var expected = 2.0 * above * below / n + 1;
             var variance = 2.0 * above * below * (2.0 * above * below - n) / (n * n * (n - 1));
             var se = Math.Sqrt(variance);
-            var z = se == 0 ? double.NaN : (runs - expected) / se;
+            var z = se is 0 ? double.NaN : (runs - expected) / se;
             var p = TimeSeriesGuard.TwoSidedNormalPValue(z);
 
             return new RandomnessTestResult("Runs above and below the median", runs, expected, se, z, p,

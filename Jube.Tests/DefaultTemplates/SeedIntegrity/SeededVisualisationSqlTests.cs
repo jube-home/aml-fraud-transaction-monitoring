@@ -80,7 +80,7 @@ public sealed class SeededVisualisationSqlTests
             {
                 PostgresSqlValidator.AssertSelectOnly(SqlAnalysis.PositionalForm(d.Command), false, true);
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 offenders.Add(d.Display + ": " + e.Message);
             }
@@ -134,7 +134,7 @@ public sealed class SeededVisualisationSqlTests
                     .Where(n => !rewritten.Contains("@" + n, StringComparison.Ordinal))
                     .Select(name => d.Display + " lost @" + name));
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 offenders.Add(d.Display + ": " + e.Message);
             }

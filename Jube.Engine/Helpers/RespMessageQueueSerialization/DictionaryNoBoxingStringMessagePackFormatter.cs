@@ -122,8 +122,8 @@ namespace Jube.Engine.Helpers.RespMessageQueueSerialization
 
                         break;
                     case InternalValue.ValueType.Guid:
-                        var bytes = reader.ReadBytes();
-                        data.AddUnchecked(key, new InternalValue(new Guid(bytes.Value.ToArray())));
+                        var bytes = reader.ReadBytes() ?? throw new InvalidOperationException("Nullable object must have a value.");
+                        data.AddUnchecked(key, new InternalValue(new Guid(bytes.ToArray())));
 
                         break;
                     case InternalValue.ValueType.None:

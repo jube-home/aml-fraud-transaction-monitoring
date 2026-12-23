@@ -53,7 +53,7 @@ namespace Jube.Analytics.Anomaly
                     }
                 }
 
-                if (!(max > min))
+                if ((max > min) is false)
                 {
                     continue;
                 }

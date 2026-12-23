@@ -32,7 +32,7 @@ namespace Jube.Test.Schema.Recording
 
         public SyntheticRecordingFixture()
         {
-            scriptPath = Path.Combine(Path.GetTempPath(), $"jube-synthetic-{Guid.NewGuid():N}.sql");
+            scriptPath = Path.Join(Path.GetTempPath(), $"jube-synthetic-{Guid.NewGuid():N}.sql");
 
             File.WriteAllText(scriptPath, "CREATE TABLE \"SyntheticFromFile\" (\"Id\" integer NOT NULL);");
 

@@ -169,12 +169,11 @@ namespace Jube.Test.CaseRisk
             var report = RankingQualityCalculator.Compute(facts);
 
             report.Calibration.Should().HaveCount(2);
-            var low = report.Calibration.Single(b => b.From == 0);
+            var low = report.Calibration.Single(b => b.From is 0);
             low.Cases.Should().Be(3);
             low.Observed.Should().Be(0);
             low.Predicted.Should().BeApproximately(0.05, 1e-9);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var high = report.Calibration.Single(b => b.From == 0.9);
+            var high = report.Calibration.Single(b => b.From is 0.9);
             high.Cases.Should().Be(3);
             high.Observed.Should().BeApproximately(2.0 / 3, 1e-9);
             report.BrierScore.Should().BeApproximately(

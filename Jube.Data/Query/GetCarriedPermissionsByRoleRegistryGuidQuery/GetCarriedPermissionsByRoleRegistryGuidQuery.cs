@@ -49,7 +49,7 @@ namespace Jube.Data.Query.GetCarriedPermissionsByRoleRegistryGuidQuery
                           && rrp.Active == 1
                           && (rrp.Deleted == 0 || rrp.Deleted == null)
                           && rrp.PermissionSpecificationId != null
-                    select rrp.PermissionSpecificationId.Value)
+                    select (int)rrp.PermissionSpecificationId)
                 .ToListAsync(token).ConfigureAwait(false);
 
             return [.. carried];

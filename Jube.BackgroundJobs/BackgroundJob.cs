@@ -116,7 +116,7 @@ namespace Jube.BackgroundJobs
                     lastError = describedError;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 registry.ReportInstrumentationFailure(
                     $"Background job {Name} instrumentation failed while ending the job.", ex);
@@ -135,7 +135,7 @@ namespace Jube.BackgroundJobs
                     inFlight.Add(run);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 registry.ReportInstrumentationFailure(
                     $"Background job {Name} instrumentation failed while starting a run of the job.", ex);
@@ -207,7 +207,7 @@ namespace Jube.BackgroundJobs
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 registry.ReportInstrumentationFailure(
                     $"Background job {Name} instrumentation failed while completing a run of the job.", ex);
@@ -249,7 +249,7 @@ namespace Jube.BackgroundJobs
                         $"Background job {Name} failed (ref {reference}), category {category}.", exception);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 registry.ReportInstrumentationFailure(
                     $"Background job {Name} instrumentation failed while recording an error.", ex);

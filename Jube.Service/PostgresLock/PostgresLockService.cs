@@ -146,12 +146,9 @@ namespace Jube.Service.PostgresLock
                     rows =
                     [
                         .. rows.Where(r =>
-                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
-                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
-                            (r.RelationName != null && r.RelationName.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                            ContainsText(r.UserName, lowerSearch) ||
+                            ContainsText(r.Query, lowerSearch) ||
+                            ContainsText(r.RelationName, lowerSearch))
                     ];
                 }
 
@@ -241,6 +238,12 @@ namespace Jube.Service.PostgresLock
             }
 
             throw new ForbiddenException(strings[PostgresLockResources.PermissionDenied], permissions);
+        }
+
+        private static bool ContainsText(string? value, string lowerSearch)
+        {
+            return value != null && value.ToLower(CultureInfo.CurrentCulture)
+                .Contains(lowerSearch, StringComparison.Ordinal);
         }
     }
 }

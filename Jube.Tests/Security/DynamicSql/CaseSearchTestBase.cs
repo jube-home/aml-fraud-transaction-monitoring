@@ -100,7 +100,7 @@ public abstract class CaseSearchTestBase(DatabaseFixture fx, ITestOutputHelper o
 
             return document.RootElement.GetProperty("guid").GetGuid();
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             return null;
         }

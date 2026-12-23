@@ -137,7 +137,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}: 500 user={user}", e);
 
@@ -213,7 +213,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/Form: 500 user={user}", e);
 
@@ -290,7 +290,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/FormEntries: 500 user={user}", e);
 
@@ -367,7 +367,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/Dispatches: 500 user={user}", e);
 
@@ -443,7 +443,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/TestSql: 500 user={user}", e);
 

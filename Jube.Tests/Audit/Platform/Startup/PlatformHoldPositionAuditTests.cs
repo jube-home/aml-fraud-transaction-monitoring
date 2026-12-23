@@ -25,7 +25,7 @@ namespace Jube.Test.Audit.Platform.Startup
         [Fact]
         public void ThePlatformHoldMiddlewareIsPlacedAfterRoutingAndBeforeAuthentication()
         {
-            var source = File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Startup.cs"));
+            var source = File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Startup.cs"));
             var configure = source[source.IndexOf("public void Configure(", StringComparison.Ordinal)..];
 
             var routing = configure.IndexOf("UseRouting()", StringComparison.Ordinal);

@@ -30,6 +30,14 @@ echo "retrying $count failed test(s)"
 retry_filter=$(awk 'NR>1{printf "|"} {printf "FullyQualifiedName=%s", $0}' "$results/failed.txt")
 dotnet test "$assembly" --filter "$retry_filter" --logger "trx;LogFileName=retry-run.trx" --results-directory "$results"
 status=$?
+if [[ -f "$results/retry-run.trx" ]]; then
+  flaky=$(python3 ci/shards.py recovered "$results/unit-tests.trx" "$results/retry-run.trx" "$results/flaky.txt")
+  if (( flaky > 0 )); then
+    echo "$flaky test(s) failed and then passed on the retry, which are flaky:"
+    sed 's/^/  /' "$results/flaky.txt"
+    while IFS= read -r name; do echo "::warning title=Flaky test::$name failed, then passed on the retry"; done < "$results/flaky.txt"
+  fi
+fi
 if (( status != 0 )) && [[ -f "$results/retry-run.trx" ]]; then
   echo "still failing after the retry:"
   python3 ci/shards.py failed "$results/retry-run.trx" "$results/still-failed.txt" > /dev/null

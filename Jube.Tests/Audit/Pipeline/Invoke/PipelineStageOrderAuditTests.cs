@@ -103,8 +103,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         [RespFact]
         public async Task ALiveInvocationThatMatchesTheGatewayRaisesEveryStageInThePipelineOrderAsync()
         {
-            var context = await PipelineInvoke.InvokeAsync(Model(true),
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)));
+            using var body = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body));
+            var context = await PipelineInvoke.InvokeAsync(Model(true), body);
 
             Seen(context).Should().Equal(gatewayBefore.Concat(matchedTail));
         }
@@ -112,8 +112,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         [RespFact]
         public async Task ALiveInvocationThatMatchesNoGatewayRuleSkipsEveryStageBetweenTheGatewayAndTheWriteAsync()
         {
-            var context = await PipelineInvoke.InvokeAsync(Model(false),
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)));
+            using var body = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body));
+            var context = await PipelineInvoke.InvokeAsync(Model(false), body);
 
             Seen(context).Should().Equal(gatewayBefore.Concat(unmatchedTail));
         }

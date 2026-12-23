@@ -72,7 +72,7 @@ namespace Jube.Service.Query.SanctionEntryImport
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"SanctionEntryImportJob: import {import.Guid} failed.", ex);
 

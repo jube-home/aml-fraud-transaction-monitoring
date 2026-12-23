@@ -35,7 +35,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         [Fact]
         public void TheCorpusHasOneAskForEachRowOfTheCapabilityMatrix()
         {
-            var path = Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "capabilities.json");
+            var path = Path.Join(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "capabilities.json");
             var rows = JObject.Parse(File.ReadAllText(path))["rows"]!.Select(s => (string)s["id"]!).ToList();
 
             GoldenCorpus.Load().Asks.Select(s => s.CapabilityId).Should().BeEquivalentTo(rows);

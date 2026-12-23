@@ -198,15 +198,17 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var oobCounts = new int[trainDesign.Length];
 
             for (var t = 0; t < trees.Length; t++)
-            for (var i = 0; i < trainDesign.Length; i++)
             {
-                if (built[t].InBag[i])
+                for (var i = 0; i < trainDesign.Length; i++)
                 {
-                    continue;
-                }
+                    if (built[t].InBag[i])
+                    {
+                        continue;
+                    }
 
-                oobSums[i] += trees[t].Predict(trainDesign[i]);
-                oobCounts[i]++;
+                    oobSums[i] += trees[t].Predict(trainDesign[i]);
+                    oobCounts[i]++;
+                }
             }
 
             var covered = Enumerable.Range(0, trainDesign.Length).Where(i => oobCounts[i] > 0).ToArray();
@@ -409,7 +411,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         var weightedImpurity = (leftSse + rightSse) / rows.Length;
                         var gain = parentImpurity - weightedImpurity;
 
-                        if (!(gain > bestGain + 1e-12))
+                        if ((gain > bestGain + 1e-12) is false)
                         {
                             continue;
                         }

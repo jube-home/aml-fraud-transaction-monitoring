@@ -38,7 +38,7 @@ namespace Jube.Charting.Ticks
                     break;
             }
 
-            if (value == 0)
+            if (value is 0)
             {
                 return "0";
             }
@@ -79,7 +79,7 @@ namespace Jube.Charting.Ticks
                 return "-inf";
             }
 
-            if (value == 0)
+            if (value is 0)
             {
                 return "0";
             }
@@ -103,7 +103,7 @@ namespace Jube.Charting.Ticks
 
         private static int DecimalsFor(double step)
         {
-            if (!(step > 0) || !double.IsFinite(step))
+            if (step is not > 0 || !double.IsFinite(step))
             {
                 return 0;
             }
@@ -123,7 +123,7 @@ namespace Jube.Charting.Ticks
         {
             var rounded = Math.Round(value, decimals, MidpointRounding.AwayFromZero);
 
-            if (rounded == 0)
+            if (rounded is 0)
             {
                 return "0";
             }

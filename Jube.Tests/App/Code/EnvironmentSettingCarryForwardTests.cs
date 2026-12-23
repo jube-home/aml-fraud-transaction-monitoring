@@ -195,7 +195,7 @@ namespace Jube.Test.App.Code
                          "Jube.Data/Repository/EnvironmentSettingRepository.cs"
                      })
             {
-                var text = System.IO.File.ReadAllText(System.IO.Path.Combine(root, file));
+                var text = System.IO.File.ReadAllText(System.IO.Path.Join(root, file));
 
                 var named = Jube.DynamicEnvironment.DynamicEnvironment.RegisteredKeys
                     .Where(k => text.Contains($"\"{k}\"", StringComparison.Ordinal)).Except(allowed).ToList();
@@ -204,7 +204,7 @@ namespace Jube.Test.App.Code
             }
 
             System.IO.File
-                .ReadAllText(System.IO.Path.Combine(root, "Jube.Data/Repository/EnvironmentSettingRepository.cs"))
+                .ReadAllText(System.IO.Path.Join(root, "Jube.Data/Repository/EnvironmentSettingRepository.cs"))
                 .Should().NotContain("\"ConnectionString\"");
         }
     }

@@ -131,7 +131,7 @@ namespace Jube.CLI.RespOrchestrator
                     failing = false;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var elapsed = RespOrchestratorOutput.Now - sent;
 

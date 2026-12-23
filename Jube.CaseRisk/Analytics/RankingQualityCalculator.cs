@@ -107,8 +107,7 @@ namespace Jube.CaseRisk.Analytics
             }
 
             var wins = items.Where(i => i.Confirmed).Sum(positive => items.Where(i => !i.Confirmed)
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                .Sum(negative => positive.Score > negative.Score ? 1d : positive.Score == negative.Score ? 0.5 : 0d));
+                .Sum(negative => positive.Score > negative.Score ? 1d : positive.Score.Equals(negative.Score) ? 0.5 : 0d));
 
             return wins / ((double)positives * negatives);
         }
@@ -122,7 +121,7 @@ namespace Jube.CaseRisk.Analytics
 
             var baseRate = (double)orderedConfirmed.Count(c => c) / orderedConfirmed.Count;
 
-            if (baseRate == 0)
+            if (baseRate is 0)
             {
                 return null;
             }

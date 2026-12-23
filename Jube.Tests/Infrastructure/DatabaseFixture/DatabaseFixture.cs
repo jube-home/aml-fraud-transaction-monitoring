@@ -64,7 +64,7 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
                     _ = await probe.TenantRegistry.Take(1).ToListAsync().ConfigureAwait(false);
                     _ = await probe.EntityAnalysisModel.Take(1).ToListAsync().ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     throw new InvalidOperationException(
                         "DatabaseFixture: could not read from a running, migrated Jube schema at the configured " +

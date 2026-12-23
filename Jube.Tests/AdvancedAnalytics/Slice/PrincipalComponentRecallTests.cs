@@ -68,9 +68,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             recall.Variables.Should().Equal("x0", "x1");
             recall.ComponentCount.Should().Be(result.Details.RetainedComponents);
 
-            foreach (var row in result.TrainRows.Concat(result.TestRows))
+            foreach (var predicted in result.TrainRows.Concat(result.TestRows).Select(row => recall.Predict(data[row])))
             {
-                var predicted = recall.Predict(data[row]);
                 predicted.Should().HaveCount(result.Details.RetainedComponents);
             }
         }

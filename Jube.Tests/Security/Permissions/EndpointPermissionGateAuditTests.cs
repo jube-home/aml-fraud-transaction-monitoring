@@ -160,7 +160,7 @@ public sealed class EndpointPermissionGateAuditTests
 
     private static HashSet<string> RestrictedRowsOfTheAccessAllowList()
     {
-        var file = Path.Combine(PenTestPaths.RepositoryRoot, ".github", "zap", "access-allowed.tsv");
+        var file = Path.Join(PenTestPaths.RepositoryRoot, ".github", "zap", "access-allowed.tsv");
 
         return File.ReadAllLines(file)
             .Where(line => !line.StartsWith('#'))

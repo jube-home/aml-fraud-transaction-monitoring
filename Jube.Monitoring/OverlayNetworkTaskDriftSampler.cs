@@ -70,7 +70,7 @@ namespace Jube.Monitoring
                     .Select(address => address.ToString())
                 ];
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 dnsAddresses = [];
             }
@@ -115,10 +115,8 @@ namespace Jube.Monitoring
                         continue;
                     }
 
-                    foreach (var address in taskAddresses)
+                    foreach (var cidr in taskAddresses.Select(address => (string?)address))
                     {
-                        var cidr = (string?)address;
-
                         if (string.IsNullOrEmpty(cidr))
                         {
                             continue;

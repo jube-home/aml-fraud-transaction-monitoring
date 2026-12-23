@@ -2176,7 +2176,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                         var explanation = result!.GetType().GetProperty("Interpretation") ??
                                           result.GetType().GetProperty("Reason");
 
-                        var interpretation = explanation?.GetValue(result) as string;
+                        var interpretation = explanation?.GetValue(result) as string ?? string.Empty;
                         interpretation.Should().NotBeNullOrWhiteSpace($"{descriptor.ToolName} must explain its result");
                     }
                     catch (TargetInvocationException exception) when (exception.InnerException is ArgumentException)

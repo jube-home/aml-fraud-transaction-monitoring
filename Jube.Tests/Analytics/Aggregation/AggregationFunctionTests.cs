@@ -122,7 +122,7 @@ namespace Jube.Test.Analytics.Aggregation
             {
                 var result = descriptor.Bind(null)([]);
 
-                (double.IsNaN(result) || result == 0).Should().BeTrue(descriptor.Name);
+                (double.IsNaN(result) || result is 0).Should().BeTrue(descriptor.Name);
             }
         }
 

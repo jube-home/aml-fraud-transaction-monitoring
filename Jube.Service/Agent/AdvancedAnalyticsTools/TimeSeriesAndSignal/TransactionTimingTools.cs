@@ -397,7 +397,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 foreach (var i in upTo)
                 {
-                    if (!(t[i] > asOf - w[k]))
+                    if ((t[i] > asOf - w[k]) is false)
                     {
                         continue;
                     }
@@ -554,7 +554,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 1; i <= t.Length; i++)
             {
-                if (i != t.Length && !(t[i] - t[i - 1] > timeoutSeconds))
+                if (i != t.Length && (t[i] - t[i - 1] > timeoutSeconds) is false)
                 {
                     continue;
                 }

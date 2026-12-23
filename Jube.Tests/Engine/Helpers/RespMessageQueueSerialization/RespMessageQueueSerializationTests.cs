@@ -117,12 +117,10 @@ namespace Jube.Test.Engine.Helpers.RespMessageQueueSerialization
 
                 seen.Add(type);
 
-                foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+                foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                             .Where(property => property.GetCustomAttribute<IgnoreMemberAttribute>() == null))
                 {
-                    if (property.GetCustomAttribute<IgnoreMemberAttribute>() == null)
-                    {
-                        Add(property.PropertyType);
-                    }
+                    Add(property.PropertyType);
                 }
             }
 

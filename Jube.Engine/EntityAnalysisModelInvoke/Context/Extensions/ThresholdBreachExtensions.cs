@@ -72,12 +72,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 breaches ??= new Dictionary<string, bool>(thresholds.Count);
 
-                if (breaches.TryGetValue(threshold.Name, out var existing))
+                if (breaches.TryGetValue(threshold.Name, out var existing) && (existing || !breach))
                 {
-                    if (existing || !breach)
-                    {
-                        continue;
-                    }
+                    continue;
                 }
 
                 breaches[threshold.Name] = breach;

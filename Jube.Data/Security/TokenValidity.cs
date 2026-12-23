@@ -76,8 +76,8 @@ namespace Jube.Data.Security
 
             var row = rows.Count > 0 ? rows[0] : null;
 
-            long? validFrom = row?.ValidFrom.HasValue == true
-                ? new DateTimeOffset(DateTime.SpecifyKind(row.ValidFrom.Value, DateTimeKind.Utc))
+            long? validFrom = row?.ValidFrom is { } rowValidFrom
+                ? new DateTimeOffset(DateTime.SpecifyKind(rowValidFrom, DateTimeKind.Utc))
                     .ToUnixTimeMilliseconds()
                 : null;
 

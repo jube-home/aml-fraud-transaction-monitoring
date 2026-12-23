@@ -193,118 +193,9 @@ namespace Jube.Charting.Diagrams
 
             var edges = spec.Edges.Select(e => (From: index[e.From], To: index[e.To])).ToArray();
             var loops = new HashSet<int>(edges.Where(e => e.From == e.To).Select(e => e.From));
-            var reversed = new bool[edges.Length];
-            var directed = new List<(int A, int B, int K)>();
-            var adjacency = new List<int>[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                adjacency[i] = [];
-            }
-
-            for (var k = 0; k < edges.Length; k++)
-            {
-                if (edges[k].From != edges[k].To)
-                {
-                    adjacency[edges[k].From].Add(k);
-                }
-            }
-
-            var state = new int[n];
-
-            for (var start = 0; start < n; start++)
-            {
-                if (state[start] != 0)
-                {
-                    continue;
-                }
-
-                var stack = new Stack<(int Node, int Next)>();
-                stack.Push((start, 0));
-                state[start] = 1;
-
-                while (stack.Count > 0)
-                {
-                    var (u, next) = stack.Pop();
-
-                    if (next < adjacency[u].Count)
-                    {
-                        stack.Push((u, next + 1));
-                        var k = adjacency[u][next];
-                        var v = edges[k].To;
-
-                        switch (state[v])
-                        {
-                            case 1:
-                                reversed[k] = true;
-                                break;
-                            case 0:
-                                state[v] = 1;
-                                stack.Push((v, 0));
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        state[u] = 2;
-                    }
-                }
-            }
-
-            for (var k = 0; k < edges.Length; k++)
-            {
-                if (edges[k].From == edges[k].To)
-                {
-                    continue;
-                }
-
-                directed.Add(reversed[k] ? (edges[k].To, edges[k].From, k) : (edges[k].From, edges[k].To, k));
-            }
-
-            var indegree = new int[n];
-            var successors = new List<int>[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                successors[i] = [];
-            }
-
-            foreach (var (a, b, _) in directed)
-            {
-                indegree[b]++;
-                successors[a].Add(b);
-            }
-
-            var layer = new int[n];
-            var order = new List<int>();
-            var queue = new Queue<int>(Enumerable.Range(0, n).Where(i => indegree[i] == 0));
-            var remaining = (int[])indegree.Clone();
-
-            while (queue.Count > 0)
-            {
-                var u = queue.Dequeue();
-                order.Add(u);
-
-                foreach (var v in successors[u].OrderBy(x => x))
-                {
-                    layer[v] = Math.Max(layer[v], layer[u] + 1);
-
-                    if (--remaining[v] == 0)
-                    {
-                        queue.Enqueue(v);
-                    }
-                }
-            }
-
-            for (var i = order.Count - 1; i >= 0; i--)
-            {
-                var u = order[i];
-
-                if (indegree[u] == 0 && successors[u].Count > 0)
-                {
-                    layer[u] = Math.Max(layer[u], successors[u].Min(v => layer[v]) - 1);
-                }
-            }
+            var reversed = FindReversedEdges(edges, n);
+            var directed = OrientEdges(edges, reversed);
+            var layer = LongestPathLayers(n, directed);
 
             if (spec.MaxPerLayer > 0)
             {
@@ -481,6 +372,135 @@ namespace Jube.Charting.Diagrams
             }
         }
 
+        private static bool[] FindReversedEdges((int From, int To)[] edges, int n)
+        {
+            var reversed = new bool[edges.Length];
+            var adjacency = new List<int>[n];
+
+            for (var i = 0; i < n; i++)
+            {
+                adjacency[i] = [];
+            }
+
+            for (var k = 0; k < edges.Length; k++)
+            {
+                if (edges[k].From != edges[k].To)
+                {
+                    adjacency[edges[k].From].Add(k);
+                }
+            }
+
+            var state = new int[n];
+
+            for (var start = 0; start < n; start++)
+            {
+                if (state[start] != 0)
+                {
+                    continue;
+                }
+
+                var stack = new Stack<(int Node, int Next)>();
+                stack.Push((start, 0));
+                state[start] = 1;
+
+                while (stack.Count > 0)
+                {
+                    var (u, next) = stack.Pop();
+
+                    if (next < adjacency[u].Count)
+                    {
+                        stack.Push((u, next + 1));
+                        var k = adjacency[u][next];
+                        var v = edges[k].To;
+
+                        switch (state[v])
+                        {
+                            case 1:
+                                reversed[k] = true;
+                                break;
+                            case 0:
+                                state[v] = 1;
+                                stack.Push((v, 0));
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        state[u] = 2;
+                    }
+                }
+            }
+
+            return reversed;
+        }
+
+        private static List<(int A, int B, int K)> OrientEdges((int From, int To)[] edges, bool[] reversed)
+        {
+            var directed = new List<(int A, int B, int K)>();
+
+            for (var k = 0; k < edges.Length; k++)
+            {
+                if (edges[k].From == edges[k].To)
+                {
+                    continue;
+                }
+
+                directed.Add(reversed[k] ? (edges[k].To, edges[k].From, k) : (edges[k].From, edges[k].To, k));
+            }
+
+            return directed;
+        }
+
+        private static int[] LongestPathLayers(int n, List<(int A, int B, int K)> directed)
+        {
+            var indegree = new int[n];
+            var successors = new List<int>[n];
+
+            for (var i = 0; i < n; i++)
+            {
+                successors[i] = [];
+            }
+
+            foreach (var (a, b, _) in directed)
+            {
+                indegree[b]++;
+                successors[a].Add(b);
+            }
+
+            var layer = new int[n];
+            var order = new List<int>();
+            var queue = new Queue<int>(Enumerable.Range(0, n).Where(i => indegree[i] == 0));
+            var remaining = (int[])indegree.Clone();
+
+            while (queue.Count > 0)
+            {
+                var u = queue.Dequeue();
+                order.Add(u);
+
+                foreach (var v in successors[u].OrderBy(x => x))
+                {
+                    layer[v] = Math.Max(layer[v], layer[u] + 1);
+
+                    if (--remaining[v] == 0)
+                    {
+                        queue.Enqueue(v);
+                    }
+                }
+            }
+
+            for (var i = order.Count - 1; i >= 0; i--)
+            {
+                var u = order[i];
+
+                if (indegree[u] == 0 && successors[u].Count > 0)
+                {
+                    layer[u] = Math.Max(layer[u], successors[u].Min(v => layer[v]) - 1);
+                }
+            }
+
+            return layer;
+        }
+
         private static PlacedGraphEdge BuildLayeredPath(int k, int from, int to, List<(double X, double Y)> points,
             bool reversed, bool leftToRight)
         {
@@ -507,7 +527,7 @@ namespace Jube.Charting.Diagrams
 
                 var length = leftToRight ? Math.Abs(x1 - x0) : Math.Abs(y1 - y0);
 
-                if (!(length > bestLength))
+                if ((length > bestLength) is false)
                 {
                     continue;
                 }
@@ -565,12 +585,11 @@ namespace Jube.Charting.Diagrams
             var wrapped = new int[layer.Length];
             var next = 0;
 
-            foreach (var level in Enumerable.Range(0, layer.Length).GroupBy(i => layer[i]).OrderBy(g => g.Key))
+            foreach (var ordered in Enumerable.Range(0, layer.Length).GroupBy(i => layer[i]).OrderBy(g => g.Key)
+                         .Select(level => level.OrderBy(i => Rank(spec.Nodes[i]))
+                             .ThenBy(i => spec.Nodes[i].Label, StringComparer.Ordinal)
+                             .ThenBy(i => i).ToList()))
             {
-                var ordered = level.OrderBy(i => Rank(spec.Nodes[i]))
-                    .ThenBy(i => spec.Nodes[i].Label, StringComparer.Ordinal)
-                    .ThenBy(i => i).ToList();
-
                 for (var k = 0; k < ordered.Count; k++)
                 {
                     wrapped[ordered[k]] = next + k / spec.MaxPerLayer;
@@ -702,13 +721,7 @@ namespace Jube.Charting.Diagrams
                 foreach (var a in neighbours[u])
                 {
                     // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
-                    foreach (var b in neighbours[v])
-                    {
-                        if (position[a] > position[b])
-                        {
-                            count++;
-                        }
-                    }
+                    count += neighbours[v].Count(b => position[a] > position[b]);
                 }
             }
 
@@ -871,21 +884,7 @@ namespace Jube.Charting.Diagrams
             }
 
             var sizes = spec.Nodes.Select(NodeSize).ToArray();
-            var maxSize = sizes.Max(s => Math.Max(s.W, s.H));
-            var radius = n switch
-            {
-                1 => 0,
-                2 => 120,
-                _ => Math.Max(130, (maxSize + 72) / (2 * Math.Sin(Math.PI / n)))
-            };
-            var centres = new (double X, double Y)[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                var angle = n == 2 ? i == 0 ? Math.PI : 0 : -Math.PI / 2 + 2 * Math.PI * i / n;
-                centres[i] = (radius * Math.Cos(angle), radius * Math.Sin(angle));
-            }
-
+            var centres = CircularCentres(n, sizes);
             var edges = spec.Edges.Select(e => (From: index[e.From], To: index[e.To])).ToArray();
             var reciprocal = new HashSet<(int, int)>(edges);
             var minX = double.PositiveInfinity;
@@ -970,13 +969,7 @@ namespace Jube.Charting.Diagrams
             var height = maxY - minY + 2 * margin;
             var shiftX = margin - minX;
             var shiftY = margin - minY;
-            var nodes = new PlacedGraphNode[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                nodes[i] = new PlacedGraphNode(i, spec.Nodes[i].Id, spec.Nodes[i].Label, spec.Nodes[i].Role,
-                    centres[i].X + shiftX, centres[i].Y + shiftY, sizes[i].W, sizes[i].H, 0);
-            }
+            var nodes = PlaceCircularNodes(spec, n, centres, sizes, shiftX, shiftY);
 
             var shifted = result.Select(e => Shift(e, shiftX, shiftY)).ToList();
 
@@ -989,6 +982,40 @@ namespace Jube.Charting.Diagrams
                 minY = Math.Min(minY, y);
                 maxY = Math.Max(maxY, y);
             }
+        }
+
+        private static (double X, double Y)[] CircularCentres(int n, (double W, double H)[] sizes)
+        {
+            var maxSize = sizes.Max(s => Math.Max(s.W, s.H));
+            var radius = n switch
+            {
+                1 => 0,
+                2 => 120,
+                _ => Math.Max(130, (maxSize + 72) / (2 * Math.Sin(Math.PI / n)))
+            };
+            var centres = new (double X, double Y)[n];
+
+            for (var i = 0; i < n; i++)
+            {
+                var angle = n == 2 ? i == 0 ? Math.PI : 0 : -Math.PI / 2 + 2 * Math.PI * i / n;
+                centres[i] = (radius * Math.Cos(angle), radius * Math.Sin(angle));
+            }
+
+            return centres;
+        }
+
+        private static PlacedGraphNode[] PlaceCircularNodes(GraphDiagramSpec spec, int n,
+            (double X, double Y)[] centres, (double W, double H)[] sizes, double shiftX, double shiftY)
+        {
+            var nodes = new PlacedGraphNode[n];
+
+            for (var i = 0; i < n; i++)
+            {
+                nodes[i] = new PlacedGraphNode(i, spec.Nodes[i].Id, spec.Nodes[i].Label, spec.Nodes[i].Role,
+                    centres[i].X + shiftX, centres[i].Y + shiftY, sizes[i].W, sizes[i].H, 0);
+            }
+
+            return nodes;
         }
 
         [GeneratedRegex("(-?[0-9.]+) (-?[0-9.]+)")]

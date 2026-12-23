@@ -27,7 +27,7 @@ namespace Jube.Test.DynamicEnvironment
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
@@ -48,7 +48,7 @@ namespace Jube.Test.DynamicEnvironment
         [InlineData("Jube.Helm/values.yaml")]
         public void NoDeploymentFileSetsEnableCallback(string relative)
         {
-            File.ReadAllLines(Path.Combine(Root(), relative))
+            File.ReadAllLines(Path.Join(Root(), relative))
                 .Where(line => line.Contains("EnableCallback", StringComparison.Ordinal)).Should().BeEmpty();
         }
 
@@ -58,7 +58,7 @@ namespace Jube.Test.DynamicEnvironment
             var root = Root();
 
             var readers = new[] { "Jube.Engine", "Jube.App", "Jube.Service", "Jube.DynamicEnvironment" }
-                .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), "*.cs",
+                .SelectMany(project => Directory.EnumerateFiles(Path.Join(root, project), "*.cs",
                     SearchOption.AllDirectories))
                 .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))

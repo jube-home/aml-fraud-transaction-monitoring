@@ -53,10 +53,6 @@ test('a payment held at invoke is released with a second approver', async ({
     .toBe(200)
   expect(await invoked.text()).toMatch(/hold/i)
 
-  const held = async (): Promise<void> => {
-    await page.goto('/models?path=EntityAnalysisModel:1,~holds')
-    await expect(page.getByTestId('held-payments')).toBeVisible()
-  }
   const rowOf = (on: Page) =>
     on
       .getByRole('grid', { name: /Held payments/i })

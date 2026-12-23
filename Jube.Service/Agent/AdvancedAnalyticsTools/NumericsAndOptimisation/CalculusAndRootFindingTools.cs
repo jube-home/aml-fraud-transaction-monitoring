@@ -87,7 +87,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireFinite(lower, nameof(lower));
             NumericsGuard.RequireFinite(upper, nameof(upper));
 
-            if (!(upper > lower))
+            if ((upper > lower) is false)
             {
                 throw new ArgumentException(
                     $"The upper limit must be greater than the lower limit but got {lower} to {upper}; swap them and negate the result if you meant a reversed integral.",
@@ -255,7 +255,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 NumericsGuard.RequireFinite(upper, nameof(upper));
             }
 
-            if (!(b > a))
+            if ((b > a) is false)
             {
                 throw new ArgumentException("The upper limit must be greater than the lower limit.", nameof(upper));
             }
@@ -342,7 +342,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var i = 0; i < lowerBounds.Length; i++)
             {
-                if (!(upperBounds[i] > lowerBounds[i]))
+                if ((upperBounds[i] > lowerBounds[i]) is false)
                 {
                     throw new ArgumentException($"Upper bound {i} must be greater than lower bound {i}.",
                         nameof(upperBounds));
@@ -601,7 +601,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var previousX = lower;
             var previous = f(lower) - target;
 
-            if (previous == 0)
+            if (previous is 0)
             {
                 zeros.Add(lower);
             }
@@ -611,11 +611,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 var x = i == gridPoints - 1 ? upper : lower + i * step;
                 var current = f(x) - target;
 
-                if (current == 0)
+                if (current is 0)
                 {
                     zeros.Add(x);
                 }
-                else if (double.IsFinite(previous) && double.IsFinite(current) && previous != 0 &&
+                else if (double.IsFinite(previous) && double.IsFinite(current) && previous is not 0 &&
                          Math.Sign(previous) != Math.Sign(current))
                 {
                     lowers.Add(previousX);
@@ -763,7 +763,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var degree = coefficients.Length - 1;
             var leading = coefficients[degree];
 
-            if (leading == 0)
+            if (leading is 0)
             {
                 throw new ArgumentException(
                     "The last (leading) coefficient must not be zero; drop trailing zeros to lower the degree.",
@@ -912,7 +912,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var i = 1; i < x.Length; i++)
             {
-                if (!(x[i] > x[i - 1]))
+                if ((x[i] > x[i - 1]) is false)
                 {
                     throw new ArgumentException(
                         $"The x values must be strictly increasing but x[{i}] = {x[i]} does not exceed x[{i - 1}] = {x[i - 1]}.",
@@ -922,8 +922,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             return NumericsGuard.ToVectorResult([
                 .. queries.Select(q =>
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    q == x[^1] ? y[^1] : Tools.Interpolate1D(q, x, y, belowValue, aboveValue))
+                    q.Equals(x[^1]) ? y[^1] : Tools.Interpolate1D(q, x, y, belowValue, aboveValue))
             ]);
         }
 

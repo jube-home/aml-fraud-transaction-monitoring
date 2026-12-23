@@ -24,7 +24,7 @@ namespace Jube.Test.Audit.Platform.Startup
     {
         private static string Configure()
         {
-            var source = File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Startup.cs"));
+            var source = File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Startup.cs"));
 
             return source[source.IndexOf("public void Configure(", StringComparison.Ordinal)..];
         }

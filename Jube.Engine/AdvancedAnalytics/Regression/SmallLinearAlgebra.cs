@@ -37,27 +37,29 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var floor = Math.Max(scale, 1d) * 1e-13;
 
             for (var i = 0; i < n; i++)
-            for (var j = 0; j <= i; j++)
             {
-                var sum = matrix[i][j];
-
-                for (var k = 0; k < j; k++)
+                for (var j = 0; j <= i; j++)
                 {
-                    sum -= l[i][k] * l[j][k];
-                }
+                    var sum = matrix[i][j];
 
-                if (i == j)
-                {
-                    if (!(sum > floor))
+                    for (var k = 0; k < j; k++)
                     {
-                        return null;
+                        sum -= l[i][k] * l[j][k];
                     }
 
-                    l[i][j] = Math.Sqrt(sum);
-                }
-                else
-                {
-                    l[i][j] = sum / l[j][j];
+                    if (i == j)
+                    {
+                        if ((sum > floor) is false)
+                        {
+                            return null;
+                        }
+
+                        l[i][j] = Math.Sqrt(sum);
+                    }
+                    else
+                    {
+                        l[i][j] = sum / l[j][j];
+                    }
                 }
             }
 
@@ -101,11 +103,13 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             }
 
             for (var i = 0; i < n; i++)
-            for (var j = 0; j < i; j++)
             {
-                var mean = (inverse[i][j] + inverse[j][i]) / 2d;
-                inverse[i][j] = mean;
-                inverse[j][i] = mean;
+                for (var j = 0; j < i; j++)
+                {
+                    var mean = (inverse[i][j] + inverse[j][i]) / 2d;
+                    inverse[i][j] = mean;
+                    inverse[j][i] = mean;
+                }
             }
 
             return inverse;

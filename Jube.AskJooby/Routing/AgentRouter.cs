@@ -348,7 +348,7 @@ namespace Jube.AskJooby.Routing
                 rightMagnitude += right[i] * right[i];
             }
 
-            if (leftMagnitude == 0 || rightMagnitude == 0)
+            if (leftMagnitude is 0 || rightMagnitude is 0)
             {
                 return 0;
             }

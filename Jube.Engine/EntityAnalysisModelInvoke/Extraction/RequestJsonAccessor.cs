@@ -149,9 +149,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static JObject ParseNewtonsoft(byte[] bytes)
         {
-            return bytes == null
-                ? null
-                : RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+            if (bytes == null)
+            {
+                return null;
+            }
+
+            using var stream = new MemoryStream(bytes);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+
+            return RequestFieldExtraction.Parse(reader);
         }
     }
 }

@@ -37,120 +37,13 @@ namespace Jube.Analytics.Anomaly
             var fill = new double[d];
             var missing = new double[d];
 
-            for (var j = 0; j < d; j++)
-            {
-                var finite = new List<double>(n);
+            MeasureMissingAndFill(data, n, d, fill, missing);
 
-                for (var i = 0; i < n; i++)
-                {
-                    if (Numerics.IsFinite(data[i][j]))
-                    {
-                        finite.Add(data[i][j]);
-                    }
-                }
-
-                missing[j] = (n - finite.Count) / (double)n;
-
-                if (finite.Count == 0)
-                {
-                    continue;
-                }
-
-                var sorted = finite.ToArray();
-                Array.Sort(sorted);
-                fill[j] = Numerics.Median(sorted);
-            }
-
-            var filled = new double[n][];
-
-            for (var i = 0; i < n; i++)
-            {
-                filled[i] = new double[d];
-
-                for (var j = 0; j < d; j++)
-                {
-                    filled[i][j] = Numerics.IsFinite(data[i][j]) ? data[i][j] : fill[j];
-                }
-            }
+            var filled = FillMissing(data, n, d, fill);
 
             if (options.Mode == ReductionMode.Standard)
             {
-                for (var j = 0; j < d; j++)
-                {
-                    if (!(missing[j] > options.MissingRateThreshold))
-                    {
-                        continue;
-                    }
-
-                    reasons[j] = "MissingRate";
-                    details[j] = $"missing rate {missing[j]:0.####} exceeds {options.MissingRateThreshold:0.####}";
-                }
-
-                for (var j = 0; j < d; j++)
-                {
-                    if (reasons[j] != null)
-                    {
-                        continue;
-                    }
-
-                    var counts = new Dictionary<double, int>();
-
-                    for (var i = 0; i < n; i++)
-                    {
-                        counts[filled[i][j]] = counts.GetValueOrDefault(filled[i][j]) + 1;
-                    }
-
-                    if (counts.Count == 1)
-                    {
-                        reasons[j] = "Constant";
-                        details[j] = $"single value {filled[0][j]:R}";
-                        continue;
-                    }
-
-                    var ordered = counts.Values.OrderByDescending(v => v).ToArray();
-                    var ratio = ordered[0] / (double)ordered[1];
-                    var percentUnique = 100d * counts.Count / n;
-
-                    if (!(ratio > options.FrequencyRatioCutoff && percentUnique < options.UniqueValuePercentCutoff))
-                    {
-                        continue;
-                    }
-
-                    reasons[j] = "NearZeroVariance";
-
-                    details[j] =
-                        $"frequency ratio {ratio:0.###} exceeds {options.FrequencyRatioCutoff:0.###} and unique values {percentUnique:0.###}% is below {options.UniqueValuePercentCutoff:0.###}%";
-                }
-
-                if (options.DropZeroMedianAbsoluteDeviation)
-                {
-                    for (var j = 0; j < d; j++)
-                    {
-                        if (reasons[j] != null)
-                        {
-                            continue;
-                        }
-
-                        var sorted = filled.Select(r => r[j]).OrderBy(v => v).ToArray();
-                        var median = Numerics.Median(sorted);
-                        var deviations = sorted.Select(v => Math.Abs(v - median)).OrderBy(v => v).ToArray();
-
-                        if (Numerics.Median(deviations) != 0d)
-                        {
-                            continue;
-                        }
-
-                        reasons[j] = "ZeroMedianAbsoluteDeviation";
-                        details[j] = "more than half of the rows equal the median";
-                    }
-                }
-
-                token.ThrowIfCancellationRequested();
-
-                if (options.CorrelationThreshold is { } threshold)
-                {
-                    GroupCorrelated(filled, reasons, details, Name, threshold, options, seed, token);
-                }
+                ApplyStandardRules(filled, missing, reasons, details, n, d, Name, options, seed, token);
             }
 
             var kept = Enumerable.Range(0, d).Where(j => reasons[j] == null).ToArray();
@@ -387,7 +280,7 @@ namespace Jube.Analytics.Anomaly
                     {
                         var l = linkage[active[ai], active[bi]];
 
-                        if (!(l < best))
+                        if ((l < best) is false)
                         {
                             continue;
                         }
@@ -423,6 +316,132 @@ namespace Jube.Analytics.Anomaly
             return [.. active.Select(a => members[a].OrderBy(v => v).ToList())];
         }
 
+        private static void MeasureMissingAndFill(double[][] data, int n, int d, double[] fill, double[] missing)
+        {
+            for (var j = 0; j < d; j++)
+            {
+                var finite = new List<double>(n);
+
+                for (var i = 0; i < n; i++)
+                {
+                    if (Numerics.IsFinite(data[i][j]))
+                    {
+                        finite.Add(data[i][j]);
+                    }
+                }
+
+                missing[j] = (n - finite.Count) / (double)n;
+
+                if (finite.Count == 0)
+                {
+                    continue;
+                }
+
+                var sorted = finite.ToArray();
+                Array.Sort(sorted);
+                fill[j] = Numerics.Median(sorted);
+            }
+        }
+
+        private static double[][] FillMissing(double[][] data, int n, int d, double[] fill)
+        {
+            var filled = new double[n][];
+
+            for (var i = 0; i < n; i++)
+            {
+                filled[i] = new double[d];
+
+                for (var j = 0; j < d; j++)
+                {
+                    filled[i][j] = Numerics.IsFinite(data[i][j]) ? data[i][j] : fill[j];
+                }
+            }
+
+            return filled;
+        }
+
+        private static void ApplyStandardRules(double[][] filled, double[] missing, string?[] reasons,
+            string?[] details, int n, int d, Func<int, string> name, ReductionOptions options, int seed,
+            CancellationToken token)
+        {
+            for (var j = 0; j < d; j++)
+            {
+                if ((missing[j] > options.MissingRateThreshold) is false)
+                {
+                    continue;
+                }
+
+                reasons[j] = "MissingRate";
+                details[j] = $"missing rate {missing[j]:0.####} exceeds {options.MissingRateThreshold:0.####}";
+            }
+
+            for (var j = 0; j < d; j++)
+            {
+                if (reasons[j] != null)
+                {
+                    continue;
+                }
+
+                var counts = new Dictionary<double, int>();
+
+                for (var i = 0; i < n; i++)
+                {
+                    counts[filled[i][j]] = counts.GetValueOrDefault(filled[i][j]) + 1;
+                }
+
+                if (counts.Count == 1)
+                {
+                    reasons[j] = "Constant";
+                    details[j] = $"single value {filled[0][j]:R}";
+                    continue;
+                }
+
+                var ordered = counts.Values.OrderByDescending(v => v).ToArray();
+                var ratio = ordered[0] / (double)ordered[1];
+                var percentUnique = 100d * counts.Count / n;
+
+                if (!(ratio > options.FrequencyRatioCutoff && percentUnique < options.UniqueValuePercentCutoff))
+                {
+                    continue;
+                }
+
+                reasons[j] = "NearZeroVariance";
+
+                details[j] =
+                    $"frequency ratio {ratio:0.###} exceeds {options.FrequencyRatioCutoff:0.###} and unique values {percentUnique:0.###}% is below {options.UniqueValuePercentCutoff:0.###}%";
+            }
+
+            if (options.DropZeroMedianAbsoluteDeviation)
+            {
+                for (var j = 0; j < d; j++)
+                {
+                    if (reasons[j] != null)
+                    {
+                        continue;
+                    }
+
+                    var sorted = filled.Select(r => r[j]).OrderBy(v => v).ToArray();
+                    var median = Numerics.Median(sorted);
+                    var deviations = sorted.Select(v => Math.Abs(v - median)).OrderBy(v => v).ToArray();
+
+                    if (Numerics.Median(deviations) is not 0d)
+                    {
+                        continue;
+                    }
+
+                    reasons[j] = "ZeroMedianAbsoluteDeviation";
+                    details[j] = "more than half of the rows equal the median";
+                }
+            }
+
+            token.ThrowIfCancellationRequested();
+
+            if (options.CorrelationThreshold is { } threshold)
+            {
+                GroupCorrelated(filled, reasons, details, name, threshold, options, seed, token);
+            }
+        }
+
         private static List<List<int>> VariableClustering(double[,] rho, double eigenvalueThreshold)
         {
             var m = rho.GetLength(0);
@@ -443,109 +462,16 @@ namespace Jube.Analytics.Anomaly
                         continue;
                     }
 
-                    var sub = new double[cluster.Count, cluster.Count];
+                    var split = SplitCluster(rho, cluster, eigenvalueThreshold);
 
-                    for (var a = 0; a < cluster.Count; a++)
-                    {
-                        for (var b = 0; b < cluster.Count; b++)
-                        {
-                            sub[a, b] = rho[cluster[a], cluster[b]];
-                        }
-                    }
-
-                    var (values, _) = DenseLinearAlgebra.SymmetricEigen(sub);
-
-                    if (values[1] <= eigenvalueThreshold)
+                    if (split is null)
                     {
                         next.Add(cluster);
                         continue;
                     }
 
-                    var seedA = 0;
-                    var seedB = 1;
-                    var weakest = double.PositiveInfinity;
-
-                    for (var a = 0; a < cluster.Count; a++)
-                    {
-                        for (var b = a + 1; b < cluster.Count; b++)
-                        {
-                            var r = Math.Abs(sub[a, b]);
-
-                            if (!(r < weakest))
-                            {
-                                continue;
-                            }
-
-                            weakest = r;
-                            seedA = a;
-                            seedB = b;
-                        }
-                    }
-
-                    var first = new List<int>();
-                    var second = new List<int>();
-
-                    for (var a = 0; a < cluster.Count; a++)
-                    {
-                        if (a == seedA || (a != seedB && Math.Abs(sub[a, seedA]) >= Math.Abs(sub[a, seedB])))
-                        {
-                            first.Add(cluster[a]);
-                        }
-                        else
-                        {
-                            second.Add(cluster[a]);
-                        }
-                    }
-
-                    if (first.Count == 0 || second.Count == 0)
-                    {
-                        next.Add(cluster);
-                        continue;
-                    }
-
-                    for (var iteration = 0; iteration < 10; iteration++)
-                    {
-                        var pair = new[] { first, second };
-                        var r2 = new double[2][];
-
-                        for (var g = 0; g < 2; g++)
-                        {
-                            var members = pair[g];
-                            r2[g] = [.. cluster.Select(v => ExplainedByFirstComponent(rho, members, v))];
-                        }
-
-                        var newFirst = new List<int>();
-                        var newSecond = new List<int>();
-
-                        for (var a = 0; a < cluster.Count; a++)
-                        {
-                            if (r2[0][a] >= r2[1][a])
-                            {
-                                newFirst.Add(cluster[a]);
-                            }
-                            else
-                            {
-                                newSecond.Add(cluster[a]);
-                            }
-                        }
-
-                        if (newFirst.Count == 0 || newSecond.Count == 0)
-                        {
-                            break;
-                        }
-
-                        var moved = !newFirst.SequenceEqual(first);
-                        first = newFirst;
-                        second = newSecond;
-
-                        if (!moved)
-                        {
-                            break;
-                        }
-                    }
-
-                    next.Add(first);
-                    next.Add(second);
+                    next.Add(split.Value.First);
+                    next.Add(split.Value.Second);
                     done = false;
                 }
 
@@ -553,6 +479,111 @@ namespace Jube.Analytics.Anomaly
             }
 
             return [.. clusters.Select(c => c.OrderBy(v => v).ToList())];
+        }
+
+        private static (List<int> First, List<int> Second)? SplitCluster(double[,] rho, List<int> cluster,
+            double eigenvalueThreshold)
+        {
+            var sub = new double[cluster.Count, cluster.Count];
+
+            for (var a = 0; a < cluster.Count; a++)
+            {
+                for (var b = 0; b < cluster.Count; b++)
+                {
+                    sub[a, b] = rho[cluster[a], cluster[b]];
+                }
+            }
+
+            var (values, _) = DenseLinearAlgebra.SymmetricEigen(sub);
+
+            if (values[1] <= eigenvalueThreshold)
+            {
+                return null;
+            }
+
+            var seedA = 0;
+            var seedB = 1;
+            var weakest = double.PositiveInfinity;
+
+            for (var a = 0; a < cluster.Count; a++)
+            {
+                for (var b = a + 1; b < cluster.Count; b++)
+                {
+                    var r = Math.Abs(sub[a, b]);
+
+                    if ((r < weakest) is false)
+                    {
+                        continue;
+                    }
+
+                    weakest = r;
+                    seedA = a;
+                    seedB = b;
+                }
+            }
+
+            var first = new List<int>();
+            var second = new List<int>();
+
+            for (var a = 0; a < cluster.Count; a++)
+            {
+                if (a == seedA || (a != seedB && Math.Abs(sub[a, seedA]) >= Math.Abs(sub[a, seedB])))
+                {
+                    first.Add(cluster[a]);
+                }
+                else
+                {
+                    second.Add(cluster[a]);
+                }
+            }
+
+            if (first.Count == 0 || second.Count == 0)
+            {
+                return null;
+            }
+
+            for (var iteration = 0; iteration < 10; iteration++)
+            {
+                var pair = new[] { first, second };
+                var r2 = new double[2][];
+
+                for (var g = 0; g < 2; g++)
+                {
+                    var members = pair[g];
+                    r2[g] = [.. cluster.Select(v => ExplainedByFirstComponent(rho, members, v))];
+                }
+
+                var newFirst = new List<int>();
+                var newSecond = new List<int>();
+
+                for (var a = 0; a < cluster.Count; a++)
+                {
+                    if (r2[0][a] >= r2[1][a])
+                    {
+                        newFirst.Add(cluster[a]);
+                    }
+                    else
+                    {
+                        newSecond.Add(cluster[a]);
+                    }
+                }
+
+                if (newFirst.Count == 0 || newSecond.Count == 0)
+                {
+                    break;
+                }
+
+                var moved = !newFirst.SequenceEqual(first);
+                first = newFirst;
+                second = newSecond;
+
+                if (!moved)
+                {
+                    break;
+                }
+            }
+
+            return (first, second);
         }
 
         private static double ExplainedByFirstComponent(double[,] rho, List<int> cluster, int variable)

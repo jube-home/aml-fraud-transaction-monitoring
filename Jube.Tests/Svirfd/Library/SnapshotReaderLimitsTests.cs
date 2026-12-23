@@ -150,7 +150,8 @@ namespace Jube.Test.Svirfd.Library
             unknownKey.CopyTo(bytes, 0);
             Array.Fill(bytes, (byte)0x91, unknownKey.Length, 100_000);
             bytes[^1] = 0xc0;
-            var act = () => SnapshotReader.Read(new MemoryStream(bytes));
+            using var stream = new MemoryStream(bytes);
+            var act = () => SnapshotReader.Read(stream);
             act.Should().Throw<MessagePackSerializationException>().WithMessage("*deeper*");
         }
 
@@ -174,7 +175,8 @@ namespace Jube.Test.Svirfd.Library
         {
             var bytes = compressed ? AsBlockFile(hostile) : hostile;
             var before = GC.GetAllocatedBytesForCurrentThread();
-            var act = () => SnapshotReader.Read(new MemoryStream(bytes));
+            using var stream = new MemoryStream(bytes);
+            var act = () => SnapshotReader.Read(stream);
             act.Should().Throw<Exception>();
             (GC.GetAllocatedBytesForCurrentThread() - before).Should()
                 .BeLessThan(16 * 1024 * 1024, "the count is not trusted");

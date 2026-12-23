@@ -337,7 +337,7 @@ namespace Jube.Charting.Charts
 
                     canvas.W.Empty("path", ("class", "bar m"), ("d", path));
 
-                    if (series[si].Errors is { } e2 && double.IsFinite(e2[i]) && e2[i] != 0)
+                    if (series[si].Errors is { } e2 && double.IsFinite(e2[i]) && e2[i] is not 0)
                     {
                         DrawError(canvas, horizontal, start + sub / 2, value.Map(v - Math.Abs(e2[i])),
                             value.Map(v + Math.Abs(e2[i])));

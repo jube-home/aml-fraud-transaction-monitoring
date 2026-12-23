@@ -52,7 +52,7 @@ namespace Jube.Test.UploadScan.Models
 
         private async Task ServeAsync(Stream stream, CancellationToken token)
         {
-            var received = new MemoryStream();
+            using var received = new MemoryStream();
             var head = await ReadUntilAsync(stream, received, "\r\n\r\n", token);
             Head = head;
             EncapsulatedStart = (int)received.Length;
@@ -64,7 +64,7 @@ namespace Jube.Test.UploadScan.Models
 
                 await ReadAsync(stream, received, body, token);
 
-                var content = new MemoryStream();
+                using var content = new MemoryStream();
 
                 while (true)
                 {

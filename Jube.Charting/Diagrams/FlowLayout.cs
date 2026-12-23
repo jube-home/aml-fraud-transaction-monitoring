@@ -148,12 +148,10 @@ namespace Jube.Charting.Diagrams
                     continue;
                 }
 
-                foreach (var i in new[] { index[e.From], index[e.To] })
+                foreach (var i in new[] { index[e.From], index[e.To] }.Where(i =>
+                             times[i] is null || first < times[i]!.Value))
                 {
-                    if (times[i] is null || first < times[i]!.Value)
-                    {
-                        times[i] = first;
-                    }
+                    times[i] = first;
                 }
             }
 

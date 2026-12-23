@@ -127,7 +127,7 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                 return;
             }
 
-            var expected = File.ReadAllLines(Path.Combine(PocoMappingSnapshot.SnapshotsDirectory(),
+            var expected = File.ReadAllLines(Path.Join(PocoMappingSnapshot.SnapshotsDirectory(),
                 "poco-sql.snapshot.digests.txt"));
 
             Digests(all).Split('\n', StringSplitOptions.RemoveEmptyEntries).Except(expected).Take(20).Should().BeEmpty(
@@ -141,14 +141,14 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             var directory = PocoMappingSnapshot.SnapshotsDirectory();
             var all = Capture();
 
-            var beforeDigests = File.ReadAllLines(Path.Combine(directory, "poco-sql.before-s2.digests.txt"))
+            var beforeDigests = File.ReadAllLines(Path.Join(directory, "poco-sql.before-s2.digests.txt"))
                 .ToDictionary(l => string.Join("|", l.Split('|').Take(2)), l => l.Split('|')[2],
                     StringComparer.Ordinal);
 
-            var beforeFull = ParseFull(File.ReadAllText(Path.Combine(directory, "poco-sql.before-s2.full.txt")));
+            var beforeFull = ParseFull(File.ReadAllText(Path.Join(directory, "poco-sql.before-s2.full.txt")));
             var afterFull = ParseFull(Full(all));
 
-            var mappingBefore = File.ReadAllText(Path.Combine(directory, "poco-mapping.before-s2.txt"));
+            var mappingBefore = File.ReadAllText(Path.Join(directory, "poco-mapping.before-s2.txt"));
             var problems = new List<string>();
 
             foreach (var type in PocoMappingSnapshot.MappedTypes()

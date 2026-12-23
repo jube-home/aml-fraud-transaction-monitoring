@@ -40,7 +40,7 @@ namespace Jube.Cache.Resp
                     await resilientRespResilientRespDatabase.HashDeleteAsync(respKey, respHSetKey)
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -64,7 +64,7 @@ namespace Jube.Cache.Resp
                     await resilientRespResilientRespDatabase.HashSetAsync(respKey, respHSetKey, value)
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -94,7 +94,7 @@ namespace Jube.Cache.Resp
 
                     return (double?)respValue;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -132,7 +132,7 @@ namespace Jube.Cache.Resp
 
                             return (abstractionRuleNames, respValues, exception: (Exception)null);
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             return (abstractionRuleNames, respValues: null, exception: ex);
                         }

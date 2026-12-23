@@ -80,9 +80,8 @@ namespace Jube.Test.Analytics
         {
             var (scores, labels) = FoundationFixtures.Miscalibrated();
 
-            foreach (var mode in new[] { CalibrationInput.RawScore, CalibrationInput.LogitOfBoundedScore })
+            foreach (var calibrator in new[] { CalibrationInput.RawScore, CalibrationInput.LogitOfBoundedScore }.Select(mode => PlattCalibration.Fit(scores, labels, mode: mode)))
             {
-                var calibrator = PlattCalibration.Fit(scores, labels, mode: mode);
                 calibrator.IsIncreasing.Should().BeTrue();
                 var sorted = scores.Distinct().OrderBy(s => s).ToArray();
                 var mapped = calibrator.Apply(sorted);

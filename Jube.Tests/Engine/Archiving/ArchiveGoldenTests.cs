@@ -34,7 +34,7 @@ namespace Jube.Test.Engine.Archiving
 
         private static string GoldenPath([CallerFilePath] string source = "")
         {
-            return Path.Combine(Path.GetDirectoryName(source)!, "Golden", "archive-golden.json");
+            return Path.Join(Path.GetDirectoryName(source)!, "Golden", "archive-golden.json");
         }
 
         [Fact]

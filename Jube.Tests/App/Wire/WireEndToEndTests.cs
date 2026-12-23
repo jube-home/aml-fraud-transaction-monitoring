@@ -216,7 +216,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task GarbageMessagePackIsA400NotA500Async()
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Rows")
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/Rows")
             {
                 Content = new ByteArrayContent([0xc1, 0xc1, 0xc1])
             };
@@ -260,7 +260,7 @@ namespace Jube.Test.App.Wire
         public async Task AnUnchangedSchemaIsAnsweredWithNotModifiedWhenTheEntityTagMatchesAsync()
         {
             var first = await client.GetAsync("/api/WireSchema");
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/WireSchema");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/WireSchema");
             request.Headers.IfNoneMatch.Add(first.Headers.ETag!);
 
             var second = await client.SendAsync(request);

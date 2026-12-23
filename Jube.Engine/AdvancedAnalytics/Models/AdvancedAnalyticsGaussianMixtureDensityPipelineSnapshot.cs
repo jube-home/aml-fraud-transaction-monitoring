@@ -119,13 +119,15 @@ namespace Jube.Engine.AdvancedAnalytics.Models
                 }
 
                 for (var i = 0; i < d; i++)
-                for (var j = 0; j < d; j++)
                 {
-                    if (Math.Abs(component.InverseCovariance[i][j] - component.InverseCovariance[j][i]) >
-                        1e-6 * Math.Max(1d, Math.Abs(component.InverseCovariance[i][j])))
+                    for (var j = 0; j < d; j++)
                     {
-                        throw new AdvancedAnalyticsSnapshotException(
-                            "Snapshot component 'InverseCovariance' must be symmetric.");
+                        if (Math.Abs(component.InverseCovariance[i][j] - component.InverseCovariance[j][i]) >
+                            1e-6 * Math.Max(1d, Math.Abs(component.InverseCovariance[i][j])))
+                        {
+                            throw new AdvancedAnalyticsSnapshotException(
+                                "Snapshot component 'InverseCovariance' must be symmetric.");
+                        }
                     }
                 }
 

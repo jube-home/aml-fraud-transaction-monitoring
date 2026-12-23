@@ -170,7 +170,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         {
                             context.Services.Log.Error(
-                                $"Entity Start: Inline Script ID ID {record.EntityAnalysisInlineScriptId.Value} returned for model {key} has created an error as {ex}.");
+                                $"Entity Start: Inline Script ID ID {record.EntityAnalysisInlineScriptId} returned for model {key} has created an error as {ex}.");
                         }
                     }
 

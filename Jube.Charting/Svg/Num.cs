@@ -27,7 +27,7 @@ namespace Jube.Charting.Svg
 
             var rounded = Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
-            return rounded == 0 ? "0" : rounded.ToString("0.##", CultureInfo.InvariantCulture);
+            return rounded is 0 ? "0" : rounded.ToString("0.##", CultureInfo.InvariantCulture);
         }
 
         public static string Percent(double value)

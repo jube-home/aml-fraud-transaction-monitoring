@@ -76,7 +76,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"CaseKeyJournalTagJobRunner: job {job.Guid} failed.", ex);
 

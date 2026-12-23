@@ -221,7 +221,7 @@ namespace Jube.Case.Outbound
 
                     return new NetworkStream(socket, true);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     socket.Dispose();
                     last = ex;

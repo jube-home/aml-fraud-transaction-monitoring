@@ -169,7 +169,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 }
 
                 var denominator = Math.Max(a, b);
-                scores[i] = denominator == 0 ? 0.0 : (b - a) / denominator;
+                scores[i] = denominator is 0 ? 0.0 : (b - a) / denominator;
             }
 
             return scores;
@@ -197,7 +197,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 (current, j) =>
                 {
                     var separation = Math.Sqrt(SquaredEuclidean(centroids[i], centroids[j]));
-                    var ratio = separation == 0 ? double.PositiveInfinity : (scatter[i] + scatter[j]) / separation;
+                    var ratio = separation is 0 ? double.PositiveInfinity : (scatter[i] + scatter[j]) / separation;
 
                     return Math.Max(current, ratio);
                 }));
@@ -249,7 +249,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 return (double.NaN, between);
             }
 
-            var index = within == 0
+            var index = within is 0
                 ? double.PositiveInfinity
                 : between / (present - 1) / (within / (data.Length - present));
 

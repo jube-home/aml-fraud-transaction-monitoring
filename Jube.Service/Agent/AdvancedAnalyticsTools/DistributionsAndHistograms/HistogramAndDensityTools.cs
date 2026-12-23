@@ -69,7 +69,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             DistributionGuard.Values(values, nameof(values));
             Limit(values, MaximumValues);
 
-            if (!(binWidth > 0) || !double.IsFinite(binWidth))
+            if (binWidth is not > 0 || !double.IsFinite(binWidth))
             {
                 throw new ArgumentException($"binWidth must be a positive number, got {binWidth}.", nameof(binWidth));
             }

@@ -94,7 +94,7 @@ namespace Jube.Data.Reporting
                 }
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
         }
@@ -149,7 +149,7 @@ namespace Jube.Data.Reporting
                 await using var rollback = new ResilientNpgsqlCommand(guarded, "ROLLBACK");
                 await rollback.ExecuteNonQueryAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -162,7 +162,7 @@ namespace Jube.Data.Reporting
                 {
                     await guarded.CloseAsync().ConfigureAwait(false);
                 }
-                catch (Exception closeException)
+                catch (Exception closeException) when (closeException is not OutOfMemoryException)
                 {
                     if (log.IsWarnEnabled)
                     {

@@ -168,7 +168,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation EntityReprocessingAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"EntityReprocessingAsync: Error outside of loop {ex}");
             }
@@ -199,7 +199,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error(
                     $"Entity Reprocessing: Reprocessing instance {instanceId} has failed as {ex}.");
@@ -814,9 +814,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                         compile.CompileCode(gatewayRuleScript.ToString(), context.Services.Log,
                         [
-                            Path.Combine(strPathBinary ?? throw new InvalidOperationException(), "log4net.dll"),
-                            Path.Combine(strPathBinary, "Jube.Dictionary.dll"),
-                            Path.Combine(strPathBinary, "Jube.Svirfd.dll")
+                            Path.Join(strPathBinary ?? throw new InvalidOperationException(), "log4net.dll"),
+                            Path.Join(strPathBinary, "Jube.Dictionary.dll"),
+                            Path.Join(strPathBinary, "Jube.Svirfd.dll")
                         ], Compile.Language.Vb);
 
                         if (context.Services.Log.IsDebugEnabled)

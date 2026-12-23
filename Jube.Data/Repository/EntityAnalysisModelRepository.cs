@@ -72,7 +72,7 @@ namespace Jube.Data.Repository
                 {
                     Id = s.Id,
                     Guid = s.Guid,
-                    TenantRegistryId = s.TenantRegistryId.Value,
+                    TenantRegistryId = (int)s.TenantRegistryId,
                     Active = s.Active == 1,
                     Deleted = s.Deleted == 1
                 })

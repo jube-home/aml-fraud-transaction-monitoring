@@ -244,7 +244,9 @@ namespace Jube.Test.App.Wire
 
             context.Response.StatusCode.Should().Be(StatusCodes.Status200OK);
             reached.Should().BeTrue();
-            (await new StreamReader(context.Request.Body).ReadToEndAsync()).Should().Be(json);
+            using var reader = new StreamReader(context.Request.Body);
+
+            (await reader.ReadToEndAsync()).Should().Be(json);
         }
 
         [Fact]

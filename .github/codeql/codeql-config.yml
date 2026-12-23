@@ -1,6 +1,11 @@
 name: Jube CodeQL configuration
 queries:
   - uses: security-and-quality
+paths-ignore:
+  # Accord.* is vendored numerical code, transliterated from the Accord.NET libraries and kept for its behaviour, so its findings are not ours to fix and would bury the findings in code we write.
+  - 'Accord.*/**'
+  # Source generator output (for example the regular expression generator) is rewritten by every build, so a finding in it cannot be fixed in the repository.
+  - '**/obj/**'
 query-filters:
   - exclude:
       id: cs/useless-cast-to-self

@@ -51,7 +51,7 @@ namespace Jube.Test.Charting.External
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
@@ -62,7 +62,7 @@ namespace Jube.Test.Charting.External
 
         public static string AppStylesheetPath()
         {
-            return Path.Combine(RepositoryRoot(), "Jube.App", "wwwroot", "css", ChartStylesheet.FileName);
+            return Path.Join(RepositoryRoot(), "Jube.App", "wwwroot", "css", ChartStylesheet.FileName);
         }
 
         public static HashSet<string> SelectorClasses(string css)
@@ -123,7 +123,7 @@ namespace Jube.Test.Charting.External
             if (!string.IsNullOrEmpty(directory))
             {
                 Directory.CreateDirectory(directory);
-                File.WriteAllText(Path.Combine(directory, ChartStylesheet.FileName), actual);
+                File.WriteAllText(Path.Join(directory, ChartStylesheet.FileName), actual);
                 var app = AppStylesheetPath();
                 Directory.CreateDirectory(Path.GetDirectoryName(app)!);
                 File.WriteAllText(app, ChartStylesheet.Css(true));

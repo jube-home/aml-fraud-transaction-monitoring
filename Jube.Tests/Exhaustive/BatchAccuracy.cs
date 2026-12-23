@@ -92,7 +92,7 @@ namespace Jube.Test.Exhaustive
                     model.Add(fields[j], double.Parse(splits[j], CultureInfo.InvariantCulture));
                 }
 
-                var request = new HttpRequestMessage
+                using var request = new HttpRequestMessage
                 {
                     Method = HttpMethod.Post,
                     RequestUri = uri,
@@ -100,7 +100,7 @@ namespace Jube.Test.Exhaustive
                         "application/json")
                 };
 
-                var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
+                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
                 response.EnsureSuccessStatusCode();
 
                 var recall = double.Parse(await response.Content.ReadAsStringAsync(), CultureInfo.InvariantCulture);

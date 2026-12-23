@@ -146,9 +146,9 @@ namespace Jube.Test.Schema.Rendering
         {
             var pages = SchemaPageBuilder.Build(Joined());
 
-            foreach (var joined in Joined().Relations.Where(SchemaPageBuilder.IsRendered))
+            foreach (var name in Joined().Relations.Where(SchemaPageBuilder.IsRendered)
+                         .Select(joined => joined.Relation.Name))
             {
-                var name = joined.Relation.Name;
                 var page = pages.Single(p =>
                     p.Path.EndsWith($"/{PagePath.FileName(name)}.md", StringComparison.Ordinal) &&
                     !p.Path.EndsWith("/index.md", StringComparison.Ordinal));
@@ -227,7 +227,7 @@ namespace Jube.Test.Schema.Rendering
                 foreach (Match link in Regex.Matches(page.Content, @"\]\((?<target>[^)#]+\.md)\)", RegexOptions.None,
                              TimeSpan.FromSeconds(5)))
                 {
-                    var resolved = Path.GetFullPath(Path.Combine("/" + Path.GetDirectoryName(page.Path),
+                    var resolved = Path.GetFullPath(Path.Join("/" + Path.GetDirectoryName(page.Path),
                             link.Groups["target"].Value))
                         .TrimStart('/');
 

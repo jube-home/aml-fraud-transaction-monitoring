@@ -71,7 +71,7 @@ namespace Jube.App.Rag
             var strictCurrent = args.Contains(StrictCurrentFlag);
             var strictVectors = args.Contains(StrictVectorsFlag);
             var embed = args.Contains(EmbedFlag);
-            var corpusDirectory = Path.Combine(root, CorpusRelativeDirectory.Replace('/', Path.DirectorySeparatorChar));
+            var corpusDirectory = Path.Join(root, CorpusRelativeDirectory.Replace('/', Path.DirectorySeparatorChar));
 
             var excluded = new HashSet<string>(new ChunkingOptions().ExcludedDirectoryNames,
                 StringComparer.OrdinalIgnoreCase);

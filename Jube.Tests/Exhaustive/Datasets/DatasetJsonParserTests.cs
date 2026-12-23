@@ -46,16 +46,20 @@ namespace Jube.Test.Exhaustive.Datasets
             return (report, rows);
         }
 
-        private static Task<(DatasetParseReport Report, List<DatasetCell[]> Rows)> ParseAsync(string text,
+        private static async Task<(DatasetParseReport Report, List<DatasetCell[]> Rows)> ParseAsync(string text,
             DatasetLimits? custom = null)
         {
-            return ParseAsync(new MemoryStream(Encoding.UTF8.GetBytes(text)), custom);
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text));
+
+            return await ParseAsync(stream, custom);
         }
 
-        private static Task<(DatasetParseReport Report, List<DatasetCell[]> Rows)> ParseAsync(byte[] bytes,
+        private static async Task<(DatasetParseReport Report, List<DatasetCell[]> Rows)> ParseAsync(byte[] bytes,
             DatasetLimits? custom = null)
         {
-            return ParseAsync(new MemoryStream(bytes), custom);
+            using var stream = new MemoryStream(bytes);
+
+            return await ParseAsync(stream, custom);
         }
 
         private static void Rejected(DatasetParseReport report, string code)
@@ -580,8 +584,10 @@ namespace Jube.Test.Exhaustive.Datasets
 
             var count = 0;
 
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(builder.ToString()));
+
             var report = await DatasetJsonParser.ParseAsync(
-                new MemoryStream(Encoding.UTF8.GetBytes(builder.ToString())),
+                stream,
                 limits, (_, _) =>
                 {
                     count++;
@@ -617,7 +623,9 @@ namespace Jube.Test.Exhaustive.Datasets
             var text = "[{\"a\":1}," + string.Join(",", Enumerable.Repeat("{}", 20000)) + "]";
             var count = 0;
 
-            var report = await DatasetJsonParser.ParseAsync(new MemoryStream(Encoding.UTF8.GetBytes(text)), limits,
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text));
+
+            var report = await DatasetJsonParser.ParseAsync(stream, limits,
                 (_, _) =>
                 {
                     count++;
@@ -631,13 +639,15 @@ namespace Jube.Test.Exhaustive.Datasets
         }
 
         [Fact]
-        public Task SinkFailure_PropagatesAsync()
+        public async Task SinkFailure_PropagatesAsync()
         {
+            using var stream = new MemoryStream([.. "[{\"a\":1},{\"a\":2}]"u8]);
+
             var act = async () => await DatasetJsonParser.ParseAsync(
-                new MemoryStream([.. "[{\"a\":1},{\"a\":2}]"u8]), limits,
+                stream, limits,
                 (_, _) => throw new InvalidOperationException("sink"));
 
-            return act.Should().ThrowAsync<InvalidOperationException>().WithMessage("sink");
+            await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("sink");
         }
 
         [Fact]
@@ -647,8 +657,10 @@ namespace Jube.Test.Exhaustive.Datasets
             await cts.CancelAsync();
             var token = cts.Token;
 
+            using var stream = new MemoryStream([.. "[{\"a\":1}]"u8]);
+
             var act = async () => await DatasetJsonParser.ParseAsync(
-                new MemoryStream([.. "[{\"a\":1}]"u8]), limits, null, token);
+                stream, limits, null, token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
         }

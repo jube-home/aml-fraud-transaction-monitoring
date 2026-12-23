@@ -96,12 +96,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             var positive = v.All(x => x > 0 && !double.IsInfinity(x));
             var nonNegative = v.All(x => x >= 0 && !double.IsInfinity(x)) && v.Sum() > 0;
 
-            var zOutliers = double.IsNaN(summary.StandardDeviation) || summary.StandardDeviation == 0
+            var zOutliers = double.IsNaN(summary.StandardDeviation) || summary.StandardDeviation is 0
                 ? 0
                 : v.Count(x => Math.Abs((x - summary.Mean) / summary.StandardDeviation) > 3);
 
             var madScale = ModifiedScale(v, summary.Median);
-            var madOutliers = madScale == 0 ? 0 : v.Count(x => Math.Abs((x - summary.Median) / madScale) > 3.5);
+            var madOutliers = madScale is 0 ? 0 : v.Count(x => Math.Abs((x - summary.Median) / madScale) > 3.5);
             var reciprocals = positive ? v.Select(x => 1.0 / x).ToArray() : null;
 
             var counts = v.GroupBy(x => x).Select(g => (Value: g.Key, Count: g.Count()))
@@ -167,8 +167,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 Missing = TableMissingnessProfile(rows, names),
                 StrongestCorrelations = [.. pairs.OrderByDescending(p => Math.Abs(p.Correlation)).Take(10)],
                 ConstantColumns =
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    [.. summary.Columns.Where(c => c.Count > 0 && c.Minimum == c.Maximum).Select(c => c.Name)],
+                    [.. summary.Columns.Where(c => c.Count > 0 && c.Minimum.Equals(c.Maximum)).Select(c => c.Name)],
                 SkewedColumns = [.. summary.Columns.Where(c => Math.Abs(c.Skewness) > 1).Select(c => c.Name)],
                 ColumnsWithOutliers =
                 [
@@ -270,15 +269,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             for (var i = 0; i < columns; i++)
             {
                 var column = DescriptiveInput.Column(complete, i);
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                var constant = column.Min() == column.Max();
+                var constant = column.Min().Equals(column.Max());
 
                 for (var j = 0; j < columns; j++)
                 {
                     var other = DescriptiveInput.Column(complete, j);
 
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    if (constant || other.Min() == other.Max())
+                    if (constant || other.Min().Equals(other.Max()))
                     {
                         result[i][j] = double.NaN;
                     }
@@ -719,7 +716,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                         or DescriptiveValueTransform.Log2 => x > 0,
                     DescriptiveValueTransform.Log1P => x > -1,
                     DescriptiveValueTransform.SquareRoot => x >= 0,
-                    DescriptiveValueTransform.Reciprocal => x != 0,
+                    DescriptiveValueTransform.Reciprocal => x is not 0,
                     _ => true
                 };
 
@@ -765,7 +762,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             var v = Present(values, 1);
             var total = v.Sum();
 
-            return total == 0
+            return total is 0
                 ? throw new ArgumentException("The values sum to zero, so shares are undefined.", nameof(values))
                 : Transformed(values, x => x / total, 0, total, v.Length);
         }
@@ -813,7 +810,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             var v = Present(values, 2);
             var mean = v.Mean();
             var sd = v.StandardDeviation(mean);
-            var scores = values.Select(x => double.IsNaN(x) ? double.NaN : sd == 0 ? 0 : (x - mean) / sd).ToArray();
+            var scores = values.Select(x => double.IsNaN(x) ? double.NaN : sd is 0 ? 0 : (x - mean) / sd).ToArray();
 
             return Outliers("ZScore", values, scores, x => Math.Abs(x) > threshold, mean - threshold * sd,
                 mean + threshold * sd, mean, sd);
@@ -840,7 +837,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             var scores = values.Select(x => double.IsNaN(x)
                 ? double.NaN
-                : iqr == 0
+                : iqr is 0
                     ? 0
                     : x < q[0]
                         ? (x - q[0]) / iqr
@@ -867,7 +864,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             var median = v.Median();
             var scale = ModifiedScale(v, median);
 
-            var scores = values.Select(x => double.IsNaN(x) ? double.NaN : scale == 0 ? 0 : (x - median) / scale)
+            var scores = values.Select(x => double.IsNaN(x) ? double.NaN : scale is 0 ? 0 : (x - median) / scale)
                 .ToArray();
 
             return Outliers("MedianAbsoluteDeviation", values, scores, x => Math.Abs(x) > threshold,
@@ -981,7 +978,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         private static double Correlation(double[] x, double[] y)
         {
             // ReSharper disable CompareOfFloatsByEqualityOperator
-            if (x.Min() == x.Max() || y.Min() == y.Max())
+            if (x.Min().Equals(x.Max()) || y.Min().Equals(y.Max()))
                 // ReSharper restore CompareOfFloatsByEqualityOperator
             {
                 return double.NaN;
@@ -1127,7 +1124,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 ExcessKurtosis = n >= 4 ? v.Kurtosis(mean) : double.NaN,
                 GeometricMean = v.All(x => x > 0 && !double.IsInfinity(x)) ? v.GeometricMean() : double.NaN,
                 Mode = v.Mode(),
-                Zeros = v.Count(x => x == 0)
+                Zeros = v.Count(x => x is 0)
             };
         }
 
@@ -1140,8 +1137,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 parts.Add($"{s.Missing} of {total} values are missing ({100.0 * s.Missing / total:0.#} percent)");
             }
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (s.Count > 0 && s.Minimum == s.Maximum)
+            if (s.Count > 0 && s.Minimum.Equals(s.Maximum))
             {
                 parts.Add("all values are identical (constant)");
 
@@ -1167,7 +1163,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                         : $"tails near normal (excess kurtosis {s.ExcessKurtosis:0.##})");
             }
 
-            if (s.Median != 0 && !double.IsNaN(s.Mean) && Math.Abs(s.Mean - s.Median) > 0.1 * Math.Abs(s.Median))
+            if (s.Median is not 0 && !double.IsNaN(s.Mean) && Math.Abs(s.Mean - s.Median) > 0.1 * Math.Abs(s.Median))
             {
                 parts.Add($"mean ({s.Mean:0.###}) differs from median ({s.Median:0.###}) by more than 10 percent");
             }

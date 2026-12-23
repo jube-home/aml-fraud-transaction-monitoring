@@ -148,7 +148,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             var targetLow = trainY.Min();
             var targetSpan = trainY.Max() - targetLow;
-            var constantTarget = !(targetSpan > 0);
+            var constantTarget = targetSpan is not > 0;
 
             if (constantTarget)
             {

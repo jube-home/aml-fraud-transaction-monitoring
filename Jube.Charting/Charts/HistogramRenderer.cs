@@ -28,27 +28,7 @@ namespace Jube.Charting.Charts
         {
             var series = spec.Series;
             ChartLimits.Series(series.Count);
-            long bins = 0;
-
-            foreach (var s in series)
-            {
-                if (s.Edges.Count != s.Counts.Count + 1 || s.Counts.Count < 1)
-                {
-                    throw new ChartSpecificationException("A histogram series needs one more edge than counts.");
-                }
-
-                for (var i = 1; i < s.Edges.Count; i++)
-                {
-                    if (!(s.Edges[i] > s.Edges[i - 1]) || !double.IsFinite(s.Edges[i]) ||
-                        !double.IsFinite(s.Edges[i - 1]))
-                    {
-                        throw new ChartSpecificationException(
-                            "Histogram edges must be finite and strictly increasing.");
-                    }
-                }
-
-                bins += s.Counts.Count;
-            }
+            var bins = CountBins(series);
 
             ChartLimits.Points(bins);
             var names = series.Select(s => s.Name).ToArray();
@@ -117,22 +97,7 @@ namespace Jube.Charting.Charts
             canvas.Baseline(plot.Bottom);
             var baseline = yScale.Map(0);
 
-            for (var ri = 0; ri < spec.References.Count; ri++)
-            {
-                var reference = spec.References[ri];
-                var rx = xScale.Map(reference.X);
-
-                if (!double.IsFinite(rx) || reference.X < xMin || reference.X > xMax)
-                {
-                    continue;
-                }
-
-                canvas.W.Open("line", ("class", "ref"), ("x1", Num.F(rx)), ("y1", Num.F(plot.Top)),
-                    ("x2", Num.F(rx)), ("y2", Num.F(plot.Bottom)));
-                canvas.W.Element("title", reference.Label + ": " + NumberFormat.Value(reference.X));
-                canvas.W.Close();
-                canvas.Text(rx, plot.Top + 10 + (double)ri * 12, reference.Label, "tk ctr");
-            }
+            DrawReferences(canvas, spec, xScale, plot, xMin, xMax);
 
             for (var si = 0; si < series.Count; si++)
             {
@@ -208,6 +173,54 @@ namespace Jube.Charting.Charts
                 var width = series[si].Edges[i + 1] - series[si].Edges[i];
 
                 return totals[si] > 0 && width > 0 ? c / (totals[si] * width) : 0;
+            }
+        }
+
+        private static long CountBins(IReadOnlyList<HistogramSeries> series)
+        {
+            long bins = 0;
+
+            foreach (var s in series)
+            {
+                if (s.Edges.Count != s.Counts.Count + 1 || s.Counts.Count < 1)
+                {
+                    throw new ChartSpecificationException("A histogram series needs one more edge than counts.");
+                }
+
+                for (var i = 1; i < s.Edges.Count; i++)
+                {
+                    if ((s.Edges[i] > s.Edges[i - 1]) is false || !double.IsFinite(s.Edges[i]) ||
+                        !double.IsFinite(s.Edges[i - 1]))
+                    {
+                        throw new ChartSpecificationException(
+                            "Histogram edges must be finite and strictly increasing.");
+                    }
+                }
+
+                bins += s.Counts.Count;
+            }
+
+            return bins;
+        }
+
+        private static void DrawReferences(ChartCanvas canvas, HistogramChartSpec spec, IScale xScale, Rect plot,
+            double xMin, double xMax)
+        {
+            for (var ri = 0; ri < spec.References.Count; ri++)
+            {
+                var reference = spec.References[ri];
+                var rx = xScale.Map(reference.X);
+
+                if (!double.IsFinite(rx) || reference.X < xMin || reference.X > xMax)
+                {
+                    continue;
+                }
+
+                canvas.W.Open("line", ("class", "ref"), ("x1", Num.F(rx)), ("y1", Num.F(plot.Top)),
+                    ("x2", Num.F(rx)), ("y2", Num.F(plot.Bottom)));
+                canvas.W.Element("title", reference.Label + ": " + NumberFormat.Value(reference.X));
+                canvas.W.Close();
+                canvas.Text(rx, plot.Top + 10 + (double)ri * 12, reference.Label, "tk ctr");
             }
         }
     }

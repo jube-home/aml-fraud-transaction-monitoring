@@ -400,16 +400,15 @@ namespace Jube.Test.Charting.Performance
             var scores = Enumerable.Range(0, 60_000).Select(_ => random.NextDouble()).ToArray();
             var actual = scores.Select(s => random.NextDouble() < s * s * 0.3).ToArray();
 
-            foreach (var chart in new ISvgChart[]
+            foreach (var svg in new ISvgChart[]
                      {
                          Chart.Gains().FromScores("m", actual, scores),
                          Chart.Ks().FromScores(actual, scores),
                          Chart.ThresholdSweep().FromScores(actual, scores),
                          Chart.ScoreDistribution().FromScores(actual, scores),
                          Chart.Lift().FromScores(actual, scores)
-                     })
+                     }.Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 svg.Length.Should().BeLessThan(ChartLimits.MaxOutputCharacters);
                 _ = XDocument.Parse(svg);
             }

@@ -111,7 +111,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var gap = sorted[n - k] - sorted[n - k - 1];
 
-                if (!(gap > bestGap))
+                if ((gap > bestGap) is false)
                 {
                     continue;
                 }

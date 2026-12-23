@@ -89,7 +89,7 @@ namespace Jube.Service.AskJoobyRagChunk
             {
                 throw;
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 log.Warn($"AskJooby reranker: {endpoint} could not be reached for model {model}, so this "
                          + "search falls back to the retrieval order.", exception);

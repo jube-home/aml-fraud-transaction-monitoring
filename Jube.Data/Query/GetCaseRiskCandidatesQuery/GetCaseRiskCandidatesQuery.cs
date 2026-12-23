@@ -27,11 +27,11 @@ namespace Jube.Data.Query.GetCaseRiskCandidatesQuery
             CancellationToken token = default)
         {
             return (from c in dbContext.Case
-                where (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
-                      && (c.RiskCheckedDate == null || c.RiskCheckedDate < checkedBefore)
-                      && (c.CaseWorkflow.Deleted == 0 || c.CaseWorkflow.Deleted == null)
-                      && (c.CaseWorkflow.EntityAnalysisModel.Deleted == 0
-                          || c.CaseWorkflow.EntityAnalysisModel.Deleted == null)
+                where c.ClosedStatusId == 0 || c.ClosedStatusId == 1
+                where c.RiskCheckedDate == null || c.RiskCheckedDate < checkedBefore
+                where c.CaseWorkflow.Deleted == 0 || c.CaseWorkflow.Deleted == null
+                where c.CaseWorkflow.EntityAnalysisModel.Deleted == 0
+                      || c.CaseWorkflow.EntityAnalysisModel.Deleted == null
                 orderby c.RiskCheckedDate == null ? 0 : 1, c.RiskCheckedDate
                 select new GetCaseRiskCandidatesQueryDto
                 {

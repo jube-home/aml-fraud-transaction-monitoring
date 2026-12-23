@@ -124,15 +124,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 $"case key is {evaluateActivationRule.CaseKey} which is {(string.IsNullOrEmpty(evaluateActivationRule.CaseKey) ? "an" : "not an")} entry foreign key.");
 
             if (evaluateActivationRule.CaseKey != null &&
-                context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(evaluateActivationRule.CaseKey))
+                context.EntityAnalysisModelInstanceEntryPayload.Payload.TryGetValue(evaluateActivationRule.CaseKey, out var caseKeyPayloadValue))
             {
                 createCase.CaseKey = evaluateActivationRule.CaseKey;
 
-                createCase.CaseKeyValue = context.EntityAnalysisModelInstanceEntryPayload
-                    .Payload[evaluateActivationRule.CaseKey].ToString();
+                createCase.CaseKeyValue = caseKeyPayloadValue.ToString();
 
                 context.TraceLog(
-                    $"case key is {evaluateActivationRule.CaseKey} and case key value is {context.EntityAnalysisModelInstanceEntryPayload.Payload[evaluateActivationRule.CaseKey]}.");
+                    $"case key is {evaluateActivationRule.CaseKey} and case key value is {caseKeyPayloadValue}.");
             }
             else
             {

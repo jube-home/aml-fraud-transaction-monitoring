@@ -61,14 +61,10 @@ namespace Jube.Test.CaseRisk
             buckets.Sum(b => b.Count).Should().Be(8);
             buckets[0].Label.Should().Be("< 5 min");
             buckets[0].Count.Should().Be(1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            buckets.Single(b => b.From == 5).Count.Should().Be(2);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            buckets.Single(b => b.From == 15).Count.Should().Be(1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            buckets.Single(b => b.From == 30).Count.Should().Be(1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            buckets.Single(b => b.From == 60).Count.Should().Be(1);
+            buckets.Single(b => b.From is 5).Count.Should().Be(2);
+            buckets.Single(b => b.From is 15).Count.Should().Be(1);
+            buckets.Single(b => b.From is 30).Count.Should().Be(1);
+            buckets.Single(b => b.From is 60).Count.Should().Be(1);
             buckets[^1].Label.Should().Be("7 d+");
             buckets[^1].Count.Should().Be(1);
             buckets[^1].To.Should().BeNull();
@@ -216,10 +212,8 @@ namespace Jube.Test.CaseRisk
             report.Buckets[1].ByLane[4].Should().Be(1);
             report.Buckets[^1].Label.Should().Be("30 d+");
             report.Buckets[^1].Total.Should().Be(1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            report.Buckets.Single(b => b.FromMinutes == 20160).Total.Should().Be(1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            report.Buckets.Single(b => b.FromMinutes == 1440).Total.Should().Be(1);
+            report.Buckets.Single(b => b.FromMinutes is 20160).Total.Should().Be(1);
+            report.Buckets.Single(b => b.FromMinutes is 1440).Total.Should().Be(1);
             report.Oldest.Select(o => o.CaseId).Should().Equal(6, 1);
             report.Oldest[0].Lane.Should().Be(2);
             report.Oldest[0].Priority.Should().Be(90);

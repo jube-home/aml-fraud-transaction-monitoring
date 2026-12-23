@@ -22,7 +22,7 @@ namespace Jube.Analytics.Bootstrap
         public string Family => "Frank";
 
         public double Parameter { get; } = Math.Abs(theta) < MinimumAbsoluteTheta
-            ? Math.CopySign(MinimumAbsoluteTheta, theta == 0d ? 1d : theta)
+            ? Math.CopySign(MinimumAbsoluteTheta, theta is 0d ? 1d : theta)
             : theta;
 
         public double LogDensity(double u, double v)

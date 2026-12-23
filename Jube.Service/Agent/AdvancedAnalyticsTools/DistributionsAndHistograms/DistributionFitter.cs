@@ -304,7 +304,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 optimiser.Convergence.RelativeParameterTolerance = 1e-10;
                 optimiser.Minimize((double[])best.Clone());
 
-                if (!(optimiser.Value < bestValue))
+                if ((optimiser.Value < bestValue) is false)
                 {
                     continue;
                 }

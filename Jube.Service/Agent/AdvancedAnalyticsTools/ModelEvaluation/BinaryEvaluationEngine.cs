@@ -406,12 +406,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var pooled = cv ? ClassificationMetricsBuilder.Pool(runs) : first.TestMetrics;
             var warnings = new List<EvaluationWarning>();
 
-            foreach (var warning in runs.SelectMany(r => r.Warnings))
+            foreach (var warning in runs.SelectMany(r => r.Warnings).Where(warning => warnings.All(w => w.Code != warning.Code)))
             {
-                if (warnings.All(w => w.Code != warning.Code))
-                {
-                    warnings.Add(warning);
-                }
+                warnings.Add(warning);
             }
 
             var folds = runs.Select((r, i) => new EvaluationFoldResult(i + 1, r.TrainRows.Length,

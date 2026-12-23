@@ -85,7 +85,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -97,7 +97,7 @@ namespace Jube.Test.Convention
         {
             var separator = Path.DirectorySeparatorChar;
 
-            return roots.Select(root => Path.Combine(SolutionRoot(), root)).Where(Directory.Exists)
+            return roots.Select(root => Path.Join(SolutionRoot(), root)).Where(Directory.Exists)
                 .SelectMany(root => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
                                                                       && !p.Contains($"{separator}Poco{separator}"));
@@ -180,7 +180,7 @@ namespace Jube.Test.Convention
         {
             foreach (var (name, reason) in byDesign)
             {
-                File.Exists(Path.Combine(SolutionRoot(), name)).Should().BeTrue("{0} must still exist", name);
+                File.Exists(Path.Join(SolutionRoot(), name)).Should().BeTrue("{0} must still exist", name);
                 reason.Should().NotBeNullOrWhiteSpace();
             }
         }
@@ -190,7 +190,7 @@ namespace Jube.Test.Convention
         {
             foreach (var table in tables)
             {
-                var text = File.ReadAllText(Path.Combine(SolutionRoot(), "Jube.Data", "Poco", table + ".cs"));
+                var text = File.ReadAllText(Path.Join(SolutionRoot(), "Jube.Data", "Poco", table + ".cs"));
 
                 text.Should().MatchRegex("public\\s+byte\\s+Deleted\\s*\\{", "{0} must carry Deleted", table);
                 text.Should().Contain("DeletedDate", "{0} must carry DeletedDate", table);

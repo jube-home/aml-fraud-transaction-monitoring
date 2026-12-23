@@ -25,7 +25,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var mean = values.Mean();
             var sd = values.StandardDeviation();
 
-            if (!(sd > 0))
+            if (sd is not > 0)
             {
                 throw new ArgumentException(
                     "All values are identical, so skewness and kurtosis are undefined. Supply values with some spread.",

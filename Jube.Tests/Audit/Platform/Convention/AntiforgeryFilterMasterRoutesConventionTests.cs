@@ -40,7 +40,7 @@ namespace Jube.Test.Audit.Platform.Convention
         [Fact]
         public void EveryEndpointFileThatCarriedTheAntiforgeryFilterOnMasterStillCarriesAtLeastAsMany()
         {
-            var directory = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
+            var directory = Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
             var files = Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories).ToList();
             var below = new List<string>();
 

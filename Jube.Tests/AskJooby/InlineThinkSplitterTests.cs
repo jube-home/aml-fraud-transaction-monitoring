@@ -28,9 +28,8 @@ namespace Jube.Test.AskJooby
             var content = new StringBuilder();
             var reasoning = new StringBuilder();
 
-            foreach (var delta in deltas)
+            foreach (var part in deltas.Select(delta => splitter.Feed(delta)))
             {
-                var part = splitter.Feed(delta);
                 content.Append(part.Content);
                 reasoning.Append(part.Reasoning);
             }

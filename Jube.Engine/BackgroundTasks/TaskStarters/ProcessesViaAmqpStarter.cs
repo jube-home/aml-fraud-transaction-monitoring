@@ -75,7 +75,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         context.Services.Log.Info("Graceful Cancellation StartProcessesViaAmqp.");
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         context.Services.Log.Error("Error during RabbitMQ teardown: " + ex);
                     }
@@ -86,7 +86,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 context.Services.Log.Info(
                     $"Graceful Cancellation StartProcessesViaAmqp: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"StartProcessesViaAmqp: has produced an error {ex}");
             }
@@ -151,7 +151,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         run.Items(1);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         run.Failed(ex);
                         context.Services.Log.Error(

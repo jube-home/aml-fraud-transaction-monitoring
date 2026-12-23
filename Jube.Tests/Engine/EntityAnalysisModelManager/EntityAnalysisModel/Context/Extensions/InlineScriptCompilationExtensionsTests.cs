@@ -367,8 +367,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
         [InlineData(" First.dll ; Second.dll ;")]
         public void DeclaredDependenciesAreSplitOnSemicolonOrCommaAndTrimmed(string dependencies)
         {
-            var binaryPath = Path.Combine(Path.GetTempPath(), "jube-inline-script-binary");
-            var frameworkPath = Path.Combine(Path.GetTempPath(), "jube-inline-script-framework");
+            var binaryPath = Path.Join(Path.GetTempPath(), "jube-inline-script-binary");
+            var frameworkPath = Path.Join(Path.GetTempPath(), "jube-inline-script-framework");
 
             var withoutDependencies =
                 InlineScriptCompilationExtensions.BuildDependencyArray(binaryPath, frameworkPath, null);
@@ -377,8 +377,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
                 InlineScriptCompilationExtensions.BuildDependencyArray(binaryPath, frameworkPath, dependencies);
 
             withDependencies.Skip(withoutDependencies.Length).Should().Equal(
-                Path.Combine(frameworkPath, "First.dll"),
-                Path.Combine(frameworkPath, "Second.dll"));
+                Path.Join(frameworkPath, "First.dll"),
+                Path.Join(frameworkPath, "Second.dll"));
         }
 
         [Theory]
@@ -387,13 +387,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
         [InlineData("   ")]
         public void NoDeclaredDependenciesAddsNothingBeyondTheLoadedAssembliesAndCryptography(string dependencies)
         {
-            var binaryPath = Path.Combine(Path.GetTempPath(), "jube-inline-script-binary");
-            var frameworkPath = Path.Combine(Path.GetTempPath(), "jube-inline-script-framework");
+            var binaryPath = Path.Join(Path.GetTempPath(), "jube-inline-script-binary");
+            var frameworkPath = Path.Join(Path.GetTempPath(), "jube-inline-script-framework");
 
             var references =
                 InlineScriptCompilationExtensions.BuildDependencyArray(binaryPath, frameworkPath, dependencies);
 
-            references[^1].Should().Be(Path.Combine(frameworkPath, "Jube.Cryptography.dll"));
+            references[^1].Should().Be(Path.Join(frameworkPath, "Jube.Cryptography.dll"));
         }
 
         [Fact]

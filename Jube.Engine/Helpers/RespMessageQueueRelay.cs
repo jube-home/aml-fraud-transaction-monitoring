@@ -64,7 +64,7 @@ namespace Jube.Engine.Helpers
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error(
                         $"{name}: the dequeue failed ({ex.GetType().Name}); trying again in {backoff.TotalSeconds:0.##} seconds.");
@@ -82,7 +82,7 @@ namespace Jube.Engine.Helpers
 
                     await work(batch, drain.Token).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error(
                         $"{name}: {batch.Ids.Count} message(s) were not processed and go back to the head of the queue.",
@@ -123,7 +123,7 @@ namespace Jube.Engine.Helpers
 
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"{name}: the batch could not be settled ({ex.GetType().Name}).");
 

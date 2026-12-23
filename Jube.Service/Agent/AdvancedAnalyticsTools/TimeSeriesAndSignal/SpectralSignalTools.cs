@@ -277,7 +277,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 cumulative += shares[i];
 
-                if (!(cumulative >= 0.85))
+                if (cumulative is not >= 0.85)
                 {
                     continue;
                 }
@@ -448,12 +448,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var chosen = new List<int>();
 
             foreach (var i in Enumerable.Range(0, count).Where(i => !double.IsNaN(scores[i]) && scores[i] >= minScore)
-                         .OrderByDescending(i => scores[i]).ThenBy(i => i))
+                         .OrderByDescending(i => scores[i]).ThenBy(i => i)
+                         .Where(i => chosen.Count < topK && chosen.All(c => Math.Abs(c - i) >= separation)))
             {
-                if (chosen.Count < topK && chosen.All(c => Math.Abs(c - i) >= separation))
-                {
-                    chosen.Add(i);
-                }
+                chosen.Add(i);
             }
 
             return new TemplateMatchResult(scores, [.. chosen], [.. chosen.Select(i => scores[i])], m);
@@ -618,7 +616,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     coefficients[i] = shrunk / scale;
                     total++;
 
-                    if (shrunk == 0)
+                    if (shrunk is 0)
                     {
                         zeroed++;
                     }
@@ -771,8 +769,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 {
                     var j = i;
 
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    while (j + 1 < n && s[j + 1] == s[i])
+                    while (j + 1 < n && s[j + 1].Equals(s[i]))
                     {
                         j++;
                     }
@@ -812,12 +809,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var kept = new List<(int Index, double Prominence, double Left, double Right)>();
 
-            foreach (var c in filtered.OrderByDescending(c => s[c.Index]).ThenBy(c => c.Index))
+            foreach (var c in filtered.OrderByDescending(c => s[c.Index]).ThenBy(c => c.Index)
+                         .Where(c => kept.All(k => Math.Abs(k.Index - c.Index) >= minDistance)))
             {
-                if (kept.All(k => Math.Abs(k.Index - c.Index) >= minDistance))
-                {
-                    kept.Add(c);
-                }
+                kept.Add(c);
             }
 
             kept = [.. kept.OrderBy(c => c.Index)];

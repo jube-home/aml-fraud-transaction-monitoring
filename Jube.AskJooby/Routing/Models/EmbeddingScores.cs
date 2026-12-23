@@ -30,7 +30,7 @@ namespace Jube.AskJooby.Routing.Models
 
             foreach (var (agentType, value) in ByAgent)
             {
-                if (!(value > score))
+                if ((value > score) is false)
                 {
                     continue;
                 }

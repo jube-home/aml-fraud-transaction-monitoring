@@ -78,7 +78,7 @@ namespace Jube.BackgroundJobs.PlatformHold
                 {
                     cancel();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     onError(ex);
                 }

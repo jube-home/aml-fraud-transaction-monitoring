@@ -59,9 +59,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var recall = NeuralNetworkClassifierRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in data.Inputs.Take(50))
+            foreach (var prediction in data.Inputs.Take(50).Select(row => recall.Predict(row)))
             {
-                var prediction = recall.Predict(row);
                 prediction.Should().HaveCount(1);
                 prediction[0].Should().BeInRange(0d, 1d);
             }

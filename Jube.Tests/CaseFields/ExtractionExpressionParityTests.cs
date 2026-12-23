@@ -320,12 +320,12 @@ namespace Jube.Test.CaseFields
         {
             var directory = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
 
-            while (!System.IO.File.Exists(System.IO.Path.Combine(directory.FullName, "Jube.sln")))
+            while (!System.IO.File.Exists(System.IO.Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent!;
             }
 
-            return System.IO.Path.Combine(directory.FullName,
+            return System.IO.Path.Join(directory.FullName,
                 "Jube.Migrations/Branches/VueVapor/Seeds/SeedDerivedCaseWorkflowXPath.sql");
         }
 

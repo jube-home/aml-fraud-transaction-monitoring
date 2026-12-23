@@ -15,7 +15,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { test } from './fixtures'
 import { setTheme } from './support'
-import { noMarks, counts, suppression, stub } from './caseSuppressionStub'
+import { noMarks, suppression, stub } from './caseSuppressionStub'
 
 test.describe('case suppression', () => {
   test('shows the Overrides tile only with the Override permission', async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('case suppression', () => {
   test('walks the transaction path to a request with a drafted reason and a required expiry', async ({
     page,
   }) => {
-    const { requests } = await stub(page, { items: [] })
+    await stub(page, { items: [] })
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-overrides').click()

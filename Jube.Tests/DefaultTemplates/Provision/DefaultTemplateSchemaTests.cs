@@ -180,7 +180,7 @@ namespace Jube.Test.DefaultTemplates.Provision
         public void TheApplicationRoleScriptsWithholdWriteOfTheTemplatesAfterGrantingTheTables(string folder,
             string file)
         {
-            var text = File.ReadAllText(Path.Combine(DefaultTemplateCatalogue.SolutionRoot(), folder, file));
+            var text = File.ReadAllText(Path.Join(DefaultTemplateCatalogue.SolutionRoot(), folder, file));
 
             var grant = text.IndexOf("GRANT SELECT, INSERT, UPDATE ON ALL TABLES", StringComparison.Ordinal);
             var revoke = text.IndexOf("REVOKE INSERT, UPDATE ON \"DefaultVisualisationRegistry\"",
@@ -202,7 +202,7 @@ namespace Jube.Test.DefaultTemplates.Provision
         [Fact]
         public void TheMigrationWithholdsWriteOfTheTemplatesFromTheApplicationRoleWhenItExists()
         {
-            var text = File.ReadAllText(Path.Combine(DefaultTemplateCatalogue.SolutionRoot(), "Jube.Migrations",
+            var text = File.ReadAllText(Path.Join(DefaultTemplateCatalogue.SolutionRoot(), "Jube.Migrations",
                 "Branches",
                 "VueVapor", "Helpers", "DefaultTemplateSchema.cs"));
 

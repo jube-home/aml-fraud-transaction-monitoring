@@ -67,13 +67,13 @@ namespace Jube.Test.Preservation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Vue", "src",
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Vue", "src",
                        "preservation", fileName)))
             {
                 directory = directory.Parent;
             }
 
-            return File.ReadAllText(Path.Combine(directory!.FullName, "Jube.App", "Vue", "src", "preservation",
+            return File.ReadAllText(Path.Join(directory!.FullName, "Jube.App", "Vue", "src", "preservation",
                     fileName))
                 .Replace("\r\n", "\n");
         }

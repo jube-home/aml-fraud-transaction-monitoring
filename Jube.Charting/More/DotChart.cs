@@ -173,7 +173,7 @@ namespace Jube.Charting.More
                     var d = s.Series[1].Values[src] - s.Series[0].Values[src];
 
                     rows.Add(new TipRow("Change: " + (d >= 0 ? "+" : string.Empty) + format(d) +
-                                        (s.Series[0].Values[src] != 0
+                                        (s.Series[0].Values[src] is not 0
                                             ? " (" + (d >= 0 ? "+" : string.Empty) +
                                               NumberFormat.Percent(d / Math.Abs(s.Series[0].Values[src])) + ")"
                                             : string.Empty)));

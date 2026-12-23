@@ -26,12 +26,12 @@ namespace Jube.Test.AskJooby.TurnControl
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.Data", "Jube.Data.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.Data", "Jube.Data.csproj")))
             {
                 directory = directory.Parent;
             }
 
-            var source = File.ReadAllText(Path.Combine(directory!.FullName, "Jube.Service", "AskJoobyConversation",
+            var source = File.ReadAllText(Path.Join(directory!.FullName, "Jube.Service", "AskJoobyConversation",
                 "AskJoobyConversationService.cs"));
 
             var start = source.IndexOf("Task<GovernedMove> MoveNextGovernedAsync(", StringComparison.Ordinal);

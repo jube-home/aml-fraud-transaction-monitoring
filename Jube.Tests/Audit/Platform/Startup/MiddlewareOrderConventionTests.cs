@@ -46,7 +46,7 @@ namespace Jube.Test.Audit.Platform.Startup
         [Fact]
         public void TheRequestPipelineKeepsTheMiddlewareOrderMasterHad()
         {
-            var source = File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Startup.cs"));
+            var source = File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Startup.cs"));
             var configure = source[source.IndexOf("public void Configure(", StringComparison.Ordinal)..];
 
             var positions = masterOrder.Select(name => (name, index: configure.IndexOf(name, StringComparison.Ordinal)))

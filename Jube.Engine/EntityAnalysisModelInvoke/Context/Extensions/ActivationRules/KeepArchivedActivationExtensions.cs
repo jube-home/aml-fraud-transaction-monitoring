@@ -178,7 +178,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             {
                 var archived = context.EntityAnalysisModelInstanceEntryPayload.ArchivedTransaction.ResponseElevation;
 
-                if (!(archived.Value > 0) || responseElevationHighWaterMark > archived.Value)
+                if (archived.Value is not > 0 || responseElevationHighWaterMark > archived.Value)
                 {
                     return;
                 }

@@ -588,7 +588,7 @@ public sealed class CaseWorld
             {
                 await db.ExecuteAsync(statement, m, g);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 output?.WriteLine(
                     $"CaseWorld cleanup failed: {statement[..Math.Min(60, statement.Length)]} => {ex.Message}");

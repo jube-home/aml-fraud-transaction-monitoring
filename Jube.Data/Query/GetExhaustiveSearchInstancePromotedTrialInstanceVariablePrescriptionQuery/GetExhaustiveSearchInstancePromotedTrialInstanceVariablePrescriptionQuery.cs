@@ -57,20 +57,20 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariab
                       && g.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance
                           .EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (t.Removed == 0 || t.Removed == null)
-                      && (t.Deleted == 0 || t.Deleted == null)
+                where (t.Deleted == 0 || t.Deleted == null)
                       && (v.Deleted == 0 || v.Deleted == null)
                       && (g.Deleted == 0 || g.Deleted == null)
-                      && (g.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
+                where (g.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
                           || g.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null)
                 orderby s.Sensitivity descending, ptv.Positive descending
                 select new GetExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionQueryDto
                 {
                     Id = v.Id,
                     Name = v.Name,
-                    VariableMean = v.Mean.Value,
-                    VariableStandardDeviation = v.StandardDeviation.Value,
-                    VariableMaximum = v.Maximum.Value,
-                    VariableMinimum = v.Minimum.Value,
+                    VariableMean = (double)v.Mean,
+                    VariableStandardDeviation = (double)v.StandardDeviation,
+                    VariableMaximum = (double)v.Maximum,
+                    VariableMinimum = (double)v.Minimum,
                     PrescriptionMean = ptv.Mean ?? 0,
                     PrescriptionStandardDeviation = ptv.StandardDeviation ?? 0,
                     PrescriptionMaximum = ptv.Maximum ?? 0,

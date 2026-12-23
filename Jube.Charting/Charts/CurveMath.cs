@@ -94,7 +94,7 @@ namespace Jube.Charting.Charts
         {
             var (order, positives, negatives) = Prepare(actual, scores);
 
-            if (positives == 0)
+            if (positives is 0)
             {
                 throw new ChartSpecificationException(
                     "A precision-recall curve needs at least one positive observation.");
@@ -204,7 +204,7 @@ namespace Jube.Charting.Charts
 
             for (var b = 0; b < bins; b++)
             {
-                if (counts[b] == 0)
+                if (counts[b] is 0)
                 {
                     mean.Add(double.NaN);
                     frac.Add(double.NaN);

@@ -70,7 +70,7 @@ namespace Jube.Charting.Charts
                     m = Math.Max(Math.Abs(a - s.Center), Math.Abs(b - s.Center));
                 }
 
-                if (m == 0)
+                if (m is 0)
                 {
                     m = 1;
                 }

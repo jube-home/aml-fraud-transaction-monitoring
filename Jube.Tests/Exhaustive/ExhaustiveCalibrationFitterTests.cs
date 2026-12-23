@@ -398,8 +398,7 @@ namespace Jube.Test.Exhaustive
 
             for (var i = 0; i < vy.Length; i++)
             {
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (vy[i] == 1 && ++seen > 19)
+                if (vy[i] is 1 && ++seen > 19)
                 {
                     vy[i] = 0;
                 }
@@ -422,8 +421,7 @@ namespace Jube.Test.Exhaustive
 
             for (var i = 0; i < vy.Length; i++)
             {
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (vy[i] == 1 && ++seen > 30)
+                if (vy[i] is 1 && ++seen > 30)
                 {
                     vy[i] = 0;
                 }

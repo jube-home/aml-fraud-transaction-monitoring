@@ -37,12 +37,12 @@ namespace Jube.Test.Documentation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "docs", "Developers", "Testing");
+            return Path.Join(directory.Required().FullName, "docs", "Developers", "Testing");
         }
 
         private static Dictionary<string, List<Section>> DocumentedSections()

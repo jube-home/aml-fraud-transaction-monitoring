@@ -38,10 +38,8 @@ namespace Jube.BackgroundJobs
 
                 var chain = Flatten(exception);
 
-                foreach (var e in chain.Where(IsDatabase))
+                foreach (var state in chain.Where(IsDatabase).Select(e => ReadSqlState(e, sqlStateReader)))
                 {
-                    var state = ReadSqlState(e, sqlStateReader);
-
                     if (state != null)
                     {
                         if (state == "57014")
@@ -87,7 +85,7 @@ namespace Jube.BackgroundJobs
                     return BackgroundJobErrorCategory.Configuration;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Trace.TraceError($"Background job error classification failed with {ex.GetType().Name}.");
             }
@@ -113,7 +111,7 @@ namespace Jube.BackgroundJobs
 
                 return string.IsNullOrWhiteSpace(state) || state.Length != 5 ? null : state.ToUpperInvariant();
             }
-            catch
+            catch (Exception caught) when (caught is not OutOfMemoryException)
             {
                 return null;
             }

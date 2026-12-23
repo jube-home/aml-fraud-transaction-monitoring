@@ -58,7 +58,7 @@ namespace Jube.UploadScan
                     Instance = Dns.GetHostName()
                 }, timeout.Token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("UploadScan: the refusal could not be recorded.", ex);
             }

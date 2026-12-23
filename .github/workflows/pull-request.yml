@@ -1,9 +1,14 @@
 # The gate on master: every pull request into master runs the whole of it, and the ruleset on master requires the
-# single "gate" check at the end, so nothing reaches master without passing tests, the pen test battery, ZAP and
-# CodeQL. Day to day work lands on develop, which runs only the fast checks (develop.yml); a pull request from
-# develop into master is where the full weight is paid, once per batch.
+# single "gate" check at the end, so nothing reaches master without passing tests, the pen test battery, the soak, ZAP
+# and CodeQL. Day to day work lands on develop, which runs only the fast checks (develop.yml); a pull request from
+# develop into master is the one deliberate promotion, where the full weight is paid, once per batch.
 #
-# The work is compiled once (build), then fanned out:
+# The work is proved on the workstation first (ci/local.sh ready master). It is compiled once (build), then run as a
+# ladder in the order of cost, so that a failure costs what ran up to it and not the hours that would have followed: the
+# cheap jobs first and together (journeys, images, codeql, vue, helm), then the tests, then the soak, and ZAP, the most
+# expensive, last and only when everything before it passed. CodeQL runs beside the tests and holds back the soak and ZAP,
+# so that a finding never hides what the tests have to say. The tests come before the soak although they cost more,
+# because they fail far more often. Each job names the jobs it waits for:
 #   tests   test machines each running several isolated Postgres and RESP stacks side by side, every shard restored
 #           from the migrated snapshot the build made, and planned from the durations the last green run measured
 #   images  the four images ZAP needs, jube.app from the build's own published output, layers cached on Blacksmith
@@ -11,6 +16,8 @@
 #   journeys  a machine of its own: the Playwright stack suite walked through a browser against one running stack
 #   zap     one machine per pass, each with a stack of its own, each failing on any unexplained Medium or High alert
 #           and on any shortfall in what it was asked to attack
+#   codeql  the analysis is uploaded for the pull request and the job fails on any alert GitHub holds open for it, so a
+#           false positive is dismissed in GitHub with its reason and stays dismissed
 #
 # Proof: the gate job writes the evidence of every run (jobs, test counts per suite, ZAP alerts by risk) to the run's
 # summary page, which the README badge links to, and keeps it as the "evidence" artifact for 90 days.
@@ -18,10 +25,11 @@
 # The same scripts run locally through ci/local.sh, so the pipeline can be proven before a pull request exists.
 # workflow_dispatch runs the gate on any branch (gh workflow run pull-request.yml --ref develop) as a dress rehearsal.
 #
-# Runner sizes, shard counts and the ZAP gate mode are repository variables with the defaults below, so they can be
-# tuned without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, CI_RUNNER_ZAP,
-# CI_RUNNER_FLEX (the weekly Trivy scan, on a flex runner that may wait for spare capacity), ZAP_GATE (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE. No runner may be larger than 16 vCPU: the first job
-# fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger one (ci/runner-cap.sh).
+# Runner sizes, shard counts and the gate modes are repository variables with the defaults below, so they can be tuned
+# without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, CI_RUNNER_ZAP, ZAP_GATE
+# (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE, CODEQL_FAIL_LEVEL (warning|error). No runner may be larger than
+# 16 vCPU: the first job fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger
+# one (ci/runner-cap.sh). Only the weekly Trivy scan runs on a flex runner.
 
 name: Pull request gate
 
@@ -76,6 +84,7 @@ jobs:
           CI_RUNNER_SOAK: ${{ vars.CI_RUNNER_SOAK }}
           CI_RUNNER_ZAP: ${{ vars.CI_RUNNER_ZAP }}
           CI_RUNNER_FLEX: ${{ vars.CI_RUNNER_FLEX }}
+          CI_RUNNER_UNITS: ${{ vars.CI_RUNNER_UNITS }}
         run: ci/runner-cap.sh
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
@@ -178,8 +187,51 @@ jobs:
           path: .ci/publish
           retention-days: 1
 
+  units:
+    needs: changes
+    runs-on: ${{ vars.CI_RUNNER_UNITS || 'blacksmith-8vcpu-ubuntu-2404' }}
+    timeout-minutes: 30
+    services:
+      resp:
+        image: redis/redis-stack:7.4.0-v8@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release -p:SkipClientBuild=true
+      - name: Unit tests
+        run: ci/units.sh TestResults
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unit-test-results
+          path: TestResults/*.trx
+          retention-days: 14
+
   tests:
-    needs: build
+    needs: [ build, units, journeys, images, vue, helm ]
+    if: always() && needs.build.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     name: tests (${{ matrix.suite }} ${{ matrix.machine }})
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 90
@@ -227,7 +279,7 @@ jobs:
   # a throughput floor. SOAK_GATE=enforce, the default, fails the gate on a failed check; SOAK_GATE=report records the
   # failure in the evidence and passes.
   soak:
-    needs: [ changes, build ]
+    needs: [ changes, build, tests, codeql ]
     if: needs.changes.outputs.runtime == 'true'
     # 16 vCPU, the shape of the workstation the nominal rate is calibrated on (ci/soak.sh knee).
     runs-on: ${{ vars.CI_RUNNER_SOAK || 'blacksmith-16vcpu-ubuntu-2404' }}
@@ -367,7 +419,7 @@ jobs:
   # the plan asked (scan.sh: a rule skipped, an operation not attacked, the session lost, ZAP stopped), and when it
   # found something accepted.json does not explain (gate.py). Nothing here continues on error.
   zap:
-    needs: images
+    needs: [ images, soak, journeys ]
     name: zap (${{ matrix.pass }})
     runs-on: ${{ vars.CI_RUNNER_ZAP || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 150
@@ -498,10 +550,14 @@ jobs:
           category: "/language:${{ matrix.language }}"
           output: codeql-results
 
-      - name: Fail on any unexplained alert of high severity or error level
+      - name: Fail on any open alert that GitHub holds for this change
         env:
-          CODEQL_FAIL_LEVEL: ${{ vars.CODEQL_FAIL_LEVEL || 'error' }}
-        run: python3 .github/codeql/gate.py .github/codeql/accepted.json codeql-results
+          GH_TOKEN: ${{ github.token }}
+          CODEQL_FAIL_LEVEL: ${{ vars.CODEQL_FAIL_LEVEL || 'warning' }}
+          REF: ${{ github.ref }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$REF&state=open&tool_name=CodeQL&per_page=100" > alerts.json
+          python3 .github/codeql/open-alerts.py alerts.json
 
   vue:
     needs: changes
@@ -520,7 +576,7 @@ jobs:
   # anywhere, including a build that failed and so skipped everything after it, fails the gate.
   gate:
     if: always()
-    needs: [ changes, build, tests, soak, journeys, images, zap, codeql, vue, helm ]
+    needs: [ changes, build, units, tests, soak, journeys, images, zap, codeql, vue, helm ]
     runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

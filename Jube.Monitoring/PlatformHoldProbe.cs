@@ -53,7 +53,7 @@ namespace Jube.Monitoring
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 bool first;
 

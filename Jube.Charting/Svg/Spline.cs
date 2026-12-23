@@ -39,16 +39,7 @@ namespace Jube.Charting.Svg
                 return;
             }
 
-            var increasing = true;
-            var decreasing = true;
-
-            for (var i = 1; i < n; i++)
-            {
-                increasing &= xs[i] > xs[i - 1];
-                decreasing &= xs[i] < xs[i - 1];
-            }
-
-            if (n == 2 || !(increasing || decreasing))
+            if (n == 2 || !IsMonotonic(xs, n))
             {
                 for (var i = 1; i < n; i++)
                 {
@@ -58,6 +49,32 @@ namespace Jube.Charting.Svg
                 return;
             }
 
+            var (h, m) = Tangents(xs, ys, n);
+
+            for (var i = 0; i < n - 1; i++)
+            {
+                path.Cubic(xs[i] + h[i] / 3, ys[i] + m[i] * h[i] / 3, xs[i + 1] - h[i] / 3,
+                    ys[i + 1] - m[i + 1] * h[i] / 3,
+                    xs[i + 1], ys[i + 1]);
+            }
+        }
+
+        private static bool IsMonotonic(IReadOnlyList<double> xs, int n)
+        {
+            var increasing = true;
+            var decreasing = true;
+
+            for (var i = 1; i < n; i++)
+            {
+                increasing &= xs[i] > xs[i - 1];
+                decreasing &= xs[i] < xs[i - 1];
+            }
+
+            return increasing || decreasing;
+        }
+
+        private static (double[] H, double[] M) Tangents(IReadOnlyList<double> xs, IReadOnlyList<double> ys, int n)
+        {
             var d = new double[n - 1];
             var h = new double[n - 1];
 
@@ -78,7 +95,7 @@ namespace Jube.Charting.Svg
 
             for (var i = 0; i < n - 1; i++)
             {
-                if (d[i] == 0)
+                if (d[i] is 0)
                 {
                     m[i] = 0;
                     m[i + 1] = 0;
@@ -89,7 +106,7 @@ namespace Jube.Charting.Svg
                 var b = m[i + 1] / d[i];
                 var s = a * a + b * b;
 
-                if (!(s > 9))
+                if (s is not > 9)
                 {
                     continue;
                 }
@@ -99,12 +116,7 @@ namespace Jube.Charting.Svg
                 m[i + 1] = t * b * d[i];
             }
 
-            for (var i = 0; i < n - 1; i++)
-            {
-                path.Cubic(xs[i] + h[i] / 3, ys[i] + m[i] * h[i] / 3, xs[i + 1] - h[i] / 3,
-                    ys[i + 1] - m[i + 1] * h[i] / 3,
-                    xs[i + 1], ys[i + 1]);
-            }
+            return (h, m);
         }
     }
 }

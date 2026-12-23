@@ -35,14 +35,10 @@ namespace Jube.Test.Migrations.Upgrade
             var first = MigrationAdvisoryLock.Acquire(connectionString, TestLog.NoOp);
             var second = Task.Run(() => MigrationAdvisoryLock.Acquire(connectionString, TestLog.NoOp));
 
-            try
+            using (first)
             {
                 await Task.Delay(500);
                 second.IsCompleted.Should().BeFalse("a second migrating node waits on the lock");
-            }
-            finally
-            {
-                first.Dispose();
             }
 
             using var acquired = await second.WaitAsync(TimeSpan.FromSeconds(30));
@@ -66,26 +62,28 @@ namespace Jube.Test.Migrations.Upgrade
 
             try
             {
-                await Task.Delay(500);
-                second.IsCompleted.Should().BeFalse("a second migrating node waits on the lock");
-
-                await using (var timeout = new NpgsqlCommand("set statement_timeout = '20s'", connection))
+                using (first)
                 {
-                    await timeout.ExecuteNonQueryAsync();
+                    await Task.Delay(500);
+                    second.IsCompleted.Should().BeFalse("a second migrating node waits on the lock");
+
+                    await using (var timeout = new NpgsqlCommand("set statement_timeout = '20s'", connection))
+                    {
+                        await timeout.ExecuteNonQueryAsync();
+                    }
+
+                    await using var index = new NpgsqlCommand(
+                        $"create index concurrently \"IX_{table}\" on \"{table}\" (\"Id\")", connection);
+
+                    // ReSharper disable once AccessToDisposedClosure
+                    var build = async () => await index.ExecuteNonQueryAsync();
+
+                    await build.Should()
+                        .NotThrowAsync("the waiting node must not hold a snapshot the concurrent build waits on");
                 }
-
-                await using var index = new NpgsqlCommand(
-                    $"create index concurrently \"IX_{table}\" on \"{table}\" (\"Id\")", connection);
-
-                // ReSharper disable once AccessToDisposedClosure
-                var build = async () => await index.ExecuteNonQueryAsync();
-
-                await build.Should()
-                    .NotThrowAsync("the waiting node must not hold a snapshot the concurrent build waits on");
             }
             finally
             {
-                first.Dispose();
                 (await second.WaitAsync(TimeSpan.FromSeconds(30))).Dispose();
 
                 await using var reset = new NpgsqlCommand("reset statement_timeout", connection);

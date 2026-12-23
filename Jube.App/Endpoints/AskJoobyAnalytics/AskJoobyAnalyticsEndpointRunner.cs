@@ -80,7 +80,7 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"{verb} {route}: 500 user={user}", e);
 

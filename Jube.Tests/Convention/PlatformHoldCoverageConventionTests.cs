@@ -312,9 +312,9 @@ namespace Jube.Test.Convention
             var matching = BackgroundWorkFiles(sources).ToHashSet(StringComparer.Ordinal);
 
             var stale = classification.Keys
-                .Where(path => !sources.ContainsKey(path)
+                .Where(path => !sources.TryGetValue(path, out var source)
                                || !matching.Contains(path)
-                               || gateReference.IsMatch(sources[path])
+                               || gateReference.IsMatch(source)
                                || CoveredByTheJobLoop(sources, path))
                 .ToList();
 
@@ -354,7 +354,7 @@ namespace Jube.Test.Convention
                     StringComparison.Ordinal), "the hold is read before the interval's connection is opened");
             probe.Should().Contain("select \\\"Held\\\" from \\\"PlatformHold\\\"");
             probe.Should().Contain("PostgresErrorCodes.UndefinedTable");
-            File.ReadAllText(Path.Combine(Root, "Jube.Monitoring/Jube.Monitoring.csproj"))
+            File.ReadAllText(Path.Join(Root, "Jube.Monitoring/Jube.Monitoring.csproj"))
                 .Should().NotContain("Jube.App.csproj");
         }
 

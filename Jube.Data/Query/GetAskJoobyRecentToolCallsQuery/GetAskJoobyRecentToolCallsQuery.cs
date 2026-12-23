@@ -43,7 +43,7 @@ namespace Jube.Data.Query.GetAskJoobyRecentToolCallsQuery
                     ToolName = call.ToolName,
                     Arguments = call.Arguments,
                     ResultStart = call.Result == null ? null : call.Result.Substring(0, ResultStartLength),
-                    CreatedDate = call.CreatedDate.Value
+                    CreatedDate = (DateTime)call.CreatedDate
                 }).ToListAsync(token);
         }
     }

@@ -136,7 +136,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             finally
             {
                 listener.Stop();
-                second.Stop();
+                second.Dispose();
             }
         }
 
@@ -204,7 +204,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
+            probe.Dispose();
 
             var adaptation = await NewContext()
                 .RecallHttpEndpointAsync(NewAdaptation($"http://127.0.0.1:{port}/score"), settings);
@@ -355,7 +355,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             }
             finally
             {
-                listener.Stop();
+                listener.Dispose();
             }
         }
 
@@ -365,7 +365,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
+            probe.Dispose();
 
             var resilience = new Jube.ResilientHttp.Models.HttpResilienceOptions
             {

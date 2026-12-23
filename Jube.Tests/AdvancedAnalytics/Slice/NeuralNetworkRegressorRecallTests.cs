@@ -82,9 +82,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var recall = NeuralNetworkRegressorRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in data.Inputs.Take(50))
+            foreach (var prediction in data.Inputs.Take(50).Select(row => recall.Predict(row)))
             {
-                var prediction = recall.Predict(row);
                 prediction.Should().HaveCount(1);
                 double.IsFinite(prediction[0]).Should().BeTrue();
             }
@@ -209,9 +208,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var recall = NeuralNetworkRegressorRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in data.Inputs.Take(20))
+            foreach (var prediction in data.Inputs.Take(20).Select(row => recall.Predict(row)[0]))
             {
-                var prediction = recall.Predict(row)[0];
                 double.IsFinite(prediction).Should().BeTrue();
                 prediction.Should().BeApproximately(5.0, 0.5);
             }

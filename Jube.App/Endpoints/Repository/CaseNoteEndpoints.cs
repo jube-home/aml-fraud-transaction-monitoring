@@ -166,7 +166,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}: 500 user={user}", e);
 
@@ -221,7 +221,7 @@ namespace Jube.App.Endpoints.Repository
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/Finding: 500 user={user}", e);
 
@@ -271,7 +271,7 @@ namespace Jube.App.Endpoints.Repository
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/NarrativeFix: 500 user={user}", e);
 
@@ -312,7 +312,7 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.Forbid();
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/NarrativeRefresh: 500 user={user}", e);
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
@@ -381,7 +381,7 @@ namespace Jube.App.Endpoints.Repository
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/NarrativeRefresh: 500 user={user}", e);
 
@@ -438,7 +438,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/ByCaseKeyValue: 500 user={user}", e);
 

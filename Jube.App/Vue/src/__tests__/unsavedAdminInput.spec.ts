@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { mountWith, stubApi, type Harness } from '../cases/checklist/__tests__/support'
 import ErasurePage from '../erasure/ErasurePage.vue'
 import ModelSynchronisation from '../integrity/ModelSynchronisation.vue'

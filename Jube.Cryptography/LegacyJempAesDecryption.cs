@@ -63,7 +63,7 @@ namespace Jube.Cryptography
             {
                 return DecryptWithFixedInitialisationVector(encryptedData);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidDecryptionException(ex.Message);
             }
@@ -99,7 +99,7 @@ namespace Jube.Cryptography
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidDecryptionException(ex.Message);
             }

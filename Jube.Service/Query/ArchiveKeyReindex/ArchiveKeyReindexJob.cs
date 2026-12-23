@@ -183,7 +183,7 @@ namespace Jube.Service.Query.ArchiveKeyReindex
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var code = ArchiveKeyReindexErrorCodes.Of(ex);
 
@@ -239,7 +239,7 @@ namespace Jube.Service.Query.ArchiveKeyReindex
                     .ExecuteAsync(AdvisoryLockKey, CancellationToken.None)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn(
                     "ArchiveKeyReindexJob: releasing the advisory lock failed; it is released when the connection closes.",

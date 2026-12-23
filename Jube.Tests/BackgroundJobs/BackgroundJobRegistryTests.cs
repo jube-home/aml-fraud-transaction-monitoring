@@ -135,12 +135,14 @@ namespace Jube.Test.TaskCancellation
         public void RunningMillisecondsShowsTheOldestRunInFlightAndIsZeroOnceItCompletes()
         {
             var job = registry.Register(Name());
-            var run = job.Start();
 
-            Thread.Sleep(80);
+            using (job.Start())
+            {
+                Thread.Sleep(80);
 
-            job.Sample().RunningMilliseconds.Should().BeGreaterThanOrEqualTo(60);
-            run.Dispose();
+                job.Sample().RunningMilliseconds.Should().BeGreaterThanOrEqualTo(60);
+            }
+
             job.Sample().RunningMilliseconds.Should().Be(0);
         }
 
@@ -227,7 +229,7 @@ namespace Jube.Test.TaskCancellation
         public void ARunDisposedTwiceIsCountedOnce()
         {
             var job = registry.Register(Name());
-            var run = job.Start();
+            using var run = job.Start();
 
             run.Dispose();
             run.Dispose();

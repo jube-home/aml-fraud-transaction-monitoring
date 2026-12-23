@@ -67,7 +67,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             if (active.Length == 1)
             {
-                if (!(precision[0][0] > 0))
+                if (precision[0][0] is not > 0)
                 {
                     throw ModelJson.Inconsistent("the inverse variance must be positive");
                 }

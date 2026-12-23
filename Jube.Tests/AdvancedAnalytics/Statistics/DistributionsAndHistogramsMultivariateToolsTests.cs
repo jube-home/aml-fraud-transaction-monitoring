@@ -381,8 +381,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             a.Rows[100].Should().Equal(b.Rows[100]);
 
             var certain = tools.MultinomialRandomSample(4, [1.0, 0.0], 5);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            certain.Rows.Should().OnlyContain(r => r[0] == 4.0 && r[1] == 0.0);
+            certain.Rows.Should().OnlyContain(r => r[0].Equals(4.0) && r[1].Equals(0.0));
         }
 
         [Fact]

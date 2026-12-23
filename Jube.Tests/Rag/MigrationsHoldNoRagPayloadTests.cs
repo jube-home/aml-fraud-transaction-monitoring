@@ -53,7 +53,7 @@ namespace Jube.Test.Rag
         [Fact]
         public void NoPayloadFileRemainsUnderTheMigrationsSources()
         {
-            var folder = Path.Combine(CommittedCorpus.RepositoryRoot(), "Jube.Migrations");
+            var folder = Path.Join(CommittedCorpus.RepositoryRoot(), "Jube.Migrations");
 
             Directory.EnumerateFiles(folder, "*.msgpack", SearchOption.AllDirectories)
                 .Where(f => !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
@@ -65,7 +65,7 @@ namespace Jube.Test.Rag
         public void TheRagLibraryDoesNotReferenceTheMigrationsProject()
         {
             var project =
-                File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "Jube.Rag", "Jube.Rag.csproj"));
+                File.ReadAllText(Path.Join(CommittedCorpus.RepositoryRoot(), "Jube.Rag", "Jube.Rag.csproj"));
 
             project.Should().NotContain("Jube.Migrations");
         }

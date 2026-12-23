@@ -28,12 +28,12 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "docker-compose.yml")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "docker-compose.yml")))
             {
                 directory = directory.Parent;
             }
 
-            return File.ReadAllLines(Path.Combine(directory.Required().FullName, "docker-compose.yml"));
+            return File.ReadAllLines(Path.Join(directory.Required().FullName, "docker-compose.yml"));
         }
 
         private static string[] Service(string[] lines, string name)

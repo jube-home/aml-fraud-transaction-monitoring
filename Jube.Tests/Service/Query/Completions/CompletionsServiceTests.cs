@@ -154,8 +154,9 @@ namespace Jube.Test.Service.Query.Completions
             var service = await BuildDatasetServiceAsync(dbContext, userName);
             const string csv = "Amount,Country,Fraud\n1,SE,0\n2,NO,1\n3,SE,0\n";
 
+            using var csvStream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
             var uploaded = await service.UploadCsvAsync($"{DatabaseFixture.Prefix}Ds{Guid.NewGuid():N}"[..40],
-                "sample.csv", "text/csv", new MemoryStream(Encoding.UTF8.GetBytes(csv))).StoredAsync(service);
+                "sample.csv", "text/csv", csvStream).StoredAsync(service);
             createdDatasetIds.Add(uploaded.Id);
 
             var confirmed = await service.ConfirmAsync(DatasetKind.Csv, new ExhaustiveInstanceDatasetMappingDto
@@ -295,8 +296,9 @@ namespace Jube.Test.Service.Query.Completions
             await using var dbContext = fx.GetDbContext();
             var datasetService = await BuildDatasetServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            using var pendingStream = new MemoryStream([.. "A,B\n1,2\n"u8]);
             var pending = await datasetService.UploadCsvAsync($"{DatabaseFixture.Prefix}Ds{Guid.NewGuid():N}"[..40],
-                    "p.csv", "text/csv", new MemoryStream([.. "A,B\n1,2\n"u8]))
+                    "p.csv", "text/csv", pendingStream)
                 .StoredAsync(datasetService);
             createdDatasetIds.Add(pending.Id);
 

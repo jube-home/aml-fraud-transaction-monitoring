@@ -86,9 +86,9 @@ namespace Jube.Test.AdvancedAnalytics.Service
         {
             foreach (var method in Operations())
             {
-                var description = method.GetCustomAttribute<DescriptionAttribute>()?.Description;
+                var description = method.GetCustomAttribute<DescriptionAttribute>()?.Description ?? string.Empty;
                 description.Should().NotBeNullOrWhiteSpace($"{method.Name} needs a description");
-                description!.Length.Should().BeGreaterThan(AdvancedAnalyticsToolCatalogue.MinimumDescriptionLength);
+                description.Length.Should().BeGreaterThan(AdvancedAnalyticsToolCatalogue.MinimumDescriptionLength);
                 description.Should().NotContainEquivalentOf("accord");
 
                 foreach (var parameter in method.GetParameters()
@@ -129,7 +129,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                 foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance
                              | BindingFlags.DeclaredOnly))
                 {
-                    var description = property.GetCustomAttribute<DescriptionAttribute>()?.Description;
+                    var description = property.GetCustomAttribute<DescriptionAttribute>()?.Description ?? string.Empty;
                     description.Should().NotBeNullOrWhiteSpace($"{type.Name}.{property.Name} needs a description");
                     description.Should().NotContainEquivalentOf("accord");
                 }

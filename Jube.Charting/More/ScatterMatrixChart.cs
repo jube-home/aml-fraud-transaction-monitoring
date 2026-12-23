@@ -42,11 +42,13 @@ namespace Jube.Charting.More
             return ChartRun.Execute(Spec.Options, Draw);
         }
 
-        private string Draw(string id)
+        private int ScatterCells(int n)
         {
-            var vars = Spec.Variables;
-            var n = vars.Count;
+            return Spec.Upper == MatrixUpper.Scatter ? n * (n - 1) : n * (n - 1) / 2;
+        }
 
+        private int ValidateMatrix(IReadOnlyList<MatrixVariable> vars, int n)
+        {
             switch (n)
             {
                 case > MaxVariables:
@@ -72,9 +74,14 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("Group labels must have one entry per row.");
             }
 
-            var scatterCells = Spec.Upper == MatrixUpper.Scatter ? n * (n - 1) : n * (n - 1) / 2;
-            ChartLimits.Points((long)rows * scatterCells);
+            ChartLimits.Points((long)rows * ScatterCells(n));
             ChartLimits.Points((long)rows * n);
+
+            return rows;
+        }
+
+        private (List<string> GroupNames, int[] GroupOf) GroupIndex(int rows)
+        {
             var groupNames = new List<string>();
             var groupOf = new int[rows];
 
@@ -101,15 +108,12 @@ namespace Jube.Charting.More
                 groupNames.Add("All rows");
             }
 
-            ChartLimits.Series(groupNames.Count);
-            var legend = groupNames.Count > 1 ? groupNames.Select((g, i) => new LegendEntry(g, i)).ToList() : [];
+            return (groupNames, groupOf);
+        }
 
-            var summary = "Scatterplot matrix of " + n + " variables over " + rows + " rows: " +
-                          MoreKit.Names([.. vars.Select(v => v.Name)], 8) + ".";
-
-            var options = Spec.Options.LegendMaxRows > 0 ? Spec.Options : Spec.Options with { LegendMaxRows = 2 };
-            var canvas = new ChartCanvas(options, id, summary, legend, groupNames.Count, [], true);
-
+        private static ((double Min, double Max)[] Domains, IReadOnlyList<double>[] Ticks) ValueDomains(
+            IReadOnlyList<MatrixVariable> vars, int n)
+        {
             var domains = new (double Min, double Max)[n];
             var ticks = new IReadOnlyList<double>[n];
 
@@ -127,7 +131,7 @@ namespace Jube.Charting.More
                 var t = ExtendedTicks.Generate(lo, hi, 3, true);
                 domains[v] = (t[0], t[^1]);
 
-                if (!(domains[v].Max > domains[v].Min))
+                if ((domains[v].Max > domains[v].Min) is false)
                 {
                     domains[v] = (domains[v].Min - 1, domains[v].Max + 1);
                 }
@@ -135,6 +139,28 @@ namespace Jube.Charting.More
                 var domain = domains[v];
                 ticks[v] = [.. t.Where(x => x >= domain.Min - 1e-9 && x <= domain.Max + 1e-9)];
             }
+
+            return (domains, ticks);
+        }
+
+        private string Draw(string id)
+        {
+            var vars = Spec.Variables;
+            var n = vars.Count;
+
+            var rows = ValidateMatrix(vars, n);
+            var (groupNames, groupOf) = GroupIndex(rows);
+
+            ChartLimits.Series(groupNames.Count);
+            var legend = groupNames.Count > 1 ? groupNames.Select((g, i) => new LegendEntry(g, i)).ToList() : [];
+
+            var summary = "Scatterplot matrix of " + n + " variables over " + rows + " rows: " +
+                          MoreKit.Names([.. vars.Select(v => v.Name)], 8) + ".";
+
+            var options = Spec.Options.LegendMaxRows > 0 ? Spec.Options : Spec.Options with { LegendMaxRows = 2 };
+            var canvas = new ChartCanvas(options, id, summary, legend, groupNames.Count, [], true);
+
+            var (domains, ticks) = ValueDomains(vars, n);
 
             var labelWidth = n == 0
                 ? 0
@@ -156,7 +182,7 @@ namespace Jube.Charting.More
             var plot = canvas.Frame(labelWidth, 14);
             var cw = plot.Width / Math.Max(n, 1);
             var ch = plot.Height / Math.Max(n, 1);
-            var marks = (long)rows * scatterCells + n * Spec.Bins + (long)n * (n - 1) / 2;
+            var marks = (long)rows * ScatterCells(n) + n * Spec.Bins + (long)n * (n - 1) / 2;
             canvas.LimitInteractive(marks);
             canvas.Begin();
 

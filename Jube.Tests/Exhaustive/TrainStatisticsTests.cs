@@ -367,7 +367,7 @@ namespace Jube.Test.Exhaustive
                 var column = data.Select(r => r[i]).ToArray();
                 var min = column.Min();
                 var max = column.Max();
-                var expectedType = max == 0 ? 0 : min == 0 && Math.Abs(max - 1) < 0.0001 ? 1 : 2;
+                var expectedType = max is 0 ? 0 : min is 0 && Math.Abs(max - 1) < 0.0001 ? 1 : 2;
                 variables[i].NormalisationType.Should().Be((byte)expectedType, header[i + 1]);
                 variables[i].Mean.Should().BeApproximately(column.Average(), 1e-9);
                 (variables[i].TriangularDistribution != null).Should().Be(min < max, header[i + 1]);

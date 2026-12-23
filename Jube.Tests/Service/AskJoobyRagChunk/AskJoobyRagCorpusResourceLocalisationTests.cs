@@ -36,7 +36,7 @@ namespace Jube.Test.Service.AskJoobyRagChunk
 
         private static Dictionary<string, string> Load(string culture)
         {
-            var file = Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Resources",
+            var file = Path.Join(PenTestPaths.RepositoryRoot, "Jube.Resources",
                 culture.Length == 0
                     ? "AskJoobyRagCorpusResources.resx"
                     : $"AskJoobyRagCorpusResources.{culture}.resx");

@@ -83,7 +83,7 @@ namespace Jube.App.Code.Waf
 
                 await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout, bound.Token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("Waf: The final flush of captured attacks on stopping has failed.", ex);
             }

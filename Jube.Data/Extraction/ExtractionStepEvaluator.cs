@@ -101,7 +101,7 @@ namespace Jube.Data.Extraction
 
             foreach (var rune in value.EnumerateRunes().Skip(Math.Max(0, start)).Take(count))
             {
-                builder.Append(rune.ToString());
+                builder.Append(rune);
             }
 
             return builder.ToString();

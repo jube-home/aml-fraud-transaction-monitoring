@@ -213,7 +213,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
         {
             var norm = Math.Sqrt(vector.Sum(v => v * v));
 
-            if (!(norm > 1e-300) || !double.IsFinite(norm))
+            if (norm is not > 1e-300 || !double.IsFinite(norm))
             {
                 return false;
             }

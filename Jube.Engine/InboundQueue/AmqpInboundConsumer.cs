@@ -177,7 +177,7 @@ namespace Jube.Engine.InboundQueue
 
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run.Failed(ex);
                     log.Error($"AMQP Inbound: processing for model {guid} failed.", ex);
@@ -200,7 +200,7 @@ namespace Jube.Engine.InboundQueue
                     ok ? InboundDisposition.Ack : ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue,
                     ok ? null : "The model produced no response.");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 log.Error("AMQP Inbound: settling a message failed; the broker will redeliver it.", ex);

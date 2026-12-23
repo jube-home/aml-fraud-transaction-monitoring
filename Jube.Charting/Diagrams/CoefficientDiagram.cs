@@ -326,7 +326,7 @@ namespace Jube.Charting.Diagrams
 
             foreach (var item in s.Items)
             {
-                if (!double.IsFinite(item.Estimate) || (s.LogScale && !(item.Estimate > 0)))
+                if (!double.IsFinite(item.Estimate) || (s.LogScale && item.Estimate is not > 0))
                 {
                     throw new ChartSpecificationException("Estimates must be finite" +
                                                           (s.LogScale ? " and positive on a log scale." : "."));
@@ -337,7 +337,7 @@ namespace Jube.Charting.Diagrams
 
                 if (low is null && high is null && item.StandardError is { } se)
                 {
-                    if (!(se >= 0) || !double.IsFinite(se))
+                    if (se is not >= 0 || !double.IsFinite(se))
                     {
                         throw new ChartSpecificationException("Standard errors must be finite and not negative.");
                     }
@@ -362,7 +362,7 @@ namespace Jube.Charting.Diagrams
 
                 if (low is { } l && high is { } h &&
                     (!double.IsFinite(l) || !double.IsFinite(h) || l > item.Estimate || h < item.Estimate ||
-                     (s.LogScale && !(l > 0))))
+                     (s.LogScale && l is not > 0)))
                 {
                     throw new ChartSpecificationException(
                         "A confidence interval must be finite, ordered and contain its estimate.");

@@ -125,7 +125,7 @@ namespace Jube.Charting.Charts
                 canvas.CloseMark();
             }
 
-            if (!(inner > 0))
+            if (inner is not > 0)
             {
                 return canvas.End();
             }

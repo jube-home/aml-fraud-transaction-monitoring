@@ -48,25 +48,9 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 throw ModelJson.Inconsistent("the tree needs a class node and a state count and table for every node");
             }
 
-            for (var i = 1; i < nodes; i++)
-            {
-                if (parents[i] < 0 || parents[i] >= i)
-                {
-                    throw ModelJson.Inconsistent("node " + i + " must have a parent with a lower index");
-                }
-            }
+            RequireParentsPrecede(parents, nodes);
 
-            var nodeFeature = Enumerable.Repeat(-1, nodes).ToArray();
-
-            for (var f = 0; f < featureNodes.Length; f++)
-            {
-                if (featureNodes[f] < 1 || featureNodes[f] >= nodes || nodeFeature[featureNodes[f]] != -1)
-                {
-                    throw ModelJson.Inconsistent("feature " + f + " refers to an invalid node");
-                }
-
-                nodeFeature[featureNodes[f]] = f;
-            }
+            var nodeFeature = MapFeaturesToNodes(featureNodes, nodes);
 
             var names = options.Variables(null, featureNodes.Length);
             var classPriors = tables[0] is JArray { Count: 1 } root ? ModelJson.Doubles(root[0]) : null;
@@ -102,6 +86,34 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 latent + " hidden variable" + (latent == 1 ? "" : "s") + " group the " + featureNodes.Length +
                 " features",
                 "Dependence strength", "Structure of a latent tree classifier with " + latent + " hidden variables.");
+        }
+
+        private static void RequireParentsPrecede(int[] parents, int nodes)
+        {
+            for (var i = 1; i < nodes; i++)
+            {
+                if (parents[i] < 0 || parents[i] >= i)
+                {
+                    throw ModelJson.Inconsistent("node " + i + " must have a parent with a lower index");
+                }
+            }
+        }
+
+        private static int[] MapFeaturesToNodes(int[] featureNodes, int nodes)
+        {
+            var nodeFeature = Enumerable.Repeat(-1, nodes).ToArray();
+
+            for (var f = 0; f < featureNodes.Length; f++)
+            {
+                if (featureNodes[f] < 1 || featureNodes[f] >= nodes || nodeFeature[featureNodes[f]] != -1)
+                {
+                    throw ModelJson.Inconsistent("feature " + f + " refers to an invalid node");
+                }
+
+                nodeFeature[featureNodes[f]] = f;
+            }
+
+            return nodeFeature;
         }
 
         internal static double? Strength(double[][]? table)

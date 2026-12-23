@@ -389,22 +389,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
                 if (vectors.Length > c)
                 {
-                    foreach (var value in vectors[c])
+                    foreach (var value in vectors[c].Where(value => Math.Abs(value) > Math.Abs(largest)))
                     {
-                        if (Math.Abs(value) > Math.Abs(largest))
-                        {
-                            largest = value;
-                        }
+                        largest = value;
                     }
                 }
                 else
                 {
-                    foreach (var row in scores)
+                    foreach (var row in scores.Where(row => Math.Abs(row[c]) > Math.Abs(largest)))
                     {
-                        if (Math.Abs(row[c]) > Math.Abs(largest))
-                        {
-                            largest = row[c];
-                        }
+                        largest = row[c];
                     }
                 }
 

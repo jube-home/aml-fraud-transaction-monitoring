@@ -125,7 +125,7 @@ namespace Jube.Engine.Exhaustive.Selection
                             ExhaustiveSearchInstanceTrialInstanceId = exhaustiveSearchInstanceTrialInstanceId
                         };
 
-                    trialVariables[randomVariable].ExhaustiveSearchInstanceTrialInstanceVariableId
+                    trialVariable.ExhaustiveSearchInstanceTrialInstanceVariableId
                         = (await recorder.InsertTrialVariableAsync(exhaustiveSearchInstanceTrialInstanceVariable, token)
                             .ConfigureAwait(false)).Id;
 
@@ -136,7 +136,7 @@ namespace Jube.Engine.Exhaustive.Selection
                             $"{exhaustiveSearchInstanceTrialInstanceId} is separating the dataset.  " +
                             $"Has added Exhaustive Search Instance Variable Id {variables[randomVariable].ExhaustiveSearchInstanceVariableId})." +
                             " has created Exhaustive Search Instance Trial Instance Variable Id " +
-                            $"{trialVariables[randomVariable].ExhaustiveSearchInstanceTrialInstanceVariableId}.");
+                            $"{trialVariable.ExhaustiveSearchInstanceTrialInstanceVariableId}.");
                     }
                 }
                 else

@@ -258,11 +258,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                                         compile.CompileCode(activationRuleScript.ToString(), context.Services.Log,
                                         [
-                                            Path.Combine(
+                                            Path.Join(
                                                 context.Paths.BinaryPath ?? throw new InvalidOperationException(),
                                                 "log4net.dll"),
-                                            Path.Combine(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
-                                            Path.Combine(context.Paths.BinaryPath, "Jube.Svirfd.dll")
+                                            Path.Join(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
+                                            Path.Join(context.Paths.BinaryPath, "Jube.Svirfd.dll")
                                         ], Compile.Language.Vb);
 
                                         if (context.Services.Log.IsDebugEnabled)

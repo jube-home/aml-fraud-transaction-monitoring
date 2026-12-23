@@ -34,9 +34,8 @@ namespace Jube.Dictionary.Extensions
             var length = (double)@this.Length;
             var entropy = 0.0;
 
-            foreach (var count in frequencies.Values)
+            foreach (var probability in frequencies.Values.Select(count => count / length))
             {
-                var probability = count / length;
                 entropy -= probability * Math.Log2(probability);
             }
 

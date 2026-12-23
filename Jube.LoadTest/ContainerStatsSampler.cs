@@ -48,7 +48,7 @@ namespace Jube.LoadTest
             {
                 stats = await RunDockerStatsAsync(token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 await Console.Error.WriteLineAsync($"container stats sampling failed: {ex.Message}")
                     .ConfigureAwait(false);

@@ -186,15 +186,24 @@ namespace Jube.Data.Extraction
                 }
             }
 
-            if ((composition.Otherwise is not null && (kind != CompositionKind.Cases ||
-                                                       !IsPlain(composition.Otherwise, MaximumLabelLength)))
-                || (composition.Separator is not null && (kind != CompositionKind.Join ||
-                                                          !IsPlain(composition.Separator, MaximumSeparatorLength))))
+            if (HasInvalidOtherwise(kind, composition) || HasInvalidSeparator(kind, composition))
             {
                 return new ExtractionCompositionError(ExtractionCompositionFailure.Text, 0);
             }
 
             return null;
+        }
+
+        private static bool HasInvalidOtherwise(CompositionKind kind, ExtractionComposition composition)
+        {
+            return composition.Otherwise is not null && (kind != CompositionKind.Cases ||
+                                                         !IsPlain(composition.Otherwise, MaximumLabelLength));
+        }
+
+        private static bool HasInvalidSeparator(CompositionKind kind, ExtractionComposition composition)
+        {
+            return composition.Separator is not null && (kind != CompositionKind.Join ||
+                                                         !IsPlain(composition.Separator, MaximumSeparatorLength));
         }
 
         public static ExtractionValueType Start(CompositionKind kind, ExtractionComposition composition,

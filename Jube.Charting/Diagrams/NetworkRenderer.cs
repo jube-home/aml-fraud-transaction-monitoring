@@ -100,49 +100,11 @@ namespace Jube.Charting.Diagrams
             var oy = fit.Y0;
             scene.OpenGroup(ox, oy);
 
-            for (var l = 0; l < layers.Count; l++)
-            {
-                var name = layers[l].Name ?? DefaultName(spec, l);
+            DrawLayerHeaders(w, spec, layout);
 
-                w.Element("text", TextMetrics.Truncate(name, 160, 12, true), ("class", "ph ctr"),
-                    ("x", Num.F(layout.ColumnX[l])), ("y", "12"));
-
-                if (!string.IsNullOrWhiteSpace(layers[l].Activation))
-                {
-                    w.Element("text", TextMetrics.Truncate(layers[l].Activation, 160, 10.5), ("class", "kn ctr"),
-                        ("x", Num.F(layout.ColumnX[l])), ("y", "27"));
-                }
-            }
-
-            var neighbours = new HashSet<int>[layout.Nodes.Count];
-
-            for (var i = 0; i < neighbours.Length; i++)
-            {
-                neighbours[i] = [];
-            }
-
-            foreach (var e in layout.Edges)
-            {
-                neighbours[e.From].Add(e.To);
-                neighbours[e.To].Add(e.From);
-            }
-
-            var incoming = new int[layout.Nodes.Count];
-            var outgoing = new int[layout.Nodes.Count];
-
-            foreach (var e in layout.Edges)
-            {
-                outgoing[e.From]++;
-                incoming[e.To]++;
-            }
-
-            var insideFits = new bool[layers.Count];
-
-            for (var l = 1; l < layers.Count - 1; l++)
-            {
-                insideFits[l] = layout.Nodes.Where(m => m.Layer == l && !m.IsAggregate)
-                    .All(m => TextMetrics.Width(m.Label, 10) <= 2 * m.HalfWidth - 5);
-            }
+            var neighbours = NeighbourSets(layout);
+            var (incoming, outgoing) = DegreeCounts(layout);
+            var insideFits = InsideFits(layout, layers.Count);
 
             var labelEdges = layout.Edges.Count <= spec.WeightLabelLimit && weighted;
 
@@ -202,43 +164,7 @@ namespace Jube.Charting.Diagrams
 
             foreach (var n in layout.Nodes)
             {
-                var rows = new List<TipRow>();
-
-                if (n.IsAggregate)
-                {
-                    rows.Add(new TipRow(n.HiddenCount + " more nodes in " + LayerName(spec, n.Layer), true));
-                    rows.Add(new TipRow("Shown as one node; connections are mean weights"));
-                }
-                else
-                {
-                    rows.Add(new TipRow(Clip(n.Label), true));
-                    rows.Add(new TipRow(RoleName(n.Role) + " layer: " + LayerName(spec, n.Layer)));
-
-                    if (n.Bias is { } bias)
-                    {
-                        rows.Add(new TipRow("Bias: " + NumberFormat.Value(bias)));
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(layers[n.Layer].Activation))
-                    {
-                        rows.Add(new TipRow("Activation: " + Clip(layers[n.Layer].Activation!)));
-                    }
-
-                    if (n.Layer > 0 || incoming[n.Index] > 0)
-                    {
-                        rows.Add(new TipRow("Connections in: " + incoming[n.Index] + ", out: " + outgoing[n.Index]));
-                    }
-
-                    if (emphasised && n.Emphasis is { } strength)
-                    {
-                        rows.Add(new TipRow(Clip(spec.EmphasisTitle!) + ": " +
-                                            (n.EmphasisText ??
-                                             NumberFormat.Percent(strength, 0) + " of the strongest")));
-
-                        rows.Add(new TipRow("Colour: shaded darker the higher this value is, lightest for the least " +
-                                            "notable nodes."));
-                    }
-                }
+                var rows = NodeTipRows(spec, n, incoming[n.Index], outgoing[n.Index], emphasised);
 
                 var label = string.Join(", ", rows.Select(r => r.Text));
                 var key = "n" + n.Index;
@@ -294,6 +220,114 @@ namespace Jube.Charting.Diagrams
             AddHoverRules(scene, layout);
 
             return scene.End();
+        }
+
+        private static void DrawLayerHeaders(SvgWriter w, NetworkDiagramSpec spec, NetworkLayoutResult layout)
+        {
+            var layers = spec.Layers;
+
+            for (var l = 0; l < layers.Count; l++)
+            {
+                var name = layers[l].Name ?? DefaultName(spec, l);
+
+                w.Element("text", TextMetrics.Truncate(name, 160, 12, true), ("class", "ph ctr"),
+                    ("x", Num.F(layout.ColumnX[l])), ("y", "12"));
+
+                if (!string.IsNullOrWhiteSpace(layers[l].Activation))
+                {
+                    w.Element("text", TextMetrics.Truncate(layers[l].Activation, 160, 10.5), ("class", "kn ctr"),
+                        ("x", Num.F(layout.ColumnX[l])), ("y", "27"));
+                }
+            }
+        }
+
+        private static HashSet<int>[] NeighbourSets(NetworkLayoutResult layout)
+        {
+            var neighbours = new HashSet<int>[layout.Nodes.Count];
+
+            for (var i = 0; i < neighbours.Length; i++)
+            {
+                neighbours[i] = [];
+            }
+
+            foreach (var e in layout.Edges)
+            {
+                neighbours[e.From].Add(e.To);
+                neighbours[e.To].Add(e.From);
+            }
+
+            return neighbours;
+        }
+
+        private static (int[] Incoming, int[] Outgoing) DegreeCounts(NetworkLayoutResult layout)
+        {
+            var incoming = new int[layout.Nodes.Count];
+            var outgoing = new int[layout.Nodes.Count];
+
+            foreach (var e in layout.Edges)
+            {
+                outgoing[e.From]++;
+                incoming[e.To]++;
+            }
+
+            return (incoming, outgoing);
+        }
+
+        private static bool[] InsideFits(NetworkLayoutResult layout, int layerCount)
+        {
+            var insideFits = new bool[layerCount];
+
+            for (var l = 1; l < layerCount - 1; l++)
+            {
+                insideFits[l] = layout.Nodes.Where(m => m.Layer == l && !m.IsAggregate)
+                    .All(m => TextMetrics.Width(m.Label, 10) <= 2 * m.HalfWidth - 5);
+            }
+
+            return insideFits;
+        }
+
+        private static List<TipRow> NodeTipRows(NetworkDiagramSpec spec, LaidNode n, int incoming, int outgoing,
+            bool emphasised)
+        {
+            var rows = new List<TipRow>();
+
+            if (n.IsAggregate)
+            {
+                rows.Add(new TipRow(n.HiddenCount + " more nodes in " + LayerName(spec, n.Layer), true));
+                rows.Add(new TipRow("Shown as one node; connections are mean weights"));
+            }
+            else
+            {
+                rows.Add(new TipRow(Clip(n.Label), true));
+                rows.Add(new TipRow(RoleName(n.Role) + " layer: " + LayerName(spec, n.Layer)));
+
+                if (n.Bias is { } bias)
+                {
+                    rows.Add(new TipRow("Bias: " + NumberFormat.Value(bias)));
+                }
+
+                if (!string.IsNullOrWhiteSpace(spec.Layers[n.Layer].Activation))
+                {
+                    rows.Add(new TipRow("Activation: " + Clip(spec.Layers[n.Layer].Activation!)));
+                }
+
+                if (n.Layer > 0 || incoming > 0)
+                {
+                    rows.Add(new TipRow("Connections in: " + incoming + ", out: " + outgoing));
+                }
+
+                if (emphasised && n.Emphasis is { } strength)
+                {
+                    rows.Add(new TipRow(Clip(spec.EmphasisTitle!) + ": " +
+                                        (n.EmphasisText ??
+                                         NumberFormat.Percent(strength, 0) + " of the strongest")));
+
+                    rows.Add(new TipRow("Colour: shaded darker the higher this value is, lightest for the least " +
+                                        "notable nodes."));
+                }
+            }
+
+            return rows;
         }
 
         internal static int EmphasisBin(double value)

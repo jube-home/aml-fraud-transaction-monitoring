@@ -75,7 +75,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             for (var j = 0; j < inputCount; j++)
             {
-                if (standardise && deviations is not null && j < deviations.Length && deviations[j] == 0)
+                if (standardise && deviations is not null && j < deviations.Length && deviations[j] is 0)
                 {
                     omitted++;
                     continue;

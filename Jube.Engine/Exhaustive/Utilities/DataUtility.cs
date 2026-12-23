@@ -495,10 +495,8 @@ namespace Jube.Engine.Exhaustive.Utilities
             var rows = new List<double[]>();
             Dictionary<CategoricalFieldEncoder, int> slots = null;
 
-            foreach (var json in jsonList)
+            foreach (var jObject in jsonList.Select(json => JObject.Parse(json)))
             {
-                var jObject = JObject.Parse(json);
-
                 var row = new double[variables.Count];
                 slots?.Clear();
 
@@ -544,7 +542,7 @@ namespace Jube.Engine.Exhaustive.Utilities
                     value = jToken.Value<double>();
                 }
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 value = 0;
             }

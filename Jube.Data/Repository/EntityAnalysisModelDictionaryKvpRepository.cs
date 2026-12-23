@@ -78,12 +78,13 @@ namespace Jube.Data.Repository
         public Task<EntityAnalysisModelDictionaryKvp> GetByIdKvpKeyAsync(int id, string key,
             CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelDictionaryKvp.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                 !tenantRegistryId.HasValue)
-                && w.EntityAnalysisModelDictionaryId == id && w.KvpKey == key
-                && (w.Deleted == 0 || w.Deleted == null)
-                && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+            return dbContext.EntityAnalysisModelDictionaryKvp.Where(w =>
+                    (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                     !tenantRegistryId.HasValue)
+                    && w.EntityAnalysisModelDictionaryId == id && w.KvpKey == key)
+                .FirstOrDefaultAsync(w =>
+                    (w.Deleted == 0 || w.Deleted == null)
+                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelDictionaryKvp>>
@@ -95,29 +96,34 @@ namespace Jube.Data.Repository
                     (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
                      !tenantRegistryId.HasValue)
                     && (w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == 0 ||
-                        w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == null)
-                    && w.EntityAnalysisModelDictionaryId == entityAnalysisModelDictionaryId &&
-                    (includeDeleted || w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                        w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == null))
+                .Where(w =>
+                    w.EntityAnalysisModelDictionaryId == entityAnalysisModelDictionaryId
+                    && (includeDeleted || w.Deleted == 0 || w.Deleted == null))
+                .Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
                 .OrderBy(o => o.Id).ToListAsync(token).ConfigureAwait(false);
         }
 
         public Task<EntityAnalysisModelDictionaryKvp> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelDictionaryKvp.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                 !tenantRegistryId.HasValue)
-                && w.Id == id
-                && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+            return dbContext.EntityAnalysisModelDictionaryKvp
+                .Where(w =>
+                    (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                     !tenantRegistryId.HasValue)
+                    && w.Id == id)
+                .FirstOrDefaultAsync(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow, token);
         }
 
         public Task<EntityAnalysisModelDictionaryKvp> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelDictionaryKvp.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                 !tenantRegistryId.HasValue)
-                && w.Guid == guid && (w.Deleted == 0 || w.Deleted == null)
-                && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+            return dbContext.EntityAnalysisModelDictionaryKvp
+                .Where(w =>
+                    (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                     !tenantRegistryId.HasValue)
+                    && w.Guid == guid)
+                .FirstOrDefaultAsync(w =>
+                    (w.Deleted == 0 || w.Deleted == null)
+                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
         }
 
         public Task<bool> ExistsLiveDuplicateAsync(int entityAnalysisModelDictionaryId, int excludeId, string kvpKey,
@@ -217,8 +223,9 @@ namespace Jube.Data.Repository
                     (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
                      !tenantRegistryId.HasValue)
                     && (w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == 0 ||
-                        w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == null)
-                    && w.EntityAnalysisModelDictionaryId == entityAnalysisModelDictionaryId
+                        w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == null))
+                .Where(w =>
+                    w.EntityAnalysisModelDictionaryId == entityAnalysisModelDictionaryId
                     && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
                 .OrderBy(o => o.Id)
                 .ToListAsync(token).ConfigureAwait(false);
@@ -281,11 +288,12 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelDictionaryKvp
-                .FirstOrDefaultAsync(w =>
+                .Where(w =>
                     (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
                      !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Deleted == 0 || w.Deleted == null)
+                    && w.Id == id)
+                .FirstOrDefaultAsync(w =>
+                    (w.Deleted == 0 || w.Deleted == null)
                     && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
 
             if (existing == null)
@@ -302,8 +310,9 @@ namespace Jube.Data.Repository
                 .Where(d =>
                     (d.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
                      !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Deleted == 0 || d.Deleted == null)
+                    && d.Id == id)
+                .Where(d =>
+                    (d.Deleted == 0 || d.Deleted == null)
                     && (d.DeleteExpiryDate == null || d.DeleteExpiryDate > DateTime.UtcNow))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)

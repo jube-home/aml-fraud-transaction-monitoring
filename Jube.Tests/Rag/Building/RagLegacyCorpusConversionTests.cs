@@ -41,10 +41,10 @@ namespace Jube.Test.Rag.Building
         private static string WriteLegacyDirectory(RagCorpusSandbox sandbox, string source, RenderedChunk chunk,
             float[] embedding)
         {
-            var directory = Path.Combine(sandbox.CorpusDirectory, source);
+            var directory = Path.Join(sandbox.CorpusDirectory, source);
             Directory.CreateDirectory(directory);
-            File.WriteAllBytes(Path.Combine(directory, "index.msgpack"), [0x90]);
-            File.WriteAllBytes(Path.Combine(directory, chunk.Hash + ".msgpack"), MessagePackSerializer.Serialize(
+            File.WriteAllBytes(Path.Join(directory, "index.msgpack"), [0x90]);
+            File.WriteAllBytes(Path.Join(directory, chunk.Hash + ".msgpack"), MessagePackSerializer.Serialize(
                 new RagLegacyChunkRow
                     { Hash = chunk.Hash, Embedding = embedding, EmbeddingStateId = 1 }, legacyFormat));
 

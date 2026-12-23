@@ -94,7 +94,7 @@ namespace Jube.Test.Observability
             var statistics = SummaryStatistics.Compute(values);
 
             statistics.OutlierCount.Should().Be(500);
-            statistics.Outliers.Should().HaveCount(SummaryStatistics.MaximumOutliers);
+            (statistics.Outliers ?? []).Should().HaveCount(SummaryStatistics.MaximumOutliers);
             (statistics.Outliers ?? []).First().Should().Be(1);
             (statistics.Outliers ?? []).Last().Should().Be(500);
         }

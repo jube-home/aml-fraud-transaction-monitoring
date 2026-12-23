@@ -65,7 +65,7 @@ namespace Jube.App.Middlewares
             {
                 result = inspector.Inspect(request);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Waf: Inspection raised an error and the request has been allowed to continue as {ex}.");
                 await next(context).ConfigureAwait(false);

@@ -52,7 +52,7 @@ namespace Jube.Test.AskJooby
                 {
                     await postgres.ExplainWithTableTokenSwitchAsync($"SELECT * FROM \"{table}\"", allowed);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     failures.Add($"{table}: {ex.Message}");
                 }

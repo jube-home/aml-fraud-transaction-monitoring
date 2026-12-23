@@ -50,8 +50,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
                 [new AdvancedAnalyticsModel { Name = "B" }],
                 [Adaptation("C", null)]);
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            thresholds.Should().HaveCount(3).And.OnlyContain(t => t.Threshold == 0.5);
+            thresholds.Should().HaveCount(3).And.OnlyContain(t => t.Threshold.Equals(0.5));
         }
 
         [Fact]

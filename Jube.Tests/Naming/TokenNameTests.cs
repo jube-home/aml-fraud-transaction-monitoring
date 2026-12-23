@@ -139,7 +139,7 @@ namespace Jube.Test.Naming
         [Fact]
         public void TheBrowserMirrorAgreesOverTheSharedFixture()
         {
-            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "..", "..", "naming",
+            var path = Path.Join(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "..", "..", "naming",
                 "__tests__", "tokenNameFixture.json");
 
             var cases = (JArray)JObject.Parse(File.ReadAllText(path))["cases"]!;

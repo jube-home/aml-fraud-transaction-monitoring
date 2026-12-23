@@ -67,21 +67,21 @@ namespace Jube.Data.Repository
         {
             var query = dbContext.UserLogout.AsQueryable();
 
-            if (scopeToTenantRegistryId.HasValue)
+            if (scopeToTenantRegistryId is { } scopeToTenantRegistryIdValue)
             {
-                var scopedTenantRegistryId = scopeToTenantRegistryId.Value;
+                var scopedTenantRegistryId = scopeToTenantRegistryIdValue;
                 query = query.Where(w => w.TenantRegistryId == scopedTenantRegistryId
                                          || (includeUnattributed && w.TenantRegistryId == null));
             }
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.CreatedDate >= from.Value);
+                query = query.Where(w => w.CreatedDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.CreatedDate <= to.Value);
+                query = query.Where(w => w.CreatedDate <= toValue);
             }
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -96,9 +96,9 @@ namespace Jube.Data.Repository
                     (w.Message != null && w.Message.ToLower().Contains(lowerSearch)));
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

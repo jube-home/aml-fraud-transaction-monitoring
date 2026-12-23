@@ -74,8 +74,7 @@ namespace Jube.Service.Charts
             var positive = Edges(variable.PositiveBins);
 
             if (negative != null && positive != null && negative.Length == positive.Length &&
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                negative.Zip(positive).All(p => p.First == p.Second))
+                negative.Zip(positive).All(p => p.First.Equals(p.Second)))
             {
                 var builder = Chart.Histogram()
                     .Title(Title(variable))

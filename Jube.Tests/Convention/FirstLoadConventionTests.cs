@@ -27,7 +27,7 @@ namespace Jube.Test.Convention;
 public sealed class FirstLoadConventionTests : IDisposable
 {
     private readonly string webRoot =
-        Path.Combine(Path.GetTempPath(), "jube-first-load-" + Guid.NewGuid().ToString("N"));
+        Path.Join(Path.GetTempPath(), "jube-first-load-" + Guid.NewGuid().ToString("N"));
 
     public FirstLoadConventionTests()
     {
@@ -41,15 +41,16 @@ public sealed class FirstLoadConventionTests : IDisposable
 
     private static string Source(params string[] segments)
     {
-        return File.ReadAllText(Path.Combine([PenTestPaths.RepositoryRoot, .. segments]));
+        return File.ReadAllText(Path.Join([PenTestPaths.RepositoryRoot, .. segments]));
     }
 
     [Fact]
     public void TheBuildIdentifierIsReadFromDiskOnceHoweverManyRequestsAskForIt()
     {
-        File.WriteAllText(Path.Combine(webRoot, ClientBuildId.FileName), "777");
+        File.WriteAllText(Path.Join(webRoot, ClientBuildId.FileName), "777");
 
-        var provider = new CountingFileProvider(new PhysicalFileProvider(webRoot));
+        using var physical = new PhysicalFileProvider(webRoot);
+        var provider = new CountingFileProvider(physical);
 
         for (var request = 0; request < 50; request++)
         {
@@ -92,7 +93,7 @@ public sealed class FirstLoadConventionTests : IDisposable
     [Fact]
     public void TheTableAnalyserRunsOnceAfterTheMigrationsAndNeverFromARequestHandler()
     {
-        var callers = Directory.EnumerateFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App"), "*.cs",
+        var callers = Directory.EnumerateFiles(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App"), "*.cs",
                 SearchOption.AllDirectories)
             .Where(p => !p.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !p.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))

@@ -87,7 +87,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
                 var determinant = haa * hbb - hab * hab;
 
-                if (!(determinant > 0))
+                if (determinant is not > 0)
                 {
                     return default;
                 }
@@ -119,7 +119,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     break;
                 }
 
-                if (!(Math.Max(Math.Abs(da), Math.Abs(db)) * step < tolerance))
+                if ((Math.Max(Math.Abs(da), Math.Abs(db)) * step < tolerance) is false)
                 {
                     continue;
                 }
@@ -150,7 +150,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var det = haa * hbb - hab * hab;
             var varianceOfSlope = haa / det;
 
-            if (!(varianceOfSlope > 0) || !double.IsFinite(a) || !double.IsFinite(b))
+            if (varianceOfSlope is not > 0 || !double.IsFinite(a) || !double.IsFinite(b))
             {
                 return default;
             }

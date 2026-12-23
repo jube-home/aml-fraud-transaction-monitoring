@@ -7,7 +7,9 @@
 #                                    on port 6379 (the image is read from develop.yml)
 #   ci/local.sh vue                  the Vue job (vue.yml's steps) on a clean clone of HEAD
 #   ci/local.sh helm                 the Helm job (helm.yml's commands); needs helm installed
-#   ci/local.sh ready develop|master what to run before a push: develop is the Develop workflow, master is all
+#   ci/local.sh ready develop|master what to run before a push: develop is the Develop workflow, master is all, the Vue and Helm jobs
+#                                    and CodeQL; it fails when helm or codeql is missing unless LOCAL_CI_ALLOW_MISSING names it, and ends by
+#                                    listing what no run on this machine covers
 #   ci/local.sh build                ci/build.sh with the workflow's filters, planned for this machine
 #   ci/local.sh tests [suite] [n]    run a suite's planned shards, n side by side (default: units-and-services, 3)
 #   ci/local.sh images               ci/images.sh
@@ -20,8 +22,15 @@
 #
 # The filters and shard counts are read out of .github/workflows/pull-request.yml, so they cannot drift from CI.
 # The dev stack must be down for zap: the compose services keep their fixed container names.
+#
+# Every command runs as a runner does: CI=true, which turns on the corpus, schema and hierarchy checks of the build and
+# gives Playwright its retries, one worker and a headless browser, and ZAP_FRESH_STACK=1, which gives each ZAP pass a stack
+# of its own. Set either to something else to run differently.
 
 set -euo pipefail
+
+export CI=${CI:-true}
+export ZAP_FRESH_STACK=${ZAP_FRESH_STACK:-1}
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 workflow=$root/.github/workflows/pull-request.yml
@@ -81,8 +90,8 @@ vue() {
 helm_job() {
   local line
   if ! command -v helm >/dev/null; then
-    echo "helm is not installed (https://helm.sh/docs/intro/install); the Helm job cannot be checked here" >&2
-    return 1
+    missing_tool helm "https://helm.sh/docs/intro/install"
+    return
   fi
   while IFS= read -r line; do
     echo "+ $line"
@@ -106,7 +115,6 @@ develop() {
   until docker exec "$name" redis-cli ping >/dev/null 2>&1; do sleep 1; done
   (
     cd "$dir"
-    export CI=true
     dotnet restore && dotnet build --no-restore -c Release -p:SkipClientBuild=true || exit 1
     env -u JubeTestConnectionString -u JubeTestRespConnectionString -u ConnectionString ci/units.sh "$root/.ci/develop-results"
   ) || status=1
@@ -153,11 +161,32 @@ zap() {
   )
 }
 
+missing_tool() {
+  local name=$1 hint=$2
+  if [[ ",${LOCAL_CI_ALLOW_MISSING:-}," == *",$name,"* ]]; then
+    echo "NOT CHECKED: $name is not installed ($hint); accepted by LOCAL_CI_ALLOW_MISSING"
+    return 0
+  fi
+  echo "$name is not installed ($hint), so its job cannot be checked here. Install it, or set LOCAL_CI_ALLOW_MISSING=$name to run without it and have it reported as not checked" >&2
+  return 1
+}
+
+not_covered() {
+  cat <<'TEXT'
+
+Not covered by a run on this machine, whatever it printed:
+  * the hardware: GitHub's runners are a different machine, with different load, cores and timing
+  * the repository's secrets and variables, which this machine cannot see: CI_RUNNER_* overrides, SOAK_GATE, SOAK_RATE, ZAP_GATE, the embedding key
+  * the network: image pulls from Docker Hub and Quay, package restores and the scanners' databases, from GitHub's network
+  * anything listed above as NOT CHECKED
+TEXT
+}
+
 codeql_scan() {
   local tool=${CODEQL:-$(command -v codeql || true)}
   if [[ -z $tool ]]; then
-    echo "codeql is not installed (set CODEQL or put it on PATH); skipping the CodeQL analysis"
-    return 0
+    missing_tool codeql "set CODEQL or put it on PATH"
+    return
   fi
   local work status=0
   mkdir -p "$root/.ci"
@@ -178,11 +207,17 @@ codeql_scan() {
   rm -rf "$work"
   python3 - <<'PY' || status=1
 import glob, json, re
-excluded = set(re.findall(r"^\s+id:\s*(\S+)", open(".github/codeql/codeql-config.yml").read(), re.M))
+config = open(".github/codeql/codeql-config.yml").read()
+excluded = set(re.findall(r"^\s+id:\s*(\S+)", config, re.M))
+patterns = re.findall(r"^\s+-\s+'([^']+)'\s*$", config, re.M)
+ignore = [re.compile("^" + re.escape(p).replace(r"\*\*/", "(?:.*/)?").replace(r"/\*\*", "(?:/.*)?").replace(r"\*", "[^/]*") + "$") for p in patterns]
+def ignored(result):
+    uri = result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    return any(p.match(uri) for p in ignore)
 for path in glob.glob(".ci/codeql/*.sarif"):
     sarif = json.load(open(path))
     for run in sarif["runs"]:
-        run["results"] = [r for r in run.get("results", []) if r.get("ruleId") not in excluded]
+        run["results"] = [r for r in run.get("results", []) if r.get("ruleId") not in excluded and not ignored(r)]
         print(f"{path}: {len(run['results'])} results after the config's exclusions (the upload limit is 25000)")
     json.dump(sarif, open(path, "w"))
 PY
@@ -197,8 +232,8 @@ case "${1:-}" in
   helm) helm_job ;;
   ready)
     case "${2:-}" in
-      develop) develop && vue && helm_job ;;
-      master) "$0" all ;;
+      develop) develop && vue && helm_job && not_covered ;;
+      master) "$0" all && vue && helm_job && codeql_scan && not_covered ;;
       *) echo "usage: ci/local.sh ready develop|master" >&2; exit 2 ;;
     esac
     ;;
@@ -220,5 +255,5 @@ case "${1:-}" in
     zap
     codeql_scan
     ;;
-  *) sed -n '2,19p' "$0"; exit 2 ;;
+  *) sed -n '2,21p' "$0"; exit 2 ;;
 esac

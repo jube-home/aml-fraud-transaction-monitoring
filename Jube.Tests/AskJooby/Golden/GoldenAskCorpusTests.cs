@@ -39,7 +39,7 @@ namespace Jube.Test.AskJooby.Golden
 
         private static JObject Matrix()
         {
-            var path = Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "capabilities.json");
+            var path = Path.Join(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "capabilities.json");
 
             return JObject.Parse(File.ReadAllText(path));
         }
@@ -90,7 +90,7 @@ namespace Jube.Test.AskJooby.Golden
         [Fact]
         public void EveryToolAMatrixRowNamesIsInTheInventoryOrIsANativeTool()
         {
-            var inventory = File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby",
+            var inventory = File.ReadAllText(Path.Join(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby",
                 "AgentHierarchy",
                 "tool-inventory.md"));
             var inventoried = Regex.Matches(inventory, "^\\| `(\\w+)`", RegexOptions.Multiline)

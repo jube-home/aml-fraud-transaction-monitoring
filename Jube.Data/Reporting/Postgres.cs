@@ -901,11 +901,11 @@ namespace Jube.Data.Reporting
 
                 if (id == null)
                 {
-                    guard.Complete(id == null ? 0 : 1);
+                    guard.Complete(0);
                     return null;
                 }
 
-                guard.Complete(id == null ? 0 : 1);
+                guard.Complete(1);
                 return (int)id;
             }
             catch (Exception exception)

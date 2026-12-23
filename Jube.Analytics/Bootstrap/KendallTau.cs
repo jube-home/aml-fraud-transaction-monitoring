@@ -72,7 +72,7 @@ namespace Jube.Analytics.Bootstrap
 
             var denominator = Math.Sqrt((concordant + discordant + tiesX) * (double)(concordant + discordant + tiesY));
 
-            return denominator == 0d ? 0d : (concordant - discordant) / denominator;
+            return denominator is 0d ? 0d : (concordant - discordant) / denominator;
         }
     }
 }

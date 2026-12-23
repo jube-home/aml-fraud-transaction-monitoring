@@ -29,7 +29,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorToolCallQuery
                 .Select(s => new AskJoobyRunMonitorTurnToolCallDto
                 {
                     Id = s.Id,
-                    RunId = s.AskJoobyRunId.Value,
+                    RunId = (int)s.AskJoobyRunId,
                     ToolName = s.ToolName,
                     Arguments = s.Arguments,
                     Result = s.Result,

@@ -108,7 +108,7 @@ namespace Jube.Service.Process
                         ex is ProcessEngineUnavailableException ? "EngineUnavailable" : "EngineCredentialsRefused", ex,
                         "the process engine could not be used, so the event is retried without spending an attempt");
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     var attempts = row.Attempts + 1;
                     var reason = ReasonCode(ex);
@@ -147,7 +147,7 @@ namespace Jube.Service.Process
                     definitionKey = key?.ToString() ?? "";
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"ProcessOutbox: the variables of event {row.Id} could not be read for its definition key.",
                     ex);

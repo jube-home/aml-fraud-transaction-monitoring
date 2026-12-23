@@ -48,7 +48,7 @@ namespace Jube.Test.Schema.Poco
             var root = Security.PenTest.PenTestPaths.RepositoryRoot;
 
             PocoReader.Read(typeof(Jube.Data.Poco.TenantRegistry).Assembly)
-                .Where(p => !System.IO.File.Exists(System.IO.Path.Combine(root, p.SourceFile)))
+                .Where(p => !System.IO.File.Exists(System.IO.Path.Join(root, p.SourceFile)))
                 .Select(p => p.SourceFile).Should().BeEmpty();
         }
 

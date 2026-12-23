@@ -44,11 +44,11 @@ namespace Jube.Data.Query.GetArchiveBacktestSampleQuery
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
                             && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && w.Json != null
-                            && w.ReferenceDate != null
-                            && (!from.HasValue || w.ReferenceDate >= from.Value)
-                            && (!to.HasValue || w.ReferenceDate <= to.Value)
-                            && (afterDate == null || (w.ReferenceDate <= afterDate &&
-                                                      !(w.ReferenceDate == afterDate && w.Id >= afterId))))
+                            && w.ReferenceDate != null)
+                .Where(w => !from.HasValue || w.ReferenceDate >= from.Value)
+                .Where(w => !to.HasValue || w.ReferenceDate <= to.Value)
+                .Where(w => afterDate == null || (w.ReferenceDate <= afterDate &&
+                                                  !(w.ReferenceDate == afterDate && w.Id >= afterId)))
                 .OrderByDescending(o => o.ReferenceDate)
                 .ThenByDescending(o => o.Id)
                 .Take(pageSize)
@@ -65,10 +65,9 @@ namespace Jube.Data.Query.GetArchiveBacktestSampleQuery
 
             var tags = new Dictionary<Guid, List<string>>();
 
-            foreach (var chunk in rows.Select(r => r.EntityAnalysisModelInstanceEntryGuid).Chunk(TagChunk))
+            foreach (var guids in rows.Select(r => r.EntityAnalysisModelInstanceEntryGuid).Chunk(TagChunk)
+                         .Select(chunk => chunk.ToList()))
             {
-                var guids = chunk.ToList();
-
                 foreach (var tag in await dbContext.ArchiveTag
                              .Where(w => guids.Contains(w.EntityAnalysisModelInstanceEntryGuid)
                                          && (w.Deleted == null || w.Deleted == 0)

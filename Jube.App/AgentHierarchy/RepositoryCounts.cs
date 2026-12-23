@@ -26,7 +26,7 @@ namespace Jube.App.AgentHierarchy
 
         public static int? DocumentationWords(string repositoryRoot)
         {
-            var directory = Path.Combine(repositoryRoot, "docs");
+            var directory = Path.Join(repositoryRoot, "docs");
 
             return !Directory.Exists(directory)
                 ? null
@@ -38,7 +38,7 @@ namespace Jube.App.AgentHierarchy
         {
             try
             {
-                return RagCorpusReader.Load(Path.Combine(repositoryRoot, "Jube.App", "Rag", "Corpus")).Entries.Count;
+                return RagCorpusReader.Load(Path.Join(repositoryRoot, "Jube.App", "Rag", "Corpus")).Entries.Count;
             }
             catch (RagCorpusException)
             {

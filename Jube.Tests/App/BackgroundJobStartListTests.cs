@@ -110,8 +110,8 @@ namespace Jube.Test.App
         [Fact]
         public void TheJobsAreResolvedWhereAFailureStopsTheStart()
         {
-            var program = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App", "Program.cs"));
-            var startup = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App", "Startup.cs"));
+            var program = File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App", "Program.cs"));
+            var startup = File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App", "Startup.cs"));
             var configure = startup[startup.IndexOf("public void Configure(", StringComparison.Ordinal)..];
             var guarded = configure.IndexOf("try", StringComparison.Ordinal);
 
@@ -125,7 +125,7 @@ namespace Jube.Test.App
         [Fact]
         public void TheServerListensOnlyAfterTheWaitForTheIpIntelligenceIndex()
         {
-            var program = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App", "Program.cs"));
+            var program = File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App", "Program.cs"));
 
             var jobs = program.IndexOf("Startup.StartJobsNeededBeforeListening(host.Services);",
                 StringComparison.Ordinal);

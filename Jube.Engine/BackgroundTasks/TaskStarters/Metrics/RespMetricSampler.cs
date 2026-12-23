@@ -258,10 +258,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 string port = null;
                 double? lagSeconds = null;
 
-                foreach (var field in pair.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                foreach (var kv in pair.Value.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                             .Select(field => field.Split('=', 2)))
                 {
-                    var kv = field.Split('=', 2);
-
                     if (kv.Length != 2)
                     {
                         continue;

@@ -59,10 +59,14 @@ namespace Jube.AskJooby.Routing
         private static bool ClearChangeOfSubject(EmbeddingScores scores, string last, double lastScore)
         {
             return scores.ByAgent.Any(entry => !string.Equals(entry.Key, last, StringComparison.Ordinal)
-                                               && ((entry.Value >= RoutingRules.EmbeddingConfidenceThreshold
-                                                    && entry.Value > lastScore)
-                                                   || (entry.Value >= RoutingSafeguard.CrossCheckEmbeddingFloor
-                                                       && entry.Value - lastScore >= RoutingSafeguard.StickyMargin)));
+                                               && BeatsLastAgent(entry.Value, lastScore));
+        }
+
+        private static bool BeatsLastAgent(double score, double lastScore)
+        {
+            return (score >= RoutingRules.EmbeddingConfidenceThreshold && score > lastScore)
+                   || (score >= RoutingSafeguard.CrossCheckEmbeddingFloor
+                       && score - lastScore >= RoutingSafeguard.StickyMargin);
         }
     }
 }

@@ -76,7 +76,7 @@ namespace Jube.Charting.More
             var strip = showTable ? 20 + RowHeight * s.Groups.Count + 8 : 0;
             var maxTime = curves.Length == 0 ? 1 : curves.Max(c => c.MaxTime);
 
-            if (!(maxTime > 0))
+            if (maxTime is not > 0)
             {
                 maxTime = 1;
             }

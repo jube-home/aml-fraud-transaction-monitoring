@@ -27,7 +27,7 @@ namespace Jube.Test.App.Schema
     public sealed class SchemaConstitutionGenerationTests : IDisposable
     {
         private readonly string root =
-            Path.Combine(Path.GetTempPath(), "jube-schema-command-" + Guid.NewGuid().ToString("N"));
+            Path.Join(Path.GetTempPath(), "jube-schema-command-" + Guid.NewGuid().ToString("N"));
 
         public SchemaConstitutionGenerationTests()
         {
@@ -73,7 +73,7 @@ namespace Jube.Test.App.Schema
         [Fact]
         public void ARepositoryRootThatIsNotADirectoryIsRefusedWithExitCodeTwo()
         {
-            var (code, _, errors) = Run([], "--schema-constitute", Path.Combine(root, "missing"));
+            var (code, _, errors) = Run([], "--schema-constitute", Path.Join(root, "missing"));
 
             code.Should().Be(2);
             errors.Should().ContainSingle().Which.Should().Contain("repository root");
@@ -90,7 +90,7 @@ namespace Jube.Test.App.Schema
             first.Output.Should().Contain(l => l.Contains("wrote 3", StringComparison.Ordinal));
             first.Output.Should().Contain(l =>
                 l.Contains("RESULT: the schema pages were regenerated", StringComparison.Ordinal));
-            Directory.EnumerateFiles(Path.Combine(root, "docs", "Schema"), "*.md", SearchOption.AllDirectories).Should()
+            Directory.EnumerateFiles(Path.Join(root, "docs", "Schema"), "*.md", SearchOption.AllDirectories).Should()
                 .HaveCount(3);
 
             second.Output.Should().Contain(l => l.Contains("wrote 0", StringComparison.Ordinal));
@@ -116,7 +116,7 @@ namespace Jube.Test.App.Schema
             errors.Should().BeEmpty();
             output.Should().Contain(l =>
                 l.StartsWith("Jube.Schema : warning JUBESCHEMA001:", StringComparison.Ordinal));
-            Directory.Exists(Path.Combine(root, "docs")).Should().BeFalse();
+            Directory.Exists(Path.Join(root, "docs")).Should().BeFalse();
         }
 
         [Fact]
@@ -136,7 +136,7 @@ namespace Jube.Test.App.Schema
 
             code.Should().Be(0);
             output.Should().Contain(l => l.Contains("check starting", StringComparison.Ordinal));
-            Directory.Exists(Path.Combine(root, "docs")).Should().BeFalse();
+            Directory.Exists(Path.Join(root, "docs")).Should().BeFalse();
         }
 
         [Fact]
@@ -147,7 +147,7 @@ namespace Jube.Test.App.Schema
             Run([], "--schema-check", root).Output.Should()
                 .Contain(l => l.Contains("are current", StringComparison.Ordinal));
 
-            File.AppendAllText(Path.Combine(root, "docs", "Schema", "index.md"), "edited\n");
+            File.AppendAllText(Path.Join(root, "docs", "Schema", "index.md"), "edited\n");
 
             Run([], "--schema-check", root).Output.Should()
                 .Contain(l => l.Contains("JUBESCHEMA001", StringComparison.Ordinal));
@@ -156,7 +156,7 @@ namespace Jube.Test.App.Schema
         [Fact]
         public void AHandWrittenPageAtAGeneratedPathStopsTheRunWithErrorZeroAndExitCodeOne()
         {
-            var path = Path.Combine(root, "docs", "Schema", "index.md");
+            var path = Path.Join(root, "docs", "Schema", "index.md");
 
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, "---\ntitle: Mine\n---\n");
@@ -171,7 +171,7 @@ namespace Jube.Test.App.Schema
         public void TheApplicationHandlesTheFlagBeforeTheWebHostIsBuiltAndReturnsInsteadOfServing()
         {
             var source =
-                File.ReadAllText(Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.App", "Program.cs"));
+                File.ReadAllText(Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.App", "Program.cs"));
 
             var handled = source.IndexOf("Schema.SchemaConstitutionGeneration.Handles(args)", StringComparison.Ordinal);
             var host = source.IndexOf("CreateHostBuilder(args).Build()", StringComparison.Ordinal);

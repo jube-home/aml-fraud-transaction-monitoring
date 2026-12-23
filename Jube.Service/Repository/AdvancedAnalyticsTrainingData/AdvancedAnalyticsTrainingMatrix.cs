@@ -98,7 +98,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingData
 
                     if (isLabel)
                     {
-                        if (number != 0 && Math.Abs(number - 1) > 0.0001)
+                        if (number is not 0 && Math.Abs(number - 1) > 0.0001)
                         {
                             throw Invalid("labelColumnName", "LabelNotBinary",
                                 $"Row {r + 1} holds '{Text(held)}' in the label column '{labelColumnName}'. "

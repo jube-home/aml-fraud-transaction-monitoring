@@ -68,7 +68,7 @@ namespace Jube.Test.UploadScan.Models
                 {
                     client = await listener.AcceptTcpClientAsync(stop.Token);
                 }
-                catch
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     return;
                 }

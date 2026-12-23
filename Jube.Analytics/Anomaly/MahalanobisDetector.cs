@@ -95,7 +95,7 @@ namespace Jube.Analytics.Anomaly
 
                 var final = DenseLinearAlgebra.LogDeterminant(l);
 
-                if (!(final < bestLogDet))
+                if ((final < bestLogDet) is false)
                 {
                     continue;
                 }

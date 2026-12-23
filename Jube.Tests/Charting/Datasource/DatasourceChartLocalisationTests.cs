@@ -78,12 +78,12 @@ namespace Jube.Test.Charting.Datasource
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Jube.Resources")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "Jube.Resources")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory!.FullName, "Jube.Resources");
+            return Path.Join(directory!.FullName, "Jube.Resources");
         }
 
         private static Dictionary<string, string> Translations(string culture)
@@ -97,7 +97,7 @@ namespace Jube.Test.Charting.Datasource
 
         private static Dictionary<string, string> Hashes(string culture)
         {
-            return XDocument.Load(Path.Combine(ResourcesDirectory(), $"DatasourceChartResources.{culture}.resx"))
+            return XDocument.Load(Path.Join(ResourcesDirectory(), $"DatasourceChartResources.{culture}.resx"))
                 .Descendants("data")
                 .ToDictionary(d => (string)d.Attribute("name")!, d => (string?)d.Element("comment") ?? string.Empty,
                     StringComparer.Ordinal);

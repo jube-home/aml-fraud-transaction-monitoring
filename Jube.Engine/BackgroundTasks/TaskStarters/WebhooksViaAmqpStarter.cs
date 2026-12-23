@@ -75,7 +75,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         context.Services.Log.Info("Graceful Cancellation StartWebhooksViaAmqp.");
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         context.Services.Log.Error("Error during RabbitMQ teardown: " + ex);
                     }
@@ -85,7 +85,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation StartWebhooksViaAmqp: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"StartWebhooksViaAmqp: has produced an error {ex}");
             }
@@ -147,7 +147,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         run.Items(1);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         run.Failed(ex);
                         context.Services.Log.Error($"Webhook Dispatch: Exception during async processing: {ex}");

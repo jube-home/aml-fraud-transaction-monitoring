@@ -56,13 +56,15 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             var rows = new List<double[]>();
 
             for (var b = 0; b < sizes.Length; b++)
-            for (var i = 0; i < sizes[b]; i++)
             {
-                rows.Add(
-                [
-                    centres[b][0] + 0.2 * SliceData.Gaussian(random),
-                    centres[b][1] + 0.2 * SliceData.Gaussian(random)
-                ]);
+                for (var i = 0; i < sizes[b]; i++)
+                {
+                    rows.Add(
+                    [
+                        centres[b][0] + 0.2 * SliceData.Gaussian(random),
+                        centres[b][1] + 0.2 * SliceData.Gaussian(random)
+                    ]);
+                }
             }
 
             return [.. rows];
@@ -89,9 +91,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var probes = new[] { new[] { -10d, -10d }, new[] { 10d, -10d }, new[] { 0d, 10d } };
 
-            foreach (var probe in probes)
+            foreach (var distances in probes.Select(probe => recall.Predict(probe)))
             {
-                var distances = recall.Predict(probe);
 
                 distances.Should().HaveCount(3);
                 distances[0].Should().Be(distances.Min());

@@ -121,9 +121,9 @@ namespace Jube.Charting.Maps
                 var parts = line.Split('\t');
                 var rings = new List<(double Lon, double Lat)[]>();
 
-                foreach (var ring in parts[3].Split(';', StringSplitOptions.RemoveEmptyEntries))
+                foreach (var numbers in parts[3].Split(';', StringSplitOptions.RemoveEmptyEntries)
+                             .Select(ring => ring.Split(' ')))
                 {
-                    var numbers = ring.Split(' ');
                     var points = new (double Lon, double Lat)[numbers.Length / 2];
 
                     for (var i = 0; i < points.Length; i++)

@@ -60,7 +60,7 @@ namespace Jube.CaseRisk.Journal
         {
             var range = sorted[^1] - sorted[0];
 
-            if (range == 0)
+            if (range is 0)
             {
                 return [new CaseKeyJournalDistributionBin(sorted[0], sorted[0], sorted.Length)];
             }

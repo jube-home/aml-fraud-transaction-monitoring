@@ -17,6 +17,14 @@ Every job of the pipeline is a script in the `ci` folder, and the workflows only
 * Memory for `tests`, which runs three stacks side by side. On a smaller machine run `ci/local.sh tests units-and-services 1` for one stack at a time.
 * Every command is run from the repository root. Stacks and containers are removed when a job ends; the results stay in `.ci`.
 
+## The gate on GitHub
+
+The whole gate runs on GitHub as the `Pull request gate` workflow (`pull-request.yml`) for every pull request into `master`, and by hand with `gh workflow run pull-request.yml --ref develop`. A repository variable that names a runner (`CI_RUNNER_SMALL`, `CI_RUNNER_MEDIUM`, `CI_RUNNER_LARGE`, `CI_RUNNER_SOAK`, `CI_RUNNER_ZAP`) may be no larger than 16 vCPU, or the run fails before any job starts. Only the weekly Trivy scan runs on a flex runner, the cheaper tier that may wait for spare capacity.
+
+The jobs run as a ladder in the order of cost, so that a failure costs what ran up to it and not the hours that would have followed. The cheap jobs run first and together: the unit tests, the journeys, the images that ZAP needs, CodeQL and the Vue and Helm checks. The unit, service and pen test suites start when the unit tests, the journeys, the images and the Vue and Helm checks have passed, and CodeQL runs beside them so that a finding never hides what the tests have to say. The soak starts when the tests and CodeQL have passed, and the ZAP passes, the most expensive jobs, start only when the images, the soak and the journeys have passed. The tests come before the soak although they cost more, because they fail far more often. The gate fails when any job fails, and the evidence says which later jobs did not run.
+
+The ruleset on `master` requires the `gate` check at the end of the workflow. CodeQL uploads its analysis for the pull request and the job fails on any alert GitHub holds open for it, warnings included (`CODEQL_FAIL_LEVEL=error` limits it to errors); a false positive is dismissed in GitHub with its reason and stays dismissed. A branch that is not `develop`, a hotfix for instance, has no lighter gate until one is written for it.
+
 ## What to run before a push
 
 | You are pushing                                   | Run                         | What it covers                                                                                         |
@@ -39,7 +47,7 @@ Every job of the pipeline is a script in the `ci` folder, and the workflows only
 | `ci/local.sh journeys`                 | `ci/journeys.sh`: the Playwright stack suite in a real browser against one stack. With `ASKJOOBY_API_KEY` in the environment a second, live Ask Jooby pass follows | `.ci/journeys/`                       |
 | `ci/local.sh soak [knee]`              | `ci/soak.sh`: the soak on stack 41, or with `knee` the calibration of its rate. Run by hand it defaults to `SOAK_GATE=report`; the workflow's default is `enforce` | `.ci/soak/`                           |
 | `ci/local.sh zap [pass...]`            | Stands up the ZAP stack, runs the passes (every pass of the workflow's matrix by default), gates them against `.github/zap/accepted.json` and tears it down  | `.ci/zap/`, with `evidence.md`        |
-| `ci/local.sh codeql`                   | The CodeQL analysis over the committed files, then `.github/codeql/gate.py`; needs the CodeQL command line                                                  | `.ci/codeql/`                         |
+| `ci/local.sh codeql`                   | The CodeQL analysis over the committed files, then `.github/codeql/gate.py`, which fails on warnings as well as errors; needs the CodeQL command line                                                  | `.ci/codeql/`                         |
 | `ci/local.sh all`                      | `lint`, `build`, both suites, `soak`, `journeys`, `images`, every `zap` pass and `codeql`                                                                    | As each job                           |
 
 The filters and shard counts are read out of `.github/workflows/pull-request.yml` and `.github/workflows/develop.yml`, so they cannot drift from what runs on GitHub. `ZAP_FRESH_STACK=1` gives every ZAP pass a stack of its own, as GitHub does; without it the passes share one and meet whatever the pass before did to the data.

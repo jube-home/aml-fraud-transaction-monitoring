@@ -49,7 +49,7 @@ namespace Jube.Test.AskJooby
                 await chat.GetResponseAsync([new ChatMessage(ChatRole.User, "hi")]);
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
 
@@ -69,7 +69,7 @@ namespace Jube.Test.AskJooby
                     .GetResponseAsync([new ChatMessage(ChatRole.User, "hi")]);
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
 

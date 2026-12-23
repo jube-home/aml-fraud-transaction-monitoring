@@ -101,12 +101,12 @@ namespace Jube.Engine.Exhaustive.Statistics
             var maxNormalised = Normalisation.ZScore(variables[i].Max, variables[i].Mean, variables[i].Sd,
                 variables[i].NormalisationType);
 
-            if (variables[i].Mode == 0)
+            if (variables[i].Mode is 0)
             {
                 var meanNormalised = Normalisation.ZScore(variables[i].Mean, variables[i].Mean, variables[i].Sd,
                     variables[i].NormalisationType);
 
-                variables[i].TriangularDistribution = variables[i].Mean == 0
+                variables[i].TriangularDistribution = variables[i].Mean is 0
                     ? TriangularDistributionFactory.BuildTriangularDistribution(minNormalised, maxNormalised,
                         meanNormalised)
                     : TriangularDistributionFactory.BuildTriangularDistribution(minNormalised, maxNormalised, 0.01d);

@@ -528,10 +528,8 @@ namespace Jube.Service.Query.CaseSearch
                 : await FieldNamesAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false);
 
             // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
-            foreach (var term in query.Terms)
+            foreach (var named in query.Terms.Select(term => CaseSearchText.Named(term, known)))
             {
-                var named = CaseSearchText.Named(term, known);
-
                 conditions.Add(CaseSearchText.Condition(named, tokens, !CaseSearchText.IsKnown(named, known)));
             }
 

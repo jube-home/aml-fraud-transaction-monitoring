@@ -157,7 +157,7 @@ namespace Jube.Service.Query.FirstResponder
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"FirstResponderJob: instance {instance.Guid} failed.", ex);
 
@@ -307,7 +307,7 @@ namespace Jube.Service.Query.FirstResponder
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"FirstResponderJob: the {source.Name} checks of instance {instance.Guid} could not be read for the contrast window, so its results carry no contrast.",

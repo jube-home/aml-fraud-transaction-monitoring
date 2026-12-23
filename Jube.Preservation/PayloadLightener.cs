@@ -43,12 +43,10 @@ namespace Jube.Preservation
                     instance.ExhaustiveSearchInstanceData = [];
                 }
 
-                foreach (var trial in instance.ExhaustiveSearchInstanceTrialInstance ?? [])
+                foreach (var trial in (instance.ExhaustiveSearchInstanceTrialInstance ?? []).Where(trial =>
+                             trial.ExhaustiveSearchInstancePromotedTrialInstancePredictedActual is not null))
                 {
-                    if (trial.ExhaustiveSearchInstancePromotedTrialInstancePredictedActual is not null)
-                    {
-                        trial.ExhaustiveSearchInstancePromotedTrialInstancePredictedActual = [];
-                    }
+                    trial.ExhaustiveSearchInstancePromotedTrialInstancePredictedActual = [];
                 }
             }
         }

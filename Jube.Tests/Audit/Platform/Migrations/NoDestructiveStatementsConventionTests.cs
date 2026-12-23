@@ -38,7 +38,7 @@ namespace Jube.Test.Audit.Platform.Migrations
         [Fact]
         public void EveryDestructiveStatementUnderTheBranchMigrationsIsAReviewedOne()
         {
-            var root = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.Migrations", "Branches", "VueVapor");
+            var root = Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.Migrations", "Branches", "VueVapor");
 
             var found = Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
                 .Where(f => f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".sql", StringComparison.Ordinal))

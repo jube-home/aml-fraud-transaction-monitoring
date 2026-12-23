@@ -25,10 +25,8 @@ namespace Jube.CaseRisk.Journal
             var medians = new List<double>();
             var rows = 0;
 
-            foreach (var values in valuesByKey)
+            foreach (var sorted in valuesByKey.Select(values => RobustStatistics.Sorted(values)))
             {
-                var sorted = RobustStatistics.Sorted(values);
-
                 if (sorted.Length == 0)
                 {
                     continue;

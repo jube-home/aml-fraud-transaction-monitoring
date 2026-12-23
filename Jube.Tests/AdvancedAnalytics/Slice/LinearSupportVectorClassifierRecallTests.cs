@@ -112,9 +112,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var recall = LinearSupportVectorClassifierRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in inputs.Take(30))
+            foreach (var explain in inputs.Take(30).Select(row => recall.Explain(row)))
             {
-                var explain = recall.Explain(row);
                 var reconstructed = explain.Bias + explain.Contributions.Sum(c => c.Weight);
 
                 reconstructed.Should().BeApproximately(explain.RawDecisionFunction, 1e-9);

@@ -21,7 +21,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
     {
         public static void ActivationRuleFinishResponseElevation(this Context context, double responseElevation)
         {
-            if (!context.Effects.Allows(ReplayEffect.ModelCounters) || !(responseElevation > 0))
+            if (!context.Effects.Allows(ReplayEffect.ModelCounters) || responseElevation is not > 0)
             {
                 return;
             }

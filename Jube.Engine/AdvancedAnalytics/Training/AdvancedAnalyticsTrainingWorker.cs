@@ -201,7 +201,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Advanced Analytics Training: stale run recovery at start failed as {ex}");
             }
@@ -231,7 +231,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                         {
                             break;
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             passRun.Failed(ex);
                             consecutiveErrors++;
@@ -249,7 +249,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 log.Info("Advanced Analytics Training: graceful cancellation of the poll loop.");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Advanced Analytics Training: StartAsync has produced an error {ex}");
             }
@@ -407,7 +407,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     await RunClaimedAsync(run, shutdown).ConfigureAwait(false);
                     trainingRun.Items(1);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (ex is not OperationCanceledException)
                     {
@@ -1494,7 +1494,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     terminalNeeded = false;
                     log.Info($"Advanced Analytics Training: run {claimed.Id} ended as {status}: {error}");
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Advanced Analytics Training: run {claimed.Id} failed as {ex}");
 
@@ -1752,7 +1752,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                             return;
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Advanced Analytics Training: heartbeat for run {runId} failed as {ex}");
                     }

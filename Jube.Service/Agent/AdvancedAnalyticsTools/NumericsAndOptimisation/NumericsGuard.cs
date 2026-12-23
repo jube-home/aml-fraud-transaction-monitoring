@@ -154,7 +154,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
         public static void RequirePositive(double value, string name)
         {
-            if (!(value > 0) || !double.IsFinite(value))
+            if (value is not > 0 || !double.IsFinite(value))
             {
                 throw new ArgumentException($"'{name}' must be a finite number greater than 0 but was {value}.", name);
             }

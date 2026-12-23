@@ -91,7 +91,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var min = values.Min();
             var max = values.Max();
 
-            if (!(max > min))
+            if ((max > min) is false)
             {
                 used = 1;
 

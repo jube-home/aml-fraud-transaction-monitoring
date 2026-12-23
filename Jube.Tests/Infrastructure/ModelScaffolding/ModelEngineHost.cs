@@ -72,7 +72,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 await startTask.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
 

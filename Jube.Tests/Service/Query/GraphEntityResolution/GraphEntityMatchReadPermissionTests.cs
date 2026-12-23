@@ -29,14 +29,14 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
 
             directory.Should().NotBeNull();
 
-            var roots = File.ReadAllText(Path.Combine(directory!.FullName, "Jube.App", "Vue", "src", "graph",
+            var roots = File.ReadAllText(Path.Join(directory!.FullName, "Jube.App", "Vue", "src", "graph",
                 "adminRoots.ts"));
 
             var card = Regex.Match(roots, @"id: 'resolution',.*?permissions: \[([0-9, ]+)\]", RegexOptions.Singleline);

@@ -43,9 +43,9 @@ namespace Jube.Data.Repository
                 ? query.Where(w => w.EntityAnalysisModelGuid == entityAnalysisModelGuid.Value)
                 : query.Where(w => w.EntityAnalysisModelGuid == null);
 
-            if (reasonId.HasValue)
+            if (reasonId is { } reasonIdValue)
             {
-                query = query.Where(w => w.ReasonId == reasonId.Value);
+                query = query.Where(w => w.ReasonId == reasonIdValue);
             }
 
             return query.OrderBy(o => o.CreatedDate).ThenBy(o => o.DeadLetterGuid)

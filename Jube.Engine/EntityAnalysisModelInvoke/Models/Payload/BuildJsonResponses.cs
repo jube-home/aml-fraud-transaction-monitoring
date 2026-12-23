@@ -28,9 +28,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
         public static byte[] BuildFullJson(AsyncInvocationCallbackToken.AsyncInvocationCallbackToken payload,
             JsonSerializer serializer)
         {
-            var stream = new MemoryStream();
-            var streamWriter = new StreamWriter(stream);
-            var jsonWriter = new JsonTextWriter(streamWriter);
+            using var stream = new MemoryStream();
+            using var streamWriter = new StreamWriter(stream);
+            using var jsonWriter = new JsonTextWriter(streamWriter);
 
             serializer.Serialize(jsonWriter, payload);
             jsonWriter.Flush();
@@ -44,9 +44,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryPayload payload,
             JsonSerializer serializer)
         {
-            var stream = new MemoryStream();
-            var streamWriter = new StreamWriter(stream);
-            var jsonWriter = new JsonTextWriter(streamWriter);
+            using var stream = new MemoryStream();
+            using var streamWriter = new StreamWriter(stream);
+            using var jsonWriter = new JsonTextWriter(streamWriter);
 
             serializer.Serialize(jsonWriter, payload);
             jsonWriter.Flush();
@@ -80,9 +80,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             AddLogsToJObject(context, jObject, serializer);
             AddResponseTimePipelineToJObject(context, jObject, serializer);
 
-            var stream = new MemoryStream();
-            var streamWriter = new StreamWriter(stream);
-            var jsonWriter = new JsonTextWriter(streamWriter);
+            using var stream = new MemoryStream();
+            using var streamWriter = new StreamWriter(stream);
+            using var jsonWriter = new JsonTextWriter(streamWriter);
 
             jObject.WriteTo(jsonWriter);
             jsonWriter.Flush();
@@ -637,12 +637,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpDictionariesJObject = new JObject();
             jObject.Add("Dictionary", kvpDictionariesJObject);
 
-            foreach (var kvpDictionary in context.EntityAnalysisModelInstanceEntryPayload.Dictionary)
+            foreach (var kvpDictionary in context.EntityAnalysisModelInstanceEntryPayload.Dictionary
+                         .Where(w => responsePayloadDictionaryNames.Contains(w.Key)))
             {
-                if (responsePayloadDictionaryNames.Contains(kvpDictionary.Key))
-                {
-                    kvpDictionariesJObject.Add(new JProperty(kvpDictionary.Key, kvpDictionary.Value.AsDouble()));
-                }
+                kvpDictionariesJObject.Add(new JProperty(kvpDictionary.Key, kvpDictionary.Value.AsDouble()));
             }
         }
 

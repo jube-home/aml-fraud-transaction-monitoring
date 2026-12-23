@@ -92,7 +92,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             var subtrees = children.Select(c => Node(c, depth + 1)).ToArray();
 
             // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (children.Length == 2 && values[0] is { } t0 && values[1] is { } t1 && t0 == t1)
+            if (children.Length == 2 && values[0] is { } t0 && values[1] is { } t1 && t0.Equals(t1))
             {
                 var lessIndex = Array.FindIndex(comparisons, c => c is "<=" or "<");
                 var greaterIndex = Array.FindIndex(comparisons, c => c is ">" or ">=");
@@ -148,9 +148,8 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             if (ModelJson.Get(model, "attributes") is JArray attributes)
             {
-                foreach (var attribute in attributes)
+                foreach (var name in attributes.Select(attribute => ModelJson.String(attribute, "name")))
                 {
-                    var name = ModelJson.String(attribute, "name");
                     stored.Add(string.IsNullOrWhiteSpace(name) ? "x" + (stored.Count + 1) : name);
                 }
             }

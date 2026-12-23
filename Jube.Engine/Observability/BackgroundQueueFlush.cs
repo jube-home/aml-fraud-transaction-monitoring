@@ -168,7 +168,7 @@ namespace Jube.Engine.Observability
                     results.Add(("AMQP:" + queue, new BackgroundQueueSample(declared.MessageCount)));
                     results.Add(("AMQP:" + queue + ConsumersSuffix, new BackgroundQueueSample(declared.ConsumerCount)));
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     try
                     {
@@ -176,7 +176,7 @@ namespace Jube.Engine.Observability
                             $"Background queue sampler for AMQP queue {queue} failed with {ex.GetType().Name}: {ex.Message.ReplaceLineEndings(" ")}. " +
                             "The queue is skipped for this minute.");
                     }
-                    catch (Exception logFailure)
+                    catch (Exception logFailure) when (logFailure is not OutOfMemoryException)
                     {
                         Trace.TraceError(
                             $"Background queue sampler for AMQP queue {queue} failure could not be logged: {logFailure.GetType().Name}.");
@@ -188,7 +188,7 @@ namespace Jube.Engine.Observability
                     {
                         channel?.Dispose();
                     }
-                    catch (Exception disposeFailure)
+                    catch (Exception disposeFailure) when (disposeFailure is not OutOfMemoryException)
                     {
                         Trace.TraceWarning(
                             $"Background queue sampler could not dispose the channel for AMQP queue {queue}: {disposeFailure.GetType().Name}.");

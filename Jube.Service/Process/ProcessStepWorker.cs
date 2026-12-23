@@ -125,7 +125,7 @@ namespace Jube.Service.Process
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"ProcessWorker: task {task.Id} on {task.TopicName} could not be handled " +
                           $"({ex.GetType().Name}); its lock will expire and the engine will redeliver it.");
@@ -318,7 +318,7 @@ namespace Jube.Service.Process
             {
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"ProcessWorker: step {task.TopicName} failed with {ex.GetType().Name} " +
                          $"(task {task.Id}, instance {task.ProcessInstanceId}).");

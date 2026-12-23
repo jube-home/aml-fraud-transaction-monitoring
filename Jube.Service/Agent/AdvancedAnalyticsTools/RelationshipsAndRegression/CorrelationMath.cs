@@ -71,7 +71,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var scaleX = x.Max(Math.Abs);
             var scaleY = y.Max(Math.Abs);
 
-            if (!(scaleX > 0) || !(scaleY > 0))
+            if (scaleX is not > 0 || scaleY is not > 0)
             {
                 return double.NaN;
             }
@@ -81,7 +81,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var sdx = sx.StandardDeviation();
             var sdy = sy.StandardDeviation();
 
-            if (!(sdx > 1e-15) || !(sdy > 1e-15))
+            if (sdx is not > 1e-15 || sdy is not > 1e-15)
             {
                 return double.NaN;
             }
@@ -251,8 +251,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var i = 1; i <= sorted.Length; i++)
             {
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (i < sorted.Length && sorted[i] == sorted[i - 1])
+                if (i < sorted.Length && sorted[i].Equals(sorted[i - 1]))
                 {
                     run++;
                 }

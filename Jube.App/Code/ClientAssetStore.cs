@@ -170,7 +170,7 @@ namespace Jube.App.Code
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -220,7 +220,7 @@ namespace Jube.App.Code
 
                 return value.HasValue && IsBuildId(value.ToString()) ? value.ToString() : fallback;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -272,7 +272,7 @@ namespace Jube.App.Code
 
                 return bytes;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {

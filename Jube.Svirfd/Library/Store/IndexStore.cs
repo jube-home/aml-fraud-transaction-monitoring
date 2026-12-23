@@ -75,7 +75,7 @@ namespace Svirfd.Store
                         latest.AddressType = fresh;
                     }
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     // The old model stays and the next delta tries again: a failed rebuild must not stop the index being served.
                 }
