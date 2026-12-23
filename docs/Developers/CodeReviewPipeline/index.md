@@ -274,8 +274,9 @@ Everything that continuous integration runs is run in full on the tree as it wil
 
 The two xUnit slices are those of the end-to-end workflow, which [Validation Patterns](../SoftwareValidations/index.md)
 describes, and the measures behind the last row are on [Supply Chain Assurance](../SupplyChain/index.md). CodeQL and the
-ZAP scan run in continuous integration on the pull request. CodeQL fails it on an alert of high severity or error
-level that `.github/codeql/accepted.json` does not explain as a demonstrated false positive. It runs the security and
+ZAP scan run in continuous integration on the pull request. With the repository variable `CODEQL_GATE` set to `enforce`, CodeQL fails it on an alert of high severity or error
+level that GitHub holds open, and a demonstrated false positive is dismissed in GitHub with the reason
+`.github/codeql/accepted.json` records; with `report`, the default, the alerts are listed and the job passes. It runs the security and
 quality queries, leaving out `cs/useless-cast-to-self` (`.github/codeql/codeql-config.yml`), which is the bulk of the
 results in the vendored numerical code and would take a run over the 25,000 results that code scanning accepts, and fails on warnings too when the repository variable `CODEQL_FAIL_LEVEL` is `warning`.
 

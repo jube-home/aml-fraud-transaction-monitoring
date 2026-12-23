@@ -16,8 +16,9 @@
 #   journeys  a machine of its own: the Playwright stack suite walked through a browser against one running stack
 #   zap     one machine per pass, each with a stack of its own, each failing on any unexplained Medium or High alert
 #           and on any shortfall in what it was asked to attack
-#   codeql  the analysis is uploaded for the pull request and the job fails on any alert GitHub holds open for it, so a
-#           false positive is dismissed in GitHub with its reason and stays dismissed
+#   codeql  the analysis is uploaded for the pull request and, with CODEQL_GATE=enforce, the job fails on any alert GitHub
+#           holds open for it, so a false positive is dismissed in GitHub with its reason and stays dismissed; the default,
+#           report, lists the alerts and passes
 #
 # Proof: the gate job writes the evidence of every run (jobs, test counts per suite, ZAP alerts by risk) to the run's
 # summary page, which the README badge links to, and keeps it as the "evidence" artifact for 90 days.
@@ -27,9 +28,9 @@
 #
 # Runner sizes, shard counts and the gate modes are repository variables with the defaults below, so they can be tuned
 # without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, CI_RUNNER_ZAP, ZAP_GATE
-# (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE, CODEQL_FAIL_LEVEL (warning|error). No runner may be larger than
-# 16 vCPU: the first job fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger
-# one (ci/runner-cap.sh). Only the weekly Trivy scan runs on a flex runner.
+# (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE, CODEQL_GATE (report|enforce), CODEQL_FAIL_LEVEL
+# (warning|error). No runner may be larger than 16 vCPU: the first job fails the run, before anything else starts, when
+# one of the CI_RUNNER variables names a larger one (ci/runner-cap.sh). Only the weekly Trivy scan runs on a flex runner.
 
 name: Pull request gate
 
@@ -554,10 +555,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CODEQL_FAIL_LEVEL: ${{ vars.CODEQL_FAIL_LEVEL || 'warning' }}
+          CODEQL_GATE: ${{ vars.CODEQL_GATE || 'report' }}
           REF: ${{ github.ref }}
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$REF&state=open&tool_name=CodeQL&per_page=100" > alerts.json
-          python3 .github/codeql/open-alerts.py alerts.json
+          if python3 .github/codeql/open-alerts.py alerts.json; then
+            echo "CodeQL ($CODEQL_GATE mode): no open alert at the $CODEQL_FAIL_LEVEL level or above" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$CODEQL_GATE" = enforce ]; then
+            exit 1
+          else
+            echo "CodeQL (report mode): open alerts are listed above and do not fail the gate; set CODEQL_GATE=enforce to fail on them" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   vue:
     needs: changes

@@ -3,7 +3,12 @@
 # the journeys profile, with the engine, the process engine and the mock endpoints on. Writes everything to
 # .ci/journeys/.
 #
-#   ci/journeys.sh
+#   ci/journeys.sh [playwright arguments]
+#
+# CI_CPUSET (for example 1,3,5,7) pins the stack's containers, Jube.App and the browser to those processors, which is
+# how a four processor runner is stood in for on a larger machine. Arguments go to Playwright in the first pass only, so
+# one specification can be repeated: CI_CPUSET=0-3 ci/journeys.sh caseChaos.spec.ts --repeat-each 5. The live pass
+# always asks every example chat.
 #
 # Jube.App listens on JOURNEYS_PORT (default 5001), because the seeded demonstration hooks and the mock endpoint
 # defaults all name http://localhost:5001: the held payment journey releases through the mock bank at that address.
@@ -45,6 +50,9 @@ failures() {
   sed 's/\x1b\[[0-9;]*m//g' "$1" | grep -E "^ +[0-9]+\) \[$2\]" | sed 's/^ *[0-9]*) /- /' | sort -u
 }
 
+pinned=()
+[[ -z "${CI_CPUSET:-}" ]] || pinned=(taskset -c "$CI_CPUSET")
+
 ASKJOOBY_API_KEY='' up
 
 password="Journeys$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)aA1!"
@@ -55,7 +63,7 @@ npx playwright install chromium >/dev/null
 
 status=0
 JUBE_STACK_PASSWORD="$password" JUBE_STACK_BASE_URL="http://127.0.0.1:$port" JUBE_STACK_OUTPUT="$out/test-results" \
-  npx playwright test -c playwright.config.stack.ts 2>&1 | tee "$out/journeys.log" || status=$?
+  ${pinned[@]+"${pinned[@]}"} npx playwright test -c playwright.config.stack.ts "$@" 2>&1 | tee "$out/journeys.log" || status=$?
 
 {
   echo "Playwright journeys against a running stack: $(counts "$out/journeys.log")."
@@ -69,7 +77,7 @@ if [[ -n "${ASKJOOBY_API_KEY:-}" ]]; then
   live=0
   JUBE_STACK_LIVE=true JUBE_STACK_PASSWORD="$password" JUBE_STACK_BASE_URL="http://127.0.0.1:$port" \
     JUBE_STACK_OUTPUT="$out/test-results-live" \
-    npx playwright test -c playwright.config.stack.ts 2>&1 | tee "$out/live.log" || live=$?
+    ${pinned[@]+"${pinned[@]}"} npx playwright test -c playwright.config.stack.ts 2>&1 | tee "$out/live.log" || live=$?
   cp "$root/.ci/state/app-$stack.log" "$out/app-live.log" 2>/dev/null || true
   {
     echo

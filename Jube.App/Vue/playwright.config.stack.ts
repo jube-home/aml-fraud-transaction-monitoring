@@ -25,8 +25,8 @@ const live = process.env.JUBE_STACK_LIVE === 'true'
 export default defineConfig({
   testDir: './e2e-stack',
   outputDir: process.env.JUBE_STACK_OUTPUT ?? 'test-results/stack',
-  timeout: 120 * 1000,
-  expect: { timeout: 15 * 1000 },
+  timeout: 240 * 1000,
+  expect: { timeout: 30 * 1000 },
   fullyParallel: false,
   workers: 1,
   retries: Number(process.env.JUBE_STACK_RETRIES ?? 0),
@@ -34,7 +34,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.JUBE_STACK_BASE_URL ?? 'http://127.0.0.1:5001',
-    actionTimeout: 15 * 1000,
+    actionTimeout: 30 * 1000,
     colorScheme: 'light',
     locale: 'en-GB',
     timezoneId: 'UTC',

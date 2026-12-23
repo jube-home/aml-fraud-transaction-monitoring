@@ -19,6 +19,9 @@
 # the key goes to the application's environment only and is written nowhere. CI_STACK_APP_PORT moves Jube.App off 150NN, and CI_STACK_APP_DIR runs a
 # published application (its Jube.App.dll beside its wwwroot) in place of the build output, which carries no client.
 #
+# CI_CPUSET (a processor list as taskset takes it, for example 0-3) pins the stack's containers and its Jube.App to
+# those processors, so a stack can be run on as few as a runner has. It is checked before anything is created.
+#
 # Every host started from a stack, the tests' included, runs with configuration reloading off and polling file watchers: each inotify watcher takes an
 # inotify instance, and several shards side by side exhaust the default limit of 128 on Linux.
 # Stack N listens on Postgres 154NN, RESP 163NN and Jube.App 150NN. It never touches a container it did not create
@@ -52,6 +55,10 @@ app_dir=${CI_STACK_APP_DIR:-}
 app_pid=$state/app-$number.pid
 app_log=$state/app-$number.log
 password_file=$state/pg-password-$number
+
+if [[ "$command" == up && -n "${CI_CPUSET:-}" ]]; then
+  taskset -c "$CI_CPUSET" true 2>/dev/null || { echo "CI_CPUSET=$CI_CPUSET does not name processors of this machine ($(cat /sys/devices/system/cpu/online) are online)" >&2; exit 2; }
+fi
 
 mkdir -p "$state"
 
@@ -134,15 +141,21 @@ fi
 pg_flags=(-c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=all -c max_connections=300
   -c shared_buffers=512MB -c max_wal_size=2GB)
 redis_args='--save "" --appendonly no'
+cpus=()
+pinned=()
+if [[ -n "${CI_CPUSET:-}" ]]; then
+  cpus=(--cpuset-cpus "$CI_CPUSET")
+  pinned=(taskset -c "$CI_CPUSET")
+fi
 if [[ "$profile" == soak ]]; then
   redis_args='--appendonly yes --save "" --maxmemory 8gb --maxmemory-policy noeviction'
 else
   pg_flags+=(-c fsync=off -c synchronous_commit=off -c full_page_writes=off)
 fi
 
-docker run -d --name "$pg" -e POSTGRES_PASSWORD="$(cat "$password_file")" -p "$pg_port:5432" \
+docker run -d ${cpus[@]+"${cpus[@]}"} --name "$pg" -e POSTGRES_PASSWORD="$(cat "$password_file")" -p "$pg_port:5432" \
   -v "$volume":/var/lib/postgresql/data "$image" "${pg_flags[@]}" >/dev/null
-docker run -d --name "$resp" -p "$resp_port:6379" -e REDIS_ARGS="$redis_args" "$redis_image" >/dev/null
+docker run -d ${cpus[@]+"${cpus[@]}"} --name "$resp" -p "$resp_port:6379" -e REDIS_ARGS="$redis_args" "$redis_image" >/dev/null
 
 until docker exec "$pg" pg_isready -U postgres -q 2>/dev/null; do sleep 1; done
 until docker exec "$pg" psql -U postgres -qtAc 'select 1' >/dev/null 2>&1; do sleep 1; done
@@ -162,7 +175,7 @@ if [[ "$profile" == soak ]]; then
 elif [[ "$profile" == journeys ]]; then
   engine_password="Journeys_$(key engine | head -c 24)-1x"
   docker exec "$pg" psql -U postgres -d jube -qc 'CREATE SCHEMA IF NOT EXISTS fluxnova'
-  docker run -d --name "$fluxnova" --add-host=host.docker.internal:host-gateway \
+  docker run -d ${cpus[@]+"${cpus[@]}"} --name "$fluxnova" --add-host=host.docker.internal:host-gateway \
     -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:$pg_port/jube?currentSchema=fluxnova" \
     -e SPRING_DATASOURCE_USERNAME=postgres -e SPRING_DATASOURCE_PASSWORD="$(cat "$password_file")" \
     -e SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver -e SVC_PASSWORD="$engine_password" \
@@ -207,7 +220,7 @@ cs=$(connection_string)
     JWTKey="$(key jwt)" PasswordHashingKey="$(key hashing)" ApiHmacKey="$(key hmac)" \
     JWTValidIssuer="http://localhost:$app_port" JWTValidAudience="http://localhost:$app_port" \
     DOTNET_hostBuilder__reloadConfigOnChange=false DOTNET_USE_POLLING_FILE_WATCHER=true "${app_env[@]}" Log4NetLogLevel=ERROR ASPNETCORE_URLS="http://127.0.0.1:$app_port" \
-    nohup dotnet "$app_dll" > "$app_log" 2>&1 &
+    nohup ${pinned[@]+"${pinned[@]}"} dotnet "$app_dll" > "$app_log" 2>&1 &
   echo $! > "$app_pid"
 )
 
