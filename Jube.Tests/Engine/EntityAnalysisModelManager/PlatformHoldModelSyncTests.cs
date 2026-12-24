@@ -131,8 +131,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
                 await transaction.RollbackAsync();
             }
 
-            await WaitUntilAsync(() => Task.FromResult(PlatformHoldGate.ParkedUnder("ModelSyncTask:Published") > 0),
-                "the pass to reach its publish and park");
+            var parked = await TransientStep.HoldsAsync(
+                () => PlatformHoldGate.ParkedUnder("ModelSyncTask:Published") > 0, TimeSpan.FromSeconds(60));
+
+            parked.Should().BeTrue(
+                "the pass reaches its publish and parks there, and what is parked now is [{0}] while the wait for the synchronisation has {1}",
+                string.Join(", ", PlatformHoldGate.Snapshot().ParkedNames), sync.IsCompleted ? "ended" : "not ended");
 
             sync.IsCompleted.Should().BeFalse("the writes that follow the publish wait for the release");
             (await ModelSync.SynchronisedDateAsync(tenant)).Should().Be(synchronisedBefore);

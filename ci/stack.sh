@@ -10,7 +10,9 @@
 #
 # CI_STACK_PROFILE=soak starts the stack as the soak measures it: durable Postgres and RESP, the engine on, the compose
 # file's garbage collector settings, a 4GB heap cap (CI_SOAK_HEAP_LIMIT) so a generation 2 collection happens within
-# minutes, and the outside services off as the performance watch runs them. The default profile is for the test shards.
+# minutes, and the outside services off as the performance watch runs them. The default profile is for the test shards:
+# its Jube.App is only the mock endpoint host, so every background job that has a switch is off, because a job left on
+# claims the pending rows a test inserts and then drives itself, and the test fails now and then.
 #
 # CI_STACK_PROFILE=journeys starts the stack as a person meets it, for the Playwright journeys of ci/journeys.sh: the
 # engine and the process engine on (a Fluxnova container of the stack's own, on the fluxnova schema of its database),
@@ -208,7 +210,12 @@ elif [[ "$profile" == journeys ]]; then
   fi
 else
   app_env=(EnableEngine=False EnableAskJooby=False EnableProcess=False EnableRagCorpusSync=False EnableMockEndpoints=True
-    EnableOpenTelemetry=False WafEnabled=False EnableUploadScan=False EnableSanctionLoader=False EnableSvirfd=False EnableExhaustiveInstanceDatasetUploadJobs=False EnableSanctionEntryImportJobs=False EnableCaseKeyJournalTagJobs=False EnableFirstResponder=False EnableArchiveKeyReindex=False)
+    EnableOpenTelemetry=False WafEnabled=False EnableUploadScan=False EnableSanctionLoader=False EnableSvirfd=False EnableExhaustiveInstanceDatasetUploadJobs=False EnableSanctionEntryImportJobs=False EnableCaseKeyJournalTagJobs=False EnableFirstResponder=False EnableArchiveKeyReindex=False
+    EnablePreservationOperationJobs=False EnableModelBenchmark=False EnableModelDriftMonitoring=False EnableCaseKeyJournalPeers=False
+    EnableCaseSimilarity=False EnableCaseNarratives=False EnableCaseTriage=False EnableCaseTriageReplay=False
+    EnableEntityRiskReview=False EnableModelGovernanceReview=False EnableGraphArchiveKeyIndex=False EnableGraphBuild=False
+    EnableGraphHubs=False EnableGraphCommunities=False EnableGraphDistance=False EnableGraphPatterns=False
+    EnableGraphEntityResolution=False EnableGraphRetention=False)
 fi
 
 stop_app

@@ -194,10 +194,11 @@ namespace Jube.Test.Exhaustive
             var trials = recorder.TrialInstances.Count;
             recorder.ModelsUpdates.Should().Equal(Enumerable.Range(1, trials));
             (recorder.Promoted.Count + recorder.ModelsSinceBestUpdates.Count).Should().Be(trials);
-            recorder.ModelsSinceBestUpdates.Should().OnlyContain(m => m >= 1);
+            recorder.ModelsSinceBestUpdates.All(m => m >= 1).Should().BeTrue();
 
             recorder.ModelsSinceBestUpdates.Zip(recorder.ModelsSinceBestUpdates.Skip(1),
-                (a, b) => b == a + 1 || b == 1).Should().OnlyContain(x => x);
+                    (a, b) => b == a + 1 || b == 1).All(x => x).Should()
+                .BeTrue("the count goes up by one or starts again at one");
         }
 
         [Fact]
