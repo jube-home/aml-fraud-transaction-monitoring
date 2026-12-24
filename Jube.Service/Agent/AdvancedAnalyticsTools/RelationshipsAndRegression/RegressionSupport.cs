@@ -92,7 +92,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var j = 0; j < k; j++)
             {
-                if (!(norms[j] > 0))
+                if (norms[j] is not > 0)
                 {
                     throw new ArgumentException(
                         $"Column '{terms[j]}' is all zeros, so its coefficient cannot be estimated. Remove it.",

@@ -156,9 +156,11 @@ namespace Jube.Engine.AdvancedAnalytics.Density
             var quadratic = 0d;
 
             for (var a = 0; a < d; a++)
-            for (var b = 0; b < d; b++)
             {
-                quadratic += centred[a] * component.InverseCovariance[a][b] * centred[b];
+                for (var b = 0; b < d; b++)
+                {
+                    quadratic += centred[a] * component.InverseCovariance[a][b] * centred[b];
+                }
             }
 
             return -0.5 * (d * LogTwoPi + component.LogDeterminant + quadratic);

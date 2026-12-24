@@ -62,7 +62,7 @@ for trx in sorted(glob.glob(os.path.join(results_dir, "**", "first-run.trx"), re
     match = re.match(r"(.+)-(\d+)$", os.path.basename(shard_dir))
     suite = match.group(1) if match else os.path.basename(shard_dir)
     entry = suites.setdefault(suite, {"shards": 0, "total": 0, "passed": 0, "failed_first": 0, "recovered": 0,
-                                      "still_failed": [], "skipped": 0})
+                                      "still_failed": [], "flaky": [], "skipped": 0})
     first = counters(trx)
     entry["shards"] += 1
     entry["total"] += first.get("total", 0)
@@ -73,6 +73,7 @@ for trx in sorted(glob.glob(os.path.join(results_dir, "**", "first-run.trx"), re
     if os.path.exists(retry):
         still = failed_names(retry)
         entry["still_failed"] += still
+        entry["flaky"] += sorted(set(failed_names(trx)) - set(still))
         entry["recovered"] += first.get("failed", 0) - len(still)
 
 if suites:
@@ -86,6 +87,8 @@ if suites:
     for suite, e in sorted(suites.items()):
         for name in e["still_failed"][:50]:
             lines.append(f"- FAILED {suite}: `{name}`")
+        for name in e["flaky"][:50]:
+            lines.append(f"- FLAKY {suite}: `{name}` failed, then passed on the retry")
     lines.append("")
 else:
     lines += ["## Tests", "", "No test results: the tests did not run in this gate.", ""]

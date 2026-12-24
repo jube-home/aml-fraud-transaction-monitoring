@@ -144,7 +144,7 @@ namespace Jube.Service.Query.Parser
                 op.Outcome("cancelled");
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 op.Error(ex);
                 log.Error(ex.ToString());

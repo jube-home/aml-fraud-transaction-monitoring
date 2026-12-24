@@ -231,7 +231,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 {
                     history = ParseHistoryJson(Encoding.UTF8.GetString(Convert.FromBase64String(valueBase64)));
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     history = null;
                 }

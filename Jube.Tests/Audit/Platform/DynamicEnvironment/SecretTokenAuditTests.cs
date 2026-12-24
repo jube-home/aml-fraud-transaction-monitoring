@@ -29,13 +29,13 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
         public void ATokenIsReplacedByTheTrimmedFileContentAndMissingOrEmptyFilesLeaveTheTokenInPlace()
         {
             var directory = Directory.CreateTempSubdirectory("ZzTestSecrets");
-            var captured = new StringWriter();
+            using var captured = new StringWriter();
             var original = Console.Out;
 
             try
             {
-                File.WriteAllText(Path.Combine(directory.FullName, "dbpw"), " s3cr3t\n");
-                File.WriteAllText(Path.Combine(directory.FullName, "blank"), "");
+                File.WriteAllText(Path.Join(directory.FullName, "dbpw"), " s3cr3t\n");
+                File.WriteAllText(Path.Join(directory.FullName, "blank"), "");
 
                 Console.SetOut(captured);
 

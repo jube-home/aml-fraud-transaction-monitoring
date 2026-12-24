@@ -93,7 +93,8 @@ namespace Jube.Test.Infrastructure
 
         private async Task RelayAsync(TcpClient client, CancellationToken token)
         {
-            var server = new TcpClient();
+            using var ownedClient = client;
+            using var server = new TcpClient();
             clients.TryAdd(client, 0);
             clients.TryAdd(server, 0);
 
@@ -105,13 +106,8 @@ namespace Jube.Test.Infrastructure
                     server.GetStream().CopyToAsync(client.GetStream(), token)).ConfigureAwait(false);
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-            }
-            finally
-            {
-                client.Dispose();
-                server.Dispose();
             }
         }
     }

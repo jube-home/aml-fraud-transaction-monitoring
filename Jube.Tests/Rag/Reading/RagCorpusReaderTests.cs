@@ -81,7 +81,7 @@ namespace Jube.Test.Rag.Reading
         public void AMissingOrEmptyDirectoryIsReportedAsMissing(bool exists)
         {
             using var corpus = new SyntheticRagCorpus();
-            var path = exists ? corpus.Directory : Path.Combine(corpus.Directory, "nowhere");
+            var path = exists ? corpus.Directory : Path.Join(corpus.Directory, "nowhere");
 
             var act = () => RagCorpusReader.Load(path);
 
@@ -310,24 +310,24 @@ namespace Jube.Test.Rag.Reading
         public void TheRagFolderBesideTheApplicationIsUsedWhenItExists()
         {
             using var corpus = new SyntheticRagCorpus();
-            Directory.CreateDirectory(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+            Directory.CreateDirectory(Path.Join(corpus.Directory, "Rag", "Corpus"));
 
             RagCorpusDirectoryLocator.Resolve(null, corpus.Directory).Should()
-                .Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+                .Be(Path.Join(corpus.Directory, "Rag", "Corpus"));
             RagCorpusDirectoryLocator.Resolve("", corpus.Directory).Should()
-                .Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+                .Be(Path.Join(corpus.Directory, "Rag", "Corpus"));
         }
 
         [Fact]
         public void TheRepositoryCorpusIsFoundByWalkingUpFromTheApplicationFolderWithNoCopy()
         {
             using var corpus = new SyntheticRagCorpus();
-            Directory.CreateDirectory(Path.Combine(corpus.Directory, "Jube.App", "Rag", "Corpus"));
-            var application = Path.Combine(corpus.Directory, "Jube.App", "bin", "Debug", "net10.0");
+            Directory.CreateDirectory(Path.Join(corpus.Directory, "Jube.App", "Rag", "Corpus"));
+            var application = Path.Join(corpus.Directory, "Jube.App", "bin", "Debug", "net10.0");
             Directory.CreateDirectory(application);
 
             RagCorpusDirectoryLocator.Resolve(null, application)
-                .Should().Be(Path.Combine(corpus.Directory, "Jube.App", "Rag", "Corpus"));
+                .Should().Be(Path.Join(corpus.Directory, "Jube.App", "Rag", "Corpus"));
         }
 
         [Fact]
@@ -336,7 +336,7 @@ namespace Jube.Test.Rag.Reading
             using var corpus = new SyntheticRagCorpus();
 
             RagCorpusDirectoryLocator.Resolve(null, corpus.Directory).Should()
-                .Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+                .Be(Path.Join(corpus.Directory, "Rag", "Corpus"));
         }
     }
 }

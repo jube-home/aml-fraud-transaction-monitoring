@@ -55,7 +55,7 @@ public sealed partial class SeededVisualisationDocsTests
 
     private static string Docs(params string[] parts)
     {
-        return Path.Combine([PenTestPaths.RepositoryRoot, "docs", .. parts]);
+        return Path.Join([PenTestPaths.RepositoryRoot, "docs", .. parts]);
     }
 
     private static string AllUserText()

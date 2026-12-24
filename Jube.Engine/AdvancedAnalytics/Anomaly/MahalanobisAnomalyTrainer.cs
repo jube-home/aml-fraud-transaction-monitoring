@@ -416,9 +416,11 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 var sum = 0d;
 
                 for (var a = 0; a < d; a++)
-                for (var b = 0; b < d; b++)
                 {
-                    sum += centred[a] * inverse![a][b] * centred[b];
+                    for (var b = 0; b < d; b++)
+                    {
+                        sum += centred[a] * inverse![a][b] * centred[b];
+                    }
                 }
 
                 return sum;

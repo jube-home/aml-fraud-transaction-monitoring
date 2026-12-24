@@ -51,10 +51,8 @@ namespace Jube.Schema.Fold.Handlers
 
             var worst = FoldOutcome.NoSchemaEffect;
 
-            foreach (var command in alter.Cmds.Select(c => c.AlterTableCmd))
+            foreach (var outcome in alter.Cmds.Select(c => Command(state, context, schema, name, c.AlterTableCmd)))
             {
-                var outcome = Command(state, context, schema, name, command);
-
                 if (outcome > worst)
                 {
                     worst = outcome;

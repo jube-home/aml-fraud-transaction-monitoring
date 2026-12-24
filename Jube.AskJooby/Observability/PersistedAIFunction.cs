@@ -43,7 +43,7 @@ namespace Jube.AskJooby.Observability
             {
                 result = await inner.InvokeAsync(arguments, cancellationToken);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 failure = ex;
             }

@@ -41,7 +41,7 @@ namespace Jube.Test.Audit.Platform.Convention
 
         private static (string Verb, string Route)[] BranchRoutes()
         {
-            var directory = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
+            var directory = Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
 
             return
             [

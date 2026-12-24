@@ -92,7 +92,7 @@ namespace Jube.Rag.Building
 
             Parallel.For(0, paths.Length, new ParallelOptions { MaxDegreeOfParallelism = options.MaxParallelism }, i =>
             {
-                var path = Path.Combine(rootDirectory, paths[i]);
+                var path = Path.Join(rootDirectory, paths[i]);
 
                 hashes[i] = File.Exists(path) ? RagCorpusPlanner.HashOfFile(path) : null;
             });
@@ -126,7 +126,7 @@ namespace Jube.Rag.Building
                 Parallel.ForEach(changed, new ParallelOptions { MaxDegreeOfParallelism = options.MaxParallelism },
                     plan =>
                     {
-                        var path = Path.Combine(options.CorpusDirectory, plan.File);
+                        var path = Path.Join(options.CorpusDirectory, plan.File);
 
                         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                         RagCorpusFiles.WriteAtomic(path, plan.Expected);
@@ -144,7 +144,7 @@ namespace Jube.Rag.Building
                     continue;
                 }
 
-                File.Delete(Path.Combine(options.CorpusDirectory, file));
+                File.Delete(Path.Join(options.CorpusDirectory, file));
                 RagCorpusFiles.PruneEmptyDirectories(options.CorpusDirectory, Path.GetDirectoryName(file) ?? "");
                 deleted++;
             }
@@ -162,7 +162,7 @@ namespace Jube.Rag.Building
 
                 foreach (var name in RagLegacyCorpus.FileNames(names))
                 {
-                    File.Delete(Path.Combine(options.CorpusDirectory, directory, name));
+                    File.Delete(Path.Join(options.CorpusDirectory, directory, name));
                 }
 
                 RagCorpusFiles.PruneEmptyDirectories(options.CorpusDirectory, directory);
@@ -173,11 +173,10 @@ namespace Jube.Rag.Building
             {
                 foreach (var (directory, names) in snapshot)
                 {
-                    foreach (var name in names.Where(n => n.EndsWith(RagCorpusPaths.TemporaryFileExtension,
-                                 StringComparison.Ordinal)))
+                    foreach (var path in names.Where(n => n.EndsWith(RagCorpusPaths.TemporaryFileExtension,
+                                         StringComparison.Ordinal))
+                                 .Select(name => Path.Join(options.CorpusDirectory, directory, name)))
                     {
-                        var path = Path.Combine(options.CorpusDirectory, directory, name);
-
                         if (File.Exists(path))
                         {
                             File.Delete(path);

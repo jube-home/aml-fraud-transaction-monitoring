@@ -41,7 +41,7 @@ namespace Jube.Test.App.Wire
 
         private static string PathOf(string name)
         {
-            return Path.Combine(WireGoldenCorpusBuilder.FixtureDirectory(), name);
+            return Path.Join(WireGoldenCorpusBuilder.FixtureDirectory(), name);
         }
 
         private static string Generate()
@@ -85,10 +85,10 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void TheCorpusCarriesTheTypesHashOfTheRegistryAndOfTheCompiledDecoders()
         {
-            var generatedDirectory = Path.GetFullPath(Path.Combine(WireGoldenCorpusBuilder.FixtureDirectory(), "..",
+            var generatedDirectory = Path.GetFullPath(Path.Join(WireGoldenCorpusBuilder.FixtureDirectory(), "..",
                 "..", "..", "generated"));
             var compiled = CompiledTypesHash()
-                .Match(File.ReadAllText(Path.Combine(generatedDirectory, "wire.generated.ts"))).Groups[1].Value;
+                .Match(File.ReadAllText(Path.Join(generatedDirectory, "wire.generated.ts"))).Groups[1].Value;
 
             compiled.Should().NotBeEmpty();
             Server().TypesHash.Should().Be(catalogue.Value.Schema.TypesHash).And.Be(compiled);
@@ -131,7 +131,7 @@ namespace Jube.Test.App.Wire
                         failures.Add($"{label}: packed {actual} but JSON {expected}");
                     }
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     failures.Add($"{label}: {exception.GetType().Name} {exception.Message}");
                 }

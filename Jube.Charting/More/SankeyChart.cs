@@ -101,7 +101,7 @@ namespace Jube.Charting.More
 
             var summary = "Sankey chart with " + nodes.Count + " nodes and " + links.Count + " links" +
                           (links.Count > 0
-                              ? ", total flow " + format(nodes.Where(n => n.In == 0).Sum(n => n.Out))
+                              ? ", total flow " + format(nodes.Where(n => n.In is 0).Sum(n => n.Out))
                               : string.Empty) + ".";
 
             var colours = Guard.Colours(nodes.Select(n => n.Color));
@@ -255,6 +255,17 @@ namespace Jube.Charting.More
                 List<N> nodes, List<L> links, bool pathMode)
         {
             var n = nodes.Count;
+            var (down, up) = ReachSets(nodes, links, pathMode);
+            var (nodeNodes, nodeLinks) = NodeRelations(nodes, links, pathMode, down, up);
+            var (linkNodes, linkLinks) = LinkRelations(links, pathMode, n, nodeLinks, down, up);
+
+            return (nodeNodes, linkNodes, linkLinks, nodeLinks);
+        }
+
+        private static (HashSet<int>[] Down, HashSet<int>[] Up) ReachSets(List<N> nodes, List<L> links,
+            bool pathMode)
+        {
+            var n = nodes.Count;
             var down = new HashSet<int>[n];
             var up = new HashSet<int>[n];
 
@@ -287,6 +298,13 @@ namespace Jube.Charting.More
                 }
             }
 
+            return (down, up);
+        }
+
+        private static (List<int>[] NodeNodes, List<int>[] NodeLinks) NodeRelations(List<N> nodes, List<L> links,
+            bool pathMode, HashSet<int>[] down, HashSet<int>[] up)
+        {
+            var n = nodes.Count;
             var nodeNodes = new List<int>[n];
             var nodeLinks = new List<int>[n];
 
@@ -314,6 +332,12 @@ namespace Jube.Charting.More
                 }
             }
 
+            return (nodeNodes, nodeLinks);
+        }
+
+        private static (List<int>[] LinkNodes, List<int>[] LinkLinks) LinkRelations(List<L> links, bool pathMode,
+            int n, List<int>[] nodeLinks, HashSet<int>[] down, HashSet<int>[] up)
+        {
             var linkNodes = new List<int>[links.Count];
             var linkLinks = new List<int>[links.Count];
 
@@ -350,7 +374,7 @@ namespace Jube.Charting.More
                 ];
             }
 
-            return (nodeNodes, linkNodes, linkLinks, nodeLinks);
+            return (linkNodes, linkLinks);
         }
 
         private static int AssignLayers(List<N> nodes, List<L> links, bool justify)
@@ -487,7 +511,7 @@ namespace Jube.Charting.More
                 var list = neighbours(n).ToList();
                 var weight = list.Sum(t => t.Value);
 
-                if (!(weight > 0))
+                if (weight is not > 0)
                 {
                     continue;
                 }
@@ -521,7 +545,7 @@ namespace Jube.Charting.More
 
             var overflow = y - padding - plot.Bottom;
 
-            if (!(overflow > 0))
+            if (overflow is not > 0)
             {
                 return;
             }

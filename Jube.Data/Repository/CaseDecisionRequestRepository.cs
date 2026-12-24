@@ -56,8 +56,8 @@ namespace Jube.Data.Repository
         {
             return Visible()
                 .Where(w => (caseId == null || w.CaseId == caseId)
-                            && (stateId == null || w.StateId == stateId)
-                            && (kindId == null || w.KindId == kindId))
+                    && (stateId == null || w.StateId == stateId))
+                .Where(w => (kindId == null || w.KindId == kindId))
                 .OrderByDescending(o => o.Id)
                 .Take(limit)
                 .ToListAsync(token);

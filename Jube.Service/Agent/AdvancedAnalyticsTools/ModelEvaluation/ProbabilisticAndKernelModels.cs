@@ -67,14 +67,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 ModelText.Rank(names, importance));
         }
 
-        public static GaussianNaiveBayesModel Fit(LearnerConfig c, double[][] x, int[] y, double[]? w)
+        private static void AccumulateClassMeans(double[][] x, int[] y, double[] weights, double[] totals,
+            double[][] means, int p)
         {
-            var p = x[0].Length;
-            var means = new[] { new double[p], new double[p] };
-            var variances = new[] { new double[p], new double[p] };
-            var totals = new double[2];
-            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
-
             for (var i = 0; i < x.Length; i++)
             {
                 totals[y[i]] += weights[i];
@@ -92,16 +87,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     means[k][j] /= totals[k];
                 }
             }
+        }
 
-            for (var i = 0; i < x.Length; i++)
-            {
-                for (var j = 0; j < p; j++)
-                {
-                    var d = x[i][j] - means[y[i]][j];
-                    variances[y[i]][j] += weights[i] * d * d;
-                }
-            }
-
+        private static double LargestWeightedVariance(double[][] x, double[] weights, double[] totals,
+            double[][] means, int p)
+        {
             var overall = 0d;
 
             for (var j = 0; j < p; j++)
@@ -112,6 +102,30 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 overall = Math.Max(overall, v / (totals[0] + totals[1]));
             }
+
+            return overall;
+        }
+
+        public static GaussianNaiveBayesModel Fit(LearnerConfig c, double[][] x, int[] y, double[]? w)
+        {
+            var p = x[0].Length;
+            var means = new[] { new double[p], new double[p] };
+            var variances = new[] { new double[p], new double[p] };
+            var totals = new double[2];
+            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
+
+            AccumulateClassMeans(x, y, weights, totals, means, p);
+
+            for (var i = 0; i < x.Length; i++)
+            {
+                for (var j = 0; j < p; j++)
+                {
+                    var d = x[i][j] - means[y[i]][j];
+                    variances[y[i]][j] += weights[i] * d * d;
+                }
+            }
+
+            var overall = LargestWeightedVariance(x, weights, totals, means, p);
 
             var floor = Math.Max(c.ResolvedRegularisation(1e-6) * overall, 1e-12);
 

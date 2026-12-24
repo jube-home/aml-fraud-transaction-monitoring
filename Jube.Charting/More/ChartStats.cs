@@ -156,13 +156,13 @@ namespace Jube.Charting.More
 
         public static double RegularizedGammaQ(double a, double x)
         {
-            if (!(a > 0) || x < 0)
+            if (a is not > 0 || x < 0)
             {
                 throw new ChartSpecificationException(
                     "Gamma arguments must be a positive shape and a non-negative value.");
             }
 
-            if (x == 0)
+            if (x is 0)
             {
                 return 1;
             }
@@ -322,7 +322,7 @@ namespace Jube.Charting.More
 
         public static double StudentTQuantile(double p, double degreesOfFreedom)
         {
-            if (p is not (> 0 and < 1) || !(degreesOfFreedom > 0))
+            if (p is not (> 0 and < 1) || degreesOfFreedom is not > 0)
             {
                 throw new ChartSpecificationException(
                     "Student t quantile needs a probability in (0,1) and positive degrees of freedom.");

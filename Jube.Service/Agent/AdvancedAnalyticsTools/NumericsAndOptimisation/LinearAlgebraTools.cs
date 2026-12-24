@@ -545,7 +545,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             {
                 for (var j = 0; j < columns; j++)
                 {
-                    if (i == j || matrix[i][j] == 0)
+                    if (i == j || matrix[i][j] is 0)
                     {
                         continue;
                     }
@@ -776,8 +776,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireFinite(toMinimum, nameof(toMinimum));
             NumericsGuard.RequireFinite(toMaximum, nameof(toMaximum));
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (fromMinimum == fromMaximum)
+            if (fromMinimum.Equals(fromMaximum))
             {
                 throw new ArgumentException(
                     "The source interval has zero width so it cannot be mapped; give different fromMinimum and fromMaximum.",

@@ -46,7 +46,7 @@ namespace Jube.Test.Service.Query.CaseHold.Models
                     {
                         context = await listener.GetContextAsync();
                     }
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         return;
                     }

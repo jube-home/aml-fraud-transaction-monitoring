@@ -33,7 +33,7 @@ namespace Jube.Test.UploadScan.Models
             CancellationToken token)
         {
             var start = content.Position;
-            var copy = new MemoryStream();
+            using var copy = new MemoryStream();
             await content.CopyToAsync(copy, token);
             content.Position = start;
 

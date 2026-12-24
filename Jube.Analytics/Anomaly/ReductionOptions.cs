@@ -44,7 +44,7 @@ namespace Jube.Analytics.Anomaly
                 throw new ArgumentOutOfRangeException(nameof(MissingRateThreshold), "Must be in (0, 1].");
             }
 
-            if (!(FrequencyRatioCutoff >= 1))
+            if (FrequencyRatioCutoff is not >= 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(FrequencyRatioCutoff), "Must be at least 1.");
             }
@@ -64,7 +64,7 @@ namespace Jube.Analytics.Anomaly
                 throw new ArgumentOutOfRangeException(nameof(ExplainedVariance), "Must be in (0, 1].");
             }
 
-            if (!(VariableClusteringEigenvalue > 0))
+            if (VariableClusteringEigenvalue is not > 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(VariableClusteringEigenvalue), "Must be positive.");
             }

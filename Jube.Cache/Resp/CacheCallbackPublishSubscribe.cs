@@ -185,12 +185,9 @@ namespace Jube.Cache.Resp
                 pendingSince.TryRemove(guid, out _);
             }
 
-            foreach (var trackedGuid in pendingSince.Keys)
+            foreach (var trackedGuid in pendingSince.Keys.Where(trackedGuid => !stillPending.Contains(trackedGuid)))
             {
-                if (!stillPending.Contains(trackedGuid))
-                {
-                    pendingSince.TryRemove(trackedGuid, out _);
-                }
+                pendingSince.TryRemove(trackedGuid, out _);
             }
         }
 
@@ -230,7 +227,7 @@ namespace Jube.Cache.Resp
                 AddToDictionary(value, guid, tenantRegistryId, contentType);
                 run.Items(1);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 log.Info($"Failed to parse message from channel {channel} with error {ex}.");
@@ -272,7 +269,7 @@ namespace Jube.Cache.Resp
                 Callbacks.TryRemove(guid, out _);
                 run.Items(1);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 log.Info($"Failed to parse resp value to guid {value} with error {ex}.");
@@ -299,7 +296,7 @@ namespace Jube.Cache.Resp
                     log.Info("Graceful cancellation of RESP callback subscription.");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"RESP callback subscription error: {ex}");
             }
@@ -334,7 +331,7 @@ namespace Jube.Cache.Resp
                     log.Info("Graceful cancellation of RESP callback subscription.");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"RESP callback subscription error: {ex}");
             }
@@ -363,7 +360,7 @@ namespace Jube.Cache.Resp
                             $"CallbackSet:{Dns.GetHostName()}:{localCacheInstanceGuidString}:{entityAnalysisModelInstanceEntryGuid:N}:{tenantRegistryId}{ContentTypeSegment(contentType)}"),
                         json);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache SQL: Has created an exception as {ex}.");
                 }
@@ -389,7 +386,7 @@ namespace Jube.Cache.Resp
                         RedisChannel.Pattern($"CallbackRemove:{Dns.GetHostName()}:{localCacheInstanceGuidString}")
                         , new RedisValue(entityAnalysisModelInstanceEntryGuid.ToString("N")));
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache SQL: Has created an exception as {ex}.");
                 }

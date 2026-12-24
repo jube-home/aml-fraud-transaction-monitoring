@@ -34,7 +34,7 @@ namespace Jube.Engine.ModelSynchronisation
             {
                 signal.Notify(tenantRegistryId, phase);
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 log.Warn($"Model synchronisation signal: the {phase} notice could not be published: {e.Message}");
             }

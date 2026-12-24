@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Jube.Data.Poco;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -90,9 +91,8 @@ namespace Jube.Test.Exhaustive
             db.CommandTimeout = 1800;
 
             // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var modelId in modelIds)
+            foreach (var parameter in modelIds.Select(modelId => new DataParameter("m", modelId)))
             {
-                var parameter = new DataParameter("m", modelId);
                 await db.ExecuteAsync("DELETE FROM \"Archive\" WHERE \"EntityAnalysisModelId\" = @m", parameter);
                 await db.ExecuteAsync("DELETE FROM \"MockArchive\" WHERE \"EntityAnalysisModelId\" = @m", parameter);
 

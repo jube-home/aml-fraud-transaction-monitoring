@@ -30,44 +30,8 @@ namespace Jube.Analytics
 
             var (rawScores, y, w) = Numerics.CleanPairs(scores, labels, weights);
 
-            var x = new double[rawScores.Length];
-
-            for (var i = 0; i < x.Length; i++)
-            {
-                if (!Numerics.IsFinite(rawScores[i]))
-                {
-                    throw new ArgumentException("Scores must be finite.");
-                }
-
-                if (mode == CalibrationInput.LogitOfBoundedScore)
-                {
-                    if (rawScores[i] < 0 || rawScores[i] > 1)
-                    {
-                        throw new ArgumentException("Bounded scores must be between 0 and 1.");
-                    }
-
-                    var bounded = Math.Min(Math.Max(rawScores[i], epsilon), 1d - epsilon);
-                    x[i] = Math.Log(bounded / (1d - bounded));
-                }
-                else
-                {
-                    x[i] = rawScores[i];
-                }
-            }
-
-            double weightPositive = 0, weightNegative = 0;
-
-            for (var i = 0; i < y.Length; i++)
-            {
-                if (y[i] == 1)
-                {
-                    weightPositive += w[i];
-                }
-                else
-                {
-                    weightNegative += w[i];
-                }
-            }
+            var x = TransformScores(rawScores, mode, epsilon);
+            var (weightPositive, weightNegative) = ClassWeights(y, w);
 
             if (weightPositive <= 0 || weightNegative <= 0)
             {
@@ -170,6 +134,55 @@ namespace Jube.Analytics
 
                 return sum;
             }
+        }
+
+        private static double[] TransformScores(double[] rawScores, CalibrationInput mode, double epsilon)
+        {
+            var x = new double[rawScores.Length];
+
+            for (var i = 0; i < x.Length; i++)
+            {
+                if (!Numerics.IsFinite(rawScores[i]))
+                {
+                    throw new ArgumentException("Scores must be finite.");
+                }
+
+                if (mode == CalibrationInput.LogitOfBoundedScore)
+                {
+                    if (rawScores[i] < 0 || rawScores[i] > 1)
+                    {
+                        throw new ArgumentException("Bounded scores must be between 0 and 1.");
+                    }
+
+                    var bounded = Math.Min(Math.Max(rawScores[i], epsilon), 1d - epsilon);
+                    x[i] = Math.Log(bounded / (1d - bounded));
+                }
+                else
+                {
+                    x[i] = rawScores[i];
+                }
+            }
+
+            return x;
+        }
+
+        private static (double Positive, double Negative) ClassWeights(int[] y, double[] w)
+        {
+            double weightPositive = 0, weightNegative = 0;
+
+            for (var i = 0; i < y.Length; i++)
+            {
+                if (y[i] == 1)
+                {
+                    weightPositive += w[i];
+                }
+                else
+                {
+                    weightNegative += w[i];
+                }
+            }
+
+            return (weightPositive, weightNegative);
         }
     }
 }

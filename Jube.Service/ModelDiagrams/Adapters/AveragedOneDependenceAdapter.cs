@@ -54,7 +54,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             for (var j = 0; j < count; j++)
             {
-                if (!(weights[j] > 0) || !double.IsFinite(weights[j]))
+                if (weights[j] is not > 0 || !double.IsFinite(weights[j]))
                 {
                     continue;
                 }

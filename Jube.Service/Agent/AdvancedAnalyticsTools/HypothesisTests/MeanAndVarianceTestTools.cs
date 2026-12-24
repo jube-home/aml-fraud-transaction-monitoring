@@ -173,7 +173,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var variance1 = sample1.Variance(mean1);
             var variance2 = sample2.Variance(mean2);
 
-            if (variance1 == 0 && variance2 == 0)
+            if (variance1 is 0 && variance2 is 0)
             {
                 throw new ArgumentException(
                     "Both groups are constant, so the variance is zero and the t statistic is undefined.",
@@ -389,7 +389,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var variance1 = sample1.Variance(mean1);
             var variance2 = sample2.Variance(mean2);
 
-            if (variance1 == 0 && variance2 == 0)
+            if (variance1 is 0 && variance2 is 0)
             {
                 throw new ArgumentException("Both groups are constant, so the z statistic is undefined.",
                     nameof(sample1));
@@ -983,8 +983,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             {
                 HypothesisOutlierSide.Maximum => test.Mean + test.Max,
                 HypothesisOutlierSide.Minimum => test.Mean + test.Min,
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                _ => test.Abs == test.Max ? test.Mean + test.Max : test.Mean + test.Min
+                _ => test.Abs.Equals(test.Max) ? test.Mean + test.Max : test.Mean + test.Min
             };
 
             var result = Build("Grubbs outlier test", "G", test.Statistic, test.PValue, HypothesisTail.Greater, alpha,
@@ -1013,7 +1012,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             RequireValues(sample2, nameof(sample2), 2);
 
             // ReSharper disable CompareOfFloatsByEqualityOperator
-            if (sample1.All(v => v == sample1[0]) && sample2.All(v => v == sample2[0]))
+            if (sample1.All(v => v.Equals(sample1[0])) && sample2.All(v => v.Equals(sample2[0])))
                 // ReSharper restore CompareOfFloatsByEqualityOperator
             {
                 throw new ArgumentException("Both groups are constant, so the standardised effect size is undefined.",

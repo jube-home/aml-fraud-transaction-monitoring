@@ -98,7 +98,7 @@ namespace Jube.Test.Schema.Fold
 
                 relation.Columns.Select(c => c.Name).Should().OnlyHaveUniqueItems(relation.Name);
 
-                foreach (var constraint in relation.Constraints.Where(c => c.Kind != ConstraintKind.ForeignKey || true))
+                foreach (var constraint in relation.Constraints)
                 {
                     constraint.Columns.Should()
                         .OnlyContain(c => names.Contains(c), $"{relation.Name}.{constraint.Name}");

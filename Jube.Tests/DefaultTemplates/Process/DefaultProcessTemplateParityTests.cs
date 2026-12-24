@@ -27,7 +27,7 @@ namespace Jube.Test.DefaultTemplates.Process
         [Fact]
         public void TheCommittedTemplateSeedIsExactlyWhatTheCaptureWouldWriteFromTheLibraryNow()
         {
-            var path = Path.Combine(DefaultTemplateCatalogue.SolutionRoot(), "Jube.Migrations", "Branches", "VueVapor",
+            var path = Path.Join(DefaultTemplateCatalogue.SolutionRoot(), "Jube.Migrations", "Branches", "VueVapor",
                 "Seeds", "DefaultProcessTemplates.sql");
 
             File.ReadAllText(path).Should().Be(DefaultProcessTemplateSql.Render(DefaultProcessTemplateSource.Rows()),

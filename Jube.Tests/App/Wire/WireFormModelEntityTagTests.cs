@@ -69,10 +69,10 @@ namespace Jube.Test.App.Wire
                 wire => wire.MapFormModelEndpoints());
         }
 
-        private static Task<HttpResponseMessage> GetAsync(WireNode node, string? language = null,
+        private static async Task<HttpResponseMessage> GetAsync(WireNode node, string? language = null,
             string? ifNoneMatch = null, string? accept = null, string? cookie = null, string query = "")
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/FormModel" + query);
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/FormModel" + query);
 
             if (language != null)
             {
@@ -94,7 +94,7 @@ namespace Jube.Test.App.Wire
                 request.Headers.Add("Cookie", cookie);
             }
 
-            return node.Client.SendAsync(request);
+            return await node.Client.SendAsync(request);
         }
 
         private static async Task<string> TagAsync(WireNode node, string? language = null)

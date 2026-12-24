@@ -98,8 +98,7 @@ namespace Jube.Test.Exhaustive
             var score = performance.CalculatePerformance(scores, labels, 0.5);
 
             var predicted = scores.Select(s => s > 0.5 ? 1d : 0d).ToArray();
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var accuracy = predicted.Zip(labels, (p, l) => p == l[0] ? 1d : 0d).Average();
+            var accuracy = predicted.Zip(labels, (p, l) => p.Equals(l[0]) ? 1d : 0d).Average();
             var rho = Performance.SpearmansCoeff(predicted, labels.Select(l => l[0]));
             score.Should().BeApproximately((accuracy + rho) / 2, 1e-12);
             performance.Score.Should().Be(score);
@@ -206,12 +205,10 @@ namespace Jube.Test.Exhaustive
             foreach (var point in points)
             {
                 var predicted = scores.Select(s => s > point.Threshold).ToArray();
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                point.Tp.Should().Be(predicted.Zip(labels, (p, l) => p && l == 1).Count(x => x));
-                point.Fp.Should().Be(predicted.Zip(labels, (p, l) => p && l == 0).Count(x => x));
-                point.Tn.Should().Be(predicted.Zip(labels, (p, l) => !p && l == 0).Count(x => x));
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                point.Fn.Should().Be(predicted.Zip(labels, (p, l) => !p && l == 1).Count(x => x));
+                point.Tp.Should().Be(predicted.Zip(labels, (p, l) => p && l is 1).Count(x => x));
+                point.Fp.Should().Be(predicted.Zip(labels, (p, l) => p && l is 0).Count(x => x));
+                point.Tn.Should().Be(predicted.Zip(labels, (p, l) => !p && l is 0).Count(x => x));
+                point.Fn.Should().Be(predicted.Zip(labels, (p, l) => !p && l is 1).Count(x => x));
             }
 
             points.Select(p => p.Tp).Should().BeInDescendingOrder();
@@ -353,7 +350,7 @@ namespace Jube.Test.Exhaustive
             double[][] inputs = [[3, 100], [0, 100]];
             double[] baseline = [3, 0];
 
-            Performance.Sensitivity(new Random(1), network, inputs, 1, baseline).Should().OnlyContain(v => v == 0);
+            Performance.Sensitivity(new Random(1), network, inputs, 1, baseline).Should().OnlyContain(v => v.Equals(0));
             var perturbed = Performance.Sensitivity(new Random(1), network, inputs, 0, baseline);
             perturbed[0].Should().BeGreaterThan(0);
             perturbed[1].Should().Be(0);

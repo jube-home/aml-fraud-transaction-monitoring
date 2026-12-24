@@ -309,7 +309,7 @@ namespace Jube.Test.CommandLine
 
             await SeedAndCopyAsync(scope);
 
-            var report = Path.Combine(Path.GetTempPath(), "ZzRespMigrate-" + Guid.NewGuid().ToString("N") + ".tsv");
+            var report = Path.Join(Path.GetTempPath(), "ZzRespMigrate-" + Guid.NewGuid().ToString("N") + ".tsv");
 
             try
             {

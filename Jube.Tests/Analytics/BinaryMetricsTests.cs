@@ -294,8 +294,7 @@ namespace Jube.Test.Analytics
             var pos = Enumerable.Range(0, 300).Where(i => labels[i] == 1).ToArray();
             var neg = Enumerable.Range(0, 300).Where(i => labels[i] == 0).ToArray();
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var total = pos.SelectMany(_ => neg, (p, n) => scores[p] > scores[n] ? 1 : scores[p] == scores[n] ? 0.5 : 0)
+            var total = pos.SelectMany(_ => neg, (p, n) => scores[p] > scores[n] ? 1 : scores[p].Equals(scores[n]) ? 0.5 : 0)
                 .Sum();
 
             BinaryMetrics.RocAuc(scores, labels).Should().BeApproximately(total / ((double)pos.Length * neg.Length), 1e-12);

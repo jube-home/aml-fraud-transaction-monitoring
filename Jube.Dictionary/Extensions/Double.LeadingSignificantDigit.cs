@@ -21,7 +21,7 @@ namespace Jube.Dictionary.Extensions
         {
             var value = Math.Abs(@this);
 
-            if (value == 0 || !double.IsFinite(value))
+            if (value is 0 || !double.IsFinite(value))
             {
                 return 0;
             }

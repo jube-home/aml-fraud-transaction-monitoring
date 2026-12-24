@@ -109,7 +109,7 @@ namespace Jube.Test.Convention
 
         private static string Read(string relative)
         {
-            return File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, relative));
+            return File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, relative));
         }
 
         [Fact]
@@ -158,13 +158,13 @@ namespace Jube.Test.Convention
         [Fact]
         public void NoBackgroundJobOrStartupPassesTheCurrentConnectionStringToALongLivedConstructor()
         {
-            var files = Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App/Code"), "*Jobs.cs",
+            var files = Directory.GetFiles(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App/Code"), "*Jobs.cs",
                     SearchOption.AllDirectories)
-                .Concat(Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App/Code/ProcessEngine"),
+                .Concat(Directory.GetFiles(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App/Code/ProcessEngine"),
                     "*.cs"))
-                .Concat(Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Service"), "*Jobs.cs",
+                .Concat(Directory.GetFiles(Path.Join(PenTestPaths.RepositoryRoot, "Jube.Service"), "*Jobs.cs",
                     SearchOption.AllDirectories))
-                .Append(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App/Startup.cs"))
+                .Append(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App/Startup.cs"))
                 .Select(s => Path.GetRelativePath(PenTestPaths.RepositoryRoot, s).Replace('\\', '/'))
                 .Distinct().ToList();
 
@@ -186,11 +186,11 @@ namespace Jube.Test.Convention
         {
             var roots = new[] { "Jube.Engine", "Jube.App/Code" };
 
-            var plainJobs = Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Service"), "*Jobs.cs",
+            var plainJobs = Directory.GetFiles(Path.Join(PenTestPaths.RepositoryRoot, "Jube.Service"), "*Jobs.cs",
                 SearchOption.AllDirectories);
 
             var offenders = roots
-                .SelectMany(root => Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, root), "*.cs",
+                .SelectMany(root => Directory.GetFiles(Path.Join(PenTestPaths.RepositoryRoot, root), "*.cs",
                         SearchOption.AllDirectories).Concat(plainJobs)
                     .Where(w => !w.Contains("/obj/") && !w.Contains("/bin/")))
                 .Select(path => (Path: path,

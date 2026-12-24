@@ -72,14 +72,11 @@ namespace Jube.App.Wire
                 return;
             }
 
-            if (WireMediaType.IsEncrypted(request.ContentType))
+            if (WireMediaType.IsEncrypted(request.ContentType) && !await TryOpenBodyAsync(context, key, time))
             {
-                if (!await TryOpenBodyAsync(context, key, time))
-                {
-                    await RejectAsync(context, "the request body could not be opened");
+                await RejectAsync(context, "the request body could not be opened");
 
-                    return;
-                }
+                return;
             }
 
             bool claimed;
@@ -89,7 +86,7 @@ namespace Jube.App.Wire
                 claimed = await replay.TryClaimAsync(Fingerprint(wrapped),
                     TimeSpan.FromSeconds(SkewSeconds * 2));
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 LogOf(context)?.Error($"Wire envelope replay claim failed for user={UserOf(context)}", e);
                 context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;

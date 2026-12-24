@@ -182,7 +182,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             if (weights != null)
             {
-                var invalid = kept.FindIndex(row => !(weights[row] > 0));
+                var invalid = kept.FindIndex(row => weights[row] is not > 0);
 
                 if (invalid >= 0)
                 {

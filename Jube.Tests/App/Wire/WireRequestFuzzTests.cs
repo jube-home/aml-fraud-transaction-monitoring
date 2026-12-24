@@ -103,7 +103,7 @@ namespace Jube.Test.App.Wire
                     failures.Add($"{type.Name} {label}: status {status}");
                 }
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 failures.Add($"{type.Name} {label}: {exception.GetType().Name} {exception.Message}");
             }
@@ -290,16 +290,16 @@ namespace Jube.Test.App.Wire
 
                     foreach (var (name, index) in keys)
                     {
-                        if (!actual.ContainsKey(name))
+                        if (!actual.TryGetPropertyValue(name, out var actualValue))
                         {
                             continue;
                         }
 
                         var expected = index < length ? full[name] : initial[name];
 
-                        if (actual[name]?.ToJsonString() != expected?.ToJsonString())
+                        if (actualValue?.ToJsonString() != expected?.ToJsonString())
                         {
-                            failures.Add($"{type.Name}.{name} at {length}: {actual[name]?.ToJsonString() ?? "null"} " +
+                            failures.Add($"{type.Name}.{name} at {length}: {actualValue?.ToJsonString() ?? "null"} " +
                                          $"instead of {expected?.ToJsonString() ?? "null"}");
                         }
                     }

@@ -323,7 +323,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 return null;
             }
 
-            return direction is { } sign && sign != 0 ? Math.Abs(weight.Value) * Math.Sign(sign) : weight;
+            return direction is { } sign && sign is not 0 ? Math.Abs(weight.Value) * Math.Sign(sign) : weight;
         }
 
         private static List<CaseKeyJournalJourneyNodeDto> Journey(JObject? journey, ISet<string> visibleNames)

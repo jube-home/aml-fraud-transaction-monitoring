@@ -58,15 +58,15 @@ namespace Jube.Parser
 
             return
             [
-                Path.Combine(frameworkPath, "mscorlib.dll"), Path.Combine(frameworkPath, "System.dll"),
-                Path.Combine(frameworkPath, "Microsoft.VisualBasic.dll"),
-                Path.Combine(frameworkPath, "System.Xml.dll"), Path.Combine(binaryPath, "log4net.dll"),
-                Path.Combine(binaryPath, "Jube.Dictionary.dll"),
-                Path.Combine(frameworkPath, "System.Collections.dll"),
-                Path.Combine(binaryPath, "Jube.HttpAdaptationProtocol.dll"),
-                Path.Combine(binaryPath, "Jube.GraphRecallProtocol.dll"),
-                Path.Combine(binaryPath, "Jube.Svirfd.dll"),
-                Path.Combine(frameworkPath, "System.Linq.dll")
+                Path.Join(frameworkPath, "mscorlib.dll"), Path.Join(frameworkPath, "System.dll"),
+                Path.Join(frameworkPath, "Microsoft.VisualBasic.dll"),
+                Path.Join(frameworkPath, "System.Xml.dll"), Path.Join(binaryPath, "log4net.dll"),
+                Path.Join(binaryPath, "Jube.Dictionary.dll"),
+                Path.Join(frameworkPath, "System.Collections.dll"),
+                Path.Join(binaryPath, "Jube.HttpAdaptationProtocol.dll"),
+                Path.Join(binaryPath, "Jube.GraphRecallProtocol.dll"),
+                Path.Join(binaryPath, "Jube.Svirfd.dll"),
+                Path.Join(frameworkPath, "System.Linq.dll")
             ];
         }
 
@@ -81,8 +81,8 @@ namespace Jube.Parser
 
             var references = new List<string>
             {
-                Path.Combine(binaryPath, "log4net.dll"), Path.Combine(binaryPath, "Jube.Dictionary.dll"),
-                Path.Combine(binaryPath, "Jube.Svirfd.dll")
+                Path.Join(binaryPath, "log4net.dll"), Path.Join(binaryPath, "Jube.Dictionary.dll"),
+                Path.Join(binaryPath, "Jube.Svirfd.dll")
             };
 
             if (ruleParseType != ActivationRule)
@@ -90,8 +90,8 @@ namespace Jube.Parser
                 return [.. references];
             }
 
-            references.Add(Path.Combine(binaryPath, "Jube.HttpAdaptationProtocol.dll"));
-            references.Add(Path.Combine(binaryPath, "Jube.GraphRecallProtocol.dll"));
+            references.Add(Path.Join(binaryPath, "Jube.HttpAdaptationProtocol.dll"));
+            references.Add(Path.Join(binaryPath, "Jube.GraphRecallProtocol.dll"));
 
             return [.. references];
         }
@@ -469,6 +469,11 @@ namespace Jube.Parser
             return false;
         }
 
+        private static bool IsLetterIgnoringCase(char candidate, char upper)
+        {
+            return candidate == upper || candidate == char.ToLowerInvariant(upper);
+        }
+
         private static bool IsNotKeyword(string ruleText, int index)
         {
             if (index + 3 > ruleText.Length)
@@ -476,9 +481,9 @@ namespace Jube.Parser
                 return false;
             }
 
-            if ((ruleText[index] != 'N' && ruleText[index] != 'n')
-                || (ruleText[index + 1] != 'O' && ruleText[index + 1] != 'o')
-                || (ruleText[index + 2] != 'T' && ruleText[index + 2] != 't'))
+            if (!IsLetterIgnoringCase(ruleText[index], 'N')
+                || !IsLetterIgnoringCase(ruleText[index + 1], 'O')
+                || !IsLetterIgnoringCase(ruleText[index + 2], 'T'))
             {
                 return false;
             }

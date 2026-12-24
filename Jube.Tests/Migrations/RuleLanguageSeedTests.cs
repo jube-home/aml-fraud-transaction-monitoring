@@ -50,7 +50,7 @@ namespace Jube.Test.Migrations
         ];
 
         private static readonly Lazy<JObject> fixture = new(() => JObject.Parse(File.ReadAllText(
-            Path.Combine(AppContext.BaseDirectory, "RuleParser", "Fixtures", "rule-language-examples.json"))));
+            Path.Join(AppContext.BaseDirectory, "RuleParser", "Fixtures", "rule-language-examples.json"))));
 
         private static string[] Names(string kind)
         {

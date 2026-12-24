@@ -74,8 +74,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
 
                     if (random.NextDouble() < 0.05)
                     {
-                        // ReSharper disable once CompareOfFloatsByEqualityOperator
-                        row[random.Next(row.Length)] = group[0] == 1 ? 2 : 1;
+                        row[random.Next(row.Length)] = group[0] is 1 ? 2 : 1;
                     }
 
                     rows[index++] = row;

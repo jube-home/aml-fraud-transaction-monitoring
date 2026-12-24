@@ -127,16 +127,33 @@ namespace Jube.Service.Agent.PageAgentToolBinder
             return name == "connectionString";
         }
 
+        private static bool IsSuppliedByType(ParameterInfo parameter)
+        {
+            return parameter.ParameterType == typeof(DbContext)
+                   || parameter.ParameterType == typeof(CancellationToken)
+                   || parameter.ParameterType == typeof(ApprovalRequirements);
+        }
+
+        private static bool IsSuppliedByName(ParameterInfo parameter)
+        {
+            var type = parameter.ParameterType;
+
+            if (type == typeof(string))
+            {
+                return parameter.Name == "userName" || IsConnectionString(parameter.Name);
+            }
+
+            if (type == typeof(int?))
+            {
+                return parameter.Name == "tenantRegistryId";
+            }
+
+            return type == typeof(int) && parameter.Name == "retentionMinimumDays";
+        }
+
         private static bool CanResolve(ParameterInfo parameter, IServiceProvider services)
         {
-            if (parameter.ParameterType == typeof(DbContext)
-                || parameter.ParameterType == typeof(CancellationToken)
-                || (parameter.ParameterType == typeof(string) && parameter.Name == "userName")
-                || (parameter.ParameterType == typeof(string) && IsConnectionString(parameter.Name))
-                || (parameter.ParameterType == typeof(int?) && parameter.Name == "tenantRegistryId")
-                || parameter.ParameterType == typeof(ApprovalRequirements)
-                || (parameter.ParameterType == typeof(int) && parameter.Name == "retentionMinimumDays")
-                || parameter.HasDefaultValue)
+            if (IsSuppliedByType(parameter) || IsSuppliedByName(parameter) || parameter.HasDefaultValue)
             {
                 return true;
             }

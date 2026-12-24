@@ -81,10 +81,10 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
                     where x.EnableOverride == 1
                           && r.EnableOverride == 1
                           && (x.Deleted == 0 || x.Deleted == null)
-                          && (m.Deleted == 0 || m.Deleted == null)
+                    where (m.Deleted == 0 || m.Deleted == null)
                           && (r.Deleted == 0 || r.Deleted == null)
                           && m.TenantRegistryId == tenantRegistryId
-                          && x.Name == overrideKey
+                    where x.Name == overrideKey
                           && m.Guid == entityAnalysisModelGuid
                           && (r.OverrideKey == null || r.OverrideKey == "" || r.OverrideKey == overrideKey)
                     select new

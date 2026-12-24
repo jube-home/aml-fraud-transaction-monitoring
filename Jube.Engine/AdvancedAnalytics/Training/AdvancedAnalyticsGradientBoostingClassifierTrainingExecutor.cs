@@ -123,7 +123,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 await runs.UpdateStatusAsync(runId, status, error, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"AdvancedAnalyticsGradientBoostingClassifierTrainingExecutor: could not record {status} for run {runId}",

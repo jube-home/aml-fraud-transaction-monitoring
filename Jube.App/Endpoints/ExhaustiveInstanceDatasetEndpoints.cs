@@ -219,7 +219,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"{description}: 500 user={user}", e);
 

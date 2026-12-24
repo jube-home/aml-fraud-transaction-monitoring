@@ -30,7 +30,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -44,7 +44,7 @@ namespace Jube.Test.Convention
             var separator = Path.DirectorySeparatorChar;
 
             var callers = roots
-                .SelectMany(root => Directory.EnumerateFiles(Path.Combine(SolutionRoot(), root), "*.cs",
+                .SelectMany(root => Directory.EnumerateFiles(Path.Join(SolutionRoot(), root), "*.cs",
                     SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
                 .Where(p => File.ReadAllText(p).Contains(".EvaluateDecisionAsync(", StringComparison.Ordinal))

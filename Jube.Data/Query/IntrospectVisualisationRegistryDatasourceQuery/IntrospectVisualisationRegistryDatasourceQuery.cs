@@ -75,7 +75,7 @@ namespace Jube.Data.Query.IntrospectVisualisationRegistryDatasourceQuery
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 log.Info("VisualisationRegistryDatasource: the SQL command was rejected: " + e.Message);
                 throw PostgresErrorDescriber.ToException(e);

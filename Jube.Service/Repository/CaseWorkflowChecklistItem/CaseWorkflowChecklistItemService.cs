@@ -665,7 +665,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             {
                 throw;
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return ("sqlFailed", (int)stopwatch.ElapsedMilliseconds);
             }

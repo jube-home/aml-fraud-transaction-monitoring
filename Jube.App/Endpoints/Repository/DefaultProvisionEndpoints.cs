@@ -135,7 +135,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{areaId}: 500 user={user}", e);
 
@@ -218,7 +218,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/{areaId}/Provision: 500 user={user}", e);
 
@@ -301,7 +301,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/{areaId}/Reset: 500 user={user}", e);
 

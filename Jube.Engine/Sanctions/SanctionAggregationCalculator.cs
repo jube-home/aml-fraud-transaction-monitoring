@@ -103,7 +103,7 @@ namespace Jube.Engine.Sanctions
             var mean = distances.Average();
             var stdDev = CalculateSampleStdDev(distances, mean, n);
 
-            if (stdDev == 0)
+            if (stdDev is 0)
             {
                 return Math.Round(closeness, 4);
             }
@@ -156,7 +156,7 @@ namespace Jube.Engine.Sanctions
 
             var m2 = distances.Sum(d => (d - mean) * (d - mean)) / n;
 
-            if (m2 == 0)
+            if (m2 is 0)
             {
                 return 1.0;
             }

@@ -36,7 +36,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                     return false;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Log.Error($"Error executing Inline Script {entityAnalysisModelInlineScript.Id}:", ex);
 
@@ -69,13 +69,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                     }
 
                     var underlyingType = Nullable.GetUnderlyingType(prop.Value.PropertyType);
-                    var isNullable = underlyingType != null;
                     var effectiveType = underlyingType ?? prop.Value.PropertyType;
-
-                    if (isNullable && value == null)
-                    {
-                        continue;
-                    }
 
                     if (effectiveType != typeof(string)
                         && effectiveType != typeof(int)
@@ -103,7 +97,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                                 {
                                     ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
-                                    KeyValueString = value == null ? null : Convert.ToString(value),
+                                    KeyValueString = Convert.ToString(value),
                                     EntityAnalysisModelInstanceEntryGuid =
                                         context.EntityAnalysisModelInstanceEntryPayload
                                             .EntityAnalysisModelInstanceEntryGuid

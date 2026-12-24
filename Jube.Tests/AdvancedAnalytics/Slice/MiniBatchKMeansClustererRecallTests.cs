@@ -69,9 +69,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var probes = new[] { new[] { -10d, -10d }, new[] { 10d, -10d }, new[] { 0d, 10d } };
 
-            foreach (var probe in probes)
+            foreach (var distances in probes.Select(probe => recall.Predict(probe)))
             {
-                var distances = recall.Predict(probe);
 
                 distances.Should().HaveCount(3);
                 distances[0].Should().Be(distances.Min());

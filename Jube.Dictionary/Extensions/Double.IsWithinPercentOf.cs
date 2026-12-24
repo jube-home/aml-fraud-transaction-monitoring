@@ -23,9 +23,9 @@ namespace Jube.Dictionary.Extensions
             [Description("The allowed tolerance, as a percentage of target.")]
             double percent)
         {
-            if (target == 0)
+            if (target is 0)
             {
-                return @this == 0;
+                return @this is 0;
             }
 
             return Math.Abs(@this.PercentageChangeFrom(target)) <= percent;

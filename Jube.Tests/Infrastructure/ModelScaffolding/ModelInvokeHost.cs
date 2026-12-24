@@ -34,9 +34,10 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         private readonly WebApplication app;
         private readonly HttpClient client;
 
-        private ModelInvokeHost(WebApplication app)
+        private ModelInvokeHost(WebApplication app, ModelInvokeHostRequests requests)
         {
             this.app = app;
+            Requests = requests;
 
             var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>().Required()
                 .Addresses.Single();
@@ -44,6 +45,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             client = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
                 { BaseAddress = new Uri(address), Timeout = TimeSpan.FromSeconds(120) };
         }
+
+        public ModelInvokeHostRequests Requests { get; }
 
         public static async Task<ModelInvokeHost> StartAsync(Jube.DynamicEnvironment.DynamicEnvironment environment,
             ILog log, global::Jube.Engine.Engine? engine)
@@ -76,12 +79,14 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             });
 
             var app = builder.Build();
+            var requests = new ModelInvokeHostRequests();
+            app.Use(requests.CountAsync);
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapInvokeEndpoints();
             await app.StartAsync().ConfigureAwait(false);
 
-            return new ModelInvokeHost(app);
+            return new ModelInvokeHost(app, requests);
         }
 
         public static Task<ModelInvokeHost> StartAsync(ModelEngineHost engine)

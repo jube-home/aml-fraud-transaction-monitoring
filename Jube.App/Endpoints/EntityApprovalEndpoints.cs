@@ -149,7 +149,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/ValueStatus: 500 user={user}", e);
 
@@ -215,7 +215,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/ApproveValues: 500 user={user}", e);
 
@@ -274,7 +274,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/ApproveOverrides: 500 user={user}", e);
 
@@ -322,7 +322,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/Status: 500 user={user}", e);
 
@@ -369,7 +369,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/PendingByKind: 500 user={user}", e);
 
@@ -458,7 +458,7 @@ namespace Jube.App.Endpoints
                 log.Debug($"POST {Base}/{verb}: client cancelled user={user}");
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/{verb}: 500 user={user}", e);
 
@@ -502,7 +502,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/History: 500 user={user}", e);
 
@@ -544,7 +544,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/Pending: 500 user={user}", e);
 
@@ -598,7 +598,7 @@ namespace Jube.App.Endpoints
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/Changes: 500 user={user}", e);
 

@@ -415,17 +415,23 @@ namespace Jube.Test.Dictionary
 
             var enumerator = dictionary.GetEnumerator();
 
-            enumerator.MoveNext().Should().BeTrue();
-            enumerator.Current.Key.Should().Be("A");
-            enumerator.MoveNext().Should().BeTrue();
-            enumerator.Current.Key.Should().Be("B");
-            enumerator.MoveNext().Should().BeFalse();
+            try
+            {
+                enumerator.MoveNext().Should().BeTrue();
+                enumerator.Current.Key.Should().Be("A");
+                enumerator.MoveNext().Should().BeTrue();
+                enumerator.Current.Key.Should().Be("B");
+                enumerator.MoveNext().Should().BeFalse();
 
-            enumerator.Reset();
+                enumerator.Reset();
 
-            enumerator.MoveNext().Should().BeTrue();
-            enumerator.Current.Key.Should().Be("A");
-            enumerator.Dispose();
+                enumerator.MoveNext().Should().BeTrue();
+                enumerator.Current.Key.Should().Be("A");
+            }
+            finally
+            {
+                enumerator.Dispose();
+            }
         }
 
         [Fact]
@@ -489,17 +495,22 @@ namespace Jube.Test.Dictionary
         {
             IDictionaryNoBoxing<string> dictionary = new DictionaryNoBoxing<string>();
 
-            dictionary.TryAdd("A", 1).Should().BeTrue();
-            dictionary.Count.Should().Be(1);
-            dictionary.ContainsKey("A").Should().BeTrue();
-            dictionary.TryGetValue("A", out var value).Should().BeTrue();
-            value.AsInt().Should().Be(1);
-            dictionary.Remove("A").Should().BeTrue();
-            dictionary.Clear();
-
-            if (dictionary is IDisposable disposable)
+            try
             {
-                disposable.Dispose();
+                dictionary.TryAdd("A", 1).Should().BeTrue();
+                dictionary.Count.Should().Be(1);
+                dictionary.ContainsKey("A").Should().BeTrue();
+                dictionary.TryGetValue("A", out var value).Should().BeTrue();
+                value.AsInt().Should().Be(1);
+                dictionary.Remove("A").Should().BeTrue();
+                dictionary.Clear();
+            }
+            finally
+            {
+                if (dictionary is IDisposable disposable)
+                {
+                    disposable.Dispose();
+                }
             }
         }
 

@@ -225,9 +225,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             var result = AdaBoostClassifierTrainer.Train(data.Inputs, data.Labels, data.Names, FastOptions(55));
             var recall = AdaBoostClassifierRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in data.Inputs.Take(10))
+            foreach (var explain in data.Inputs.Take(10).Select(row => recall.Explain(row)))
             {
-                var explain = recall.Explain(row);
                 var impliedRaw = explain.BaseValue + explain.Contributions.Sum(c => c.Weight);
 
                 impliedRaw.Should().BeApproximately(explain.RawScore, 1e-9);

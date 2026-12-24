@@ -232,13 +232,11 @@ namespace Jube.Service.Authentication
             {
                 await LockIfAttemptsReachedAsync(userRegistryRepository, userRegistry, lockPasswordAfter, token);
 
-                if (string.IsNullOrEmpty(authenticationRequestDto.NewPassword))
+                if (string.IsNullOrEmpty(authenticationRequestDto.NewPassword)
+                    && (!userRegistry.PasswordExpiryDate.HasValue || !userRegistry.PasswordCreatedDate.HasValue))
                 {
-                    if (!userRegistry.PasswordExpiryDate.HasValue || !userRegistry.PasswordCreatedDate.HasValue)
-                    {
-                        await LogLoginFailedAsync(userLogin, userRegistry.Name, 4, authenticationMethod, token);
-                        throw new PasswordNewMustChangeException();
-                    }
+                    await LogLoginFailedAsync(userLogin, userRegistry.Name, 4, authenticationMethod, token);
+                    throw new PasswordNewMustChangeException();
                 }
 
                 await LogLoginFailedAsync(userLogin, userRegistry.Name, 5, authenticationMethod, token);
@@ -382,7 +380,7 @@ namespace Jube.Service.Authentication
                 _ = hashScheme.Verify(dummyHash, candidate, passwordHashingKey);
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
         }

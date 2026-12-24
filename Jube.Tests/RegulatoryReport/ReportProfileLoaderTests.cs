@@ -23,7 +23,7 @@ namespace Jube.Test.RegulatoryReport
     public sealed class ReportProfileLoaderTests : IDisposable
     {
         private readonly string directory =
-            Path.Combine(Path.GetTempPath(), "jube-profile-" + Guid.NewGuid().ToString("N"));
+            Path.Join(Path.GetTempPath(), "jube-profile-" + Guid.NewGuid().ToString("N"));
 
         public ReportProfileLoaderTests()
         {
@@ -38,9 +38,9 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void AProfileIsLoadedFromItsFolder()
         {
-            File.WriteAllText(Path.Combine(directory, "t.xml"), ExampleProfile.Template);
-            File.WriteAllText(Path.Combine(directory, "s.xsd"), ExampleProfile.Schema);
-            File.WriteAllText(Path.Combine(directory, "profile.json"), """
+            File.WriteAllText(Path.Join(directory, "t.xml"), ExampleProfile.Template);
+            File.WriteAllText(Path.Join(directory, "s.xsd"), ExampleProfile.Schema);
+            File.WriteAllText(Path.Join(directory, "profile.json"), """
                                                                        {"name":"example","description":"d","template":"t.xml","schemas":["s.xsd"],
                                                                         "codeLists":{"countries":{"Kuwait":"KW"}}}
                                                                        """);
@@ -56,14 +56,14 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void AFileOutsideTheFolderOrAMissingOneIsRefused()
         {
-            File.WriteAllText(Path.Combine(directory, "profile.json"),
+            File.WriteAllText(Path.Join(directory, "profile.json"),
                 "{\"name\":\"x\",\"template\":\"../outside.xml\"}");
             ((Action)(() => ReportProfileLoader.Load(directory))).Should().Throw<InvalidDataException>();
 
-            File.WriteAllText(Path.Combine(directory, "profile.json"), "{\"name\":\"x\",\"template\":\"gone.xml\"}");
+            File.WriteAllText(Path.Join(directory, "profile.json"), "{\"name\":\"x\",\"template\":\"gone.xml\"}");
             ((Action)(() => ReportProfileLoader.Load(directory))).Should().Throw<FileNotFoundException>();
 
-            File.WriteAllText(Path.Combine(directory, "profile.json"), "{\"template\":\"gone.xml\"}");
+            File.WriteAllText(Path.Join(directory, "profile.json"), "{\"template\":\"gone.xml\"}");
             ((Action)(() => ReportProfileLoader.Load(directory))).Should().Throw<InvalidDataException>();
         }
 

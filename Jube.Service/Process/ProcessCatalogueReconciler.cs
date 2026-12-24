@@ -108,7 +108,7 @@ namespace Jube.Service.Process
                 {
                     throw;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     failed++;
                     log.Warn($"ProcessCatalogue: definition {definition.DefinitionKey} of tenant " +

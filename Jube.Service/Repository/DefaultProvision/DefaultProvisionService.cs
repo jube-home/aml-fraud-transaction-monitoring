@@ -286,7 +286,7 @@ namespace Jube.Service.Repository.DefaultProvision
                 op.Outcome("cancelled");
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 op.Error(ex);
                 log.Error($"DefaultProvision.State: unexpected failure user={userName} area={areaId}", ex);
@@ -360,7 +360,7 @@ namespace Jube.Service.Repository.DefaultProvision
                 op.Outcome("cancelled");
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 op.Error(ex);
                 log.Error($"DefaultProvision.Provision: unexpected failure user={userName} area={areaId}", ex);
@@ -433,7 +433,7 @@ namespace Jube.Service.Repository.DefaultProvision
                 op.Outcome("cancelled");
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 op.Error(ex);
                 log.Error($"DefaultProvision.Reset: unexpected failure user={userName} area={areaId}", ex);

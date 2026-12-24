@@ -28,27 +28,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         public double[] ZtY { get; init; } = [];
         public double Tss { get; init; }
 
-        public static RidgeSetup Create(double[][] x, double[] y)
+        private static (double[][] ZtZ, double[] ZtY) CrossProducts(double[][] z, double[] centred, int n, int p)
         {
-            var n = x.Length;
-            var p = x[0].Length;
-            var means = x.Mean(0);
-            var deviations = x.StandardDeviation(means);
-
-            for (var j = 0; j < p; j++)
-            {
-                if (!(deviations[j] > 0))
-                {
-                    throw new ArgumentException(
-                        $"Predictor column {j} has no variation, so it cannot be standardised for ridge regression. Remove it.",
-                        // ReSharper disable once NotResolvedInText
-                        "inputs");
-                }
-            }
-
-            var z = x.Select(r => r.Select((v, j) => (v - means[j]) / deviations[j]).ToArray()).ToArray();
-            var yMean = y.Average();
-            var centred = y.Select(v => v - yMean).ToArray();
             var ztz = new double[p][];
 
             for (var a = 0; a < p; a++)
@@ -78,6 +59,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     ztz[a][b] = ztz[b][a];
                 }
             }
+
+            return (ztz, zty);
+        }
+
+        public static RidgeSetup Create(double[][] x, double[] y)
+        {
+            var n = x.Length;
+            var p = x[0].Length;
+            var means = x.Mean(0);
+            var deviations = x.StandardDeviation(means);
+
+            for (var j = 0; j < p; j++)
+            {
+                if (deviations[j] is not > 0)
+                {
+                    throw new ArgumentException(
+                        $"Predictor column {j} has no variation, so it cannot be standardised for ridge regression. Remove it.",
+                        // ReSharper disable once NotResolvedInText
+                        "inputs");
+                }
+            }
+
+            var z = x.Select(r => r.Select((v, j) => (v - means[j]) / deviations[j]).ToArray()).ToArray();
+            var yMean = y.Average();
+            var centred = y.Select(v => v - yMean).ToArray();
+            var (ztz, zty) = CrossProducts(z, centred, n, p);
 
             return new RidgeSetup
             {

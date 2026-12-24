@@ -283,7 +283,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     }
 
                     var elevates = evaluateActivationRule.EnableResponseElevation && !suppressed &&
-                                   !(responseElevationHighWaterMark > evaluateActivationRule.ResponseElevation);
+                                   (responseElevationHighWaterMark > evaluateActivationRule.ResponseElevation) is false;
 
                     var elevationCancelled = elevates && (await context.RaiseBeforeAsync(
                             InlineScriptEventKind.ResponseElevation,

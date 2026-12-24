@@ -212,7 +212,7 @@ namespace Jube.Test.Cache.Orchestrator
                 return Ok();
             });
             var client = Create(handler);
-            var source = new CancellationTokenSource(100);
+            using var source = new CancellationTokenSource(100);
 
             var act = () => client.RangePrefixAsync("/p/", source.Token);
 

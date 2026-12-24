@@ -31,11 +31,9 @@ namespace Jube.Data.Query.GetCaseWorkflowPreviewModelByCaseWorkflowIdQuery
             var modelId = await (
                     from w in dbContext.CaseWorkflow
                     join m in dbContext.EntityAnalysisModel on w.EntityAnalysisModelId equals m.Id
-                    where w.Id == caseWorkflowId
-                          && (w.Deleted == 0 || w.Deleted == null)
-                          && m.TenantRegistryId == tenantRegistryId
-                          && (m.Deleted == 0 || m.Deleted == null)
-                          && (!dbContext.EntityAnalysisModelRole.Any(g =>
+                    where w.Id == caseWorkflowId && (w.Deleted == 0 || w.Deleted == null)
+                    where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
+                    where (!dbContext.EntityAnalysisModelRole.Any(g =>
                                   g.EntityAnalysisModelGuid == m.Guid && (g.Deleted == 0 || g.Deleted == null))
                               || dbContext.EntityAnalysisModelRole.Any(g =>
                                   g.EntityAnalysisModelGuid == m.Guid && (g.Deleted == 0 || g.Deleted == null)

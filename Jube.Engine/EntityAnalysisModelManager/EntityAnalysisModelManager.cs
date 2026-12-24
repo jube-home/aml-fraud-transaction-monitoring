@@ -350,7 +350,7 @@ namespace Jube.Engine.EntityAnalysisModelManager
             {
                 Context.Services.Log.Info($"Graceful Cancellation Archiver: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Context.Services.Log.Error($"Archiver: has produced an error {ex}");
             }

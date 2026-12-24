@@ -47,10 +47,10 @@ namespace Jube.Test.Infrastructure
         {
             MaybeThrow();
 
-            var exists = (hashes.TryGetValue(key, out var h) && !h.IsEmpty)
-                         || (sets.TryGetValue(key, out var s) && !s.IsEmpty)
-                         || (sortedSets.TryGetValue(key, out var z) && !z.IsEmpty)
-                         || strings.ContainsKey(key);
+            var inHashes = hashes.TryGetValue(key, out var h) && !h.IsEmpty;
+            var inSets = sets.TryGetValue(key, out var s) && !s.IsEmpty;
+            var inSortedSets = sortedSets.TryGetValue(key, out var z) && !z.IsEmpty;
+            var exists = inHashes || inSets || inSortedSets || strings.ContainsKey(key);
 
             return Task.FromResult(exists);
         }
@@ -333,12 +333,10 @@ namespace Jube.Test.Infrastructure
             var regex = GlobToRegex(pattern);
 
             foreach (var key in hashes.Where(pair => !pair.Value.IsEmpty).Select(pair => pair.Key)
-                         .Concat(strings.Keys).Distinct().ToArray())
+                         .Concat(strings.Keys).Distinct().ToArray()
+                         .Where(key => regex == null || regex.IsMatch(key.ToString())))
             {
-                if (regex == null || regex.IsMatch(key.ToString()))
-                {
-                    yield return key;
-                }
+                yield return key;
             }
 
             await Task.CompletedTask;
@@ -356,12 +354,9 @@ namespace Jube.Test.Infrastructure
 
             var regex = GlobToRegex(pattern);
 
-            foreach (var kvp in hash)
+            foreach (var kvp in hash.Where(kvp => regex == null || regex.IsMatch(kvp.Key.ToString())))
             {
-                if (regex == null || regex.IsMatch(kvp.Key.ToString()))
-                {
-                    yield return new HashEntry(kvp.Key, kvp.Value);
-                }
+                yield return new HashEntry(kvp.Key, kvp.Value);
             }
         }
 

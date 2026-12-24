@@ -38,14 +38,11 @@ namespace Jube.AskJooby.Observability
         {
             await foreach (var update in inner.GetStreamingResponseAsync(messages, options, cancellationToken))
             {
-                foreach (var content in update.Contents)
+                foreach (var usage in update.Contents.OfType<UsageContent>())
                 {
-                    if (content is UsageContent usage)
-                    {
-                        budget.Record(usage.Details.InputTokenCount ?? 0,
-                            usage.Details.OutputTokenCount ?? 0,
-                            PromptCacheUsage.CachedInputTokens(usage.Details, update.RawRepresentation) ?? 0);
-                    }
+                    budget.Record(usage.Details.InputTokenCount ?? 0,
+                        usage.Details.OutputTokenCount ?? 0,
+                        PromptCacheUsage.CachedInputTokens(usage.Details, update.RawRepresentation) ?? 0);
                 }
 
                 yield return update;

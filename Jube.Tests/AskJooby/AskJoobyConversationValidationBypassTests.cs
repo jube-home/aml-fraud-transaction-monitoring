@@ -130,12 +130,12 @@ namespace Jube.Test.AskJooby
                     kinds.Add(item.Kind);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 thrown = ex;
             }
 
-            thrown.Should().BeNull();
+            (thrown is null).Should().BeTrue("nothing may be thrown, but {0} was", thrown);
 
             kinds.Should().Contain("Validation",
                 "every reply is checked, including one grounded entirely by RunSqlQuery: the check is " +
@@ -180,12 +180,12 @@ namespace Jube.Test.AskJooby
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 thrown = ex;
             }
 
-            thrown.Should().BeNull();
+            (thrown is null).Should().BeTrue("nothing may be thrown, but {0} was", thrown);
 
             stepTexts.Should().Contain(s => s.Contains("Pasture"),
                 "with no bypass-tagged tool call anywhere this turn, validation must still run -- " +

@@ -138,7 +138,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var rowTotals = table.Select(r => r.Sum(c => (double)c)).ToArray();
             var columnTotals = Enumerable.Range(0, columns).Select(j => table.Sum(r => (double)r[j])).ToArray();
 
-            if (rowTotals.Any(t => t == 0) || columnTotals.Any(t => t == 0))
+            if (rowTotals.Any(t => t is 0) || columnTotals.Any(t => t is 0))
             {
                 throw new ArgumentException(
                     "A row or column of the table sums to zero, so its expected count is zero. Remove the empty category.",
@@ -168,14 +168,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             var degrees = (rows - 1) * (columns - 1);
 
-            if (rows == 2 && columns == 2)
-            {
-                test = new ChiSquareTest(new ConfusionMatrix(ToRectangular(table)), yatesCorrection);
-            }
-            else
-            {
-                test = new ChiSquareTest(expected, observed, degrees);
-            }
+            test = rows == 2 && columns == 2
+                ? new ChiSquareTest(new ConfusionMatrix(ToRectangular(table)), yatesCorrection)
+                : new ChiSquareTest(expected, observed, degrees);
 
             var v = Math.Sqrt(test.Statistic / (total * Math.Min(rows - 1, columns - 1)));
 
@@ -688,7 +683,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var standardError = Math.Sqrt(ReceiverOperatingCurveTest.DeLongVariance(curve.PositiveAccuracies,
                 curve.NegativeAccuracies));
 
-            if (standardError == 0)
+            if (standardError is 0)
             {
                 throw new ArgumentException(
                     "The DeLong standard error is zero, which happens when the scores separate the classes perfectly or are all identical; the test is undefined.",
@@ -764,7 +759,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             var variance = variance1 + variance2 - 2 * covariance;
 
-            if (!(variance > 0))
+            if (variance is not > 0)
             {
                 throw new ArgumentException(
                     "The variance of the AUC difference is zero or negative, which happens when both models rank the cases identically or perfectly; the test is undefined.",

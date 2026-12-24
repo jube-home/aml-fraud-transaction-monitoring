@@ -97,7 +97,7 @@ namespace Jube.Test.DynamicEnvironment
 
             try
             {
-                File.WriteAllText(Path.Combine(directory, "refresh"), "21");
+                File.WriteAllText(Path.Join(directory, "refresh"), "21");
 
                 var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
@@ -107,7 +107,7 @@ namespace Jube.Test.DynamicEnvironment
                 environment.Apply(Overrides((Key, "[@refresh@]")));
                 environment.AppSettings(Key).Should().Be("21");
 
-                File.WriteAllText(Path.Combine(directory, "refresh"), "22");
+                File.WriteAllText(Path.Join(directory, "refresh"), "22");
                 var changed = environment.Apply(Overrides((Key, "[@refresh@]")));
 
                 changed.Should().Equal(Key);

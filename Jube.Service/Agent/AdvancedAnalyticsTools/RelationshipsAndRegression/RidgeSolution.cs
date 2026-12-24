@@ -48,7 +48,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 inverse = m.Inverse();
                 beta = m.Solve(s.ZtY);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 throw new ArgumentException(
                     "The predictors are perfectly collinear and lambda is 0, so the coefficients are not identifiable. Use a positive lambda or remove a redundant column.",

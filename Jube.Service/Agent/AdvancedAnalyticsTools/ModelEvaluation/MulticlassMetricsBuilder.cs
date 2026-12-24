@@ -18,14 +18,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 {
     internal static class MulticlassMetricsBuilder
     {
-        public static MulticlassMetrics? Build(double[][] probabilities, int[] y, int[] classLabels)
+        private static int[][] BuildConfusion(double[][] probabilities, int[] y, int k)
         {
-            if (y.Length == 0)
-            {
-                return null;
-            }
-
-            var k = classLabels.Length;
             var confusion = new int[k][];
 
             for (var i = 0; i < k; i++)
@@ -39,6 +33,34 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 confusion[y[i]][predicted[i]]++;
             }
+
+            return confusion;
+        }
+
+        private static double? OneVersusRestAuc(double[][] probabilities, int[] y, int c)
+        {
+            double? auc = null;
+
+            var binary = y.Select(v => v == c ? 1 : 0).ToArray();
+
+            if (binary.Any(v => v == 1) && binary.Any(v => v == 0))
+            {
+                var column = c;
+                auc = ModelMath.Finite(BinaryMetrics.RocAuc([.. probabilities.Select(p => p[column])], binary));
+            }
+
+            return auc;
+        }
+
+        public static MulticlassMetrics? Build(double[][] probabilities, int[] y, int[] classLabels)
+        {
+            if (y.Length == 0)
+            {
+                return null;
+            }
+
+            var k = classLabels.Length;
+            var confusion = BuildConfusion(probabilities, y, k);
 
             var total = (double)y.Length;
             var perClass = new List<ClassMetricsRow>();
@@ -56,19 +78,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 double? f1 = precision.HasValue && recall.HasValue && precision + recall > 0
                     ? 2d * precision.Value * recall.Value / (precision.Value + recall.Value)
-                    : support > 0 && (precision ?? 0) + (recall ?? 0) == 0
+                    : support > 0 && (precision ?? 0) + (recall ?? 0) is 0
                         ? 0d
                         : null;
 
-                double? auc = null;
-
-                var binary = y.Select(v => v == c ? 1 : 0).ToArray();
-
-                if (binary.Any(v => v == 1) && binary.Any(v => v == 0))
-                {
-                    var column = c;
-                    auc = ModelMath.Finite(BinaryMetrics.RocAuc([.. probabilities.Select(p => p[column])], binary));
-                }
+                var auc = OneVersusRestAuc(probabilities, y, c);
 
                 perClass.Add(new ClassMetricsRow(classLabels[c], support, precision, recall, f1, auc));
 

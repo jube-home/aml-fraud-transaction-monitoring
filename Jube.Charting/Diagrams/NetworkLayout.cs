@@ -24,75 +24,9 @@ namespace Jube.Charting.Diagrams
         {
             var layers = spec.Layers;
 
-            switch (layers.Count)
-            {
-                case < 2:
-                    throw new ChartSpecificationException(
-                        "A network diagram needs at least an input and an output layer.");
-                case > DiagramLimits.MaxNetworkLayers:
-                    throw new DiagramTooLargeException("network layers", layers.Count,
-                        DiagramLimits.MaxNetworkLayers,
-                        "Draw a summary of the network or split it into stages.");
-            }
+            var (weighted, totalNodes, totalEdges) = ValidateNetwork(layers);
 
-            long totalNodes = layers.Sum(l => l.Nodes.Count);
-
-            if (totalNodes > DiagramLimits.MaxNetworkInputNodes)
-            {
-                throw new DiagramTooLargeException("network nodes", totalNodes, DiagramLimits.MaxNetworkInputNodes,
-                    "Draw a summary of the network.");
-            }
-
-            long totalEdges = 0;
-
-            for (var l = 1; l < layers.Count; l++)
-            {
-                totalEdges += (long)layers[l].Nodes.Count * layers[l - 1].Nodes.Count;
-            }
-
-            if (totalEdges > DiagramLimits.MaxNetworkInputEdges)
-            {
-                throw new DiagramTooLargeException("network connections", totalEdges,
-                    DiagramLimits.MaxNetworkInputEdges,
-                    "Draw a summary of the network.");
-            }
-
-            var weighted = layers.Skip(1).Any(l => l.Weights is not null);
-
-            if (weighted && !layers.Skip(1)
-                    .Any(l => l.Weights is not null && l.Weights.Any(r => r.Any(double.IsFinite))))
-            {
-                throw new DiagramNotSupportedException(
-                    "the network has no finite weights, so there is nothing to draw.");
-            }
-
-            var cap = Math.Max(4, Math.Min(spec.MaxNodesPerLayer, DiagramLimits.MaxVisibleNetworkNodes / layers.Count));
-            var edgeCap = Math.Max(10, spec.MaxEdges);
-            List<int[]> keep;
-
-            while (true)
-            {
-                keep = SelectNodes(spec, cap);
-
-                if (weighted || cap <= 4)
-                {
-                    break;
-                }
-
-                long unweighted = 0;
-
-                for (var l = 1; l < layers.Count; l++)
-                {
-                    unweighted += (long)keep[l].Length * keep[l - 1].Length;
-                }
-
-                if (unweighted <= edgeCap)
-                {
-                    break;
-                }
-
-                cap--;
-            }
+            var (keep, cap, edgeCap) = SelectVisibleNodes(spec, layers, weighted);
 
             var nodes = new List<LaidNode>();
             var indexOf = new Dictionary<(int Layer, int Node), int>();
@@ -190,6 +124,88 @@ namespace Jube.Charting.Diagrams
         {
             return spec.Layers[layer].Role ?? (layer == 0 ? NetworkRole.Input
                 : layer == spec.Layers.Count - 1 ? NetworkRole.Output : NetworkRole.Hidden);
+        }
+
+        private static (bool Weighted, long TotalNodes, long TotalEdges) ValidateNetwork(
+            IReadOnlyList<NetworkLayer> layers)
+        {
+            switch (layers.Count)
+            {
+                case < 2:
+                    throw new ChartSpecificationException(
+                        "A network diagram needs at least an input and an output layer.");
+                case > DiagramLimits.MaxNetworkLayers:
+                    throw new DiagramTooLargeException("network layers", layers.Count,
+                        DiagramLimits.MaxNetworkLayers,
+                        "Draw a summary of the network or split it into stages.");
+            }
+
+            long totalNodes = layers.Sum(l => l.Nodes.Count);
+
+            if (totalNodes > DiagramLimits.MaxNetworkInputNodes)
+            {
+                throw new DiagramTooLargeException("network nodes", totalNodes, DiagramLimits.MaxNetworkInputNodes,
+                    "Draw a summary of the network.");
+            }
+
+            long totalEdges = 0;
+
+            for (var l = 1; l < layers.Count; l++)
+            {
+                totalEdges += (long)layers[l].Nodes.Count * layers[l - 1].Nodes.Count;
+            }
+
+            if (totalEdges > DiagramLimits.MaxNetworkInputEdges)
+            {
+                throw new DiagramTooLargeException("network connections", totalEdges,
+                    DiagramLimits.MaxNetworkInputEdges,
+                    "Draw a summary of the network.");
+            }
+
+            var weighted = layers.Skip(1).Any(l => l.Weights is not null);
+
+            if (weighted && !layers.Skip(1)
+                    .Any(l => l.Weights is not null && l.Weights.Any(r => r.Any(double.IsFinite))))
+            {
+                throw new DiagramNotSupportedException(
+                    "the network has no finite weights, so there is nothing to draw.");
+            }
+
+            return (weighted, totalNodes, totalEdges);
+        }
+
+        private static (List<int[]> Keep, int Cap, int EdgeCap) SelectVisibleNodes(NetworkDiagramSpec spec,
+            IReadOnlyList<NetworkLayer> layers, bool weighted)
+        {
+            var cap = Math.Max(4, Math.Min(spec.MaxNodesPerLayer, DiagramLimits.MaxVisibleNetworkNodes / layers.Count));
+            var edgeCap = Math.Max(10, spec.MaxEdges);
+            List<int[]> keep;
+
+            while (true)
+            {
+                keep = SelectNodes(spec, cap);
+
+                if (weighted || cap <= 4)
+                {
+                    break;
+                }
+
+                long unweighted = 0;
+
+                for (var l = 1; l < layers.Count; l++)
+                {
+                    unweighted += (long)keep[l].Length * keep[l - 1].Length;
+                }
+
+                if (unweighted <= edgeCap)
+                {
+                    break;
+                }
+
+                cap--;
+            }
+
+            return (keep, cap, edgeCap);
         }
 
         private static List<int[]> SelectNodes(NetworkDiagramSpec spec, int cap)

@@ -211,7 +211,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task ADownloadAskingForMessagePackIsLeftAloneAsync()
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Download");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/Download");
             request.Headers.TryAddWithoutValidation("Accept", "application/x-msgpack, */*");
 
             var response = await client.SendAsync(request);
@@ -268,7 +268,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task APackedBodyToAnEndpointThatTakesNoJsonIsRefusedAs415Async()
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Upload") { Content = PackedContent() };
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/Upload") { Content = PackedContent() };
             request.Headers.Add(WireMediaType.SchemaHeader, Hash);
 
             var response = await client.SendAsync(request);
@@ -281,7 +281,7 @@ namespace Jube.Test.App.Wire
         [InlineData("/api/Text")]
         public async Task ASealedContentTypeWithoutAKeyIsNotOpenedAndAnswers415Async(string path)
         {
-            var content = new ByteArrayContent(RandomNumberGenerator.GetBytes(64));
+            using var content = new ByteArrayContent(RandomNumberGenerator.GetBytes(64));
             content.Headers.ContentType = new MediaTypeHeaderValue(WireMediaType.Encrypted);
 
             var response = await client.PostAsync(path, content);
@@ -301,7 +301,7 @@ namespace Jube.Test.App.Wire
 
             var content = PackedContent(compressed.ToArray());
             content.Headers.ContentEncoding.Add("gzip");
-            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Rows") { Content = content };
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/Rows") { Content = content };
             request.Headers.Add(WireMediaType.SchemaHeader, "stale");
 
             var response = await client.SendAsync(request);

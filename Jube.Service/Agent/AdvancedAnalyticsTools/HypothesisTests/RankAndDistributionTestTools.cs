@@ -113,8 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             RequireFinite(hypothesizedMedian, nameof(hypothesizedMedian));
             RequireAlpha(alpha);
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (sample.All(v => v == hypothesizedMedian))
+            if (sample.All(v => v.Equals(hypothesizedMedian)))
             {
                 throw new ArgumentException(
                     "Every value equals the hypothesised median, so there are no differences to rank.", nameof(sample));
@@ -152,7 +151,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             RequireSameLength(sample1, nameof(sample1), sample2, nameof(sample2));
             RequireAlpha(alpha);
 
-            if (sample1.Zip(sample2, (a, b) => a - b).All(d => d == 0))
+            if (sample1.Zip(sample2, (a, b) => a - b).All(d => d is 0))
             {
                 throw new ArgumentException("Every pair is identical, so there are no differences to rank.",
                     nameof(sample1));
@@ -534,8 +533,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var all = groups.SelectMany(g => g).ToArray();
             var total = all.Length;
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (all.All(v => v == all[0]))
+            if (all.All(v => v.Equals(all[0])))
             {
                 throw new ArgumentException(
                     "Every value in every group is identical, so the ranks carry no information.",

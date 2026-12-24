@@ -331,12 +331,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             {
                 var largest = 0.0;
 
-                foreach (var row in raw)
+                foreach (var row in raw.Where(row => Math.Abs(row[c]) > Math.Abs(largest)))
                 {
-                    if (Math.Abs(row[c]) > Math.Abs(largest))
-                    {
-                        largest = row[c];
-                    }
+                    largest = row[c];
                 }
 
                 var sign = largest < 0 ? -1.0 : 1.0;

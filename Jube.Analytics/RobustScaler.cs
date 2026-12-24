@@ -24,7 +24,7 @@ namespace Jube.Analytics
                 return double.NaN;
             }
 
-            return Scale == 0 || !Numerics.IsFinite(Scale) ? 0d : (value - Median) / Scale;
+            return Scale is 0 || !Numerics.IsFinite(Scale) ? 0d : (value - Median) / Scale;
         }
 
         public double[] Transform(double[] values)

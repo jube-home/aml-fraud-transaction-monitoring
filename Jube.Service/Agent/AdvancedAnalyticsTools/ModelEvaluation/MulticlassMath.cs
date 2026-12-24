@@ -19,7 +19,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var sum = values.Sum();
 
-            if (!(sum > 0) || !double.IsFinite(sum))
+            if (sum is not > 0 || !double.IsFinite(sum))
             {
                 return [.. values.Select(_ => 1d / values.Length)];
             }

@@ -153,7 +153,7 @@ namespace Jube.Charting.Performance
 
             for (var i = 1; i < xs.Count; i++)
             {
-                if (!(x <= xs[i]))
+                if ((x <= xs[i]) is false)
                 {
                     continue;
                 }

@@ -1,10 +1,13 @@
-# The light checks on every push to develop: the workflows lint clean, the solution compiles, the unit tests pass,
-# and the Vue and Helm checks run when their files changed. Minutes, not the hour the gate on master costs. Nothing
-# requires this: it is early warning, and the pull request into master is the gate.
+# The light checks on every pull request into develop and every push to it: the workflows lint clean, the solution
+# compiles, the unit tests pass, and the Vue and Helm checks run when their files changed. Minutes, not the hour the
+# gate on master costs. A pull request into develop merges only when `checks` passed; the pull request from develop into
+# master is the gate.
 
 name: Develop
 
 on:
+  pull_request:
+    branches: [ "develop" ]
   push:
     branches: [ "develop" ]
   workflow_dispatch:
@@ -30,10 +33,22 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          sparse-checkout: .github
+          sparse-checkout: |
+            .github
+            ci
+      - name: Refuse a runner larger than 16 vCPU
+        env:
+          CI_RUNNER_SMALL: ${{ vars.CI_RUNNER_SMALL }}
+          CI_RUNNER_MEDIUM: ${{ vars.CI_RUNNER_MEDIUM }}
+          CI_RUNNER_LARGE: ${{ vars.CI_RUNNER_LARGE }}
+          CI_RUNNER_SOAK: ${{ vars.CI_RUNNER_SOAK }}
+          CI_RUNNER_ZAP: ${{ vars.CI_RUNNER_ZAP }}
+          CI_RUNNER_FLEX: ${{ vars.CI_RUNNER_FLEX }}
+          CI_RUNNER_UNITS: ${{ vars.CI_RUNNER_UNITS }}
+        run: ci/runner-cap.sh
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
-        if: github.event_name == 'push'
+        if: github.event_name != 'workflow_dispatch'
         with:
           filters: |
             vue:
@@ -54,16 +69,22 @@ jobs:
         run: ci/local.sh lint
 
   units:
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_UNITS || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 30
+    services:
+      resp:
+        image: redis/redis-stack:7.4.0-v8@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          sparse-checkout: |
-            /*
-            !/Jube.App/Rag/Corpus/
-          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
@@ -78,11 +99,7 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release -p:SkipClientBuild=true
       - name: Unit tests
-        run: >
-          dotnet test Jube.Tests/bin/Release/net10.0/Jube.Tests.dll
-          --filter "Category=Unit"
-          --logger "trx;LogFileName=unit-tests.trx"
-          --results-directory ./TestResults
+        run: ci/units.sh TestResults
 
       - name: Upload the results
         if: always()
@@ -101,3 +118,20 @@ jobs:
     needs: changes
     if: needs.changes.outputs.helm == 'true'
     uses: ./.github/workflows/helm.yml
+
+  checks:
+    needs: [ lint, units, vue, helm ]
+    if: always()
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    steps:
+      - name: Every check passed, or was skipped because its files did not change
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          bad = [name for name, need in needs.items() if need["result"] not in ("success", "skipped")]
+          print("not passed:", bad or "none")
+          sys.exit(1 if bad else 0)
+          PY

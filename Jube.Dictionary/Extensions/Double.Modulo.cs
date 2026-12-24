@@ -20,14 +20,14 @@ namespace Jube.Dictionary.Extensions
             [Description("The number to divide by; the remainder is returned.")]
             double divisor)
         {
-            if (!double.IsFinite(@this) || !double.IsFinite(divisor) || divisor == 0)
+            if (!double.IsFinite(@this) || !double.IsFinite(divisor) || divisor is 0)
             {
                 return double.NaN;
             }
 
             var remainder = @this % divisor;
 
-            if (remainder != 0 && (remainder < 0) != (divisor < 0))
+            if (remainder is not 0 && (remainder < 0) != (divisor < 0))
             {
                 remainder += divisor;
             }

@@ -43,8 +43,8 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstanceVariableQuery
                     w.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId ==
                     tenantRegistryId
                     && w.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstanceId == exhaustiveSearchInstanceId
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.ExhaustiveSearchInstanceVariable.Deleted == 0
+                    && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => (w.ExhaustiveSearchInstanceVariable.Deleted == 0
                         || w.ExhaustiveSearchInstanceVariable.Deleted == null)
                     && (w.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstance.Deleted == 0
                         || w.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstance.Deleted == null))

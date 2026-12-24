@@ -152,7 +152,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 ExposedRisk = difference.ExposedRisk,
                 UnexposedRisk = difference.UnexposedRisk,
                 RiskDifference = rd,
-                NumberNeeded = rd == 0d ? double.NaN : 1d / Math.Abs(rd),
+                NumberNeeded = rd is 0d ? double.NaN : 1d / Math.Abs(rd),
                 Direction = rd > 0d
                     ? "number needed to harm: exposed cases handled per one extra event"
                     : rd < 0d

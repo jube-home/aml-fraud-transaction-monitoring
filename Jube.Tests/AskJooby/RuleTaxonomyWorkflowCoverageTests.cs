@@ -33,7 +33,7 @@ namespace Jube.Test.AskJooby
         private static partial Regex TaxonomyRow();
 
         private static string TaxonomyPath =>
-            Path.Combine(PenTestPaths.RepositoryRoot, "docs", "RuleTaxonomy", "index.md");
+            Path.Join(PenTestPaths.RepositoryRoot, "docs", "RuleTaxonomy", "index.md");
 
         private static IReadOnlyList<(int Number, string Title)> DocumentedTypes()
         {

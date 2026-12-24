@@ -76,12 +76,15 @@ namespace Jube.Data.Repository
             Guid entityAnalysisModelTtlCounterGuid,
             CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelTtlCounter.AnyAsync(w =>
-                w.Guid == entityAnalysisModelTtlCounterGuid
-                && (w.Deleted == 0 || w.Deleted == null)
-                && w.EntityAnalysisModel.Guid == entityAnalysisModelGuid
-                && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                && (!tenantRegistryId.HasValue || w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId), token);
+            return dbContext.EntityAnalysisModelTtlCounter
+                .Where(w =>
+                    w.Guid == entityAnalysisModelTtlCounterGuid
+                    && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w =>
+                    w.EntityAnalysisModel.Guid == entityAnalysisModelGuid
+                    && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
+                .AnyAsync(w =>
+                    !tenantRegistryId.HasValue || w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId, token);
         }
 
         public Task<EntityAnalysisModelActivationRule> GetByNameEntityAnalysisModelIdAsync(string name,
@@ -107,16 +110,20 @@ namespace Jube.Data.Repository
         public Task<bool> ExistsCaseWorkflowStatusAsync(int entityAnalysisModelId, Guid caseWorkflowGuid,
             Guid caseWorkflowStatusGuid, CancellationToken token = default)
         {
-            return dbContext.CaseWorkflowStatus.AnyAsync(w =>
-                w.Guid == caseWorkflowStatusGuid
-                && (w.Deleted == 0 || w.Deleted == null)
-                && w.CaseWorkflow.Guid == caseWorkflowGuid
-                && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
-                && w.CaseWorkflow.EntityAnalysisModelId == entityAnalysisModelId
-                && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0
-                    || w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                && (!tenantRegistryId.HasValue
-                    || w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId), token);
+            return dbContext.CaseWorkflowStatus
+                .Where(w =>
+                    w.Guid == caseWorkflowStatusGuid
+                    && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w =>
+                    w.CaseWorkflow.Guid == caseWorkflowGuid
+                    && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null))
+                .Where(w =>
+                    w.CaseWorkflow.EntityAnalysisModelId == entityAnalysisModelId
+                    && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0
+                        || w.CaseWorkflow.EntityAnalysisModel.Deleted == null))
+                .AnyAsync(w =>
+                    !tenantRegistryId.HasValue
+                    || w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId, token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelActivationRule>> GetByEntityAnalysisModelIdOrderByIdDescAsync(
@@ -374,10 +381,11 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelActivationRule
-                .FirstOrDefaultAsync(w =>
+                .Where(w =>
                     (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Locked == 0 || w.Locked == null)
+                    && w.Id == id)
+                .FirstOrDefaultAsync(w =>
+                    (w.Locked == 0 || w.Locked == null)
                     && (w.Deleted == 0 || w.Deleted == null), token);
 
             if (existing == null)
@@ -393,8 +401,8 @@ namespace Jube.Data.Repository
             var records = await dbContext.EntityAnalysisModelActivationRule
                 .Where(d =>
                     (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Locked == 0 || d.Locked == null)
+                    && d.Id == id)
+                .Where(d => (d.Locked == 0 || d.Locked == null)
                     && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)

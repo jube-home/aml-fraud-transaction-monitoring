@@ -28,70 +28,16 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 {
     public static class ModelSync
     {
-        public static async Task<ModelSyncResult> SyncAsync(ModelEngineHost engine, ModelScaffold scaffold,
+        public static Task<ModelSyncResult> SyncAsync(ModelEngineHost engine, ModelScaffold scaffold,
             TimeSpan? timeout = null, CancellationToken cancellationToken = default)
         {
-            var limit = timeout ?? TimeSpan.FromSeconds(180);
-            var started = DateTime.UtcNow;
-            var before = await SynchronisedDateAsync(scaffold.TenantRegistryId).ConfigureAwait(false);
-            var errorsBefore = await ErrorRowsAsync().ConfigureAwait(false);
+            return SyncAsync(engine, scaffold, false, timeout, cancellationToken);
+        }
 
-            var now = DateTime.UtcNow;
-            var scheduleDate = before is { } last && last < now ? last + (now - last) / 2 : now.AddSeconds(-5);
-
-            int scheduleId;
-
-            await using (var dbContext =
-                         DataConnectionDbContext.GetResilientDbContextDataConnection(ModelScaffold.ConnectionString,
-                             TestLog.NoOp))
-            {
-                scheduleId = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelSynchronisationSchedule
-                {
-                    CreatedDate = DateTime.UtcNow,
-                    ScheduleDate = scheduleDate,
-                    TenantRegistryId = scaffold.TenantRegistryId,
-                    CreatedUser = Fixture.Prefix
-                }, token: cancellationToken).ConfigureAwait(false);
-            }
-
-            scaffold.TrackSchedule(scheduleId);
-
-            while (true)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                var current = await SynchronisedDateAsync(scaffold.TenantRegistryId).ConfigureAwait(false);
-                var advanced = current != null && (before == null || current > before);
-                var model = engine.FindActiveModel(scaffold.ModelGuid);
-
-                var hasCallers = !scaffold.Options.CreateCallers || (model != null &&
-                                                                     model.Snapshot.Users
-                                                                         .Contains(scaffold.UserName));
-
-                if (advanced && model != null && hasCallers)
-                {
-                    return new ModelSyncResult(DateTime.UtcNow - started, current,
-                        await ErrorRowsAsync().ConfigureAwait(false) - errorsBefore, scheduleId);
-                }
-
-                if (DateTime.UtcNow - started > limit)
-                {
-                    throw new ModelSyncTimeoutException(
-                        $"Model synchronisation did not report within {limit.TotalSeconds:0}s. Waiting for the node status " +
-                        $"entry of tenant {scaffold.TenantRegistryId} on instance '{Dns.GetHostName()}' to move past " +
-                        $"{before?.ToString("O", CultureInfo.InvariantCulture) ?? "(none)"}; it is now {current?.ToString("O", CultureInfo.InvariantCulture) ?? "(none)"}. " +
-                        $"Schedule row {scheduleId} was inserted; {await PendingSchedulesAsync(scaffold.TenantRegistryId).ConfigureAwait(false)} " +
-                        $"schedule row(s) exist for the tenant. The engine {(model != null ? "holds" : "does not hold")} model " +
-                        $"{scaffold.ModelGuid}" +
-                        (model != null && scaffold.Options.CreateCallers
-                            ? $" and {(hasCallers ? "lists" : "does not list")} caller '{scaffold.UserName}'"
-                            : string.Empty) +
-                        $". {await ErrorRowsAsync().ConfigureAwait(false) - errorsBefore} synchronisation error row(s) were " +
-                        $"added meanwhile. Recent engine errors: {engine.RecentErrors(5)}");
-                }
-
-                await Task.Delay(100, cancellationToken).ConfigureAwait(false);
-            }
+        public static Task<ModelSyncResult> SyncFromNowAsync(ModelEngineHost engine, ModelScaffold scaffold,
+            TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+        {
+            return SyncAsync(engine, scaffold, true, timeout, cancellationToken);
         }
 
         public static async Task SettleAsync(int tenantRegistryId, TimeSpan? timeout = null,
@@ -162,6 +108,97 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 "SELECT count(*) FROM \"EntityAnalysisModelSynchronisationError\"", connection);
 
             return (long)(await command.ExecuteScalarAsync().ConfigureAwait(false)).Required();
+        }
+
+        private static async Task<ModelSyncResult> SyncAsync(ModelEngineHost engine, ModelScaffold scaffold,
+            bool fromNow, TimeSpan? timeout, CancellationToken cancellationToken)
+        {
+            var limit = timeout ?? TimeSpan.FromSeconds(180);
+            var started = DateTime.UtcNow;
+            var before = await SynchronisedDateAsync(scaffold.TenantRegistryId).ConfigureAwait(false);
+            var errorsBefore = await ErrorRowsAsync().ConfigureAwait(false);
+
+            var scheduledAfter = before;
+            var scheduleDate = ScheduleDateAfter(scheduledAfter);
+
+            var scheduleId = await ScheduleAsync(scaffold, scheduleDate, cancellationToken).ConfigureAwait(false);
+
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var current = await SynchronisedDateAsync(scaffold.TenantRegistryId).ConfigureAwait(false);
+                var advanced = fromNow
+                    ? current > started
+                    : current != null && (before == null || current > before);
+
+                if (fromNow && !advanced && current != scheduledAfter && current >= scheduleDate)
+                {
+                    scheduledAfter = current;
+                    scheduleDate = ScheduleDateAfter(scheduledAfter);
+                    scheduleId = await ScheduleAsync(scaffold, scheduleDate, cancellationToken).ConfigureAwait(false);
+                }
+
+                var model = engine.FindActiveModel(scaffold.ModelGuid);
+
+                var hasCallers = !scaffold.Options.CreateCallers || (model != null &&
+                                                                     model.Snapshot.Users
+                                                                         .Contains(scaffold.UserName));
+
+                if (advanced && model != null && hasCallers)
+                {
+                    return new ModelSyncResult(DateTime.UtcNow - started, current,
+                        await ErrorRowsAsync().ConfigureAwait(false) - errorsBefore, scheduleId);
+                }
+
+                if (DateTime.UtcNow - started > limit)
+                {
+                    throw new ModelSyncTimeoutException(
+                        $"Model synchronisation did not report within {limit.TotalSeconds:0}s. Waiting for the node status " +
+                        $"entry of tenant {scaffold.TenantRegistryId} on instance '{Dns.GetHostName()}' to move past " +
+                        $"{(fromNow ? started : before)?.ToString("O", CultureInfo.InvariantCulture) ?? "(none)"}{(fromNow ? ", when this wait began" : string.Empty)}; it is now {current?.ToString("O", CultureInfo.InvariantCulture) ?? "(none)"}. " +
+                        $"Schedule row {scheduleId} was inserted; {await PendingSchedulesAsync(scaffold.TenantRegistryId).ConfigureAwait(false)} " +
+                        $"schedule row(s) exist for the tenant. The engine {(model != null ? "holds" : "does not hold")} model " +
+                        $"{scaffold.ModelGuid}" +
+                        (model != null && scaffold.Options.CreateCallers
+                            ? $" and {(hasCallers ? "lists" : "does not list")} caller '{scaffold.UserName}'"
+                            : string.Empty) +
+                        $". {await ErrorRowsAsync().ConfigureAwait(false) - errorsBefore} synchronisation error row(s) were " +
+                        $"added meanwhile. Recent engine errors: {engine.RecentErrors(5)}");
+                }
+
+                await Task.Delay(100, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        private static DateTime ScheduleDateAfter(DateTime? synchronised)
+        {
+            var now = DateTime.UtcNow;
+
+            return synchronised is { } last && last < now ? last + (now - last) / 2 : now.AddSeconds(-5);
+        }
+
+        private static async Task<int> ScheduleAsync(ModelScaffold scaffold, DateTime scheduleDate,
+            CancellationToken cancellationToken)
+        {
+            int scheduleId;
+
+            await using (var dbContext =
+                         DataConnectionDbContext.GetResilientDbContextDataConnection(ModelScaffold.ConnectionString,
+                             TestLog.NoOp))
+            {
+                scheduleId = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelSynchronisationSchedule
+                {
+                    CreatedDate = DateTime.UtcNow,
+                    ScheduleDate = scheduleDate,
+                    TenantRegistryId = scaffold.TenantRegistryId,
+                    CreatedUser = Fixture.Prefix
+                }, token: cancellationToken).ConfigureAwait(false);
+            }
+
+            scaffold.TrackSchedule(scheduleId);
+
+            return scheduleId;
         }
 
         private static async Task<long> PendingSchedulesAsync(int tenantRegistryId)

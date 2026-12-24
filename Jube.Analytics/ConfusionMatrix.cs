@@ -33,7 +33,7 @@ namespace Jube.Analytics
                 double tp = TruePositives, fp = FalsePositives, tn = TrueNegatives, fn = FalseNegatives;
                 var denominator = Math.Sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn));
 
-                return denominator == 0 ? 0d : (tp * tn - fp * fn) / denominator;
+                return denominator is 0 ? 0d : (tp * tn - fp * fn) / denominator;
             }
         }
 
@@ -66,7 +66,7 @@ namespace Jube.Analytics
             var b2 = beta * beta;
             var denominator = (1d + b2) * TruePositives + b2 * FalseNegatives + FalsePositives;
 
-            return denominator == 0 ? 0d : (1d + b2) * TruePositives / denominator;
+            return denominator is 0 ? 0d : (1d + b2) * TruePositives / denominator;
         }
 
         public double ExpectedCost(CostMatrix costs)

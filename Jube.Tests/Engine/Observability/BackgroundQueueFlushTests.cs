@@ -348,7 +348,7 @@ namespace Jube.Test.Engine.Observability
                     await Task.Delay(250);
                 }
 
-                row.Should().NotBeNull("the flusher writes a row for every registered queue in each cycle");
+                (row is null).Should().BeFalse("the flusher writes a row for every registered queue in each cycle");
                 row!.Depth.Should().Be(3);
             }
             finally

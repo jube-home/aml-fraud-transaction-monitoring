@@ -131,7 +131,7 @@ namespace Jube.Test.Migrations
 
         private static string Catalogue()
         {
-            var path = Path.Combine(SqlScriptSteps.SolutionDirectory(), CataloguePath);
+            var path = Path.Join(SqlScriptSteps.SolutionDirectory(), CataloguePath);
 
             return File.ReadAllText(path);
         }

@@ -73,7 +73,7 @@ namespace Jube.Test.Convention
             RegexOptions.Compiled | RegexOptions.Singleline);
 
         private static IEnumerable<string> SoftDeletableTables() =>
-            Directory.EnumerateFiles(Path.Combine(SolutionRoot(), "Jube.Data", "Poco"), "*.cs")
+            Directory.EnumerateFiles(Path.Join(SolutionRoot(), "Jube.Data", "Poco"), "*.cs")
                 .Select(path => (Name: Path.GetFileNameWithoutExtension(path), Text: File.ReadAllText(path)))
                 .Where(f => !f.Name.EndsWith("Version", StringComparison.Ordinal)
                             && Regex.IsMatch(f.Text, "public\\s+Guid\\s+Guid\\s*\\{")
@@ -85,7 +85,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -97,7 +97,7 @@ namespace Jube.Test.Convention
         {
             var separator = Path.DirectorySeparatorChar;
 
-            return roots.SelectMany(root => Directory.EnumerateFiles(Path.Combine(SolutionRoot(), root), "*.cs",
+            return roots.SelectMany(root => Directory.EnumerateFiles(Path.Join(SolutionRoot(), root), "*.cs",
                     SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
                                                                       && !p.Contains(
@@ -187,7 +187,7 @@ namespace Jube.Test.Convention
         {
             foreach (var (name, reason) in byDesign)
             {
-                File.Exists(Path.Combine(SolutionRoot(), name)).Should().BeTrue("{0} must still exist", name);
+                File.Exists(Path.Join(SolutionRoot(), name)).Should().BeTrue("{0} must still exist", name);
                 reason.Should().NotBeNullOrWhiteSpace();
             }
         }

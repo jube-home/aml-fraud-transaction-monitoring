@@ -496,14 +496,14 @@ namespace Jube.Test.Process
         {
             var root = AppContext.BaseDirectory;
 
-            while (root is not null && !Directory.Exists(Path.Combine(root, "Jube.Service")))
+            while (root is not null && !Directory.Exists(Path.Join(root, "Jube.Service")))
             {
                 root = Path.GetDirectoryName(root);
             }
 
             root.Should().NotBeNull();
 
-            var callers = Directory.EnumerateFiles(Path.Combine(root!, "Jube.Service"), "*.cs",
+            var callers = Directory.EnumerateFiles(Path.Join(root!, "Jube.Service"), "*.cs",
                     SearchOption.AllDirectories)
                 .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                             && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))

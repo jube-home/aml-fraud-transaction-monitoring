@@ -155,7 +155,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 outcome = new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Cancelled,
                     AskJoobyBenchmarkStopCause.Cancelled, null);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Log.Error($"AskJoobyBenchmarkJob: run {instance.Guid} failed.", ex);
 

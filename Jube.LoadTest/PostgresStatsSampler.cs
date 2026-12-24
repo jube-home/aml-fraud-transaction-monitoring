@@ -111,7 +111,7 @@ namespace Jube.LoadTest
 
                 return (connections, txnPerSec, cacheHitPct, tempMiBPerSec, replicationLagSeconds, replicaCount);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 await Console.Error.WriteLineAsync($"postgres stats sampling failed: {ex.Message}")
                     .ConfigureAwait(false);

@@ -38,9 +38,8 @@ namespace Jube.Test.Charting.External
                 .Concat(DiagramInjectionTests.Diagrams(text))
                 .Concat(MoreInjectionTests.Charts(text));
 
-            foreach (var chart in charts)
+            foreach (var svg in charts.Select(chart => ExternalSamples.ToExternal(chart).Render()))
             {
-                var svg = ExternalSamples.ToExternal(chart).Render();
                 ExternalStyleTests.AssertExternalSafe(svg, false);
                 svg.Length.Should().BeLessThan(2_000_000);
             }

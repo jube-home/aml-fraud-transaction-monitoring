@@ -119,7 +119,7 @@ namespace Jube.ResilientRespConnection
                                 .ConfigureAwait(false);
                         }
                         // ReSharper disable once EmptyGeneralCatchClause
-                        catch (Exception)
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                         }
                     }
@@ -151,7 +151,7 @@ namespace Jube.ResilientRespConnection
                     Current.Multiplexer.GetSubscriber().Unsubscribe(subscription.Channel, subscription.Handler);
                 }
                 // ReSharper disable once EmptyGeneralCatchClause
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                 }
             }
@@ -175,7 +175,7 @@ namespace Jube.ResilientRespConnection
                             .UnsubscribeAsync(subscription.Channel, subscription.Handler).ConfigureAwait(false);
                     }
                     // ReSharper disable once EmptyGeneralCatchClause
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                     }
                 }

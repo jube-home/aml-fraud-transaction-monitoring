@@ -64,8 +64,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
             });
             AuditPipelineModel.Publish(model);
 
-            var context = await PipelineInvoke.InvokeAsync(model,
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)));
+            using var body = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body));
+            var context = await PipelineInvoke.InvokeAsync(model, body);
 
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             using var scope = new AssertionScope();
@@ -100,8 +100,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
             });
             AuditPipelineModel.Publish(model);
 
-            var context = await PipelineInvoke.InvokeAsync(model,
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)));
+            using var body = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body));
+            var context = await PipelineInvoke.InvokeAsync(model, body);
 
             using var scope = new AssertionScope();
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeTrue();

@@ -137,7 +137,7 @@ namespace Jube.UploadScan
                     ? new UploadScanVerdict(UploadScanOutcome.ScannerError)
                     : verdict;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 token.ThrowIfCancellationRequested();
 

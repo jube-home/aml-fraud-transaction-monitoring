@@ -139,10 +139,10 @@ namespace Jube.Test.Exhaustive
             var (_, recorder) = await RunAsync(TrainSupport.Settings(3));
 
             // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var trial in recorder.TrialInstances)
+            foreach (var rows in recorder.TrialInstances.Select(trial =>
+                         recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
+                             .ToList()))
             {
-                var rows = recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
-                    .ToList();
                 rows.Should().NotBeEmpty();
                 rows[^1].Finalisation.Should().Be(1);
                 var exploration = rows.Where(r => r.Finalisation == 0).ToList();
@@ -161,10 +161,10 @@ namespace Jube.Test.Exhaustive
             var (_, recorder) = await RunAsync(settings);
 
             // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var trial in recorder.TrialInstances)
+            foreach (var rows in recorder.TrialInstances.Select(trial =>
+                         recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
+                             .ToList()))
             {
-                var rows = recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
-                    .ToList();
 
                 rows[^2].TrialsSinceImprovement.Should().Be(settings.TopologySinceImprovementLimit - 1);
                 rows[^1].TrialsSinceImprovement.Should().Be(settings.TopologySinceImprovementLimit);
@@ -194,10 +194,11 @@ namespace Jube.Test.Exhaustive
             var trials = recorder.TrialInstances.Count;
             recorder.ModelsUpdates.Should().Equal(Enumerable.Range(1, trials));
             (recorder.Promoted.Count + recorder.ModelsSinceBestUpdates.Count).Should().Be(trials);
-            recorder.ModelsSinceBestUpdates.Should().OnlyContain(m => m >= 1);
+            recorder.ModelsSinceBestUpdates.All(m => m >= 1).Should().BeTrue();
 
             recorder.ModelsSinceBestUpdates.Zip(recorder.ModelsSinceBestUpdates.Skip(1),
-                (a, b) => b == a + 1 || b == 1).Should().OnlyContain(x => x);
+                    (a, b) => b == a + 1 || b == 1).All(x => x).Should()
+                .BeTrue("the count goes up by one or starts again at one");
         }
 
         [Fact]

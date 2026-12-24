@@ -109,7 +109,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 context.Services.Log.Info(
                     $"Graceful Cancellation TtlCounterAdministrationAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"TtlCounterAdministrationAsync: has produced an error {ex}");
             }
@@ -248,7 +248,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                 await cacheTtlCounterEntryRemovalBatchRepository
                                     .FinishAsync(cacheTtlCounterEntryRemovalBatch.Id).ConfigureAwait(false);
                             }
-                            catch (Exception ex)
+                            catch (Exception ex) when (ex is not OutOfMemoryException)
                             {
                                 run?.Failed(ex);
                                 entityAnalysisModel.Services.Log.Error(

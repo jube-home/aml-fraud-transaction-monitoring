@@ -35,12 +35,12 @@ namespace Jube.Test.DynamicEnvironment
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
 
-            var path = Path.Combine(directory.Required().FullName, "docs", "Concepts", "Retention", "index.md");
+            var path = Path.Join(directory.Required().FullName, "docs", "Concepts", "Retention", "index.md");
 
             return File.ReadAllLines(path).Select(line => row.Match(line)).Where(match => match.Success)
                 .ToDictionary(match => match.Groups["key"].Value, match => match.Groups["default"].Value,

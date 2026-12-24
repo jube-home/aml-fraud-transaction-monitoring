@@ -14,6 +14,7 @@
 namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text.RegularExpressions;
 
     public static partial class NotificationTokenization
@@ -23,10 +24,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
             var matches = TokenRegex().Matches(message);
             var returnList = new List<string>();
 
-            foreach (Match match in matches)
+            foreach (var value in matches.Select(match => match.Value.Remove(0, 2)))
             {
-                var key = match.Value.Remove(0, 2);
-                key = key.Remove(key.Length - 2, 2);
+                var key = value.Remove(value.Length - 2, 2);
                 returnList.Add(key);
             }
 

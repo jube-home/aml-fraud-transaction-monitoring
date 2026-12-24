@@ -68,12 +68,9 @@ namespace Jube.Schema.Fold.Catalogue
             }
 
             foreach (var relation in snapshot.Relations.OrderBy(r => r.Schema, StringComparer.Ordinal)
-                         .ThenBy(r => r.Name, StringComparer.Ordinal))
+                         .ThenBy(r => r.Name, StringComparer.Ordinal).Where(r => r.Comment != null))
             {
-                if (relation.Comment != null)
-                {
-                    Apply($"COMMENT ON TABLE {Name(relation.Schema, relation.Name)} IS {Literal(relation.Comment)}");
-                }
+                Apply($"COMMENT ON TABLE {Name(relation.Schema, relation.Name)} IS {Literal(relation.Comment!)}");
             }
 
             foreach (var column in snapshot.Columns.Where(c => c.Comment != null)

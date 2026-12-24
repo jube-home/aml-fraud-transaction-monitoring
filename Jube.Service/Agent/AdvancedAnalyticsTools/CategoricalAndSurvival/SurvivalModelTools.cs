@@ -91,33 +91,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
 
             var names = CategoricalGuards.Names(covariateNames, columns, "Covariate", nameof(covariateNames));
-            var keep = new List<int>();
-
-            for (var i = 0; i < covariates.Length; i++)
-            {
-                if (covariates[i] == null || covariates[i].Length != columns)
-                {
-                    throw new ArgumentException(
-                        $"Every row of covariates must have {columns} numbers; row {i} does not.", nameof(covariates));
-                }
-
-                if (double.IsInfinity(times[i]) || times[i] < 0d)
-                {
-                    throw new ArgumentException($"times must be finite and not negative; entry {i} is {times[i]}.",
-                        nameof(times));
-                }
-
-                if (covariates[i].Any(double.IsInfinity))
-                {
-                    throw new ArgumentException($"covariates must be finite; row {i} contains an infinite value.",
-                        nameof(covariates));
-                }
-
-                if (!double.IsNaN(times[i]) && covariates[i].All(v => !double.IsNaN(v)))
-                {
-                    keep.Add(i);
-                }
-            }
+            var keep = CompleteRowIndexes(covariates, times, columns);
 
             switch (keep.Count)
             {
@@ -772,6 +746,39 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 TotalEventsByType = [.. codes.Select(c => type.Count(v => v == c))],
                 SkippedRows = times.Length - keep.Length
             };
+        }
+
+        private static List<int> CompleteRowIndexes(double[][] covariates, double[] times, int columns)
+        {
+            var keep = new List<int>();
+
+            for (var i = 0; i < covariates.Length; i++)
+            {
+                if (covariates[i] == null || covariates[i].Length != columns)
+                {
+                    throw new ArgumentException(
+                        $"Every row of covariates must have {columns} numbers; row {i} does not.", nameof(covariates));
+                }
+
+                if (double.IsInfinity(times[i]) || times[i] < 0d)
+                {
+                    throw new ArgumentException($"times must be finite and not negative; entry {i} is {times[i]}.",
+                        nameof(times));
+                }
+
+                if (covariates[i].Any(double.IsInfinity))
+                {
+                    throw new ArgumentException($"covariates must be finite; row {i} contains an infinite value.",
+                        nameof(covariates));
+                }
+
+                if (!double.IsNaN(times[i]) && covariates[i].All(v => !double.IsNaN(v)))
+                {
+                    keep.Add(i);
+                }
+            }
+
+            return keep;
         }
 
         private static IncidenceRateGroupRow Row(string name, (int Subjects, int Events, double Time) group,

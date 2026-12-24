@@ -92,15 +92,13 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                     offenders.Add("registry " + r.Key);
                 }
 
-                foreach (var p in r.Parameters)
+                foreach (var p in r.Parameters.Where(q =>
+                             !parameters.TryGetValue(q.Key, out var pr) || pr.Guid != q.Guid || pr.Name != q.Name ||
+                             pr.Description != q.Description || pr.DataTypeId != q.DataTypeId ||
+                             pr.DefaultValue != q.DefaultValue || pr.Required != q.Required ||
+                             pr.DefaultVisualisationRegistryId != row?.Id))
                 {
-                    if (!parameters.TryGetValue(p.Key, out var pr) || pr.Guid != p.Guid || pr.Name != p.Name ||
-                        pr.Description != p.Description || pr.DataTypeId != p.DataTypeId ||
-                        pr.DefaultValue != p.DefaultValue || pr.Required != p.Required ||
-                        pr.DefaultVisualisationRegistryId != row?.Id)
-                    {
-                        offenders.Add("parameter " + p.Key);
-                    }
+                    offenders.Add("parameter " + p.Key);
                 }
 
                 foreach (var d in r.Datasources)

@@ -231,14 +231,13 @@ namespace Jube.Service.AskJoobyOpenCorporates
                 return Response();
             }
 
-            foreach (var entry in statementsElement.EnumerateArray())
+            foreach (var statementElement in statementsElement.EnumerateArray().Select(entry =>
+                         entry.TryGetProperty("control_statement", out var wrapped)
+                             ? wrapped
+                             : entry.TryGetProperty("statement", out var wrapped2)
+                                 ? wrapped2
+                                 : entry))
             {
-                var statementElement = entry.TryGetProperty("control_statement", out var wrapped)
-                    ? wrapped
-                    : entry.TryGetProperty("statement", out var wrapped2)
-                        ? wrapped2
-                        : entry;
-
                 statements.Add(ReadStatement(statementElement));
             }
 

@@ -32,7 +32,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
         public static OddsRatioResult Odds(double a, double b, double c, double d, double level, bool correct)
         {
-            var applied = correct && (a == 0d || b == 0d || c == 0d || d == 0d);
+            var applied = correct && (a is 0d || b is 0d || c is 0d || d is 0d);
 
             if (applied)
             {
@@ -68,7 +68,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             var exposedRisk = a / (a + b);
             var unexposedRisk = c / (c + d);
-            var applied = correct && (a == 0d || c == 0d);
+            var applied = correct && (a is 0d || c is 0d);
 
             if (applied)
             {
@@ -140,7 +140,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 PValue = double.IsNaN(statistic)
                     ? double.NaN
                     : 2d * CategoricalLibrary.NormalSurvival(Math.Abs(statistic)),
-                AttributableFractionAmongExposed = double.IsNaN(rr) || rr == 0d ? double.NaN : (rr - 1d) / rr,
+                AttributableFractionAmongExposed = double.IsNaN(rr) || rr is 0d ? double.NaN : (rr - 1d) / rr,
                 PopulationAttributableFraction = double.IsNaN(rr)
                     ? double.NaN
                     : exposedShare * (rr - 1d) / (1d + exposedShare * (rr - 1d)),

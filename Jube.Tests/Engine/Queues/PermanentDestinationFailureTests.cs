@@ -84,7 +84,7 @@ namespace Jube.Test.Engine.Queues
             {
                 await work.ProcessAsync(batch);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 failure = ex;
             }

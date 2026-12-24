@@ -306,23 +306,17 @@ namespace Svirfd.Store
             var providers = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (_, _, entries) in Lists4.Entries())
             {
-                foreach (var e in entries)
+                foreach (var e in entries.Where(e => e.Category is "vpn" or "tor" or "relay"))
                 {
-                    if (e.Category is "vpn" or "tor" or "relay")
-                    {
-                        providers.Add(e.Provider);
-                    }
+                    providers.Add(e.Provider);
                 }
             }
 
             foreach (var (_, _, entries) in Lists6.Entries())
             {
-                foreach (var e in entries)
+                foreach (var e in entries.Where(e => e.Category is "vpn" or "tor" or "relay"))
                 {
-                    if (e.Category is "vpn" or "tor" or "relay")
-                    {
-                        providers.Add(e.Provider);
-                    }
+                    providers.Add(e.Provider);
                 }
             }
 

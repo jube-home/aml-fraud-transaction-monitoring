@@ -203,7 +203,7 @@ namespace Jube.Test.AskJooby.Health
             turn.Text.Should().Contain("Final answer.");
             turn.StopReasonId.Should().Be(1);
 
-            turn.Health.Should().NotBeEmpty();
+            (turn.Health ?? []).Should().NotBeEmpty();
             var last = (turn.Health ?? [])[^1];
             last.Effort.Should().Be("Extreme");
             last.Reasons.Count(r => r.Code.StartsWith("Effort")).Should().BeGreaterThanOrEqualTo(2);

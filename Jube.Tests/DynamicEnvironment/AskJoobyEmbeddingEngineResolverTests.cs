@@ -106,9 +106,9 @@ namespace Jube.Test.DynamicEnvironment
         public void TheRuntimeAndTheBuildResolveTheEngineThroughThisOneFunctionAndNoSecondCopyOfTheRulesExists()
         {
             var root = CommittedCorpus.RepositoryRoot();
-            var startup = File.ReadAllText(Path.Combine(root, "Jube.App", "Startup.cs"));
-            var build = File.ReadAllText(Path.Combine(root, "Jube.App", "Rag", "RagGeneration.cs"));
-            var task = File.ReadAllText(Path.Combine(root, "Jube.Service", "Query", "RagCorpusSync",
+            var startup = File.ReadAllText(Path.Join(root, "Jube.App", "Startup.cs"));
+            var build = File.ReadAllText(Path.Join(root, "Jube.App", "Rag", "RagGeneration.cs"));
+            var task = File.ReadAllText(Path.Join(root, "Jube.Service", "Query", "RagCorpusSync",
                 "RagCorpusSyncJobs.cs"));
 
             startup.Should().Contain("AskJoobyEmbeddingEngineResolver.Resolve(dynamicEnvironment)");

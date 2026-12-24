@@ -29,7 +29,7 @@ namespace Jube.Test.Rag
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Jube.Rag")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "Jube.Rag")))
             {
                 directory = directory.Parent;
             }
@@ -39,7 +39,7 @@ namespace Jube.Test.Rag
 
         private static Dictionary<string, string?> Load()
         {
-            var snapshot = RagCorpusReader.Load(Path.Combine(RepositoryRoot(), "Jube.App", "Rag", "Corpus"));
+            var snapshot = RagCorpusReader.Load(Path.Join(RepositoryRoot(), "Jube.App", "Rag", "Corpus"));
 
             return snapshot.Entries.ToDictionary(e => e.Hash, string? (e) => e.SourceFile, StringComparer.Ordinal);
         }

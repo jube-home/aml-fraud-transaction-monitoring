@@ -45,7 +45,7 @@ namespace Jube.Engine.CaseEscalation
                 var source = rule.Source;
                 var target = rule.Target;
 
-                if (target == null || !(target.Priority < source.Priority))
+                if (target == null || (target.Priority < source.Priority) is false)
                 {
                     skipped++;
                     log.Warn($"Case Escalation: status {source.Name} (id {source.Id}) has an escalation target that " +

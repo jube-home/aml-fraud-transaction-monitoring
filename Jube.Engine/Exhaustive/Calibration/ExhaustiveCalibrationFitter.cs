@@ -359,7 +359,7 @@ namespace Jube.Engine.Exhaustive.Calibration
 
             var testPositives = testLabels.Sum();
 
-            if (!baseRate.HasValue || testPositives <= 0 || testPositives >= testLabels.Length)
+            if (baseRate is not { } baseRateValue || testPositives <= 0 || testPositives >= testLabels.Length)
             {
                 return quality;
             }
@@ -367,15 +367,15 @@ namespace Jube.Engine.Exhaustive.Calibration
             var testPrior = testPositives / (double)testLabels.Length;
 
             var weights = testLabels.Select(l => l == 1
-                ? baseRate.Value / testPrior
-                : (1 - baseRate.Value) / (1 - testPrior)).ToArray();
+                ? baseRateValue / testPrior
+                : (1 - baseRateValue) / (1 - testPrior)).ToArray();
 
-            var shifted = PriorShift.Apply(apply(testScores), calibrationPrior, baseRate.Value);
+            var shifted = PriorShift.Apply(apply(testScores), calibrationPrior, baseRateValue);
             var raw = Clamp(testScores);
 
             quality.TestAtBaseRate = new BaseRateQuality
             {
-                BaseRate = baseRate.Value,
+                BaseRate = baseRateValue,
                 Brier =
                 {
                     Raw = Finite(BinaryMetrics.BrierScore(raw, testLabels, weights)),

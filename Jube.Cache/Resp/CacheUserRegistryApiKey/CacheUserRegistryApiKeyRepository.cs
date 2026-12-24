@@ -60,7 +60,7 @@ namespace Jube.Cache.Resp.CacheUserRegistryApiKey
                         RedisChannel.Pattern($"UserRegistryApiKeySet:{Dns.GetHostName()}")
                         , new RedisValue(apiKeyHash));
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -77,7 +77,7 @@ namespace Jube.Cache.Resp.CacheUserRegistryApiKey
                         RedisChannel.Pattern($"UserRegistryApiKeyRemove:{Dns.GetHostName()}")
                         , new RedisValue(apiKeyHash));
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }

@@ -26,12 +26,12 @@ namespace Jube.Test.Engine
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.Engine", "Engine.cs")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.Engine", "Engine.cs")))
             {
                 directory = directory.Parent;
             }
 
-            return File.ReadAllText(Path.Combine(directory!.FullName, "Jube.Engine", "Engine.cs"));
+            return File.ReadAllText(Path.Join(directory!.FullName, "Jube.Engine", "Engine.cs"));
         }
 
         private static string SettingGating(string method)

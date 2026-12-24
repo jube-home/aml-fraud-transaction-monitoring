@@ -190,12 +190,10 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
         {
             DateTime? latest = null;
 
-            foreach (var candidate in candidates)
+            foreach (var candidate in candidates.Where(candidate =>
+                         candidate.HasValue && (latest == null || candidate.Value > latest.Value)))
             {
-                if (candidate.HasValue && (latest == null || candidate.Value > latest.Value))
-                {
-                    latest = candidate;
-                }
+                latest = candidate;
             }
 
             return latest;
@@ -205,12 +203,10 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
         {
             DateTime? earliest = null;
 
-            foreach (var candidate in candidates)
+            foreach (var candidate in candidates.Where(candidate =>
+                         candidate.HasValue && (earliest == null || candidate.Value < earliest.Value)))
             {
-                if (candidate.HasValue && (earliest == null || candidate.Value < earliest.Value))
-                {
-                    earliest = candidate;
-                }
+                earliest = candidate;
             }
 
             return earliest;

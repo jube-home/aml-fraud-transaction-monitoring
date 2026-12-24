@@ -53,10 +53,8 @@ namespace Jube.Cache.Resp
                                 flags: CommandFlags.PreferReplica
                             ).ConfigureAwait(false);
 
-                        foreach (var expiredMember in expiredMembers)
+                        foreach (var parts in expiredMembers.Select(expiredMember => ((string)expiredMember.Element)?.Split(':', 2)))
                         {
-                            var parts = ((string)expiredMember.Element)?.Split(':', 2);
-
                             if (parts is not { Length: 2 } || !long.TryParse(parts[0], out var entryTimestamp))
                             {
                                 continue;
@@ -86,7 +84,7 @@ namespace Jube.Cache.Resp
                             });
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }
@@ -127,7 +125,7 @@ namespace Jube.Cache.Resp
 
                         return sum;
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
 
@@ -161,7 +159,7 @@ namespace Jube.Cache.Resp
                             referenceDateTimestamp)
                     ).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -195,7 +193,7 @@ namespace Jube.Cache.Resp
                             expiryIndexMember)
                     ).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }

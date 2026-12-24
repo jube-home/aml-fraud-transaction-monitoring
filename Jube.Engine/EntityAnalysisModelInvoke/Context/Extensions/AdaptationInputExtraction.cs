@@ -61,9 +61,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             switch (processingTypeId)
             {
                 case 1:
-                    if (payload.Payload.ContainsKey(cleanName))
+                    if (payload.Payload.TryGetValue(cleanName, out var payloadValue))
                     {
-                        value = PayloadNumber(payload.Payload[cleanName]);
+                        value = PayloadNumber(payloadValue);
 
                         return true;
                     }

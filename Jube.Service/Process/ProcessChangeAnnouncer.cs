@@ -167,7 +167,7 @@ namespace Jube.Service.Process
             {
                 run.Skipped();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 log?.Warn($"ProcessChange: a settled change announcement failed ({ex.GetType().Name}).");
@@ -206,7 +206,7 @@ namespace Jube.Service.Process
             {
                 run.Skipped();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 log?.Warn($"{area}: a coalesced change announcement failed ({ex.GetType().Name}).");

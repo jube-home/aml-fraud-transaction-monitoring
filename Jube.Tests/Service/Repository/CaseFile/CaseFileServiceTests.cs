@@ -376,8 +376,9 @@ namespace Jube.Test.Service.Repository.CaseFile
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            using var stream = new System.IO.MemoryStream(bytes);
             var act = () => service.UploadAsync(
-                [new UploadedFileContent(new System.IO.MemoryStream(bytes), name, "application/pdf", bytes.Length)],
+                [new UploadedFileContent(stream, name, "application/pdf", bytes.Length)],
                 "account", "value", caseId);
 
             var thrown = (await act.Should().ThrowAsync<DtoValidationException>()).Which;

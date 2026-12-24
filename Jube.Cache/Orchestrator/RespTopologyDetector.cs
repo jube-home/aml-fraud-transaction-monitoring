@@ -47,7 +47,7 @@ namespace Jube.Cache.Orchestrator
             return flavours.Count switch
             {
                 0 => Idle(RespOrchestratorTopologyKind.Unknown, RespTopologyConcern.NoRecognisedNode),
-                1 => ForFlavour(flavours[0], facts.ConfiguredEndpointCount, nodes),
+                1 => ForFlavour(flavours[0], facts?.ConfiguredEndpointCount ?? 0, nodes),
                 _ => Idle(RespOrchestratorTopologyKind.Unknown, RespTopologyConcern.MixedFlavours)
             };
         }

@@ -121,7 +121,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/Instances: 500 user={user}", e);
 
@@ -186,7 +186,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}: 500 user={user}", e);
 
@@ -243,7 +243,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/History: 500 user={user}", e);
 
@@ -327,7 +327,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"PUT {Base}: 500 user={user}", e);
 

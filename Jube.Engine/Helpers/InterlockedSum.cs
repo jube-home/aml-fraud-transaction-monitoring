@@ -25,8 +25,7 @@ namespace Jube.Engine.Helpers
             {
                 var previous = Interlocked.CompareExchange(ref location, initial + value, initial);
 
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (previous == initial)
+                if (previous.Equals(initial))
                 {
                     return;
                 }

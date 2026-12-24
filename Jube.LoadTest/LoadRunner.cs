@@ -104,7 +104,7 @@ namespace Jube.LoadTest
                 {
                     await WriteTpsEstimatesAsync(writerToken);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await Console.Error.WriteLineAsync(ex.ToString());
                 }
@@ -116,7 +116,7 @@ namespace Jube.LoadTest
                 {
                     await SampleStatsAsync(writerToken);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await Console.Error.WriteLineAsync(ex.ToString());
                 }
@@ -128,7 +128,7 @@ namespace Jube.LoadTest
                 {
                     await WriteResponseSampleAsync();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await Console.Error.WriteLineAsync(ex.ToString());
                 }
@@ -274,7 +274,7 @@ namespace Jube.LoadTest
                         new ResponseSample(DateTime.Now, txnId, accountId, elapsedMs, implicitTimedOut));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Interlocked.Increment(ref errors);
                 await Console.Error.WriteLineAsync(ex.ToString());
@@ -293,14 +293,14 @@ namespace Jube.LoadTest
                 Encoding.UTF8,
                 "application/json");
 
-            var request = new HttpRequestMessage
+            using var request = new HttpRequestMessage
             {
                 Method = HttpMethod.Post,
                 RequestUri = uri,
                 Content = stringContent
             };
 
-            var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
 
             if (response.StatusCode == HttpStatusCode.Conflict)
             {

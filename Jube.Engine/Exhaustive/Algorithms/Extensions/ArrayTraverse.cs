@@ -19,8 +19,8 @@ namespace Jube.Engine.Exhaustive.Algorithms
 {
     internal class ArrayTraverse
     {
-        private int[] maxLengths;
-        public int[] Position;
+        private readonly int[] maxLengths;
+        public readonly int[] Position;
 
         public ArrayTraverse(Array array)
         {

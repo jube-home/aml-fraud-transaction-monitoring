@@ -169,12 +169,10 @@ namespace Jube.Charting.Diagrams
             var size = new int[n];
             Array.Fill(size, 1);
 
-            foreach (var i in Enumerable.Range(0, n).OrderByDescending(i => depth[i]).ThenBy(i => i))
+            foreach (var i in Enumerable.Range(0, n).OrderByDescending(i => depth[i]).ThenBy(i => i)
+                         .Where(i => parent[i] >= 0))
             {
-                if (parent[i] >= 0)
-                {
-                    size[parent[i]] += size[i];
-                }
+                size[parent[i]] += size[i];
             }
 
             return size;

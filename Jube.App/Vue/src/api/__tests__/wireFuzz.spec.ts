@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { encode } from '@msgpack/msgpack'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   decodeColumnarJson,

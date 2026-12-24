@@ -115,7 +115,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             }
 
             if (standardDeviations == null || standardDeviations.Length != states ||
-                standardDeviations.Any(x => !(x > 0) || double.IsInfinity(x)))
+                standardDeviations.Any(x => x is not > 0 || double.IsInfinity(x)))
             {
                 throw new ArgumentException(
                     $"standardDeviations must contain {states} numbers above 0, one per hidden state.",
@@ -634,7 +634,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var all = sequences.SelectMany(s => s).OrderBy(x => x).ToArray();
             var pooledSd = PooledStandardDeviation(sequences);
 
-            if (!(pooledSd > 0))
+            if (pooledSd is not > 0)
             {
                 throw new ArgumentException(
                     "The training values are all identical, so regimes cannot be separated. Supply a series with variation.",
@@ -824,7 +824,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var mean = TimeSeriesGuard.Mean(all);
             var sd = Math.Sqrt(all.Sum(x => (x - mean) * (x - mean)) / all.Length);
 
-            if (!(sd > 0))
+            if (sd is not > 0)
             {
                 throw new ArgumentException(
                     "The training values are all identical, so regimes cannot be separated. Supply a series with variation.",

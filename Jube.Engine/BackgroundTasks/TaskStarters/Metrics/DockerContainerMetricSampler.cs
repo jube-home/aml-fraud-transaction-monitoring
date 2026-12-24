@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Poco;
@@ -118,10 +119,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             long total = 0;
             var any = false;
 
-            foreach (var network in networks.Properties())
+            foreach (var value in networks.Properties().Select(network => (long?)network.Value[field]))
             {
-                var value = (long?)network.Value[field];
-
                 if (!value.HasValue)
                 {
                     continue;

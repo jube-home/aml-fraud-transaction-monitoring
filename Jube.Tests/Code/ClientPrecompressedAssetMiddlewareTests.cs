@@ -41,16 +41,16 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
 
     private static readonly string script = string.Concat(Enumerable.Repeat("function f(){return 'jube';}\n", 600));
 
-    private readonly string root = Path.Combine(Path.GetTempPath(), "jube-pre-" + Guid.NewGuid().ToString("N"));
+    private readonly string root = Path.Join(Path.GetTempPath(), "jube-pre-" + Guid.NewGuid().ToString("N"));
 
     public ClientPrecompressedAssetMiddlewareTests()
     {
-        Directory.CreateDirectory(Path.Combine(root, "assets"));
-        Directory.CreateDirectory(Path.Combine(root, "css"));
-        File.WriteAllText(Path.Combine(root, "build-id.txt"), "300");
-        File.WriteAllText(Path.Combine(root, "assets/index-AbCdEf12.js"), script);
-        File.WriteAllText(Path.Combine(root, "css/site.css"), script);
-        File.WriteAllBytes(Path.Combine(root, "assets/font-AbCdEf12.woff2"), new byte[4096]);
+        Directory.CreateDirectory(Path.Join(root, "assets"));
+        Directory.CreateDirectory(Path.Join(root, "css"));
+        File.WriteAllText(Path.Join(root, "build-id.txt"), "300");
+        File.WriteAllText(Path.Join(root, "assets/index-AbCdEf12.js"), script);
+        File.WriteAllText(Path.Join(root, "css/site.css"), script);
+        File.WriteAllBytes(Path.Join(root, "assets/font-AbCdEf12.woff2"), new byte[4096]);
     }
 
     public void Dispose()
@@ -99,7 +99,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? acceptEncoding,
         Action<HttpRequestMessage>? configure = null, HttpMethod? method = null)
     {
-        var request = new HttpRequestMessage(method ?? HttpMethod.Get, path);
+        using var request = new HttpRequestMessage(method ?? HttpMethod.Get, path);
 
         if (acceptEncoding != null)
         {

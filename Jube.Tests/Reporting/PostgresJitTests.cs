@@ -34,7 +34,9 @@ namespace Jube.Test.Reporting
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
             await TransientStep.OpenAsync(connection);
 
-            return (string)(await new NpgsqlCommand("show jit", connection).ExecuteScalarAsync())!;
+            await using var command = new NpgsqlCommand("show jit", connection);
+
+            return (string)(await command.ExecuteScalarAsync())!;
         }
 
         private static async Task<string> ShowJitAsync(Postgres postgres)

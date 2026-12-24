@@ -147,7 +147,7 @@ namespace Jube.Test.Service.Repository.UserRegistry
 
                     return new RaceAttempt(saved.Id, null);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     return new RaceAttempt(null, ex);
                 }

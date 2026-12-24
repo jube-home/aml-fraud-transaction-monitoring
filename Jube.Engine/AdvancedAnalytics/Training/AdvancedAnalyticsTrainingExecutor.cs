@@ -148,7 +148,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 await runs.UpdateStatusAsync(runId, status, error, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"AdvancedAnalyticsTrainingExecutor: could not record {status} for run {runId}", ex);
             }
@@ -342,7 +342,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 await Recorder.MarkSelectedAsync(trialId, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"AdvancedAnalyticsTrainingExecutor: could not select trial {trialId} of run {run.Id}", ex);
             }
@@ -372,7 +372,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 await Recorder.CompleteTrialAsync(trialId, status, score, error, CancellationToken.None)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"AdvancedAnalyticsTrainingExecutor: could not record trial {trialId} as {status}", ex);
             }
@@ -458,10 +458,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 double? minimum = null;
                 double? maximum = null;
 
-                foreach (var row in result.TrainRows)
+                foreach (var value in result.TrainRows.Select(row => inputs[row][j]))
                 {
-                    var value = inputs[row][j];
-
                     if (!double.IsFinite(value))
                     {
                         continue;

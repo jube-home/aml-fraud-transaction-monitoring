@@ -32,7 +32,7 @@ namespace Jube.Test.App.Wire
 
         private static string Temporary()
         {
-            return Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            return Path.Join(Path.GetTempPath(), Path.GetRandomFileName());
         }
 
         [Theory]
@@ -52,17 +52,17 @@ namespace Jube.Test.App.Wire
             try
             {
                 var first = Run("--wire-generate", directory);
-                var stamp = File.GetLastWriteTimeUtc(Path.Combine(directory, WireTypeScriptGenerator.DecodersFile));
+                var stamp = File.GetLastWriteTimeUtc(Path.Join(directory, WireTypeScriptGenerator.DecodersFile));
 
                 first.Code.Should().Be(0);
                 first.Output.Should().ContainSingle().Which.Should().Contain("wrote");
-                File.Exists(Path.Combine(directory, WireTypeScriptGenerator.TypesFile)).Should().BeTrue();
+                File.Exists(Path.Join(directory, WireTypeScriptGenerator.TypesFile)).Should().BeTrue();
 
                 var second = Run("--wire-generate", directory);
 
                 second.Code.Should().Be(0);
                 second.Output.Should().ContainSingle().Which.Should().Contain("already current");
-                File.GetLastWriteTimeUtc(Path.Combine(directory, WireTypeScriptGenerator.DecodersFile))
+                File.GetLastWriteTimeUtc(Path.Join(directory, WireTypeScriptGenerator.DecodersFile))
                     .Should().Be(stamp);
             }
             finally
@@ -85,7 +85,7 @@ namespace Jube.Test.App.Wire
 
                 Run("--wire-check", directory).Code.Should().Be(0);
 
-                File.AppendAllText(Path.Combine(directory, WireTypeScriptGenerator.DecodersFile), "// edited\n");
+                File.AppendAllText(Path.Join(directory, WireTypeScriptGenerator.DecodersFile), "// edited\n");
 
                 var stale = Run("--wire-check", directory);
 

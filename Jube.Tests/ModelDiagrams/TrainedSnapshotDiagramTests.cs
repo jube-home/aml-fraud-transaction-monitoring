@@ -164,7 +164,7 @@ namespace Jube.Test.ModelDiagrams
             {
                 Directory.CreateDirectory(directory);
 
-                File.WriteAllText(Path.Combine(directory, ModelDiagramFixtures.SnapshotFixtureName(kind) + ".json"),
+                File.WriteAllText(Path.Join(directory, ModelDiagramFixtures.SnapshotFixtureName(kind) + ".json"),
                     json);
             }
 

@@ -213,7 +213,7 @@ namespace Jube.Migrations.Branches
 
                     CorrectWrongGuidFormatInThePayloadCountHashSet(splits);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Could not migrate key {key} for exception {ex}.");
                 }
@@ -232,7 +232,7 @@ namespace Jube.Migrations.Branches
                 {
                     RenameHashKeyForCorrectGuidFormat(hashEntry, redisKeyPayloadCount);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"PayloadCount key migration caused error for hashEntry {hashEntry.Name}: {ex.Message}");
                 }
@@ -288,7 +288,7 @@ namespace Jube.Migrations.Branches
                     MigrateHashKeyValueFromDictionaryToEnvelopeOfDictionaryNoBoxing(messagePackSerializerOptionsOld,
                         messagePackSerializerOptionsNew, hashEntry, key);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Payload value migration caused for for hashEntry {hashEntry.Name}: {ex.Message}");
                 }
@@ -311,7 +311,7 @@ namespace Jube.Migrations.Branches
         private static byte[] SerializeToMessagePackFormatForEnvelopeDictionaryNoBoxing(
             MessagePackSerializerOptions messagePackSerializerOptions, Dictionary<string, object> oldKeyValuePairs)
         {
-            var ms = new MemoryStream();
+            using var ms = new MemoryStream();
 
             MessagePackSerializer.Serialize(ms, MapToEnvelopeForDictionaryNoBoxing(oldKeyValuePairs),
                 messagePackSerializerOptions);

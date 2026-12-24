@@ -393,15 +393,15 @@ namespace Jube.Cache.Orchestrator
 
         private static long? MaximumLag(RespNodeObservation primary, IReadOnlyList<RespNodeObservation> replicas)
         {
-            if (primary?.ReplicationOffset == null)
+            if (primary?.ReplicationOffset is not { } primaryOffset)
             {
                 return null;
             }
 
             return replicas
-                .Where(replica => replica.ReplicationOffset != null)
-                .Select(replica =>
-                    (long?)Math.Max(0, primary.ReplicationOffset.Value - replica.ReplicationOffset!.Value))
+                .Select(replica => replica.ReplicationOffset)
+                .OfType<long>()
+                .Select(replicaOffset => (long?)Math.Max(0, primaryOffset - replicaOffset))
                 .Max();
         }
 

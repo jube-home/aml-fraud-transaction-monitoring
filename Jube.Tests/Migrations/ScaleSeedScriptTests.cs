@@ -112,7 +112,7 @@ namespace Jube.Test.Migrations
 
         private async Task RunSeedAsync()
         {
-            var script = await File.ReadAllTextAsync(Path.Combine(SqlScriptSteps.SolutionDirectory(), SeedPath));
+            var script = await File.ReadAllTextAsync(Path.Join(SqlScriptSteps.SolutionDirectory(), SeedPath));
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
             await TransientStep.OpenAsync(connection);
@@ -223,7 +223,7 @@ namespace Jube.Test.Migrations
 
             await RunSeedAsync();
 
-            var lines = (await File.ReadAllTextAsync(Path.Combine(SqlScriptSteps.SolutionDirectory(), BenchmarkPath)))
+            var lines = (await File.ReadAllTextAsync(Path.Join(SqlScriptSteps.SolutionDirectory(), BenchmarkPath)))
                 .Split('\n');
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
@@ -233,10 +233,8 @@ namespace Jube.Test.Migrations
             var statements = new List<string>();
             var pending = new List<string>();
 
-            foreach (var raw in lines)
+            foreach (var line in lines.Select(raw => raw.TrimEnd('\r')))
             {
-                var line = raw.TrimEnd('\r');
-
                 if (string.IsNullOrWhiteSpace(line) || line.StartsWith("--", StringComparison.Ordinal)
                                                     || line.StartsWith("\\echo", StringComparison.Ordinal)
                                                     || line.StartsWith("\\set", StringComparison.Ordinal))

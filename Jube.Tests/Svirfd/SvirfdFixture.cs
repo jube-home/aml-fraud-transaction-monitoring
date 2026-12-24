@@ -24,7 +24,7 @@ namespace Jube.Test.Svirfd
 {
     public static class SvirfdFixture
     {
-        public static string Directory => Path.Combine(AppContext.BaseDirectory, "Svirfd", "Fixtures");
+        public static string Directory => Path.Join(AppContext.BaseDirectory, "Svirfd", "Fixtures");
 
         public static SvirfdSettings DirectorySettings => new()
         {

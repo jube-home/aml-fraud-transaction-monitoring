@@ -87,7 +87,7 @@ namespace Jube.Schema.Writing
                 }
             }
 
-            RemoveEmptyDirectories(Path.Combine(root, PagePath.Root.Replace('/', Path.DirectorySeparatorChar)));
+            RemoveEmptyDirectories(Path.Join(root, PagePath.Root.Replace('/', Path.DirectorySeparatorChar)));
 
             return new SchemaWriteReport(written, deleted, unchanged, kept);
         }
@@ -111,7 +111,7 @@ namespace Jube.Schema.Writing
 
         public static IReadOnlyList<string> ExistingPages(string root)
         {
-            var directory = Path.Combine(root, PagePath.Root.Replace('/', Path.DirectorySeparatorChar));
+            var directory = Path.Join(root, PagePath.Root.Replace('/', Path.DirectorySeparatorChar));
 
             return !Directory.Exists(directory)
                 ? []
@@ -125,7 +125,7 @@ namespace Jube.Schema.Writing
 
         private static string FullPath(string root, string relative)
         {
-            return Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+            return Path.Join(root, relative.Replace('/', Path.DirectorySeparatorChar));
         }
 
         private static void RemoveEmptyDirectories(string directory)

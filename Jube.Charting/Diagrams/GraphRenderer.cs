@@ -497,9 +497,8 @@ namespace Jube.Charting.Diagrams
             var x = p.X + p.Width / 2 - 4;
             var y = p.Y - p.Height / 2 + 2;
 
-            foreach (var badge in badges.Take(4))
+            foreach (var text in badges.Take(4).Select(badge => TextMetrics.Truncate(BadgeText(badge), 40, 9, true)))
             {
-                var text = TextMetrics.Truncate(BadgeText(badge), 40, 9, true);
                 var width = Math.Max(14, TextMetrics.Width(text, 9, true) + 8);
 
                 w.Empty("rect", ("class", "nb"), ("x", Num.F(x)), ("y", Num.F(y - 7)), ("width", Num.F(width)),

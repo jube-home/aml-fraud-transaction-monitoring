@@ -55,7 +55,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 await enumerator.DisposeAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"{logContext}: an abandoned run did not close cleanly", ex);
             }

@@ -35,12 +35,12 @@ namespace Jube.Test.Convention
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
             while (directory != null &&
-                   !File.Exists(Path.Combine(directory.FullName, "Jube.Tests", "Jube.Tests.csproj")))
+                   !File.Exists(Path.Join(directory.FullName, "Jube.Tests", "Jube.Tests.csproj")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "Jube.Tests");
+            return Path.Join(directory.Required().FullName, "Jube.Tests");
         }
 
         private static IEnumerable<string> SourceFiles()

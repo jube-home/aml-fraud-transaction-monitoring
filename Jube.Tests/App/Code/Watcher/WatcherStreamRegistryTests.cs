@@ -31,9 +31,12 @@ namespace Jube.Test.App.Code.Watcher
         public void DispatchReachesOnlyTheConnectionsOfThatTenant()
         {
             var registry = NewRegistry();
-            var tenantOne = registry.Track("a", "alice", "1", 1, new CancellationTokenSource());
-            var tenantOneToo = registry.Track("b", "bob", "1", 1, new CancellationTokenSource());
-            var tenantTwo = registry.Track("c", "carol", "1", 2, new CancellationTokenSource());
+            using var tenantOneSource = new CancellationTokenSource();
+            using var tenantOneTooSource = new CancellationTokenSource();
+            using var tenantTwoSource = new CancellationTokenSource();
+            var tenantOne = registry.Track("a", "alice", "1", 1, tenantOneSource);
+            var tenantOneToo = registry.Track("b", "bob", "1", 1, tenantOneTooSource);
+            var tenantTwo = registry.Track("c", "carol", "1", 2, tenantTwoSource);
 
             registry.Dispatch(1, "one");
 
@@ -48,7 +51,8 @@ namespace Jube.Test.App.Code.Watcher
         public void DispatchToATenantWithNoConnectionsIsANoOpAndARemovedConnectionReceivesNothing()
         {
             var registry = NewRegistry();
-            var channel = registry.Track("a", "alice", "1", 1, new CancellationTokenSource());
+            using var source = new CancellationTokenSource();
+            var channel = registry.Track("a", "alice", "1", 1, source);
 
             registry.Dispatch(99, "nobody");
             registry.Remove("a");
@@ -62,7 +66,8 @@ namespace Jube.Test.App.Code.Watcher
         public void ASlowClientLosesTheOldestMessagesAndNeverBlocksTheDispatcher()
         {
             var registry = NewRegistry();
-            var channel = registry.Track("a", "alice", "1", 1, new CancellationTokenSource());
+            using var source = new CancellationTokenSource();
+            var channel = registry.Track("a", "alice", "1", 1, source);
 
             for (var index = 0; index < 300; index++)
             {
@@ -79,15 +84,15 @@ namespace Jube.Test.App.Code.Watcher
             }
 
             received.Should().Be(256);
-            last.Should().Be("299");
+            (last ?? string.Empty).Should().Be("299");
         }
 
         [Fact]
         public void AbortingAUserCancelsOnlyThatUsersStreamsAndMarksThemRevoked()
         {
             var registry = NewRegistry();
-            var aliceSource = new CancellationTokenSource();
-            var bobSource = new CancellationTokenSource();
+            using var aliceSource = new CancellationTokenSource();
+            using var bobSource = new CancellationTokenSource();
 
             registry.Track("a", "alice", "1", 1, aliceSource);
             registry.Track("b", "bob", "1", 1, bobSource);

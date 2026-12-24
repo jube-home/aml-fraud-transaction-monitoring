@@ -543,10 +543,8 @@ namespace Jube.Data.Reporting
                 yield return field;
             }
 
-            foreach (var oneof in oneofs)
+            foreach (var set in oneofs.Select(oneof => oneof.Accessor.GetCaseFieldDescriptor(message)))
             {
-                var set = oneof.Accessor.GetCaseFieldDescriptor(message);
-
                 if (set is { FieldType: FieldType.Message })
                 {
                     yield return set;

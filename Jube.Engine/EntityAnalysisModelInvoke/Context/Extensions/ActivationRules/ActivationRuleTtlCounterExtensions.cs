@@ -56,8 +56,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.TraceLog(
                     $"has matched the name in the activation rule to the TTL counters loaded for {context.EntityAnalysisModel.Instance.Name} in model id {value.Instance.Id}.");
 
-                if (!context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(foundTtlCounter
-                        .TtlCounterDataName))
+                if (!context.EntityAnalysisModelInstanceEntryPayload.Payload.TryGetValue(foundTtlCounter
+                        .TtlCounterDataName, out var ttlCounterPayloadValue))
                 {
                     context.TraceLog(
                         $"could not find a value for TTL counter name {foundTtlCounter.Name}.");
@@ -66,7 +66,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 }
 
                 context.TraceLog(
-                    $"found a value for TTL counter name {foundTtlCounter.Name} as {context.EntityAnalysisModelInstanceEntryPayload.Payload[foundTtlCounter.TtlCounterDataName]}.");
+                    $"found a value for TTL counter name {foundTtlCounter.Name} as {ttlCounterPayloadValue}.");
 
                 if (!value.Flags.EnableTtlCounter)
                 {

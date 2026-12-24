@@ -56,8 +56,8 @@ namespace Jube.Schema.Rendering
                 .ToDictionary(x => x.Name, x => x.Title, StringComparer.Ordinal);
 
             var crossing = relationships
-                .Where(r => areaOf.ContainsKey(r.ChildTable) && areaOf.ContainsKey(r.ParentTable) &&
-                            areaOf[r.ChildTable] != areaOf[r.ParentTable])
+                .Where(r => areaOf.TryGetValue(r.ChildTable, out var childArea) &&
+                            areaOf.TryGetValue(r.ParentTable, out var parentArea) && childArea != parentArea)
                 .GroupBy(r => (Child: areaOf[r.ChildTable], Parent: areaOf[r.ParentTable]))
                 .OrderBy(g => g.Key.Child, StringComparer.Ordinal).ThenBy(g => g.Key.Parent, StringComparer.Ordinal)
                 .ToList();

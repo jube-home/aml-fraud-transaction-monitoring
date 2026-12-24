@@ -267,7 +267,7 @@ namespace Svirfd
             {
                 StateChanged?.Invoke(now);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 logger.LogWarning(ex, "svirfd: a StateChanged handler threw.");
             }
@@ -431,7 +431,7 @@ namespace Svirfd
                     SetState(SvirfdState.Failed);
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     failure = ex;
                     pause = TimeSpan.FromTicks(Math.Min(pause.Ticks * 2,
@@ -588,9 +588,7 @@ namespace Svirfd
                 var to = res.Headers.Location is { } l ? l.IsAbsoluteUri ? l : new Uri(uri, l) : null;
                 var status = res.StatusCode;
                 res.Dispose();
-                var sameHost = to is not null && string.Equals(to.Host, uri.Host, StringComparison.OrdinalIgnoreCase) &&
-                               (to.Scheme == uri.Scheme && to.Port == uri.Port || uri.Scheme == Uri.UriSchemeHttp &&
-                                   to.Scheme == Uri.UriSchemeHttps && to.IsDefaultPort);
+                var sameHost = IsSameHost(uri, to);
                 if (!sameHost || hop >= 4)
                 {
                     throw new HttpRequestException(
@@ -682,7 +680,7 @@ namespace Svirfd
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     asked = ex is SvirfdException { RetryAfter: { } ra } ? ra : TimeSpan.Zero;
                     if (NoteRefused(ex))
@@ -742,7 +740,7 @@ namespace Svirfd
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (!NoteRefused(ex))
                     {
@@ -809,7 +807,7 @@ namespace Svirfd
                     {
                         // Keep the bytes as they arrive: the file is the cache once the snapshot has installed.
                         Directory.CreateDirectory(options.CacheDirectory);
-                        downloaded = Path.Combine(options.CacheDirectory,
+                        downloaded = Path.Join(options.CacheDirectory,
                             "download-" + Guid.NewGuid().ToString("N") + ".tmp");
                         await using (var tmp = File.Create(downloaded))
                         {
@@ -901,7 +899,21 @@ namespace Svirfd
         {
             return options.CacheDirectory.Length == 0
                 ? null
-                : Path.Combine(options.CacheDirectory, $"snapshot-seq{seq}.msgpack");
+                : Path.Join(options.CacheDirectory, $"snapshot-seq{seq}.msgpack");
+        }
+
+        private static bool IsSameHost(Uri uri, Uri? to)
+        {
+            if (to is null || !string.Equals(to.Host, uri.Host, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            var sameOrigin = to.Scheme == uri.Scheme && to.Port == uri.Port;
+            var upgradedToHttps = uri.Scheme == Uri.UriSchemeHttp && to.Scheme == Uri.UriSchemeHttps &&
+                                  to.IsDefaultPort;
+
+            return sameOrigin || upgradedToHttps;
         }
 
         private static void TryDelete(string path)
@@ -940,20 +952,16 @@ namespace Svirfd
 
         private void RemoveOtherCacheFiles(long keepSeq)
         {
-            foreach (var f in Directory.EnumerateFiles(options.CacheDirectory, "*.tmp"))
+            foreach (var f in Directory.EnumerateFiles(options.CacheDirectory, "*.tmp")
+                         .Where(f => DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > TimeSpan.FromHours(1)))
             {
-                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > TimeSpan.FromHours(1))
-                {
-                    TryDelete(f); // left by a start or a stop that did not finish
-                }
+                TryDelete(f); // left by a start or a stop that did not finish
             }
 
-            foreach (var f in Directory.EnumerateFiles(options.CacheDirectory, "snapshot-seq*.msgpack"))
+            foreach (var f in Directory.EnumerateFiles(options.CacheDirectory, "snapshot-seq*.msgpack")
+                         .Where(f => SeqOf(Path.GetFileName(f), "snapshot-seq", ".msgpack") != keepSeq))
             {
-                if (SeqOf(Path.GetFileName(f), "snapshot-seq", ".msgpack") != keepSeq)
-                {
-                    TryDelete(f);
-                }
+                TryDelete(f);
             }
         }
 
@@ -1026,7 +1034,7 @@ namespace Svirfd
             }
 
             await cacheLock.WaitAsync(ct);
-            var tmp = Path.Combine(options.CacheDirectory, "save-" + Guid.NewGuid().ToString("N") + ".tmp");
+            var tmp = Path.Join(options.CacheDirectory, "save-" + Guid.NewGuid().ToString("N") + ".tmp");
             var spoolPath = tmp + ".spool";
             try
             {
@@ -1079,6 +1087,7 @@ namespace Svirfd
             {
                 while (await ApplyNextAsync(ct))
                 {
+                    continue;
                 }
             }
             catch (ResyncException)
@@ -1120,7 +1129,12 @@ namespace Svirfd
                     // Nothing contiguous. If a newer snapshot has appeared, the folder was refreshed wholesale: take it.
                     var newer = Directory.EnumerateFiles(options.Directory, "snapshot-seq*.msgpack")
                         .Any(p => SeqOf(Path.GetFileName(p), "snapshot-seq", ".msgpack") > current.LastSeq);
-                    return newer ? throw new ResyncException() : false;
+                    if (newer)
+                    {
+                        throw new ResyncException();
+                    }
+
+                    return false;
                 }
 
                 bytes = await File.ReadAllBytesAsync(next, ct);

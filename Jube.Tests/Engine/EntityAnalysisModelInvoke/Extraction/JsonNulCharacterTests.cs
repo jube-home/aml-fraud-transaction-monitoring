@@ -65,7 +65,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void TheInvokeReaderRefusesABodyHoldingANul()
         {
-            var body = new MemoryStream([.. "{\"AccountId\":\"a\\u0000\"}"u8]);
+            using var body = new MemoryStream([.. "{\"AccountId\":\"a\\u0000\"}"u8]);
 
             var create = () => RequestJsonAccessor.Create(body);
 

@@ -155,7 +155,7 @@ namespace Jube.Engine.Exhaustive
 
                             throw;
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             try
                             {
@@ -186,7 +186,7 @@ namespace Jube.Engine.Exhaustive
             {
                 log.Info($"Graceful Cancellation StartAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"StartAsync: has produced an error {ex}");
             }
@@ -240,7 +240,7 @@ namespace Jube.Engine.Exhaustive
                         .UpdateStatusAsync(exhaustiveSearchInstance.Id, 19, CancellationToken.None)
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error(
                         $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} could not be marked as stopped after reaching its time limit as {ex}");

@@ -27,12 +27,12 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "Jube.App", "Endpoints");
+            return Path.Join(directory.Required().FullName, "Jube.App", "Endpoints");
         }
 
         [Fact]

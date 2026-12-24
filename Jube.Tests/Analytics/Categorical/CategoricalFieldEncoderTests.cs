@@ -76,7 +76,7 @@ namespace Jube.Test.Analytics.Categorical
 
             encoder.Encode(" gb ", destination);
 
-            destination.Should().OnlyContain(v => v == 0);
+            destination.Should().OnlyContain(v => v.Equals(0));
         }
 
         [Fact]

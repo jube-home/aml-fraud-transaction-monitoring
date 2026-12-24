@@ -30,12 +30,12 @@ namespace Jube.Test.Sandbox
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Jube.Sandbox")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "Jube.Sandbox")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "Jube.Sandbox", "Examples");
+            return Path.Join(directory.Required().FullName, "Jube.Sandbox", "Examples");
         }
 
         private static List<(string File, EntityAnalysisModelInlineScript Script)> Compiled()

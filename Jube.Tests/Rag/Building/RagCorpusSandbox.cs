@@ -79,7 +79,7 @@ namespace Jube.Test.Rag.Building
 
         public void Delete(string relativePath)
         {
-            File.Delete(Path.Combine(Root, relativePath));
+            File.Delete(Path.Join(Root, relativePath));
         }
 
         public RagCorpusOptions Options(
@@ -143,7 +143,7 @@ namespace Jube.Test.Rag.Building
 
         public string PathOf(string sourcePath)
         {
-            return Path.Combine(CorpusDirectory, RagCorpusPaths.FileFor(sourcePath));
+            return Path.Join(CorpusDirectory, RagCorpusPaths.FileFor(sourcePath));
         }
 
         public RagCorpusSourceFile Read(string sourcePath)
@@ -157,7 +157,7 @@ namespace Jube.Test.Rag.Building
 
             foreach (var file in CorpusFiles())
             {
-                foreach (var row in RagCorpusCodec.ReadFile(File.ReadAllBytes(Path.Combine(CorpusDirectory, file)))
+                foreach (var row in RagCorpusCodec.ReadFile(File.ReadAllBytes(Path.Join(CorpusDirectory, file)))
                              .Rows)
                 {
                     rows.Add(row.Hash, row);

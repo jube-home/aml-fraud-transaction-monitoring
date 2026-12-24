@@ -259,7 +259,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var baselineList = baseline.Take(binCount).ToList();
             var currentList = current.Take(binCount).ToList();
 
-            if (!(baseline[binCount] + current[binCount] > 0))
+            if (baseline[binCount] + current[binCount] is not > 0)
             {
                 return Result();
             }
@@ -560,7 +560,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var p = double.NaN;
             var method = "no events in either group";
 
-            if (!(n > 0d))
+            if (n is not > 0d)
             {
                 return Result();
             }
@@ -703,12 +703,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
         private static void Tally(double[] values, double[] cuts, double[] destination, int missingSlot)
         {
-            foreach (var value in values)
+            foreach (var slot in values.Select(value => double.IsNaN(value) || double.IsInfinity(value)
+                         ? missingSlot
+                         : BinningMath.Assign(value, cuts)))
             {
-                var slot = double.IsNaN(value) || double.IsInfinity(value)
-                    ? missingSlot
-                    : BinningMath.Assign(value, cuts);
-
                 destination[slot]++;
             }
         }

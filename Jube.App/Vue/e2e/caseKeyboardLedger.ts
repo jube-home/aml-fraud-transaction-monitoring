@@ -196,6 +196,8 @@ function section(position: number): KeyEntry {
     docs: [['case', 'G then 1 to 8']],
     setup: allSections,
     run: async (page) => {
+      await expect(page.getByTestId('canvas-index').getByRole('button')).toHaveCount(8)
+
       const target = await page
         .getByTestId('canvas-index')
         .getByRole('button')
@@ -877,7 +879,7 @@ async function shut(page: Page): Promise<void> {
         .getByTestId('confirm-host-dialog')
         .evaluate((element) => (element as HTMLDialogElement).open)
     ) {
-      await page.getByTestId('confirm-host-confirm').click()
+      await page.getByTestId('confirm-host-confirm').dispatchEvent('click')
       continue
     }
 

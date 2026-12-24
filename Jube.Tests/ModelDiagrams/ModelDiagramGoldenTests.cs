@@ -86,7 +86,7 @@ namespace Jube.Test.ModelDiagrams
             if (!string.IsNullOrEmpty(directory))
             {
                 Directory.CreateDirectory(directory);
-                File.WriteAllText(Path.Combine(directory, name + ".svg"), actual);
+                File.WriteAllText(Path.Join(directory, name + ".svg"), actual);
 
                 return;
             }

@@ -53,15 +53,30 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             "$.Arr[1234567]", "$.Arr[ 1]", "$.TxnId ", " $.TxnId", "$.user-id", "$.Obj.a.b[0,1]", "$.1abc"
         ];
 
+        private static JObject ParseBytes(byte[] bytes)
+        {
+            using var stream = new MemoryStream(bytes);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+
+            return RequestFieldExtraction.Parse(reader);
+        }
+
+        private static RequestJsonAccessor CreateAccessor(byte[] bytes, FastPathPlan? plan = null)
+        {
+            using var stream = new MemoryStream(bytes);
+
+            return RequestJsonAccessor.Create(stream, plan);
+        }
+
         private static string? Oracle(byte[] bytes, string path)
         {
             try
             {
-                var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+                var json = ParseBytes(bytes);
 
                 return json.SelectToken(path)?.ToString();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return "THROWS " + ex.GetType().Name;
             }
@@ -71,11 +86,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         {
             try
             {
-                RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+                ParseBytes(bytes);
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return false;
             }
@@ -87,7 +102,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 return action() ?? "<null>";
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return "THROWS " + ex.GetType().Name;
             }
@@ -460,8 +475,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheAccessorSelectsExactlyAsTheOldPathDidIncludingDefaultFallbackAndUnplannedPaths()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
-            var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+            var accessor = CreateAccessor(bytes, PlanOf(requestPaths));
+            var json = ParseBytes(bytes);
 
             foreach (var path in requestPaths.Concat(notSimple)
                          .Concat(["$.Arr[*]", "$..c", "$.Obj.a.b[?(@.c=='deep')].c", null, ""]))
@@ -490,8 +505,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheAccessorReferenceDateMatchesTheOldPathForEveryValueShape()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
-            var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+            var accessor = CreateAccessor(bytes, PlanOf(requestPaths));
+            var json = ParseBytes(bytes);
             var utcNow = new DateTime(2026, 11, 7, 12, 0, 0, DateTimeKind.Utc);
 
             foreach (var path in requestPaths.Concat(["$.Arr[*]", "$..When"]))
@@ -515,8 +530,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheAccessorEntryValueMatchesTheOldPath()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
-            var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+            var accessor = CreateAccessor(bytes, PlanOf(requestPaths));
+            var json = ParseBytes(bytes);
 
             foreach (var path in requestPaths.Concat(["$.Arr[*]", "$..When"]))
             {
@@ -529,12 +544,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheLazyJObjectIsEquivalentToAnEagerParseAndIsOnlyBuiltOnDemand()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
+            var accessor = CreateAccessor(bytes, PlanOf(requestPaths));
 
             accessor.Select("$.TxnId", null).Value.Should().Be("T-1");
 
             JToken.DeepEquals(accessor.JObject,
-                    RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8))).Should()
+                    ParseBytes(bytes)).Should()
                 .BeTrue();
             accessor.JObject.Should().BeSameAs(accessor.JObject);
         }
@@ -543,8 +558,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void WithoutAPlanTheAccessorParsesEagerlyExactlyAsBefore()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var eager = RequestJsonAccessor.Create(new MemoryStream(bytes));
-            var planned = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
+            var eager = CreateAccessor(bytes);
+            var planned = CreateAccessor(bytes, PlanOf(requestPaths));
 
             foreach (var path in requestPaths)
             {
@@ -556,7 +571,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void DocumentsWithADuplicatedTrackedKeyFallBackToTheDomAndStillAnswerLastWins()
         {
-            var accessor = RequestJsonAccessor.Create(new MemoryStream([.. "{\"a\":{\"b\":1},\"a\":2}"u8]),
+            var accessor = CreateAccessor([.. "{\"a\":{\"b\":1},\"a\":2}"u8],
                 PlanOf(["$.a.b", "$.a"]));
 
             accessor.Select("$.a", null).Value.Should().Be("2");
@@ -566,7 +581,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void MalformedDocumentsStillThrowFromCreateAsBefore()
         {
-            var act = () => RequestJsonAccessor.Create(new MemoryStream([.. "{\"a\":"u8]), PlanOf(["$.a"]));
+            var act = () => CreateAccessor([.. "{\"a\":"u8], PlanOf(["$.a"]));
 
             act.Should().Throw<Newtonsoft.Json.JsonReaderException>();
         }
@@ -574,7 +589,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void AnEmptyStreamYieldsANullJObjectAndNullSelections()
         {
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(), PlanOf(["$.a"]));
+            var accessor = CreateAccessor([], PlanOf(["$.a"]));
 
             accessor.JObject.Should().BeNull();
             accessor.SelectToString("$.a").Should().BeNull();

@@ -632,7 +632,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
                 for (var j = 0; j < columns; j++)
                 {
-                    if (!(cols[j].StandardDeviation() > 0))
+                    if (cols[j].StandardDeviation() is not > 0)
                     {
                         vifs[j] = double.NaN;
                         continue;
@@ -727,7 +727,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var j = 0; j < k; j++)
             {
-                if (!(norms[j] > 0))
+                if (norms[j] is not > 0)
                 {
                     throw new ArgumentException($"Column '{terms[j]}' is all zeros. Remove it.", nameof(inputs));
                 }
@@ -1044,14 +1044,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 var correlation = rows.Correlation();
                 var singular = new JaggedSingularValueDecomposition(correlation, false, false).Diagonal;
 
-                if (singular.Any(double.IsNaN) || !(singular.Min() > singular.Max() * 1e-12))
+                if (singular.Any(double.IsNaN) || (singular.Min() > singular.Max() * 1e-12) is false)
                 {
                     return null;
                 }
 
                 return correlation.Inverse();
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return null;
             }

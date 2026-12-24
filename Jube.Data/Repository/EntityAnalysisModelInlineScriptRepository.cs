@@ -195,10 +195,11 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelInlineScript
-                .FirstOrDefaultAsync(w =>
+                .Where(w =>
                     (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Locked == 0 || w.Locked == null)
+                    && w.Id == id)
+                .FirstOrDefaultAsync(w =>
+                    (w.Locked == 0 || w.Locked == null)
                     && (w.Deleted == 0 || w.Deleted == null), token);
 
             if (existing == null)
@@ -214,8 +215,8 @@ namespace Jube.Data.Repository
             var records = await dbContext.EntityAnalysisModelInlineScript
                 .Where(d =>
                     (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Locked == 0 || d.Locked == null)
+                    && d.Id == id)
+                .Where(d => (d.Locked == 0 || d.Locked == null)
                     && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
@@ -263,8 +264,8 @@ namespace Jube.Data.Repository
         {
             return dbContext.EntityAnalysisModelInlineScript
                 .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                            && w.Active == 1
-                            && (w.Deleted == null || w.Deleted == 0)
+                            && w.Active == 1)
+                .Where(w => (w.Deleted == null || w.Deleted == 0)
                             && (w.EntityAnalysisModel.Deleted == null || w.EntityAnalysisModel.Deleted == 0))
                 .OrderBy(o => o.Id).Select(s => s.EntityAnalysisModelId)
                 .ToListAsync(token);

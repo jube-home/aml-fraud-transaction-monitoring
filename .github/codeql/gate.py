@@ -3,8 +3,8 @@
 
   gate.py <accepted.json> <directory of .sarif files>
 
-An alert fails when its rule carries a security severity of 7.0 (high) or above, or its level is error. With
-CODEQL_FAIL_LEVEL=warning an alert of level warning fails as well; otherwise warnings are listed and counted. An accepted
+An alert fails when its rule carries a security severity of 7.0 (high) or above, or its level is error. A warning fails as well,
+unless CODEQL_FAIL_LEVEL=error, in which case warnings are listed and counted. An accepted
 entry is for a demonstrated false positive only: rule, a regular expression over the file path (path), the reason,
 and a review_by date after which it stops matching. A directory with no SARIF file fails, because an analysis that
 wrote nothing has not shown that there is nothing to find.
@@ -52,7 +52,7 @@ def main(accepted_path, directory):
         return 1
 
     today = datetime.date.today()
-    fail_levels = {"error", "warning"} if os.environ.get("CODEQL_FAIL_LEVEL") == "warning" else {"error"}
+    fail_levels = {"error"} if os.environ.get("CODEQL_FAIL_LEVEL") == "error" else {"error", "warning"}
     unexplained = [alert for report in reports
                    for alert in alerts(json.loads(report.read_text(encoding="utf-8")))
                    if not explained(entries, alert[0], alert[1], today)]

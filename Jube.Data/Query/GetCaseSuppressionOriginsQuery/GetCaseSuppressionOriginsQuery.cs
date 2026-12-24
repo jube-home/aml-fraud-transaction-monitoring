@@ -38,7 +38,7 @@ namespace Jube.Data.Query.GetCaseSuppressionOriginsQuery
                     join s in dbContext.CaseSuppression on t.CaseSuppressionId equals s.Id
                     where t.AppliedOverrideId != null && overrideIds.Contains(t.AppliedOverrideId.Value)
                                                       && s.StateId == approved
-                    select new { OverrideId = t.AppliedOverrideId.Value, t.RuleName, s.CaseId })
+                    select new { OverrideId = (int)t.AppliedOverrideId, t.RuleName, s.CaseId })
                 .ToListAsync(token).ConfigureAwait(false);
 
             return

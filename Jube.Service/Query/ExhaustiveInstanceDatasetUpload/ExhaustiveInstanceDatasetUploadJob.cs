@@ -111,7 +111,7 @@ namespace Jube.Service.Query.ExhaustiveInstanceDatasetUpload
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"ExhaustiveInstanceDatasetUploadJob: upload {id} failed.", ex);
 
@@ -270,7 +270,7 @@ namespace Jube.Service.Query.ExhaustiveInstanceDatasetUpload
             {
                 await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("ExhaustiveInstanceDatasetUploadJob: rollback failed", ex);
             }

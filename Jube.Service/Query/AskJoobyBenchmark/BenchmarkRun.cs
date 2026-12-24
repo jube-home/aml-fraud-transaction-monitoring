@@ -229,7 +229,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 services.Log.Warn($"BenchmarkRun: ask {ask.Id} ended in an error of type {ex.GetType().Name}.");
 

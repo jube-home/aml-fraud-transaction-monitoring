@@ -49,10 +49,10 @@ namespace Jube.Data.Repository
         public Task<List<UserRegistryApiKey>> GetAllAsync(CancellationToken token = default)
         {
             return dbContext.UserRegistryApiKey
-                .Where(w => (w.Deleted == 0 || w.Deleted == null)
-                            && (w.UserRegistry.RoleRegistry.Deleted == 0 || w.UserRegistry.RoleRegistry.Deleted == null)
-                            && w.UserRegistry.Active == 1
-                            && (w.UserRegistry.Deleted == 0 || w.UserRegistry.Deleted == null))
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .Where(w => w.UserRegistry.RoleRegistry.Deleted == 0 || w.UserRegistry.RoleRegistry.Deleted == null)
+                .Where(w => w.UserRegistry.Active == 1)
+                .Where(w => w.UserRegistry.Deleted == 0 || w.UserRegistry.Deleted == null)
                 .ToListAsync(token);
         }
 

@@ -70,7 +70,7 @@ namespace Jube.Data.Observability
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("DynamicSqlPerformanceCounters: a dynamic SQL sample could not be recorded.", ex);
             }

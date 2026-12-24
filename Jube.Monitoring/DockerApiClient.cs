@@ -138,7 +138,7 @@ namespace Jube.Monitoring
 
                 raw = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return null;
             }
@@ -219,7 +219,7 @@ namespace Jube.Monitoring
 
                 return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return null;
             }

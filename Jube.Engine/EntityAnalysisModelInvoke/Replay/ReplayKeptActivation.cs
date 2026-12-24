@@ -21,7 +21,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Replay
         public static ReplayKeptContribution Contribution(double archivedElevation, bool ruleStillExists,
             DateTime? ruleChangedDate, DateTime? archivedDate, bool ruleElevates, double ruleElevation)
         {
-            if (!(archivedElevation > 0))
+            if (archivedElevation is not > 0)
             {
                 return ReplayKeptContribution.None;
             }

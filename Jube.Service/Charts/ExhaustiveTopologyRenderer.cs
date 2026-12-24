@@ -154,7 +154,7 @@ namespace Jube.Service.Charts
 
             var maximum = relevance.Count == 0 ? 0 : relevance.Max(Math.Abs);
 
-            if (!(maximum > 0))
+            if (maximum is not > 0)
             {
                 return layer;
             }
@@ -212,7 +212,7 @@ namespace Jube.Service.Charts
 
             var maximum = byName.Count == 0 ? 0 : byName.Values.Max();
 
-            if (!(maximum > 0))
+            if (maximum is not > 0)
             {
                 return [.. nodes];
             }

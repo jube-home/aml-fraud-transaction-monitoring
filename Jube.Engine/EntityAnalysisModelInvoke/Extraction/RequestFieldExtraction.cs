@@ -27,10 +27,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
         public static JObject Parse(TextReader reader)
         {
-            return JObject.Load(new JsonTextReader(reader)
+            using var jsonReader = new JsonTextReader(reader)
             {
-                DateParseHandling = DateParseHandling.None
-            });
+                DateParseHandling = DateParseHandling.None,
+                CloseInput = false
+            };
+
+            return JObject.Load(jsonReader);
         }
 
         public static Selection Select(JObject json, string xPath, string defaultValue)

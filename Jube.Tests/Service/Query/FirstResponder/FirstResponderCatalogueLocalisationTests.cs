@@ -30,7 +30,7 @@ namespace Jube.Test.Service.Query.FirstResponder
 
         private static Dictionary<string, string> Load(string culture)
         {
-            var file = Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Resources",
+            var file = Path.Join(PenTestPaths.RepositoryRoot, "Jube.Resources",
                 culture.Length == 0
                     ? "FirstResponderCatalogueResources.resx"
                     : $"FirstResponderCatalogueResources.{culture}.resx");

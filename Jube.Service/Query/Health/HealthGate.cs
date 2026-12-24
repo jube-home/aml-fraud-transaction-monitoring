@@ -147,7 +147,7 @@ namespace Jube.Service.Query.Health
 
                 owned.TrySetCanceled(ex.CancellationToken);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 lock (sync)
                 {

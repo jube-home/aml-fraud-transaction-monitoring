@@ -1302,7 +1302,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                 {
                     throw;
                 }
-                catch (Exception e)
+                catch (Exception e) when (e is not OutOfMemoryException)
                 {
                     log.Error(e.ToString());
                 }

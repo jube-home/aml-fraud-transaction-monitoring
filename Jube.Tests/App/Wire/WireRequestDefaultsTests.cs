@@ -150,9 +150,8 @@ namespace Jube.Test.App.Wire
 
             var requestTypes = new HashSet<Type>();
 
-            foreach (var endpoint in sources.SelectMany(source => source.Endpoints))
+            foreach (var accepts in sources.SelectMany(source => source.Endpoints).Select(endpoint => endpoint.Metadata.GetMetadata<IAcceptsMetadata>()))
             {
-                var accepts = endpoint.Metadata.GetMetadata<IAcceptsMetadata>();
 
                 if (accepts?.RequestType != null)
                 {
@@ -195,12 +194,9 @@ namespace Jube.Test.App.Wire
                     return;
                 }
 
-                foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.GetCustomAttribute<KeyAttribute>() != null))
                 {
-                    if (property.GetCustomAttribute<KeyAttribute>() != null)
-                    {
-                        Collect(property.PropertyType, found);
-                    }
+                    Collect(property.PropertyType, found);
                 }
 
                 return;

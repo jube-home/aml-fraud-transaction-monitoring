@@ -109,7 +109,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             }
             finally
             {
-                listener.Stop();
+                listener.Dispose();
             }
         }
 
@@ -118,11 +118,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         {
             var cache = new AdaptationHttpClientCache(TimeSpan.FromMinutes(5));
 
-            cache.Acquire(1, 10, true, 1000, true);
-            cache.Acquire(1, 10, false, 1000, true);
-            cache.PendingRetirements.Should().Be(1);
-
-            cache.Dispose();
+            using (cache)
+            {
+                cache.Acquire(1, 10, true, 1000, true);
+                cache.Acquire(1, 10, false, 1000, true);
+                cache.PendingRetirements.Should().Be(1);
+            }
 
             await WaitUntilAsync(() => cache.PendingRetirements == 0);
 

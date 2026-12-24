@@ -325,10 +325,8 @@ namespace Jube.AskJooby.Agents
 
             var builder = new StringBuilder();
 
-            foreach (var raw in text.Split('\n'))
+            foreach (var line in text.Split('\n').Select(raw => raw.Trim().TrimStart('#', '*', '-', '>', ' ').Trim()))
             {
-                var line = raw.Trim().TrimStart('#', '*', '-', '>', ' ').Trim();
-
                 if (line.Length == 0 || line == "---")
                 {
                     continue;

@@ -29,7 +29,7 @@ namespace Jube.Test.AskJooby.Settings
 
         private static Dictionary<string, string> Load(string culture)
         {
-            var file = Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Resources",
+            var file = Path.Join(PenTestPaths.RepositoryRoot, "Jube.Resources",
                 culture.Length == 0
                     ? "AskJoobySettingResources.resx"
                     : $"AskJoobySettingResources.{culture}.resx");

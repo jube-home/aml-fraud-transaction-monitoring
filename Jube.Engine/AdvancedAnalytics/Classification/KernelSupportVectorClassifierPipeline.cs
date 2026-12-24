@@ -129,7 +129,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
                     var distance = Math.Sqrt(sumSquared);
 
-                    return laplacianSigma > 0 ? Math.Exp(-distance / laplacianSigma) : distance == 0 ? 1d : 0d;
+                    return laplacianSigma > 0 ? Math.Exp(-distance / laplacianSigma) : distance is 0 ? 1d : 0d;
                 }
                 case KernelSupportVectorKernel.Gaussian:
                 default:

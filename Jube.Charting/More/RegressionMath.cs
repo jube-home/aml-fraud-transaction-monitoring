@@ -36,6 +36,42 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("The confidence level must be strictly between 0 and 1.");
             }
 
+            var (px, py) = FinitePairs(xs, ys);
+
+            var n = px.Count;
+            var p = degree + 1;
+
+            if (n <= p)
+            {
+                throw new ChartSpecificationException("A degree " + degree + " regression needs more than " + p +
+                                                      " finite points.");
+            }
+
+            var center = px.Average();
+            var scale = Math.Sqrt(px.Sum(x => (x - center) * (x - center)) / n);
+
+            if (scale is not > 0)
+            {
+                throw new ChartSpecificationException("Regression needs at least two distinct x values.");
+            }
+
+            var (gram, moment) = NormalEquations(px, py, center, scale, p);
+
+            var inverse = Invert(gram, p);
+            var beta = Coefficients(inverse, moment, p);
+
+            var mean = py.Average();
+            var (rss, tss) = SumsOfSquares(px, py, beta, mean, center, scale, p);
+
+            var df = n - p;
+
+            return new RegressionFit(beta, tss > 0 ? 1 - rss / tss : 1, Math.Sqrt(rss / df), df, n, confidence, center,
+                scale, inverse);
+        }
+
+        private static (List<double> X, List<double> Y) FinitePairs(IReadOnlyList<double> xs,
+            IReadOnlyList<double> ys)
+        {
             var px = new List<double>();
             var py = new List<double>();
 
@@ -50,23 +86,13 @@ namespace Jube.Charting.More
                 py.Add(ys[i]);
             }
 
+            return (px, py);
+        }
+
+        private static (double[,] Gram, double[] Moment) NormalEquations(List<double> px, List<double> py,
+            double center, double scale, int p)
+        {
             var n = px.Count;
-            var p = degree + 1;
-
-            if (n <= p)
-            {
-                throw new ChartSpecificationException("A degree " + degree + " regression needs more than " + p +
-                                                      " finite points.");
-            }
-
-            var center = px.Average();
-            var scale = Math.Sqrt(px.Sum(x => (x - center) * (x - center)) / n);
-
-            if (!(scale > 0))
-            {
-                throw new ChartSpecificationException("Regression needs at least two distinct x values.");
-            }
-
             var gram = new double[p, p];
             var moment = new double[p];
 
@@ -92,7 +118,11 @@ namespace Jube.Charting.More
                 }
             }
 
-            var inverse = Invert(gram, p);
+            return (gram, moment);
+        }
+
+        private static double[] Coefficients(double[,] inverse, double[] moment, int p)
+        {
             var beta = new double[p];
 
             for (var i = 0; i < p; i++)
@@ -103,7 +133,13 @@ namespace Jube.Charting.More
                 }
             }
 
-            var mean = py.Average();
+            return beta;
+        }
+
+        private static (double Rss, double Tss) SumsOfSquares(List<double> px, List<double> py, double[] beta,
+            double mean, double center, double scale, int p)
+        {
+            var n = px.Count;
             var rss = 0.0;
             var tss = 0.0;
 
@@ -121,10 +157,7 @@ namespace Jube.Charting.More
                 tss += (py[k] - mean) * (py[k] - mean);
             }
 
-            var df = n - p;
-
-            return new RegressionFit(beta, tss > 0 ? 1 - rss / tss : 1, Math.Sqrt(rss / df), df, n, confidence, center,
-                scale, inverse);
+            return (rss, tss);
         }
 
         private static double[,] Invert(double[,] matrix, int n)

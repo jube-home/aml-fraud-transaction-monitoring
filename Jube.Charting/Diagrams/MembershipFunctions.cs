@@ -164,7 +164,7 @@ namespace Jube.Charting.Diagrams
                             line.Line(px, py);
                             area.Line(px, py);
 
-                            if (!(values[k] >= peak - 1e-9))
+                            if ((values[k] >= peak - 1e-9) is false)
                             {
                                 continue;
                             }
@@ -321,7 +321,7 @@ namespace Jube.Charting.Diagrams
 
             foreach (var v in Spec.Variables)
             {
-                if (!double.IsFinite(v.Min) || !double.IsFinite(v.Max) || !(v.Min < v.Max))
+                if (!double.IsFinite(v.Min) || !double.IsFinite(v.Max) || (v.Min < v.Max) is false)
                 {
                     throw new ChartSpecificationException(v.Name +
                                                           ": the universe needs finite bounds with min below max.");
@@ -354,7 +354,7 @@ namespace Jube.Charting.Diagrams
                     }
                 }
 
-                if (r.If.Count == 0 || !(r.Weight >= 0) || !double.IsFinite(r.Weight))
+                if (r.If.Count == 0 || r.Weight is not >= 0 || !double.IsFinite(r.Weight))
                 {
                     throw new ChartSpecificationException(
                         "A rule needs at least one condition and a finite non-negative weight.");

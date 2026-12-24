@@ -19,7 +19,6 @@ using Jube.Data.Context;
 using Jube.DynamicEnvironment;
 using Jube.Rag.Reading;
 using Jube.Service.Query.RagCorpusSync.Models;
-using Jube.Service.Repository.AskJoobySetting;
 using log4net;
 
 namespace Jube.Service.Query.RagCorpusSync
@@ -33,14 +32,6 @@ namespace Jube.Service.Query.RagCorpusSync
 
         public bool Prepare()
         {
-            if (!"True".Equals(AskJoobyStartupSettings.Read(dynamicEnvironment, "EnableAskJooby"),
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                log.Info("RagCorpusSyncJobs: the corpus sync was skipped because Ask Jooby is off.");
-
-                return false;
-            }
-
             backgroundJobs.Register("RagCorpusSyncJobs:Sync", TimeSpan.FromHours(2), true);
 
             return true;

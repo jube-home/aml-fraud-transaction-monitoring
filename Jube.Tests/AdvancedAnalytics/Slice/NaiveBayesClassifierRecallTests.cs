@@ -112,9 +112,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var recall = NaiveBayesClassifierRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in inputs.Take(30))
+            foreach (var explain in inputs.Take(30).Select(row => recall.Explain(row)))
             {
-                var explain = recall.Explain(row);
                 var reconstructed = explain.PriorLogOdds + explain.Contributions.Sum(c => c.Weight);
 
                 reconstructed.Should().BeApproximately(explain.RawLogOdds, 1e-9);

@@ -170,33 +170,30 @@ namespace Jube.Data.Query.GetCaseJournalQuery
                                 schema[xPath.Name] = DynamicResultsSchemaHelper.ClrTypeToSchemaType(typedValue);
                             }
 
-                            if (value.TryAdd(xPath.Name, typedValue))
+                            if (value.TryAdd(xPath.Name, typedValue) && xPath.ConditionalRegularExpressionFormatting)
                             {
-                                if (xPath.ConditionalRegularExpressionFormatting)
+                                try
                                 {
-                                    try
-                                    {
-                                        var valueToken = jToken.Value<string>();
-                                        var regex = new Regex(xPath.RegularExpression, RegexOptions.None,
-                                            TimeSpan.FromMilliseconds(100));
-                                        var match = regex.Match(valueToken);
+                                    var valueToken = jToken.Value<string>();
+                                    var regex = new Regex(xPath.RegularExpression, RegexOptions.None,
+                                        TimeSpan.FromMilliseconds(100));
+                                    var match = regex.Match(valueToken);
 
-                                        if (match.Success)
-                                        {
-                                            cellFormats.Add(new GetCaseJournalQueryCellFormatDto
-                                            {
-                                                CellFormatKey = xPath.Name,
-                                                CellFormatBackColor = xPath.ConditionalFormatBackColor,
-                                                CellFormatForeColor = xPath.ConditionalFormatForeColor,
-                                                CellFormatForeRow = xPath.ForeRowColorScope,
-                                                CellFormatBackRow = xPath.BackRowColorScope
-                                            });
-                                        }
-                                    }
-                                    catch
+                                    if (match.Success)
                                     {
-                                        // ignored
+                                        cellFormats.Add(new GetCaseJournalQueryCellFormatDto
+                                        {
+                                            CellFormatKey = xPath.Name,
+                                            CellFormatBackColor = xPath.ConditionalFormatBackColor,
+                                            CellFormatForeColor = xPath.ConditionalFormatForeColor,
+                                            CellFormatForeRow = xPath.ForeRowColorScope,
+                                            CellFormatBackRow = xPath.BackRowColorScope
+                                        });
                                     }
+                                }
+                                catch (Exception exception) when (exception is not OutOfMemoryException)
+                                {
+                                    // ignored
                                 }
                             }
                         }
@@ -205,7 +202,7 @@ namespace Jube.Data.Query.GetCaseJournalQuery
                             value.Add(xPath.Name, null);
                         }
                     }
-                    catch
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         // ignored
                     }

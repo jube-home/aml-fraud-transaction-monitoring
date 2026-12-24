@@ -69,10 +69,8 @@ namespace Jube.Process.Fluxnova
             var tasks = new List<ExternalTask>();
             var leaked = new List<string>();
 
-            foreach (var item in response as JArray ?? [])
+            foreach (var task in (response as JArray ?? []).Select(item => ToTask(item)))
             {
-                var task = ToTask(item);
-
                 if (allowed.TryGetValue(task.TopicName, out var tenants) && tenants.Contains(task.TenantId))
                 {
                     tasks.Add(task);

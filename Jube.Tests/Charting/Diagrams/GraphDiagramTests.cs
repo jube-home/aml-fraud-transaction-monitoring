@@ -171,13 +171,12 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void EveryLayoutPointIsFiniteAndInsideTheCanvas()
         {
-            foreach (var b in new[]
+            foreach (var layout in new[]
                      {
                          DiagramSamples.Hmm(), DiagramSamples.Tan(), DiagramSamples.CyclicGraph(),
                          DiagramSamples.LatentTree()
-                     })
+                     }.Select(b => b.Build().Layout()))
             {
-                var layout = b.Build().Layout();
 
                 foreach (var n in layout.Nodes)
                 {

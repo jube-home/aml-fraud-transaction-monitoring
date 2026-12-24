@@ -54,7 +54,7 @@ export async function* readStreamItems(response: Response): AsyncGenerator<Strea
         if (frame.event === 'complete') return
 
         if (frame.event === 'error') {
-          let message = frame.data
+          let message: string
 
           try {
             message = (JSON.parse(frame.data) as { message?: string }).message ?? frame.data

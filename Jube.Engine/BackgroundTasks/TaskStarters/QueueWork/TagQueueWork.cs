@@ -111,7 +111,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.QueueWork
             if (log.IsInfoEnabled)
             {
                 log.Info(
-                    $"Tagging: Found {tag.EntityAnalysisModelInstanceEntryGuid} with Tags {tag.Tag}. Fetching record.");
+                    $"Tagging: Found {tag.EntityAnalysisModelInstanceEntryGuid} with Tags {string.Join(", ", tag.Tag ?? [])}. Fetching record.");
             }
 
             var archive = await new ArchiveRepository(dbContext)

@@ -32,7 +32,7 @@ namespace Jube.Test.App.Rag
     {
         private static string[] VendoredDirectoryNames(string root)
         {
-            var project = XDocument.Load(Path.Combine(root, "Jube.App", "Jube.App.csproj"));
+            var project = XDocument.Load(Path.Join(root, "Jube.App", "Jube.App.csproj"));
 
             return project.Descendants("RagExcludedDirectories").Single().Value
                 .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -42,7 +42,7 @@ namespace Jube.Test.App.Rag
         public async Task TheCorpusCommittedWithTheTreeIsExactlyWhatTheTreeChunksToNowAsync()
         {
             var root = CommittedCorpus.RepositoryRoot();
-            var corpus = Path.Combine(root,
+            var corpus = Path.Join(root,
                 RagGeneration.CorpusRelativeDirectory.Replace('/', Path.DirectorySeparatorChar));
 
             Directory.Exists(corpus).Should()

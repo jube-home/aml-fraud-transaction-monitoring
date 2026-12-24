@@ -206,7 +206,7 @@ namespace Jube.Test.NetworkGolden
                 return;
             }
 
-            var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"));
+            var lines = File.ReadAllLines(Path.Join(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"));
             var header = lines[0].Split(',');
             var rows = lines.Skip(1).Select(l => l.Split(',').Select(double.Parse).ToArray()).ToArray();
             var columns = header.Length - 1;
@@ -221,7 +221,7 @@ namespace Jube.Test.NetworkGolden
                 means[c] = mean;
                 sds[c] = Math.Sqrt(rows.Average(r => Math.Pow(r[c + 1] - mean, 2)));
 
-                if (sds[c] == 0)
+                if (sds[c] is 0)
                 {
                     sds[c] = 1;
                 }
@@ -263,9 +263,9 @@ namespace Jube.Test.NetworkGolden
                 expected[name] = Recall(Load(json));
             }
 
-            File.WriteAllText(Path.Combine(dir, "topologies.json"),
+            File.WriteAllText(Path.Join(dir, "topologies.json"),
                 JsonConvert.SerializeObject(topologies, Formatting.Indented));
-            File.WriteAllText(Path.Combine(dir, "expected.json"),
+            File.WriteAllText(Path.Join(dir, "expected.json"),
                 JsonConvert.SerializeObject(expected, Formatting.Indented));
         }
     }

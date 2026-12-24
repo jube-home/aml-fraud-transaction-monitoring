@@ -70,12 +70,6 @@ afterEach(() => {
   api = undefined
 })
 
-function press(key: string, init: KeyboardEventInit = {}): void {
-  window.dispatchEvent(
-    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
-  )
-}
-
 async function typeInto(text: string): Promise<void> {
   const input = harness!.byTestId('palette-input') as HTMLInputElement
 

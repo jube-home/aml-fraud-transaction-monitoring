@@ -20,7 +20,7 @@ namespace Jube.Rag.Building
         public static int Apply(string corpusDirectory, string sourcePath,
             IReadOnlyDictionary<string, IReadOnlyList<float>> vectorsByHash)
         {
-            var path = Path.Combine(corpusDirectory, RagCorpusPaths.FileFor(sourcePath));
+            var path = Path.Join(corpusDirectory, RagCorpusPaths.FileFor(sourcePath));
 
             if (!File.Exists(path))
             {

@@ -22,7 +22,6 @@ import {
 } from '../../cases/checklist/__tests__/support'
 import type { ProcessTask } from '../../process/taskApi'
 import {
-  actionOf,
   cellOf,
   gridOrder,
   gridReady,

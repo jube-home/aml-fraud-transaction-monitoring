@@ -290,8 +290,9 @@ namespace Jube.App.Endpoints
                 log.Debug($"POST {Base}/{id}/SendMessage: entry user={user}");
             }
 
-            if ((request?.Text?.Length ?? 0) > MaxMessageCharacters
-                || (request?.PageContext?.Length ?? 0) > MaxPageContextCharacters)
+            if (request is null
+                || (request.Text?.Length ?? 0) > MaxMessageCharacters
+                || (request.PageContext?.Length ?? 0) > MaxPageContextCharacters)
             {
                 httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
 
@@ -528,7 +529,7 @@ namespace Jube.App.Endpoints
                 return;
             }
 
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}: stream failed before the first item user={user}", e);
 
@@ -573,7 +574,7 @@ namespace Jube.App.Endpoints
                     log.Debug($"POST {Base}: stream cancelled user={user}");
                 }
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 log.Error($"POST {Base}: stream failed user={user}", e);
 

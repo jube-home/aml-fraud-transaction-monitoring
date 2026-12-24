@@ -72,7 +72,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                         payload.JObject.Should().NotBeNull();
                         payload.XmlDocument.Should().NotBeNull();
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         failures.Add(ex);
                     }

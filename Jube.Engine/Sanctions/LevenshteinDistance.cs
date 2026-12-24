@@ -171,8 +171,7 @@ namespace Jube.Engine.Sanctions
                     {
                         var similarity = FuzzyScorers.JaroWinkler(inputToken, entryTokens[i]);
 
-                        // ReSharper disable once CompareOfFloatsByEqualityOperator
-                        if (similarity > bestSimilarity || (similarity == bestSimilarity && distance < bestDistance))
+                        if (similarity > bestSimilarity || (similarity.Equals(bestSimilarity) && distance < bestDistance))
                         {
                             bestSimilarity = similarity;
                             bestDistance = distance;

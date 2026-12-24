@@ -122,9 +122,8 @@ namespace Jube.Test.Charting
         [MemberData(nameof(Hostile))]
         public void HostileTextNeverProducesMarkup(string text)
         {
-            foreach (var chart in Charts(text))
+            foreach (var svg in Charts(text).Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 SvgAssert.IsSafe(svg, false);
                 svg.Length.Should().BeLessThan(400_000);
             }

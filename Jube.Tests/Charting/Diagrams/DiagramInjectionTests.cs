@@ -104,9 +104,8 @@ namespace Jube.Test.Charting.Diagrams
         [MemberData(nameof(Hostile))]
         public void HostileTextNeverProducesMarkup(string text)
         {
-            foreach (var chart in Diagrams(text))
+            foreach (var svg in Diagrams(text).Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 SvgAssert.IsSafe(svg, false);
                 svg.Length.Should().BeLessThan(2_000_000);
             }
@@ -115,9 +114,8 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void ScriptTextAppearsOnlyEscapedInEveryDiagram()
         {
-            foreach (var chart in Diagrams("<script>alert(1)</script>"))
+            foreach (var svg in Diagrams("<script>alert(1)</script>").Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 svg.Should().Contain("&lt;script&gt;");
                 svg.Should().NotContain("<script");
             }
@@ -126,9 +124,8 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void CdataTerminatorsAndQuotesAreEscapedInEveryDiagram()
         {
-            foreach (var chart in Diagrams("a]]>b\"c'd&e"))
+            foreach (var svg in Diagrams("a]]>b\"c'd&e").Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 svg.Should().NotContain("]]>");
                 svg.Should().Contain("&quot;").And.Contain("&amp;");
                 SvgAssert.IsSafe(svg, false);
@@ -138,9 +135,8 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void ControlCharactersAndBidirectionalOverridesAreRemovedInEveryDiagram()
         {
-            foreach (var chart in Diagrams("a\0b\u0001c‮d"))
+            foreach (var svg in Diagrams("a\0b\u0001c‮d").Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 svg.Any(c => c < 0x20 && c != '\t' && c != '\n' && c != '\r').Should().BeFalse();
                 svg.Should().NotContain("‮");
                 svg.Should().Contain("abcd");
@@ -152,9 +148,8 @@ namespace Jube.Test.Charting.Diagrams
         [InlineData("\"><foreignObject><body onload=alert(1)></foreignObject>")]
         public void StylesheetBreakoutAttemptsCannotEscapeTheStyleElement(string text)
         {
-            foreach (var chart in Diagrams(text))
+            foreach (var svg in Diagrams(text).Select(chart => chart.Render()))
             {
-                var svg = chart.Render();
                 var document = SvgAssert.WellFormed(svg);
                 document.Descendants().Count(e => e.Name.LocalName == "style").Should().Be(1);
                 svg.Should().NotContain("<script").And.NotContain("<foreignObject");

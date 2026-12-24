@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-and-test:
-    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-4vcpu-ubuntu-2404' }}
     defaults:
       run:
         working-directory: Jube.App/Vue

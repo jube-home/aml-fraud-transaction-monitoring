@@ -83,7 +83,7 @@ namespace Jube.Test.Preservation
 
         private static string Value(string culture, string key)
         {
-            var file = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Resources",
+            var file = Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Resources",
                 culture.Length == 0 ? "PreservationResources.resx" : $"PreservationResources.{culture}.resx");
 
             return XDocument.Load(file).Root!.Elements("data").Single(s => (string?)s.Attribute("name") == key)

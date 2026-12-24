@@ -76,17 +76,17 @@ namespace Jube.Test.Charting
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Jube.Resources")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "Jube.Resources")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory!.FullName, "Jube.Resources");
+            return Path.Join(directory!.FullName, "Jube.Resources");
         }
 
         private static Dictionary<string, string> Load(string name, string? culture)
         {
-            var path = Path.Combine(ResourcesDirectory(), name + (culture == null ? "" : "." + culture) + ".resx");
+            var path = Path.Join(ResourcesDirectory(), name + (culture == null ? "" : "." + culture) + ".resx");
 
             return XDocument.Load(path).Descendants("data")
                 .ToDictionary(data => (string)data.Attribute("name")!, data => (string?)data.Element("value") ?? "");

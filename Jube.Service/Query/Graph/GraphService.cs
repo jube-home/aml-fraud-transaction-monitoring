@@ -369,10 +369,8 @@ namespace Jube.Service.Query.Graph
                 var depth = new Dictionary<long, int> { [from.Id] = 0 };
 
                 // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-                foreach (var row in rows)
+                foreach (var path in rows.Select(row => GraphMapper.ParseLongs(row.NodePath).ToList()))
                 {
-                    var path = GraphMapper.ParseLongs(row.NodePath).ToList();
-
                     for (var i = 0; i < path.Count; i++)
                     {
                         if (!depth.TryGetValue(path[i], out var d) || i < d)
@@ -1485,7 +1483,7 @@ namespace Jube.Service.Query.Graph
                     boost -= 0.3;
                 }
 
-                if (boost != 0)
+                if (boost is not 0)
                 {
                     boosts[index] = boost;
                 }

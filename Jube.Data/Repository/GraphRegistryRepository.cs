@@ -204,7 +204,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.GraphRegistry
                 .Where(w => w.Active == 1 && (w.Deleted == null || w.Deleted == 0) && w.TenantRegistryId != null)
-                .Select(s => s.TenantRegistryId.Value).Distinct().OrderBy(o => o)
+                .Select(s => (int)s.TenantRegistryId).Distinct().OrderBy(o => o)
                 .ToListAsync(token);
         }
 

@@ -847,6 +847,7 @@ test.describe('BuilderCoder', () => {
       'Cursor has no member called Positon.',
     )
     await page.mouse.move(0, 0)
+    await expect(page.locator('.cm-tooltip-lint')).toHaveCount(0)
     await warnings.last().hover()
     await expect(page.locator('.cm-tooltip-lint')).toContainText(
       'While is not allowed: the rule already runs once per record; write Exit For to end the scan or Continue For to go on to the next record.',

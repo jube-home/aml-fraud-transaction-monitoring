@@ -49,12 +49,12 @@ namespace Jube.Test.Documentation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "docs");
+            return Path.Join(directory.Required().FullName, "docs");
         }
 
         private static string Clean(string text)
@@ -122,7 +122,7 @@ namespace Jube.Test.Documentation
             var rows = new List<ExtensionReferenceDocumentationRow>();
             var pipelineGroup = false;
 
-            foreach (var line in File.ReadAllLines(Path.Combine(DocsDirectory(), "Configuration", "Models",
+            foreach (var line in File.ReadAllLines(Path.Join(DocsDirectory(), "Configuration", "Models",
                          "RuleCompilationAlgorithm", "index.md")))
             {
                 if (!line.StartsWith('|'))
@@ -182,7 +182,7 @@ namespace Jube.Test.Documentation
             var rows = new Dictionary<string, List<(string, string)>>(StringComparer.Ordinal);
             string? section = null;
 
-            foreach (var line in File.ReadAllLines(Path.Combine(DocsDirectory(), "RuleTaxonomy",
+            foreach (var line in File.ReadAllLines(Path.Join(DocsDirectory(), "RuleTaxonomy",
                          "RulePipelineReference.md")))
             {
                 var heading = TestsHeading().Match(line);
@@ -221,7 +221,7 @@ namespace Jube.Test.Documentation
             var rows = new Dictionary<string, string>(StringComparer.Ordinal);
             var inside = false;
 
-            foreach (var line in File.ReadAllLines(Path.Combine(DocsDirectory(), "RuleTaxonomy",
+            foreach (var line in File.ReadAllLines(Path.Join(DocsDirectory(), "RuleTaxonomy",
                          "RulePipelineReference.md")))
             {
                 if (line.StartsWith("| Calculation ", StringComparison.Ordinal))

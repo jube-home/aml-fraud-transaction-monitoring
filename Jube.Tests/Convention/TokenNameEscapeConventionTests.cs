@@ -99,7 +99,7 @@ namespace Jube.Test.Convention
 
         private static IEnumerable<string> BrowserSources()
         {
-            var source = Path.Combine(Root, "Jube.App", "Vue", "src");
+            var source = Path.Join(Root, "Jube.App", "Vue", "src");
 
             return Walk(source, "*.ts").Concat(Walk(source, "*.vue"));
         }

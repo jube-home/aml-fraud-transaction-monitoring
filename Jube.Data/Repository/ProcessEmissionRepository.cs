@@ -38,10 +38,10 @@ namespace Jube.Data.Repository
             string businessKey, int limit, CancellationToken token = default)
         {
             return dbContext.ProcessEmission
-                .Where(w => w.TenantRegistryId == tenantRegistryId
-                            && (statusId == null || w.StatusId == statusId)
-                            && (!problemsOnly || w.StatusId != 1)
-                            && (businessKey == null || w.BusinessKey == businessKey))
+                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .Where(w => statusId == null || w.StatusId == statusId)
+                .Where(w => !problemsOnly || w.StatusId != 1)
+                .Where(w => businessKey == null || w.BusinessKey == businessKey)
                 .OrderByDescending(o => o.Id)
                 .Take(limit)
                 .ToListAsync(token);

@@ -62,7 +62,7 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void EveryOperatorAndTypeRendersTheSameTextInTheBrowser()
         {
-            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(),
+            var path = Path.Join(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(),
                 "operatorAgreement.generated.json");
             var current = Generate();
 

@@ -826,7 +826,7 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
             {
                 await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("ExhaustiveInstanceDataset: rollback failed", ex);
             }

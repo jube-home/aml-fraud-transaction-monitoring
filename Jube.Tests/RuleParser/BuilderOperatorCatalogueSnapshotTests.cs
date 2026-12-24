@@ -37,7 +37,7 @@ namespace Jube.Test.RuleParser
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
@@ -45,13 +45,13 @@ namespace Jube.Test.RuleParser
             var root = directory?.FullName ??
                        throw new InvalidOperationException("The repository root was not found.");
 
-            return Path.Combine(root, "Jube.App", "Vue", "src", "ruleBuilder", "__tests__");
+            return Path.Join(root, "Jube.App", "Vue", "src", "ruleBuilder", "__tests__");
         }
 
         [Fact]
         public void TheOperatorCatalogueTheBrowserTestsUseEqualsTheOneTheServerSends()
         {
-            var path = Path.Combine(VueTestsDirectory(), "operatorCatalogue.snapshot.json");
+            var path = Path.Join(VueTestsDirectory(), "operatorCatalogue.snapshot.json");
             var current = Serialise();
 
             if (Environment.GetEnvironmentVariable(CaptureVariable) == "1")

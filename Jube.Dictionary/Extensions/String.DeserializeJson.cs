@@ -27,7 +27,7 @@ namespace Jube.Dictionary.Extensions
 
                     return result is T typed ? typed : default;
                 }
-                catch
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     return default;
                 }
@@ -52,7 +52,7 @@ namespace Jube.Dictionary.Extensions
 
                     return result is T typed ? typed : default;
                 }
-                catch
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     return default;
                 }

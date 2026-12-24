@@ -217,7 +217,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                 {
                     await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Warn($"Database Persist: the rollback failed ({ex.GetType().Name}).");
                 }

@@ -130,7 +130,6 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
                 {
                     "equal" => $"{field} = uuid(@{Tokens.Count})",
                     "not_equal" => $"not {field} = uuid(@{Tokens.Count})",
-                    "order" => ruleChild.Operator,
                     _ => throw new InvalidOperationException($"Invalid SQL operator {ruleChild.Operator}.")
                 };
 

@@ -106,8 +106,8 @@ namespace Jube.Test.Process
                 Password = Environment.GetEnvironmentVariable(FactIfEngineAttribute.PasswordVariable)!
             };
 
-            var client = new FluxnovaClient(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, options,
-                TimeProvider.System);
+            using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+            var client = new FluxnovaClient(http, options, TimeProvider.System);
 
             var mapper = new ProcessTenantMapper();
             var engine = new FluxnovaProcessEngine(client, mapper);

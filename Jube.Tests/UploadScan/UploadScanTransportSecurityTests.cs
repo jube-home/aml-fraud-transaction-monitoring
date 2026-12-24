@@ -55,7 +55,7 @@ namespace Jube.Test.UploadScan
 
         private string Pem(X509Certificate2 certificate)
         {
-            var path = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".pem");
+            var path = Path.Join(directory, Guid.NewGuid().ToString("N") + ".pem");
             File.WriteAllText(path, certificate.ExportCertificatePem());
 
             return path;
@@ -119,7 +119,7 @@ namespace Jube.Test.UploadScan
         {
             using var serverCertificate = SelfSigned("scanner.test", "1.3.6.1.5.5.7.3.1");
             using var clientCertificate = SelfSigned("jube.test", "1.3.6.1.5.5.7.3.2");
-            var clientFile = Path.Combine(directory, "client.pfx");
+            var clientFile = Path.Join(directory, "client.pfx");
             await File.WriteAllBytesAsync(clientFile,
                 clientCertificate.Export(X509ContentType.Pkcs12, PfxPassword));
             await using var server = new FakeClamdServer(serverCertificate, true);

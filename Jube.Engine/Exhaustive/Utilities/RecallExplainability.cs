@@ -130,7 +130,7 @@ namespace Jube.Engine.Exhaustive.Utilities
 
                     var denominator = z + (z >= 0 ? LrpEpsilon : -LrpEpsilon);
 
-                    if (denominator == 0)
+                    if (denominator is 0)
                     {
                         continue;
                     }

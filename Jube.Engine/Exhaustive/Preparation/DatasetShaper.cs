@@ -27,7 +27,7 @@ namespace Jube.Engine.Exhaustive.Preparation
 
             for (var i = 0; i < outputs.Length; i++)
             {
-                if (!(Math.Abs(outputs[i] - 1) < 0.0001))
+                if (Math.Abs(outputs[i] - 1) is not < 0.0001)
                 {
                     continue;
                 }

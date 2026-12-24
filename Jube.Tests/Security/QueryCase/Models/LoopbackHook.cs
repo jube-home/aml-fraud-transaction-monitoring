@@ -30,7 +30,7 @@ internal sealed class LoopbackHook : IDisposable
 
     public LoopbackHook()
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
+        using var probe = new TcpListener(IPAddress.Loopback, 0);
         probe.Start();
         var port = ((IPEndPoint)probe.LocalEndpoint).Port;
         probe.Stop();
@@ -48,7 +48,7 @@ internal sealed class LoopbackHook : IDisposable
                 {
                     context = await listener.GetContextAsync();
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     return;
                 }

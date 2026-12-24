@@ -62,7 +62,7 @@ namespace Jube.CaseRisk.Journal
                     ? null
                     : RobustStatistics.Quantile(RobustStatistics.Sorted(earlier), 0.5);
 
-                double? change = previous is { } baseline && baseline != 0 ? latest / baseline - 1 : null;
+                double? change = previous is { } baseline && baseline is not 0 ? latest / baseline - 1 : null;
 
                 series.Add(new CaseKeyJournalProgressionSeries(field, points, latest, previous, change));
             }

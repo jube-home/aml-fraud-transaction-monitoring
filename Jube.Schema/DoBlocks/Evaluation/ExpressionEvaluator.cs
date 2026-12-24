@@ -514,12 +514,9 @@ namespace Jube.Schema.DoBlocks.Evaluation
                 (PlRegclass a, long b) => a.Oid == b,
                 (long a, PlRegclass b) => a == b.Oid,
                 (long a, long b) => a == b,
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                (double a, double b) => a == b,
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                (long a, double b) => a == b,
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                (double a, long b) => a == b,
+                (double a, double b) => !double.IsNaN(a) && a.Equals(b),
+                (long a, double b) => ((double)a).Equals(b),
+                (double a, long b) => a.Equals((double)b),
                 _ => throw new NotEvaluableException("Values of different kinds cannot be compared")
             };
         }

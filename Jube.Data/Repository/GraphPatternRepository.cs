@@ -36,10 +36,8 @@ namespace Jube.Data.Repository
             DateTime? from, int limit,
             CancellationToken token = default)
         {
-            return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId
-                                                     && (stateId == null || p.StateId == stateId)
-                                                     && (kindId == null || p.KindId == kindId)
-                                                     && (from == null || p.LastDetectedDate >= from))
+            return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId && (stateId == null || p.StateId == stateId))
+                .Where(p => (kindId == null || p.KindId == kindId) && (from == null || p.LastDetectedDate >= from))
                 .OrderByDescending(p => p.LastDetectedDate).ThenByDescending(p => p.Score).Take(limit)
                 .ToListAsync(token);
         }

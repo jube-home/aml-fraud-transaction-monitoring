@@ -182,7 +182,7 @@ touch it.
 has run the task, or a run is Running.
 
 *Do:* read the latest rows with the query on [The start-up task](../SyncTask/index.html). If there is no row, check that
-`EnableAskJooby` and `EnableRagCorpusSync` are `True` on one node and that the node has been up for 15 seconds. The
+`EnableRagCorpusSync` is `True` on one node and that the node has been up for 15 seconds. The
 sentence is cached for 30 seconds on each node.
 
 ### The corpus is loaded and search by meaning finds nothing

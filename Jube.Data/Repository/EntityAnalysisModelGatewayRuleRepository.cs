@@ -269,10 +269,11 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelGatewayRule
-                .FirstOrDefaultAsync(w =>
+                .Where(w =>
                     (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Locked == 0 || w.Locked == null)
+                    && w.Id == id)
+                .FirstOrDefaultAsync(w =>
+                    (w.Locked == 0 || w.Locked == null)
                     && (w.Deleted == 0 || w.Deleted == null), token).ConfigureAwait(false);
 
             if (existing == null)
@@ -288,8 +289,8 @@ namespace Jube.Data.Repository
             var records = await dbContext.EntityAnalysisModelGatewayRule
                 .Where(d =>
                     (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Locked == 0 || d.Locked == null)
+                    && d.Id == id)
+                .Where(d => (d.Locked == 0 || d.Locked == null)
                     && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)

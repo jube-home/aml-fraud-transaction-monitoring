@@ -33,7 +33,7 @@ namespace Jube.Analytics
         {
             var (a, p) = Numerics.CleanRegressionPairs(actual, predicted);
 
-            var terms = a.Select((v, i) => (v, i)).Where(t => t.v != 0).Select(t => Math.Abs((t.v - p[t.i]) / t.v))
+            var terms = a.Select((v, i) => (v, i)).Where(t => t.v is not 0).Select(t => Math.Abs((t.v - p[t.i]) / t.v))
                 .ToArray();
 
             return terms.Length == 0 ? double.NaN : terms.Average();
@@ -47,7 +47,7 @@ namespace Jube.Analytics
             {
                 var denominator = Math.Abs(v) + Math.Abs(p[i]);
 
-                return denominator == 0 ? 0d : 2d * Math.Abs(v - p[i]) / denominator;
+                return denominator is 0 ? 0d : 2d * Math.Abs(v - p[i]) / denominator;
             }).Average();
         }
 
@@ -76,7 +76,7 @@ namespace Jube.Analytics
 
             var scale = differences.Average();
 
-            return scale == 0 ? double.NaN : a.Select((v, i) => Math.Abs(v - p[i])).Average() / scale;
+            return scale is 0 ? double.NaN : a.Select((v, i) => Math.Abs(v - p[i])).Average() / scale;
         }
 
         public static double RSquared(double[] actual, double[] predicted)
@@ -86,7 +86,7 @@ namespace Jube.Analytics
             var residual = a.Select((v, i) => (v - p[i]) * (v - p[i])).Sum();
             var total = a.Select(v => (v - mean) * (v - mean)).Sum();
 
-            return total == 0 ? double.NaN : 1d - residual / total;
+            return total is 0 ? double.NaN : 1d - residual / total;
         }
     }
 }

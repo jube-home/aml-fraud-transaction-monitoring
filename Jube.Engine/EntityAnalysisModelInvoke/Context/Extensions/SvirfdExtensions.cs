@@ -107,7 +107,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Log.Error(
                     $"Entity Invoke: GUID {context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {context.EntityAnalysisModel.Instance.Id} has caused an error in Svirfd as {ex}.");

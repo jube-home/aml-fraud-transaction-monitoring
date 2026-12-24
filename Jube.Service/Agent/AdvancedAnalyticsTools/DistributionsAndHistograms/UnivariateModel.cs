@@ -319,10 +319,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             var sum = 0.0;
 
-            foreach (var datum in data)
+            foreach (var l in data.Select(datum => LogPdf(datum)))
             {
-                var l = LogPdf(datum);
-
                 if (double.IsNaN(l))
                 {
                     return double.NaN;

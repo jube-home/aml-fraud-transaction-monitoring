@@ -181,7 +181,7 @@ namespace Jube.Service.Charts
                 lifts.Add(overallRate > 0 ? rate / overallRate : 0);
             }
 
-            var effectiveDeciles = lifts.TakeWhile(decileLift => !(decileLift < 1)).Count();
+            var effectiveDeciles = lifts.TakeWhile(decileLift => decileLift is not < 1).Count();
 
             return new LiftFacts(lifts, effectiveDeciles);
         }

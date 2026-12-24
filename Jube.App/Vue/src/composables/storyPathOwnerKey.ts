@@ -10,7 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { ref, watch } from 'vue'
 import type { InjectionKey } from 'vue'
 import type { RouteLocationNormalized } from 'vue-router'
 

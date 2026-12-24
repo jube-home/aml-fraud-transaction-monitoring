@@ -101,7 +101,7 @@ namespace Jube.Service.Query.Graph.Jobs
                 await new DropIndexConcurrentlyQuery(dbContext)
                     .ExecuteAsync(indexName, CleanupTimeoutSeconds, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"GraphArchiveKeyIndexJob: dropping the invalid index {indexName} failed within " +
                          $"{CleanupTimeoutSeconds} s, so it must be dropped by hand.", ex);
@@ -115,7 +115,7 @@ namespace Jube.Service.Query.Graph.Jobs
                 await new ReleaseAdvisoryLockByKeyQuery(dbContext).ExecuteAsync(AdvisoryLock, CancellationToken.None)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn("GraphArchiveKeyIndexJob: releasing the ArchiveKey index advisory lock failed.", ex);
             }

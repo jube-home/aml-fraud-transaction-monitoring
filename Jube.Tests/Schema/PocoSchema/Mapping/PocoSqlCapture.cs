@@ -211,7 +211,7 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
                     action(connection);
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     if (exception is not PostgresException)
                     {
@@ -224,7 +224,7 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                     {
                         connection.RollbackTransaction();
                     }
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         connection.Close();
                     }

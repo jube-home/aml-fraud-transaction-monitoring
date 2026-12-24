@@ -107,7 +107,7 @@ namespace Jube.Test.Migrations
             await using var db = fx.GetDbContext();
             await db.BeginTransactionAsync();
 
-            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "..", "..", "naming",
+            var path = Path.Join(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "..", "..", "naming",
                 "__tests__", "tokenNameFixture.json");
 
             var cases = ((JArray)JObject.Parse(await File.ReadAllTextAsync(path))["cases"]!)
@@ -455,7 +455,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public void TheDatabaseMigrationThatStoresTheNamesRunsBeforeTheSeedLooksTheGatewayRuleUp()
         {
-            var source = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Migrations", "Branches",
+            var source = File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, "Jube.Migrations", "Branches",
                 "VueVapor", "DatabaseMigration.cs"));
 
             source.Should().Contain("StoredTokenNameData.EscapeStoredNames(this);");

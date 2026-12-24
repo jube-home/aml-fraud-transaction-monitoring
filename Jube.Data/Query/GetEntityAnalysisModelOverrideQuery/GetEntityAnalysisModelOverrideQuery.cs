@@ -59,8 +59,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
             var modelRows = await dbContext.EntityAnalysisModelOverride
                 .Where(w => names.Contains(w.OverrideKey)
                             && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
-                            && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
                 .Select(s => new EntityAnalysisModelOverrideKeyBinding
                 {
@@ -76,8 +76,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
             var activationRuleRows = await dbContext.EntityAnalysisModelActivationRuleOverride
                 .Where(w => names.Contains(w.OverrideKey)
                             && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
-                            && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
                 .Select(s => new EntityAnalysisModelOverrideKeyBinding
                 {
@@ -131,8 +131,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
             var modelRows = await dbContext.EntityAnalysisModelOverride
                 .Where(w => w.OverrideKey == overrideKey
                             && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
-                            && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
                 .Select(s => new EntityAnalysisModelOverrideValueBinding
                 {
@@ -151,8 +151,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
             var activationRuleRows = await dbContext.EntityAnalysisModelActivationRuleOverride
                 .Where(w => w.OverrideKey == overrideKey
                             && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
-                            && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
                 .Select(s => new EntityAnalysisModelOverrideValueBinding
                 {

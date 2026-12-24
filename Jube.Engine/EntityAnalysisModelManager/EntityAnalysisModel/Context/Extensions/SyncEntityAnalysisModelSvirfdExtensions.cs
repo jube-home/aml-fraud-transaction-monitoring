@@ -63,12 +63,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                     context.Snapshots.Builder(key, value).Svirfd = plan;
 
-                    foreach (var name in plan.Names)
+                    foreach (var name in plan.Names.Where(w => !context.Services.Parser.EntityAnalysisModelsSvirfd.Contains(w)))
                     {
-                        if (!context.Services.Parser.EntityAnalysisModelsSvirfd.Contains(name))
-                        {
-                            context.Services.Parser.EntityAnalysisModelsSvirfd.Add(name);
-                        }
+                        context.Services.Parser.EntityAnalysisModelsSvirfd.Add(name);
                     }
 
                     if (context.Services.Log.IsDebugEnabled)
@@ -82,7 +79,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"Entity Start: Svirfd sync has produced an error {ex}");
             }

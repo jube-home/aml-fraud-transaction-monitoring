@@ -862,7 +862,7 @@ namespace Jube.App
                                 wireRegistry.GetSchema();
                                 run.Items(1);
                             }
-                            catch (Exception ex)
+                            catch (Exception ex) when (ex is not OutOfMemoryException)
                             {
                                 ended = ex;
                                 run.Failed(ex);
@@ -938,7 +938,7 @@ namespace Jube.App
 
                 _ = StartEngineInBackgroundAsync(app, log);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Error in App Configure as {ex}");
             }
@@ -1042,17 +1042,15 @@ namespace Jube.App
             var embeddingModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyEmbeddingModel");
 
             if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(model)
-                                                    && string.IsNullOrWhiteSpace(embeddingModel))
+                                                    && string.IsNullOrWhiteSpace(embeddingModel)
+                                                    && log.IsWarnEnabled)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn("AskJooby: no AskJoobyApiEndpoint/AskJoobyModel/AskJoobyEmbeddingModel " +
-                             "configured -- no backend inference engine has been specified for AskJooby. " +
-                             "Falling back to a local Ollama OpenAI-compatible default " +
-                             "(http://localhost:11434/v1) that this deployment almost certainly does not " +
-                             "have. Set these AppSettings to point AskJooby at a real OpenAI-compatible " +
-                             "inference endpoint (e.g. OpenRouter, OVHcloud AI Endpoints).");
-                }
+                log.Warn("AskJooby: no AskJoobyApiEndpoint/AskJoobyModel/AskJoobyEmbeddingModel " +
+                         "configured -- no backend inference engine has been specified for AskJooby. " +
+                         "Falling back to a local Ollama OpenAI-compatible default " +
+                         "(http://localhost:11434/v1) that this deployment almost certainly does not " +
+                         "have. Set these AppSettings to point AskJooby at a real OpenAI-compatible " +
+                         "inference endpoint (e.g. OpenRouter, OVHcloud AI Endpoints).");
             }
 
             if (string.IsNullOrWhiteSpace(endpoint))
@@ -1503,7 +1501,7 @@ namespace Jube.App
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run?.Failed(ex);
 
@@ -1575,7 +1573,7 @@ namespace Jube.App
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run?.Failed(ex);
 
@@ -2069,7 +2067,7 @@ namespace Jube.App
                             dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                                 dynamicEnvironment.AppSettings("ConnectionString"), log);
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             log.Error(
                                 $"Critical exception establishing database context for '{userName}': {ex.Message}",
@@ -2174,7 +2172,7 @@ namespace Jube.App
 
                             context.HandleResponse();
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             log.Error(
                                 $"Critical exception during User OIDC Post-Ticket Processing for '{userName}': {ex.Message}",
@@ -2226,7 +2224,7 @@ namespace Jube.App
                     FailureMessage = failureMessage
                 });
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"LogOAuthFailureAsync: unable to record OAuth login failure audit row: {ex.Message}");
             }
@@ -2293,7 +2291,7 @@ namespace Jube.App
                 openTelemetryExcludeCache.RefreshAsync(CancellationToken.None).GetAwaiter().GetResult();
 #pragma warning restore VSTHRD002
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"OpenTelemetryExcludeCache: initial load failed, exclusions apply after the first refresh: {ex.Message}");
@@ -2847,7 +2845,7 @@ namespace Jube.App
                         _ = taskCoordinator.RunAsync(name, start, token);
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Startup: the background job {name} could not be started.", ex);
                 }
@@ -2888,7 +2886,7 @@ namespace Jube.App
 
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (log.IsInfoEnabled)
                     {
@@ -2937,7 +2935,7 @@ namespace Jube.App
 
                     return rabbitMqConnection;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (log.IsInfoEnabled)
                     {
@@ -3004,7 +3002,7 @@ namespace Jube.App
 
                     return cacheService;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (log.IsInfoEnabled)
                     {
@@ -3033,7 +3031,7 @@ namespace Jube.App
 
                 run.Items(1);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 ended = ex;
                 run.Failed(ex);

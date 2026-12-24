@@ -64,7 +64,7 @@ namespace Jube.UploadScan
             {
                 return await scanners(settings.Provider).ProbeAsync(settings, timed.Token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 token.ThrowIfCancellationRequested();
 

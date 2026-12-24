@@ -23,7 +23,7 @@ namespace Jube.Dictionary.Extensions
             [Description("The length of the circle, for example 24 for hours or 360 for degrees.")]
             double period)
         {
-            if (double.IsNaN(@this) || double.IsNaN(other) || !(period > 0))
+            if (double.IsNaN(@this) || double.IsNaN(other) || period is not > 0)
             {
                 return double.NaN;
             }

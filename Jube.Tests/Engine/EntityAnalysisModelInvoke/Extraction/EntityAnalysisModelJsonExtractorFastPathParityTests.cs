@@ -203,11 +203,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var field in fields)
             {
-                foreach (var literal in valueLiterals)
+                foreach (var json in valueLiterals.Select(literal =>
+                             "{\"TxnId\":\"T-1\",\"TxnDateTime\":\"2026-01-02T03:04:05Z\",\"" + field.Name + "\":" +
+                             literal + "}"))
                 {
-                    var json = "{\"TxnId\":\"T-1\",\"TxnDateTime\":\"2026-01-02T03:04:05Z\",\"" + field.Name + "\":" +
-                               literal + "}";
-
                     Extract(fast, json).Should().Be(Extract(eager, json), json);
                 }
             }

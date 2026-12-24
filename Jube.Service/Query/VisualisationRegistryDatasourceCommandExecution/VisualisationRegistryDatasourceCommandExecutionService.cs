@@ -203,7 +203,7 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
 
                     sw.Stop();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     sw.Stop();
 

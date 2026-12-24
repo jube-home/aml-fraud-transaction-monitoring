@@ -134,14 +134,12 @@ namespace Jube.Test.Migrations
 
             var before = await CountAsync(everything);
 
-            foreach (var health in new[]
+            foreach (var engine in new[]
                      {
                          new EngineHealth(false, false, null, "The engine could not be reached."),
                          new EngineHealth(true, false, null, "The engine refused the service credentials.")
-                     })
+                     }.Select(health => new RecordingProcessEngine { Health = health }))
             {
-                var engine = new RecordingProcessEngine { Health = health };
-
                 (await new ProcessDemonstrationStarter(Db, engine, new ProcessTenantMapper(), TestLog.NoOp)
                         .StartAsync())
                     .Should().Be(0);

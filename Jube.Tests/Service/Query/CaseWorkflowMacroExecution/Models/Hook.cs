@@ -43,7 +43,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution.Models
                     {
                         ctx = await listener.GetContextAsync();
                     }
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         return;
                     }

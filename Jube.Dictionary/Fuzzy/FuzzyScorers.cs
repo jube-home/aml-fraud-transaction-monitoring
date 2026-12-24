@@ -181,7 +181,7 @@ namespace Jube.Dictionary.Fuzzy
 
                     var score = JaroWinkler(token, longer[i]);
 
-                    if (!(score > best))
+                    if ((score > best) is false)
                     {
                         continue;
                     }

@@ -247,7 +247,7 @@ namespace Jube.Service.Query.PreservationOperation
                 await CompleteAsync(row, PreservationOperationStatus.Succeeded,
                     new PreservationOperationResult { Import = result }, null).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"PreservationOperationJob: the result of operation {row.Guid} could not be recorded.", ex);
 
@@ -406,7 +406,7 @@ namespace Jube.Service.Query.PreservationOperation
                 await new PreservationPackageStore(dbContext).EmptyAsync(id, userName, CancellationToken.None)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"PreservationOperationJob: package {id} could not be emptied and will expire.", ex);
             }

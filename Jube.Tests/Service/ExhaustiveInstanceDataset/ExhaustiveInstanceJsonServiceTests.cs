@@ -1101,8 +1101,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
             fromJson.Variables.Should().Equal(fromCsv.Variables);
             fromJson.Data.Should().HaveCount(fromCsv.Data.Count);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            fromJson.Data.Count(d => d[^1] == 1).Should().Be(fromJson.Data.Count(d => d[^1] == 0));
+            fromJson.Data.Count(d => d[^1].Equals(1)).Should().Be(fromJson.Data.Count(d => d[^1].Equals(0)));
 
             for (var column = 0; column < fromJson.Data[0].Length; column++)
             {

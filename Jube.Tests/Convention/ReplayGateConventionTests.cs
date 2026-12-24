@@ -32,7 +32,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -43,8 +43,8 @@ namespace Jube.Test.Convention
         [Fact]
         public void NoEngineCodeOutsideTheReplayGateTestsTheReprocessingInstanceIdDirectly()
         {
-            var engine = Path.Combine(SolutionRoot(), "Jube.Engine");
-            var gate = Path.Combine("EntityAnalysisModelInvoke", "Replay") + Path.DirectorySeparatorChar;
+            var engine = Path.Join(SolutionRoot(), "Jube.Engine");
+            var gate = Path.Join("EntityAnalysisModelInvoke", "Replay") + Path.DirectorySeparatorChar;
 
             var offenders = Directory.EnumerateFiles(engine, "*.cs", SearchOption.AllDirectories)
                 .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)

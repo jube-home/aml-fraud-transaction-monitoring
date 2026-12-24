@@ -81,7 +81,7 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
                 {
                     method.Invoke(null, [application]);
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     failures.Add(
                         $"{method.DeclaringType?.Name}.{method.Name}: {exception.InnerException?.Message ?? exception.Message}");

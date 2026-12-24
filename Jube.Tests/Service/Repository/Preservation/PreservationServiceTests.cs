@@ -1156,17 +1156,17 @@ namespace Jube.Test.Service.Repository.Preservation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
 
             var pocos = string.Concat(Directory
-                .EnumerateFiles(Path.Combine(directory!.FullName, "Jube.Data/Poco"), "*.cs")
+                .EnumerateFiles(Path.Join(directory!.FullName, "Jube.Data/Poco"), "*.cs")
                 .Select(File.ReadAllText));
 
-            var preservation = File.ReadAllText(Path.Combine(directory.FullName, "Jube.Preservation/Preservation.cs"))
-                               + File.ReadAllText(Path.Combine(directory.FullName,
+            var preservation = File.ReadAllText(Path.Join(directory.FullName, "Jube.Preservation/Preservation.cs"))
+                               + File.ReadAllText(Path.Join(directory.FullName,
                                    "Jube.Preservation/Models/Payload.cs"));
 
             var tables = Regex

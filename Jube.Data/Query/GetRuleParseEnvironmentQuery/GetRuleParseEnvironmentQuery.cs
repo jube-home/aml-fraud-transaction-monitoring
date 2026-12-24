@@ -211,12 +211,9 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
             var functions = await new EntityAnalysisModelInlineFunctionRepository(dbContext, tenantRegistryId)
                 .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false);
 
-            foreach (var function in functions)
+            foreach (var function in functions.Where(f => f.ReturnDataTypeId != null))
             {
-                if (function.ReturnDataTypeId != null)
-                {
-                    values.TryAdd(function.Name, function.ReturnDataTypeId.Value);
-                }
+                values.TryAdd(function.Name, function.ReturnDataTypeId.Value);
             }
 
             return values;

@@ -73,7 +73,7 @@ namespace Jube.Test.Cache.Resp
             {
                 _ = await dbContext.GetTable<CachePayloadLatestRemovalBatch>().Take(1).ToListAsync();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidOperationException(
                     "This test needs a running, migrated Jube Postgres schema - point " +

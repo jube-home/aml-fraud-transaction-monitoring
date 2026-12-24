@@ -99,7 +99,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool includeFittedAndResiduals = false,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (exposure != null && exposure.Any(e => !double.IsNaN(e) && !(e > 0)))
+            if (exposure != null && exposure.Any(e => !double.IsNaN(e) && e is not > 0))
             {
                 throw new ArgumentException("Every exposure must be greater than 0.", nameof(exposure));
             }
@@ -327,7 +327,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     {
                         GlmLink.Identity => !double.IsNaN(v) && !double.IsInfinity(v),
                         GlmLink.Log => v > 0 && !double.IsInfinity(v),
-                        GlmLink.Inverse => v != 0 && !double.IsNaN(v) && !double.IsInfinity(v),
+                        GlmLink.Inverse => v is not 0 && !double.IsNaN(v) && !double.IsInfinity(v),
                         _ => v is > 0 and < 1
                     };
 

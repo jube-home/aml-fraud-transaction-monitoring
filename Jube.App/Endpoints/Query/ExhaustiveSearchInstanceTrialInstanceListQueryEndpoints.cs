@@ -106,7 +106,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{id}: 500 user={user}", e);
 
@@ -165,7 +165,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {DetailBase}/{id}: 500 user={user}", e);
 

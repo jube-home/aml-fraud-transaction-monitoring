@@ -426,10 +426,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var zero = 0;
             var sum = 0.0;
 
-            foreach (var v in values)
+            foreach (var l in values.Select(v => model.LogPdf(v)))
             {
-                var l = model.LogPdf(v);
-
                 if (double.IsNaN(l) || double.IsNegativeInfinity(l))
                 {
                     zero++;

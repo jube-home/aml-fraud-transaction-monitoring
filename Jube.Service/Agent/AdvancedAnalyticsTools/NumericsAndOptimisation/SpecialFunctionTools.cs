@@ -423,8 +423,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             foreach (var value in n)
             {
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (value < 0 || value > upper || value != Math.Floor(value))
+                if (value < 0 || value > upper || !double.IsInteger(value))
                 {
                     throw new ArgumentException($"Every n must be a whole number between 0 and {upper}; got {value}.",
                         nameof(n));

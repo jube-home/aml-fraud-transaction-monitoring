@@ -498,7 +498,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             if (modelAbstractionRule.Search)
                             {
-                                if (shadowDistinctSearchKeys.ContainsKey(modelAbstractionRule.SearchKey))
+                                if (shadowDistinctSearchKeys.TryGetValue(modelAbstractionRule.SearchKey, out var shadowSearchKey))
                                 {
                                     if (string.IsNullOrEmpty(modelAbstractionRule.SearchFunctionKey))
                                     {
@@ -508,7 +508,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                                 $"Entity Start: Entity Model {key} and Abstraction Rule Model {modelAbstractionRule.Id} has no function key, so no column is added to the select for it.");
                                         }
                                     }
-                                    else if (!shadowDistinctSearchKeys[modelAbstractionRule.SearchKey]
+                                    else if (!shadowSearchKey
                                                  .SelectedPayloadData
                                                  .ContainsKey(modelAbstractionRule.SearchFunctionKey))
                                     {
@@ -518,7 +518,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                                 $"Entity Start: Entity Model {key} and Abstraction Rule Model {modelAbstractionRule.Id} has recognised {modelAbstractionRule.SearchFunctionKey} as being required of the select given function key with a cast of float.");
                                         }
 
-                                        shadowDistinctSearchKeys[modelAbstractionRule.SearchKey]
+                                        shadowSearchKey
                                             .SelectedPayloadData.Add(modelAbstractionRule.SearchFunctionKey,
                                                 new SelectedPayloadData
                                                 {
@@ -541,7 +541,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     {
                                         context.Services.CancellationToken.ThrowIfCancellationRequested();
 
-                                        if (!shadowDistinctSearchKeys[modelAbstractionRule.SearchKey]
+                                        if (!shadowSearchKey
                                                 .SelectedPayloadData.ContainsKey(selectedPayloadData.Value.Name))
                                         {
                                             if (context.Services.Log.IsDebugEnabled)
@@ -550,7 +550,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                                     $"Entity Start: Entity Model {key} and Abstraction Rule Model {modelAbstractionRule.Id} has recognised {selectedPayloadData.Value.Name} as being required of the select with a cast of {selectedPayloadData.Value.DatabaseCast}.");
                                             }
 
-                                            shadowDistinctSearchKeys[modelAbstractionRule.SearchKey]
+                                            shadowSearchKey
                                                 .SelectedPayloadData.Add(selectedPayloadData.Value.Name,
                                                     selectedPayloadData.Value);
                                         }
@@ -649,10 +649,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                                 compile.CompileCode(abstractionRuleScript.ToString(), context.Services.Log,
                                 [
-                                    Path.Combine(context.Paths.BinaryPath ?? throw new InvalidOperationException(),
+                                    Path.Join(context.Paths.BinaryPath ?? throw new InvalidOperationException(),
                                         "log4net.dll"),
-                                    Path.Combine(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
-                                    Path.Combine(context.Paths.BinaryPath, "Jube.Svirfd.dll")
+                                    Path.Join(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
+                                    Path.Join(context.Paths.BinaryPath, "Jube.Svirfd.dll")
                                 ], Compile.Language.Vb);
 
                                 if (context.Services.Log.IsDebugEnabled)
@@ -754,14 +754,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         distinctSearchKey.Value.SqlSelect =
                             $"select a.\"CreatedDate\",a.\"ReferenceDate\" AS \"{value.References.ReferenceDateName}\"";
 
+                        var sqlSelectBuilder = new StringBuilder(distinctSearchKey.Value.SqlSelect);
+
                         foreach (var selectedPayloadData in distinctSearchKey.Value.SelectedPayloadData)
                         {
                             context.Services.CancellationToken.ThrowIfCancellationRequested();
 
-                            distinctSearchKey.Value.SqlSelect +=
+                            sqlSelectBuilder.Append(
                                 $",COALESCE((a.\"Json\" -> 'payload' ->> '{selectedPayloadData.Key}'){selectedPayloadData.Value.DatabaseCast}," +
-                                $"{selectedPayloadData.Value.DefaultValue}) AS \"{selectedPayloadData.Key}\"";
+                                $"{selectedPayloadData.Value.DefaultValue}) AS \"{selectedPayloadData.Key}\"");
                         }
+
+                        distinctSearchKey.Value.SqlSelect = sqlSelectBuilder.ToString();
 
                         distinctSearchKey.Value.SqlSelectFrom =
                             " from \"Archive\" a inner join \"EntityAnalysisModel\" e on a.\"EntityAnalysisModelId\" = e.\"Id\""

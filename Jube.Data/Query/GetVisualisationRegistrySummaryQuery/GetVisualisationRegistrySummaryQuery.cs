@@ -37,25 +37,25 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
 
             var datasources = await dbContext.VisualisationRegistryDatasource
                 .Where(w => w.VisualisationRegistryId != null
-                            && ids.Contains(w.VisualisationRegistryId.Value)
+                            && ids.Contains((int)w.VisualisationRegistryId)
                             && w.Active == 1
                             && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => new { RegistryId = s.VisualisationRegistryId.Value, s.DisplayKindId })
+                .Select(s => new { RegistryId = (int)s.VisualisationRegistryId, s.DisplayKindId })
                 .ToListAsync(token).ConfigureAwait(false);
 
             var parameters = await dbContext.VisualisationRegistryParameter
                 .Where(w => w.VisualisationRegistryId != null
-                            && ids.Contains(w.VisualisationRegistryId.Value)
+                            && ids.Contains((int)w.VisualisationRegistryId)
                             && w.Active == 1
                             && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => s.VisualisationRegistryId.Value)
+                .Select(s => (int)s.VisualisationRegistryId)
                 .ToListAsync(token).ConfigureAwait(false);
 
             var runs = await (from l in dbContext.GetTable<VisualisationRegistryDatasourceExecutionLog>()
                     join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals
                         d.Id
-                    where d.VisualisationRegistryId != null && ids.Contains(d.VisualisationRegistryId.Value)
-                    group l by d.VisualisationRegistryId.Value
+                    where d.VisualisationRegistryId != null && ids.Contains((int)d.VisualisationRegistryId)
+                    group l by (int)d.VisualisationRegistryId
                     into g
                     select new
                     {

@@ -97,7 +97,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation CachePruneAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"CachePruneAsync: Has produced an error {ex}");
             }
@@ -134,11 +134,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 context.Services.Log.Debug(
                     $"Cache Prune: For model {model.Instance.Id} the threshold reference date for " +
                     $"{model.References.ReferenceDateName} is {thresholdReferenceDatePayload}.  Will now instruct the delete if threshold date not null.");
-            }
-
-            if (thresholdReferenceDatePayload == null)
-            {
-                return;
             }
 
             await context.Services.CacheService.CachePayloadRepository.DeleteByReferenceDatePreferReplicaAsync(

@@ -100,7 +100,7 @@ namespace Jube.Parser
 
         public static string PlainNumber(double value)
         {
-            if (value == 0)
+            if (value is 0)
             {
                 return "0";
             }

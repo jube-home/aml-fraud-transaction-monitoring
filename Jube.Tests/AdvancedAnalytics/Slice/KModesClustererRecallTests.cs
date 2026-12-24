@@ -41,8 +41,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
                     if (random.NextDouble() < 0.03)
                     {
-                        // ReSharper disable once CompareOfFloatsByEqualityOperator
-                        row[random.Next(row.Length)] = group[0] == 1 ? 2 : 1;
+                        row[random.Next(row.Length)] = group[0] is 1 ? 2 : 1;
                     }
 
                     rows[index++] = row;
@@ -73,9 +72,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var probes = new[] { new[] { 1d, 1d, 1d }, new[] { 2d, 2d, 2d }, new[] { 3d, 3d, 3d } };
 
-            foreach (var probe in probes)
+            foreach (var distances in probes.Select(probe => recall.Predict(probe)))
             {
-                var distances = recall.Predict(probe);
 
                 distances.Should().HaveCount(3);
                 distances[0].Should().Be(distances.Min());
@@ -96,9 +94,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             var envelope = AdvancedAnalyticsModelJson.Deserialise<AdvancedAnalyticsKModesClustererPipelineSnapshot>(
                 result.SnapshotJson, KModesClustererRecall.ModelKind);
 
-            foreach (var probe in envelope.Payload.Modes)
+            foreach (var distances in envelope.Payload.Modes.Select(probe => recall.Predict(probe)))
             {
-                var distances = recall.Predict(probe);
                 var nearestIndex = Array.IndexOf(distances, distances.Min());
 
                 distances[0].Should().Be(distances.Min());

@@ -120,7 +120,8 @@ namespace Jube.Test.Audit.Ingestion.Middlewares
             var next = new NextProbe(async c =>
             {
                 c.Request.Body.Position.Should().Be(0);
-                seen = await new StreamReader(c.Request.Body).ReadToEndAsync();
+                using var reader = new StreamReader(c.Request.Body, leaveOpen: true);
+                seen = await reader.ReadToEndAsync();
             });
             var (context, _) = HttpContexts.Create("POST", "/api/Something", contentType: Json, body: Bytes(body));
 

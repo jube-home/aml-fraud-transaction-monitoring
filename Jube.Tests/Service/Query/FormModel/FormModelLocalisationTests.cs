@@ -409,12 +409,12 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Jube.Resources")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "Jube.Resources")))
             {
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory!.FullName, "Jube.Resources");
+            return Path.Join(directory!.FullName, "Jube.Resources");
         }
 
         private static readonly string[] translatedKinds = ["description", "placeholder"];
@@ -444,7 +444,7 @@ namespace Jube.Test.Service.Query.FormModel
 
         private static Dictionary<string, string> TranslatedTexts(string culture)
         {
-            return XDocument.Load(Path.Combine(ResourcesDirectory(), $"FormModelResources.{culture}.resx"))
+            return XDocument.Load(Path.Join(ResourcesDirectory(), $"FormModelResources.{culture}.resx"))
                 .Descendants("data")
                 .Where(data => translatedKinds.Any(kind =>
                     ((string)data.Attribute("name")!).EndsWith("." + kind, StringComparison.Ordinal)))
@@ -520,7 +520,7 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var translated = TranslatedTexts(culture).Keys.ToHashSet();
             var untranslated = TextsInEnglish().Keys.Where(key => !translated.Contains(key)).ToHashSet();
-            var baseline = File.ReadAllLines(Path.Combine(ResourcesDirectory(), "FormModelTranslationBaseline.txt"))
+            var baseline = File.ReadAllLines(Path.Join(ResourcesDirectory(), "FormModelTranslationBaseline.txt"))
                 .Where(line => line.StartsWith(culture + " ", StringComparison.Ordinal))
                 .Select(line => line[(culture.Length + 1)..])
                 .ToHashSet();

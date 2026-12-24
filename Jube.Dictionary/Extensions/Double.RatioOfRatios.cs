@@ -24,7 +24,7 @@ namespace Jube.Dictionary.Extensions
             [Description("The denominator of the other ratio.")]
             double otherDenominator)
         {
-            return otherDenominator == 0
+            return otherDenominator is 0
                 ? double.NaN
                 : CalculationSupport.Finite(@this / denominator / (otherNumerator / otherDenominator));
         }

@@ -142,7 +142,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                                 model.Name] = detail;
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         context.TraceLog($"could not build the Advanced Analytics explainability detail: {ex}.");
 

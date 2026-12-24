@@ -63,14 +63,14 @@ namespace Jube.Test.Service.Query.Icons
 
         private string CreateWebRoot(params string[] iconFiles)
         {
-            var webRoot = Path.Combine(Path.GetTempPath(), $"{DatabaseFixture.Prefix}IconsWebRoot{Guid.NewGuid():N}");
-            var icons = Path.Combine(webRoot, "icons");
+            var webRoot = Path.Join(Path.GetTempPath(), $"{DatabaseFixture.Prefix}IconsWebRoot{Guid.NewGuid():N}");
+            var icons = Path.Join(webRoot, "icons");
             Directory.CreateDirectory(icons);
             tempDirectories.Add(webRoot);
 
             foreach (var file in iconFiles)
             {
-                File.WriteAllText(Path.Combine(icons, file), "x");
+                File.WriteAllText(Path.Join(icons, file), "x");
             }
 
             return webRoot;
@@ -172,8 +172,8 @@ namespace Jube.Test.Service.Query.Icons
         public async Task WebRootSourceListsOnlyFilesOfIconsDirectoryAsNamesAsync()
         {
             var webRoot = CreateWebRoot("a.png", "b.svg", "c.ico");
-            Directory.CreateDirectory(Path.Combine(webRoot, "icons", "nested"));
-            await File.WriteAllTextAsync(Path.Combine(webRoot, "outside.png"), "x");
+            Directory.CreateDirectory(Path.Join(webRoot, "icons", "nested"));
+            await File.WriteAllTextAsync(Path.Join(webRoot, "outside.png"), "x");
 
             await using var dbContext = fx.GetDbContext();
 
@@ -186,13 +186,13 @@ namespace Jube.Test.Service.Query.Icons
             result.Select(r => r.Name).Should().BeEquivalentTo("a.png", "b.svg", "c.ico");
 
             result.Select(r => r.Name).Should().Equal(
-                Directory.GetFiles(Path.Combine(webRoot, "icons")).Select(f => Path.GetFileName(f)));
+                Directory.GetFiles(Path.Join(webRoot, "icons")).Select(f => Path.GetFileName(f)));
         }
 
         [Fact]
         public async Task WebRootSourceWithMissingIconsDirectoryPropagatesAndLogsErrorAsync()
         {
-            var webRoot = Path.Combine(Path.GetTempPath(), $"{DatabaseFixture.Prefix}IconsMissing{Guid.NewGuid():N}");
+            var webRoot = Path.Join(Path.GetTempPath(), $"{DatabaseFixture.Prefix}IconsMissing{Guid.NewGuid():N}");
             var log = new TestLog();
             await using var dbContext = fx.GetDbContext();
 

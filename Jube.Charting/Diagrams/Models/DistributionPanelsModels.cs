@@ -22,7 +22,7 @@ namespace Jube.Charting.Diagrams.Models
 
         public static DistributionSeries Normal(string name, double mean, double standardDeviation, int points = 61)
         {
-            if (!double.IsFinite(mean) || !(standardDeviation > 0) || !double.IsFinite(standardDeviation) || points < 3)
+            if (!double.IsFinite(mean) || standardDeviation is not > 0 || !double.IsFinite(standardDeviation) || points < 3)
             {
                 throw new ChartSpecificationException(
                     "A normal density needs a finite mean, a positive deviation and at least 3 points.");

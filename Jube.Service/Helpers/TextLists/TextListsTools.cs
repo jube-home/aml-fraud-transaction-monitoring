@@ -140,7 +140,7 @@ namespace Jube.Service.Helpers.TextLists
         {
             var list = FunctionToolInput.List(values, parameterName);
 
-            return trim ? [.. list.Select(v => v.Trim())] : [.. list.Select(v => v)];
+            return trim ? [.. list.Select(v => v.Trim())] : [.. list];
         }
 
         private static StringComparer Comparer(bool ignoreCase)

@@ -102,22 +102,17 @@ namespace Jube.Data.Repository
             int entityAnalysisModelId, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelOverride
-                .Where(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.EntityAnalysisModelGuid == w.EntityAnalysisModel.Guid
-                    && w.EntityAnalysisModel.Id == entityAnalysisModelId
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
-                    && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)).ToListAsync(token)
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.EntityAnalysisModelGuid == w.EntityAnalysisModel.Guid && w.EntityAnalysisModel.Id == entityAnalysisModelId)
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null).ToListAsync(token)
                 .ConfigureAwait(false);
         }
 
         public Task<EntityAnalysisModelOverride> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelOverride.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                && w.Id == id && (w.Deleted == 0 || w.Deleted == null)
-                && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+            return dbContext.EntityAnalysisModelOverride.Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == id)
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .FirstOrDefaultAsync(token);
         }
 
         public async Task<List<EntityAnalysisModelOverride>> GetPendingRemovalAsync(string overrideKey,
@@ -174,23 +169,17 @@ namespace Jube.Data.Repository
             if (model.Id != 0)
             {
                 existing = await dbContext.EntityAnalysisModelOverride
-                    .FirstOrDefaultAsync(w =>
-                        (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                        && w.Id == model.Id
-                        && (w.Deleted == 0 || w.Deleted == null)
-                        && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+                    .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == model.Id)
+                    .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                    .FirstOrDefaultAsync(token);
             }
             else
             {
                 existing = await dbContext.EntityAnalysisModelOverride
-                    .FirstOrDefaultAsync(w =>
-                            (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                            && w.OverrideKey == model.OverrideKey
-                            && w.OverrideKeyValue == model.OverrideKeyValue
-                            && w.EntityAnalysisModelGuid == model.EntityAnalysisModelGuid
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow),
-                        token);
+                    .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.OverrideKey == model.OverrideKey && w.OverrideKeyValue == model.OverrideKeyValue)
+                    .Where(w => w.EntityAnalysisModelGuid == model.EntityAnalysisModelGuid && (w.Deleted == 0 || w.Deleted == null))
+                    .Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
+                    .FirstOrDefaultAsync(token);
             }
 
             if (existing == null && model.Id != 0)
@@ -218,11 +207,9 @@ namespace Jube.Data.Repository
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
             var existing = await dbContext.EntityAnalysisModelOverride
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == id)
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .FirstOrDefaultAsync(token);
 
             if (existing == null)
             {
@@ -247,14 +234,10 @@ namespace Jube.Data.Repository
             string overrideKeyValue, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelOverride
-                .AnyAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.OverrideKey == overrideKey
-                    && w.OverrideKeyValue == overrideKeyValue
-                    && w.EntityAnalysisModelGuid == entityAnalysisModelGuid
-                    && w.OverrideKind == 1
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.OverrideKey == overrideKey && w.OverrideKeyValue == overrideKeyValue)
+                .Where(w => w.EntityAnalysisModelGuid == entityAnalysisModelGuid && w.OverrideKind == 1 && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
+                .AnyAsync(token);
         }
 
         public async Task<EntityAnalysisModelOverride> UpdateDeleteExpiryDateAsync(Guid entityAnalysisModelGuid,
@@ -262,13 +245,10 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             var existing = await dbContext.EntityAnalysisModelOverride
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.OverrideKey == overrideKey
-                    && w.OverrideKeyValue == overrideKeyValue
-                    && w.EntityAnalysisModelGuid == entityAnalysisModelGuid
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.OverrideKey == overrideKey && w.OverrideKeyValue == overrideKeyValue)
+                .Where(w => w.EntityAnalysisModelGuid == entityAnalysisModelGuid && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
+                .FirstOrDefaultAsync(token);
 
             if (existing == null)
             {

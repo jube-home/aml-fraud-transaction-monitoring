@@ -62,7 +62,7 @@ namespace Jube.App.AgentHierarchy
 
         public static string FactsPathOf(string repositoryRoot)
         {
-            return Path.Combine(repositoryRoot, "docs", FactsFileName);
+            return Path.Join(repositoryRoot, "docs", FactsFileName);
         }
 
         public static string BuildFacts(string map, string repositoryRoot)
@@ -115,14 +115,14 @@ namespace Jube.App.AgentHierarchy
 
         public static string DirectoryOf(string repositoryRoot)
         {
-            return Path.Combine(repositoryRoot, "docs", "AskJooby", "AgentHierarchy");
+            return Path.Join(repositoryRoot, "docs", "AskJooby", "AgentHierarchy");
         }
 
         public static string Build(string repositoryRoot)
         {
             var directory = DirectoryOf(repositoryRoot);
-            var inventory = ReadInventory(Path.Combine(directory, "tool-inventory.md"));
-            var blocks = ReadBlocks(Path.Combine(directory, "index.md")).Where(b => b.Domain != null).ToList();
+            var inventory = ReadInventory(Path.Join(directory, "tool-inventory.md"));
+            var blocks = ReadBlocks(Path.Join(directory, "index.md")).Where(b => b.Domain != null).ToList();
 
             var domains = new List<AgentHierarchyDomain>();
             var groups = new Dictionary<(string Domain, string Name), AgentHierarchyGroup>();
@@ -258,10 +258,8 @@ namespace Jube.App.AgentHierarchy
         {
             var rows = new Dictionary<string, (string Kind, string Access)>(StringComparer.Ordinal);
 
-            foreach (var line in File.ReadLines(path))
+            foreach (var row in File.ReadLines(path).Select(line => InventoryRow().Match(line)))
             {
-                var row = InventoryRow().Match(line);
-
                 if (row.Success)
                 {
                     rows[row.Groups["tool"].Value] =

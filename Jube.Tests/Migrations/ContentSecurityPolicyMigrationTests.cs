@@ -29,14 +29,14 @@ namespace Jube.Test.Migrations
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
 
             directory.Should().NotBeNull();
 
-            return File.ReadAllText(Path.Combine(directory!.FullName, "Jube.App", "Vue", "index.html"));
+            return File.ReadAllText(Path.Join(directory!.FullName, "Jube.App", "Vue", "index.html"));
         }
 
         private static List<string> Literals(string sql)

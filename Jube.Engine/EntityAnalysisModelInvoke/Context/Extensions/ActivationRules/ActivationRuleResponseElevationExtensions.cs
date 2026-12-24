@@ -43,7 +43,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 var unchangedHighWaterMark = responseElevationHighWaterMark;
 
                 context.TraceLog(
-                    $"response elevation for activation rule {evaluateActivationRule.Id} is less than the current largest Response Elevation {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation} which is {unchangedHighWaterMark} and will not be processed.");
+                    $"response elevation for activation rule {evaluateActivationRule.Id} is less than the current largest Response Elevation {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value} which is {unchangedHighWaterMark} and will not be processed.");
 
                 return;
             }
@@ -53,7 +53,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             var updatedHighWaterMark = responseElevationHighWaterMark;
 
             context.TraceLog(
-                $"response elevation for activation rule {evaluateActivationRule.Id} is the current largest Response Elevation {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation} but is less than the new value of {updatedHighWaterMark} so it will be elevated. Will be tested against certain other model constraints.");
+                $"response elevation for activation rule {evaluateActivationRule.Id} is the current largest Response Elevation {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value} but is less than the new value of {updatedHighWaterMark} so it will be elevated. Will be tested against certain other model constraints.");
 
             if (responseElevationHighWaterMark > context.EntityAnalysisModel.Counters.MaxResponseElevation)
             {
@@ -126,7 +126,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 evaluateActivationRule.ResponseElevationBackColor;
 
             context.TraceLog(
-                $"response elevation for activation rule {evaluateActivationRule.Id} updated the response elevation to {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation}.");
+                $"response elevation for activation rule {evaluateActivationRule.Id} updated the response elevation to {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value}.");
         }
     }
 }

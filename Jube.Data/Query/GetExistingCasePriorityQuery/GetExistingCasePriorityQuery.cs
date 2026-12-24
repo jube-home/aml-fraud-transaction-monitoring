@@ -33,7 +33,7 @@ namespace Jube.Data.Query.GetExistingCasePriorityQuery
                           c.CaseWorkflow.EntityAnalysisModel.Deleted == null)
                       && c.CaseKeyValue == caseKeyValue
                       && c.CaseWorkflowGuid == casesWorkflowGuid
-                      && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1 || c.ClosedStatusId == 2 ||
+                where (c.ClosedStatusId == 0 || c.ClosedStatusId == 1 || c.ClosedStatusId == 2 ||
                           c.ClosedStatusId == 4)
                       && (s.Deleted == 0 || s.Deleted == null)
                 select new GetExistingCasePriorityQueryDto

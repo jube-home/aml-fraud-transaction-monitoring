@@ -41,7 +41,7 @@ namespace Jube.Service.UserLogout
                 await using var dbContext = dbContextFactory();
                 await InsertAsync(dbContext, entry, timeProvider).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Warn(log, entry, ex);
             }
@@ -59,7 +59,7 @@ namespace Jube.Service.UserLogout
 
                 await InsertAsync(dbContext, entry, timeProvider).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Warn(log, entry, ex);
             }
@@ -104,12 +104,9 @@ namespace Jube.Service.UserLogout
 
             if (lastNoSessionRow.Count >= MaxThrottledAddresses)
             {
-                foreach (var stale in lastNoSessionRow)
+                foreach (var stale in lastNoSessionRow.Where(stale => now - stale.Value >= noSessionInterval))
                 {
-                    if (now - stale.Value >= noSessionInterval)
-                    {
-                        lastNoSessionRow.TryRemove(stale.Key, out _);
-                    }
+                    lastNoSessionRow.TryRemove(stale.Key, out _);
                 }
 
                 if (lastNoSessionRow.Count >= MaxThrottledAddresses)

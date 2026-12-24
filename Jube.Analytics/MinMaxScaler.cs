@@ -23,7 +23,7 @@ namespace Jube.Analytics
             }
 
             var range = Maximum - Minimum;
-            var scaled = range == 0 ? 0d : (value - Minimum) / range;
+            var scaled = range is 0 ? 0d : (value - Minimum) / range;
 
             return Clip ? Math.Min(Math.Max(scaled, 0d), 1d) : scaled;
         }

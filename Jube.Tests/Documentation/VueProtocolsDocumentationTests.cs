@@ -29,7 +29,7 @@ namespace Jube.Test.Documentation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
@@ -39,7 +39,7 @@ namespace Jube.Test.Documentation
 
         private static string Page()
         {
-            return File.ReadAllText(Path.Combine(Root(), "docs", "Developers", "VueProtocols", "index.md"));
+            return File.ReadAllText(Path.Join(Root(), "docs", "Developers", "VueProtocols", "index.md"));
         }
 
         [Fact]
@@ -52,7 +52,7 @@ namespace Jube.Test.Documentation
 
             files.Should().HaveCountGreaterThan(25);
 
-            files.Where(file => !File.Exists(Path.Combine(Root(), file))).Should().BeEmpty();
+            files.Where(file => !File.Exists(Path.Join(Root(), file))).Should().BeEmpty();
         }
 
         [Fact]

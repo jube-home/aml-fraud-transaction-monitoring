@@ -213,16 +213,13 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             Calibrator? calibrator = null;
             var validationPositives = validationY.Sum();
 
-            if (!options.Calibrate)
-            {
-            }
-            else if (validationY.Length == 0 || validationPositives == 0 || validationPositives == validationY.Length)
+            if (options.Calibrate && (validationY.Length == 0 || validationPositives == 0 || validationPositives == validationY.Length))
             {
                 warnings.Add(new AdvancedAnalyticsWarning(GradientBoostingWarningCodes.CalibrationSkipped,
                     "Calibration was requested but the validation split does not contain both classes, so the raw " +
                     "log-odds margin's own sigmoid is used as the probability."));
             }
-            else
+            else if (options.Calibrate)
             {
                 try
                 {
@@ -466,7 +463,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         var rightSse = SumSquares(rightRows, target, rightMean);
                         var gain = parentSse - leftSse - rightSse;
 
-                        if (!(gain > bestGain + 1e-12))
+                        if ((gain > bestGain + 1e-12) is false)
                         {
                             continue;
                         }

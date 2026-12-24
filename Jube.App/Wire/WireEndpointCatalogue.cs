@@ -37,7 +37,7 @@ namespace Jube.App.Wire
             {
                 return PayloadTypesOf(Map([]));
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("WireEndpointCatalogue: the endpoint payload types could not be read, so none is registered.",
                     ex);
@@ -83,7 +83,7 @@ namespace Jube.App.Wire
                 {
                     mapper.Invoke(null, [app]);
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     couldNotMap.Add(
                         $"{mapper.DeclaringType!.Name}.{mapper.Name}: {exception.GetBaseException().Message}");

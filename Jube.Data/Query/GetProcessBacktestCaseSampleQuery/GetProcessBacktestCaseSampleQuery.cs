@@ -37,11 +37,11 @@ namespace Jube.Data.Query.GetProcessBacktestCaseSampleQuery
                     from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
                     where (w.Deleted == 0 || w.Deleted == null)
                           && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                          && (caseWorkflowGuid == null || c.CaseWorkflowGuid == caseWorkflowGuid)
+                    where (caseWorkflowGuid == null || c.CaseWorkflowGuid == caseWorkflowGuid)
                           && (caseWorkflowStatusGuid == null || c.CaseWorkflowStatusGuid == caseWorkflowStatusGuid)
-                          && (fromDate == null || c.CreatedDate >= fromDate)
+                    where (fromDate == null || c.CreatedDate >= fromDate)
                           && (toDate == null || c.CreatedDate <= toDate)
-                          && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
+                    where dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
                                                                  && r.RoleRegistryGuid == roleRegistryGuid
                                                                  && (r.Deleted == 0 || r.Deleted == null))
                           && dbContext.CaseWorkflowStatusRole.Any(r =>

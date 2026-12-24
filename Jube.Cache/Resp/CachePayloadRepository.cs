@@ -117,7 +117,7 @@ namespace Jube.Cache.Resp
                     var keyPayload = $"Payload:{tenantRegistryId}:{entityAnalysisModelGuid:N}";
                     var localCacheForPayloadKey = GetLocalCacheEntry(keyPayload);
 
-                    var ms = new MemoryStream();
+                    using var ms = new MemoryStream();
 
                     var dictionaryNoBoxingWrapper = new EnvelopeDictionaryNoBoxing<int>
                     {
@@ -166,7 +166,7 @@ namespace Jube.Cache.Resp
 
                     await Task.WhenAll(tasks.ToArray()).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -183,7 +183,7 @@ namespace Jube.Cache.Resp
                 await InsertAsync(tenantRegistryId, entityAnalysisModelGuid, payload, referenceDate,
                     entityAnalysisModelInstanceEntryGuid).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsErrorEnabled)
                 {
@@ -443,7 +443,7 @@ namespace Jube.Cache.Resp
                         cachePayloadRemovalBatch.Id, CancellationToken.None);
 #pragma warning restore CA2016
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"DeleteByReferenceDateAsync has created an error {ex}");
                 }
@@ -651,7 +651,7 @@ namespace Jube.Cache.Resp
 
                     run.Items(1);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run.Failed(ex);
                     log.Error($"ExecuteTimerWorkAsync: hgas produced and error {ex}.");
@@ -674,7 +674,7 @@ namespace Jube.Cache.Resp
             {
                 run.Skipped();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
 
@@ -698,7 +698,7 @@ namespace Jube.Cache.Resp
                 {
                     await InsertLocalCacheInstanceKeyAsync(localCacheInstanceKeyRepository, entry, token);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (log.IsInfoEnabled)
                     {
@@ -763,7 +763,7 @@ namespace Jube.Cache.Resp
 
                 await localCacheInstanceLruRepository.InsertAsync(localCacheInstanceLru, token);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(ex);
             }
@@ -1060,7 +1060,7 @@ namespace Jube.Cache.Resp
                     await FinishFillInLocalCacheInstanceRepositoryAsync(localCacheInstanceRepository, count, bytes,
                         token);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"FillAsync: has experienced an error {ex}.");
                 }
@@ -1069,7 +1069,7 @@ namespace Jube.Cache.Resp
             {
                 log.Info($"Graceful Cancellation FillAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"FillAsync: has produced an error {ex}");
             }
@@ -1305,7 +1305,7 @@ namespace Jube.Cache.Resp
                             resilientRespResilientRespDatabase.SetAddAsync(respKeyPayloadJournal, $"{key}:{value}"))
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -1351,7 +1351,7 @@ namespace Jube.Cache.Resp
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Cache RESP: Has created an exception as {ex}.");
             }

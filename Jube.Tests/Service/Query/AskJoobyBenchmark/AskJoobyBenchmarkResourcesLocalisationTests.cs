@@ -31,7 +31,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 
         private static Dictionary<string, string> Load(string resource, string culture)
         {
-            var file = Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Resources",
+            var file = Path.Join(PenTestPaths.RepositoryRoot, "Jube.Resources",
                 culture.Length == 0 ? $"{resource}.resx" : $"{resource}.{culture}.resx");
 
             return XDocument.Load(file).Root!.Elements("data")

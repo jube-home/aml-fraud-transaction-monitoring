@@ -129,6 +129,7 @@ namespace Jube.Test.AskJooby
                                conversationId, "please look up what the Pasture says about this",
                                token: CancellationToken.None))
             {
+                continue;
             }
 
             var compaction = await WaitForCompactionAsync(conversationId);

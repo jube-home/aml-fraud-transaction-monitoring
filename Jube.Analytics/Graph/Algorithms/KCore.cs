@@ -23,6 +23,17 @@ namespace Jube.Analytics.Graph.Algorithms
 
             var adjacency = SymmetricAdjacency.Build(graph);
             var n = adjacency.NodeCount;
+            var (degree, maximumDegree) = Degrees(adjacency, n);
+            var bin = BinStarts(degree, maximumDegree);
+            var (position, vertices) = OrderByDegree(degree, bin, n);
+            ShiftBins(bin, maximumDegree);
+            Peel(adjacency, degree, bin, position, vertices, n);
+
+            return degree;
+        }
+
+        private static (int[] Degree, int MaximumDegree) Degrees(SymmetricAdjacency adjacency, int n)
+        {
             var degree = new int[n];
             var maximumDegree = 0;
 
@@ -32,9 +43,14 @@ namespace Jube.Analytics.Graph.Algorithms
                 maximumDegree = Math.Max(maximumDegree, degree[u]);
             }
 
+            return (degree, maximumDegree);
+        }
+
+        private static int[] BinStarts(int[] degree, int maximumDegree)
+        {
             var bin = new int[maximumDegree + 1];
 
-            for (var u = 0; u < n; u++)
+            for (var u = 0; u < degree.Length; u++)
             {
                 bin[degree[u]]++;
             }
@@ -48,6 +64,11 @@ namespace Jube.Analytics.Graph.Algorithms
                 start += size;
             }
 
+            return bin;
+        }
+
+        private static (int[] Position, int[] Vertices) OrderByDegree(int[] degree, int[] bin, int n)
+        {
             var position = new int[n];
             var vertices = new int[n];
 
@@ -58,6 +79,11 @@ namespace Jube.Analytics.Graph.Algorithms
                 bin[degree[u]]++;
             }
 
+            return (position, vertices);
+        }
+
+        private static void ShiftBins(int[] bin, int maximumDegree)
+        {
             for (var d = maximumDegree; d >= 1; d--)
             {
                 bin[d] = bin[d - 1];
@@ -67,7 +93,11 @@ namespace Jube.Analytics.Graph.Algorithms
             {
                 bin[0] = 0;
             }
+        }
 
+        private static void Peel(SymmetricAdjacency adjacency, int[] degree, int[] bin, int[] position,
+            int[] vertices, int n)
+        {
             for (var i = 0; i < n; i++)
             {
                 var v = vertices[i];
@@ -98,8 +128,6 @@ namespace Jube.Analytics.Graph.Algorithms
                     degree[u]--;
                 }
             }
-
-            return degree;
         }
     }
 }

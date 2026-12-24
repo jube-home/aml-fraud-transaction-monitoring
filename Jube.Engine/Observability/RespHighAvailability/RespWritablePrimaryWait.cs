@@ -80,7 +80,7 @@ namespace Jube.Engine.Observability.RespHighAvailability
 
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     token.ThrowIfCancellationRequested();
 

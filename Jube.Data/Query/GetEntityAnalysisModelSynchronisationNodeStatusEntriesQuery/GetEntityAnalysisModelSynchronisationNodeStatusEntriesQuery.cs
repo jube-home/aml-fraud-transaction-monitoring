@@ -50,7 +50,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSynchronisationNodeStatusEntries
                                                                    && w.HeartbeatDate >= DateTime.UtcNow.AddHours(-1))
                 .Select(s => new GetEntityAnalysisModelSynchronisationNodeStatusEntriesQueryDto
                 {
-                    HeartbeatDate = s.HeartbeatDate.Value,
+                    HeartbeatDate = (DateTime)s.HeartbeatDate,
                     Instance = s.Instance,
                     SynchronisedDate = s.SynchronisedDate ?? default(DateTime),
                     SynchronisationPending = (scheduleDate > s.SynchronisedDate && now > scheduleDate)

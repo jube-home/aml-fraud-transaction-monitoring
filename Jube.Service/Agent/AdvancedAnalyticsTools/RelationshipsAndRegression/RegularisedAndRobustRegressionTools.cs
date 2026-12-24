@@ -52,7 +52,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             try
             {
-                ols = lambda == 0 ? solution.Coefficients : RidgeSolution.Solve(setup, 0).Coefficients;
+                ols = lambda is 0 ? solution.Coefficients : RidgeSolution.Solve(setup, 0).Coefficients;
             }
             catch (ArgumentException)
             {
@@ -378,7 +378,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var j = 0; j < data.P; j++)
             {
-                if (!(data.X.Select(r => r[j]).ToArray().StandardDeviation() > 0))
+                if ((data.X.Select(r => r[j]).ToArray().StandardDeviation()) is not > 0)
                 {
                     throw new ArgumentException(
                         $"Predictor '{data.Names[j]}' has no variation and cannot be standardised. Remove it.",
@@ -566,7 +566,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var scale = 1.4826 * median;
 
-            if (!(scale > 0))
+            if (scale is not > 0)
             {
                 scale = residuals.Select(Math.Abs).DefaultIfEmpty(0).Max() * 1e-6;
             }

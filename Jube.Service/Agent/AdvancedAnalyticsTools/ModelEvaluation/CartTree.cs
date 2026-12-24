@@ -227,8 +227,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                     leftCount++;
 
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    if (keys[k] == keys[k + 1])
+                    if (keys[k].Equals(keys[k + 1]))
                     {
                         continue;
                     }

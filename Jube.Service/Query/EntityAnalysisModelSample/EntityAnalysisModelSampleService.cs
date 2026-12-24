@@ -361,7 +361,7 @@ namespace Jube.Service.Query.EntityAnalysisModelSample
                     _ => QuoteCsvField(jToken.Value<string>() ?? string.Empty)
                 };
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 if (log.IsInfoEnabled)
                 {

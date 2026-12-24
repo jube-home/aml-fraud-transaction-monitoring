@@ -103,7 +103,7 @@ namespace Jube.Data.Helpers
             {
                 Written?.Invoke();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"Process event: the drain could not be woken ({ex.GetType().Name}).");
             }
