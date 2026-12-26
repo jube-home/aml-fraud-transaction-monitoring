@@ -682,6 +682,16 @@ of 17 job messages). Category: Unit.
 | `EveryAnalyticsColumnSurvivesMessagePackWhetherSetOrNull`                             | Theory | Every analytics column survives message pack whether set or null.                                 |
 | `KeysOfTheCoveredTypesNeverRenumberAndNewMembersOnlyAppend`                           | Fact   | Keys of the covered types never renumber and new members only append.                             |
 
+### PreservationSummarySectionsTests
+
+`Jube.Test.Preservation.PreservationSummarySectionsTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test                                                                                                   | Kind | Verifies                                                                                                                                                                                                                     |
+|--------------------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `EverySectionCountAndRowEqualsTheFullExportAndItsSizeIsPresentExactlyWhenTheExportsIsAsync`            | Fact | The summary's count and rows of every section equal what the full export summarises for a tenant with models, a list, a dictionary, a role and analytics, a size is present exactly when the export's is, and the total is the sum of the sections. |
+| `ASummaryWithNoTimeLeftAnswersWithEverySectionAndNothingMeasuredAsync`                                 | Fact | A summary whose time budget is spent still answers with all thirteen sections, unmeasured sections empty, no warnings and the export cap intact.                                                                              |
+| `AnotherTenantsRowsAreNeverCountedAsync`                                                               | Fact | A second tenant's models, list values, dictionaries and analytics never appear in the summary of the first.                                                                                                                  |
+
 ## Reporting
 
 ### PostgresJitTests
@@ -1142,7 +1152,7 @@ Database.
 
 ### BacktestVolumeTests
 
-`Jube.Test.Volume.BacktestVolumeTests` — 2 tests. Category: Service. Collection: Database.
+`Jube.Test.Volume.BacktestVolumeTests` — 2 tests. Category: Service. Collection: DatabaseExclusive.
 
 | Test                                                                       | Kind | Verifies                                                                          |
 |----------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------|

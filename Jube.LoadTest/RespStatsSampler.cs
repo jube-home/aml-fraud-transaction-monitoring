@@ -37,7 +37,7 @@ namespace Jube.LoadTest
             {
                 mux = await GetMultiplexerAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 await Console.Error.WriteLineAsync($"resp stats sampling failed to connect: {ex.Message}")
                     .ConfigureAwait(false);
@@ -90,7 +90,7 @@ namespace Jube.LoadTest
                         : 0;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 await Console.Error.WriteLineAsync($"resp stats sampling failed: {ex.Message}").ConfigureAwait(false);
 

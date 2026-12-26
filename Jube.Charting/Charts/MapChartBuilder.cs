@@ -41,8 +41,8 @@ namespace Jube.Charting.Charts
             var label = labels?.ToArray();
             var group = groups?.ToArray();
 
-            if (lat.Length != lon.Length || size != null && size.Length != lat.Length ||
-                label != null && label.Length != lat.Length || group != null && group.Length != lat.Length)
+            if (lat.Length != lon.Length || LengthDiffers(size, lat.Length) || LengthDiffers(label, lat.Length) ||
+                LengthDiffers(group, lat.Length))
             {
                 throw new ChartSpecificationException(
                     "Latitudes, longitudes, sizes, labels and groups must have the same length.");
@@ -54,6 +54,11 @@ namespace Jube.Charting.Charts
             }
 
             return this;
+        }
+
+        private static bool LengthDiffers<T>(T[]? values, int length)
+        {
+            return values != null && values.Length != length;
         }
 
         public MapChartBuilder Country(string code, double value)

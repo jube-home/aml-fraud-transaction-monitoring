@@ -67,8 +67,8 @@ namespace Jube.Test.Audit.Platform.Startup
                 context.Response.Headers.RetryAfter.ToString().Should().Be("5");
                 context.Response.Headers.CacheControl.ToString().Should().Be("no-store");
                 context.Response.Body.Position = 0;
-                (await new System.IO.StreamReader(context.Response.Body).ReadToEndAsync()).Should()
-                    .Contain("\"code\":\"PlatformHold\"");
+                using var reader = new System.IO.StreamReader(context.Response.Body);
+                (await reader.ReadToEndAsync()).Should().Contain("\"code\":\"PlatformHold\"");
             }
             finally
             {

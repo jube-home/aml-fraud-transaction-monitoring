@@ -13,7 +13,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import { hubStoryKey, type HubStory } from '../../composables/hubStoryKey'
+import type { HubStory } from '../../composables/hubStoryKey'
 import Host from './StorySpineLeadHost.vue'
 
 let harness: Harness | undefined

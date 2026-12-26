@@ -110,12 +110,9 @@ namespace Jube.Service.Process
                 return result;
             }
 
-            foreach (var property in root.Properties())
+            foreach (var property in root.Properties().Where(property => property.Value.Type == JTokenType.String))
             {
-                if (property.Value.Type == JTokenType.String)
-                {
-                    result[property.Name] = property.Value.Value<string>()!;
-                }
+                result[property.Name] = property.Value.Value<string>()!;
             }
 
             return result;

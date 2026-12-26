@@ -1015,22 +1015,19 @@ namespace Jube.Service.Repository.Case
 
                 existing.DiaryDate = model.DiaryDate?.UtcDateTime;
 
-                if (existing.Diary is 0 or null)
+                if (existing.Diary is 0 or null && model.Diary)
                 {
-                    if (model.Diary)
+                    caseEvents.Add(new CaseEvent
                     {
-                        caseEvents.Add(new CaseEvent
-                        {
-                            CaseEventTypeId = 7,
-                            CaseId = existing.Id,
-                            CaseKey = existing.CaseKey,
-                            CaseKeyValue = existing.CaseKeyValue,
-                            CreatedDate = DateTime.UtcNow,
-                            CreatedUser = userName
-                        });
+                        CaseEventTypeId = 7,
+                        CaseId = existing.Id,
+                        CaseKey = existing.CaseKey,
+                        CaseKeyValue = existing.CaseKeyValue,
+                        CreatedDate = DateTime.UtcNow,
+                        CreatedUser = userName
+                    });
 
-                        existing.DiaryUser = userName;
-                    }
+                    existing.DiaryUser = userName;
                 }
 
                 existing.Diary = (byte)(model.Diary ? 1 : 0);

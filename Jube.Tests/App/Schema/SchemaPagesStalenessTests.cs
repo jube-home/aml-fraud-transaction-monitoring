@@ -45,7 +45,7 @@ namespace Jube.Test.App.Schema
         [Fact]
         public void TheTitlesTheNavigationParentsAreResolvedByAreUniqueAcrossTheWholeDocumentation()
         {
-            var docs = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "docs");
+            var docs = Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "docs");
             var titles = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
             foreach (var file in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories))

@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Accord.Neuro;
@@ -126,6 +127,7 @@ namespace Jube.Engine.Exhaustive.Selection
                 " has created sensitivity ranking as ";
 
             var first = true;
+            var sensitivityBuilder = new StringBuilder();
 
             foreach (var (key, value) in sortedDictionary)
             {
@@ -135,11 +137,13 @@ namespace Jube.Engine.Exhaustive.Selection
                 }
                 else
                 {
-                    sensitivityLogString += ",";
+                    sensitivityBuilder.Append(',');
                 }
 
-                sensitivityLogString += $" key {key} sensitivity {value}";
+                sensitivityBuilder.Append($" key {key} sensitivity {value}");
             }
+
+            sensitivityLogString += sensitivityBuilder.ToString();
 
             sensitivityLogString += ".";
 

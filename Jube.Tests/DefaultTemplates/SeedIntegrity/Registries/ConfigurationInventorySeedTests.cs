@@ -37,20 +37,15 @@ public sealed class ConfigurationInventorySeedTests
         {
             foreach (Match m in Regex.Matches(d.Command, """
                                                          "EntityApprovalKindId"\s*=\s*(\d+)
-                                                         """))
+                                                         """).Where(match => !defined.Contains(int.Parse(match.Groups[1].Value))))
             {
-                if (!defined.Contains(int.Parse(m.Groups[1].Value)))
-                {
-                    offenders.Add(d.Display + " kind " + m.Groups[1].Value);
-                }
+                offenders.Add(d.Display + " kind " + m.Groups[1].Value);
             }
 
-            foreach (Match m in Regex.Matches(d.Command, @"WHEN (\d+) THEN '([^']*)'"))
+            foreach (Match m in Regex.Matches(d.Command, @"WHEN (\d+) THEN '([^']*)'")
+                         .Where(match => d.Command.Contains("KindId", StringComparison.Ordinal) && int.Parse(match.Groups[1].Value) > 25))
             {
-                if (d.Command.Contains("KindId", StringComparison.Ordinal) && int.Parse(m.Groups[1].Value) > 25)
-                {
-                    offenders.Add(d.Display + " decode " + m.Groups[1].Value);
-                }
+                offenders.Add(d.Display + " decode " + m.Groups[1].Value);
             }
         }
 

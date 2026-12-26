@@ -154,7 +154,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             corpus.Write();
 
             var holding = new TaskCompletionSource();
-            var release = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
 
             // ReSharper disable AccessToDisposedClosure
             var first = Task.Run(() => scenario.Job(corpus, RagCorpusSyncScenario.Fast(batchSize: 2), "first",

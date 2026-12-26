@@ -36,7 +36,7 @@ namespace Jube.Analytics
         {
             var u = 1d + x;
 
-            return Math.Abs(u - 1d) < 0.0001 ? x : u == 0d ? double.NegativeInfinity : Math.Log(u) * x / (u - 1d);
+            return Math.Abs(u - 1d) < 0.0001 ? x : u is 0d ? double.NegativeInfinity : Math.Log(u) * x / (u - 1d);
         }
 
         public static double Softplus(double z)

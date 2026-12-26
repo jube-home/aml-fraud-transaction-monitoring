@@ -20,7 +20,7 @@ namespace Jube.Test
     {
         public static string ReadFileContents(string filePath)
         {
-            return File.ReadAllText(Path.Combine(
+            return File.ReadAllText(Path.Join(
                 GetParentDirectory(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, 4) ?? string.Empty,
                 $"Jube.Tests/{filePath}"));
         }

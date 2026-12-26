@@ -79,6 +79,26 @@ namespace Jube.Test.RuleParser
             return environment;
         }
 
+        private static string NumberExample(string name)
+        {
+            if (name.Contains("to") || name.Contains("maximum") || name.Contains("upper"))
+            {
+                return "1000";
+            }
+
+            if (name.Contains("threshold") && !name.Contains("margin"))
+            {
+                return "1000";
+            }
+
+            if (name.Contains("percent") || name.Contains("margin"))
+            {
+                return "20";
+            }
+
+            return name.Contains("latitude") || name.Contains("longitude") ? "51.5" : "0.5";
+        }
+
         private static JValue Sample(BuilderArgument argument, BuilderFieldType type)
         {
             var kind = argument.Kind;
@@ -101,15 +121,7 @@ namespace Jube.Test.RuleParser
             {
                 BuilderArgumentKind.Integer => name.Contains("hour") ? name.Contains("end") ? "17" : "9"
                     : name.Contains("to") || name.Contains("maximum") || name.Contains("upper") ? "12" : "3",
-                BuilderArgumentKind.Number => name.Contains("to") || name.Contains("maximum") || name.Contains("upper")
-                    ? "1000"
-                    : name.Contains("threshold") && !name.Contains("margin")
-                        ? "1000"
-                        : name.Contains("percent") || name.Contains("margin")
-                            ? "20"
-                            : name.Contains("latitude") || name.Contains("longitude")
-                                ? "51.5"
-                                : "0.5",
+                BuilderArgumentKind.Number => NumberExample(name),
                 BuilderArgumentKind.Date => name.Contains("end") || name.Contains("to")
                     ? "2026-02-01T00:00:00Z"
                     : "2026-01-01T00:00:00Z",

@@ -207,7 +207,7 @@ namespace Jube.AskJooby.Tools.SqlQuery
             {
                 return $"Cannot plan this query: {ex.Message}";
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return
                     "Cannot plan this query. Call ValidateSqlQuery with this statement and fix every finding it reports.";

@@ -90,7 +90,7 @@ namespace Jube.Rag.Building
         public static void PruneEmptyDirectories(string corpusDirectory, string directory)
         {
             var root = Path.GetFullPath(corpusDirectory).TrimEnd(Path.DirectorySeparatorChar);
-            var current = Path.GetFullPath(Path.Combine(corpusDirectory, directory))
+            var current = Path.GetFullPath(Path.Join(corpusDirectory, directory))
                 .TrimEnd(Path.DirectorySeparatorChar);
 
             while (current.Length > root.Length && current.StartsWith(root, StringComparison.Ordinal)

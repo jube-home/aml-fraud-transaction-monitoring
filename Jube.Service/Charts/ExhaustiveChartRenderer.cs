@@ -252,7 +252,7 @@ namespace Jube.Service.Charts
             var origin = positive?.VariableMean ?? negative?.VariableMean ?? 0;
             var scale = positive?.VariableStandardDeviation ?? negative?.VariableStandardDeviation ?? 0;
 
-            if ((positive == null && negative == null) || !(scale > 0))
+            if ((positive == null && negative == null) || scale is not > 0)
             {
                 return Empty(title, "Statistic", "Standard deviations", 300, 150, styleMode, id);
             }

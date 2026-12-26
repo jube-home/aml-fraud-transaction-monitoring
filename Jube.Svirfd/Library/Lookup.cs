@@ -507,9 +507,9 @@ namespace Svirfd
                     .Sum(x => x.Weight);
                 // A hub that the block's own measurement contradicts is not used: a probe in the hub's city took 20 ms or more to reach this
                 // block, so it is not beside the routers that placed the hub (Hostinger's Indonesian-routed block, Vilnius at 178 ms).
-                if ((obsAsn.Hubs.Length == 1 || (total > 0 && cluster * 3 >= total * 2)) &&
-                    !(!h.Named && Contradicts(h.Lat, h.Lon, RadiusKm(h.MinRtt, 50), measured)) &&
-                    !HubDisputed(h.Country) && !HubAbroadForHosting(h.Country))
+                var concentrated = obsAsn.Hubs.Length == 1 || (total > 0 && cluster * 3 >= total * 2);
+                var contradicted = !h.Named && Contradicts(h.Lat, h.Lon, RadiusKm(h.MinRtt, 50), measured);
+                if (concentrated && !contradicted && !HubDisputed(h.Country) && !HubAbroadForHosting(h.Country))
                 {
                     hub = new HubBlock(h.City, h.Country, h.Lat, h.Lon, h.Named ? 25 : RadiusKm(h.MinRtt, 50),
                         h.MinRtt, h.Named ? "ptrHint" : "tracerouteAsn");

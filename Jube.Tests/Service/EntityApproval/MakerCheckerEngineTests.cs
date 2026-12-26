@@ -211,7 +211,7 @@ namespace Jube.Test.Service.EntityApproval
 
         private async Task<ModelSyncResult> SyncAsync(ModelScaffold model)
         {
-            var result = await ModelSync.SyncAsync(fixture.Engine, model);
+            var result = await ModelSync.SyncFromNowAsync(fixture.Engine, model);
 
             result.ErrorRowsAdded.Should()
                 .Be(0, "a pending, rejected or refused change is not a synchronisation error");

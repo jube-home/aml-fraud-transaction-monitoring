@@ -124,13 +124,13 @@ namespace Jube.Test.AskJooby
                     kinds.Add(item.Kind);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 thrown = ex;
             }
 
-            thrown.Should().BeNull(
-                "each concurrent Joobrik must use its own database connection, not race the caller's one");
+            (thrown is null).Should().BeTrue(
+                "each concurrent Joobrik must use its own database connection, not race the caller's one, but {0} was thrown", thrown);
 
             kinds.Should().Contain("Delegation", "spawn_agents should have run and reported back");
         }

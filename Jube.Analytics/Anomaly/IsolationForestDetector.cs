@@ -129,10 +129,8 @@ namespace Jube.Analytics.Anomaly
                     var min = double.PositiveInfinity;
                     var max = double.NegativeInfinity;
 
-                    foreach (var r in rows)
+                    foreach (var v in rows.Select(r => data[r][f]))
                     {
-                        var v = data[r][f];
-
                         if (v < min)
                         {
                             min = v;
@@ -144,7 +142,7 @@ namespace Jube.Analytics.Anomaly
                         }
                     }
 
-                    if (!(max > min))
+                    if ((max > min) is false)
                     {
                         continue;
                     }

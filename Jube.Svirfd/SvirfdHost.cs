@@ -176,7 +176,7 @@ namespace Jube.Svirfd
             {
                 logger.LogError(ex, "Svirfd: the API key was refused; the client keeps trying it.");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 logger.LogError(ex, "Svirfd: the client did not start. {Reason}", $"{ex.GetType().Name}: {ex.Message}");
             }

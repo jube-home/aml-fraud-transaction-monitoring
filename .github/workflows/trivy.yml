@@ -13,8 +13,8 @@ permissions:
 
 jobs:
   container-scan:
-    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
-    timeout-minutes: 45
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'sengi-basic-4-ubuntu-2404' }}
+    timeout-minutes: 60
 
     permissions:
       contents: read
@@ -50,6 +50,12 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - name: Build ${{ matrix.name }}
         run: docker build -f "${{ matrix.dockerfile }}" -t "${{ matrix.name }}:scan" "${{ matrix.context }}"

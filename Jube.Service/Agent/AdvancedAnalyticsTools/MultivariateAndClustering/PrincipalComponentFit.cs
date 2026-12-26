@@ -48,12 +48,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             {
                 var largest = 0.0;
 
-                foreach (var value in Loadings[c])
+                foreach (var value in Loadings[c].Where(value => Math.Abs(value) > Math.Abs(largest)))
                 {
-                    if (Math.Abs(value) > Math.Abs(largest))
-                    {
-                        largest = value;
-                    }
+                    largest = value;
                 }
 
                 signs[c] = largest < 0 ? -1.0 : 1.0;

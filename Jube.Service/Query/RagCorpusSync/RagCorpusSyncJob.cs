@@ -146,7 +146,7 @@ namespace Jube.Service.Query.RagCorpusSync
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var failure = Classify(ex);
 
@@ -384,7 +384,7 @@ namespace Jube.Service.Query.RagCorpusSync
                 await new ReleaseAdvisoryLockByKeyQuery(lockContext).ExecuteAsync(AdvisoryLockKey,
                     CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn(
                     $"RagCorpusSyncJob: releasing the advisory lock failed ({ex.GetType().Name}); it is released when the connection closes.");

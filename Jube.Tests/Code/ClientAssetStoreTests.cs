@@ -29,14 +29,14 @@ namespace Jube.Test.Code;
 public sealed class ClientAssetStoreTests : IDisposable
 {
     private readonly string webRoot =
-        Path.Combine(Path.GetTempPath(), "jube-client-assets-" + Guid.NewGuid().ToString("N"));
+        Path.Join(Path.GetTempPath(), "jube-client-assets-" + Guid.NewGuid().ToString("N"));
 
     private readonly FakeRespDatabase shared = new();
 
     public ClientAssetStoreTests()
     {
-        Directory.CreateDirectory(Path.Combine(webRoot, "assets"));
-        Directory.CreateDirectory(Path.Combine(webRoot, "images"));
+        Directory.CreateDirectory(Path.Join(webRoot, "assets"));
+        Directory.CreateDirectory(Path.Join(webRoot, "images"));
     }
 
     public void Dispose()
@@ -46,7 +46,7 @@ public sealed class ClientAssetStoreTests : IDisposable
 
     private void Write(string name, string content)
     {
-        File.WriteAllText(Path.Combine(webRoot, name), content);
+        File.WriteAllText(Path.Join(webRoot, name), content);
     }
 
     private ClientAssetStore Replica()

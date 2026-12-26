@@ -68,7 +68,7 @@ namespace Jube.Service.ApiTokensCache
                 var bytes = Base62Decode(rawKey);
                 plaintext = Encoding.UTF8.GetString(bytes);
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return false;
             }

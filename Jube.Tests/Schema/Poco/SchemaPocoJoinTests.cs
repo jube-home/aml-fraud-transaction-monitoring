@@ -122,7 +122,7 @@ namespace Jube.Test.Schema.Poco
         [Fact]
         public void TheValidatorsListOfDeniedRelationsIsNotCopiedIntoTheSchemaLibrary()
         {
-            var directory = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Schema");
+            var directory = Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Schema");
 
             var copies = Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
                 .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",

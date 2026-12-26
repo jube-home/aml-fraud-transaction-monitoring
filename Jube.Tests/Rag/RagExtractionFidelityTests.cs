@@ -34,7 +34,7 @@ namespace Jube.Test.Rag
 
         public RagExtractionFidelityTests()
         {
-            var fixtureRoot = Path.Combine(CommittedCorpus.RepositoryRoot(), "Jube.Tests", "Rag", "Fixtures", "Tree");
+            var fixtureRoot = Path.Join(CommittedCorpus.RepositoryRoot(), "Jube.Tests", "Rag", "Fixtures", "Tree");
 
             foreach (var file in Directory.EnumerateFiles(fixtureRoot, "*.txt", SearchOption.AllDirectories))
             {

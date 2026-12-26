@@ -3122,7 +3122,8 @@ Category: Convention.
 
 | Test                                                                                         | Kind | Verifies                                                                                                         |
 |----------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------|
-| `TheProcessEngineWaitsForJubeToBeHealthyAndJubeIsGivenTheWholeOfItsFirstMigrationToBecomeSo` | Fact | The process engine waits for Jube to be healthy and Jube is given the whole of its first migration to become so. |
+| `TheProcessEngineWaitsForPostgresAndNotForJubeAndPostgresCreatesItsSchemaOnAFreshVolume`     | Fact | The process engine waits for postgres and not for jube and postgres creates its schema on a fresh volume.        |
+| `JubeIsGivenTheWholeOfItsFirstMigrationToBecomeHealthy`                                      | Fact | Jube is given the whole of its first migration to become healthy.                                                |
 
 ### NullTenantEscapeConventionTests
 

@@ -34,39 +34,8 @@ namespace Jube.Analytics.Calibration
                 throw new InvalidOperationException("Beta calibration needs at least one finite row.");
             }
 
-            var f1 = new double[n];
-            var f2 = new double[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                if (!Numerics.IsFinite(rawScores[i]))
-                {
-                    throw new ArgumentException("Scores must be finite.");
-                }
-
-                if (rawScores[i] < 0 || rawScores[i] > 1)
-                {
-                    throw new ArgumentException("Beta calibration needs scores bounded between 0 and 1.");
-                }
-
-                var bounded = Math.Min(Math.Max(rawScores[i], epsilon), 1d - epsilon);
-                f1[i] = Math.Log(bounded);
-                f2[i] = Math.Log(1d - bounded);
-            }
-
-            double weightPositive = 0, weightNegative = 0;
-
-            for (var i = 0; i < y.Length; i++)
-            {
-                if (y[i] == 1)
-                {
-                    weightPositive += w[i];
-                }
-                else
-                {
-                    weightNegative += w[i];
-                }
-            }
+            var (f1, f2) = LogFeatures(rawScores, epsilon);
+            var (weightPositive, weightNegative) = ClassWeights(y, w);
 
             if (weightPositive <= 0 || weightNegative <= 0)
             {
@@ -76,12 +45,7 @@ namespace Jube.Analytics.Calibration
 
             var high = (weightPositive + 1d) / (weightPositive + 2d);
             var low = 1d / (weightNegative + 2d);
-            var t = new double[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                t[i] = y[i] == 1 ? high : low;
-            }
+            var t = Targets(y, high, low);
 
             var a0 = 0d;
             var b0 = 0d;
@@ -164,6 +128,63 @@ namespace Jube.Analytics.Calibration
 
                 return sum;
             }
+        }
+
+        private static (double[] F1, double[] F2) LogFeatures(double[] rawScores, double epsilon)
+        {
+            var n = rawScores.Length;
+            var f1 = new double[n];
+            var f2 = new double[n];
+
+            for (var i = 0; i < n; i++)
+            {
+                if (!Numerics.IsFinite(rawScores[i]))
+                {
+                    throw new ArgumentException("Scores must be finite.");
+                }
+
+                if (rawScores[i] < 0 || rawScores[i] > 1)
+                {
+                    throw new ArgumentException("Beta calibration needs scores bounded between 0 and 1.");
+                }
+
+                var bounded = Math.Min(Math.Max(rawScores[i], epsilon), 1d - epsilon);
+                f1[i] = Math.Log(bounded);
+                f2[i] = Math.Log(1d - bounded);
+            }
+
+            return (f1, f2);
+        }
+
+        private static (double Positive, double Negative) ClassWeights(int[] y, double[] w)
+        {
+            double weightPositive = 0, weightNegative = 0;
+
+            for (var i = 0; i < y.Length; i++)
+            {
+                if (y[i] == 1)
+                {
+                    weightPositive += w[i];
+                }
+                else
+                {
+                    weightNegative += w[i];
+                }
+            }
+
+            return (weightPositive, weightNegative);
+        }
+
+        private static double[] Targets(int[] y, double high, double low)
+        {
+            var t = new double[y.Length];
+
+            for (var i = 0; i < y.Length; i++)
+            {
+                t[i] = y[i] == 1 ? high : low;
+            }
+
+            return t;
         }
 
         private static bool SolveSymmetric3(double haa, double hab, double hac, double hbb, double hbc, double hcc,

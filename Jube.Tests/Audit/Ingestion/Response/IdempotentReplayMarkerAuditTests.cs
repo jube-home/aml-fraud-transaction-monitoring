@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 using FluentAssertions;
@@ -70,9 +71,8 @@ namespace Jube.Test.Audit.Ingestion.Response
         [InlineData("text", "text")]
         public void AnXmlResponseIsMarkedBeforeItsClosingRootAndLoadsAsXml(string body, string expected)
         {
-            foreach (var contentType in new[] { "application/xml", "application/soap+xml" })
+            foreach (var marked in new[] { "application/xml", "application/soap+xml" }.Select(contentType => Mark(body, contentType)))
             {
-                var marked = Mark(body, contentType);
 
                 marked.Should().Be(expected);
 

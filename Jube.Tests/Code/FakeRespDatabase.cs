@@ -62,12 +62,10 @@ public class FakeRespDatabase : DispatchProxy
         var prefix = pattern.TrimEnd('*');
 
         foreach (var key in Hashes.Where(pair => !pair.Value.IsEmpty).Select(pair => pair.Key)
-                     .Concat(Strings.Keys).Distinct().ToArray())
+                     .Concat(Strings.Keys).Distinct().ToArray()
+                     .Where(key => key.StartsWith(prefix, StringComparison.Ordinal)))
         {
-            if (key.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                yield return key;
-            }
+            yield return key;
         }
 
         await Task.CompletedTask;
@@ -114,14 +112,8 @@ public class FakeRespDatabase : DispatchProxy
             case "HashDeleteAsync" when args![1] is RedisValue[] names:
                 var removed = 0L;
 
-                foreach (var name in names)
-                {
-                    if (Hashes.TryGetValue(args[0]!.ToString()!, out var existing)
-                        && existing.TryRemove(name.ToString(), out _))
-                    {
-                        removed++;
-                    }
-                }
+                removed += names.Count(name => Hashes.TryGetValue(args[0]!.ToString()!, out var existing)
+                                               && existing.TryRemove(name.ToString(), out _));
 
                 return Task.FromResult(removed);
             case "HashDeleteAsync":

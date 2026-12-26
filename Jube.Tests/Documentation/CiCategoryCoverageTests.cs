@@ -30,7 +30,7 @@ namespace Jube.Test.Documentation
             var categories = new HashSet<string>(StringComparer.Ordinal);
 
             foreach (var workflow in Directory.GetFiles(
-                         Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, ".github", "workflows"), "*.yml"))
+                         Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, ".github", "workflows"), "*.yml"))
             {
                 foreach (var line in File.ReadLines(workflow))
                 {

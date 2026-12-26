@@ -185,7 +185,7 @@ namespace Jube.Test.Engine
             var cache = host.Engine.Context.Services.CacheService;
             cache.OldConnectionGrace = TimeSpan.Zero;
 
-            var reaction = RespConnectionStringChangeReaction.Attach(host.Environment, cache, host.Log);
+            using var reaction = RespConnectionStringChangeReaction.Attach(host.Environment, cache, host.Log);
 
             var monitor = new PlatformHoldMonitor(host.Environment, host.Log,
                 host.Engine.Context.Services.BackgroundJobs);
@@ -333,8 +333,6 @@ namespace Jube.Test.Engine
                 RedisChannel.Literal("UserRegistryApiKeySet:foreign-host"), "ZzHashFromAnotherNode");
 
             (await apiKeyEvent.Task.WaitAsync(TimeSpan.FromSeconds(30))).Should().Be("ZzHashFromAnotherNode");
-
-            reaction.Dispose();
         }
     }
 }

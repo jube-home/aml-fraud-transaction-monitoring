@@ -137,7 +137,7 @@ namespace Jube.Charting.More
 
                 baseline[j - 1] = y;
 
-                if (s1 != 0)
+                if (s1 is not 0)
                 {
                     y -= s2 / s1;
                 }
@@ -151,12 +151,8 @@ namespace Jube.Charting.More
             return baseline;
         }
 
-        private string Draw(string id)
+        private void ValidateSeries(int m)
         {
-            var m = Spec.X.Count;
-            ChartLimits.Series(Spec.Series.Count);
-            ChartLimits.Points((long)m * Spec.Series.Count);
-
             foreach (var series in Spec.Series)
             {
                 if (series.Values.Count != m)
@@ -177,39 +173,32 @@ namespace Jube.Charting.More
 
             for (var j = 1; j < m; j++)
             {
-                if (!(Spec.X[j] > Spec.X[j - 1]))
+                if ((Spec.X[j] > Spec.X[j - 1]) is false)
                 {
                     throw new ChartSpecificationException("X positions must be strictly increasing.");
                 }
             }
+        }
 
-            var format = Spec.ValueFormat ?? NumberFormat.Value;
-
-            var clean = Spec.Series
-                .Select(x => (IReadOnlyList<double>)[.. x.Values.Select(v => double.IsFinite(v) ? v : 0)])
-                .ToArray();
-
-            var order = StackOrder(clean, Spec.Order);
-            var stacked = order.Select(i => clean[i].ToArray()).ToArray();
-            var totals = Enumerable.Range(0, m).Select(j => stacked.Sum(v => v[j])).ToArray();
-
-            if (Spec.Offset == StreamOffset.Expand)
+        private static void Normalise(double[][] stacked, double[] totals, int m)
+        {
+            for (var j = 0; j < m; j++)
             {
-                for (var j = 0; j < m; j++)
+                if (totals[j] is not > 0)
                 {
-                    if (!(totals[j] > 0))
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    foreach (var v in stacked)
-                    {
-                        v[j] /= totals[j];
-                    }
+                foreach (var v in stacked)
+                {
+                    v[j] /= totals[j];
                 }
             }
+        }
 
-            var baseline = Baseline(stacked, Spec.Offset);
+        private static (double[][] Lower, double[][] Upper, double[] Running) Bands(double[][] stacked,
+            double[] baseline, int m)
+        {
             var lower = new double[stacked.Length][];
             var upper = new double[stacked.Length][];
             var running = (double[])baseline.Clone();
@@ -225,6 +214,35 @@ namespace Jube.Charting.More
 
                 upper[i] = (double[])running.Clone();
             }
+
+            return (lower, upper, running);
+        }
+
+        private string Draw(string id)
+        {
+            var m = Spec.X.Count;
+            ChartLimits.Series(Spec.Series.Count);
+            ChartLimits.Points((long)m * Spec.Series.Count);
+
+            ValidateSeries(m);
+
+            var format = Spec.ValueFormat ?? NumberFormat.Value;
+
+            var clean = Spec.Series
+                .Select(x => (IReadOnlyList<double>)[.. x.Values.Select(v => double.IsFinite(v) ? v : 0)])
+                .ToArray();
+
+            var order = StackOrder(clean, Spec.Order);
+            var stacked = order.Select(i => clean[i].ToArray()).ToArray();
+            var totals = Enumerable.Range(0, m).Select(j => stacked.Sum(v => v[j])).ToArray();
+
+            if (Spec.Offset == StreamOffset.Expand)
+            {
+                Normalise(stacked, totals, m);
+            }
+
+            var baseline = Baseline(stacked, Spec.Offset);
+            var (lower, upper, running) = Bands(stacked, baseline, m);
 
             var e = new Extent();
 

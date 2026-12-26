@@ -57,7 +57,7 @@ namespace Jube.Parser.Compiler
                          " characters of code with the assembly GUID of " + assemblyGuid + ".");
             }
 
-            var peStream = new MemoryStream();
+            using var peStream = new MemoryStream();
             EmitResult result = null;
 
             switch (language)

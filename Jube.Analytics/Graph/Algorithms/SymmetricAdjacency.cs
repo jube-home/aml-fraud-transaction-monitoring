@@ -40,8 +40,16 @@ namespace Jube.Analytics.Graph.Algorithms
             ArgumentNullException.ThrowIfNull(graph);
 
             var n = graph.NodeCount;
-            var rows = new SortedDictionary<int, double>[n];
             var selfLoops = new double[n];
+            var rows = CollectRows(graph, n, selfLoops);
+            var (offsets, neighbours, weights) = Flatten(rows, n);
+
+            return new SymmetricAdjacency(offsets, neighbours, weights, selfLoops);
+        }
+
+        private static SortedDictionary<int, double>[] CollectRows(CompressedGraph graph, int n, double[] selfLoops)
+        {
+            var rows = new SortedDictionary<int, double>[n];
 
             for (var u = 0; u < n; u++)
             {
@@ -67,6 +75,12 @@ namespace Jube.Analytics.Graph.Algorithms
                 }
             }
 
+            return rows;
+        }
+
+        private static (int[] Offsets, int[] Neighbours, double[] Weights) Flatten(
+            SortedDictionary<int, double>[] rows, int n)
+        {
             var offsets = new int[n + 1];
 
             for (var u = 0; u < n; u++)
@@ -89,7 +103,7 @@ namespace Jube.Analytics.Graph.Algorithms
                 }
             }
 
-            return new SymmetricAdjacency(offsets, neighbours, weights, selfLoops);
+            return (offsets, neighbours, weights);
         }
 
         public int Degree(int u)

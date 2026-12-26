@@ -89,12 +89,9 @@ namespace Jube.Schema.DoBlocks.Evaluation
 
             var evaluator = new ExpressionEvaluator(scope);
 
-            if (level == 0)
+            if (level == 0 && conjuncts.Where(c => c.Level < 0).Any(constant => !IsTrue(evaluator.Evaluate(constant.Expression))))
             {
-                if (conjuncts.Where(c => c.Level < 0).Any(constant => !IsTrue(evaluator.Evaluate(constant.Expression))))
-                {
-                    return;
-                }
+                return;
             }
 
             if (level == sources.Count)
@@ -331,10 +328,8 @@ namespace Jube.Schema.DoBlocks.Evaluation
 
             var level = -1;
 
-            foreach (var reference in References(expression))
+            foreach (var fields in References(expression).Select(reference => Fields(reference)))
             {
-                var fields = Fields(reference);
-
                 switch (fields.Count)
                 {
                     case 2:

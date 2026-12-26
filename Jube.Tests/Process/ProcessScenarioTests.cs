@@ -57,7 +57,7 @@ namespace Jube.Test.Process
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
@@ -66,11 +66,11 @@ namespace Jube.Test.Process
         }
 
         private static string ScenarioDirectory =>
-            Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios");
+            Path.Join(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios");
 
         private static string PagePath(string slug)
         {
-            return Path.Combine(ScenarioDirectory, slug, "index.md");
+            return Path.Join(ScenarioDirectory, slug, "index.md");
         }
 
         private static string Page(string slug)
@@ -85,7 +85,7 @@ namespace Jube.Test.Process
 
         private static HashSet<string> LocaleValues()
         {
-            var json = JObject.Parse(File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "locales",
+            var json = JObject.Parse(File.ReadAllText(Path.Join(Root(), "Jube.App", "Vue", "src", "locales",
                 "en.json")));
 
             var values = json.DescendantsAndSelf().OfType<JValue>().Where(v => v.Type == JTokenType.String)
@@ -150,7 +150,7 @@ namespace Jube.Test.Process
                         { ["caseId"] = 1L, ["priority"] = 1L, ["requestId"] = 1L }
                 });
 
-            result.Problem.Should().BeNull($"{key}: {result.Problem?.Message}");
+            (result.Problem is null).Should().BeTrue($"{key}: {result.Problem?.Message}");
             result.Completed.Should().BeTrue(key);
             result.Outcome.Should().NotBeNullOrWhiteSpace(key);
         }
@@ -381,7 +381,7 @@ namespace Jube.Test.Process
         [Fact]
         public void TheScenarioIndexListsEveryScenarioWithItsSeededKeyAndSigners()
         {
-            var index = File.ReadAllText(Path.Combine(ScenarioDirectory, "index.md")).Replace("\r\n", "\n");
+            var index = File.ReadAllText(Path.Join(ScenarioDirectory, "index.md")).Replace("\r\n", "\n");
 
             index.Should().Contain("has_children: true").And.Contain("parent: Processes");
 

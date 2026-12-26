@@ -154,6 +154,7 @@ namespace Jube.Test.AskJooby
             await foreach (var _ in service.SendMessageAsync(
                                conversationId, "what is a Bite?", token: CancellationToken.None))
             {
+                continue;
             }
 
             var userMessage = await dbContext.AskJoobyMessage
@@ -204,6 +205,7 @@ namespace Jube.Test.AskJooby
             await foreach (var _ in service.SendMessageAsync(
                                conversationId, "look at suspicious accounts", token: CancellationToken.None))
             {
+                continue;
             }
 
             fakeChatClient.CapturedMessages.Should().Contain(

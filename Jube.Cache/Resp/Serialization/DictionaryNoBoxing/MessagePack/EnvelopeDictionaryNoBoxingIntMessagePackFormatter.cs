@@ -115,7 +115,7 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
                                 data.AddUnchecked(key, (int)l);
                             }
                         }
-                        catch (Exception)
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                             //Ignored
                         }
@@ -130,7 +130,7 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
                         {
                             data.AddUnchecked(key, d);
                         }
-                        catch (Exception)
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                             //Ignored
                         }
@@ -145,7 +145,7 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
                         {
                             data.AddUnchecked(key, b);
                         }
-                        catch (Exception)
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                             //Ignored
                         }
@@ -160,7 +160,7 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
                         {
                             data.AddUnchecked(key, s);
                         }
-                        catch (Exception)
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                             //Ignored
                         }
@@ -179,7 +179,7 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
                         {
                             data.AddUnchecked(key, new InternalValue(new Guid(bytes)));
                         }
-                        catch (Exception)
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                             //Ignored
                         }

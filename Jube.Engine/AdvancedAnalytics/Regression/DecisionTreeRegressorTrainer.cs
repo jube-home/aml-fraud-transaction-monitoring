@@ -318,7 +318,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     var gain = leftSum * leftSum / leftCount + rightSum * rightSum / rightCount
                                - sum * sum / rows.Length;
 
-                    if (!(gain > bestGain))
+                    if ((gain > bestGain) is false)
                     {
                         continue;
                     }

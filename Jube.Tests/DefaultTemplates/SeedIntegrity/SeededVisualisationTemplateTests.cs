@@ -43,7 +43,7 @@ public sealed class SeededVisualisationTemplateTests
             {
                 DatasourceTemplate.Validate(d.TemplateText);
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 offenders.Add(d.Display + ": " + e.Message);
             }

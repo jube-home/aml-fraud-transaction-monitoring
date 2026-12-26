@@ -32,7 +32,7 @@ namespace Jube.Test.Convention
 
         private static string Source(string group)
         {
-            var root = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
+            var root = Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
 
             var path = Directory.EnumerateFiles(root, group + "Endpoints.cs", SearchOption.AllDirectories).Single();
 
@@ -95,7 +95,7 @@ namespace Jube.Test.Convention
             "/api/GetByVisualisationRegistryDatasourceCommandExecutionQuery")]
         public void ARouteSpellingMasterShippedIsStillServedAlongsideItsReplacement(string file, string route)
         {
-            var root = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
+            var root = Path.Join(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
             var path = Directory.EnumerateFiles(root, file, SearchOption.AllDirectories).Single();
 
             File.ReadAllText(path).Should().Contain("\"" + route + "\"");

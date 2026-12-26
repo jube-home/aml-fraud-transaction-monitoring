@@ -46,9 +46,8 @@ namespace Jube.Analytics.Graph.Algorithms
             var m3 = 0d;
             var m4 = 0d;
 
-            foreach (var v in sorted)
+            foreach (var d in sorted.Select(v => v - mean))
             {
-                var d = v - mean;
                 var d2 = d * d;
                 m2 += d2;
                 m3 += d2 * d;

@@ -78,29 +78,29 @@ namespace Jube.Data.Repository
         {
             return await dbContext.CaseWorkflowAction
                 .Where(w => w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
-                                w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                            && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
-                            && w.Active == 1
-                            && w.CaseWorkflowId == casesWorkflowId
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && dbContext.CaseWorkflowActionRole
+                    && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
+                                w.CaseWorkflow.EntityAnalysisModel.Deleted == null))
+                .Where(w => (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
+                    && w.Active == 1
+                    && w.CaseWorkflowId == casesWorkflowId)
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .Where(w => dbContext.CaseWorkflowActionRole
                                 .Where(r => r.CaseWorkflowActionGuid == w.Guid
                                             && (r.Deleted == 0 || r.Deleted == null))
                                 .Any(r => dbContext.RoleRegistry
                                     .Where(rr =>
                                         rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                                     .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                            && dbContext.CaseWorkflowRole
+                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .Where(w => dbContext.CaseWorkflowRole
                                 .Where(r => r.CaseWorkflowGuid == w.CaseWorkflow.Guid
                                             && (r.Deleted == 0 || r.Deleted == null))
                                 .Any(r => dbContext.RoleRegistry
                                     .Where(rr =>
                                         rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                                     .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                ).ToListAsync(token);
+                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .ToListAsync(token);
         }
 
         public async Task<IEnumerable<CaseWorkflowAction>> GetByCasesWorkflowGuidActiveOnlyAsync(Guid casesWorkflowGuid,
@@ -108,29 +108,29 @@ namespace Jube.Data.Repository
         {
             return await dbContext.CaseWorkflowAction
                 .Where(w => w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && w.Active == 1
-                            && w.CaseWorkflow.Guid == casesWorkflowGuid
-                            && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
+                    && w.Active == 1
+                    && w.CaseWorkflow.Guid == casesWorkflowGuid)
+                .Where(w => (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                                 w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                            && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && dbContext.CaseWorkflowActionRole
+                    && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null))
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .Where(w => dbContext.CaseWorkflowActionRole
                                 .Where(r => r.CaseWorkflowActionGuid == w.Guid
                                             && (r.Deleted == 0 || r.Deleted == null))
                                 .Any(r => dbContext.RoleRegistry
                                     .Where(rr =>
                                         rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                                     .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                            && dbContext.CaseWorkflowRole
+                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .Where(w => dbContext.CaseWorkflowRole
                                 .Where(r => r.CaseWorkflowGuid == w.CaseWorkflow.Guid
                                             && (r.Deleted == 0 || r.Deleted == null))
                                 .Any(r => dbContext.RoleRegistry
                                     .Where(rr =>
                                         rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                                     .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                ).ToListAsync(token);
+                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .ToListAsync(token);
         }
 
         public async Task<IEnumerable<CaseWorkflowAction>> GetByCasesWorkflowIdOrderByIdAsync(int casesWorkflowId,
@@ -159,28 +159,26 @@ namespace Jube.Data.Repository
         public Task<CaseWorkflowAction> GetByIdActiveOnlyAsync(int id, CancellationToken token = default)
         {
             return dbContext.CaseWorkflowAction
-                .Where(w =>
-                    w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                .Where(w => w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                     && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
-                        w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                    && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
-                    && w.Id == id
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && dbContext.CaseWorkflowActionRole
+                        w.CaseWorkflow.EntityAnalysisModel.Deleted == null))
+                .Where(w => (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
+                    && w.Id == id)
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .Where(w => dbContext.CaseWorkflowActionRole
                         .Where(r => r.CaseWorkflowActionGuid == w.Guid
                                     && (r.Deleted == 0 || r.Deleted == null))
                         .Any(r => dbContext.RoleRegistry
                             .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                             .Any(rr => dbContext.UserRegistry
-                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                    && dbContext.CaseWorkflowRole
+                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .Where(w => dbContext.CaseWorkflowRole
                         .Where(r => r.CaseWorkflowGuid == w.CaseWorkflow.Guid
                                     && (r.Deleted == 0 || r.Deleted == null))
                         .Any(r => dbContext.RoleRegistry
                             .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                             .Any(rr => dbContext.UserRegistry
-                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                )
+                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
                 .FirstOrDefaultAsync(token);
         }
 

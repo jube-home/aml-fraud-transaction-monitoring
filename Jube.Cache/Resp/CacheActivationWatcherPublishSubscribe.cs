@@ -79,7 +79,7 @@ namespace Jube.Cache.Resp
                     log.Info("Graceful cancellation of RESP activation watcher subscription.");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"RESP activation watcher subscription error: {ex}");
             }
@@ -105,7 +105,7 @@ namespace Jube.Cache.Resp
                 onMessage(tenantRegistryId, payload);
                 run.Items(1);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 log.Info($"Failed to parse activation watcher channel {channel} with error {ex}.");
@@ -122,7 +122,7 @@ namespace Jube.Cache.Resp
                         RedisChannel.Pattern($"ActivationWatcher:{tenantRegistryId}"), payload,
                         CommandFlags.FireAndForget);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }

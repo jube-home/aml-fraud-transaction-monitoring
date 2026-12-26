@@ -316,14 +316,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 var entry = DistributionCatalogue.Get(distribution);
 
-                if (entry.Parameters.Length == 0 && !entry.Variadic)
-                {
-                    model = UnivariateModel.Create(distribution, []);
-                }
-                else
-                {
-                    model = DistributionFitter.Fit(entry, values, null).Model;
-                }
+                model = entry.Parameters.Length == 0 && !entry.Variadic
+                    ? UnivariateModel.Create(distribution, [])
+                    : DistributionFitter.Fit(entry, values, null).Model;
             }
             else
             {

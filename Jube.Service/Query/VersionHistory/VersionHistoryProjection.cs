@@ -63,12 +63,11 @@ namespace Jube.Service.Query.VersionHistory
 
             var projected = new Dictionary<string, object?>(StringComparer.Ordinal);
 
-            foreach (var property in typeof(TVersion).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            foreach (var property in typeof(TVersion).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                         .Where(property => property.CanRead && fields.Contains(property.Name) &&
+                                            IsSimple(property.PropertyType)))
             {
-                if (property.CanRead && fields.Contains(property.Name) && IsSimple(property.PropertyType))
-                {
-                    projected[property.Name] = StampUtc(property.GetValue(row));
-                }
+                projected[property.Name] = StampUtc(property.GetValue(row));
             }
 
             return projected;

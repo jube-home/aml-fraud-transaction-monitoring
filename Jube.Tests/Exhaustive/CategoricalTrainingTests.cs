@@ -127,13 +127,10 @@ namespace Jube.Test.Exhaustive
             var (positives, labels) = await Extraction.GetClassDataAsync(db, modelId, FilterSql, "[1]", variables,
                 false, TestLog.NoOp, ConnectionString);
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            labels.Should().OnlyContain(l => l == 1);
+            labels.Should().OnlyContain(l => l.Equals(1));
             positives.Should().HaveCount(200);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            positives.Count(r => r[1] == 1).Should().BeGreaterThan(100);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            positives.Count(r => r[4] == 1).Should().BeGreaterThan(30);
+            positives.Count(r => r[1] is 1).Should().BeGreaterThan(100);
+            positives.Count(r => r[4] is 1).Should().BeGreaterThan(30);
         }
 
         [Fact]

@@ -75,7 +75,7 @@ namespace Jube.Engine.Observability
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run?.Failed(ex);
                     run?.Dispose();

@@ -180,10 +180,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             warnings.AddRange(set.Parameters
                 .Select(p => (p, distinct: configs.Select(c => c.ValueOf(p)).Distinct().OrderBy(v => v).ToArray()))
                 .Where(t => t.distinct.Length >= 3 &&
-                            // ReSharper disable once CompareOfFloatsByEqualityOperator
-                            (configs[best].ValueOf(t.p) == t.distinct[0] ||
-                             // ReSharper disable once CompareOfFloatsByEqualityOperator
-                             configs[best].ValueOf(t.p) == t.distinct[^1]))
+                            (configs[best].ValueOf(t.p).Equals(t.distinct[0]) ||
+                             configs[best].ValueOf(t.p).Equals(t.distinct[^1])))
                 .Select(t => new EvaluationWarning(EvaluationWarningCodes.EdgeOfGrid,
                     $"The best {t.p} ({LearnerConfig.Format(configs[best].ValueOf(t.p))}) is at the edge of the searched range; extend the range in that direction before trusting it.")));
 

@@ -145,10 +145,12 @@ namespace Jube.Data.Query.SearchProcessInstancesQuery
                                            && (r.Deleted == 0 || r.Deleted == null)
                         select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
-                    filtered = filtered.Where(w => w.StateId == RunningState
-                                                   && ((w.WaitingOnKindId == 2 && w.WaitingOnName == me)
-                                                       || (w.WaitingOnKindId == 1 && role != null
-                                                           && w.WaitingOnName == role)));
+                    filtered = filtered.Where(w => w.StateId == RunningState);
+
+                    filtered = role != null
+                        ? filtered.Where(w => (w.WaitingOnKindId == 2 && w.WaitingOnName == me)
+                                              || (w.WaitingOnKindId == 1 && w.WaitingOnName == role))
+                        : filtered.Where(w => w.WaitingOnKindId == 2 && w.WaitingOnName == me);
 
                     break;
                 case SearchProcessInstancesWaitingOn.Any:

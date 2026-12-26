@@ -197,13 +197,12 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void TheApprovalDecisionIsNeverOfferedToAnAgentAsATool()
         {
-            foreach (var name in new[]
+            foreach (var method in new[]
                      {
                          nameof(AskJoobyConversationService.DecideApprovalAsync),
                          nameof(AskJoobyConversationService.ListApprovalsAsync)
-                     })
+                     }.Select(name => typeof(AskJoobyConversationService).GetMethod(name)))
             {
-                var method = typeof(AskJoobyConversationService).GetMethod(name);
 
                 method.Should().NotBeNull();
                 method!.GetCustomAttributes(typeof(ServiceOperationAttribute), true).Should().BeEmpty();

@@ -136,7 +136,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Fact]
         public void TheOrchestratorStartsAndIsWaitedForBeforeTheMigrationsAndItsRowWriterAfterThem()
         {
-            var startup = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App/Startup.cs"));
+            var startup = File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, "Jube.App/Startup.cs"));
 
             var started = Position("var (rowWriter, orchestratorRun) =");
             var waited = Position("WaitForWritableRespPrimary(cacheService,");

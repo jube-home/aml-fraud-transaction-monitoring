@@ -141,10 +141,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelRequestXpath
-                .Where(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                    && w.EnableOverride == 1 && (w.Deleted == 0 || w.Deleted == null)).ToListAsync(token);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null))
+                .Where(w => w.EnableOverride == 1 && (w.Deleted == 0 || w.Deleted == null)).ToListAsync(token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelRequestXpath>> GetByEntityAnalysisModelIdByDataTypeAsync(
@@ -293,11 +291,9 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelRequestXpath
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Locked == 0 || w.Locked == null)
-                    && (w.Deleted == 0 || w.Deleted == null), token);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == id)
+                .Where(w => (w.Locked == 0 || w.Locked == null) && (w.Deleted == 0 || w.Deleted == null))
+                .FirstOrDefaultAsync(token);
 
             if (existing == null)
             {
@@ -310,11 +306,8 @@ namespace Jube.Data.Repository
             await dbContext.InsertAsync(audit, token: token);
 
             var records = await dbContext.EntityAnalysisModelRequestXpath
-                .Where(d =>
-                    (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Locked == 0 || d.Locked == null)
-                    && (d.Deleted == 0 || d.Deleted == null))
+                .Where(d => (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Id == id)
+                .Where(d => (d.Locked == 0 || d.Locked == null) && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)
@@ -354,10 +347,9 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelRequestXpath
-                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                            && w.Name == name && w.ReportTable == 1 && w.Active == 1
-                            && (w.Deleted == null || w.Deleted == 0)
-                            && (w.EntityAnalysisModel.Deleted == null || w.EntityAnalysisModel.Deleted == 0))
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Name == name && w.ReportTable == 1)
+                .Where(w => w.Active == 1 && (w.Deleted == null || w.Deleted == 0))
+                .Where(w => w.EntityAnalysisModel.Deleted == null || w.EntityAnalysisModel.Deleted == 0)
                 .OrderBy(o => o.Id).Select(s => s.EntityAnalysisModelId)
                 .ToListAsync(token);
         }

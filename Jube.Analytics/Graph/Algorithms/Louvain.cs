@@ -174,7 +174,7 @@ namespace Jube.Analytics.Graph.Algorithms
 
                         var gain = Gain(neighbourWeight[c], communityTotal[c], degree[u], resolution, twoM);
 
-                        if (!(gain > bestGain + MinimumGain))
+                        if ((gain > bestGain + MinimumGain) is false)
                         {
                             continue;
                         }

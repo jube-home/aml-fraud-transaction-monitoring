@@ -26,13 +26,13 @@ namespace Jube.Test.Convention
     public sealed class AcceptedScanFindingsDocumentedConventionTests
     {
         private static readonly string acceptedPath =
-            Path.Combine(PenTestPaths.RepositoryRoot, ".github", "zap", "accepted.json");
+            Path.Join(PenTestPaths.RepositoryRoot, ".github", "zap", "accepted.json");
 
-        private static readonly string pagePath = Path.Combine(PenTestPaths.RepositoryRoot, "docs", "Developers",
+        private static readonly string pagePath = Path.Join(PenTestPaths.RepositoryRoot, "docs", "Developers",
             "Testing", "AcceptedScanFindings.md");
 
         private static readonly string codeQlAcceptedPath =
-            Path.Combine(PenTestPaths.RepositoryRoot, ".github", "codeql", "accepted.json");
+            Path.Join(PenTestPaths.RepositoryRoot, ".github", "codeql", "accepted.json");
 
         private static string[] AddressesOfTheAcceptedFile()
         {

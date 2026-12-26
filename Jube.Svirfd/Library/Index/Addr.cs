@@ -97,6 +97,21 @@ namespace Svirfd.Index
             return v4 & 0xFFFFFF00u;
         }
 
+        private static bool IsBogonV4(byte[] b)
+        {
+            return b[0] switch
+            {
+                0 or 10 or 127 or >= 224 => true,
+                100 => (b[1] & 0xC0) == 64,
+                169 => b[1] == 254,
+                172 => (b[1] & 0xF0) == 16,
+                192 => b[1] == 168 || (b[1] == 0 && (b[2] == 0 || b[2] == 2)),
+                198 => b[1] is 18 or 19 || (b[1] == 51 && b[2] == 100),
+                203 => b[1] == 0 && b[2] == 113,
+                _ => false
+            };
+        }
+
         /// <summary>RFC 6890 and friends: addresses that can never appear as public sources.</summary>
         public static bool IsBogon(IPAddress ip)
         {
@@ -108,15 +123,7 @@ namespace Svirfd.Index
             if (ip.AddressFamily == AddressFamily.InterNetwork)
             {
                 var b = ip.GetAddressBytes();
-                return b[0] == 0 || b[0] == 10 || b[0] == 127 || b[0] >= 224
-                       || (b[0] == 100 && (b[1] & 0xC0) == 64)
-                       || (b[0] == 169 && b[1] == 254)
-                       || (b[0] == 172 && (b[1] & 0xF0) == 16)
-                       || (b[0] == 192 && b[1] == 0 && (b[2] == 0 || b[2] == 2))
-                       || (b[0] == 192 && b[1] == 168)
-                       || (b[0] == 198 && (b[1] == 18 || b[1] == 19))
-                       || (b[0] == 198 && b[1] == 51 && b[2] == 100)
-                       || (b[0] == 203 && b[1] == 0 && b[2] == 113);
+                return IsBogonV4(b);
             }
 
             if (ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6Multicast || ip.IsIPv6UniqueLocal ||

@@ -46,10 +46,8 @@ namespace Jube.Dictionary.Extensions
 
             var value = BigInteger.Zero;
 
-            foreach (var character in text)
+            foreach (var digit in text.Select(character => Base58Alphabet.IndexOf(character)))
             {
-                var digit = Base58Alphabet.IndexOf(character);
-
                 if (digit < 0)
                 {
                     return false;

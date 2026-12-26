@@ -123,7 +123,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     b = Parameter(p, 1, 0);
                     c = Parameter(p, 2, 1);
 
-                    if (c == 0)
+                    if (c is 0)
                     {
                         throw new ArgumentException(
                             $"'{parameterName}' third value (the width) must not be 0 for the Gaussian family.",

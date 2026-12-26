@@ -54,7 +54,7 @@ namespace Jube.App.AgentHierarchy
             var continuousIntegration = string.Equals(environment("CI"), "true", StringComparison.OrdinalIgnoreCase);
             var check = requested == CheckFlag || continuousIntegration;
             var strictCurrent = args.Contains(StrictCurrentFlag);
-            var path = Path.Combine(AgentHierarchyMapBuilder.DirectoryOf(root), AgentHierarchyMapBuilder.MapFileName);
+            var path = Path.Join(AgentHierarchyMapBuilder.DirectoryOf(root), AgentHierarchyMapBuilder.MapFileName);
 
             Say(check ? "Agent hierarchy map check starting." : "Agent hierarchy map starting.");
             Say("  Inputs: docs/AskJooby/AgentHierarchy/index.md and tool-inventory.md");

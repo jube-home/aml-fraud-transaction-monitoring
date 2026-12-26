@@ -319,7 +319,7 @@ namespace Jube.Service.Query.FormModel
                             : rules;
                     }
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     var cause = exception.InnerException ?? exception;
 

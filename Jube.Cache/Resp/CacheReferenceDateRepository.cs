@@ -36,7 +36,7 @@ namespace Jube.Cache.Resp
                     await resilientRespResilientRespDatabase.HashSetAsync(respKey, respHSetKey,
                         referenceDate.ToUnixTimeMilliSeconds()).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -62,7 +62,7 @@ namespace Jube.Cache.Resp
 
                     return ((long)respValue).FromUnixTimeMilliSeconds();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -91,7 +91,7 @@ namespace Jube.Cache.Resp
 
                         return ((long)respValue).FromUnixTimeMilliSeconds();
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }

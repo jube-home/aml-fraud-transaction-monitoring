@@ -94,7 +94,7 @@ namespace Jube.Service.Process
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var attempts = row.EngineDeleteAttempts + 1;
                 var reason = ex is ProcessEngineException ? ex.GetType().Name : "Unexpected";

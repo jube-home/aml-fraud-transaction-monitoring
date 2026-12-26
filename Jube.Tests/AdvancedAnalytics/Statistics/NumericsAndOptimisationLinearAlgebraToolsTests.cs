@@ -221,7 +221,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             NumericsTestSupport.VectorShouldMatch(tools.VectorNorms([3.0, 4.0], true).Values,
                 [0.6, 0.8], Tight);
 
-            tools.VectorNorms([0.0, 0.0], true).Values.Should().OnlyContain(v => v == 0.0);
+            tools.VectorNorms([0.0, 0.0], true).Values.Should().OnlyContain(v => v.Equals(0.0));
             NumericsTestSupport.ShouldRejectWith(() => tools.VectorNorms([]), "vector");
 
             NumericsTestSupport.ShouldRejectWith(() => tools.VectorNorms([1.0, double.PositiveInfinity]),
@@ -409,10 +409,9 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 [[1.0, 0.0], [0.0, 1.0]], 0);
 
             tools.GenerateStructuredMatrix(NumericsStructuredMatrix.Zeros, 3).Matrix.SelectMany(r => r).Should()
-                .OnlyContain(v => v == 0.0);
+                .OnlyContain(v => v.Equals(0.0));
             tools.GenerateStructuredMatrix(NumericsStructuredMatrix.Ones, 3).Matrix.SelectMany(r => r).Should()
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                .OnlyContain(v => v == 1.0);
+                .OnlyContain(v => v.Equals(1.0));
 
             var magic = tools.GenerateStructuredMatrix(NumericsStructuredMatrix.Magic, 3).Matrix;
             magic.Select(r => r.Sum()).Should().OnlyContain(s => Math.Abs(s - 15.0) < 1e-9);

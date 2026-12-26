@@ -275,7 +275,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task TheSameReadUnsealedIsAnswered304WithItsCacheHeadersAsync()
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Tagged");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/Tagged");
             IfNoneMatch(request, "\"t1\"");
 
             var response = await client.SendAsync(request);
@@ -314,7 +314,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AnUnsealedEndpointSeesAllThreeConditionalsAsync()
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Seen");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/Seen");
             Conditionals(request);
 
             var response = await client.SendAsync(request);

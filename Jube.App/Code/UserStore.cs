@@ -32,7 +32,7 @@ namespace Jube.App.Code
 
                 return Task.FromResult(IdentityResult.Success);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Task.FromException<IdentityResult>(exception);
             }
@@ -46,7 +46,7 @@ namespace Jube.App.Code
 
                 return Task.FromResult(IdentityResult.Success);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Task.FromException<IdentityResult>(exception);
             }
@@ -60,7 +60,7 @@ namespace Jube.App.Code
 
                 return Task.FromResult<ApplicationUser>(null);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Task.FromException<ApplicationUser>(exception);
             }
@@ -75,7 +75,7 @@ namespace Jube.App.Code
 
                 return Task.FromResult<ApplicationUser>(null);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Task.FromException<ApplicationUser>(exception);
             }
@@ -119,7 +119,7 @@ namespace Jube.App.Code
 
                 return Task.FromResult(IdentityResult.Success);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Task.FromException<IdentityResult>(exception);
             }
@@ -157,7 +157,7 @@ namespace Jube.App.Code
 
                 return Task.FromResult<ApplicationUser>(null);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return Task.FromException<ApplicationUser>(exception);
             }

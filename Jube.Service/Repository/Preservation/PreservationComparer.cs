@@ -30,7 +30,9 @@ using SnapshotRow = Jube.Data.Poco.PreservationSnapshot;
 using UserRow = Jube.Data.Poco.UserRegistry;
 using NotFoundException = Jube.Service.Exceptions.Repository.PreservationSnapshot.NotFoundException;
 using Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery;
+using Jube.Data.Query.GetPreservationInFlightInstancesQuery;
 using Jube.Data.Query.GetPreservationLargeOptionSizesQuery;
+using Jube.Data.Query.GetPreservationSummarySectionsQuery;
 
 namespace Jube.Service.Repository.Preservation
 {
@@ -45,6 +47,12 @@ namespace Jube.Service.Repository.Preservation
         PreservationLimits limits)
     {
         private const int OrphanNamesShown = 50;
+
+        private static readonly string[] summarySectionKeys =
+        [
+            "models", "visualisations", "roles", "lists", "dictionaries", "exhaustive", "advancedAnalytics",
+            "approvals", "processes", "graphs"
+        ];
 
         private static readonly ExportOptions everything = new()
         {
@@ -74,14 +82,23 @@ namespace Jube.Service.Repository.Preservation
 
         internal async Task<PreservationSummaryDto> SummaryAsync(CancellationToken token)
         {
-            var live = await LiveAsync(summarised, token).ConfigureAwait(false);
-            var sections = PreservationSummariser.Summarise(live).Select(s => new PreservationSummarySectionDto
-            {
-                Key = s.Key, Count = s.Count, Rows = s.Rows, Bytes = s.Bytes
-            }).ToList();
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(token);
+            budget.CancelAfter(limits.SummaryBudget);
 
-            var sizes = await new GetPreservationLargeOptionSizesQuery(dbContext, tenantRegistryId)
-                .ExecuteAsync(token).ConfigureAwait(false);
+            var measured = await WithinBudgetAsync(
+                async spent => (await new GetPreservationSummarySectionsQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(spent).ConfigureAwait(false))
+                    .ToDictionary(t => t.Section, StringComparer.Ordinal),
+                new Dictionary<string, GetPreservationSummarySectionsQueryDto>(StringComparer.Ordinal), budget,
+                token).ConfigureAwait(false);
+
+            var sections = summarySectionKeys.Select(key => MeasuredSection(key, measured)).ToList();
+            var totalBytes = sections.Sum(t => t.Bytes);
+
+            var sizes = await WithinBudgetAsync(
+                spent => new GetPreservationLargeOptionSizesQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(spent),
+                new GetPreservationLargeOptionSizesQueryDto(), budget, token).ConfigureAwait(false);
 
             sections.Add(new PreservationSummarySectionDto
             {
@@ -107,12 +124,44 @@ namespace Jube.Service.Repository.Preservation
                 Bytes = sizes.UploadContentBytes
             });
 
+            var inFlight = await WithinBudgetAsync(
+                spent => new GetPreservationInFlightInstancesQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(spent),
+                [], budget, token).ConfigureAwait(false);
+
             return new PreservationSummaryDto
             {
                 Sections = sections,
-                TotalBytes = System.Text.Encoding.UTF8.GetByteCount(live.ToString(Formatting.None)),
+                TotalBytes = totalBytes,
                 MaximumExportBytes = limits.MaximumExportBytes,
-                Warnings = PreservationInFlightWarning.ForExport(strings, InFlightInstances.From(live))
+                Warnings = PreservationInFlightWarning.ForExport(strings, InFlightInstances.From(inFlight))
+            };
+        }
+
+        private static async Task<T> WithinBudgetAsync<T>(Func<CancellationToken, Task<T>> read, T unmeasured,
+            CancellationTokenSource budget, CancellationToken token)
+        {
+            try
+            {
+                return await read(budget.Token).ConfigureAwait(false);
+            }
+            catch (Exception) when (budget.IsCancellationRequested && !token.IsCancellationRequested)
+            {
+                return unmeasured;
+            }
+        }
+
+        private static PreservationSummarySectionDto MeasuredSection(string key,
+            Dictionary<string, GetPreservationSummarySectionsQueryDto> measured)
+        {
+            measured.TryGetValue(key, out var row);
+
+            return new PreservationSummarySectionDto
+            {
+                Key = key,
+                Count = key == "advancedAnalytics" ? 1 : (int)Math.Min(row?.Count ?? 0, int.MaxValue),
+                Rows = (int)Math.Min(row?.Rows ?? 0, int.MaxValue),
+                Bytes = row?.Bytes ?? 0
             };
         }
 

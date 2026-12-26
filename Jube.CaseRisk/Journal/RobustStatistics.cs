@@ -58,12 +58,12 @@ namespace Jube.CaseRisk.Journal
             var deviations = sorted.Select(value => Math.Abs(value - median)).OrderBy(value => value).ToArray();
             var scale = NormalConsistency * Quantile(deviations, 0.5);
 
-            if (scale == 0)
+            if (scale is 0)
             {
                 scale = (q3 - q1) / InterquartileToSigma;
             }
 
-            if (scale != 0 || sorted.Length <= 1)
+            if (scale is not 0 || sorted.Length <= 1)
             {
                 return new RobustFit(sorted.Length, median, scale, q1, q3);
             }
@@ -81,10 +81,9 @@ namespace Jube.CaseRisk.Journal
                 return null;
             }
 
-            if (fit.Scale == 0)
+            if (fit.Scale is 0)
             {
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                return value == fit.Median ? 0 : Math.Sign(value - fit.Median) * MaxZ;
+                return value.Equals(fit.Median) ? 0 : Math.Sign(value - fit.Median) * MaxZ;
             }
 
             return Math.Clamp((value - fit.Median) / fit.Scale, -MaxZ, MaxZ);

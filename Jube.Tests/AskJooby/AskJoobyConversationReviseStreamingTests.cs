@@ -142,12 +142,12 @@ namespace Jube.Test.AskJooby
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 thrown = ex;
             }
 
-            thrown.Should().BeNull();
+            (thrown is null).Should().BeTrue("nothing may be thrown, but {0} was", thrown);
 
             outcomeTexts.Should().Contain(s => s.Contains("sending it back to the agent"),
                 "the validator must genuinely reject the first draft for this scenario to exercise revise");

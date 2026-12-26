@@ -28,13 +28,13 @@ namespace Jube.Test.Migrations
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Jube.Migrations")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "Jube.Migrations")))
             {
                 directory = directory.Parent;
             }
 
             var files = Directory.GetFiles(
-                Path.Combine(directory!.FullName, "Jube.Migrations", "Branches", "VueVapor", "Seeds"), "*.sql");
+                Path.Join(directory!.FullName, "Jube.Migrations", "Branches", "VueVapor", "Seeds"), "*.sql");
             var remaining = files
                 .Where(file => Regex.IsMatch(File.ReadAllText(file),
                     "ClosedReasonId\" IN \\([0-9, ]+\\) OR st\\.\"OutcomeId\""))

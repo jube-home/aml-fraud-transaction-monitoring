@@ -94,9 +94,10 @@ namespace Jube.AskJooby.Agents
 
             var resumeBrief = depth == 0 ? context.Resume : null;
 
-            if (context.TurnActivity is { } anchorLedger
-                && ((canPlan && planning.Anchor != AnchorMode.Off && (depth == 0 || planOwner == agentType))
-                    || (resumeBrief is not null && hasPlanTool)))
+            var anchorsPlan = canPlan && planning.Anchor != AnchorMode.Off && (depth == 0 || planOwner == agentType);
+            var anchorsResume = resumeBrief is not null && hasPlanTool;
+
+            if (context.TurnActivity is { } anchorLedger && (anchorsPlan || anchorsResume))
             {
                 loggedChatClient = new TurnAnchorChatClient(loggedChatClient, anchorLedger, planning, planOwner,
                     depth == 0, resumeBrief?.PriorAsk ?? task, context.Governor,

@@ -364,9 +364,8 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 var low = double.MaxValue;
                 var high = double.MinValue;
 
-                foreach (var r in rows)
+                foreach (var value in rows.Select(r => filledRows[r][feature]))
                 {
-                    var value = filledRows[r][feature];
                     low = Math.Min(low, value);
                     high = Math.Max(high, value);
                 }

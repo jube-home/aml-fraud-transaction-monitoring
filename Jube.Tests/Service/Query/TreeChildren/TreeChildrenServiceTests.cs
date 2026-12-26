@@ -387,15 +387,13 @@ namespace Jube.Test.Service.Query.TreeChildren
             role.Id = await db.InsertWithInt32IdentityAsync(role);
             cleanups.Add(async d => await d.DeleteAsync(role));
 
-            foreach (var spec in specs)
+            foreach (var permission in specs.Select(spec => new Poco.RoleRegistryPermission
+                     {
+                         Guid = Guid.NewGuid(), PermissionSpecificationId = spec, RoleRegistryId = role.Id, Active = 1,
+                         Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                         CreatedUser = DatabaseFixture.Prefix
+                     }))
             {
-                var permission = new Poco.RoleRegistryPermission
-                {
-                    Guid = Guid.NewGuid(), PermissionSpecificationId = spec, RoleRegistryId = role.Id, Active = 1,
-                    Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix
-                };
-
                 permission.Id = await db.InsertWithInt32IdentityAsync(permission);
                 cleanups.Add(async d => await d.DeleteAsync(permission));
             }

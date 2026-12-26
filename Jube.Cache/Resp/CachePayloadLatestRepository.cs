@@ -62,7 +62,7 @@ namespace Jube.Cache.Resp
                     await UpsertMessagePackAsync(tenantRegistryId, entityAnalysisModelGuid, entryKey, entryKeyValue,
                         cachePayloadLatest, referenceDate).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -91,7 +91,7 @@ namespace Jube.Cache.Resp
                     await UpsertMessagePackAsync(tenantRegistryId, entityAnalysisModelGuid, entryKey, entryKeyValue,
                         cachePayloadLatest, referenceDate).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -124,7 +124,7 @@ namespace Jube.Cache.Resp
                             }
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }
@@ -160,7 +160,7 @@ namespace Jube.Cache.Resp
                             }
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }
@@ -187,7 +187,7 @@ namespace Jube.Cache.Resp
                             values.Add(hashEntry.Name);
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }
@@ -210,7 +210,7 @@ namespace Jube.Cache.Resp
         {
             try
             {
-                var ms = new MemoryStream();
+                using var ms = new MemoryStream();
 
                 await MessagePackSerializer.SerializeAsync(ms, cachePayloadLatest,
                         MessagePackSerializerOptionsHelper
@@ -218,7 +218,7 @@ namespace Jube.Cache.Resp
                     .ConfigureAwait(false);
 
                 var respKeyPayloadLatest =
-                    $"PayloadLatest:{tenantRegistryId.ToString()}:{entityAnalysisModelGuid:N}:{entryKey}";
+                    $"PayloadLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{entryKey}";
 
                 var respKeyReferenceDateLatest =
                     $"ReferenceDateLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{entryKey}";
@@ -240,7 +240,7 @@ namespace Jube.Cache.Resp
 
                 await updateLatestTask;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Cache RESP: Has created an exception as {ex}.");
             }
@@ -331,7 +331,7 @@ namespace Jube.Cache.Resp
                                     respKey, [.. respValuesToDelete])),
                             TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDeletePayloadLatest,
                                 async () => await BatchHashDeleteAsync(resilientRespResilientRespDatabase,
-                                    $"PayloadLatest:{tenantRegistryId.ToString()}:{entityAnalysisModelGuid:N}:{latestCount.Name}",
+                                    $"PayloadLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{latestCount.Name}",
                                     respValuesToDelete))
                         };
 
@@ -351,7 +351,7 @@ namespace Jube.Cache.Resp
 
                         await cachePayloadLatestRemovalBatchRepository.FinishAsync(cachePayloadLatestRemovalBatch.Id);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"DeleteExpiredReferenceDateLatestAsync has created an error {ex}");
                     }

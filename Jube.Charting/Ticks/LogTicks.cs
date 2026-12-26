@@ -19,7 +19,7 @@ namespace Jube.Charting.Ticks
     {
         public static IReadOnlyList<double> Generate(double min, double max)
         {
-            if (!(min > 0) || !(max > 0) || !double.IsFinite(min) || !double.IsFinite(max))
+            if (min is not > 0 || max is not > 0 || !double.IsFinite(min) || !double.IsFinite(max))
             {
                 throw new ChartSpecificationException("Log ticks need a positive finite domain.");
             }

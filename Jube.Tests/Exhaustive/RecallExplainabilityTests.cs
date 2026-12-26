@@ -148,10 +148,8 @@ namespace Jube.Test.Exhaustive
                 new RectifiedLinearFunction(), new IdentityFunction()
             ];
 
-            foreach (var hiddenFunction in candidates)
+            foreach (var network in candidates.Select(hiddenFunction => TwoLayerNetwork(hiddenFunction)))
             {
-                var network = TwoLayerNetwork(hiddenFunction);
-
                 var result = RecallExplainability.Explain(network, input, ["A", "B", "C"]);
                 var output = network.Compute(input)[0];
 
@@ -172,7 +170,7 @@ namespace Jube.Test.Exhaustive
             var result = RecallExplainability.Explain(network, input, ["A", "B", "C"]);
             var output = network.Compute(input)[0];
 
-            result.Variables.Should().OnlyContain(v => v.LrpRelevance == 0);
+            result.Variables.Should().OnlyContain(v => v.LrpRelevance.Equals(0));
             result.BaseValue.Should().BeApproximately(output, 1e-6);
         }
 

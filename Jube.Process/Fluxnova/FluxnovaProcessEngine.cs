@@ -486,10 +486,8 @@ namespace Jube.Process.Fluxnova
                         new KeyValuePair<string, string?>("tenantIdIn", tenantId)
                     ]), token).ConfigureAwait(false);
 
-                    foreach (var child in children as JArray ?? [])
+                    foreach (var childId in (children as JArray ?? []).Select(child => FluxnovaJson.Text(child, "id")))
                     {
-                        var childId = FluxnovaJson.Text(child, "id");
-
                         if (childId is not null && seen.Add(childId))
                         {
                             pending.Enqueue((childId, depth + 1));

@@ -40,7 +40,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptatio
 
                 adaptation = rawBody.ParseAdaptationResponse(context.Log);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Log.Error(
                     $"Http Adaptation: the call for {modelAdaptation.Id} failed with {ex.GetType().Name}: {ex.Message}");

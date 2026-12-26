@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using Jube.DynamicEnvironment.Logging.Models;
 using log4net.Appender;
 using log4net.Core;
@@ -33,7 +34,7 @@ namespace Jube.DynamicEnvironment.Logging
                     loggingEvent.RenderedMessage,
                     string.IsNullOrEmpty(exceptionString) ? null : exceptionString));
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 //Ignore
             }

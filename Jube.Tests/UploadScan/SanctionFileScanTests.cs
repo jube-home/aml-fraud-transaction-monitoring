@@ -29,7 +29,7 @@ namespace Jube.Test.UploadScan
     [Trait("Category", "Unit")]
     public sealed class SanctionFileScanTests : IDisposable
     {
-        private readonly string path = Path.Combine(Path.GetTempPath(), $"sanction-scan-{Guid.NewGuid():N}.csv");
+        private readonly string path = Path.Join(Path.GetTempPath(), $"sanction-scan-{Guid.NewGuid():N}.csv");
 
         public void Dispose()
         {

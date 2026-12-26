@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the branch rulesets: master takes changes only through a pull request whose "gate" check passed against an
+# Apply the branch rulesets: master takes changes only through a pull request whose "Gate" check passed against an
 # up to date branch, with no open high severity CodeQL alert, and nobody bypasses that, the owner included; develop
 # only refuses force pushes and deletion. Idempotent: an existing ruleset of the same name is replaced.
 #
@@ -40,7 +40,7 @@ apply master '{
         "required_review_thread_resolution": false } },
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": true,
-        "required_status_checks": [ { "context": "gate" } ] } },
+        "required_status_checks": [ { "context": "Gate" } ] } },
     { "type": "code_scanning", "parameters": {
         "code_scanning_tools": [ { "tool": "CodeQL", "security_alerts_threshold": "high_or_higher", "alerts_threshold": "errors" } ] } }
   ]

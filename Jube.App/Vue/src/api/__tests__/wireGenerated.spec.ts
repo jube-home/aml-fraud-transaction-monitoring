@@ -161,7 +161,10 @@ describe('generated wire decoders', () => {
     for (const name of names) {
       samples.set(
         name,
-        Array.from({ length: 4 }, () => bytes(value(name, 0) ?? value(name, 0))),
+        Array.from({ length: 4 }, () => {
+          const first = value(name, 0)
+          return bytes(first ?? value(name, 0))
+        }),
       )
     }
 

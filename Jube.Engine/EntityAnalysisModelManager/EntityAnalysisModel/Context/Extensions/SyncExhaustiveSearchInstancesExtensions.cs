@@ -257,13 +257,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     {
                         CategoricalFieldEncoder encoder = null;
 
-                        if (variable.CategoricalFieldId.HasValue && variable.CategoricalVocabularyJson != null)
+                        if (variable.CategoricalFieldId.HasValue && variable.CategoricalVocabularyJson != null && !encoders.TryGetValue(variable.CategoricalFieldId.Value, out encoder))
                         {
-                            if (!encoders.TryGetValue(variable.CategoricalFieldId.Value, out encoder))
-                            {
-                                encoder = CategoricalFieldEncoder.FromJson(variable.CategoricalVocabularyJson);
-                                encoders[variable.CategoricalFieldId.Value] = encoder;
-                            }
+                            encoder = CategoricalFieldEncoder.FromJson(variable.CategoricalVocabularyJson);
+                            encoders[variable.CategoricalFieldId.Value] = encoder;
                         }
 
                         exhaustive.NetworkVariablesInOrder.Add(new ExhaustiveSearchInstancePromotedTrialInstanceVariable

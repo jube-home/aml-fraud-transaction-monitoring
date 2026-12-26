@@ -208,8 +208,7 @@ namespace Jube.Test.Analytics
             foreach (var fold in folds)
             {
                 fold.Test.Length.Should().Be(200);
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                fold.Test.Count(i => labels[i] == 1).Should().Be(20);
+                fold.Test.Count(i => labels[i] is 1).Should().Be(20);
             }
         }
 
@@ -219,8 +218,7 @@ namespace Jube.Test.Analytics
             var labels = Enumerable.Range(0, 103).Select(i => i < 13 ? 1d : 0d).ToArray();
             var folds = KFoldSplit.Stratified(labels, 5, 2);
             AssertPartition(folds, 103);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var positives = folds.Select(f => f.Test.Count(i => labels[i] == 1)).ToArray();
+            var positives = folds.Select(f => f.Test.Count(i => labels[i] is 1)).ToArray();
             (positives.Max() - positives.Min()).Should().BeLessThanOrEqualTo(1);
             var sizes = folds.Select(f => f.Test.Length).ToArray();
             (sizes.Max() - sizes.Min()).Should().BeLessThanOrEqualTo(1);

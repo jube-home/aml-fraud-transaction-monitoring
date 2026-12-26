@@ -238,14 +238,16 @@ namespace Jube.Test.App.Code
                 return Task.FromResult(RespReconnectOutcome.Failed);
             }, TimeSpan.FromHours(1), 5);
 
-            reaction.OnChanged(["RespConnectionString"]);
-
-            while (Volatile.Read(ref calls) == 0)
+            using (reaction)
             {
-                await Task.Delay(10, CancellationToken.None);
+                reaction.OnChanged(["RespConnectionString"]);
+
+                while (Volatile.Read(ref calls) == 0)
+                {
+                    await Task.Delay(10, CancellationToken.None);
+                }
             }
 
-            reaction.Dispose();
             await reaction.Pending.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             calls.Should().Be(1);

@@ -47,14 +47,14 @@ namespace Jube.Test.DynamicEnvironment
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
 
             var root = directory.Required().FullName;
 
-            return Path.Combine([root, "docs", .. relative]);
+            return Path.Join([root, "docs", .. relative]);
         }
 
         private static Dictionary<string, string> CodeDefaults()
@@ -73,10 +73,9 @@ namespace Jube.Test.DynamicEnvironment
         {
             var rows = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var line in File.ReadAllLines(DocumentPath("Concepts", "EnvironmentVariables", "index.md")))
+            foreach (var match in File.ReadAllLines(DocumentPath("Concepts", "EnvironmentVariables", "index.md"))
+                         .Select(line => row.Match(line)))
             {
-                var match = row.Match(line);
-
                 if (!match.Success || match.Groups["key"].Value is "Variable" or "Name")
                 {
                     continue;
@@ -143,8 +142,8 @@ namespace Jube.Test.DynamicEnvironment
 
             undocumentedKeys.Where(key => documented.ContainsKey(key) || !code.ContainsKey(key)).Should().BeEmpty();
 
-            defaultDiffers.Where(key => !documented.ContainsKey(key) || !code.ContainsKey(key) ||
-                                        Same(documented[key], code[key])).Should().BeEmpty();
+            defaultDiffers.Where(key => !documented.TryGetValue(key, out var documentedValue) || !code.TryGetValue(key, out var codeValue) ||
+                                        Same(documentedValue, codeValue)).Should().BeEmpty();
         }
 
         [Theory]

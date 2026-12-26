@@ -86,7 +86,7 @@ namespace Jube.App.Schema
                     if (stale.Count == 0)
                     {
                         Say(
-                            $"The schema pages in {Path.Combine(root, "docs", "Schema")} are current ({result.Pages.Length} pages).");
+                            $"The schema pages in {Path.Join(root, "docs", "Schema")} are current ({result.Pages.Length} pages).");
 
                         return 0;
                     }

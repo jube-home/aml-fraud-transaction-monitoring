@@ -37,12 +37,12 @@ namespace Jube.Test.Reporting.Check
             var directory = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
 
             while (directory != null &&
-                   !System.IO.Directory.Exists(System.IO.Path.Combine(directory.FullName, "Jube.Resources")))
+                   !System.IO.Directory.Exists(System.IO.Path.Join(directory.FullName, "Jube.Resources")))
             {
                 directory = directory.Parent;
             }
 
-            return XDocument.Load(System.IO.Path.Combine(directory!.FullName, "Jube.Resources",
+            return XDocument.Load(System.IO.Path.Join(directory!.FullName, "Jube.Resources",
                     $"SqlCheckResources.{culture}.resx"))
                 .Descendants("data")
                 .ToDictionary(d => (string)d.Attribute("name")!, d => (string)d.Element("value")!);

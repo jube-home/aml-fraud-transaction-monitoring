@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'DAF705217C310A36'
+export const typesHash = '41104B7775D7DACA'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -13983,6 +13983,41 @@ function d_Jube_Dto_RuleExecution_RuleExecutionResultDto(value: unknown): unknow
   }
 }
 
+function d_Jube_Dto_SoakProbe_SoakProbeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    utc: a[0] ?? null,
+    machine: a[1] ?? null,
+    pid: a[2] ?? null,
+    processStartedUtc: a[3] ?? null,
+    liveBytes: a[4] ?? null,
+    gen2Bytes: a[5] ?? null,
+    lohBytes: a[6] ?? null,
+    pohBytes: a[7] ?? null,
+    fragmentedBytes: a[8] ?? null,
+    committedBytes: a[9] ?? null,
+    workingSetBytes: a[10] ?? null,
+    privateBytes: a[11] ?? null,
+    threadCount: a[12] ?? null,
+    timerCount: a[13] ?? null,
+    openHandles: a[14] ?? null,
+    finalizationPending: a[15] ?? null,
+    pinnedObjects: a[16] ?? null,
+    gen2Collections: a[17] ?? null,
+    retainedBytes: a[18] ?? null,
+  }
+}
+
+function d_Jube_Dto_SoakProbe_SoakProbeRetainDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    retained: a[0] ?? null,
+    retainedBytes: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_UserLogin_UserLoginDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -15313,6 +15348,8 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.RuleExecution.BuilderRuleResultDto': d_Jube_Dto_RuleExecution_BuilderRuleResultDto,
   'Jube.Dto.RuleExecution.InlineScriptExecutionResultDto': d_Jube_Dto_RuleExecution_InlineScriptExecutionResultDto,
   'Jube.Dto.RuleExecution.RuleExecutionResultDto': d_Jube_Dto_RuleExecution_RuleExecutionResultDto,
+  'Jube.Dto.SoakProbe.SoakProbeDto': d_Jube_Dto_SoakProbe_SoakProbeDto,
+  'Jube.Dto.SoakProbe.SoakProbeRetainDto': d_Jube_Dto_SoakProbe_SoakProbeRetainDto,
   'Jube.Dto.UserLogin.UserLoginDto': d_Jube_Dto_UserLogin_UserLoginDto,
   'Jube.Dto.UserLogout.UserLogoutDto': d_Jube_Dto_UserLogout_UserLogoutDto,
   'Jube.Dto.Validation.ValidationErrorDto': d_Jube_Dto_Validation_ValidationErrorDto,

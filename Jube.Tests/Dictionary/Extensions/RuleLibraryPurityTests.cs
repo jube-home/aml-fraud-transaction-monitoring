@@ -114,12 +114,10 @@ namespace Jube.Test.Dictionary.Extensions
         {
             foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
                                                    BindingFlags.Instance |
-                                                   BindingFlags.Static | BindingFlags.DeclaredOnly))
+                                                   BindingFlags.Static | BindingFlags.DeclaredOnly)
+                         .Where(method => IlReferenceScanner.IsPlatformInvoke(method)))
             {
-                if (IlReferenceScanner.IsPlatformInvoke(method))
-                {
-                    yield return $"{type.FullName}.{method.Name} is a platform invoke.";
-                }
+                yield return $"{type.FullName}.{method.Name} is a platform invoke.";
             }
 
             foreach (var (caller, reference) in IlReferenceScanner.References(type))

@@ -20,7 +20,7 @@ namespace Jube.Test.Rag
     {
         public TemporaryTree()
         {
-            Root = Path.Combine(Path.GetTempPath(), "jube-rag-tests-" + Guid.NewGuid());
+            Root = Path.Join(Path.GetTempPath(), "jube-rag-tests-" + Guid.NewGuid());
             Directory.CreateDirectory(Root);
         }
 
@@ -28,7 +28,7 @@ namespace Jube.Test.Rag
 
         public void Write(string relativePath, string content = "")
         {
-            var full = Path.Combine(Root, relativePath);
+            var full = Path.Join(Root, relativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllText(full, content);
         }

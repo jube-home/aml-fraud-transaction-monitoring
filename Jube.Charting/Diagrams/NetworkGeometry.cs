@@ -335,7 +335,7 @@ namespace Jube.Charting.Diagrams
             var start = Toward((a.X, a.Y), ra, (mx, my));
             var end = Toward((b.X, b.Y), rb, (mx, my));
 
-            if (bend == 0)
+            if (bend is 0)
             {
                 var path = new PathBuilder().Move(start.X, start.Y).Line(end.X, end.Y).ToString();
                 var ux = dx / distance;

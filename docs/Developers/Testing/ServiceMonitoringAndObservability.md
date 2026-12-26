@@ -2058,3 +2058,24 @@ Category: Service. Collection: Database.
 | Test                                                                        | Kind | Verifies                                                                                                |
 |-----------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------|
 | `EveryWriteOperationThatMarksAChangeNamesTheEntityItChangedSoItIsPublished` | Fact | Every write operation that marks a change names the entity it changed, so that the change is published. |
+
+## Soak probe
+
+### SoakProbeServiceTests
+
+`Jube.Test.Service.SoakProbe.SoakProbeServiceTests` — 10 tests. Category: Unit. Collection: WallClock.
+
+The probe that the soak test of the pull request pipeline calls, mapped only when `EnableSoakProbe` is True. The tests measure the process, so the class runs alone.
+
+| Test                                                          | Kind   | Verifies                                                                 |
+|---------------------------------------------------------------|--------|--------------------------------------------------------------------------|
+| `CollectPopulatesEveryReading`                                | Fact   | Collect populates every reading.                                         |
+| `CollectForcesGenerationTwoCollections`                       | Fact   | Collect forces generation 2 collections.                                 |
+| `LiveBytesFallWhenTheGarbageIsDropped`                        | Fact   | Live bytes fall when the garbage is dropped.                             |
+| `RetainRaisesLiveBytesByAboutTheBytesGivenAndReportsTheTotal` | Fact   | Retain raises live bytes by about the bytes given and reports the total. |
+| `RetainAccumulatesTheTotalAcrossCalls`                        | Fact   | Retain accumulates the total across calls.                               |
+| `RetainRefusesBytesOutsideTheRangeAndRetainsNothing`          | Theory | Retain refuses bytes outside the range and retains nothing.              |
+| `RetainAcceptsTheLowerAndUpperBoundOfOneCall`                 | Fact   | Retain accepts the lower and upper bound of one call.                    |
+| `RetainRefusesACallThatWouldPassTheTotalCapAndKeepsTheTotal`  | Fact   | Retain refuses a call that would pass the total cap and keeps the total. |
+| `TheTotalCapIsOneGigabyteAndOneCallIsSixtyFourMegabytes`      | Fact   | The total cap is one gigabyte and one call is sixty four megabytes.      |
+| `ACancelledRequestIsNotMeasured`                              | Fact   | A cancelled request is not measured.                                     |

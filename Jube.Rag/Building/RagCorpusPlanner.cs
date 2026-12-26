@@ -74,7 +74,7 @@ namespace Jube.Rag.Building
         {
             var file = RagCorpusPaths.FileFor(sourcePath);
             var existing = corpusFiles.Contains(file)
-                ? File.ReadAllBytes(Path.Combine(options.CorpusDirectory, file))
+                ? File.ReadAllBytes(Path.Join(options.CorpusDirectory, file))
                 : null;
 
             var vectors = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -89,7 +89,7 @@ namespace Jube.Rag.Building
             if (snapshot.TryGetValue(legacyDirectory, out var legacyNames) &&
                 RagLegacyCorpus.IsLegacyDirectory(legacyNames))
             {
-                RagLegacyCorpus.ReadVectors(Path.Combine(options.CorpusDirectory, legacyDirectory), legacyNames,
+                RagLegacyCorpus.ReadVectors(Path.Join(options.CorpusDirectory, legacyDirectory), legacyNames,
                     options.Dimensions, vectors);
             }
 
@@ -142,7 +142,7 @@ namespace Jube.Rag.Building
             {
                 var found = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
-                Collect(File.ReadAllBytes(Path.Combine(options.CorpusDirectory, file)), options.Dimensions, found);
+                Collect(File.ReadAllBytes(Path.Join(options.CorpusDirectory, file)), options.Dimensions, found);
 
                 foreach (var (hash, vector) in found)
                 {
@@ -155,7 +155,7 @@ namespace Jube.Rag.Building
             {
                 var found = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
-                RagLegacyCorpus.ReadVectors(Path.Combine(options.CorpusDirectory, directory.Key), directory.Value,
+                RagLegacyCorpus.ReadVectors(Path.Join(options.CorpusDirectory, directory.Key), directory.Value,
                     options.Dimensions, found);
 
                 foreach (var (hash, vector) in found)

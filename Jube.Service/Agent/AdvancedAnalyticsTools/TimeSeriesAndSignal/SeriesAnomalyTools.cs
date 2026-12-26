@@ -37,7 +37,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             mean = double.IsNaN(target) ? TimeSeriesGuard.Mean(head) : target;
             sd = double.IsNaN(sigma) ? TimeSeriesGuard.SampleStandardDeviation(head) : sigma;
 
-            if (!(sd > 0) || double.IsInfinity(sd))
+            if (sd is not > 0 || double.IsInfinity(sd))
             {
                 throw new ArgumentException(
                     "The baseline standard deviation is 0 or undefined (the baseline is constant or too short), so deviations cannot be scaled. Supply standardDeviation explicitly or use a longer baseline.",
@@ -94,12 +94,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var nextHigh = Math.Max(0, sHigh + z - kSigma);
                 var nextLow = Math.Max(0, sLow - z - kSigma);
 
-                if (sHigh == 0 && nextHigh > 0)
+                if (sHigh is 0 && nextHigh > 0)
                 {
                     startHigh = t;
                 }
 
-                if (sLow == 0 && nextLow > 0)
+                if (sLow is 0 && nextLow > 0)
                 {
                     startLow = t;
                 }
@@ -429,7 +429,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         private static double Scale(double deviation, double spread)
         {
             return spread > 0 ? deviation / spread :
-                deviation == 0 ? 0 :
+                deviation is 0 ? 0 :
                 deviation > 0 ? double.PositiveInfinity : double.NegativeInfinity;
         }
 
@@ -483,13 +483,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var chosen = new List<int>();
 
-            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var t in candidates)
+            foreach (var t in candidates.Where(t => chosen.All(c => Math.Abs(c - t) >= window)))
             {
-                if (chosen.All(c => Math.Abs(c - t) >= window))
-                {
-                    chosen.Add(t);
-                }
+                chosen.Add(t);
             }
 
             chosen.Sort();
@@ -558,7 +554,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 {
                     var (split, gain) = Best(segments[i].Start, segments[i].End);
 
-                    if (split < 0 || !(gain > candidateGain))
+                    if (split < 0 || (gain > candidateGain) is false)
                     {
                         continue;
                     }
@@ -605,7 +601,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     var m2 = (prefix[end + 1] - prefix[s]) / n2;
                     var gain = (double)n1 * n2 / total * (m1 - m2) * (m1 - m2);
 
-                    if (!(gain > bestGain))
+                    if ((gain > bestGain) is false)
                     {
                         continue;
                     }
@@ -650,7 +646,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 run = drawdowns[t] < 0 ? run + 1 : 0;
                 longest = Math.Max(longest, run);
 
-                if (!(peak - v[t] > worst))
+                if ((peak - v[t] > worst) is false)
                 {
                     continue;
                 }
@@ -665,7 +661,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var t = worstTrough + 1; t < n; t++)
             {
-                if (!(v[t] >= peakLevel))
+                if ((v[t] >= peakLevel) is false)
                 {
                     continue;
                 }
@@ -674,7 +670,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 break;
             }
 
-            if (worst == 0)
+            if (worst is 0)
             {
                 return new DrawdownResult(drawdowns, 0, double.NaN, -1, -1, -1, longest, run);
             }

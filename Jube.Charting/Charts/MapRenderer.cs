@@ -204,7 +204,7 @@ namespace Jube.Charting.Charts
         {
             var rounded = Math.Round(value, 1, MidpointRounding.AwayFromZero);
 
-            return rounded == 0 ? "0" : rounded.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+            return rounded is 0 ? "0" : rounded.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         private static (double Lon, double Lat) Centre(MapCountry country)

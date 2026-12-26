@@ -34,7 +34,7 @@ namespace Jube.DynamicEnvironment.Container
                     return v2;
                 }
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 //Ignore
             }
@@ -43,7 +43,7 @@ namespace Jube.DynamicEnvironment.Container
             {
                 return ReadCgroupV1() ?? empty;
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return empty;
             }
@@ -51,10 +51,10 @@ namespace Jube.DynamicEnvironment.Container
 
         private static ContainerResourceLimits ReadCgroupV2()
         {
-            var cpuMaxPath = Path.Combine(CgroupRoot, "cpu.max");
-            var cpuStatPath = Path.Combine(CgroupRoot, "cpu.stat");
-            var memoryMaxPath = Path.Combine(CgroupRoot, "memory.max");
-            var memoryCurrentPath = Path.Combine(CgroupRoot, "memory.current");
+            var cpuMaxPath = Path.Join(CgroupRoot, "cpu.max");
+            var cpuStatPath = Path.Join(CgroupRoot, "cpu.stat");
+            var memoryMaxPath = Path.Join(CgroupRoot, "memory.max");
+            var memoryCurrentPath = Path.Join(CgroupRoot, "memory.current");
 
             if (!File.Exists(cpuMaxPath) && !File.Exists(memoryMaxPath))
             {
@@ -135,12 +135,12 @@ namespace Jube.DynamicEnvironment.Container
 
         private static ContainerResourceLimits ReadCgroupV1()
         {
-            var quotaPath = Path.Combine(CgroupRoot, "cpu", "cpu.cfs_quota_us");
-            var periodPath = Path.Combine(CgroupRoot, "cpu", "cpu.cfs_period_us");
-            var cpuStatPath = Path.Combine(CgroupRoot, "cpu", "cpu.stat");
-            var cpuUsagePath = Path.Combine(CgroupRoot, "cpuacct", "cpuacct.usage");
-            var memoryLimitPath = Path.Combine(CgroupRoot, "memory", "memory.limit_in_bytes");
-            var memoryUsagePath = Path.Combine(CgroupRoot, "memory", "memory.usage_in_bytes");
+            var quotaPath = Path.Join(CgroupRoot, "cpu", "cpu.cfs_quota_us");
+            var periodPath = Path.Join(CgroupRoot, "cpu", "cpu.cfs_period_us");
+            var cpuStatPath = Path.Join(CgroupRoot, "cpu", "cpu.stat");
+            var cpuUsagePath = Path.Join(CgroupRoot, "cpuacct", "cpuacct.usage");
+            var memoryLimitPath = Path.Join(CgroupRoot, "memory", "memory.limit_in_bytes");
+            var memoryUsagePath = Path.Join(CgroupRoot, "memory", "memory.usage_in_bytes");
 
             if (!File.Exists(quotaPath) && !File.Exists(memoryLimitPath))
             {

@@ -71,21 +71,21 @@ namespace Jube.Test.RuleParser
         private static readonly Lazy<JObject> fixture = new(() => JObject.Parse(File.ReadAllText(FixturePath())));
 
         private static readonly Lazy<JObject> vocabulary = new(() =>
-            JObject.Parse(File.ReadAllText(Path.Combine(FixturesDirectory(), "example-model-vocabulary.json"))));
+            JObject.Parse(File.ReadAllText(Path.Join(FixturesDirectory(), "example-model-vocabulary.json"))));
 
         private static string FixturesDirectory()
         {
-            return Path.Combine(AppContext.BaseDirectory, "RuleParser", "Fixtures");
+            return Path.Join(AppContext.BaseDirectory, "RuleParser", "Fixtures");
         }
 
         private static string FixturePath()
         {
-            return Path.Combine(FixturesDirectory(), "rule-language-examples.json");
+            return Path.Join(FixturesDirectory(), "rule-language-examples.json");
         }
 
         private static string SourceFixturePath()
         {
-            return Path.Combine(Path.GetDirectoryName(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory())!,
+            return Path.Join(Path.GetDirectoryName(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory())!,
                 "..", "..", "..", "..", "Jube.Tests", "RuleParser", "Fixtures", "rule-language-examples.json");
         }
 
@@ -350,7 +350,7 @@ namespace Jube.Test.RuleParser
             {
                 var abstraction = entry["abstraction"] as JObject;
 
-                abstraction.Should().NotBeNull(entry.Value<string>("key"));
+                (abstraction is null).Should().BeFalse(entry.Value<string>("key"));
                 abstraction!.Value<int>("order").Should().BeOneOf(1, 2);
                 abstraction.Value<int>("searchValue").Should().BePositive();
                 abstraction.Value<string>("searchInterval").Should().NotBeNullOrEmpty();
@@ -420,7 +420,7 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void TheBrowserWordsSnapshotIsTheServedVocabulary()
         {
-            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(),
+            var path = Path.Join(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(),
                 "ruleWords.snapshot.json");
             var current = new JObject
             {

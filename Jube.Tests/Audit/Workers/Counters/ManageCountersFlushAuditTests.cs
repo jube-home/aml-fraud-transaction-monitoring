@@ -14,6 +14,7 @@
 using System;
 using System.Linq;
 using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -136,6 +137,57 @@ namespace Jube.Test.Audit.Workers.Counters
             min.Should().Be(long.MaxValue);
             max.Should().Be(long.MinValue);
             written.Should().BeAfter(started);
+        }
+
+        [RespFact]
+        public async Task IncrementsMadeWhileTheFlushIsWritingAreNotLostAsync()
+        {
+            await using var scaffold = await ModelScaffold.CreateAsync();
+            await using var host = await ModelEngineHost.StartAsync();
+            await ModelSync.SyncAsync(host, scaffold);
+            var model = host.FindActiveModel(scaffold.ModelGuid)!;
+            var before = DateTime.UtcNow;
+            var tally = 0L;
+            var stop = false;
+
+            var incrementer = Task.Run(() =>
+            {
+                while (!Volatile.Read(ref stop))
+                {
+                    Interlocked.Increment(ref model.Counters.ModelInvokeCounter);
+                    tally++;
+                }
+            });
+
+            model.Counters.LastModelInvokeCountersWritten = DateTime.MinValue;
+            model.Counters.LastCountersChecked = DateTime.MinValue;
+
+            try
+            {
+                await QueueProbe.UntilAsync(async () =>
+                {
+                    await using var dbContext = fx.GetDbContext();
+                    var written = await dbContext.GetTable<EntityAnalysisModelProcessingCounter>()
+                        // ReSharper disable once AccessToDisposedClosure
+                        .AnyAsync(c => c.EntityAnalysisModelGuid == scaffold.ModelGuid && c.CreatedDate > before);
+
+                    return written && model.Counters.LastModelInvokeCountersWritten > before;
+                });
+            }
+            finally
+            {
+                Volatile.Write(ref stop, true);
+                await incrementer;
+            }
+
+            await using var readContext = fx.GetDbContext();
+            var rows = await readContext.GetTable<EntityAnalysisModelProcessingCounter>()
+                .Where(c => c.EntityAnalysisModelGuid == scaffold.ModelGuid && c.CreatedDate > before)
+                .ToListAsync();
+
+            var accounted = rows.Sum(r => (long)(r.ModelInvoke ?? 0)) + model.Counters.ModelInvokeCounter;
+
+            accounted.Should().Be(tally);
         }
 
         [RespFact]

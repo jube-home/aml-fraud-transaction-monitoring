@@ -52,7 +52,7 @@ public static class SurfaceCookies
                 .Select(p => p.Value.GetString())
                 .FirstOrDefault();
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             return null;
         }

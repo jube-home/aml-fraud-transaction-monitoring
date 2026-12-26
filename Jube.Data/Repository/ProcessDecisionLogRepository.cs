@@ -58,12 +58,8 @@ namespace Jube.Data.Repository
             string decisionKey, int limit, CancellationToken token = default)
         {
             return dbContext.ProcessDecisionLog
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.CaseId == caseId
-                                                                   && (w.Deleted == 0 || w.Deleted == null)
-                                                                   && (processInstanceId == null ||
-                                                                       w.ProcessInstanceId == processInstanceId)
-                                                                   && (decisionKey == null ||
-                                                                       w.DecisionKey == decisionKey))
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.CaseId == caseId && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => (processInstanceId == null || w.ProcessInstanceId == processInstanceId) && (decisionKey == null || w.DecisionKey == decisionKey))
                 .OrderByDescending(o => o.EvaluatedDate).ThenByDescending(o => o.Id)
                 .Take(limit)
                 .ToListAsync(token);

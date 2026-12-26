@@ -73,7 +73,7 @@ namespace Jube.Service.Observability
                     run.Dispose();
                 }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
                 run.Dispose();

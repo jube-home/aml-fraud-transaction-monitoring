@@ -59,7 +59,7 @@ namespace Jube.Data.Query.GetArchiveDistinctEntryKeyValue
 
                 await reader.CloseAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Archive SQL: Has created an exception as {ex}.");
             }
@@ -98,7 +98,7 @@ namespace Jube.Data.Query.GetArchiveDistinctEntryKeyValue
 
                 await reader.CloseAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Archive SQL: Has created an exception as {ex}.");
             }

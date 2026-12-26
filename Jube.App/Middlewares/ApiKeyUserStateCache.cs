@@ -16,6 +16,7 @@ namespace Jube.App.Middlewares
     using System;
     using System.Collections.Concurrent;
     using System.Globalization;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Cache;
@@ -138,12 +139,9 @@ namespace Jube.App.Middlewares
 
         private void Evict(long now)
         {
-            foreach (var entry in entries)
+            foreach (var entry in entries.Where(entry => entry.Value.ExpiresAt <= now))
             {
-                if (entry.Value.ExpiresAt <= now)
-                {
-                    entries.TryRemove(entry.Key, out _);
-                }
+                entries.TryRemove(entry.Key, out _);
             }
 
             if (entries.Count >= MaximumEntries)

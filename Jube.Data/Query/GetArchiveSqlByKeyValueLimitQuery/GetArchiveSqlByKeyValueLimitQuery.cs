@@ -94,7 +94,7 @@ namespace Jube.Data.Query.GetArchiveSqlByKeyValueLimitQuery
 
                 await reader.CloseAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"Archive SQL: Has created an exception as {ex}.");
             }

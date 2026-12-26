@@ -40,7 +40,7 @@ namespace Jube.Data.Query.GetCaseDecisionApproversQuery
                                         && dbContext.RoleRegistryPermission
                                             .Where(rp => rp.RoleRegistryId == r.Id && rp.Active == 1
                                                 && (rp.Deleted == 0 || rp.Deleted == null)
-                                                && permissions.Contains(rp.PermissionSpecificationId.Value))
+                                                && permissions.Contains((int)rp.PermissionSpecificationId))
                                             .Select(rp => rp.PermissionSpecificationId).Distinct().Count() ==
                                         permissions.Count
                     orderby u.Name

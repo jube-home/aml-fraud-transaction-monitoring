@@ -284,10 +284,8 @@ namespace Jube.Test.Preservation
 
             var restored = await LiveAsync(db, target.Id);
 
-            foreach (var name in new[] { PendingName, RunningName })
+            foreach (var row in new[] { PendingName, RunningName }.Select(name => restored.Single(s => s.Name == name)))
             {
-                var row = restored.Single(s => s.Name == name);
-
                 row.StatusId.Should().Be((byte)ExhaustiveInstanceDatasetUploadStatus.Failed);
                 row.ErrorMessage.Should().Contain("not read on import");
                 row.ClaimedBy.Should().BeNull();

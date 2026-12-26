@@ -11,9 +11,65 @@
   "sent_awaiting_response",
   "responses_awaiting_completion"
  ],
+ "queue_ignore_subjects": [
+  "ConnectionPool:Idle",
+  "ConnectionPool:Busy"
+ ],
  "ignore_bad": [],
  "ignore_bad_subjects": {
   "ClientAssetPublisher:Compress": "Runs once at start-up and finishes; its Alive flag dropping is completion, not a death.",
   "Startup:WireSchemaWarmup": "Runs once at start-up and finishes; its Alive flag dropping is completion, not a death."
+ },
+ "calibration": null,
+ "leak": {
+  "limits": {
+   "max_bytes_per_request_quiesced": null,
+   "max_drained_growth_bytes": null,
+   "max_slope_bytes_per_request": null,
+   "max_median_shift_bytes": null,
+   "max_thread_growth": null,
+   "max_timer_growth": null,
+   "max_handle_growth": null,
+   "max_resp_client_growth": null,
+   "max_working_set_slope_bytes_per_minute": null,
+   "mk_z": 3.09
+  },
+  "github_confirmed": []
+ },
+ "latency": {
+  "limits": {
+   "p50_ms": null,
+   "p95_ms": null,
+   "p99_ms": null,
+   "slow_ms": null,
+   "slow_fraction": null,
+   "lag_p99_ms": null,
+   "degradation_slope_pct_per_min": null,
+   "degradation_shift_pct": null,
+   "recovery_p95_ratio": null,
+   "recovery_p99_ratio": null,
+   "degradation_z": 3.09
+  },
+  "github_confirmed": []
+ },
+ "drops": {
+  "limits": {
+   "reconcile_tolerance": null,
+   "min_sent_fraction": null
+  },
+  "github_confirmed": []
+ },
+ "connections": {
+  "limits": {
+   "max_slope_per_100k_requests": null,
+   "max_third_shift_sessions": null,
+   "connection_return_slack": null,
+   "max_busy_at_rest": null,
+   "idle_in_transaction_seconds": null,
+   "max_saturation_fraction": null,
+   "budget_reserve": null,
+   "mk_z": 3.09
+  },
+  "github_confirmed": []
  }
 }

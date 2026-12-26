@@ -126,7 +126,7 @@ namespace Jube.Data.Repository
                           && rr.TenantRegistryId != null
                           && (rr.Deleted == 0 || rr.Deleted == null)
                           && (ur.Deleted == 0 || ur.Deleted == null)
-                    select new { uit.Id, Home = rr.TenantRegistryId.Value })
+                    select new { uit.Id, Home = rr.TenantRegistryId ?? 0 })
                 .ToListAsync(token).ConfigureAwait(false);
 
             foreach (var row in stranded)
@@ -142,10 +142,10 @@ namespace Jube.Data.Repository
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
             var records = await dbContext.TenantRegistry
-                .Where(d => d.Id == id
-                            && (d.Locked == 0 || d.Locked == null)
-                            && (d.Landlord == 0 || d.Landlord == null)
-                            && (d.Deleted == 0 || d.Deleted == null))
+                .Where(d => d.Id == id)
+                .Where(d => d.Locked == 0 || d.Locked == null)
+                .Where(d => d.Landlord == 0 || d.Landlord == null)
+                .Where(d => d.Deleted == 0 || d.Deleted == null)
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)

@@ -51,7 +51,7 @@ namespace Jube.AskJooby.Agents.Basic
             {
                 tools = definition.ToolsFactory(args);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 tools = [];
             }

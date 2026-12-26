@@ -152,7 +152,7 @@ namespace Jube.Service.Authentication
                     return AuthenticationOutcome.Unauthorized();
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"ByNegotiate: AuthenticateByNegotiateAsync failed for identity '{Safe(name)}'.", ex);
                 op.Outcome("forbidden");
@@ -222,7 +222,7 @@ namespace Jube.Service.Authentication
                     return AuthenticationOutcome.Unauthorized();
                 }
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 op.Outcome("forbidden");
 
@@ -340,7 +340,7 @@ namespace Jube.Service.Authentication
 
                 return AuthenticationOutcome.PasswordStrength(ex.Errors);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, loginIpRateLimitWindow, clock);
                 op.Outcome("unauthorized");
@@ -654,7 +654,7 @@ namespace Jube.Service.Authentication
 
                 return AuthenticationOutcome.Forbidden();
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
                 op.Outcome("unauthorized");

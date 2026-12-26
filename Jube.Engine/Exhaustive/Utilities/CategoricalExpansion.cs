@@ -68,10 +68,9 @@ namespace Jube.Engine.Exhaustive.Utilities
                 return variables;
             }
 
-            foreach (var json in additionalFitJson == null ? jsonList : jsonList.Concat(additionalFitJson))
+            foreach (var jObject in (additionalFitJson == null ? jsonList : jsonList.Concat(additionalFitJson))
+                         .Select(json => JObject.Parse(json)))
             {
-                var jObject = JObject.Parse(json);
-
                 foreach (var (field, counter) in candidates)
                 {
                     counter.Add(CategoricalValue.FromToken(SelectToken(jObject, field.ValueJsonPath)));

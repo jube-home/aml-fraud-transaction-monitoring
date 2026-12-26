@@ -32,7 +32,8 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
             var model = IngestionModel.Create(queues: false);
             var inFlight = PlatformHoldGate.Snapshot().InvocationsInFlight;
 
-            var act = () => Invoke.InvokeAsync(model, new MemoryStream(), 52);
+            using var empty = new MemoryStream();
+            var act = () => Invoke.InvokeAsync(model, empty, 52);
 
             await act.Should().ThrowAsync<ZeroBytesException>();
             model.Counters.ModelInvokeCounter.Should().Be(0);
@@ -44,7 +45,7 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
         {
             var model = IngestionModel.Create(queues: false);
             var inFlight = PlatformHoldGate.Snapshot().InvocationsInFlight;
-            var body = new MemoryStream(new byte[53]);
+            using var body = new MemoryStream(new byte[53]);
 
             var act = () => Invoke.InvokeAsync(model, body, 52);
 

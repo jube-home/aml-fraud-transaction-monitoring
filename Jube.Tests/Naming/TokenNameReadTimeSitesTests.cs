@@ -196,7 +196,7 @@ namespace Jube.Test.Naming
         [Fact]
         public void TheArchiveKeyOfAFixtureCaseIsTheEscapeOfIt()
         {
-            var path = System.IO.Path.Combine(RuleParser.BuilderOperatorCatalogueSnapshotTests
+            var path = System.IO.Path.Join(RuleParser.BuilderOperatorCatalogueSnapshotTests
                 .VueTestsDirectory(), "..", "..", "naming", "__tests__", "tokenNameFixture.json");
 
             var inputs = ((Newtonsoft.Json.Linq.JArray)Newtonsoft.Json.Linq.JObject

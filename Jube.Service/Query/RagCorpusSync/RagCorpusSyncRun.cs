@@ -88,7 +88,7 @@ namespace Jube.Service.Query.RagCorpusSync
                 catch (OperationCanceledException)
                 {
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Warn($"RagCorpusSyncJob: the progress report stopped ({ex.GetType().Name}).");
                 }

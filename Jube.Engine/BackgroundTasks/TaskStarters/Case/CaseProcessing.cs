@@ -105,7 +105,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                         $"Case Creation: Have created a case creation SQL command with Case Entry GUID of {createCase.EntityAnalysisModelInstanceEntryGuid}, " +
                         $"Case Workflow ID of {createCase.CaseWorkflowGuid}, " +
                         $"Case Workflow Status ID of {createCase.CaseWorkflowStatusGuid}, Case Key of {createCase.CaseKeyValue}, " +
-                        $"Case XML Bytes {createCase.Json.Length}");
+                        $"Case XML Bytes {createCase.Json?.Length}");
                 }
 
                 var existingCasePriorityLookupStopwatch = Stopwatch.StartNew();
@@ -246,85 +246,82 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
 
                 var caseBytes = 0;
 
-                if (createCase.Json != null)
+                if (createCase.Json != null && finalCasesWorkflowsStatus != null)
                 {
-                    if (finalCasesWorkflowsStatus != null)
+                    caseBytes = createCase.Json.Length;
+
+                    if (finalCasesWorkflowsStatus.EnableNotification == 1 ||
+                        finalCasesWorkflowsStatus.EnableHttpEndpoint == 1)
                     {
-                        caseBytes = createCase.Json.Length;
+                        var context = payload ??
+                                      JsonConvert.DeserializeObject<EntityAnalysisModelInstanceEntryPayload>(
+                                          createCase.Json,
+                                          jsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
 
-                        if (finalCasesWorkflowsStatus.EnableNotification == 1 ||
-                            finalCasesWorkflowsStatus.EnableHttpEndpoint == 1)
+                        var dispatch = await CaseStatusNotifier.PrepareAsync(new CaseStatusDispatchRequest(
+                            dbContext, createCase.TenantRegistryId, "Case creation", dynamicEnvironment, log,
+                            model, finalCasesWorkflowsStatus, context,
+                            jsonSerializationHelper.ArchiveJsonSerializer), token);
+
+                        await ReleaseConnectionAsync().ConfigureAwait(false);
+
+                        if (finalCasesWorkflowsStatus.EnableNotification == 1)
                         {
-                            var context = payload ??
-                                          JsonConvert.DeserializeObject<EntityAnalysisModelInstanceEntryPayload>(
-                                              createCase.Json,
-                                              jsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
+                            var notificationStopwatch = Stopwatch.StartNew();
 
-                            var dispatch = await CaseStatusNotifier.PrepareAsync(new CaseStatusDispatchRequest(
-                                dbContext, createCase.TenantRegistryId, "Case creation", dynamicEnvironment, log,
-                                model, finalCasesWorkflowsStatus, context,
-                                jsonSerializationHelper.ArchiveJsonSerializer), token);
+                            var notificationDestination = await dispatch.NotifyAsync(token);
 
-                            await ReleaseConnectionAsync().ConfigureAwait(false);
+                            var notificationDuration =
+                                (long)(notificationStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
 
-                            if (finalCasesWorkflowsStatus.EnableNotification == 1)
+                            CaseCreationStagePerformanceCounters.Instance.Record(
+                                nameof(CaseCreationStage.Notification), notificationDuration);
+
+                            EngineDiagnostics.CaseCreationStageDuration.Record(notificationDuration / 1000.0,
+                                new KeyValuePair<string, object>("stage",
+                                    nameof(CaseCreationStage.Notification)));
+
+                            if (notificationDuration >= warnThresholdMicroseconds)
                             {
-                                var notificationStopwatch = Stopwatch.StartNew();
+                                CaseCreationWarningCapture.Enqueue(new CaseCreationWarningCaptureRecord(
+                                    DateTime.UtcNow, createCase.TenantRegistryId,
+                                    createCase.EntityAnalysisModelInstanceEntryGuid, createCase.CaseWorkflowGuid,
+                                    createCase.CaseKey, createCase.CaseKeyValue, CaseCreationStage.Notification,
+                                    notificationDestination, notificationDuration));
 
-                                var notificationDestination = await dispatch.NotifyAsync(token);
-
-                                var notificationDuration =
-                                    (long)(notificationStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
-
-                                CaseCreationStagePerformanceCounters.Instance.Record(
-                                    nameof(CaseCreationStage.Notification), notificationDuration);
-
-                                EngineDiagnostics.CaseCreationStageDuration.Record(notificationDuration / 1000.0,
+                                EngineDiagnostics.CaseCreationWarnCount.Add(1,
                                     new KeyValuePair<string, object>("stage",
                                         nameof(CaseCreationStage.Notification)));
-
-                                if (notificationDuration >= warnThresholdMicroseconds)
-                                {
-                                    CaseCreationWarningCapture.Enqueue(new CaseCreationWarningCaptureRecord(
-                                        DateTime.UtcNow, createCase.TenantRegistryId,
-                                        createCase.EntityAnalysisModelInstanceEntryGuid, createCase.CaseWorkflowGuid,
-                                        createCase.CaseKey, createCase.CaseKeyValue, CaseCreationStage.Notification,
-                                        notificationDestination, notificationDuration));
-
-                                    EngineDiagnostics.CaseCreationWarnCount.Add(1,
-                                        new KeyValuePair<string, object>("stage",
-                                            nameof(CaseCreationStage.Notification)));
-                                }
                             }
+                        }
 
-                            if (finalCasesWorkflowsStatus.EnableHttpEndpoint == 1)
+                        if (finalCasesWorkflowsStatus.EnableHttpEndpoint == 1)
+                        {
+                            var httpEndpointStopwatch = Stopwatch.StartNew();
+
+                            var endpoint = await dispatch.CallAsync(token);
+
+                            var httpEndpointDuration =
+                                (long)(httpEndpointStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
+
+                            CaseCreationStagePerformanceCounters.Instance.Record(
+                                nameof(CaseCreationStage.HttpEndpoint), httpEndpointDuration);
+
+                            EngineDiagnostics.CaseCreationStageDuration.Record(httpEndpointDuration / 1000.0,
+                                new KeyValuePair<string, object>("stage",
+                                    nameof(CaseCreationStage.HttpEndpoint)));
+
+                            if (httpEndpointDuration >= warnThresholdMicroseconds)
                             {
-                                var httpEndpointStopwatch = Stopwatch.StartNew();
+                                CaseCreationWarningCapture.Enqueue(new CaseCreationWarningCaptureRecord(
+                                    DateTime.UtcNow, createCase.TenantRegistryId,
+                                    createCase.EntityAnalysisModelInstanceEntryGuid, createCase.CaseWorkflowGuid,
+                                    createCase.CaseKey, createCase.CaseKeyValue, CaseCreationStage.HttpEndpoint,
+                                    endpoint, httpEndpointDuration));
 
-                                var endpoint = await dispatch.CallAsync(token);
-
-                                var httpEndpointDuration =
-                                    (long)(httpEndpointStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
-
-                                CaseCreationStagePerformanceCounters.Instance.Record(
-                                    nameof(CaseCreationStage.HttpEndpoint), httpEndpointDuration);
-
-                                EngineDiagnostics.CaseCreationStageDuration.Record(httpEndpointDuration / 1000.0,
+                                EngineDiagnostics.CaseCreationWarnCount.Add(1,
                                     new KeyValuePair<string, object>("stage",
                                         nameof(CaseCreationStage.HttpEndpoint)));
-
-                                if (httpEndpointDuration >= warnThresholdMicroseconds)
-                                {
-                                    CaseCreationWarningCapture.Enqueue(new CaseCreationWarningCaptureRecord(
-                                        DateTime.UtcNow, createCase.TenantRegistryId,
-                                        createCase.EntityAnalysisModelInstanceEntryGuid, createCase.CaseWorkflowGuid,
-                                        createCase.CaseKey, createCase.CaseKeyValue, CaseCreationStage.HttpEndpoint,
-                                        endpoint, httpEndpointDuration));
-
-                                    EngineDiagnostics.CaseCreationWarnCount.Add(1,
-                                        new KeyValuePair<string, object>("stage",
-                                            nameof(CaseCreationStage.HttpEndpoint)));
-                                }
                             }
                         }
                     }

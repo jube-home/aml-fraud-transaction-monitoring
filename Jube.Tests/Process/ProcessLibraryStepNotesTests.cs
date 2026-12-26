@@ -45,11 +45,11 @@ namespace Jube.Test.Process
 
                 foreach (var element in elements)
                 {
-                    var note = element.Element(bpmn + "documentation")?.Value;
+                    var note = element.Element(bpmn + "documentation")?.Value ?? string.Empty;
 
                     note.Should()
                         .NotBeNullOrWhiteSpace($"{library.Key}.{(string?)element.Attribute("id")} has no description");
-                    note!.Length.Should().BeLessThanOrEqualTo(600, $"{library.Key}.{(string?)element.Attribute("id")}");
+                    note.Length.Should().BeLessThanOrEqualTo(600, $"{library.Key}.{(string?)element.Attribute("id")}");
                     checkedSteps++;
                 }
             }

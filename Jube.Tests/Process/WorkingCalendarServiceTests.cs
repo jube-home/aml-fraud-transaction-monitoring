@@ -111,7 +111,7 @@ namespace Jube.Test.Process
             calendar.TimeZoneId.Should().Be("UTC");
             calendar.Holidays.Should().BeEmpty();
             calendar.Days?.Select(d => d.DayOfWeek).Should().Equal(1, 2, 3, 4, 5);
-            calendar.Days.Should().OnlyContain(d => d.Start == "09:00" && d.End == "17:00");
+            (calendar.Days ?? []).Should().NotBeEmpty().And.OnlyContain(d => d.Start == "09:00" && d.End == "17:00");
         }
 
         [Fact]

@@ -39,7 +39,7 @@ using Jube.Test.Volume.Models;
 namespace Jube.Test.Volume
 {
     [Trait("Category", "Service")]
-    [Collection("Database")]
+    [Collection("DatabaseExclusive")]
     public sealed class BacktestVolumeTests(DatabaseFixture fx, ITestOutputHelper output) : IAsyncLifetime
     {
         private const int PageSize = 5000;

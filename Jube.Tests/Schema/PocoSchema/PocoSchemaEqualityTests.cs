@@ -133,7 +133,7 @@ namespace Jube.Test.Schema.PocoSchema
             foreach (var relation in expected.Relations.Where(r => types.ContainsKey(r.Name)))
             {
                 var source = WithoutWhitespace(
-                    File.ReadAllText(Path.Combine(root, "Jube.Data", "Poco", types[relation.Name].Name + ".cs")));
+                    File.ReadAllText(Path.Join(root, "Jube.Data", "Poco", types[relation.Name].Name + ".cs")));
 
                 string[] lines = relation.Comment == null ? [] : [PocoAttributeText.TableComment(relation)];
 

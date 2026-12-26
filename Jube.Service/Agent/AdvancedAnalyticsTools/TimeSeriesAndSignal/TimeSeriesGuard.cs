@@ -148,9 +148,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var sum = 0.0;
             var compensation = 0.0;
 
-            foreach (var v in values)
+            foreach (var y in values.Select(v => v - compensation))
             {
-                var y = v - compensation;
                 var t = sum + y;
                 compensation = t - sum - y;
                 sum = t;
@@ -217,8 +216,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             for (var i = 1; i < values.Length; i++)
             {
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (values[i] != values[0])
+                if (!values[i].Equals(values[0]))
                 {
                     return false;
                 }
@@ -263,7 +261,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 sxx += (i - meanT) * (i - meanT);
             }
 
-            slope = sxx == 0 ? 0 : sxy / sxx;
+            slope = sxx is 0 ? 0 : sxy / sxx;
             intercept = meanY - slope * meanT;
         }
 

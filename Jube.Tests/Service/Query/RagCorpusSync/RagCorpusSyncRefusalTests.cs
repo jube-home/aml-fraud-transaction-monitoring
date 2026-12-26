@@ -151,7 +151,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             corpus.Write();
             await using var scenario = await LegacyScenarioAsync(corpus);
 
-            File.WriteAllBytes(Path.Combine(corpus.Directory, "docs", "Stray.md.msgpack"), [1, 2, 3]);
+            File.WriteAllBytes(Path.Join(corpus.Directory, "docs", "Stray.md.msgpack"), [1, 2, 3]);
 
             await AssertRefusedAsync(scenario, corpus, RagCorpusSyncFailure.FileUnreadable);
         }
@@ -162,7 +162,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             await using var scenario = await RagCorpusSyncScenario.CreateAsync(fx);
             using var corpus = new SyntheticRagCorpus();
 
-            var missing = await scenario.Job(null, directory: Path.Combine(corpus.Directory, "nowhere")).RunAsync();
+            var missing = await scenario.Job(null, directory: Path.Join(corpus.Directory, "nowhere")).RunAsync();
             var empty = await scenario.Job(corpus).RunAsync();
 
             missing.Failure.Should().Be(RagCorpusSyncFailure.CorpusMissing);

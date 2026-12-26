@@ -282,7 +282,7 @@ namespace Jube.Test.AskJooby
 
         private static Dictionary<string, string> KindsDeclaredByTrainingServices()
         {
-            var directory = Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Service", "Repository",
+            var directory = Path.Join(PenTestPaths.RepositoryRoot, "Jube.Service", "Repository",
                 "AdvancedAnalyticsTrainingRun");
 
             var kinds = new Dictionary<string, string>(StringComparer.Ordinal);

@@ -114,7 +114,7 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                     {
                         row[property.Name] = Normalise(property.GetValue(item));
                     }
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         row[property.Name] = null;
                     }

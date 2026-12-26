@@ -174,8 +174,9 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            using var emptyStream = new System.IO.MemoryStream();
             var saved = await service.UploadAsync(
-                [new UploadedFileContent(new System.IO.MemoryStream(), "empty.txt", "text/plain", 0)],
+                [new UploadedFileContent(emptyStream, "empty.txt", "text/plain", 0)],
                 seed.CaseKey, seed.CaseKeyValue, seed.CaseId);
 
             saved.Should().BeNull();

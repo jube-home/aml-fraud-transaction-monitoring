@@ -63,24 +63,24 @@ namespace Jube.Data.Query.GetArchiverWarningListQuery
             var query = dbContext.ArchiverWarning
                 .Where(w => includeAllTenants || w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId);
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.OccurredDate >= from.Value);
+                query = query.Where(w => w.OccurredDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.OccurredDate <= to.Value);
+                query = query.Where(w => w.OccurredDate <= toValue);
             }
 
-            if (stageId.HasValue)
+            if (stageId is { } stageIdValue)
             {
-                query = query.Where(w => w.StageId == stageId.Value);
+                query = query.Where(w => w.StageId == stageIdValue);
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

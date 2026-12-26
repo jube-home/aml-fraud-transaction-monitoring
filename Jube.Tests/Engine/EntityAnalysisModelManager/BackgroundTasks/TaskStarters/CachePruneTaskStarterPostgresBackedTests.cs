@@ -93,7 +93,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarte
                 {
                     _ = await dbContext.GetTable<CachePayloadRemovalBatch>().Take(1).ToListAsync();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     throw new InvalidOperationException(
                         "This test needs a running, migrated Jube Postgres schema - point " +

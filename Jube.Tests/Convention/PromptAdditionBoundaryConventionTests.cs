@@ -27,7 +27,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.Data", "Jube.Data.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.Data", "Jube.Data.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -39,7 +39,7 @@ namespace Jube.Test.Convention
         {
             return
             [
-                .. Directory.EnumerateFiles(Path.Combine(Root(), project), "*.cs", SearchOption.AllDirectories)
+                .. Directory.EnumerateFiles(Path.Join(Root(), project), "*.cs", SearchOption.AllDirectories)
                     .Where(w => !w.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                 && !w.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             ];
@@ -62,11 +62,11 @@ namespace Jube.Test.Convention
         public void TheValidatorAndTheGuardPromptsAreNeverBuiltWithPromptAdditions()
         {
             var validator =
-                File.ReadAllText(Path.Combine(Root(), "Jube.AskJooby", "Security", "AskJoobyInjectionGuard.cs"));
+                File.ReadAllText(Path.Join(Root(), "Jube.AskJooby", "Security", "AskJoobyInjectionGuard.cs"));
 
             validator.Should().NotContain("PromptAddition");
 
-            var service = File.ReadAllText(Path.Combine(Root(), "Jube.Service", "AskJoobyConversation",
+            var service = File.ReadAllText(Path.Join(Root(), "Jube.Service", "AskJoobyConversation",
                 "AskJoobyConversationService.cs"));
 
             var validatorMethod =
@@ -94,7 +94,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void PromptAdditionTablesAreDeniedToAgentWrittenSql()
         {
-            var validator = File.ReadAllText(Path.Combine(Root(), "Jube.Data", "Reporting", "PostgresSqlValidator.cs"));
+            var validator = File.ReadAllText(Path.Join(Root(), "Jube.Data", "Reporting", "PostgresSqlValidator.cs"));
 
             validator.Should().Contain("\"AskJoobyPromptAddition\"").And.Contain("\"AskJoobyPromptAdditionVersion\"");
         }
@@ -102,10 +102,10 @@ namespace Jube.Test.Convention
         [Fact]
         public void TheNarrativeAndTriageJobsAppendTheirAdditionsAfterTheFixedPromptNeverBeforeIt()
         {
-            var narrative = File.ReadAllText(Path.Combine(Root(), "Jube.Service", "Query", "CaseNarrative",
+            var narrative = File.ReadAllText(Path.Join(Root(), "Jube.Service", "Query", "CaseNarrative",
                 "CaseNarrativeJob.cs"));
             var triage =
-                File.ReadAllText(Path.Combine(Root(), "Jube.Service", "Query", "CaseTriage", "CaseTriageJob.cs"));
+                File.ReadAllText(Path.Join(Root(), "Jube.Service", "Query", "CaseTriage", "CaseTriageJob.cs"));
 
             narrative.Should().Contain("PromptAdditionComposer.Append(CaseNarrativePrompt.Narrative");
             narrative.Should().Contain("PromptAdditionComposer.Append(CaseNarrativePrompt.Retry(problems)");

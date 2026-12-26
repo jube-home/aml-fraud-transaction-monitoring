@@ -65,7 +65,7 @@ namespace Jube.Test.App.Rag
 
         private static string CorpusOf(RagCorpusSandbox sandbox)
         {
-            return Path.Combine(sandbox.Root, "Jube.App", "Rag", "Corpus");
+            return Path.Join(sandbox.Root, "Jube.App", "Rag", "Corpus");
         }
 
         [Theory]
@@ -82,7 +82,7 @@ namespace Jube.Test.App.Rag
         public void ARepositoryRootThatIsNotADirectoryIsRefusedWithExitCodeTwo()
         {
             var result = Run(noEnvironment, "--rag-corpus",
-                Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
+                Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString()));
 
             result.Code.Should().Be(2);
             result.Errors.Should().ContainSingle().Which.Should().Contain("repository root");
@@ -177,7 +177,7 @@ namespace Jube.Test.App.Rag
         public async Task TheApplicationHandlesTheFlagBeforeTheWebHostIsBuiltAndReturnsInsteadOfServingAsync()
         {
             using var sandbox = new RagCorpusSandbox();
-            var application = Path.Combine(AppContext.BaseDirectory, "Jube.App.dll");
+            var application = Path.Join(AppContext.BaseDirectory, "Jube.App.dll");
 
             var start = new System.Diagnostics.ProcessStartInfo("dotnet")
             {

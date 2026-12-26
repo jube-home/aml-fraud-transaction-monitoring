@@ -63,7 +63,7 @@ namespace Jube.Data.Extraction
             int? dataTypeId = null;
 
             if (kind is CompositionKind.Calculate or CompositionKind.FirstPresent && composition.Inputs.Count > 0
-                && composition.Inputs.All(id => fields.ContainsKey(id) && fields[id].DataTypeId == 2))
+                && composition.Inputs.All(id => fields.TryGetValue(id, out var inputField) && inputField.DataTypeId == 2))
             {
                 dataTypeId = 2;
             }

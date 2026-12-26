@@ -74,7 +74,14 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
                     Name = "CancelsOnce",
                     GatewaySample = 1.1,
                     GatewayRuleCompileDelegate = (_, _, _, _, _) =>
-                        calls++ == 0 ? throw new OperationCanceledException() : true
+                    {
+                        if (calls++ == 0)
+                        {
+                            throw new OperationCanceledException();
+                        }
+
+                        return true;
+                    }
                 });
 
             var first = () => Invoke.InvokeAsync(model, IngestionModel.Stream(), idempotencyKey: Key);

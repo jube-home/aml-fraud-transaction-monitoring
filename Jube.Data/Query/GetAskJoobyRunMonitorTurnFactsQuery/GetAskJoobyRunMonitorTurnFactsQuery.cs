@@ -59,7 +59,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
 
                 var children = await dbContext.AskJoobyRun
                     .Where(w => w.ParentAskJoobyRunId != null && parents.Contains(w.ParentAskJoobyRunId.Value))
-                    .Select(s => new { s.Id, Parent = s.ParentAskJoobyRunId.Value })
+                    .Select(s => new { s.Id, Parent = (int)s.ParentAskJoobyRunId })
                     .ToListAsync(token).ConfigureAwait(false);
 
                 foreach (var child in children)
@@ -80,7 +80,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
                 .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryModelCallDto
                 {
                     Id = s.Id,
-                    RunId = s.AskJoobyRunId.Value,
+                    RunId = (int)s.AskJoobyRunId,
                     InputTokens = s.InputTokens,
                     OutputTokens = s.OutputTokens,
                     CachedInputTokens = s.CachedInputTokens,
@@ -94,10 +94,10 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
             facts.Costs = await dbContext.AskJoobyTurnCost
                 .Where(w => w.AskJoobyRunId != null && runIds.Contains(w.AskJoobyRunId.Value))
                 .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryCostDto
-                    { RunId = s.AskJoobyRunId.Value, TotalCost = s.TotalCost })
+                    { RunId = (int)s.AskJoobyRunId, TotalCost = s.TotalCost })
                 .ToListAsync(token).ConfigureAwait(false);
 
-            var routingIds = facts.Runs.Where(w => w.RoutingId != null).Select(s => s.RoutingId.Value).ToList();
+            var routingIds = facts.Runs.Where(w => w.RoutingId != null).Select(s => (int)s.RoutingId).ToList();
 
             facts.Routings = await dbContext.AskJoobyRouting.Where(w => routingIds.Contains(w.Id))
                 .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryRoutingDto
@@ -207,7 +207,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
                 ? await query.Select(s => new AskJoobyRunMonitorTurnToolCallDto
                 {
                     Id = s.Id,
-                    RunId = s.AskJoobyRunId.Value,
+                    RunId = (int)s.AskJoobyRunId,
                     ToolName = s.ToolName,
                     Arguments = s.Arguments,
                     Result = s.Result,
@@ -218,7 +218,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
                 : await query.Select(s => new AskJoobyRunMonitorTurnToolCallDto
                 {
                     Id = s.Id,
-                    RunId = s.AskJoobyRunId.Value,
+                    RunId = (int)s.AskJoobyRunId,
                     ToolName = s.ToolName,
                     Arguments = s.Arguments,
                     StatusId = s.StatusId,
@@ -238,15 +238,15 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
                 return [];
             }
 
-            var conversations = roots.Select(s => s.ConversationId.Value).Distinct().ToList();
-            var earliest = roots.Min(m => m.CreatedDate.Value);
+            var conversations = roots.Select(s => (int)s.ConversationId).Distinct().ToList();
+            var earliest = roots.Min(m => (DateTime)m.CreatedDate);
 
             var rows = await dbContext.AskJoobyAgentGuardRejection
                 .Where(w => w.AskJoobyConversationId != null && conversations.Contains(w.AskJoobyConversationId.Value)
                                                              && w.CreatedDate >= earliest)
                 .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryGuardRejectionDto
                 {
-                    ConversationId = s.AskJoobyConversationId.Value,
+                    ConversationId = (int)s.AskJoobyConversationId,
                     RuleName = s.RuleName,
                     PipelineName = s.PipelineName,
                     CreatedDate = s.CreatedDate

@@ -26,7 +26,7 @@ namespace Jube.Rag.Reading
                 return Path.GetFullPath(configured, applicationDirectory);
             }
 
-            var beside = Path.Combine(applicationDirectory, ImageDirectoryName, CorpusDirectoryName);
+            var beside = Path.Join(applicationDirectory, ImageDirectoryName, CorpusDirectoryName);
 
             if (Directory.Exists(beside))
             {
@@ -37,7 +37,7 @@ namespace Jube.Rag.Reading
                  directory is not null;
                  directory = directory.Parent)
             {
-                var candidate = Path.Combine(directory.FullName, "Jube.App", ImageDirectoryName, CorpusDirectoryName);
+                var candidate = Path.Join(directory.FullName, "Jube.App", ImageDirectoryName, CorpusDirectoryName);
 
                 if (Directory.Exists(candidate))
                 {

@@ -178,9 +178,8 @@ namespace Jube.Test.Exhaustive
             {
                 NewTraining(seed).DatasetSymmetry(data, outputs, out var outData, out var outOutputs);
 
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                outOutputs.Count(o => o == 1).Should().Be(3, "no positive row may be dropped (seed {0})", seed);
-                outOutputs.Count(o => o == 0).Should().Be(3, "exactly the surplus is removed (seed {0})", seed);
+                outOutputs.Count(o => o is 1).Should().Be(3, "no positive row may be dropped (seed {0})", seed);
+                outOutputs.Count(o => o is 0).Should().Be(3, "exactly the surplus is removed (seed {0})", seed);
                 outData.Select(r => r[0]).Should().Contain(10, "the last row is a positive and is kept");
                 outData.Length.Should().Be(outOutputs.Length);
             }

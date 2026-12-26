@@ -28,9 +28,8 @@ namespace Jube.Dictionary.Extensions
 
             var remainder = 0;
 
-            foreach (var c in value)
+            foreach (var digits in value.Select(c => char.IsAsciiDigit(c) ? c - '0' : c - 'A' + 10))
             {
-                var digits = char.IsAsciiDigit(c) ? c - '0' : c - 'A' + 10;
                 remainder = digits >= 10 ? (remainder * 100 + digits) % 97 : (remainder * 10 + digits) % 97;
             }
 

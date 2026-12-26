@@ -76,10 +76,8 @@ namespace Jube.Test.Process
             await Worker(source, new ScriptedStepExecutor((_, _) => Task.FromResult(StepOutcome.Completed())),
                 Announcer(bus)).RunOnceAsync();
 
-            foreach (var area in processAreas)
+            foreach (var change in processAreas.Select(area => bus.Of(area).Should().ContainSingle().Which))
             {
-                var change = bus.Of(area).Should().ContainSingle().Which;
-
                 change.TenantRegistryId.Should().Be(world.Tenant);
                 change.EntityId.Should().Be(world.CaseId);
                 change.Kind.Should().Be(ServiceChangeKind.Updated);

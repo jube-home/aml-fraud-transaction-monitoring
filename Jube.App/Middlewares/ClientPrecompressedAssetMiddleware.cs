@@ -95,9 +95,8 @@ namespace Jube.App.Middlewares
 
             var best = (Encoding: (string)null, Quality: 0d, Rank: 0);
 
-            foreach (var token in acceptEncoding.Split(','))
+            foreach (var parts in acceptEncoding.Split(',').Select(token => token.Split(';', 2, StringSplitOptions.TrimEntries)))
             {
-                var parts = token.Split(';', 2, StringSplitOptions.TrimEntries);
                 var name = parts[0].ToLowerInvariant();
                 var quality = 1d;
 
@@ -120,8 +119,7 @@ namespace Jube.App.Middlewares
                     continue;
                 }
 
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                if (quality > best.Quality || quality == best.Quality && rank > best.Rank)
+                if (quality > best.Quality || quality.Equals(best.Quality) && rank > best.Rank)
                 {
                     best = (rank == 2 ? ClientAssetCompressor.Brotli : ClientAssetCompressor.Gzip, quality, rank);
                 }

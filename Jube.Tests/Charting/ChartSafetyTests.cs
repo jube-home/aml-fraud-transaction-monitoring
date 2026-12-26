@@ -189,9 +189,8 @@ namespace Jube.Test.Charting
             var doc = SvgAssert.WellFormed(svg);
             var ns = doc.Root!.Name.Namespace;
 
-            foreach (var group in doc.Descendants(ns + "g").Where(g => (string?)g.Attribute("class") == "tt"))
+            foreach (var rect in doc.Descendants(ns + "g").Where(g => (string?)g.Attribute("class") == "tt").Select(group => group.Element(ns + "rect")!))
             {
-                var rect = group.Element(ns + "rect")!;
                 var x = double.Parse((string)rect.Attribute("x")!, CultureInfo.InvariantCulture);
                 var y = double.Parse((string)rect.Attribute("y")!, CultureInfo.InvariantCulture);
                 var w = double.Parse((string)rect.Attribute("width")!,

@@ -17,7 +17,7 @@ namespace Jube.Analytics
     {
         public static double ZScore(double value, double mean, double sd)
         {
-            if (double.IsNaN(sd) || double.IsInfinity(sd) || sd == 0)
+            if (double.IsNaN(sd) || double.IsInfinity(sd) || sd is 0)
             {
                 return 0;
             }

@@ -341,7 +341,7 @@ namespace Jube.Test.Service.Query.FirstResponder
             var results = await ResultsAsync(instance.Id);
 
             // ReSharper disable once CompareOfFloatsByEqualityOperator
-            results.Should().ContainSingle(w => w.CheckKey == "Throwing.Failed" && w.Value == 1
+            results.Should().ContainSingle(w => w.CheckKey == "Throwing.Failed" && w.Value.Equals(1)
                 && w.SeverityId == 1);
 
             results.Count(w => w.CheckKey == "Fixed.Value").Should().Be(3);

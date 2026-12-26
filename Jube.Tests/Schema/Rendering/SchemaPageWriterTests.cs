@@ -27,7 +27,7 @@ namespace Jube.Test.Schema.Rendering
     public sealed class SchemaPageWriterTests : IDisposable
     {
         private readonly string root =
-            Path.Combine(Path.GetTempPath(), "jube-schema-writer-" + Guid.NewGuid().ToString("N"));
+            Path.Join(Path.GetTempPath(), "jube-schema-writer-" + Guid.NewGuid().ToString("N"));
 
         public SchemaPageWriterTests()
         {
@@ -69,7 +69,7 @@ namespace Jube.Test.Schema.Rendering
 
             SchemaPageWriter.Write(root, pages, CancellationToken.None);
 
-            var untouched = Path.Combine(root,
+            var untouched = Path.Join(root,
                 pages.Single(p => p.Path.EndsWith("/B.md", StringComparison.Ordinal)).Path);
             var stamp = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
 
@@ -105,7 +105,7 @@ namespace Jube.Test.Schema.Rendering
 
             SchemaPageWriter.Write(root, pages, CancellationToken.None);
 
-            var hand = Path.Combine(root, "docs", "Schema", "Notes.md");
+            var hand = Path.Join(root, "docs", "Schema", "Notes.md");
 
             File.WriteAllText(hand, "---\ntitle: Notes\n---\nWritten by a person.\n");
 
@@ -121,7 +121,7 @@ namespace Jube.Test.Schema.Rendering
         public void AHandWrittenPageAtAPathTheGeneratorWantsIsNotOverwritten()
         {
             var pages = Pages("A");
-            var path = Path.Combine(root, pages[0].Path);
+            var path = Path.Join(root, pages[0].Path);
 
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, "---\ntitle: Mine\n---\nHand written.\n");
@@ -143,14 +143,14 @@ namespace Jube.Test.Schema.Rendering
                     p.Path.EndsWith("/A.md", StringComparison.Ordinal) ? p with { Content = p.Content + "x" } : p)
                 .Where(p => !p.Path.EndsWith("/B.md", StringComparison.Ordinal)).ToArray();
 
-            var before = SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Combine(root, p)))
+            var before = SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Join(root, p)))
                 .ToList();
 
             var stale = SchemaPageWriter.Stale(root, changed);
 
             stale.Should().Contain(s => s.EndsWith("/A.md", StringComparison.Ordinal));
             stale.Should().Contain(s => s.EndsWith("/B.md", StringComparison.Ordinal));
-            SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Combine(root, p))).Should()
+            SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Join(root, p))).Should()
                 .Equal(before);
         }
 
@@ -164,7 +164,7 @@ namespace Jube.Test.Schema.Rendering
 
             foreach (var page in pages)
             {
-                var bytes = File.ReadAllBytes(Path.Combine(root, page.Path));
+                var bytes = File.ReadAllBytes(Path.Join(root, page.Path));
 
                 bytes.Take(3).Should().NotEqual([0xEF, 0xBB, 0xBF]);
                 System.Text.Encoding.UTF8.GetString(bytes).Should().Be(page.Content);

@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Accord.Math;
@@ -320,7 +321,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
                                 simulationsCount, trialVariables, ChallengerScore, token).ConfigureAwait(false);
                         }
 
-                        if (!(Math.Abs(bestScore - 1) < 0.0001))
+                        if (Math.Abs(bestScore - 1) is not < 0.0001)
                         {
                             continue;
                         }
@@ -392,22 +393,25 @@ namespace Jube.Engine.Exhaustive.Algorithms
 
             var first = true;
             var complexity = 0;
+            var layersBuilder = new StringBuilder();
 
             foreach (var layer in topologyNetwork.Layers)
             {
                 if (!first)
                 {
-                    layersString += ",";
+                    layersBuilder.Append(',');
                 }
                 else
                 {
                     first = false;
                 }
 
-                layersString += layer.Neurons.Length;
+                layersBuilder.Append(layer.Neurons.Length);
 
                 complexity += layer.Neurons.Length;
             }
+
+            layersString += layersBuilder.ToString();
 
             layersString += $". The topology complexity is {complexity}.";
 

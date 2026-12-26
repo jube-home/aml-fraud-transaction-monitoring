@@ -36,7 +36,7 @@ namespace Jube.Test.AskJooby
                 return "more";
             }, "KeepGoing");
 
-            var client = new FunctionInvokingChatClient(new AlwaysCallsAToolChatClient("KeepGoing"))
+            using var client = new FunctionInvokingChatClient(new AlwaysCallsAToolChatClient("KeepGoing"))
             {
                 MaximumIterationsPerRequest = 3
             };
@@ -72,7 +72,7 @@ namespace Jube.Test.AskJooby
 
             var governed = new GovernedChatClient(new WrapsUpWhenToolsAreRemovedChatClient("KeepGoing"), governor);
 
-            var client = new FunctionInvokingChatClient(governed) { MaximumIterationsPerRequest = 50 };
+            using var client = new FunctionInvokingChatClient(governed) { MaximumIterationsPerRequest = 50 };
 
             var governedTool = new BudgetedAiFunction(tool, null, ledger, governor);
 

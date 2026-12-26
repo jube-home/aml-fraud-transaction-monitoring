@@ -72,7 +72,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     var updated = soft / (norms[j] + lambda * (1d - alpha));
                     var change = updated - beta[j];
 
-                    if (change == 0d)
+                    if (change is 0d)
                     {
                         continue;
                     }

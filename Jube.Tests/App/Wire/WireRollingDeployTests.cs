@@ -56,17 +56,17 @@ namespace Jube.Test.App.Wire
             return schema.Hash;
         }
 
-        private static Task<HttpResponseMessage> ClientAsync(WireNode node, string hash, HttpMethod? method = null,
+        private static async Task<HttpResponseMessage> ClientAsync(WireNode node, string hash, HttpMethod? method = null,
             string path = "/api/Rows")
         {
-            var request = new HttpRequestMessage(method ?? HttpMethod.Post, path);
+            using var request = new HttpRequestMessage(method ?? HttpMethod.Post, path);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(WireMediaType.MessagePack));
             request.Headers.Add(WireMediaType.SchemaHeader, hash);
             request.Content = new ByteArrayContent(MessagePackSerializer.Serialize(
                 new WireSchemaRouteDto { Method = "POST", Template = "t", Shape = "s" }, WireSerializer.Options));
             request.Content.Headers.ContentType = new MediaTypeHeaderValue(WireMediaType.MessagePack);
 
-            return node.Client.SendAsync(request);
+            return await node.Client.SendAsync(request);
         }
 
         private static string Header(HttpResponseMessage response, string name)
@@ -79,12 +79,12 @@ namespace Jube.Test.App.Wire
             return node.Client.GetStringAsync("/api/Hits");
         }
 
-        private static Task<HttpResponseMessage> ConditionalAsync(WireNode node, string tag)
+        private static async Task<HttpResponseMessage> ConditionalAsync(WireNode node, string tag)
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/WireSchema");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/WireSchema");
             request.Headers.TryAddWithoutValidation("If-None-Match", tag);
 
-            return node.Client.SendAsync(request);
+            return await node.Client.SendAsync(request);
         }
 
         [Fact]
@@ -123,7 +123,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AReadFromTheOtherNodeNamesThatNodesSchemaAsync()
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(WireMediaType.MessagePack));
 
             var response = await b.Client.SendAsync(request);
@@ -184,7 +184,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AJsonBodyIsPortableAcrossNodesWhateverTheHeaderSaysAsync()
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "/api/Rows")
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/Rows")
             {
                 Content = new StringContent("{\"method\":\"POST\",\"template\":\"t\",\"shape\":\"s\"}",
                     Encoding.UTF8, "application/json")

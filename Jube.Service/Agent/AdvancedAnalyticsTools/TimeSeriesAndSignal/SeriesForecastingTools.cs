@@ -327,11 +327,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var errors = a.Select((v, i) => v - f[i]).ToArray();
             var absolute = errors.Select(Math.Abs).ToArray();
             var mse = errors.Sum(e => e * e) / n;
-            var nonZero = Enumerable.Range(0, n).Where(i => a[i] != 0).ToArray();
+            var nonZero = Enumerable.Range(0, n).Where(i => a[i] is not 0).ToArray();
             var mape = nonZero.Length == 0 ? double.NaN : nonZero.Average(i => Math.Abs(errors[i] / a[i]));
 
             var smape = Enumerable.Range(0, n).Average(i =>
-                Math.Abs(a[i]) + Math.Abs(f[i]) == 0 ? 0 : 2 * absolute[i] / (Math.Abs(a[i]) + Math.Abs(f[i])));
+                Math.Abs(a[i]) + Math.Abs(f[i]) is 0 ? 0 : 2 * absolute[i] / (Math.Abs(a[i]) + Math.Abs(f[i])));
 
             if (trainingValues == null || trainingValues.Length <= seasonalPeriod)
             {

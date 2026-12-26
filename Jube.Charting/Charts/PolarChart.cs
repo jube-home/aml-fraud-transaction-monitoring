@@ -42,12 +42,9 @@ namespace Jube.Charting.Charts
             var extent = new Extent();
             extent.Add(0);
 
-            foreach (var p in Spec.Series.SelectMany(x => x.Points))
+            foreach (var p in Spec.Series.SelectMany(x => x.Points).Where(p => double.IsFinite(p.X)))
             {
-                if (double.IsFinite(p.X))
-                {
-                    extent.Add(p.Y);
-                }
+                extent.Add(p.Y);
             }
 
             var ringValues = ExtendedTicks.Generate(0, extent.Max > 0 ? extent.Max : 1, 4, true).Where(v => v >= 0)

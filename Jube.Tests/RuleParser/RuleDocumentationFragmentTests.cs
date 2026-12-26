@@ -17,7 +17,7 @@ namespace Jube.Test.RuleParser
     {
         public static IEnumerable<object[]> DocumentedFragments()
         {
-            var docs = Path.Combine(RepositoryRoot(), "docs");
+            var docs = Path.Join(RepositoryRoot(), "docs");
 
             foreach (var path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories)
                          .OrderBy(p => p, StringComparer.Ordinal))
@@ -53,10 +53,15 @@ namespace Jube.Test.RuleParser
                     var start = i + 1;
                     var body = new List<string>();
 
-                    for (i = start; i < lines.Length && lines[i].Trim() != "```"; i++)
+                    var end = start;
+
+                    while (end < lines.Length && lines[end].Trim() != "```")
                     {
-                        body.Add(lines[i].Trim());
+                        body.Add(lines[end].Trim());
+                        end++;
                     }
+
+                    i = end;
 
                     var location = $"{Path.GetRelativePath(docs, path)}:{start}";
                     var calculation = fence == "```vb calculation";
@@ -84,7 +89,7 @@ namespace Jube.Test.RuleParser
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }

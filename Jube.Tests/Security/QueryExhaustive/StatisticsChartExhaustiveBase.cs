@@ -439,12 +439,10 @@ namespace Jube.Test.Security.QueryExhaustive
                 var baseline = run.Check(await GetAsync(user, UnknownPath()));
                 var allowed = new HashSet<string> { Normalised(baseline.Body) };
 
-                foreach (var set in new[] { own, World.Edge, World.Deleted, World.Empty })
+                foreach (var set in new[] { own, World.Edge, World.Deleted, World.Empty }
+                             .Where(set => user == PenTestUser.WithPermission || set == own))
                 {
-                    if (user == PenTestUser.WithPermission || set == own)
-                    {
-                        allowed.Add(Normalised((await GetAsync(user, PathOf(set))).Body));
-                    }
+                    allowed.Add(Normalised((await GetAsync(user, PathOf(set))).Body));
                 }
 
                 var forbiddenBody = Normalised((await As(user == PenTestUser.WithPermission

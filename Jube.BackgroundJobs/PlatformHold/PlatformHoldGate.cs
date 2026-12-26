@@ -81,7 +81,7 @@ namespace Jube.BackgroundJobs.PlatformHold
                     handler(held);
                 }
                 // ReSharper disable once EmptyGeneralCatchClause
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                 }
             }

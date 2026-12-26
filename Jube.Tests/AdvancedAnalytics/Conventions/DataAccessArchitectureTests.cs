@@ -110,7 +110,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
             {
                 il = method.GetMethodBody()?.GetILAsByteArray();
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 yield break;
             }
@@ -153,7 +153,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
                         {
                             member = method.Module.ResolveMember(token, typeArguments, methodArguments);
                         }
-                        catch
+                        catch (Exception exception) when (exception is not OutOfMemoryException)
                         {
                             //ignored
                         }

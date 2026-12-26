@@ -63,10 +63,10 @@ namespace Jube.Data.Repository
 
             var newest = await dbContext.ActivationWatcher
                 .Where(w =>
-                    (dateFrom == null || w.CreatedDate > dateFrom) && (dateTo == null || w.CreatedDate <= dateTo)
-                                                                   && (key == null || w.Key == key)
-                                                                   && (keyValue == null || w.KeyValue == keyValue)
-                                                                   && w.TenantRegistryId == tenantRegistryId)
+                    (dateFrom == null || w.CreatedDate > dateFrom) && (dateTo == null || w.CreatedDate <= dateTo))
+                .Where(w => (key == null || w.Key == key)
+                            && (keyValue == null || w.KeyValue == keyValue)
+                            && w.TenantRegistryId == tenantRegistryId)
                 .OrderByDescending(s => s.Id).Take(limit).ToListAsync(token);
 
             newest.Reverse();

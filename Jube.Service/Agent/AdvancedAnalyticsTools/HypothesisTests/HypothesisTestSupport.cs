@@ -129,8 +129,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
         {
             var first = values[0];
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (values.All(v => v == first))
+            if (values.All(v => v.Equals(first)))
             {
                 throw new ArgumentException(
                     "Every observation is identical, so the variance is zero and the test statistic is undefined. Check the data or use a different question.",

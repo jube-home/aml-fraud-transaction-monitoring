@@ -229,7 +229,7 @@ namespace Jube.App.Endpoints.Repository
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"{Base} {route}: 500 user={user}", e);
 

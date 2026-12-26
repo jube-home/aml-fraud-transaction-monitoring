@@ -52,7 +52,7 @@ namespace Jube.Analytics.Datasets
 
                     if (c == resolvedLabelColumn)
                     {
-                        if (value != 0 && Math.Abs(value - 1) > 0.0001)
+                        if (value is not 0 && Math.Abs(value - 1) > 0.0001)
                         {
                             throw new InvalidOperationException(
                                 "The label column of the cached table holds a value other than 0 or 1.");

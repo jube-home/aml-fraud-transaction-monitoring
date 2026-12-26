@@ -89,7 +89,7 @@ namespace Jube.Test.App.Wire
                         failures.Add($"{type.FullName}: JSON form changed");
                     }
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     failures.Add($"{type.FullName}: {exception.GetType().Name} {exception.Message}");
                 }

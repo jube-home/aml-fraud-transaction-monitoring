@@ -90,7 +90,7 @@ namespace Jube.AskJooby.Agents.Basic
 
                     update = enumerator.Current;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     var root = ex;
 
@@ -148,12 +148,9 @@ namespace Jube.AskJooby.Agents.Basic
                     }
                 }
 
-                if (TryGetReasoningContent(update, out var reasoning))
+                if (TryGetReasoningContent(update, out var reasoning) && !context.EnableThinking)
                 {
-                    if (!context.EnableThinking)
-                    {
-                        context.TurnActivity?.NoteUnrequestedReasoning();
-                    }
+                    context.TurnActivity?.NoteUnrequestedReasoning();
                 }
 
                 if (context.EnableThinking && TryGetReasoningContent(update, out reasoning))

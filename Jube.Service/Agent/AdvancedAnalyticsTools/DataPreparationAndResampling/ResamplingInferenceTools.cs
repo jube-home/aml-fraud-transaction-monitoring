@@ -502,7 +502,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 .ToArray();
 
             var diffs = idx.Select(i => first[i] - second[i]).ToArray();
-            var informative = diffs.Where(d => d != 0).ToArray();
+            var informative = diffs.Where(d => d is not 0).ToArray();
 
             if (informative.Length < 2)
             {
@@ -637,8 +637,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 var end = start;
 
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                while (end + 1 < order.Length && values[order[end + 1]] == values[order[start]])
+                while (end + 1 < order.Length && values[order[end + 1]].Equals(values[order[start]]))
                 {
                     end++;
                 }
@@ -683,8 +682,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     upper = corrected + z * standardError;
                     break;
                 case BootstrapIntervalMethod.BiasCorrectedAccelerated:
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    var below = boot.Count(v => v < estimate) + 0.5 * boot.Count(v => v == estimate);
+                    var below = boot.Count(v => v < estimate) + 0.5 * boot.Count(v => v.Equals(estimate));
                     var fraction = Math.Min(Math.Max(below / boot.Length, 0.5 / boot.Length), 1 - 0.5 / boot.Length);
                     z0 = Normal.Inverse(fraction);
                     var loo = jackknife();

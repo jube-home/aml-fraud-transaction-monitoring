@@ -73,7 +73,7 @@ namespace Jube.Engine.AdvancedAnalytics
                         x => Math.Sign(x) * Math.Sqrt(Math.Abs(x))),
                     VariableTransformationKind.CubeRoot => ColumnFunction(value, parameters, Math.Cbrt),
                     VariableTransformationKind.Reciprocal => ColumnFunction(value, parameters,
-                        x => x != 0 ? 1 / x : double.NaN),
+                        x => x is not 0 ? 1 / x : double.NaN),
                     VariableTransformationKind.Square => ColumnFunction(value, parameters, x => x * x),
                     VariableTransformationKind.AbsoluteValue => ColumnFunction(value, parameters, Math.Abs),
                     VariableTransformationKind.BoxCox => Power(value, parameters, boxCox: true),
@@ -182,7 +182,7 @@ namespace Jube.Engine.AdvancedAnalytics
             var center = GetDouble(parameters, "center", 0);
             var scale = GetDouble(parameters, "scale", 1);
 
-            return scale == 0 || !double.IsFinite(scale) ? 0 : (value - center) / scale;
+            return scale is 0 || !double.IsFinite(scale) ? 0 : (value - center) / scale;
         }
 
         private static double Quantile(double value, JObject parameters, bool normal)
@@ -286,7 +286,7 @@ namespace Jube.Engine.AdvancedAnalytics
 
             var period = GetDouble(parameters, "period", 24);
 
-            if (!(period > 0) || !double.IsFinite(period))
+            if (period is not > 0 || !double.IsFinite(period))
             {
                 return double.NaN;
             }

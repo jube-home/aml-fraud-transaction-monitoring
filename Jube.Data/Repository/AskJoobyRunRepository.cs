@@ -244,7 +244,7 @@ namespace Jube.Data.Repository
                     var level = frontier;
 
                     frontier = await dbContext.AskJoobyRun
-                        .Where(w => level.Contains(w.ParentAskJoobyRunId.Value))
+                        .Where(w => level.Contains((int)w.ParentAskJoobyRunId))
                         .Select(s => s.Id)
                         .ToListAsync(token).ConfigureAwait(false);
 
@@ -258,7 +258,7 @@ namespace Jube.Data.Repository
                     .UpdateAsync(token).ConfigureAwait(false);
 
                 await dbContext.AskJoobyToolCall
-                    .Where(w => tree.Contains(w.AskJoobyRunId.Value)
+                    .Where(w => tree.Contains((int)w.AskJoobyRunId)
                                 && w.StatusId == (byte)AskJoobyToolCallStatus.Running)
                     .Set(s => s.StatusId, (byte)AskJoobyToolCallStatus.Failed)
                     .UpdateAsync(token).ConfigureAwait(false);

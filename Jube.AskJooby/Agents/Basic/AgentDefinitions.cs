@@ -1362,12 +1362,9 @@ namespace Jube.AskJooby.Agents.Basic
 
                 var widened = new List<string>(definition.AllowedDelegates ?? []);
 
-                foreach (var candidate in delegates)
+                foreach (var candidate in delegates.Where(candidate => !widened.Contains(candidate)))
                 {
-                    if (!widened.Contains(candidate))
-                    {
-                        widened.Add(candidate);
-                    }
+                    widened.Add(candidate);
                 }
 
                 All[agentType] = definition with

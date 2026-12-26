@@ -1709,7 +1709,7 @@ namespace Jube.Service.AskJoobyConversation
                 op.Outcome("cancelled");
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 setupFailure = ex;
             }
@@ -1883,7 +1883,7 @@ namespace Jube.Service.AskJoobyConversation
 
                     throw;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     streamFailure = ex;
                 }
@@ -2943,7 +2943,7 @@ namespace Jube.Service.AskJoobyConversation
                 op.Outcome("cancelled");
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 setupFailure = ex;
             }
@@ -2990,7 +2990,7 @@ namespace Jube.Service.AskJoobyConversation
                     op.Outcome("cancelled");
                     throw;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     streamFailure = ex;
                 }
@@ -3179,7 +3179,7 @@ namespace Jube.Service.AskJoobyConversation
                 {
                     throw;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     failure = ex;
                 }
@@ -3321,7 +3321,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -3360,7 +3360,7 @@ namespace Jube.Service.AskJoobyConversation
                     .CloseUnfinishedChildAsync(runId, AskJoobyRunStatus.Failed, result, closeCts.Token)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"AskJoobyConversation: could not close the sub-agent run runId={runId}", ex);
             }
@@ -3411,7 +3411,7 @@ namespace Jube.Service.AskJoobyConversation
             catch (OperationCanceledException)
             {
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"AskJoobyConversation.SendMessage: the stopped stream did not end cleanly " +
                          $"user={userName}", ex);
@@ -3540,7 +3540,7 @@ namespace Jube.Service.AskJoobyConversation
 
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"AskJoobyConversation.WrapUpFromEvidence: failed id={conversationId} runId={rootRunId}", ex);
@@ -3671,7 +3671,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -3964,7 +3964,7 @@ namespace Jube.Service.AskJoobyConversation
                        + "and filter it. Do not ask for all of it back -- filter to what answers the "
                        + "question.]";
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"AskJoobyConversation.Attachment: could not cache '{label}'; including a head "
                          + "excerpt instead.", ex);
@@ -4009,7 +4009,7 @@ namespace Jube.Service.AskJoobyConversation
 
                 return title;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -4052,7 +4052,7 @@ namespace Jube.Service.AskJoobyConversation
                         .Take(3)
                 ];
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -4158,7 +4158,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 guidanceExchange.Send(conversationKey, text);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -4188,7 +4188,7 @@ namespace Jube.Service.AskJoobyConversation
                 messages = await messageRepository.ListMessagesByConversationAsync(conversationId, token)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"AskJoobyConversation.Compact: could not read messages to decide compaction "
                          + $"id={conversationId} user={userName}", ex);
@@ -4326,7 +4326,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 run.Skipped();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 run.Failed(ex);
 
@@ -4343,7 +4343,7 @@ namespace Jube.Service.AskJoobyConversation
                         AskJoobyTurnEventKind.CompactionFailed,
                         new { reason = failure, messages = plan.MessageCount, timeoutSeconds }).ConfigureAwait(false);
                 }
-                catch (Exception eventFailure)
+                catch (Exception eventFailure) when (eventFailure is not OutOfMemoryException)
                 {
                     log.Warn($"AskJoobyConversation.Compact: could not record the failure event runId={rootRunId}",
                         eventFailure);
@@ -4359,7 +4359,7 @@ namespace Jube.Service.AskJoobyConversation
                 await new AskJoobyTurnEventRepository(eventContext).InsertAsync(tenantRegistryId, rootRunId, kind,
                     JsonSerializer.Serialize(detail), userName, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"AskJoobyConversation.Compact: could not record the compaction event runId={rootRunId}",
                     ex);
@@ -4492,7 +4492,7 @@ namespace Jube.Service.AskJoobyConversation
                 catch (OperationCanceledException)
                 {
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await channel.Writer.WriteAsync(
                             new AgentStreamItem(AgentStreamItemKind.Error, ex.Message), CancellationToken.None)

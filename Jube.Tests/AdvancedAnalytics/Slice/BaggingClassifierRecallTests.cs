@@ -220,9 +220,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             var result = BaggingClassifierTrainer.Train(data.Inputs, data.Labels, data.Names, FastOptions(55));
             var recall = BaggingClassifierRecall.FromSnapshot(result.SnapshotJson);
 
-            foreach (var row in data.Inputs.Take(10))
+            foreach (var explain in data.Inputs.Take(10).Select(row => recall.Explain(row)))
             {
-                var explain = recall.Explain(row);
 
                 explain.Contributions.Should().HaveCount(2);
                 explain.BaseValue.Should().BeInRange(0d, 1d);

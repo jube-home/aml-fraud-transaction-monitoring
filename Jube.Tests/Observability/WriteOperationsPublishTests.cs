@@ -26,7 +26,7 @@ namespace Jube.Test.Observability
         [Fact]
         public void EveryWriteOperationThatMarksAChangeNamesTheEntityItChangedSoItIsPublished()
         {
-            var service = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Service");
+            var service = Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Service");
             var silent = new List<string>();
 
             foreach (var file in Directory.EnumerateFiles(service, "*.cs", SearchOption.AllDirectories)

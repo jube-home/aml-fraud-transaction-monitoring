@@ -121,7 +121,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 case SurvivalIntervalMethod.LogLog:
                 default:
                 {
-                    if (greenwood == 0d)
+                    if (greenwood is 0d)
                     {
                         return (survival, survival);
                     }
@@ -137,12 +137,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             for (var i = 0; i < steps.Count; i++)
             {
-                if (!(steps[i].Survival <= survivalLevel + 1e-12))
+                if ((steps[i].Survival <= survivalLevel + 1e-12) is false)
                 {
                     continue;
                 }
 
-                if (!(Math.Abs(steps[i].Survival - survivalLevel) <= 1e-12))
+                if (Math.Abs(steps[i].Survival - survivalLevel) is not <= 1e-12)
                 {
                     return steps[i].Time;
                 }
@@ -227,7 +227,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             var previousTime = 0d;
             var previousSurvival = 1d;
 
-            foreach (var step in steps.TakeWhile(step => !(step.Time > horizon)))
+            foreach (var step in steps.TakeWhile(step => (step.Time > horizon) is false))
             {
                 area += previousSurvival * (step.Time - previousTime);
                 previousTime = step.Time;
@@ -372,16 +372,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 var solved = CategoricalLibrary.SolveLinearSystem(sub, head);
                 chi = head.Zip(solved, (x, y) => x * y).Sum();
 
-                if (double.IsInfinity(chi) || chi < -1e-8)
-                {
-                    chi = double.NaN;
-                }
-                else
-                {
-                    chi = Math.Max(0d, chi);
-                }
+                chi = double.IsInfinity(chi) || chi < -1e-8 ? double.NaN : Math.Max(0d, chi);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 chi = double.NaN;
             }

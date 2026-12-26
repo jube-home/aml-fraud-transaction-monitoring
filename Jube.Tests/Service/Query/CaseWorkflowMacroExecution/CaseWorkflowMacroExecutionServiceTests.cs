@@ -504,7 +504,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
         {
             await using var dbContext = fx.GetDbContext();
             var user = fx.Seed.UserWithPermission;
-            var probe = new TcpListener(IPAddress.Loopback, 0);
+            using var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();
@@ -637,7 +637,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
         {
             await using var dbContext = fx.GetDbContext();
             var user = fx.Seed.UserWithPermission;
-            var probe = new TcpListener(IPAddress.Loopback, 0);
+            using var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();

@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -145,10 +146,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             var entries = new List<PostgresLogEntry>();
             PostgresLogEntry current = null;
 
-            foreach (var rawLine in text.Split('\n'))
+            foreach (var line in text.Split('\n').Select(rawLine => rawLine.TrimEnd('\r')))
             {
-                var line = rawLine.TrimEnd('\r');
-
                 if (line.Length == 0)
                 {
                     continue;

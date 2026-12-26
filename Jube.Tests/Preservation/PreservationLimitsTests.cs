@@ -48,6 +48,7 @@ namespace Jube.Test.Preservation
             limits.MaximumPackagesHeld.Should().Be(3);
             limits.MaximumOperationsQueued.Should().Be(4);
             limits.PackageRetention.Should().Be(TimeSpan.FromHours(24));
+            limits.SummaryBudget.Should().Be(TimeSpan.FromSeconds(10));
             limits.SynchronousImportBytes.Should().Be(104_857_600);
             limits.Should().BeEquivalentTo(PreservationLimits.Default, o => o.Excluding(e => e.LegacyPackageSalt));
         }
@@ -59,7 +60,7 @@ namespace Jube.Test.Preservation
                 ("PreservationImportMaxDecompressedBytes", "13"), ("PreservationSynchronousMaxBytes", "14"),
                 ("PreservationSnapshotMaxBytes", "15"), ("PreservationUploadChunkBytes", "2097152"),
                 ("PreservationPackageMaxHeldPerTenant", "16"), ("PreservationOperationMaxQueuedPerTenant", "17"),
-                ("PreservationPackageRetentionMinutes", "18"));
+                ("PreservationPackageRetentionMinutes", "18"), ("PreservationSummaryBudgetSeconds", "19"));
 
             limits.MaximumPackageBytes.Should().Be(11);
             limits.MaximumExportBytes.Should().Be(12);
@@ -70,6 +71,7 @@ namespace Jube.Test.Preservation
             limits.MaximumPackagesHeld.Should().Be(16);
             limits.MaximumOperationsQueued.Should().Be(17);
             limits.PackageRetentionMinutes.Should().Be(18);
+            limits.SummaryBudgetSeconds.Should().Be(19);
         }
 
         [Fact]

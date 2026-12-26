@@ -32,21 +32,21 @@ namespace Jube.Test.Code;
 [Collection("PlatformHoldGate")]
 public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetime
 {
-    private readonly string oldRoot = Path.Combine(Path.GetTempPath(), "jube-mw-old-" + Guid.NewGuid().ToString("N"));
-    private readonly string newRoot = Path.Combine(Path.GetTempPath(), "jube-mw-new-" + Guid.NewGuid().ToString("N"));
+    private readonly string oldRoot = Path.Join(Path.GetTempPath(), "jube-mw-old-" + Guid.NewGuid().ToString("N"));
+    private readonly string newRoot = Path.Join(Path.GetTempPath(), "jube-mw-new-" + Guid.NewGuid().ToString("N"));
     private readonly FakeRespDatabase shared = new();
 
     public ClientBuildAssetMiddlewareTests()
     {
         foreach (var root in new[] { oldRoot, newRoot })
         {
-            Directory.CreateDirectory(Path.Combine(root, "images"));
+            Directory.CreateDirectory(Path.Join(root, "images"));
         }
 
-        File.WriteAllText(Path.Combine(oldRoot, "build-id.txt"), "100");
-        File.WriteAllText(Path.Combine(oldRoot, "images/jooby.png"), "old-image");
-        File.WriteAllText(Path.Combine(newRoot, "build-id.txt"), "200");
-        File.WriteAllText(Path.Combine(newRoot, "images/jooby.png"), "new-image");
+        File.WriteAllText(Path.Join(oldRoot, "build-id.txt"), "100");
+        File.WriteAllText(Path.Join(oldRoot, "images/jooby.png"), "old-image");
+        File.WriteAllText(Path.Join(newRoot, "build-id.txt"), "200");
+        File.WriteAllText(Path.Join(newRoot, "images/jooby.png"), "new-image");
     }
 
     public Task InitializeAsync()
@@ -102,7 +102,9 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetim
 
         context.Response.Body.Position = 0;
 
-        return (context, nextCalled, await new StreamReader(context.Response.Body, Encoding.UTF8).ReadToEndAsync());
+        using var reader = new StreamReader(context.Response.Body, Encoding.UTF8, true, -1, true);
+
+        return (context, nextCalled, await reader.ReadToEndAsync());
     }
 
     [Fact]

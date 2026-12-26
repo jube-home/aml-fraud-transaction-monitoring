@@ -275,12 +275,12 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
 
         public static string Read(string file)
         {
-            return File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder, file));
+            return File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(), Folder, file));
         }
 
         private static string FixtureFileName(SeedState state)
         {
-            var file = Directory.GetFiles(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder),
+            var file = Directory.GetFiles(Path.Join(SqlScriptSteps.SolutionDirectory(), Folder),
                 $"*-{state.Name}.sql").Single();
 
             return Path.GetFileName(file);
@@ -288,7 +288,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
 
         private static string Restore(string dump)
         {
-            using var file = File.OpenRead(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder, dump));
+            using var file = File.OpenRead(Path.Join(SqlScriptSteps.SolutionDirectory(), Folder, dump));
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             using var reader = new StreamReader(gzip);
 

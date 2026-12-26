@@ -127,7 +127,7 @@ namespace Jube.Test.Rag.Building
             {
                 var file = sandbox.Read(source.Key);
                 var expectedHash = Convert.ToHexStringLower(
-                    SHA256.HashData(await File.ReadAllBytesAsync(Path.Combine(sandbox.Root, source.Key))));
+                    SHA256.HashData(await File.ReadAllBytesAsync(Path.Join(sandbox.Root, source.Key))));
 
                 file.SourceHash.Should().Be(expectedHash, source.Key);
 
@@ -545,7 +545,7 @@ namespace Jube.Test.Rag.Building
             (await sandbox.BuildAsync(sandbox.Options(check: true))).IsStale.Should().BeTrue();
 
             await sandbox.BuildAsync();
-            File.WriteAllBytes(Path.Combine(sandbox.CorpusDirectory, "docs", "Ghost.md.msgpack"), [1]);
+            File.WriteAllBytes(Path.Join(sandbox.CorpusDirectory, "docs", "Ghost.md.msgpack"), [1]);
             (await sandbox.BuildAsync(sandbox.Options(check: true))).IsStale.Should().BeTrue();
         }
 
@@ -563,7 +563,7 @@ namespace Jube.Test.Rag.Building
 
             foreach (var file in sandbox.CorpusFiles())
             {
-                var bytes = await File.ReadAllBytesAsync(Path.Combine(sandbox.CorpusDirectory, file));
+                var bytes = await File.ReadAllBytesAsync(Path.Join(sandbox.CorpusDirectory, file));
                 hashes.AddRange(RagCorpusCodec.ReadFile(bytes).Rows.Select(r => r.Hash));
             }
 
@@ -586,7 +586,7 @@ namespace Jube.Test.Rag.Building
 
             report.FilesDeleted.Should().Be(3);
             File.Exists(sandbox.PathOf(RagCorpusSandbox.OtherDocument)).Should().BeFalse();
-            Directory.Exists(Path.Combine(sandbox.CorpusDirectory, "Jube.Sample")).Should().BeFalse();
+            Directory.Exists(Path.Join(sandbox.CorpusDirectory, "Jube.Sample")).Should().BeFalse();
             sandbox.Files().Keys.Should().Equal(RagCorpusPaths.FileFor(RagCorpusSandbox.GuideDocument));
         }
 
@@ -597,11 +597,11 @@ namespace Jube.Test.Rag.Building
 
             await sandbox.BuildAsync();
 
-            var directory = Path.Combine(sandbox.CorpusDirectory, "Jube.Sample");
-            var stray = Path.Combine(directory, "Stray.cs.msgpack");
+            var directory = Path.Join(sandbox.CorpusDirectory, "Jube.Sample");
+            var stray = Path.Join(directory, "Stray.cs.msgpack");
             var temporary = sandbox.PathOf(RagCorpusSandbox.WidgetCode) + "." + new string('b', 32) + ".tmp";
-            var foreign = Path.Combine(directory, "NOTES.txt");
-            var rootForeign = Path.Combine(sandbox.CorpusDirectory, "README.md");
+            var foreign = Path.Join(directory, "NOTES.txt");
+            var rootForeign = Path.Join(sandbox.CorpusDirectory, "README.md");
             File.WriteAllBytes(stray, [1]);
             File.WriteAllBytes(temporary, [1]);
             await File.WriteAllTextAsync(foreign, "keep");
@@ -661,7 +661,7 @@ namespace Jube.Test.Rag.Building
             using var sandbox = new RagCorpusSandbox();
             var inTree = new RagCorpusOptions
             {
-                CorpusDirectory = Path.Combine(sandbox.Root, "Jube.App", "Rag", "Corpus"),
+                CorpusDirectory = Path.Join(sandbox.Root, "Jube.App", "Rag", "Corpus"),
                 Chunking = new ChunkingOptions
                 {
                     IncludeGenerated = true,
@@ -671,12 +671,12 @@ namespace Jube.Test.Rag.Building
             };
 
             await RagCorpusBuilder.BuildAsync(sandbox.Root, inTree, CancellationToken.None);
-            Directory.CreateDirectory(Path.Combine(inTree.CorpusDirectory, "docs", "A.md"));
-            await File.WriteAllTextAsync(Path.Combine(inTree.CorpusDirectory, "docs", "A.md", "README.md"),
+            Directory.CreateDirectory(Path.Join(inTree.CorpusDirectory, "docs", "A.md"));
+            await File.WriteAllTextAsync(Path.Join(inTree.CorpusDirectory, "docs", "A.md", "README.md"),
                 "# Not a source\n\nThis must not be chunked.\n");
-            Directory.CreateDirectory(Path.Combine(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml"));
+            Directory.CreateDirectory(Path.Join(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml"));
             await File.WriteAllTextAsync(
-                Path.Combine(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml", "index.msgpack"),
+                Path.Join(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml", "index.msgpack"),
                 "looks like text");
 
             var report = await RagCorpusBuilder.BuildAsync(sandbox.Root, inTree, CancellationToken.None);
@@ -685,8 +685,8 @@ namespace Jube.Test.Rag.Building
             report.FilesWritten.Should().Be(0);
             report.FilesDeleted.Should().Be(0);
             report.LegacyDirectoriesRemoved.Should().Be(1);
-            File.Exists(Path.Combine(inTree.CorpusDirectory, "docs", "A.md", "README.md")).Should().BeTrue();
-            Directory.Exists(Path.Combine(inTree.CorpusDirectory, "Jube.Cluster")).Should().BeFalse();
+            File.Exists(Path.Join(inTree.CorpusDirectory, "docs", "A.md", "README.md")).Should().BeTrue();
+            Directory.Exists(Path.Join(inTree.CorpusDirectory, "Jube.Cluster")).Should().BeFalse();
         }
 
         [Fact]

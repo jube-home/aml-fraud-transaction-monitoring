@@ -665,11 +665,13 @@ namespace Jube.Process.Guard
             var source = attributes.GetValueOrDefault("source");
             var target = attributes.GetValueOrDefault("target");
 
-            var valid = attributes.Keys.All(key => key is "variables" or "source" or "target")
-                        && all is null or "all"
-                        && (source is null || GuardVocabulary.Identifier.IsMatch(source))
-                        && (target is null || GuardVocabulary.Identifier.IsMatch(target))
-                        && (all == "all" || (source is not null && target is not null));
+            var knownKeysOnly = attributes.Keys.All(key => key is "variables" or "source" or "target");
+            var allIsValid = all is null or "all";
+            var endpointsArePlain = (source is null || GuardVocabulary.Identifier.IsMatch(source))
+                                    && (target is null || GuardVocabulary.Identifier.IsMatch(target));
+            var mappingIsComplete = all == "all" || (source is not null && target is not null);
+
+            var valid = knownKeysOnly && allIsValid && endpointsArePlain && mappingIsComplete;
 
             if (!valid)
             {
@@ -1028,11 +1030,14 @@ namespace Jube.Process.Guard
         private static void CheckDecisionAttributes(
             Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo)
         {
-            if ((attributes.TryGetValue("typeRef", out var type) && !GuardVocabulary.DecisionTypes.Contains(type))
-                || (attributes.TryGetValue("hitPolicy", out var policy)
-                    && !GuardVocabulary.HitPolicies.Contains(policy))
-                || (attributes.TryGetValue("aggregation", out var aggregation)
-                    && !GuardVocabulary.Aggregations.Contains(aggregation)))
+            var typeNotAllowed = attributes.TryGetValue("typeRef", out var type)
+                                 && !GuardVocabulary.DecisionTypes.Contains(type);
+            var policyNotAllowed = attributes.TryGetValue("hitPolicy", out var policy)
+                                   && !GuardVocabulary.HitPolicies.Contains(policy);
+            var aggregationNotAllowed = attributes.TryGetValue("aggregation", out var aggregation)
+                                        && !GuardVocabulary.Aggregations.Contains(aggregation);
+
+            if (typeNotAllowed || policyNotAllowed || aggregationNotAllowed)
             {
                 findings.Add(Finding(DecisionCellParser.NotAllowed,
                     "A decision table type, hit policy or aggregation is not one of those permitted.", lineInfo));

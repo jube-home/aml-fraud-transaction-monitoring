@@ -149,12 +149,9 @@ namespace Jube.Service.PostgresActivity
                     rows =
                     [
                         .. rows.Where(r =>
-                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
-                            (r.ApplicationName != null && r.ApplicationName.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
-                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                            ContainsText(r.UserName, lowerSearch) ||
+                            ContainsText(r.ApplicationName, lowerSearch) ||
+                            ContainsText(r.Query, lowerSearch))
                     ];
                 }
 
@@ -264,6 +261,12 @@ namespace Jube.Service.PostgresActivity
             }
 
             throw new ForbiddenException(strings[PostgresActivityResources.PermissionDenied], permissions);
+        }
+
+        private static bool ContainsText(string? value, string lowerSearch)
+        {
+            return value != null && value.ToLower(CultureInfo.CurrentCulture)
+                .Contains(lowerSearch, StringComparison.Ordinal);
         }
     }
 }

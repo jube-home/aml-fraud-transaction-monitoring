@@ -84,7 +84,7 @@ namespace Jube.Charting.More
             var lo = s.Min ?? (lowData >= 0 ? 0 : lowData);
             var hi = s.Max ?? highData;
 
-            if (!(hi > lo))
+            if ((hi > lo) is false)
             {
                 hi = lo + 1;
             }

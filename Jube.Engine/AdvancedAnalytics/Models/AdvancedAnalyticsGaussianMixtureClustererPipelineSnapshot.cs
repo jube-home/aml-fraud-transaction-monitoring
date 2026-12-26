@@ -162,9 +162,11 @@ namespace Jube.Engine.AdvancedAnalytics.Models
             var rectangular = new double[rows, columns];
 
             for (var i = 0; i < rows; i++)
-            for (var j = 0; j < columns; j++)
             {
-                rectangular[i, j] = jagged[i][j];
+                for (var j = 0; j < columns; j++)
+                {
+                    rectangular[i, j] = jagged[i][j];
+                }
             }
 
             return rectangular;

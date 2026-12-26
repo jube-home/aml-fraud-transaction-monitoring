@@ -74,10 +74,9 @@ namespace Jube.Test.Process
 
                 order.Add(id);
 
-                foreach (var flow in flows.Where(f => (string?)f.Attribute("sourceRef") == id))
+                foreach (var target in flows.Where(f => (string?)f.Attribute("sourceRef") == id)
+                             .Select(flow => (string?)flow.Attribute("targetRef")))
                 {
-                    var target = (string?)flow.Attribute("targetRef");
-
                     if (target is not null && nodes.ContainsKey(target))
                     {
                         queue.Enqueue(target);

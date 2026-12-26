@@ -73,9 +73,8 @@ namespace Jube.Service.Query.ModelDrift
         {
             var counts = new double[cuts.Length + 1];
 
-            foreach (var value in values)
+            foreach (var index in values.Select(value => Array.BinarySearch(cuts, value)))
             {
-                var index = Array.BinarySearch(cuts, value);
                 counts[index >= 0 ? index : ~index]++;
             }
 

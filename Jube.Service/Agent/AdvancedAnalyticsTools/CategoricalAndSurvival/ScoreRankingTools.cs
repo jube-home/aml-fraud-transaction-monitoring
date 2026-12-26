@@ -70,7 +70,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
                 var gap = Math.Abs(j);
 
-                if (!(gap > ksValue))
+                if ((gap > ksValue) is false)
                 {
                     continue;
                 }
@@ -223,7 +223,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 var f = p.Precision + p.Recall > 0d ? 2d * p.Precision * p.Recall / (p.Precision + p.Recall) : 0d;
 
-                if (!(f > bestF1))
+                if ((f > bestF1) is false)
                 {
                     continue;
                 }
@@ -382,7 +382,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 var gap = Math.Abs(sweep.TruePositives[i] / (double)sweep.Positives -
                                    sweep.FalsePositives[i] / (double)sweep.Negatives);
 
-                if (!(gap > bestGap))
+                if ((gap > bestGap) is false)
                 {
                     continue;
                 }
@@ -639,7 +639,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 var cost = CostAt(sweep.TruePositives[i], sweep.FalsePositives[i]);
 
-                if (!(cost < bestCost - 1e-12 * Math.Max(1d, Math.Abs(bestCost))))
+                if ((cost < bestCost - 1e-12 * Math.Max(1d, Math.Abs(bestCost))) is false)
                 {
                     continue;
                 }
@@ -727,7 +727,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             for (var i = 0; i < sweep.Length; i++)
             {
-                if (!(sweep.TruePositives[i] / (double)sweep.Positives >= targetRecall - 1e-12))
+                if ((sweep.TruePositives[i] / (double)sweep.Positives >= targetRecall - 1e-12) is false)
                 {
                     continue;
                 }
@@ -781,7 +781,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     chosen = i;
                 }
 
-                if (!(precision > highestPrecision))
+                if ((precision > highestPrecision) is false)
                 {
                     continue;
                 }
@@ -1036,7 +1036,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 var value = objective(i);
 
-                if (!(value > bestValue + 1e-12))
+                if ((value > bestValue + 1e-12) is false)
                 {
                     continue;
                 }

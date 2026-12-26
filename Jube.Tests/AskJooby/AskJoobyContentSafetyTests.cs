@@ -143,7 +143,9 @@ namespace Jube.Test.AskJooby
             sawClarification.Should().BeTrue("the Worker's AskClarifyingQuestion call must still reach the " +
                                              "live stream as its own Clarification item");
 
-            finalText.Should().NotBeNull();
+            (finalText is null).Should().BeFalse();
+
+            finalText ??= string.Empty;
 
             finalText.Should().Contain("Abstraction Calculations",
                 "the original question/options are real reply content and must still be shown");

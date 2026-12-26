@@ -198,13 +198,14 @@ archive writers against the established behaviour.
 
 ### ManageCountersFlushAuditTests
 
-`Jube.Test.Audit.Workers.Counters.ManageCountersFlushAuditTests` — 3 tests. Category: Service. Collection: Database.
+`Jube.Test.Audit.Workers.Counters.ManageCountersFlushAuditTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test                                                              | Kind | Verifies                                                               |
 |-------------------------------------------------------------------|------|------------------------------------------------------------------------|
 | `TheCountersOfTheMinuteAreWrittenAsOneRowForThisHostAsync`        | Fact | The counters of the minute are written as one row for this host.       |
 | `AfterTheFlushTheLiveCountersAreResetAndTheExtremesRestoredAsync` | Fact | After the flush the live counters are reset and the extremes restored. |
 | `AMinuteWithNoInvocationStillWritesARowWithNullExtremesAsync`     | Fact | A minute with no invocation still writes a row with null extremes.     |
+| `IncrementsMadeWhileTheFlushIsWritingAreNotLostAsync`             | Fact | Increments made while the flush is writing are not lost.               |
 
 ### StoreRuleCounterValuesAuditTests
 

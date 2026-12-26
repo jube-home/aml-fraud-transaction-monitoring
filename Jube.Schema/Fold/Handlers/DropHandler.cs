@@ -23,18 +23,16 @@ namespace Jube.Schema.Fold.Handlers
         {
             var worst = FoldOutcome.NoSchemaEffect;
 
-            foreach (var item in drop.Objects)
+            foreach (var outcome in drop.Objects.Select(item => drop.RemoveType switch
+                     {
+                         ObjectType.ObjectTable => Table(state, context, drop, QualifiedNames.Names(item)),
+                         ObjectType.ObjectIndex => Index(state, context, drop, QualifiedNames.Names(item)),
+                         ObjectType.ObjectExtension => Extension(state, QualifiedNames.Names(item)),
+                         ObjectType.ObjectSchema => Schema(state, QualifiedNames.Names(item)),
+                         ObjectType.ObjectFunction => Function(state, context, QualifiedNames.Names(item)),
+                         _ => state.Unhandled(context, UnhandledKind.UnsupportedDrop, "DROP " + drop.RemoveType)
+                     }))
             {
-                var outcome = drop.RemoveType switch
-                {
-                    ObjectType.ObjectTable => Table(state, context, drop, QualifiedNames.Names(item)),
-                    ObjectType.ObjectIndex => Index(state, context, drop, QualifiedNames.Names(item)),
-                    ObjectType.ObjectExtension => Extension(state, QualifiedNames.Names(item)),
-                    ObjectType.ObjectSchema => Schema(state, QualifiedNames.Names(item)),
-                    ObjectType.ObjectFunction => Function(state, context, QualifiedNames.Names(item)),
-                    _ => state.Unhandled(context, UnhandledKind.UnsupportedDrop, "DROP " + drop.RemoveType)
-                };
-
                 if (outcome > worst)
                 {
                     worst = outcome;

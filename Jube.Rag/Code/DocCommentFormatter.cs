@@ -97,9 +97,8 @@ namespace Jube.Rag.Code
 
         private static void AppendSection(StringBuilder sb, string label, IEnumerable<Match> matches)
         {
-            foreach (var m in matches)
+            foreach (var body in matches.Select(m => Clean(m.Groups["body"].Value)))
             {
-                var body = Clean(m.Groups["body"].Value);
                 if (body.Length > 0)
                 {
                     sb.AppendLine($"{label}: {body}");

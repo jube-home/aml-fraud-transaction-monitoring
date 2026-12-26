@@ -42,7 +42,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             var value = payload.ResponseElevation.Value;
 
-            if (!(value > 0))
+            if (value is not > 0)
             {
                 context.TraceLog($"response elevation is zero so no response elevation range applies.");
 

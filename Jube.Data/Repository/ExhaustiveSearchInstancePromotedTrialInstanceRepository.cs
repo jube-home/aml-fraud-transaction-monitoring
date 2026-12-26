@@ -50,13 +50,8 @@ namespace Jube.Data.Repository
         public async Task<(int InstanceId, bool Active)?> GetScopeAsync(int id, CancellationToken token = default)
         {
             var existing = await dbContext.ExhaustiveSearchInstancePromotedTrialInstance
-                .Where(d =>
-                    (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance
-                        .EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Deleted == 0 || d.Deleted == null)
-                    && (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
-                        || d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null))
+                .Where(d => (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Id == id)
+                .Where(d => (d.Deleted == 0 || d.Deleted == null) && (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0 || d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null))
                 .Select(d => new
                 {
                     d.Active,
@@ -72,13 +67,8 @@ namespace Jube.Data.Repository
         public async Task UpdateActiveAsync(int id, bool active, CancellationToken token = default)
         {
             var existing = await dbContext.ExhaustiveSearchInstancePromotedTrialInstance
-                .Where(d =>
-                    (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance
-                        .EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Deleted == 0 || d.Deleted == null)
-                    && (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
-                        || d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null))
+                .Where(d => (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Id == id)
+                .Where(d => (d.Deleted == 0 || d.Deleted == null) && (d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0 || d.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null))
                 .Select(d => new
                 {
                     d.Id,
@@ -121,10 +111,10 @@ namespace Jube.Data.Repository
                     .Select(d => (int?)d.Id)
                     .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
-                if (nextBest.HasValue)
+                if (nextBest is { } nextBestValue)
                 {
                     await dbContext.ExhaustiveSearchInstancePromotedTrialInstance
-                        .Where(d => d.Id == nextBest.Value)
+                        .Where(d => d.Id == nextBestValue)
                         .Set(s => s.Active, (byte)1)
                         .UpdateAsync(token).ConfigureAwait(false);
                 }
@@ -229,13 +219,8 @@ namespace Jube.Data.Repository
                 int exhaustiveSearchInstanceId, CancellationToken token = default)
         {
             return dbContext.ExhaustiveSearchInstancePromotedTrialInstance
-                .Where(w =>
-                    w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Id == exhaustiveSearchInstanceId
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
-                        || w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null)
-                    && (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance
-                        .EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
+                .Where(w => w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Id == exhaustiveSearchInstanceId && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0 || w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null) && (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
                 .OrderByDescending(o => o.Id)
                 .ToListAsync(token);
         }
@@ -249,7 +234,7 @@ namespace Jube.Data.Repository
                     && exhaustiveSearchInstanceTrialInstanceIds.Contains(
                         w.ExhaustiveSearchInstanceTrialInstanceId.Value)
                     && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => s.ExhaustiveSearchInstanceTrialInstanceId.Value)
+                .Select(s => (int)s.ExhaustiveSearchInstanceTrialInstanceId)
                 .Distinct()
                 .ToListAsync(token);
         }

@@ -437,7 +437,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                     {
                         var value = AdvancedAnalyticsExtensions.Recall([model], guid, Body());
 
-                        if (!(Math.Abs(value - expected) > 0.0001))
+                        if (Math.Abs(value - expected) is not > 0.0001)
                         {
                             continue;
                         }
@@ -450,7 +450,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                     catch (KeyNotFoundException)
                     {
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         lock (failures)
                         {

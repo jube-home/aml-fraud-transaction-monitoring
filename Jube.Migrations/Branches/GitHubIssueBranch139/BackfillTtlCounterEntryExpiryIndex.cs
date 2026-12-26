@@ -47,7 +47,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
                 {
                     BackfillKey(key.ToString());
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"BackfillTtlCounterEntryExpiryIndex: could not backfill key {key} for exception {ex}.");
                 }

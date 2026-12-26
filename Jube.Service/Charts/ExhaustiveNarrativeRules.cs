@@ -103,7 +103,7 @@ namespace Jube.Service.Charts
 
             var top = facts.Variables[0];
 
-            if (!(top.Sensitivity > 0))
+            if (top.Sensitivity is not > 0)
             {
                 return ["No single variable stands out as more important than the others to this model."];
             }

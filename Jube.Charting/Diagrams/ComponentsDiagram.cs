@@ -132,7 +132,7 @@ namespace Jube.Charting.Diagrams
                     throw new ChartSpecificationException(c.Name + ": needs one finite centroid value per feature.");
                 }
 
-                if (!(c.Size >= 0) || !double.IsFinite(c.Size))
+                if (c.Size is not >= 0 || !double.IsFinite(c.Size))
                 {
                     throw new ChartSpecificationException(c.Name + ": size must be finite and not negative.");
                 }
@@ -198,15 +198,7 @@ namespace Jube.Charting.Diagrams
                 const double baseline = scH - 34;
                 var ys = new LinearScale(0, 100, baseline, top);
 
-                foreach (var t in gridPercentages)
-                {
-                    w.Empty("line", ("class", "gl"), ("x1", Num.F(left)), ("y1", Num.F(ys.Map(t))),
-                        ("x2", Num.F(right)),
-                        ("y2", Num.F(ys.Map(t))));
-
-                    w.Element("text", t + "%", ("class", "kn end mid"), ("x", Num.F(left - 6)),
-                        ("y", Num.F(ys.Map(t))));
-                }
+                DrawGridLines(w, ys, left, right);
 
                 var band = (right - left) / count;
                 var barW = Math.Min(band * 0.62, 34);
@@ -265,26 +257,7 @@ namespace Jube.Charting.Diagrams
                     points.Add((cx, ys.Map(cumulative[i] * 100)));
                 }
 
-                foreach (var (x, y) in points)
-                {
-                    line.Line(x, y);
-                }
-
-                w.Empty("path", ("class", "ln s1 thin"), ("d", line.ToString()));
-
-                foreach (var (x, y) in points)
-                {
-                    w.Empty("circle", ("class", "mkr s1"), ("cx", Num.F(x)), ("cy", Num.F(y)), ("r", "3.5"));
-                }
-
-                w.Empty("line", ("class", "ax"), ("x1", Num.F(left)), ("y1", Num.F(baseline)), ("x2", Num.F(right)),
-                    ("y2", Num.F(baseline)));
-
-                w.Element("text", "Cumulative", ("class", "key"),
-                    ("x", Num.F(right - TextMetrics.Width("Cumulative", 11) - 4)), ("y", Num.F(top - 6)));
-
-                w.Empty("rect", ("class", "cl s1"), ("x", Num.F(right - TextMetrics.Width("Cumulative", 11) - 20)),
-                    ("y", Num.F(top - 15)), ("width", "10"), ("height", "3"));
+                DrawCumulativeLine(w, line, points, left, right, baseline, top);
 
                 var hx = scW + gap;
                 w.Element("text", "Loadings", ("class", "ph"), ("x", Num.F(hx)), ("y", "12"));
@@ -357,24 +330,67 @@ namespace Jube.Charting.Diagrams
                     return scene.End();
                 }
 
-                for (var j = 0; j < count; j++)
-                {
-                    scene.Rules(DiagramRules.ComponentBar(scene.K, j));
-                }
-
-                for (var r = 0; r < features.Count; r++)
-                {
-                    for (var j = 0; j < count; j++)
-                    {
-                        scene.Rules(DiagramRules.ComponentCell(scene.K, r, j));
-                    }
-                }
-
-                scene.Rules(DiagramRules.HcTransition(scene.K));
-                scene.Rules(DiagramRules.PcbTransition(scene.K));
+                AddRules(scene, count, features.Count);
 
                 return scene.End();
             });
+        }
+
+        private static void AddRules(Scene scene, int count, int featureCount)
+        {
+            for (var j = 0; j < count; j++)
+            {
+                scene.Rules(DiagramRules.ComponentBar(scene.K, j));
+            }
+
+            for (var r = 0; r < featureCount; r++)
+            {
+                for (var j = 0; j < count; j++)
+                {
+                    scene.Rules(DiagramRules.ComponentCell(scene.K, r, j));
+                }
+            }
+
+            scene.Rules(DiagramRules.HcTransition(scene.K));
+            scene.Rules(DiagramRules.PcbTransition(scene.K));
+        }
+
+        private static void DrawCumulativeLine(SvgWriter w, PathBuilder line, List<(double X, double Y)> points,
+            double left, double right, double baseline, double top)
+        {
+            foreach (var (x, y) in points)
+            {
+                line.Line(x, y);
+            }
+
+            w.Empty("path", ("class", "ln s1 thin"), ("d", line.ToString()));
+
+            foreach (var (x, y) in points)
+            {
+                w.Empty("circle", ("class", "mkr s1"), ("cx", Num.F(x)), ("cy", Num.F(y)), ("r", "3.5"));
+            }
+
+            w.Empty("line", ("class", "ax"), ("x1", Num.F(left)), ("y1", Num.F(baseline)), ("x2", Num.F(right)),
+                ("y2", Num.F(baseline)));
+
+            w.Element("text", "Cumulative", ("class", "key"),
+                ("x", Num.F(right - TextMetrics.Width("Cumulative", 11) - 4)), ("y", Num.F(top - 6)));
+
+            w.Empty("rect", ("class", "cl s1"), ("x", Num.F(right - TextMetrics.Width("Cumulative", 11) - 20)),
+                ("y", Num.F(top - 15)), ("width", "10"), ("height", "3"));
+        }
+
+        private static void DrawGridLines(SvgWriter w, LinearScale ys, double left, double right)
+        {
+            foreach (var t in gridPercentages)
+            {
+                w.Empty("line", ("class", "gl"), ("x1", Num.F(left)), ("y1", Num.F(ys.Map(t))),
+                    ("x2", Num.F(right)),
+                    ("y2", Num.F(ys.Map(t))));
+
+                w.Element("text", t + "%", ("class", "kn end mid"), ("x", Num.F(left - 6)),
+                    ("y", Num.F(ys.Map(t))));
+            }
         }
 
         private string RenderClusters(IReadOnlyList<int> features)

@@ -92,7 +92,7 @@ namespace Jube.Service.Query.ModelDrift
                         if (current.Count < options.MinimumSamples
                             || (source is (short)ModelDriftSource.ResponseElevation
                                     or (short)ModelDriftSource.ActivationRule
-                                && current.Concat(baseline).All(v => v == 0)))
+                                && current.Concat(baseline).All(v => v is 0)))
                         {
                             continue;
                         }

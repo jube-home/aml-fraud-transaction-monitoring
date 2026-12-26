@@ -67,13 +67,12 @@ namespace Jube.Service.Process
                     .StartAsync(token).ConfigureAwait(false);
             }
 
-            if (result.Redeployed > 0 || result.Suspended > 0 || result.Failed > 0)
+            var anyChange = result.Redeployed > 0 || result.Suspended > 0 || result.Failed > 0;
+
+            if (anyChange && log.IsInfoEnabled)
             {
-                if (log.IsInfoEnabled)
-                {
-                    log.Info($"ProcessCatalogue: checked {result.Checked}, redeployed {result.Redeployed}, " +
-                             $"suspended {result.Suspended}, failed {result.Failed}.");
-                }
+                log.Info($"ProcessCatalogue: checked {result.Checked}, redeployed {result.Redeployed}, " +
+                         $"suspended {result.Suspended}, failed {result.Failed}.");
             }
         }
 

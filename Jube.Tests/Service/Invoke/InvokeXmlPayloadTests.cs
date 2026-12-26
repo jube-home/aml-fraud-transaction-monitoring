@@ -391,7 +391,7 @@ namespace Jube.Test.Service.Invoke
         [Fact]
         public async Task AnExternalEntityPointingAtALocalFileIsRefusedAndNothingOfTheFileIsReturnedAsync()
         {
-            var marker = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".txt");
+            var marker = System.IO.Path.Join(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".txt");
             var secret = "SECRET-" + Guid.NewGuid().ToString("N");
             await System.IO.File.WriteAllTextAsync(marker, secret);
 

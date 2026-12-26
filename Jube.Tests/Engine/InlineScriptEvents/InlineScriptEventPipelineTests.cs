@@ -87,9 +87,11 @@ namespace Jube.Test.Engine.InlineScriptEvents
             return model;
         }
 
-        private static Task<Context> InvokeAsync(EntityAnalysisModel model, string body = Body)
+        private static async Task<Context> InvokeAsync(EntityAnalysisModel model, string body = Body)
         {
-            return Invoke.InvokeAsync(model, new MemoryStream(Encoding.UTF8.GetBytes(body)));
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
+
+            return await Invoke.InvokeAsync(model, stream);
         }
 
         [Fact]

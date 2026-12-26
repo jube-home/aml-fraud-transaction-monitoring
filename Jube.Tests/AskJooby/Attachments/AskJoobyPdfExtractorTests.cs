@@ -57,7 +57,7 @@ namespace Jube.Test.AskJooby.Attachments
 
         private static byte[] Document(Action<PdfDocumentBuilder, PdfDocumentBuilder.AddedFont> build)
         {
-            var builder = new PdfDocumentBuilder();
+            using var builder = new PdfDocumentBuilder();
             var font = builder.AddStandard14Font(Standard14Font.Helvetica);
             build(builder, font);
 

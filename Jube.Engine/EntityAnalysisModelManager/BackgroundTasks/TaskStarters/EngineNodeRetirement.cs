@@ -37,7 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         $"EngineNodeRetirement: instance {instance} stopped cleanly and retired {retired} heartbeat rows.");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"EngineNodeRetirement: instance {instance} could not retire its heartbeat rows {ex}");
             }

@@ -153,7 +153,7 @@ namespace Jube.App.Endpoints.VersionHistory
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"{httpContext.Request.Path}: 500 user={user}", e);
 

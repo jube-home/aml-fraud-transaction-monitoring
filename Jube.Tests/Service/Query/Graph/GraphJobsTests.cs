@@ -350,8 +350,8 @@ namespace Jube.Test.Service.Query.Graph
             try
             {
                 await TransientStep.OpenAsync(blocker);
-                await new NpgsqlCommand($"begin; insert into \"{table}\" (\"KeyValueInteger\") values (1)", blocker)
-                    .ExecuteNonQueryAsync();
+                await using var begin = new NpgsqlCommand($"begin; insert into \"{table}\" (\"KeyValueInteger\") values (1)", blocker);
+                await begin.ExecuteNonQueryAsync();
 
                 var job = new GraphArchiveKeyIndexJob(connectionString, null, log, 1, index, table);
                 var running = job.RunOnceAsync();
@@ -368,7 +368,8 @@ namespace Jube.Test.Service.Query.Graph
                                                   e.Message.Contains("1 s"),
                     "the Warn names the index and the timeout");
 
-                await new NpgsqlCommand("commit", blocker).ExecuteNonQueryAsync();
+                await using var commit = new NpgsqlCommand("commit", blocker);
+                await commit.ExecuteNonQueryAsync();
 
                 var result = await running;
 
@@ -384,14 +385,15 @@ namespace Jube.Test.Service.Query.Graph
                 await using var attempt = new NpgsqlCommand("select pg_try_advisory_lock(@key)", other);
                 attempt.Parameters.AddWithValue("key", GraphArchiveKeyIndexJob.AdvisoryLock);
                 (await attempt.ExecuteScalarAsync()).Should().Be(true, "the advisory lock was released in finally");
-                await new NpgsqlCommand($"select pg_advisory_unlock({GraphArchiveKeyIndexJob.AdvisoryLock})", other)
-                    .ExecuteNonQueryAsync();
+                await using var unlock = new NpgsqlCommand($"select pg_advisory_unlock({GraphArchiveKeyIndexJob.AdvisoryLock})", other);
+                await unlock.ExecuteNonQueryAsync();
             }
             finally
             {
                 if (blocker.State == System.Data.ConnectionState.Open)
                 {
-                    await new NpgsqlCommand("rollback", blocker).ExecuteNonQueryAsync();
+                    await using var rollback = new NpgsqlCommand("rollback", blocker);
+                    await rollback.ExecuteNonQueryAsync();
                 }
 
                 await dbContext.ExecuteAsync($"drop table if exists \"{table}\"");

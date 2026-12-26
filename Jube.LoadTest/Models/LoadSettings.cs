@@ -52,5 +52,8 @@ namespace Jube.LoadTest.Models
         public bool SampleHostStats { get; init; } = true;
         public string? PostgresConnectionString { get; init; }
         public string? RespConnectionString { get; init; }
+        public long TxnOffset { get; init; }
+        public string? Label { get; init; }
+        public string Phase { get; init; } = "";
     }
 }

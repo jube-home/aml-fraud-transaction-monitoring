@@ -210,35 +210,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 MultivariateLimits.MaximumIterations);
 
             var prepared = standardise ? ClusteringTools.Standardised(data) : data;
-            var columns = prepared[0].Length;
-            var lows = new double[columns];
-            var highs = new double[columns];
-
-            for (var j = 0; j < columns; j++)
-            {
-                lows[j] = prepared.Min(r => r[j]);
-                highs[j] = prepared.Max(r => r[j]);
-            }
-
-            var references = new List<double[][]>();
-
-            for (var b = 0; b < referenceSets; b++)
-            {
-                var random = new Random(unchecked(seed * 7919 + b * 104729 + 17));
-                var sample = new double[prepared.Length][];
-
-                for (var i = 0; i < sample.Length; i++)
-                {
-                    sample[i] = new double[columns];
-
-                    for (var j = 0; j < columns; j++)
-                    {
-                        sample[i][j] = lows[j] + random.NextDouble() * (highs[j] - lows[j]);
-                    }
-                }
-
-                references.Add(sample);
-            }
+            var references = BuildReferenceSets(prepared, referenceSets, seed);
 
             var table = new List<GapStatisticRow>();
 
@@ -262,7 +234,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             for (var i = 0; i < table.Count - 1; i++)
             {
-                if (!(table[i].Gap >= table[i + 1].Gap - table[i + 1].StandardError))
+                if ((table[i].Gap >= table[i + 1].Gap - table[i + 1].StandardError) is false)
                 {
                     continue;
                 }
@@ -412,8 +384,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             return new ClusterAgreementResult(
                 a.Length,
                 (both + neither) / total,
-                maximum - expected == 0 ? 1.0 : (both - expected) / (maximum - expected),
-                both + onlyA + onlyB == 0 ? 1.0 : both / (both + onlyA + onlyB),
+                maximum - expected is 0 ? 1.0 : (both - expected) / (maximum - expected),
+                both + onlyA + onlyB is 0 ? 1.0 : both / (both + onlyA + onlyB),
                 distinctA.Length,
                 distinctB.Length);
 
@@ -421,6 +393,41 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             {
                 return (double)n * (n - 1) / 2.0;
             }
+        }
+
+        private static List<double[][]> BuildReferenceSets(double[][] prepared, int referenceSets, int seed)
+        {
+            var columns = prepared[0].Length;
+            var lows = new double[columns];
+            var highs = new double[columns];
+
+            for (var j = 0; j < columns; j++)
+            {
+                lows[j] = prepared.Min(r => r[j]);
+                highs[j] = prepared.Max(r => r[j]);
+            }
+
+            var references = new List<double[][]>();
+
+            for (var b = 0; b < referenceSets; b++)
+            {
+                var random = new Random(unchecked(seed * 7919 + b * 104729 + 17));
+                var sample = new double[prepared.Length][];
+
+                for (var i = 0; i < sample.Length; i++)
+                {
+                    sample[i] = new double[columns];
+
+                    for (var j = 0; j < columns; j++)
+                    {
+                        sample[i][j] = lows[j] + random.NextDouble() * (highs[j] - lows[j]);
+                    }
+                }
+
+                references.Add(sample);
+            }
+
+            return references;
         }
 
         private static (int[] Mapped, int[] Distinct) Prepare(double[][] data, int[] labels, int maximumRows,
@@ -483,7 +490,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 var y = (table[i].Inertia - lowest) / (highest - lowest);
                 var gap = 1.0 - x - y;
 
-                if (!(gap > bestGap))
+                if ((gap > bestGap) is false)
                 {
                     continue;
                 }

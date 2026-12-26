@@ -84,16 +84,34 @@ open(target, "w").write(text)
 PY
 chmod -R a+rwX "$work"
 
-# -port is fixed and below the ephemeral range: ZAP's add-on downloads otherwise race it for a random port. Not
-# 8090, which the process engine of the stack publishes.
+# The proxy port is taken from 8765 upward, below the ephemeral range, because ZAP's add-on downloads otherwise race a
+# random port, and the first free one is used because a workstation can have something of its own on 8765. Not 8090,
+# which the process engine of the stack publishes. A bind that still loses the race is tried again on the next port.
+# zap.sh sizes its heap at a quarter of /proc/meminfo, which is the runner's memory on a runner and the whole
+# machine's inside a pinned container, so the heap is stated from the pin and the pass gets what a runner gives it.
 echo "ZAP pass $pass: plan $plan, policy $policy, $(wc -l < "$work/operations.tsv" 2>/dev/null || echo 0) operations, $threads threads, rule ceiling ${rule_minutes}m, scan ceiling ${scan_minutes}m"
 status=0
-docker run --rm --network=host -v "$work":/zap/wrk:rw "$image" bash -c '
-  zap.sh -cmd -port 8765 \
+pin=()
+heap=()
+[[ -z ${CI_MEMORY:-} ]] || pin=(--memory "$CI_MEMORY" --memory-swap "$CI_MEMORY")
+[[ -z ${CI_MEMORY:-} ]] || heap=("-Xmx$(( ${CI_MEMORY%G} * 1024 / 4 ))m")
+[[ -z ${CI_CPUSET:-} ]] || pin+=(--label "jube.ci.job=${CI_JOB:-}")
+port=8765
+for attempt in 1 2 3 4; do
+  while (exec 3<> "/dev/tcp/127.0.0.1/$port") 2>/dev/null; do port=$(( port + 1 )); done
+  docker rm -f "jube-zap-scan-$pass" >/dev/null 2>&1 || true
+  status=0
+  docker run --rm ${CI_CPUSET:+--cpuset-cpus "$CI_CPUSET"} ${pin[@]+"${pin[@]}"} --name "jube-zap-scan-$pass" --network=host -v "$work":/zap/wrk:rw "$image" bash -c '
+  port=$1; shift
+  zap.sh "$@" -cmd -port "$port" \
     -addoninstall ascanrulesAlpha -addoninstall ascanrulesBeta -addoninstall pscanrulesAlpha -addoninstall pscanrulesBeta \
     -autorun /zap/wrk/plan.yaml; status=$?
   cp /home/zap/.ZAP/zap.log /zap/wrk/zap-internal.log 2>/dev/null
-  exit $status' < /dev/null > "$work/zap.log" 2>&1 || status=$?
+  exit $status' _ "$port" ${heap[@]+"${heap[@]}"} < /dev/null > "$work/zap.log" 2>&1 || status=$?
+  grep -aq "Failed to start the main proxy" "$work/zap.log" || break
+  echo "ZAP pass $pass: port $port was taken, trying the next"
+  port=$(( port + 1 ))
+done
 # The log as kept: ZAP's output and the warnings and errors of its own log, without the lines that echo each plan
 # value back (the scan identity's secrets among them). "Shutting down ZAP due to High Level Insight" is ZAP giving
 # up by itself, which it does when sign-in keeps failing or the application stops answering.

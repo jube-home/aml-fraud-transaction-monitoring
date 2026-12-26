@@ -283,8 +283,7 @@ namespace Jube.Test.Exhaustive
                 TestLog.NoOp, ConnectionString);
 
             data.Should().HaveCount(10000);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            outputs.Should().HaveCount(10000).And.OnlyContain(o => o == 1);
+            outputs.Should().HaveCount(10000).And.OnlyContain(o => o.Equals(1));
         }
 
         [Fact]
@@ -324,8 +323,7 @@ namespace Jube.Test.Exhaustive
             positives.Select(r => r[0]).Should().Equal(Enumerable.Range(22, 9).Select(i => (double)i));
             negatives.Select(r => r[0]).Intersect(positives.Select(r => r[0])).Should().BeEmpty();
             negatives.Length.Should().Be(21);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            labels.Should().OnlyContain(l => l == 1);
+            labels.Should().OnlyContain(l => l.Equals(1));
         }
 
         [Fact]
@@ -407,7 +405,7 @@ namespace Jube.Test.Exhaustive
 
             variables.Should().HaveCount(26);
             negatives.Should().HaveCount(5);
-            negatives.Should().OnlyContain(r => r[0] == 0);
+            negatives.Should().OnlyContain(r => r[0].Equals(0));
         }
 
         [Fact]

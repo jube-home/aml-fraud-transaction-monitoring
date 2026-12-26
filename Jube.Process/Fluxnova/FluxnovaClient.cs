@@ -30,10 +30,10 @@ namespace Jube.Process.Fluxnova
             return SendAsync(HttpMethod.Get, path, null, token, timeout);
         }
 
-        public Task<JToken?> SendAsync(
+        public async Task<JToken?> SendAsync(
             HttpMethod method, string path, JToken? body, CancellationToken token, TimeSpan? timeout = null)
         {
-            var request = new HttpRequestMessage(method, new Uri(options.NormalisedBaseUri, path));
+            using var request = new HttpRequestMessage(method, new Uri(options.NormalisedBaseUri, path));
 
             if (body is not null)
             {
@@ -41,18 +41,18 @@ namespace Jube.Process.Fluxnova
                     "application/json");
             }
 
-            return ExecuteAsync(request, timeout ?? options.RequestTimeout, token);
+            return await ExecuteAsync(request, timeout ?? options.RequestTimeout, token).ConfigureAwait(false);
         }
 
-        public Task<JToken?> SendMultipartAsync(
+        public async Task<JToken?> SendMultipartAsync(
             string path, MultipartFormDataContent content, CancellationToken token)
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, new Uri(options.NormalisedBaseUri, path))
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(options.NormalisedBaseUri, path))
             {
                 Content = content
             };
 
-            return ExecuteAsync(request, options.RequestTimeout, token);
+            return await ExecuteAsync(request, options.RequestTimeout, token).ConfigureAwait(false);
         }
 
         private async Task<JToken?> ExecuteAsync(

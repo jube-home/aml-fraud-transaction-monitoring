@@ -28,10 +28,19 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         public static bool Valid(double? limitKmh, double? minimumKilometres)
         {
-            return (limitKmh is null ||
-                    (double.IsFinite(limitKmh.Value) && limitKmh.Value is >= 1 and <= MaximumLimitKmh))
-                   && (minimumKilometres is null || (double.IsFinite(minimumKilometres.Value)
-                                                     && minimumKilometres.Value is >= 0 and <= MaximumKilometres));
+            return LimitValid(limitKmh) && MinimumValid(minimumKilometres);
+        }
+
+        private static bool LimitValid(double? limitKmh)
+        {
+            return limitKmh is null ||
+                   (double.IsFinite(limitKmh.Value) && limitKmh.Value is >= 1 and <= MaximumLimitKmh);
+        }
+
+        private static bool MinimumValid(double? minimumKilometres)
+        {
+            return minimumKilometres is null || (double.IsFinite(minimumKilometres.Value)
+                                                 && minimumKilometres.Value is >= 0 and <= MaximumKilometres);
         }
 
         public static double Kilometres(double fromLatitude, double fromLongitude, double toLatitude,
@@ -54,7 +63,7 @@ namespace Jube.Service.Query.CaseKeyJournal
         public static bool Located(double? latitude, double? longitude)
         {
             return latitude is { } lat && longitude is { } lon && double.IsFinite(lat) && double.IsFinite(lon)
-                   && Math.Abs(lat) <= 90 && Math.Abs(lon) <= 180 && !(lat == 0 && lon == 0);
+                   && Math.Abs(lat) <= 90 && Math.Abs(lon) <= 180 && !(lat is 0 && lon is 0);
         }
 
         public static CaseKeyJournalTravelSummaryDto Summarise(IEnumerable<JournalTravelPoint> points,

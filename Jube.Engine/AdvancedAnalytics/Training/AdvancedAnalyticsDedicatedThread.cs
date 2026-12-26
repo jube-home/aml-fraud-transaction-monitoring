@@ -42,7 +42,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                         ? ex.CancellationToken
                         : token);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     completion.SetException(ex);
                 }

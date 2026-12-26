@@ -74,7 +74,7 @@ namespace Jube.TaskCancellation.TaskHelper
 
                 return BuildResult(taskType, sw, startBytes, false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error($"TaskHelper: {taskType} faulted after {sw.Elapsed.TotalMilliseconds:F1}ms, as {ex}.");
 

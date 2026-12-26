@@ -183,12 +183,12 @@ namespace Jube.Test.ConnectionLeak
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
 
-            var jobs = Path.Combine(directory.Required().FullName, "Jube.Service", "Query", "Graph", "Jobs");
+            var jobs = Path.Join(directory.Required().FullName, "Jube.Service", "Query", "Graph", "Jobs");
             var calls = new List<string>();
 
             foreach (var path in Directory.EnumerateFiles(jobs, "*.cs")

@@ -20,7 +20,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
     {
         public static double TwoSidedTp(double t, double degreesOfFreedom)
         {
-            if (double.IsNaN(t) || !(degreesOfFreedom > 0))
+            if (double.IsNaN(t) || degreesOfFreedom is not > 0)
             {
                 return double.NaN;
             }
@@ -40,7 +40,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double FUpperTail(double f, double numeratorDegrees, double denominatorDegrees)
         {
-            if (double.IsNaN(f) || !(numeratorDegrees >= 1) || !(denominatorDegrees >= 1))
+            if (double.IsNaN(f) || numeratorDegrees is not >= 1 || denominatorDegrees is not >= 1)
             {
                 return double.NaN;
             }
@@ -61,7 +61,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double ChiSquareUpperTail(double statistic, double degreesOfFreedom)
         {
-            if (double.IsNaN(statistic) || !(degreesOfFreedom >= 1))
+            if (double.IsNaN(statistic) || degreesOfFreedom is not >= 1)
             {
                 return double.NaN;
             }

@@ -40,7 +40,7 @@ namespace Jube.Test.Svirfd
 
         private static void RoundTrip(string attribution)
         {
-            using var fixture = File.OpenRead(Path.Combine(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
+            using var fixture = File.OpenRead(Path.Join(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
             var snapshot = FeedCodec.FromDto(SnapshotReader.Read(fixture));
             using var output = new MemoryStream();
             using var spool = new MemoryStream();

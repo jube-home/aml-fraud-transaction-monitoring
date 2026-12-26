@@ -49,12 +49,9 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             var taken = new HashSet<string>(fields.Select(f => f.Name), StringComparer.Ordinal);
 
-            if (model is not null && !string.IsNullOrEmpty(model.EntryName))
+            if (model is not null && !string.IsNullOrEmpty(model.EntryName) && taken.Add(model.EntryName))
             {
-                if (taken.Add(model.EntryName))
-                {
-                    fields.Add(ArchiveKeyField.ForEntryKey(model.Guid, model.EntryName));
-                }
+                fields.Add(ArchiveKeyField.ForEntryKey(model.Guid, model.EntryName));
             }
 
             if (model is not null && !string.IsNullOrEmpty(model.ReferenceDateName))

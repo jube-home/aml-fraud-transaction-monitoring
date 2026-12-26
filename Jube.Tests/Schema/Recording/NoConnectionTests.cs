@@ -104,7 +104,7 @@ namespace Jube.Test.Schema.Recording
         [Fact]
         public void TheDetectorSeesARealConnectionAttemptOnTheSameThread()
         {
-            var closed = new TcpListener(IPAddress.Loopback, 0);
+            using var closed = new TcpListener(IPAddress.Loopback, 0);
 
             closed.Start();
 

@@ -97,29 +97,29 @@ namespace Jube.Data.Query.GetEntityAnalysisModelTaskPerformanceCounterListQuery
             var query = dbContext.EntityAnalysisModelTaskPerformanceCounter
                 .Where(w => includeAllTenants || w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId);
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.CreatedDate >= from.Value);
+                query = query.Where(w => w.CreatedDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.CreatedDate <= to.Value);
+                query = query.Where(w => w.CreatedDate <= toValue);
             }
 
-            if (directionId.HasValue)
+            if (directionId is { } directionIdValue)
             {
-                query = query.Where(w => w.DirectionId == directionId.Value);
+                query = query.Where(w => w.DirectionId == directionIdValue);
             }
 
-            if (taskTypeId.HasValue)
+            if (taskTypeId is { } taskTypeIdValue)
             {
-                query = query.Where(w => w.TaskTypeId == taskTypeId.Value);
+                query = query.Where(w => w.TaskTypeId == taskTypeIdValue);
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

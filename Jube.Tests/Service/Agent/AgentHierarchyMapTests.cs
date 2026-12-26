@@ -28,7 +28,7 @@ namespace Jube.Test.Service.Agent
         private const string Regenerate =
             "build Jube.App, or run it with --agent-hierarchy-map, and commit the result";
 
-        private static string MapPath => Path.Combine(AgentDocuments.Directory, "agent-hierarchy.json");
+        private static string MapPath => Path.Join(AgentDocuments.Directory, "agent-hierarchy.json");
 
         private static JObject Map()
         {

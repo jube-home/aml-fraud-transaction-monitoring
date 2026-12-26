@@ -137,16 +137,43 @@ namespace Jube.Analytics.Anomaly
                 volume[l] = CountAtLeast(uniform, u) / (double)uniform.Length;
             }
 
+            var tMax = FindTMax(mass, volume);
+
+            const int steps = 100;
+            var emArea = 0d;
+
+            for (var s = 0; s < steps; s++)
+            {
+                var t = tMax * (s + 0.5) / steps;
+                var value = MaxMassGap(mass, volume, t);
+
+                emArea += value * tMax / steps;
+            }
+
+            var mvArea = MinVolumeArea(mass, volume);
+
+            return (emArea, mvArea);
+        }
+
+        private static double MaxMassGap(double[] mass, double[] volume, double t)
+        {
+            var value = 0d;
+
+            for (var l = 0; l < mass.Length; l++)
+            {
+                value = Math.Max(value, mass[l] - t * volume[l]);
+            }
+
+            return value;
+        }
+
+        private static double FindTMax(double[] mass, double[] volume)
+        {
             var tMax = 0d;
 
-            for (var t = 0d; t <= 1000d; t = t == 0d ? 0.001 : t * 1.1)
+            for (var t = 0d; t <= 1000d; t = t is 0d ? 0.001 : t * 1.1)
             {
-                var value = 0d;
-
-                for (var l = 0; l < levels; l++)
-                {
-                    value = Math.Max(value, mass[l] - t * volume[l]);
-                }
+                var value = MaxMassGap(mass, volume, t);
 
                 tMax = t;
 
@@ -156,22 +183,11 @@ namespace Jube.Analytics.Anomaly
                 }
             }
 
-            const int steps = 100;
-            var emArea = 0d;
+            return tMax;
+        }
 
-            for (var s = 0; s < steps; s++)
-            {
-                var t = tMax * (s + 0.5) / steps;
-                var value = 0d;
-
-                for (var l = 0; l < levels; l++)
-                {
-                    value = Math.Max(value, mass[l] - t * volume[l]);
-                }
-
-                emArea += value * tMax / steps;
-            }
-
+        private static double MinVolumeArea(double[] mass, double[] volume)
+        {
             var mvArea = 0d;
             const int alphaSteps = 50;
 
@@ -180,7 +196,7 @@ namespace Jube.Analytics.Anomaly
                 var alpha = 0.9 + 0.099 * (s + 0.5) / alphaSteps;
                 var best = 1d;
 
-                for (var l = 0; l < levels; l++)
+                for (var l = 0; l < mass.Length; l++)
                 {
                     if (mass[l] >= alpha)
                     {
@@ -191,7 +207,7 @@ namespace Jube.Analytics.Anomaly
                 mvArea += best * 0.099 / alphaSteps;
             }
 
-            return (emArea, mvArea);
+            return mvArea;
         }
 
         private static void Rank(List<Evaluation> evaluations, Func<Evaluation, double?> value, bool higherIsBetter)

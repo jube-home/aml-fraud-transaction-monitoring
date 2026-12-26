@@ -109,7 +109,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation ManageCountersAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"ManageCountersAsync: has produced an error {ex}");
             }
@@ -428,6 +428,33 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
 
+                    var minModelResponseTime =
+                        Interlocked.Exchange(ref value.Counters.MinModelResponseTime, long.MaxValue);
+                    var maxModelResponseTime =
+                        Interlocked.Exchange(ref value.Counters.MaxModelResponseTime, long.MinValue);
+                    var modelInvoke = Interlocked.Exchange(ref value.Counters.ModelInvokeCounter, 0);
+                    var gatewayMatch = Interlocked.Exchange(ref value.Counters.ModelInvokeGatewayCounter, 0);
+                    var responseElevation =
+                        Interlocked.Exchange(ref value.Counters.ModelResponseElevationCounter, 0);
+                    var responseElevationSum =
+                        Interlocked.Exchange(ref value.Counters.ModelResponseElevationSum, 0);
+                    var responseElevationValueLimit =
+                        Interlocked.Exchange(ref value.Counters.ResponseElevationValueLimitCounter, 0);
+                    var responseElevationValueGatewayLimit =
+                        Interlocked.Exchange(ref value.Counters.ResponseElevationValueGatewayLimitCounter, 0);
+                    var responseElevationLimit =
+                        Interlocked.Exchange(ref value.Counters.ResponseElevationFrequencyLimitCounter, 0);
+                    var modelTotalResponseTime =
+                        Interlocked.Exchange(ref value.Counters.ModelTotalResponseTime, 0);
+                    var implicitAsyncInvoke =
+                        Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncInvokeCounter, 0);
+                    var implicitAsyncTimeout =
+                        Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncTimeoutCounter, 0);
+                    var implicitAsyncCompletedAfterTimeout =
+                        Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter, 0);
+                    var implicitAsyncFaultedAfterTimeout =
+                        Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter, 0);
+
                     try
                     {
                         try
@@ -440,44 +467,34 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                     $"Counter Management: Model {key} Has opened a database connection to invoke Insert_Entity_Analysis_Models_Processing_Counters.");
                             }
 
-                            var minModelResponseTime =
-                                Interlocked.Exchange(ref value.Counters.MinModelResponseTime, long.MaxValue);
-
-                            var maxModelResponseTime =
-                                Interlocked.Exchange(ref value.Counters.MaxModelResponseTime, long.MinValue);
-
                             var model = new EntityAnalysisModelProcessingCounter
                             {
-                                ModelInvoke = value.Counters.ModelInvokeCounter,
-                                GatewayMatch = value.Counters.ModelInvokeGatewayCounter,
-                                ResponseElevation = value.Counters.ModelResponseElevationCounter,
-                                ResponseElevationSum =
-                                    Interlocked.Exchange(ref value.Counters.ModelResponseElevationSum, 0),
-                                ResponseElevationValueLimit = value.Counters.ResponseElevationValueLimitCounter,
-                                ResponseElevationValueGatewayLimit =
-                                    value.Counters.ResponseElevationValueGatewayLimitCounter,
-                                ResponseElevationLimit = value.Counters.ResponseElevationFrequencyLimitCounter,
-                                ModelTotalResponseTime = value.Counters.ModelTotalResponseTime,
+                                ModelInvoke = modelInvoke,
+                                GatewayMatch = gatewayMatch,
+                                ResponseElevation = responseElevation,
+                                ResponseElevationSum = responseElevationSum,
+                                ResponseElevationValueLimit = responseElevationValueLimit,
+                                ResponseElevationValueGatewayLimit = responseElevationValueGatewayLimit,
+                                ResponseElevationLimit = responseElevationLimit,
+                                ModelTotalResponseTime = modelTotalResponseTime,
                                 MinResponseTimeMicroseconds =
-                                    value.Counters.ModelInvokeCounter > 0 ? minModelResponseTime : null,
+                                    modelInvoke > 0 ? minModelResponseTime : null,
                                 MaxResponseTimeMicroseconds =
-                                    value.Counters.ModelInvokeCounter > 0 ? maxModelResponseTime : null,
+                                    modelInvoke > 0 ? maxModelResponseTime : null,
                                 ActivationWatcher = value.Counters.ActivationWatcherCount,
                                 EntityAnalysisModelGuid = value.Instance.Guid,
                                 CreatedDate = DateTime.UtcNow,
                                 Instance = Dns.GetHostName(),
-                                ImplicitAsyncInvoke = value.Counters.ModelImplicitAsyncInvokeCounter,
-                                ImplicitAsyncTimeout = value.Counters.ModelImplicitAsyncTimeoutCounter,
-                                ImplicitAsyncCompletedAfterTimeout =
-                                    value.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter,
-                                ImplicitAsyncFaultedAfterTimeout =
-                                    value.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter
+                                ImplicitAsyncInvoke = implicitAsyncInvoke,
+                                ImplicitAsyncTimeout = implicitAsyncTimeout,
+                                ImplicitAsyncCompletedAfterTimeout = implicitAsyncCompletedAfterTimeout,
+                                ImplicitAsyncFaultedAfterTimeout = implicitAsyncFaultedAfterTimeout
                             };
 
                             if (context.Services.Log.IsDebugEnabled)
                             {
                                 context.Services.Log.Debug(
-                                    $"Counter Management: Model {key} Has built command for Insert_Entity_Analysis_Models_Processing_Counters with Model_Invoke_Counter {value.Counters.ModelInvokeCounter},Gateway_Match_Counter {value.Counters.ModelInvokeGatewayCounter},Response_Elevation_Counter {value.Counters.ModelResponseElevationCounter},Response_Elevation_Value_Limit_Counter {value.Counters.ResponseElevationValueLimitCounter},Response_Elevation_Frequency_Limit_Counter {value.Counters.ResponseElevationFrequencyLimitCounter},{value.Instance.Id}.");
+                                    $"Counter Management: Model {key} Has built command for Insert_Entity_Analysis_Models_Processing_Counters with Model_Invoke_Counter {modelInvoke},Gateway_Match_Counter {gatewayMatch},Response_Elevation_Counter {responseElevation},Response_Elevation_Value_Limit_Counter {responseElevationValueLimit},Response_Elevation_Frequency_Limit_Counter {responseElevationLimit},{value.Instance.Id}.");
                             }
 
                             await repository.InsertAsync(model, token).ConfigureAwait(false);
@@ -492,6 +509,49 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         {
                             context.Services.Log.Error(
                                 $"Counter Management: Model {key} There was an error invoking Insert_Entity_Analysis_Models_Processing_Counters as {ex}.");
+
+                            Interlocked.Add(ref value.Counters.ModelInvokeCounter, modelInvoke);
+                            Interlocked.Add(ref value.Counters.ModelInvokeGatewayCounter, gatewayMatch);
+                            Interlocked.Add(ref value.Counters.ModelResponseElevationCounter, responseElevation);
+                            Interlocked.Add(ref value.Counters.ResponseElevationValueLimitCounter,
+                                responseElevationValueLimit);
+                            Interlocked.Add(ref value.Counters.ResponseElevationValueGatewayLimitCounter,
+                                responseElevationValueGatewayLimit);
+                            Interlocked.Add(ref value.Counters.ResponseElevationFrequencyLimitCounter,
+                                responseElevationLimit);
+                            Interlocked.Add(ref value.Counters.ModelTotalResponseTime, modelTotalResponseTime);
+                            Interlocked.Add(ref value.Counters.ModelImplicitAsyncInvokeCounter, implicitAsyncInvoke);
+                            Interlocked.Add(ref value.Counters.ModelImplicitAsyncTimeoutCounter,
+                                implicitAsyncTimeout);
+                            Interlocked.Add(ref value.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter,
+                                implicitAsyncCompletedAfterTimeout);
+                            Interlocked.Add(ref value.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter,
+                                implicitAsyncFaultedAfterTimeout);
+
+                            double observedSum;
+                            do
+                            {
+                                observedSum = Volatile.Read(ref value.Counters.ModelResponseElevationSum);
+                            } while (BitConverter.DoubleToInt64Bits(
+                                         Interlocked.CompareExchange(ref value.Counters.ModelResponseElevationSum,
+                                             observedSum + responseElevationSum, observedSum)) !=
+                                     BitConverter.DoubleToInt64Bits(observedSum));
+
+                            long observedMin;
+                            do
+                            {
+                                observedMin = Volatile.Read(ref value.Counters.MinModelResponseTime);
+                            } while (minModelResponseTime < observedMin &&
+                                     Interlocked.CompareExchange(ref value.Counters.MinModelResponseTime,
+                                         minModelResponseTime, observedMin) != observedMin);
+
+                            long observedMax;
+                            do
+                            {
+                                observedMax = Volatile.Read(ref value.Counters.MaxModelResponseTime);
+                            } while (maxModelResponseTime > observedMax &&
+                                     Interlocked.CompareExchange(ref value.Counters.MaxModelResponseTime,
+                                         maxModelResponseTime, observedMax) != observedMax);
                         }
 
                         await FlushStagePerformanceCountersAsync(dbContext, value, key, token).ConfigureAwait(false);
@@ -520,18 +580,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     }
 
                     Interlocked.Exchange(ref value.Counters.ResponseElevationCount, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelInvokeCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelInvokeGatewayCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelResponseElevationCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelTotalResponseTime, 0);
-                    Interlocked.Exchange(ref value.Counters.ResponseElevationValueLimitCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ResponseElevationFrequencyLimitCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ResponseElevationValueGatewayLimitCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ActivationWatcherCount, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncInvokeCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncTimeoutCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter, 0);
-                    Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter, 0);
 
                     if (context.Services.Log.IsDebugEnabled)
                     {

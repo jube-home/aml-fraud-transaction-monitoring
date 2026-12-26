@@ -69,12 +69,8 @@ namespace Jube.Data.Repository
             int exhaustiveSearchInstanceId, CancellationToken token = default)
         {
             return dbContext.ExhaustiveSearchInstanceTrialInstance
-                .Where(w =>
-                    w.ExhaustiveSearchInstanceId == exhaustiveSearchInstanceId
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.ExhaustiveSearchInstance.Deleted == 0 || w.ExhaustiveSearchInstance.Deleted == null)
-                    && (w.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                        || !tenantRegistryId.HasValue))
+                .Where(w => w.ExhaustiveSearchInstanceId == exhaustiveSearchInstanceId && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => (w.ExhaustiveSearchInstance.Deleted == 0 || w.ExhaustiveSearchInstance.Deleted == null) && (w.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
                 .OrderByDescending(o => o.Id)
                 .ToListAsync(token);
         }
@@ -82,12 +78,8 @@ namespace Jube.Data.Repository
         public Task<ExhaustiveSearchInstanceTrialInstance> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.ExhaustiveSearchInstanceTrialInstance
-                .Where(w =>
-                    w.Id == id
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.ExhaustiveSearchInstance.Deleted == 0 || w.ExhaustiveSearchInstance.Deleted == null)
-                    && (w.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                        || !tenantRegistryId.HasValue))
+                .Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => (w.ExhaustiveSearchInstance.Deleted == 0 || w.ExhaustiveSearchInstance.Deleted == null) && (w.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
                 .FirstOrDefaultAsync(token);
         }
 

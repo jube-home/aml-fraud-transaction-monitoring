@@ -31,11 +31,11 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
 
             var scheduledTenants = dbContext.EntityAnalysisModelSynchronisationSchedule
                 .Where(w => w.TenantRegistryId != null)
-                .Select(s => s.TenantRegistryId.Value);
+                .Select(s => (int)s.TenantRegistryId);
 
             var modelTenants = dbContext.EntityAnalysisModel
                 .Where(w => w.TenantRegistryId != null && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => s.TenantRegistryId.Value);
+                .Select(s => (int)s.TenantRegistryId);
 
             var scheduled = await dbContext.TenantRegistry
                 .Where(w => w.Active == 1 && (w.Deleted == 0 || w.Deleted == null)
@@ -54,7 +54,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
                           && (e.SynchronisedDate == null || s.ScheduleDate > e.SynchronisedDate)
                     select new
                     {
-                        TenantRegistryId = s.TenantRegistryId.Value,
+                        TenantRegistryId = (int)s.TenantRegistryId,
                         s.EntityAnalysisModelId
                     })
                 .ToListAsync(token).ConfigureAwait(false);

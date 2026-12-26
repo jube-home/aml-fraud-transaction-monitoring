@@ -29,7 +29,8 @@ namespace Jube.Service.Repository.Preservation
         int UploadChunkBytes = 8_388_608,
         int MaximumPackagesHeld = 3,
         int MaximumOperationsQueued = 4,
-        int PackageRetentionMinutes = 1440)
+        int PackageRetentionMinutes = 1440,
+        int SummaryBudgetSeconds = 10)
     {
         public const long LargestByteLimit = 2_000_000_000;
         public const int SmallestUploadChunkBytes = 1_048_576;
@@ -40,6 +41,8 @@ namespace Jube.Service.Repository.Preservation
         public static PreservationLimits Default { get; } = new(1_073_741_824, 1_073_741_824, 200, 365);
 
         public TimeSpan PackageRetention => TimeSpan.FromMinutes(PackageRetentionMinutes);
+
+        public TimeSpan SummaryBudget => TimeSpan.FromSeconds(SummaryBudgetSeconds);
 
         public long SynchronousImportBytes => Math.Min(MaximumPackageBytes, MaximumSynchronousBytes);
 
@@ -64,7 +67,8 @@ namespace Jube.Service.Repository.Preservation
                     SmallestUploadChunkBytes, LargestUploadChunkBytes),
                 ReadCount(setting, "PreservationPackageMaxHeldPerTenant", Default.MaximumPackagesHeld, false),
                 ReadCount(setting, "PreservationOperationMaxQueuedPerTenant", Default.MaximumOperationsQueued, false),
-                ReadCount(setting, "PreservationPackageRetentionMinutes", Default.PackageRetentionMinutes, false));
+                ReadCount(setting, "PreservationPackageRetentionMinutes", Default.PackageRetentionMinutes, false),
+                ReadCount(setting, "PreservationSummaryBudgetSeconds", Default.SummaryBudgetSeconds, false));
         }
 
         private static long ReadBytes(Func<string, string?> setting, string key, long fallback, bool zeroDisables)

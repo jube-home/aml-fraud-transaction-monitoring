@@ -46,7 +46,7 @@ namespace Jube.BackgroundJobs
             {
                 Options.ErrorSink?.Invoke(message, exception);
             }
-            catch (Exception sinkFailure)
+            catch (Exception sinkFailure) when (sinkFailure is not OutOfMemoryException)
             {
                 Trace.TraceError($"{message} The error sink then failed with {sinkFailure.GetType().Name}.");
             }

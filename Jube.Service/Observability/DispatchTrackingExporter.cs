@@ -31,7 +31,7 @@ namespace Jube.Service.Observability
             {
                 result = inner.Export(batch);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 stopwatch.Stop();
 

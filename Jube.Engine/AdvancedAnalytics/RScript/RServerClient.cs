@@ -141,7 +141,7 @@ namespace Jube.Engine.AdvancedAnalytics.RScript
                 log.Info($"R Server Client: is about to call {uri}.");
             }
 
-            var request = new HttpRequestMessage
+            using var request = new HttpRequestMessage
             {
                 Method = HttpMethod.Get,
                 RequestUri = uri
@@ -169,7 +169,7 @@ namespace Jube.Engine.AdvancedAnalytics.RScript
                 log.Info($"R Server Client: is about to call {uri}.");
             }
 
-            var request = new HttpRequestMessage
+            using var request = new HttpRequestMessage
             {
                 Method = HttpMethod.Post,
                 RequestUri = uri,

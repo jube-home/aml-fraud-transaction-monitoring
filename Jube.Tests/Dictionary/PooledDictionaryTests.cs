@@ -220,7 +220,8 @@ namespace Jube.Test.Dictionary
         [Fact]
         public void TheExplicitCollectionAddContainsRemoveAndCopyToWorkViaTheInterface()
         {
-            ICollection<KeyValuePair<string, int>> dictionary = new PooledDictionary<string, int>();
+            using var owner = new PooledDictionary<string, int>();
+            ICollection<KeyValuePair<string, int>> dictionary = owner;
             dictionary.Add(new KeyValuePair<string, int>("A", 1));
 
             dictionary.Contains(new KeyValuePair<string, int>("A", 1)).Should().BeTrue();
@@ -232,8 +233,6 @@ namespace Jube.Test.Dictionary
 
             dictionary.Remove(new KeyValuePair<string, int>("A", 1)).Should().BeTrue();
             dictionary.Should().BeEmpty();
-
-            ((IDisposable)dictionary).Dispose();
         }
 
         [Fact]

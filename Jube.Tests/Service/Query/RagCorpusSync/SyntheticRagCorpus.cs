@@ -30,7 +30,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
         public SyntheticRagCorpus()
         {
-            Directory = Path.Combine(Path.GetTempPath(), "jube-rag-sync-" + Guid.NewGuid());
+            Directory = Path.Join(Path.GetTempPath(), "jube-rag-sync-" + Guid.NewGuid());
             System.IO.Directory.CreateDirectory(Directory);
         }
 
@@ -155,7 +155,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
         public string FilePath(string source)
         {
-            return Path.Combine(Directory, RagCorpusPaths.FileFor(source));
+            return Path.Join(Directory, RagCorpusPaths.FileFor(source));
         }
 
         public RagCorpusSourceFile Read(string source)

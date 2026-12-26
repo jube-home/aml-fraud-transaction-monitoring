@@ -61,7 +61,7 @@ namespace Jube.Service.Query.CaseTriage
                     await RunAsync(dbContext, repository, replay, token).ConfigureAwait(false);
                     ran++;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"CaseTriageReplayJob: replay {replay.Guid} failed.", ex);
 

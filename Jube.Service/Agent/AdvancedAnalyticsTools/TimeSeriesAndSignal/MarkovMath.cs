@@ -214,7 +214,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 for (var i = 0; i < n; i++)
                 {
-                    if (current[i] == 0)
+                    if (current[i] is 0)
                     {
                         continue;
                     }

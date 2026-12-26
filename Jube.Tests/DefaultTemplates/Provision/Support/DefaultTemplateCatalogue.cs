@@ -41,8 +41,8 @@ namespace Jube.Test.DefaultTemplates.Provision.Support
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")) &&
-                   !File.Exists(Path.Combine(directory.FullName, "Jube.slnx")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")) &&
+                   !File.Exists(Path.Join(directory.FullName, "Jube.slnx")))
             {
                 directory = directory.Parent;
             }

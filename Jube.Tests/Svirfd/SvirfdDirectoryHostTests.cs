@@ -60,7 +60,7 @@ namespace Jube.Test.Svirfd
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
 
             using var expected =
-                JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(SvirfdFixture.Directory, "expected.json")));
+                JsonDocument.Parse(await File.ReadAllTextAsync(Path.Join(SvirfdFixture.Directory, "expected.json")));
 
             var addresses = expected.RootElement.EnumerateObject().Select(p => p.Name).ToList();
             addresses.Should().HaveCountGreaterThan(10);

@@ -47,7 +47,7 @@ namespace Jube.Cache.Resp
 
                         return previous.HasValue ? Parse(previous.ToString()) : null;
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }

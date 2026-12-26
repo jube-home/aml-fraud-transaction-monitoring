@@ -180,7 +180,7 @@ namespace Jube.App.Code
                         break;
                     }
                 }
-                catch (Exception e)
+                catch (Exception e) when (e is not OutOfMemoryException)
                 {
                     if (log.IsDebugEnabled)
                     {
@@ -204,7 +204,7 @@ namespace Jube.App.Code
             {
                 return ReadHeld(connectionString);
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {

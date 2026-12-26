@@ -202,7 +202,7 @@ namespace Jube.Test.Engine.GraphRecall
                 await Task.Delay(500);
             }
 
-            json.Should().NotBeNull("the archiver writes the invocation within the wait");
+            (json is null).Should().BeFalse("the archiver writes the invocation within the wait");
 
             return JsonDocument.Parse(json!).RootElement.GetProperty("graph");
         }

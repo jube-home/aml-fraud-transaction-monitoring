@@ -41,7 +41,7 @@ namespace Jube.Test.Convention
 
             foreach (var project in new[] { "Jube.Data", "Jube.Service" })
             {
-                foreach (var file in Directory.EnumerateFiles(Path.Combine(root, project), "*.cs",
+                foreach (var file in Directory.EnumerateFiles(Path.Join(root, project), "*.cs",
                              SearchOption.AllDirectories))
                 {
                     var relative = Path.GetRelativePath(root, file);

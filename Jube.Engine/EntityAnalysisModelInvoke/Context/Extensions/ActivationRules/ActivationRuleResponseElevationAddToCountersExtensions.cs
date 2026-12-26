@@ -24,7 +24,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
         {
             var responseElevation = context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value;
 
-            if (!(responseElevation > 0))
+            if (responseElevation is not > 0)
             {
                 return;
             }

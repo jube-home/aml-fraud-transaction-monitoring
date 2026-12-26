@@ -26,14 +26,14 @@ namespace Jube.Test.Audit.Workers.Helpers
         {
             var job = new BackgroundJobRegistry().Register("ZzAuditRunJob");
 
-            var first = job.Start();
+            using var first = job.Start();
             first.Items(2);
             first.Items(3);
             first.Failed(new InvalidOperationException("boom"));
             first.Dispose();
             first.Dispose();
 
-            var second = job.Start();
+            using var second = job.Start();
             second.Skipped();
             second.Dispose();
 

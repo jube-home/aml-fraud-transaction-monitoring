@@ -446,7 +446,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 var p = SubsetFitting.SlopePValue(currentFit, i + 1);
 
-                if (!(p > worstP))
+                if ((p > worstP) is false)
                 {
                     continue;
                 }

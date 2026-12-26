@@ -192,8 +192,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var evenPositive = order > 0 && order == Math.Floor(order) && Math.Abs(order) % 2 == 0;
+            var evenPositive = order > 0 && order.Equals(Math.Floor(order)) && Math.Abs(order) % 2 is 0;
 
             if (!evenPositive)
             {
@@ -202,7 +201,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             double result;
 
-            if (order == 0)
+            if (order is 0)
             {
                 result = v.GeometricMean();
             }
@@ -240,7 +239,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
 
-            if (v.Sum() == 0)
+            if (v.Sum() is 0)
             {
                 throw new ArgumentException("The values sum to zero, so the contraharmonic mean is undefined.",
                     nameof(values));
@@ -469,7 +468,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 Missing = missing,
                 Infinite = valid.Count(double.IsInfinity),
                 Distinct = valid.ToHashSet().Count,
-                Zeros = valid.Count(x => x == 0),
+                Zeros = valid.Count(x => x is 0),
                 Positives = valid.Count(x => x > 0),
                 Negatives = valid.Count(x => x < 0),
                 MissingFraction = values.Length == 0 ? double.NaN : (double)missing / values.Length
@@ -546,8 +545,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             }
 
             var best = totals.Values.Max();
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var modes = totals.Where(p => p.Value == best).Select(p => p.Key).OrderBy(x => x).ToArray();
+            var modes = totals.Where(p => p.Value.Equals(best)).Select(p => p.Key).OrderBy(x => x).ToArray();
 
             return new DescriptiveNumericModeResult
             {

@@ -149,7 +149,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}: 500 user={user}", e);
 
@@ -210,7 +210,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}: 500 user={user}", e);
 
@@ -280,7 +280,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{id}/Messages: 500 user={user}", e);
 
@@ -350,7 +350,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{id}/Summary: 500 user={user}", e);
 
@@ -411,7 +411,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/StartupStats: 500 user={user}", e);
 
@@ -484,7 +484,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{id}/Audit: 500 user={user}", e);
 
@@ -553,7 +553,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{id}/Transcript: 500 user={user}", e);
 
@@ -623,7 +623,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"DELETE {Base}/{id}: 500 user={user}", e);
 

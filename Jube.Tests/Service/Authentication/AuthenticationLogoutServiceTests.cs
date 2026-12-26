@@ -45,9 +45,14 @@ namespace Jube.Test.Service.Authentication
         {
             await using var dbContext = fx.GetDbContext();
 
-            await dbContext.UserLogout.Where(w => w.CreatedUser != null && w.CreatedUser.EndsWith(tag)
-                                                  || w.UserAgent != null && w.UserAgent.EndsWith(tag)
-                                                  || w.RemoteIp != null && w.RemoteIp.EndsWith(tag)).DeleteAsync();
+            await dbContext.UserLogout.Where(w => w.CreatedUser != null && w.CreatedUser.EndsWith(tag))
+                .DeleteAsync();
+
+            await dbContext.UserLogout.Where(w => w.UserAgent != null && w.UserAgent.EndsWith(tag))
+                .DeleteAsync();
+
+            await dbContext.UserLogout.Where(w => w.RemoteIp != null && w.RemoteIp.EndsWith(tag))
+                .DeleteAsync();
         }
 
         private string User => $"{DatabaseFixture.Prefix}Lo{tag}";

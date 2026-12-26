@@ -445,6 +445,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
 
             while (spin.ElapsedMilliseconds < 5)
             {
+                continue;
             }
 
             await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context,

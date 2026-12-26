@@ -224,7 +224,7 @@ var samplingLoop = Task.Run(async () =>
                     $"{overlayNetworkTaskDrifts.Count} overlay network drift row(s) at {occurredDate:O}.");
             }
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             await Console.Error.WriteLineAsync($"Jube.Monitoring sampling cycle failed: {exception}")
                 .ConfigureAwait(false);
@@ -246,7 +246,7 @@ static string SubstituteSecrets(string value)
 
     foreach (var token in Tokenisation.ReturnTokens(value))
     {
-        var path = Path.Combine(secretsPath, token);
+        var path = Path.Join(secretsPath, token);
 
         if (!File.Exists(path))
         {

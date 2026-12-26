@@ -62,27 +62,23 @@ namespace Jube.Test.Charting.External
         {
             var all = new SortedDictionary<string, Func<ISvgChart>>(StringComparer.Ordinal);
 
-            foreach (var key in ChartSamples.All().Keys)
+            foreach (var k in ChartSamples.All().Keys)
             {
-                var k = key;
                 all[k] = () => ChartSamples.All()[k];
             }
 
-            foreach (var key in DiagramSamples.Showcase().Keys)
+            foreach (var k in DiagramSamples.Showcase().Keys)
             {
-                var k = key;
                 all[k] = () => DiagramSamples.Showcase()[k];
             }
 
-            foreach (var key in MoreSamples.All().Keys)
+            foreach (var k in MoreSamples.All().Keys)
             {
-                var k = key;
                 all[k] = () => MoreSamples.All()[k];
             }
 
-            foreach (var key in PerformanceSamples.All().Keys)
+            foreach (var k in PerformanceSamples.All().Keys)
             {
-                var k = key;
                 all[k] = () => PerformanceSamples.All()[k];
             }
 

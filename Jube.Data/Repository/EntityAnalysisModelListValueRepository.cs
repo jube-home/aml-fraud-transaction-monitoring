@@ -78,14 +78,10 @@ namespace Jube.Data.Repository
             int entityAnalysisModelListId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelListValue
-                .Where(w =>
-                    (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                     !tenantRegistryId.HasValue)
-                    && w.EntityAnalysisModelListId == entityAnalysisModelListId
-                    && (w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == 0 ||
-                        w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == null)
-                    && (includeDeleted || w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.EntityAnalysisModelListId == entityAnalysisModelListId)
+                .Where(w => w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == null)
+                .Where(w => includeDeleted || w.Deleted == 0 || w.Deleted == null)
+                .Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow)
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
@@ -100,11 +96,9 @@ namespace Jube.Data.Repository
 
         public Task<EntityAnalysisModelListValue> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelListValue.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                 !tenantRegistryId.HasValue)
-                && w.Guid == guid && (w.Deleted == 0 || w.Deleted == null)
-                && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+            return dbContext.EntityAnalysisModelListValue.Where(w => (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Guid == guid)
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .FirstOrDefaultAsync(token);
         }
 
         public Task<bool> ExistsLiveDuplicateAsync(int entityAnalysisModelListId, int excludeId, string listValue,
@@ -122,12 +116,9 @@ namespace Jube.Data.Repository
         public Task<EntityAnalysisModelListValue> GetByListIdAndValueAsync(int entityAnalysisModelListId,
             string listValue, CancellationToken token = default)
         {
-            return dbContext.EntityAnalysisModelListValue.FirstOrDefaultAsync(w =>
-                (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                 !tenantRegistryId.HasValue)
-                && w.EntityAnalysisModelListId == entityAnalysisModelListId && w.ListValue == listValue
-                && (w.Deleted == 0 || w.Deleted == null)
-                && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+            return dbContext.EntityAnalysisModelListValue.Where(w => (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.EntityAnalysisModelListId == entityAnalysisModelListId && w.ListValue == listValue)
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .FirstOrDefaultAsync(token);
         }
 
         public async Task<bool> ExistsUnresolvedDeletionAsync(int entityAnalysisModelListId, int excludeId,
@@ -254,12 +245,9 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelListValue
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                     !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Deleted == 0 || w.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
+                .Where(w => (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == id)
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .FirstOrDefaultAsync(token);
 
             if (existing == null)
             {
@@ -272,12 +260,8 @@ namespace Jube.Data.Repository
             await dbContext.InsertAsync(audit, token: token);
 
             var records = await dbContext.EntityAnalysisModelListValue
-                .Where(d =>
-                    (d.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                     !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Deleted == 0 || d.Deleted == null)
-                    && (d.DeleteExpiryDate == null || d.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(d => (d.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Id == id)
+                .Where(d => (d.Deleted == 0 || d.Deleted == null) && (d.DeleteExpiryDate == null || d.DeleteExpiryDate > DateTime.UtcNow))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)
@@ -305,13 +289,8 @@ namespace Jube.Data.Repository
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelListValue
-                .Where(w =>
-                    (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                     !tenantRegistryId.HasValue)
-                    && w.EntityAnalysisModelListId == entityAnalysisModelListId
-                    && (w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == 0 ||
-                        w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == null)
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .Where(w => (w.EntityAnalysisModelList.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.EntityAnalysisModelListId == entityAnalysisModelListId)
+                .Where(w => (w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModelList.EntityAnalysisModel.Deleted == null) && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
                 .OrderBy(o => o.Id)
                 .ToListAsync(token).ConfigureAwait(false);
 

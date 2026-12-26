@@ -534,24 +534,29 @@ namespace Jube.Test.Service.Invoke
         public async Task Callback_ClientAbandoningTheRequest_CancelsTheServerSideWaitAsync()
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            using var remainder = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            using var remainder = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            var inFlight = Api.Requests.InFlight;
+            var started = Api.Requests.Started;
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Api.SendAsync("GET",
                 $"/api/Invoke/EntityAnalysisModel/Callback/{Guid.NewGuid()}?timeout=30000", User,
                 cancellationToken: cts.Token));
 
-            var deadline = DateTime.UtcNow.AddSeconds(10);
+            Assert.True(Api.Requests.Started > started, "the callback request never reached the server");
 
-            while (DateTime.UtcNow < deadline && !fixture.Engine.Log.Entries.Any(e =>
-                       e.Level == "ERROR" && e.Message.Contains("Callback Fetch") &&
-                       e.Message.Contains("TaskCanceledException")))
+            var deadline = DateTime.UtcNow.AddSeconds(30);
+
+            while (DateTime.UtcNow < deadline && Api.Requests.InFlight > inFlight)
             {
                 await Task.Delay(100, remainder.Token);
             }
 
-            Assert.Contains(fixture.Engine.Log.Entries, e => e.Level == "ERROR" &&
-                                                             e.Message.Contains("Callback Fetch") &&
-                                                             e.Message.Contains("TaskCanceledException"));
+            Assert.True(Api.Requests.InFlight <= inFlight,
+                "the server was still waiting on the callback after the client had gone");
+
+            Assert.DoesNotContain(fixture.Engine.Log.Entries, e => e.Level == "ERROR" &&
+                                                                   e.Message.Contains("Callback Fetch") &&
+                                                                   e.Message.Contains("CanceledException"));
 
             Assert.Equal(200,
                 (await Api.InvokeAsync(Model, Payloads.Example(), cancellationToken: remainder.Token)).Status);

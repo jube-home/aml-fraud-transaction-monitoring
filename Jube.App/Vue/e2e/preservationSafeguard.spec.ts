@@ -214,6 +214,9 @@ test.describe('preservation safeguard', () => {
   test('refuses to compare a side with itself', async ({ page }) => {
     await stub(page)
     await open(page)
+
+    await expect(page.getByTestId('compare-left')).toHaveValue('2')
+    await expect(page.getByTestId('compare-run')).toBeEnabled()
     await page.getByTestId('compare-left').selectOption('live')
 
     await expect(page.getByTestId('compare-same')).toBeVisible()

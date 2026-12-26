@@ -370,6 +370,7 @@ A stored package is emptied when its import succeeds, when it is deleted, and in
 | PreservationPackageMaxHeldPerTenant     | 3               | The most packages, uploaded and exported together, held for a tenant at once. |
 | PreservationOperationMaxQueuedPerTenant | 4               | The most jobs waiting or running for a tenant.                                |
 | PreservationPackageRetentionMinutes     | 1440            | How long after its creation a stored package is emptied.                      |
+| PreservationSummaryBudgetSeconds        | 10              | The most seconds the summary of what an export would carry spends measuring; a section not measured in time is shown as empty. |
 | EnablePreservationOperationJobs         | True            | Whether this node runs Preservation jobs.                                     |
 | WaitPreservationOperationJobs           | 2000            | The milliseconds between looks for a waiting job.                             |
 

@@ -102,7 +102,7 @@ namespace Jube.Test.RuleParser
                 {
                     library = evaluate(new Dictionary<string, object> { [subject] = typed });
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     disagreements.Add($"{text} with '{payload}': the library threw {ex.GetType().Name}");
                     continue;

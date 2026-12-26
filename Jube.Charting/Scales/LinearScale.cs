@@ -28,7 +28,7 @@ namespace Jube.Charting.Scales
 
             if (Math.Abs(domainMin - domainMax) < 0.0001)
             {
-                var pad = domainMin == 0 ? 1 : Math.Abs(domainMin) * 0.05;
+                var pad = domainMin is 0 ? 1 : Math.Abs(domainMin) * 0.05;
                 domainMin -= pad;
                 domainMax += pad;
             }

@@ -69,9 +69,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var probes = new[] { new[] { -10d, -10d }, new[] { 10d, -10d }, new[] { 0d, 10d } };
 
-            foreach (var probe in probes)
+            foreach (var posteriors in probes.Select(probe => recall.Predict(probe)))
             {
-                var posteriors = recall.Predict(probe);
 
                 posteriors.Should().HaveCount(3);
                 posteriors[0].Should().Be(posteriors.Max());
@@ -94,9 +93,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                 .Deserialise<AdvancedAnalyticsGaussianMixtureClustererPipelineSnapshot>(result.SnapshotJson,
                     GaussianMixtureClustererRecall.ModelKind);
 
-            foreach (var component in envelope.Payload.Components)
+            foreach (var probe in envelope.Payload.Components.Select(component => component.Mean))
             {
-                var probe = component.Mean;
                 var posteriors = recall.Predict(probe);
                 var highestIndex = Array.IndexOf(posteriors, posteriors.Max());
 

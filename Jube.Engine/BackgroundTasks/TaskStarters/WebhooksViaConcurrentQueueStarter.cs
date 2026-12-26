@@ -41,7 +41,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 context.Services.Log.Info(
                     $"Graceful Cancellation WebhookRelayFromConcurrentQueueTask: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"WebhookRelayFromConcurrentQueueTask: has produced an error {ex}");
             }

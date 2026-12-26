@@ -238,10 +238,7 @@ namespace Jube.Service.Charts.Datasource.Template
 
             while (position < source.Length)
             {
-                while (position < source.Length && char.IsWhiteSpace(source[position]))
-                {
-                    position++;
-                }
+                SkipWhitespace();
 
                 if (position >= source.Length)
                 {
@@ -265,11 +262,7 @@ namespace Jube.Service.Charts.Datasource.Template
 
                 var start = position;
 
-                while (position < source.Length && !char.IsWhiteSpace(source[position]) &&
-                       source[position] is not ('=' or '>' or '/'))
-                {
-                    position++;
-                }
+                SkipAttributeName();
 
                 if (position == start)
                 {
@@ -295,15 +288,29 @@ namespace Jube.Service.Charts.Datasource.Template
 
                 position = probe + 1;
 
-                while (position < source.Length && char.IsWhiteSpace(source[position]))
-                {
-                    position++;
-                }
+                SkipWhitespace();
 
                 attributes.Add((name, ReadValue()));
             }
 
             return attributes;
+        }
+
+        private void SkipWhitespace()
+        {
+            while (position < source.Length && char.IsWhiteSpace(source[position]))
+            {
+                position++;
+            }
+        }
+
+        private void SkipAttributeName()
+        {
+            while (position < source.Length && !char.IsWhiteSpace(source[position]) &&
+                   source[position] is not ('=' or '>' or '/'))
+            {
+                position++;
+            }
         }
 
         private string ReadValue()

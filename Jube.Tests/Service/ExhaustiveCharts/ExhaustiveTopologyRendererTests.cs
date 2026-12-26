@@ -217,10 +217,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void NoJsonGivesTheNotTrainedEmptyState()
         {
-            foreach (var json in new[] { null, "", "   " })
+            foreach (var text in new[] { null, "", "   " }.Select(json => Texts(ExhaustiveTopologyRenderer.Topology(json))))
             {
-                var text = Texts(ExhaustiveTopologyRenderer.Topology(json));
-
                 text.Should().Contain(ExhaustiveTopologyRenderer.Title);
                 text.Should().Contain(t => t.Contains(ExhaustiveChartRenderer.EmptyMessage));
                 text.Should().Contain(t => t.Contains("has not been trained yet"));

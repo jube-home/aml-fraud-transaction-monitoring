@@ -67,7 +67,7 @@ namespace Jube.ResilientNpgsqlConnection
                                 await UnderlyingConnection.OpenAsync().ConfigureAwait(false);
                             }
                         }
-                        catch (Exception outerEx)
+                        catch (Exception outerEx) when (outerEx is not OutOfMemoryException)
                         {
                             log.Warn($"Pg Retry: {count}/{attempts}. Reconnect failed. {outerEx.Message}");
                         }

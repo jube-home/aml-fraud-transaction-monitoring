@@ -25,7 +25,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public void NoSourceOfTheArchiveKeyUpgradeDropsAnIndex()
         {
-            var directory = Path.Combine(CommittedCorpus.RepositoryRoot(), "Jube.Migrations", "ArchiveKeyUpgrade");
+            var directory = Path.Join(CommittedCorpus.RepositoryRoot(), "Jube.Migrations", "ArchiveKeyUpgrade");
             var sources = Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories);
 
             sources.Should().NotBeEmpty();

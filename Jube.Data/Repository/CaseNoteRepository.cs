@@ -55,13 +55,13 @@ namespace Jube.Data.Repository
         public async Task<IEnumerable<CaseNote>> GetByCaseKeyValueAsync(string key, string value,
             CancellationToken token = default)
         {
-            return await dbContext.CaseNote.Where(w
-                    => tenantRegistryId.HasValue
-                       && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                       && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
-                           w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                       && w.CaseKey == key && w.CaseKeyValue == value
-                       && (userName == null
+            return await dbContext.CaseNote.Where(w => tenantRegistryId.HasValue
+                    && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                    && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
+                           w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null))
+                .Where(w => w.CaseKey == key
+                    && w.CaseKeyValue == value)
+                .Where(w => (userName == null
                            || ((w.ActionId == null
                                 || dbContext.CaseWorkflowActionRole
                                     .Where(r => dbContext.CaseWorkflowAction
@@ -87,8 +87,7 @@ namespace Jube.Data.Repository
                                        .Where(rr => rr.Guid == r.RoleRegistryGuid
                                                     && (rr.Deleted == 0 || rr.Deleted == null))
                                        .Any(rr => dbContext.UserRegistry
-                                           .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))))
-                )
+                                           .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))))
                 .OrderByDescending(o => o.Id).ToListAsync(token);
         }
 

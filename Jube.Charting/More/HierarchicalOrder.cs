@@ -36,80 +36,16 @@ namespace Jube.Charting.More
                     return [.. Enumerable.Range(0, n)];
             }
 
-            var worst = 0.0;
-
-            for (var i = 0; i < n; i++)
-            {
-                for (var j = 0; j < n; j++)
-                {
-                    if (!double.IsFinite(distance[i, j]))
-                    {
-                        continue;
-                    }
-
-                    worst = Math.Max(worst, distance[i, j]);
-                }
-            }
-
+            var worst = WorstFinite(distance, n);
             var leaves = Enumerable.Range(0, n).Select(i => new List<int> { i }).ToList();
             var active = Enumerable.Range(0, n).ToList();
-            var cluster = new double[n, n];
-
-            for (var i = 0; i < n; i++)
-            {
-                for (var j = 0; j < n; j++)
-                {
-                    cluster[i, j] = i == j ? 0 : (D(i, j) + D(j, i)) / 2;
-                }
-            }
-
+            var cluster = AverageLinkStart(distance, worst, n);
             var size = Enumerable.Repeat(1, n).ToArray();
 
             while (active.Count > 1)
             {
-                var bestA = -1;
-                var bestB = -1;
-                var best = double.PositiveInfinity;
-
-                for (var x = 0; x < active.Count; x++)
-                {
-                    for (var y = x + 1; y < active.Count; y++)
-                    {
-                        var d = cluster[active[x], active[y]];
-
-                        if (!(d < best))
-                        {
-                            continue;
-                        }
-
-                        best = d;
-                        bestA = active[x];
-                        bestB = active[y];
-                    }
-                }
-
-                var a = leaves[bestA];
-                var b = leaves[bestB];
-                var ra = a.AsEnumerable().Reverse().ToList();
-                var rb = b.AsEnumerable().Reverse().ToList();
-                var options = new[] { (a, b), (a, rb), (ra, b), (ra, rb) };
-                var chosen = options[0];
-                var chosenDistance = double.PositiveInfinity;
-
-                foreach (var option in options)
-                {
-                    var d = (D(option.Item1[^1], option.Item2[0]) + D(option.Item2[0], option.Item1[^1])) / 2;
-
-                    if (!(d < chosenDistance - 1e-12))
-                    {
-                        continue;
-                    }
-
-                    chosenDistance = d;
-                    chosen = option;
-                }
-
-                var merged = chosen.Item1.Concat(chosen.Item2).ToList();
+                var (bestA, bestB) = ClosestActivePair(cluster, active);
+                var merged = BestJoin(leaves[bestA], leaves[bestB], distance, worst);
 
                 foreach (var k in active)
                 {
@@ -131,11 +67,99 @@ namespace Jube.Charting.More
             }
 
             return [.. leaves[active[0]]];
+        }
 
-            double D(int i, int j)
+        private static double WorstFinite(double[,] distance, int n)
+        {
+            var worst = 0.0;
+
+            for (var i = 0; i < n; i++)
             {
-                return double.IsFinite(distance[i, j]) ? distance[i, j] : worst;
+                for (var j = 0; j < n; j++)
+                {
+                    if (!double.IsFinite(distance[i, j]))
+                    {
+                        continue;
+                    }
+
+                    worst = Math.Max(worst, distance[i, j]);
+                }
             }
+
+            return worst;
+        }
+
+        private static double Finite(double[,] distance, double worst, int i, int j)
+        {
+            return double.IsFinite(distance[i, j]) ? distance[i, j] : worst;
+        }
+
+        private static double[,] AverageLinkStart(double[,] distance, double worst, int n)
+        {
+            var cluster = new double[n, n];
+
+            for (var i = 0; i < n; i++)
+            {
+                for (var j = 0; j < n; j++)
+                {
+                    cluster[i, j] = i == j
+                        ? 0
+                        : (Finite(distance, worst, i, j) + Finite(distance, worst, j, i)) / 2;
+                }
+            }
+
+            return cluster;
+        }
+
+        private static (int BestA, int BestB) ClosestActivePair(double[,] cluster, List<int> active)
+        {
+            var bestA = -1;
+            var bestB = -1;
+            var best = double.PositiveInfinity;
+
+            for (var x = 0; x < active.Count; x++)
+            {
+                for (var y = x + 1; y < active.Count; y++)
+                {
+                    var d = cluster[active[x], active[y]];
+
+                    if ((d < best) is false)
+                    {
+                        continue;
+                    }
+
+                    best = d;
+                    bestA = active[x];
+                    bestB = active[y];
+                }
+            }
+
+            return (bestA, bestB);
+        }
+
+        private static List<int> BestJoin(List<int> a, List<int> b, double[,] distance, double worst)
+        {
+            var ra = a.AsEnumerable().Reverse().ToList();
+            var rb = b.AsEnumerable().Reverse().ToList();
+            var options = new[] { (a, b), (a, rb), (ra, b), (ra, rb) };
+            var chosen = options[0];
+            var chosenDistance = double.PositiveInfinity;
+
+            foreach (var option in options)
+            {
+                var d = (Finite(distance, worst, option.Item1[^1], option.Item2[0]) +
+                         Finite(distance, worst, option.Item2[0], option.Item1[^1])) / 2;
+
+                if ((d < chosenDistance - 1e-12) is false)
+                {
+                    continue;
+                }
+
+                chosenDistance = d;
+                chosen = option;
+            }
+
+            return chosen.Item1.Concat(chosen.Item2).ToList();
         }
 
         public static int[] OrderRows(IReadOnlyList<IReadOnlyList<double>> rows)

@@ -69,7 +69,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 context.Services.Log.Info(
                     $"Graceful Cancellation HashCacheAssemblyObservability: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"HashCacheAssemblyObservability: Has produced an error {ex}");
             }

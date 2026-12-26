@@ -25,10 +25,7 @@ import {
   own,
   role,
   rows,
-  filterColumns,
-  counts,
   summary,
-  analytics,
   caseDetail,
   graphRegistry,
   graphRender,
@@ -426,6 +423,15 @@ test.describe('Cases page', () => {
     await page.getByTestId('cases-new-filter').click()
     await expect(page.getByTestId('where-builder').locator('.rule-container')).toHaveCount(1)
     await expect(page.getByTestId('compile-status')).toContainText('Incomplete')
+
+    await page.getByTestId('cases-editor-dialog').evaluate((dialog) =>
+      Promise.all(
+        dialog
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+          .map((animation) => animation.finished),
+      ),
+    )
 
     const results = await new AxeBuilder({ page }).analyze()
 

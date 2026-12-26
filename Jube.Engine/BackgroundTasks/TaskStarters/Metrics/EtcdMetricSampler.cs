@@ -199,7 +199,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
                 bool? MetricBool(string key)
                 {
-                    return metrics.TryGetValue(key, out var value) ? value != 0 : null;
+                    return metrics.TryGetValue(key, out var value) ? value is not 0 : null;
                 }
             }
             catch (Exception) when (!token.IsCancellationRequested)

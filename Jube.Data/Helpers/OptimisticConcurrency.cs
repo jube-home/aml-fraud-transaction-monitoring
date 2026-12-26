@@ -43,9 +43,9 @@ namespace Jube.Data.Helpers
         {
             var table = dbContext.GetTable<T>();
 
-            var row = expected.HasValue
+            var row = expected is { } expectedVersion
                 ? table.Where(w => Sql.Property<int>(w, "Id") == id
-                                   && Sql.Property<int?>(w, "Version") == expected.Value)
+                                   && Sql.Property<int?>(w, "Version") == expectedVersion)
                 : table.Where(w => Sql.Property<int>(w, "Id") == id
                                    && Sql.Property<int?>(w, "Version") == null);
 

@@ -122,7 +122,7 @@ namespace Jube.Cache.Orchestrator
 
                 await LeaveAsync(true, bounded.Token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Failed("shutdown", ex);
             }
@@ -306,7 +306,7 @@ namespace Jube.Cache.Orchestrator
                 {
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     Failed("probe loop", ex);
                     await Task.Delay(RetryIntervalMilliseconds, token)
@@ -355,7 +355,7 @@ namespace Jube.Cache.Orchestrator
                 {
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     Failed("renewal loop", ex);
                     await Task.Delay(RetryIntervalMilliseconds, token)
@@ -381,7 +381,7 @@ namespace Jube.Cache.Orchestrator
                 {
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     Failed("read loop", ex);
                     await Task.Delay(RetryIntervalMilliseconds, token)
@@ -424,7 +424,7 @@ namespace Jube.Cache.Orchestrator
                 {
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Debug($"{Prefix}the watch ended ({ex.GetType().Name}) and will be reopened.");
                 }
@@ -487,7 +487,7 @@ namespace Jube.Cache.Orchestrator
             var since = clock.MonotonicMilliseconds - detectedAt;
             var due = admin == null ? since == null || changed || since >= UnknownRedetectMilliseconds :
                 !settings.Enabled ? since >= DisabledRedetectMilliseconds :
-                detection.Mode != RespOrchestratorMode.Act && since >= RedetectInterval();
+                detection is { Mode: not RespOrchestratorMode.Act } && since >= RedetectInterval();
 
             if (!due)
             {
@@ -862,7 +862,7 @@ namespace Jube.Cache.Orchestrator
             {
                 await reconfigure(token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"{Prefix}the reconfiguration after a change of primary failed ({ex.GetType().Name}).");
             }

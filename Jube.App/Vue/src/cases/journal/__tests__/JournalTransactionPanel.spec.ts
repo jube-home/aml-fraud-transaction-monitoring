@@ -25,7 +25,7 @@ import CanvasPlacementsHarness from '../../detail/__tests__/CanvasPlacementsHarn
 import { record } from '../../detail/__tests__/caseActionsSupport'
 import type { CaseDetail } from '../../detail/types'
 import CaseKeyJournal from '../CaseKeyJournal.vue'
-import { journalHost, resetJournalHost } from '../journalHost'
+import { resetJournalHost } from '../journalHost'
 
 const workflow = 'workflow'
 
