@@ -27,7 +27,7 @@ namespace Jube.Monitoring
             {
                 csv = await httpClient.GetStringAsync(statsUrl).ConfigureAwait(false);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return results;
             }

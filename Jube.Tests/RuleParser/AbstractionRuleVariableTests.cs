@@ -100,10 +100,8 @@ namespace Jube.Test.RuleParser
         [InlineData("static N as integer\nn += 1\nMatched = N = 1")]
         public void AScanVariableCompilesAndMakesTheRuleDependOnTheScan(string rule)
         {
-            foreach (var engineWrap in new[] { false, true })
+            foreach (var result in new[] { false, true }.Select(engineWrap => Execute(rule, engineWrap: engineWrap)))
             {
-                var result = Execute(rule, engineWrap: engineWrap);
-
                 result.Message.Should().Be("Compiled");
                 result.UsesCursor.Should().BeTrue();
             }
@@ -121,10 +119,8 @@ namespace Jube.Test.RuleParser
         [InlineData("Dim File As Integer = 3\nMatched = File = 3")]
         public void ARecordVariableCompilesAndLeavesTheRuleIndependentOfTheScan(string rule)
         {
-            foreach (var engineWrap in new[] { false, true })
+            foreach (var result in new[] { false, true }.Select(engineWrap => Execute(rule, engineWrap: engineWrap)))
             {
-                var result = Execute(rule, engineWrap: engineWrap);
-
                 result.Message.Should().Be("Compiled");
                 result.UsesCursor.Should().BeFalse();
             }
@@ -372,11 +368,10 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void ACompilerErrorInARuleWithVariablesIsReportedOnTheLineTheAuthorWrote()
         {
-            foreach (var engineWrap in new[] { false, true })
+            foreach (var result in new[] { false, true }.Select(engineWrap =>
+                         Execute("Static n As Integer\nDim m As Integer\nMatched = n.StartsWith(\"a\")",
+                             engineWrap: engineWrap)))
             {
-                var result = Execute("Static n As Integer\nDim m As Integer\nMatched = n.StartsWith(\"a\")",
-                    engineWrap: engineWrap);
-
                 result.Compiled.Should().BeFalse();
                 result.ErrorSpans.Should().NotBeEmpty();
                 result.ErrorSpans.Should().OnlyContain(e => e.Line == 2);

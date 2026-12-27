@@ -847,10 +847,32 @@ test.describe('BuilderCoder', () => {
       'Cursor has no member called Positon.',
     )
     await page.mouse.move(0, 0)
+    await expect(page.locator('.cm-tooltip-lint')).toHaveCount(0)
     await warnings.last().hover()
     await expect(page.locator('.cm-tooltip-lint')).toContainText(
       'While is not allowed: the rule already runs once per record; write Exit For to end the scan or Continue For to go on to the next record.',
     )
+  })
+
+  test('keeps a warning open under the pointer when the compiler answers with nothing new', async ({
+    page,
+  }) => {
+    await stubAbstraction(page)
+    await open(page)
+
+    const answered = page.waitForResponse('**/api/Parser')
+
+    await write(page, 'If Cursor.Positon = 3 Then Return True\nWhile True')
+
+    const warnings = page.getByTestId('rule-coder').locator('.cm-lintRange-warning')
+    const tip = page.locator('.cm-tooltip-lint')
+
+    await expect(warnings).toHaveText(['Positon', 'While'])
+    await warnings.first().hover()
+    await expect(tip).toContainText('Cursor has no member called Positon.')
+    await answered
+    await expect(page.getByTestId('compile-status')).toContainText('Compiled')
+    await expect(tip).toContainText('Cursor has no member called Positon.')
   })
 
   test('offers to assign a discarded result to Matched', async ({ page }) => {

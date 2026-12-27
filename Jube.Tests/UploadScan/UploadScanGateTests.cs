@@ -180,6 +180,11 @@ namespace Jube.Test.UploadScan
                 UploadScanTestSettings.For(1, maxConcurrent: 1, timeout: TimeSpan.FromMilliseconds(500)));
 
             var first = gate.RefusalAsync([1]);
+            for (var i = 0; i < 3000 && scanner.Calls == 0; i++)
+            {
+                await Task.Delay(10);
+            }
+
             var second = await gate.RefusalAsync([1]).WaitAsync(TimeSpan.FromMinutes(2));
 
             second.Should().Be(UploadScanOutcome.TimedOut);

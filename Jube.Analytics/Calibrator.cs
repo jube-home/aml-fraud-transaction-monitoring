@@ -61,7 +61,7 @@ namespace Jube.Analytics
                 throw new ArgumentException("A calibrator snapshot holds four finite values.");
             }
 
-            if (values[2] != 0 && Math.Abs(values[2] - 1) > 0.0001)
+            if (values[2] is not 0 && Math.Abs(values[2] - 1) > 0.0001)
             {
                 throw new ArgumentException("The calibration mode must be 0 or 1.");
             }

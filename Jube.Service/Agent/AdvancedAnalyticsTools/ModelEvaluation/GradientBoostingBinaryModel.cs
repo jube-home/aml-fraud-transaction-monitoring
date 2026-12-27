@@ -42,10 +42,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var importance = new double[names.Length];
 
-            foreach (var tree in trees)
+            foreach (var one in trees.Select(tree => tree.Importance()))
             {
-                var one = tree.Importance();
-
                 for (var j = 0; j < importance.Length; j++)
                 {
                     importance[j] += one[j] / Math.Max(1, trees.Length);

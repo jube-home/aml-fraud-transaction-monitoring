@@ -106,7 +106,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < states.Length; i++)
             {
-                if (counts[i].Sum() != 0 || smoothing != 0)
+                if (counts[i].Sum() != 0 || smoothing is not 0)
                 {
                     continue;
                 }
@@ -342,7 +342,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                         for (var j = 0; j < n; j++)
                         {
-                            if (!(p[current][j] > 0) || reach[i, j])
+                            if (p[current][j] is not > 0 || reach[i, j])
                             {
                                 continue;
                             }
@@ -430,7 +430,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 for (var j = 0; j < n; j++)
                 {
-                    if (!(p[current][j] > 0) || seen[j])
+                    if (p[current][j] is not > 0 || seen[j])
                     {
                         continue;
                     }

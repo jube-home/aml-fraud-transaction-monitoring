@@ -67,7 +67,7 @@ namespace Jube.Service.Process
                 {
                     throw;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     failed++;
                     log.Warn($"ProcessTaskNotifier: tenant {tenant} could not be swept ({ex.GetType().Name}).");

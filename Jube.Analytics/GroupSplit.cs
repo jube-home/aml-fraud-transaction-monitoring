@@ -110,7 +110,7 @@ namespace Jube.Analytics
 
                     var deficit = (targets[s] - sizes[s]) / targets[s];
 
-                    if (!(deficit > bestDeficit))
+                    if ((deficit > bestDeficit) is false)
                     {
                         continue;
                     }

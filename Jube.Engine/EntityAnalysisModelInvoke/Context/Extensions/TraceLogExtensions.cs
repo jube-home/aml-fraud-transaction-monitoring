@@ -28,9 +28,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             var flags = context.EntityAnalysisModel.Flags;
 
-            return context.Log.IsInfoEnabled ||
-                   (flags.EnableLogs &&
-                    ((flags.EnableLogsInfo && context.LogSampled) || flags.EnableLogsWarnThreshold));
+            if (context.Log.IsInfoEnabled)
+            {
+                return true;
+            }
+
+            if (!flags.EnableLogs)
+            {
+                return false;
+            }
+
+            var infoSampled = flags.EnableLogsInfo && context.LogSampled;
+
+            return infoSampled || flags.EnableLogsWarnThreshold;
         }
 
         public static void TraceLog(this Context context,

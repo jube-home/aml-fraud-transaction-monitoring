@@ -61,14 +61,14 @@ namespace Jube.Test.Process
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
 
             var root = directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
 
-            return Path.Combine(root, "Jube.App", "Vue", "src", "process", "editor", "__tests__",
+            return Path.Join(root, "Jube.App", "Vue", "src", "process", "editor", "__tests__",
                 "conditionFixture.json");
         }
     }

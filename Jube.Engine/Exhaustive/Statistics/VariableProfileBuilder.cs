@@ -108,12 +108,9 @@ namespace Jube.Engine.Exhaustive.Statistics
 
             var distinctDoubles = new List<double>();
 
-            foreach (var value in variableData)
+            foreach (var value in variableData.Where(w => !distinctDoubles.Contains(w)))
             {
-                if (!distinctDoubles.Contains(value))
-                {
-                    distinctDoubles.Add(value);
-                }
+                distinctDoubles.Add(value);
             }
 
             modelExhaustiveSearchInstanceVariableClassification.DistinctValues = distinctDoubles.Count;
@@ -137,7 +134,7 @@ namespace Jube.Engine.Exhaustive.Statistics
             try
             {
                 if ((Math.Abs(modelExhaustiveSearchInstanceVariableClassification.Maximum.Value - 1) < 0.0001) &&
-                    (modelExhaustiveSearchInstanceVariableClassification.Minimum.Value == 0) &&
+                    (modelExhaustiveSearchInstanceVariableClassification.Minimum.Value is 0) &&
                     (modelExhaustiveSearchInstanceVariableClassification.DistinctValues.Value == 2))
                 {
                     numberOfBins = 2;
@@ -158,7 +155,7 @@ namespace Jube.Engine.Exhaustive.Statistics
                             $"Exhaustive Training: Variable is set to distinct values of {modelExhaustiveSearchInstanceVariableClassification.DistinctValues.Value} for Exhaustive Search Instance Variable ID {modelExhaustiveSearchInstanceVariableClassification.Id}.");
                     }
                 }
-                else if (modelExhaustiveSearchInstanceVariableClassification.Iqr.Value == 0)
+                else if (modelExhaustiveSearchInstanceVariableClassification.Iqr.Value is 0)
                 {
                     numberOfBins = maxBins;
 

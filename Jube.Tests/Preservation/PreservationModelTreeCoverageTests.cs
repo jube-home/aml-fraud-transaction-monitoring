@@ -109,7 +109,7 @@ namespace Jube.Test.Preservation
         private static HashSet<Type> CarriedByThePayload()
         {
             var exportSources = string.Join("\n",
-                Directory.GetFiles(Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Preservation"),
+                Directory.GetFiles(Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Preservation"),
                         "*.cs", SearchOption.AllDirectories)
                     .Select(File.ReadAllText));
 
@@ -121,11 +121,10 @@ namespace Jube.Test.Preservation
             {
                 var type = queue.Dequeue();
 
-                foreach (var property in type.GetProperties()
-                             .Where(w => w.GetCustomAttribute<KeyAttribute>() != null))
+                foreach (var propertyType in type.GetProperties()
+                             .Where(w => w.GetCustomAttribute<KeyAttribute>() != null)
+                             .Select(property => property.PropertyType))
                 {
-                    var propertyType = property.PropertyType;
-
                     var elementType = propertyType.IsGenericType
                         ? propertyType.GetGenericArguments()[0]
                         : propertyType;

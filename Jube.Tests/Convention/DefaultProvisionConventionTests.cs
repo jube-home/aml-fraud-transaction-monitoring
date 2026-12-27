@@ -29,7 +29,7 @@ namespace Jube.Test.Convention
     {
         private static string Read(params string[] parts)
         {
-            return File.ReadAllText(Path.Combine([DefaultTemplateCatalogue.SolutionRoot(), .. parts]));
+            return File.ReadAllText(Path.Join([DefaultTemplateCatalogue.SolutionRoot(), .. parts]));
         }
 
         [Fact]
@@ -75,15 +75,13 @@ namespace Jube.Test.Convention
         [Fact]
         public void TheTemplateRepositoriesOnlyReadAndNeverWriteATemplateTable()
         {
-            foreach (var name in new[]
+            foreach (var text in new[]
                      {
                          "DefaultVisualisationRegistryRepository", "DefaultVisualisationRegistryParameterRepository",
                          "DefaultVisualisationRegistryDatasourceRepository",
                          "DefaultVisualisationRegistryDatasourceSeriesRepository"
-                     })
+                     }.Select(name => Read("Jube.Data", "Repository", $"{name}.cs")))
             {
-                var text = Read("Jube.Data", "Repository", $"{name}.cs");
-
                 text.Should().NotContain("InsertAsync").And.NotContain("UpdateAsync").And.NotContain("DeleteAsync");
                 text.Should().Contain("GetAsync");
             }

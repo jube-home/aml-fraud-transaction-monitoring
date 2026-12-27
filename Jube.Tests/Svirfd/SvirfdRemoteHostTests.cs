@@ -219,7 +219,7 @@ namespace Jube.Test.Svirfd
         public async Task ARefusedKeyWithADatasetLoadedKeepsAnsweringAsync()
         {
             var snapshot = await File.ReadAllBytesAsync(
-                Path.Combine(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
+                Path.Join(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
             var handler = new StubSvirfdHandler((request, _) =>
                 request.RequestUri!.AbsolutePath == "/feed/snapshot"
                     ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
@@ -246,7 +246,7 @@ namespace Jube.Test.Svirfd
             int fullReloadAfterDays, bool downloadsAgain)
         {
             var snapshot = await File.ReadAllBytesAsync(
-                Path.Combine(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
+                Path.Join(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
             var downloads = 0;
             var streams = 0;
             var replays = 0;

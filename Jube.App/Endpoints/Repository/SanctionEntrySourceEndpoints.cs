@@ -111,7 +111,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}: 500 user={user}", e);
 
@@ -181,7 +181,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/Import: 500 sanctionEntrySourceId={id} user={user}", e);
 

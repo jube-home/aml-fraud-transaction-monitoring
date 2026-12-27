@@ -140,7 +140,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var table = Scale(data, centers, scales);
 
             return new ScalingResult(method, names, centers, scales, table,
-                [.. names.Where((_, j) => scales[j] == 0 || !double.IsFinite(scales[j]))]);
+                [.. names.Where((_, j) => scales[j] is 0 || !double.IsFinite(scales[j]))]);
         }
 
         [AdvancedAnalyticsTool("ApplyTableScaler")]
@@ -217,7 +217,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 {
                     table[i][j] = DataPreparationGuard.IsMissing(data[i][j])
                         ? double.NaN
-                        : norms[i] == 0
+                        : norms[i] is 0
                             ? 0
                             : data[i][j] / norms[i];
                 }
@@ -326,7 +326,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             if (lambdaRange is { Length: > 0 })
             {
-                if (lambdaRange.Length != 2 || !(lambdaRange[0] < lambdaRange[1]))
+                if (lambdaRange.Length != 2 || (lambdaRange[0] < lambdaRange[1]) is false)
                 {
                     throw new ArgumentException("lambdaRange must be two numbers, lower then upper, lower below upper.",
                         nameof(lambdaRange));
@@ -355,7 +355,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                         nameof(data));
                 }
 
-                lambdas[j] = finite.Max() - finite.Min() == 0
+                lambdas[j] = finite.Max() - finite.Min() is 0
                     ? 1
                     : BrentSearch.Maximize(l => LogLikelihood(finite, l, method), range[0], range[1], 1e-9);
             }
@@ -434,7 +434,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     ColumnFunction.Sqrt => x >= 0 ? Math.Sqrt(x) : double.NaN,
                     ColumnFunction.SignedSqrt => Math.Sign(x) * Math.Sqrt(Math.Abs(x)),
                     ColumnFunction.CubeRoot => Math.Cbrt(x),
-                    ColumnFunction.Reciprocal => x != 0 ? 1 / x : double.NaN,
+                    ColumnFunction.Reciprocal => x is not 0 ? 1 / x : double.NaN,
                     ColumnFunction.Square => x * x,
                     _ => Math.Abs(x)
                 };
@@ -590,7 +590,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             return DataPreparationGuard.Build(data.Length, centers.Length, (i, j) =>
                 DataPreparationGuard.IsMissing(data[i][j])
                     ? double.NaN
-                    : scales[j] == 0 || !double.IsFinite(scales[j])
+                    : scales[j] is 0 || !double.IsFinite(scales[j])
                         ? 0
                         : (data[i][j] - centers[j]) / scales[j]);
         }
@@ -643,8 +643,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 low--;
             }
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var lower = references[low] == x
+            var lower = references[low].Equals(x)
                 ? low
                 : low - 1 + (x - references[low - 1]) / (references[low] - references[low - 1]);
 

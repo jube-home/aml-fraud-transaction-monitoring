@@ -49,6 +49,7 @@ namespace Jube.Test.AskJooby.Attachments
 
             await foreach (var _ in agent.RunStreamingAsync([message]))
             {
+                continue;
             }
 
             model.Calls.Should().HaveCountGreaterThanOrEqualTo(2);

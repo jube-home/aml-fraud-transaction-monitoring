@@ -51,9 +51,9 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariab
                     .Where(w3 => w3.Id == v.CategoricalFieldId).DefaultIfEmpty()
                 where (t.Removed == 0 || t.Removed == null)
                       && t.ExhaustiveSearchInstanceTrialInstanceId == promotedExhaustiveSearchInstanceTrialInstanceId
-                      && (t.Deleted == 0 || t.Deleted == null)
+                where (t.Deleted == 0 || t.Deleted == null)
                       && (v.Deleted == 0 || v.Deleted == null)
-                      && (!tenantRestricted
+                where (!tenantRestricted
                           || (v.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                               && (v.ExhaustiveSearchInstance.Deleted == 0
                                   || v.ExhaustiveSearchInstance.Deleted == null)))
@@ -96,13 +96,13 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariab
                 .ExhaustiveSearchInstancePromotedTrialInstance
                 .Where(w =>
                     w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Id == exhaustiveSearchInstanceId
-                    && w.Active == 1
-                    && (!tenantRestricted
-                        || (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance
-                                .EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
-                                || w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null))))
+                    && w.Active == 1)
+                .Where(w => !tenantRestricted
+                            || (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance
+                                    .EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                                && (w.Deleted == 0 || w.Deleted == null)
+                                && (w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == 0
+                                    || w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.Deleted == null)))
                 .OrderByDescending(o => o.Id)
                 .Select(s => s.ExhaustiveSearchInstanceTrialInstanceId.GetValueOrDefault())
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);

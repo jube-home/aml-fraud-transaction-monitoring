@@ -115,17 +115,14 @@ namespace Jube.Service.Charts.Datasource.Template
 
                 var arguments = new List<TemplateExpression>();
 
-                if (Accept("("))
+                if (Accept("(") && !Accept(")"))
                 {
-                    if (!Accept(")"))
+                    do
                     {
-                        do
-                        {
-                            arguments.Add(ParseConditional());
-                        } while (Accept(","));
+                        arguments.Add(ParseConditional());
+                    } while (Accept(","));
 
-                        Expect(")");
-                    }
+                    Expect(")");
                 }
 
                 if (!TemplateFilters.AcceptsArguments(name, arguments.Count))

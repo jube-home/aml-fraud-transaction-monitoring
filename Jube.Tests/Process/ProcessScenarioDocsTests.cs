@@ -39,7 +39,7 @@ namespace Jube.Test.Process
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Jube.sln")))
+            while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Jube.sln")))
             {
                 directory = directory.Parent;
             }
@@ -49,7 +49,7 @@ namespace Jube.Test.Process
 
         internal static string PageFile(string slug)
         {
-            return Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios", slug, "index.md");
+            return Path.Join(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios", slug, "index.md");
         }
 
         internal static string Page(string slug)
@@ -76,11 +76,11 @@ namespace Jube.Test.Process
 
         private static HashSet<string> RoutePatterns()
         {
-            var source = File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "router", "index.ts"));
+            var source = File.ReadAllText(Path.Join(Root(), "Jube.App", "Vue", "src", "router", "index.ts"));
             var patterns = Regex.Matches(source, @"path:\s*['`]([^'`]+)['`]").Select(m => m.Groups[1].Value)
                 .ToHashSet();
 
-            var hubs = File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "layout", "adminHubs.ts"));
+            var hubs = File.ReadAllText(Path.Join(Root(), "Jube.App", "Vue", "src", "layout", "adminHubs.ts"));
 
             foreach (Match hub in Regex.Matches(hubs, @"key:\s*'([a-zA-Z]+)'"))
             {
@@ -113,10 +113,9 @@ namespace Jube.Test.Process
             var file = PageFile(slug);
             var problems = new List<string>();
 
-            foreach (Match link in Regex.Matches(File.ReadAllText(file), @"\]\((?<target>[^)\s]+)\)"))
+            foreach (var target in Regex.Matches(File.ReadAllText(file), @"\]\((?<target>[^)\s]+)\)")
+                         .Select(link => link.Groups["target"].Value))
             {
-                var target = link.Groups["target"].Value;
-
                 if (target.StartsWith("http", StringComparison.OrdinalIgnoreCase) || target.StartsWith("mailto:"))
                 {
                     continue;
@@ -125,7 +124,7 @@ namespace Jube.Test.Process
                 var parts = target.Split('#', 2);
                 var resolved = parts[0].Length == 0
                     ? file
-                    : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, parts[0]));
+                    : Path.GetFullPath(Path.Join(Path.GetDirectoryName(file)!, parts[0]));
 
                 if (!File.Exists(resolved))
                 {
@@ -164,13 +163,12 @@ namespace Jube.Test.Process
         {
             var problems = new List<string>();
 
-            foreach (Match marker in Regex.Matches(Page(slug),
-                         @"\{% comment %\}SHOT\s+(?<body>[\s\S]*?)\{% endcomment %\}"))
+            foreach (var keys in Regex.Matches(Page(slug),
+                             @"\{% comment %\}SHOT\s+(?<body>[\s\S]*?)\{% endcomment %\}")
+                         .Select(marker => Regex.Matches(marker.Groups["body"].Value, @"(?:^|\n)\s*(?<k>[a-z]+)=")
+                             .Select(m => m.Groups["k"].Value)
+                             .ToList()))
             {
-                var keys = Regex.Matches(marker.Groups["body"].Value, @"(?:^|\n)\s*(?<k>[a-z]+)=")
-                    .Select(m => m.Groups["k"].Value)
-                    .ToList();
-
                 problems.AddRange(shotKeys.Where(k => !keys.Contains(k)).Select(k => $"missing {k}"));
                 problems.AddRange(keys.Where(k => !shotKeys.Contains(k)).Select(k => $"unknown {k}"));
                 problems.AddRange(keys.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => $"repeated {g.Key}"));
@@ -233,7 +231,7 @@ namespace Jube.Test.Process
         public void EveryScenarioDirectoryHasACatalogueEntryAndEveryEntryADirectory()
         {
             var directories = Directory
-                .GetDirectories(Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios"))
+                .GetDirectories(Path.Join(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios"))
                 .Select(Path.GetFileName).ToList();
 
             directories.Should().BeEquivalentTo(ProcessScenarioCatalogue.All.Select(s => s.Slug));

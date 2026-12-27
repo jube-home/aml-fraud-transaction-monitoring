@@ -58,7 +58,7 @@ namespace Jube.Test.Service.Reprocessing
                 await loop.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
             }
             // ReSharper disable once EmptyGeneralCatchClause
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
 
@@ -111,7 +111,7 @@ namespace Jube.Test.Service.Reprocessing
                 {
                     return;
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is not OperationCanceledException)
                 {
                     context.Response.StatusCode = 500;
                 }

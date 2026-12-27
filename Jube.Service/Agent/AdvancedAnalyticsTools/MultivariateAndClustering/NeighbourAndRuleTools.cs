@@ -246,8 +246,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 for (var c = 1; c < shares[i].Length; c++)
                 {
                     if (shares[i][c] > shares[i][best]
-                        // ReSharper disable once CompareOfFloatsByEqualityOperator
-                        || (shares[i][c] == shares[i][best] && weighted[i][c] > weighted[i][best]))
+                        || (shares[i][c].Equals(shares[i][best]) && weighted[i][c] > weighted[i][best]))
                     {
                         best = c;
                     }

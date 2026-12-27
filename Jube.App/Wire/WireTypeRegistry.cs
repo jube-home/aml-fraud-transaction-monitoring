@@ -157,12 +157,10 @@ namespace Jube.App.Wire
 
                 foreach (var endpoint in dataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>())
                 {
-                    foreach (var produces in endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>())
+                    foreach (var produces in endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
+                                 .Where(produces => produces.Type != null && produces.Type != typeof(void)))
                     {
-                        if (produces.Type != null && produces.Type != typeof(void))
-                        {
-                            Register(produces.Type);
-                        }
+                        Register(produces.Type);
                     }
 
                     var accepts = endpoint.Metadata.GetMetadata<IAcceptsMetadata>();

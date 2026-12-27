@@ -24,5 +24,5 @@ nothing is in progress once the corpus is loaded.
 
 The sentence follows the latest run of the task, including a re-sync of a changed corpus on one node, which shows it on
 every node until it has finished. Where the task is switched off on every node and the table is empty, the sentence
-stays until some node with `EnableAskJooby` and `EnableRagCorpusSync` on has loaded the corpus. The state is read at
+stays until some node with `EnableRagCorpusSync` on has loaded the corpus. The state is read at
 most every 30 seconds, and a failure to read it never fails or slows a search.

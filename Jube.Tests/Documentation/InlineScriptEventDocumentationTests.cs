@@ -29,7 +29,7 @@ namespace Jube.Test.Documentation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
@@ -39,7 +39,7 @@ namespace Jube.Test.Documentation
 
         private static string Page()
         {
-            return File.ReadAllText(Path.Combine(Root(), "docs", "Configuration", "Models", "InlineScriptEvents",
+            return File.ReadAllText(Path.Join(Root(), "docs", "Configuration", "Models", "InlineScriptEvents",
                 "index.md")).Replace("\r\n", "\n");
         }
 
@@ -47,7 +47,7 @@ namespace Jube.Test.Documentation
         public void EveryExampleOfTheSandboxIsListedOnThePageAsItIsInTheFile()
         {
             var page = Page();
-            var examples = Path.Combine(Root(), "Jube.Sandbox", "Examples");
+            var examples = Path.Join(Root(), "Jube.Sandbox", "Examples");
 
             foreach (var file in Directory.GetFiles(examples, "*.cs", SearchOption.AllDirectories))
             {

@@ -30,10 +30,8 @@ namespace Jube.Dictionary.Extensions
             double latitudeLow = -90, latitudeHigh = 90, longitudeLow = -180, longitudeHigh = 180;
             var even = true;
 
-            foreach (var c in value)
+            foreach (var index in value.Select(c => alphabet.IndexOf(c)))
             {
-                var index = alphabet.IndexOf(c);
-
                 if (index < 0)
                 {
                     return false;

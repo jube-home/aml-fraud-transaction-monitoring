@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -26,12 +27,12 @@ namespace Jube.Data.Query.GetCaseEscalationRulesQuery
         {
             var rules = await (from s in dbContext.CaseWorkflowStatus
                 where s.Active == 1
-                      && (s.Deleted == 0 || s.Deleted == null)
                       && s.EscalationTriggerId != null
                       && s.EscalationTargetCaseWorkflowStatusGuid != null
-                      && (s.CaseWorkflow.Deleted == 0 || s.CaseWorkflow.Deleted == null)
-                      && (s.CaseWorkflow.EntityAnalysisModel.Deleted == 0
-                          || s.CaseWorkflow.EntityAnalysisModel.Deleted == null)
+                where s.Deleted == 0 || s.Deleted == null
+                where s.CaseWorkflow.Deleted == 0 || s.CaseWorkflow.Deleted == null
+                where s.CaseWorkflow.EntityAnalysisModel.Deleted == 0
+                      || s.CaseWorkflow.EntityAnalysisModel.Deleted == null
                 select new GetCaseEscalationRulesQueryDto
                 {
                     Source = s,
@@ -43,7 +44,7 @@ namespace Jube.Data.Query.GetCaseEscalationRulesQuery
                 return rules;
             }
 
-            var targetGuids = rules.Select(s => s.Source.EscalationTargetCaseWorkflowStatusGuid.Value).Distinct()
+            var targetGuids = rules.Select(s => (Guid)s.Source.EscalationTargetCaseWorkflowStatusGuid).Distinct()
                 .ToList();
 
             var targets = await dbContext.CaseWorkflowStatus

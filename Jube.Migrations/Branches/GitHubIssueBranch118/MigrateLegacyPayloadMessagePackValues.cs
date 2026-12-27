@@ -53,31 +53,27 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
             var connection = new NpgsqlConnection(dynamicEnvironment.AppSettings("ConnectionString"));
             connection.Open();
 
-            var command = new NpgsqlCommand("""
+            using var command = new NpgsqlCommand("""
                                             select e."EntityAnalysisModelId",e."Name", e."CacheIndexId"
                                             from "EntityAnalysisModelRequestXpath" e
                                             """);
 
             command.Connection = connection;
 
-            var reader = command.ExecuteReader();
+            using var reader = command.ExecuteReader();
 
             while (reader.Read())
             {
-                if (values.ContainsKey(reader[0].AsInt()))
+                if (!values.TryGetValue(reader[0].AsInt(), out var modelValues))
                 {
-                    values[reader[0].AsInt()].Add(reader[1].AsString(), reader[2].AsInt());
+                    modelValues = new Dictionary<string, int>();
+                    values.Add(reader[0].AsInt(), modelValues);
                 }
-                else
-                {
-                    values.Add(reader[0].AsInt(), new Dictionary<string, int>());
-                    values[reader[0].AsInt()].Add(reader[1].AsString(), reader[2].AsInt());
-                }
+
+                modelValues.Add(reader[1].AsString(), reader[2].AsInt());
             }
 
             reader.Close();
-            reader.Dispose();
-            command.Dispose();
 
             return values;
         }
@@ -88,14 +84,14 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
             var connection = new NpgsqlConnection(dynamicEnvironment.AppSettings("ConnectionString"));
             connection.Open();
 
-            var command = new NpgsqlCommand("""
+            using var command = new NpgsqlCommand("""
                                             select e."Guid", e."Id", e."ReferenceDateName",e."TenantRegistryId"
                                             from "EntityAnalysisModel" e
                                             """);
 
             command.Connection = connection;
 
-            var reader = command.ExecuteReader();
+            using var reader = command.ExecuteReader();
 
             while (reader.Read())
             {
@@ -110,8 +106,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
             }
 
             reader.Close();
-            reader.Dispose();
-            command.Dispose();
 
             return values;
         }
@@ -199,7 +193,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
                                 batch.Clear();
                             }
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             log.Error($"Payload migration failed for hashEntry {entry.Name}: {ex.Message}");
                         }
@@ -210,7 +204,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
                         cacheService.ResilientRespResilientRespDatabase.HashSet(key, [.. batch]);
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Could not migrate key {key}: {ex}");
                 }

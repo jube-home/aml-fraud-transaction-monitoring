@@ -33,7 +33,7 @@ namespace Jube.Test.Process
         [Fact]
         public void TheBrowserMirrorAgreesOverTheSharedFixture()
         {
-            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "..",
+            var path = Path.Join(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "..",
                 "..", "process", "editor", "__tests__", "processVariablePrefixFixture.json");
 
             var cases = (JArray)JObject.Parse(File.ReadAllText(path))["cases"]!;

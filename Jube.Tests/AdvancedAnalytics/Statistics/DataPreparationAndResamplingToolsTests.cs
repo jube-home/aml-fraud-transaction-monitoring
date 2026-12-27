@@ -944,7 +944,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             result.ReplacedPerColumn.Should().Equal(1, 2);
             result.TotalReplaced.Should().Be(3);
             // ReSharper disable once CompareOfFloatsByEqualityOperator
-            result.ReplacedCells.Should().Contain(c => c.Row == 2 && c.Column == "b" && c.Value == 4.0);
+            result.ReplacedCells.Should().Contain(c => c.Row == 2 && c.Column == "b" && c.Value.Equals(4.0));
         }
 
         [Fact]
@@ -1145,7 +1145,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var result = scaling.FitTableScaler(table, ["k", "v"]);
 
             result.ConstantColumns.Should().Equal("k");
-            result.Table.Select(r => r[0]).Should().OnlyContain(v => v == 0);
+            result.Table.Select(r => r[0]).Should().OnlyContain(v => v.Equals(0));
             double.IsNaN(result.Table[1][1]).Should().BeTrue();
 
             Action act = () => scaling.FitTableScaler([[Nan], [Nan]]);
@@ -2485,7 +2485,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             strong.Exact.Should().BeFalse();
             strong.PValue.Should().BeApproximately(1.0 / 2001.0, 1e-12);
 
-            var none = inference.PermutationTestCorrelation(x, [.. x.Select(v => v % 2 == 0 ? 1.0 : 0.0)],
+            var none = inference.PermutationTestCorrelation(x, [.. x.Select(v => v % 2 is 0 ? 1.0 : 0.0)],
                 CorrelationKind.Pearson, TestAlternative.TwoSided, 2000, 5);
             none.PValue.Should().BeGreaterThan(0.2);
 

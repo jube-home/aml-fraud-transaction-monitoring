@@ -130,9 +130,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                     0.400831008950974, 0.693254894569625)
             };
 
-            foreach (var standardise in new[] { true, false })
+            foreach (var options in new[] { true, false }.Select(standardise => FullSample() with { Standardise = standardise }))
             {
-                var options = FullSample() with { Standardise = standardise };
                 var result = LogisticRegressionTrainer.Train(data.Inputs, data.Labels, data.Names, options);
 
                 result.Coefficients.Should().HaveCount(4);

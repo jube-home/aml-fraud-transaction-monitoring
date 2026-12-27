@@ -64,12 +64,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                     context.Snapshots.Builder(key, value).GraphRecall = plan;
 
-                    foreach (var name in plan.Names)
+                    foreach (var name in plan.Names.Where(w => !context.Services.Parser.EntityAnalysisModelsGraph.Contains(w)))
                     {
-                        if (!context.Services.Parser.EntityAnalysisModelsGraph.Contains(name))
-                        {
-                            context.Services.Parser.EntityAnalysisModelsGraph.Add(name);
-                        }
+                        context.Services.Parser.EntityAnalysisModelsGraph.Add(name);
                     }
 
                     if (context.Services.Log.IsDebugEnabled)
@@ -83,7 +80,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"Entity Start: Graph recall sync has produced an error {ex}");
             }

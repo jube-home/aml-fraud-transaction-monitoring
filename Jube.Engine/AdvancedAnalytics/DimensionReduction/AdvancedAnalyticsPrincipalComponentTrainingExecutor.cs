@@ -124,7 +124,7 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
             {
                 await runs.UpdateStatusAsync(runId, status, error, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"AdvancedAnalyticsPrincipalComponentTrainingExecutor: could not record {status} for run {runId}",

@@ -30,7 +30,7 @@ namespace Jube.Rag.Building
             var full = Path.GetFullPath(corpusDirectory).TrimEnd(Path.DirectorySeparatorChar);
             var digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(full)))[..16];
 
-            return Path.Combine(Path.GetTempPath(), $"jube-rag-corpus-{digest}.lock");
+            return Path.Join(Path.GetTempPath(), $"jube-rag-corpus-{digest}.lock");
         }
 
         public static async Task<RagCorpusLock> AcquireAsync(string corpusDirectory, TimeSpan timeout,

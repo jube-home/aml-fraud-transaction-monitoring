@@ -65,7 +65,7 @@ namespace Jube.Data.Query.GetProcessInstanceStatisticsQuery
                     DefinitionKey = s.Key.DefinitionKey,
                     ActivityId = s.Key.ActivityId,
                     Seconds = s.Average(a =>
-                        Sql.DateDiff(Sql.DateParts.Second, a.StartedDate, a.FinishedDate.Value))
+                        Sql.DateDiff(Sql.DateParts.Second, a.StartedDate, (DateTime)a.FinishedDate))
                 }).ToListAsync(token).ConfigureAwait(false);
 
             return new GetProcessInstanceStatisticsQueryDto

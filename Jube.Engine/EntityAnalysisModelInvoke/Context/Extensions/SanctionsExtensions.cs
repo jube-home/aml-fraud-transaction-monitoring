@@ -116,13 +116,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         private static async Task EvaluateAsync(Context context, CacheService cacheService,
             EntityAnalysisModelSanction entityAnalysisModelSanction)
         {
-            if (context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(entityAnalysisModelSanction
-                    .MultipartStringDataName))
+            if (context.EntityAnalysisModelInstanceEntryPayload.Payload.TryGetValue(entityAnalysisModelSanction
+                    .MultipartStringDataName, out var multiPartPayloadValue))
             {
                 context.TraceLog($"is about to look for Sanctions Match in the Cache.");
 
-                var multiPartStringValue = context.EntityAnalysisModelInstanceEntryPayload.Payload
-                    [entityAnalysisModelSanction.MultipartStringDataName].AsString();
+                var multiPartStringValue = multiPartPayloadValue.AsString();
 
                 var sanction =
                     await LookupFromCacheAsync(context, cacheService, multiPartStringValue,

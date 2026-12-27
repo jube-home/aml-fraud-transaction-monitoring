@@ -902,6 +902,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
                     while ((seen = Volatile.Read(ref peak)) < now
                            && Interlocked.CompareExchange(ref peak, now, seen) != seen)
                     {
+                        continue;
                     }
 
 #pragma warning disable VSTHRD103, AsyncFixer02

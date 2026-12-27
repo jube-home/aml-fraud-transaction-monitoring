@@ -81,13 +81,12 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void LayersAreOrderedByDepthAndNodesNeverOverlap()
         {
-            foreach (var builder in new[]
+            foreach (var layout in new[]
                      {
                          DiagramSamples.FraudTree(), DiagramSamples.DeepTree(), DiagramSamples.RegressionTree(),
                          DiagramSamples.Balanced(4)
-                     })
+                     }.Select(builder => builder.Build().Layout()))
             {
-                var layout = builder.Build().Layout();
                 NoOverlap(layout);
 
                 layout.Edges.Should().OnlyContain(e => layout.Nodes[e.To].Depth == layout.Nodes[e.From].Depth + 1 &&

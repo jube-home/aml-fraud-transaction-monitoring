@@ -130,8 +130,7 @@ namespace Jube.Test.Charting.Diagrams
                 .Output(Enumerable.Range(0, 30).Select(i => "b" + i), weights).MaxNodesPerLayer(30).MaxEdges(50).Build()
                 .Layout();
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            layout.Edges.Should().Contain(e => e.Weight == 99.0);
+            layout.Edges.Should().Contain(e => e.Weight.Equals(99.0));
             layout.Edges.Count.Should().Be(50);
         }
 

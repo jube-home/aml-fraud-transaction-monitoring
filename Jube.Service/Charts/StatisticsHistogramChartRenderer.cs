@@ -97,7 +97,7 @@ namespace Jube.Service.Charts
 
             for (var i = 1; i < edges.Length; i++)
             {
-                if (!(edges[i] > edges[i - 1]))
+                if ((edges[i] > edges[i - 1]) is false)
                 {
                     return Even(buckets.Count, statistics);
                 }

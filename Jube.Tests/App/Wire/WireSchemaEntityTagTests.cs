@@ -83,7 +83,7 @@ namespace Jube.Test.App.Wire
         public async Task TheSchemaHashIsTheOneAMessagePackResponseNamesAsync()
         {
             var schema = await SchemaAsync(await GetAsync(accept: "application/json"));
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(WireMediaType.MessagePack));
 
             var rows = await node.Client.SendAsync(request);

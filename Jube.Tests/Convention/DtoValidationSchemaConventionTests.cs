@@ -64,7 +64,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -77,7 +77,7 @@ namespace Jube.Test.Convention
             var separator = Path.DirectorySeparatorChar;
 
             return Directory
-                .EnumerateFiles(Path.Combine(RepositoryRoot(), project), "*.cs", SearchOption.AllDirectories)
+                .EnumerateFiles(Path.Join(RepositoryRoot(), project), "*.cs", SearchOption.AllDirectories)
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"));
         }
 
@@ -85,11 +85,10 @@ namespace Jube.Test.Convention
         {
             var sources = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            foreach (var path in SourceFiles("Jube.Validations")
-                         .Where(p => p.EndsWith("Validator.cs", StringComparison.Ordinal)))
+            foreach (var text in SourceFiles("Jube.Validations")
+                         .Where(p => p.EndsWith("Validator.cs", StringComparison.Ordinal))
+                         .Select(path => File.ReadAllText(path)))
             {
-                var text = File.ReadAllText(path);
-
                 foreach (Match match in validatorTarget.Matches(text))
                 {
                     sources[match.Groups[1].Value] = text;
@@ -105,10 +104,9 @@ namespace Jube.Test.Convention
             var property = new Regex(@"public (string|int|long|Guid|byte)\??\s+(\w+)\s*\{", RegexOptions.Compiled);
             var declaration = new Regex(@"class (\w+Dto)\b", RegexOptions.Compiled);
 
-            foreach (var path in SourceFiles("Jube.Dto").Where(p => p.EndsWith("Dto.cs", StringComparison.Ordinal)))
+            foreach (var text in SourceFiles("Jube.Dto").Where(p => p.EndsWith("Dto.cs", StringComparison.Ordinal))
+                         .Select(path => File.ReadAllText(path)))
             {
-                var text = File.ReadAllText(path);
-
                 foreach (Match match in declaration.Matches(text))
                 {
                     dtos[match.Groups[1].Value] =

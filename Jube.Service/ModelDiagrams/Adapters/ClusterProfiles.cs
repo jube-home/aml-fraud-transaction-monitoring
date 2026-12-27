@@ -75,7 +75,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 {
                     var differ = Enumerable.Range(0, modes.Length)
                         // ReSharper disable once CompareOfFloatsByEqualityOperator
-                        .Count(other => other != k && modes[other][f] != modes[k][f]);
+                        .Count(other => other != k && !modes[other][f].Equals(modes[k][f]));
 
                     result[k][f] = (double)differ / (modes.Length - 1);
                 }

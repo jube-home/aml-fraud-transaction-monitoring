@@ -92,7 +92,7 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
 
         private void ReadManifest()
         {
-            using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(),
+            using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Join(SqlScriptSteps.SolutionDirectory(),
                 "Jube.Tests", "Migrations", "UpgradeStates", "client-manifest.json")));
 
             var root = manifest.RootElement;

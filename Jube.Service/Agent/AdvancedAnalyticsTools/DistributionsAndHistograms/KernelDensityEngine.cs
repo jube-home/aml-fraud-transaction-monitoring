@@ -45,7 +45,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 case BandwidthRule.SilvermanRobust:
                     var scale = Math.Min(sd, HistogramEngine.InterquartileRange(values) / 1.34);
 
-                    if (!(scale > 0))
+                    if (scale is not > 0)
                     {
                         scale = sd;
                     }
@@ -60,7 +60,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     break;
             }
 
-            if (!(h > 0) || !double.IsFinite(h))
+            if (h is not > 0 || !double.IsFinite(h))
             {
                 throw new ArgumentException(
                     "The values have no spread (all identical or a single value), so the automatic bandwidth is 0. Give bandwidthRule Manual and a positive bandwidth.",

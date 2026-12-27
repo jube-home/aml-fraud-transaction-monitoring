@@ -350,11 +350,16 @@ namespace Jube.Test.Process
         {
             return Task.FromResult<IReadOnlyList<DecisionEvaluation>>([
                 .. DecisionHistory
-                    .Where(w => (tenantId is null || w.TenantId == tenantId)
-                                && (decisionKey is null || w.DecisionKey == decisionKey)
+                    .Where(w => MatchesFilter(tenantId, w.TenantId)
+                                && MatchesFilter(decisionKey, w.DecisionKey)
                                 && (evaluatedAfter is null || w.Evaluated > evaluatedAfter))
                     .OrderBy(o => o.Evaluated).Take(maxResults)
             ]);
+        }
+
+        private static bool MatchesFilter(string? filter, string? actual)
+        {
+            return filter is null || actual == filter;
         }
 
         public Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)

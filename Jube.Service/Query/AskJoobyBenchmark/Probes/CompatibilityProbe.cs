@@ -42,7 +42,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var classified = ProviderErrorClassifier.Classify(ex, true);
 

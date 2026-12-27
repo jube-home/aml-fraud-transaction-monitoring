@@ -76,24 +76,24 @@ namespace Jube.Schema.Fold.Describers
 
         public static string ColumnAddition(IEnumerable<string> columns)
         {
-            var buffer = string.Empty;
+            var buffer = new System.Text.StringBuilder();
 
             foreach (var column in columns)
             {
                 if (buffer.Length > 0)
                 {
-                    buffer += "_";
+                    buffer.Append('_');
                 }
 
-                buffer += column;
+                buffer.Append(column);
 
                 if (buffer.Length >= MaximumLength)
                 {
-                    return buffer[..MaximumLength];
+                    return buffer.ToString(0, MaximumLength);
                 }
             }
 
-            return buffer;
+            return buffer.ToString();
         }
     }
 }

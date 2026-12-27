@@ -107,7 +107,7 @@ namespace Jube.Data.Repository
                 join s in dbContext.CaseWorkflowStatus on c.CaseWorkflowStatusGuid equals s.Guid
                 where s.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (s.Deleted == 0 || s.Deleted == null)
-                      && (c.Deleted == 0 || c.Deleted == null)
+                where (c.Deleted == 0 || c.Deleted == null)
                       && (i.Deleted == 0 || i.Deleted == null)
                 select new CaseWorkflowChecklistItemVisibility { Row = i, WorkflowId = s.CaseWorkflowId.Value };
         }

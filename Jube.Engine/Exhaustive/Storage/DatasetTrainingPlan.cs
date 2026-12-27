@@ -58,7 +58,7 @@ namespace Jube.Engine.Exhaustive.Storage
 
             var reference = csvId.HasValue
                 ? new DatasetReference(DatasetKind.Csv, csvId.Value)
-                : new DatasetReference(DatasetKind.Json, jsonId.Value);
+                : new DatasetReference(DatasetKind.Json, jsonId.GetValueOrDefault());
 
             var dataset = await new ExhaustiveInstanceDatasetRepository(dbContext, tenantRegistryId)
                 .GetConfirmedAsync(reference, token).ConfigureAwait(false);

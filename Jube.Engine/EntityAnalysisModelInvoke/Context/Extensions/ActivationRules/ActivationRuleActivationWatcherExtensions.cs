@@ -51,7 +51,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
                 if (!(context.EntityAnalysisModel.Counters.ActivationWatcherCount <
                       context.EntityAnalysisModel.Counters.MaxActivationWatcherThreshold) ||
-                    !(context.EntityAnalysisModel.Counters.ActivationWatcherSample >= context.Random.NextDouble()))
+                    (context.EntityAnalysisModel.Counters.ActivationWatcherSample >= context.Random.NextDouble()) is false)
                 {
                     return;
                 }
@@ -172,7 +172,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
         private static bool HasLocation(ActivationWatcher activationWatcher)
         {
             return activationWatcher.Latitude.HasValue && activationWatcher.Longitude.HasValue &&
-                   (activationWatcher.Latitude.Value != 0d || activationWatcher.Longitude.Value != 0d);
+                   (activationWatcher.Latitude.Value is not 0d || activationWatcher.Longitude.Value is not 0d);
         }
 
         private static bool HasEntity(ActivationWatcher activationWatcher)
@@ -202,12 +202,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 KeyValue = ""
             };
 
-            if (context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(evaluateActivationRule
-                    .ResponseElevationKey))
+            if (context.EntityAnalysisModelInstanceEntryPayload.Payload.TryGetValue(evaluateActivationRule
+                    .ResponseElevationKey, out var responseElevationKeyValue))
             {
-                activationWatcher.KeyValue =
-                    context.EntityAnalysisModelInstanceEntryPayload.Payload[evaluateActivationRule
-                        .ResponseElevationKey].AsString();
+                activationWatcher.KeyValue = responseElevationKeyValue.AsString();
 
                 context.TraceLog(
                     $"found key of {activationWatcher.Key} and key value of {activationWatcher.KeyValue}.");

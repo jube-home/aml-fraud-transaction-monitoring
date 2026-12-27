@@ -150,7 +150,7 @@ namespace Jube.App.Endpoints
                     httpContext.Response.Headers["X-Jube-Logout-Warning"] = "revocation-failed";
                 }
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 log.Error($"POST {Base}/Logout: unexpected failure; the cookies are cleared regardless.", e);
                 httpContext.Response.Headers["X-Jube-Logout-Warning"] = "revocation-failed";
@@ -330,7 +330,7 @@ namespace Jube.App.Endpoints
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"{Base}/{operation}: 500", e);
 

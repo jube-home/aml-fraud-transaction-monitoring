@@ -127,7 +127,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}: 500 user={user}", e);
 
@@ -192,7 +192,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/ByGuid/{guid}: 500 user={user}", e);
 
@@ -258,7 +258,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/ByField/{sourceKindId}/{sourceGuid}: 500 user={user}", e);
 
@@ -324,7 +324,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/ByModel/{entityAnalysisModelGuid}: 500 user={user}", e);
 
@@ -398,7 +398,7 @@ namespace Jube.App.Endpoints.Repository
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"POST {Base}/{guid}/Request: 500 user={user}", e);
 

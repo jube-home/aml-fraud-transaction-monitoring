@@ -126,8 +126,7 @@ namespace Jube.Test.Service.Query.Graph
                 .BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
 
             var pays = await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.PaysDefinition
-                                                                  // ReSharper disable once CompareOfFloatsByEqualityOperator
-                                                                  && e.AmountSum == 100);
+                                                                  && e.AmountSum.Equals(100));
             pays.Count.Should().Be(1);
         }
 

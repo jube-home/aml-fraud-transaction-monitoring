@@ -193,7 +193,7 @@ namespace Jube.CLI.RespMigration
                 {
                     AppendLengthPrefixed(hash, Bytes(entry.Element));
 
-                    var value = entry.Score == 0 ? 0d : entry.Score;
+                    var value = entry.Score is 0 ? 0d : entry.Score;
                     BinaryPrimitives.WriteInt64LittleEndian(score, BitConverter.DoubleToInt64Bits(value));
                     hash.AppendData(score);
                 }

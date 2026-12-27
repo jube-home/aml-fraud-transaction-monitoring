@@ -51,7 +51,7 @@ public sealed class SeededVisualisationSourceTests
     [Fact]
     public void TheDemonstrationSeedProvisionsTheTemplatesOnceAndNoLibrarySeedFileRemains()
     {
-        var source = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Migrations", "Branches",
+        var source = File.ReadAllText(Path.Join(PenTestPaths.RepositoryRoot, "Jube.Migrations", "Branches",
             "VueVapor", "SeedDemonstration.cs"));
 
         Regex.Count(source,

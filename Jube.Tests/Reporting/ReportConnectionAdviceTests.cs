@@ -52,10 +52,9 @@ namespace Jube.Test.Reporting
         [Fact]
         public void TheWarningNamesTheRemedyAndNeverCarriesAnyConnectionDetail()
         {
-            foreach (var assessment in new[] { ReportConnectionAssessment.Unset, ReportConnectionAssessment.SameLogin })
+            foreach (var text in new[] { ReportConnectionAssessment.Unset, ReportConnectionAssessment.SameLogin }
+                         .Select(assessment => ReportConnectionAdvice.Warning(assessment)))
             {
-                var text = ReportConnectionAdvice.Warning(assessment);
-
                 text.Should().Contain("SELECT-only").And.Contain("ReportConnectionString");
                 text.Should().NotContainAny("Password", "Host=", "jube_app", "Username");
             }
@@ -68,12 +67,12 @@ namespace Jube.Test.Reporting
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
 
-            var text = File.ReadAllText(Path.Combine(directory!.FullName, "docs", "Configuration", "Visualisations",
+            var text = File.ReadAllText(Path.Join(directory!.FullName, "docs", "Configuration", "Visualisations",
                 "SecurityPolicy", "index.md"));
 
             var start = text.IndexOf("<!-- reporting-role-grants:start -->", StringComparison.Ordinal);
@@ -97,12 +96,10 @@ namespace Jube.Test.Reporting
 
                 reachable.Add(table);
 
-                foreach (var inner in PostgresSqlValidator.CollectTableReferences(template))
+                foreach (var inner in PostgresSqlValidator.CollectTableReferences(template)
+                             .Where(inner => !inner.StartsWith("pg_", StringComparison.OrdinalIgnoreCase)))
                 {
-                    if (!inner.StartsWith("pg_", StringComparison.OrdinalIgnoreCase))
-                    {
-                        reachable.Add(inner);
-                    }
+                    reachable.Add(inner);
                 }
             }
 

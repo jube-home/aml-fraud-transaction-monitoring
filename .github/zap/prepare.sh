@@ -13,6 +13,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 compose=(docker compose -f "$root/docker-compose.yml" -f "$root/.github/zap/docker-compose.zap.yml")
+[[ -z ${CI_COMPOSE_PIN:-} ]] || compose+=(-f "$CI_COMPOSE_PIN")
 
 # Every application shard needs a machine: the matrix in the workflow must name as many application passes as
 # ZAP_APPLICATION_SHARDS makes documents, or a shard would be split off and scanned by nobody.

@@ -147,8 +147,15 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         {
             var cancel = true;
             var model = AuditPipelineModel.Create((_, _, _, _, _) =>
+            {
                 // ReSharper disable once AccessToModifiedClosure
-                cancel ? throw new OperationCanceledException() : true, TestLog.NoOp, out _, idempotent);
+                if (cancel)
+                {
+                    throw new OperationCanceledException();
+                }
+
+                return true;
+            }, TestLog.NoOp, out _, idempotent);
             AuditPipelineModel.Publish(model);
 
             var act = () => InvokeAsync(model);

@@ -615,7 +615,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var correlation = rows.Correlation();
             var singular = new JaggedSingularValueDecomposition(correlation, false, false).Diagonal;
 
-            if (singular.Any(double.IsNaN) || !(singular.Min() > singular.Max() * 1e-12))
+            if (singular.Any(double.IsNaN) || (singular.Min() > singular.Max() * 1e-12) is false)
             {
                 throw new ArgumentException(
                     "The columns are perfectly collinear or one is constant, so the partial correlations are undefined. Remove the redundant column.",

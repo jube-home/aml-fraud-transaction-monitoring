@@ -149,12 +149,9 @@ namespace Jube.Service.PostgresStatementStatistics
                     rows =
                     [
                         .. rows.Where(r =>
-                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
-                            (r.DatabaseName != null && r.DatabaseName.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
-                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
-                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                            ContainsText(r.UserName, lowerSearch) ||
+                            ContainsText(r.DatabaseName, lowerSearch) ||
+                            ContainsText(r.Query, lowerSearch))
                     ];
                 }
 
@@ -270,6 +267,12 @@ namespace Jube.Service.PostgresStatementStatistics
             }
 
             throw new ForbiddenException(strings[PostgresStatementStatisticsResources.PermissionDenied], permissions);
+        }
+
+        private static bool ContainsText(string? value, string lowerSearch)
+        {
+            return value != null && value.ToLower(CultureInfo.CurrentCulture)
+                .Contains(lowerSearch, StringComparison.Ordinal);
         }
     }
 }

@@ -86,7 +86,7 @@ namespace Jube.Test.Schema.PocoSchema.Vector
                     row = await query.FirstAsync().ConfigureAwait(false);
                     read = embedding.GetValue(row) as string;
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     worked = false;
                 }
@@ -110,7 +110,7 @@ namespace Jube.Test.Schema.PocoSchema.Vector
                     var value = await db.GetTable<T>().Where(byId).Select(select).FirstAsync().ConfigureAwait(false);
                     projection = value == null ? "null" : "string of " + value.Length + " characters";
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     projection = "THROWS " + ex.GetType().Name;
                 }

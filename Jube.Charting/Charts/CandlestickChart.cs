@@ -75,7 +75,7 @@ namespace Jube.Charting.Charts
                     var x0 = layout.Band.Start(i);
                     var w = layout.Band.Bandwidth;
                     var cx = x0 + w / 2;
-                    var change = c.Open != 0 ? (c.Close - c.Open) / Math.Abs(c.Open) : double.NaN;
+                    var change = c.Open is not 0 ? (c.Close - c.Open) / Math.Abs(c.Open) : double.NaN;
 
                     var rows = new List<TipRow>
                     {

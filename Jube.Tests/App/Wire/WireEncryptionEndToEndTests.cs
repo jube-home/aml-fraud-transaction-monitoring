@@ -143,7 +143,7 @@ namespace Jube.Test.App.Wire
             var stamp = (sentAt ?? time.Now.ToUnixTimeMilliseconds()).ToString();
             var wrapped = (wrapWith ?? serverKey).Encrypt(key, RSAEncryptionPadding.OaepSHA256);
 
-            var request = new HttpRequestMessage(method, path);
+            using var request = new HttpRequestMessage(method, path);
             request.Headers.Add(WireMediaType.KeyHeader, Convert.ToBase64String(wrapped));
             request.Headers.Add(WireMediaType.TimeHeader, stamp);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(WireMediaType.MessagePack));
@@ -383,7 +383,7 @@ namespace Jube.Test.App.Wire
         public async Task AMalformedKeyHeaderIsRejectedWithoutAnErrorAsync(string header,
             HttpStatusCode expected)
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
             request.Headers.TryAddWithoutValidation(WireMediaType.KeyHeader, header);
             request.Headers.Add(WireMediaType.TimeHeader, time.Now.ToUnixTimeMilliseconds().ToString());
 

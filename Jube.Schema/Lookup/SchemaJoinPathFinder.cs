@@ -66,6 +66,37 @@ namespace Jube.Schema.Lookup
             }
 
             var distance = new Dictionary<string, int>(StringComparer.Ordinal) { [from] = 0 };
+            var layers = BuildLayers(from, to, distance);
+
+            if (!distance.TryGetValue(to, out var toDistance))
+            {
+                return null;
+            }
+
+            var parents = BuildParents(from, toDistance, distance, layers);
+
+            var chain = new List<string> { to };
+
+            while (chain[^1] != from)
+            {
+                chain.Add(parents[chain[^1]][0]);
+            }
+
+            chain.Reverse();
+
+            var steps = BuildSteps(chain);
+
+            var alternatives = new List<ImmutableArray<string>>();
+            var counted = Count(from, to, distance, parents);
+
+            Enumerate(to, from, parents, [to], chain, alternatives);
+
+            return (steps, [.. alternatives],
+                counted - 1 < 0 ? 0 : (int)Math.Min(counted - 1, int.MaxValue));
+        }
+
+        private List<List<string>> BuildLayers(string from, string to, Dictionary<string, int> distance)
+        {
             var layers = new List<List<string>> { new() { from } };
 
             while (layers[^1].Count > 0 && layers.Count <= MaximumSteps && !distance.ContainsKey(to))
@@ -79,11 +110,12 @@ namespace Jube.Schema.Lookup
                 layers.Add(next);
             }
 
-            if (!distance.TryGetValue(to, out var toDistance))
-            {
-                return null;
-            }
+            return layers;
+        }
 
+        private Dictionary<string, List<string>> BuildParents(string from, int toDistance,
+            Dictionary<string, int> distance, List<List<string>> layers)
+        {
             var cost = new Dictionary<string, int>(StringComparer.Ordinal) { [from] = 0 };
             var parents = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
@@ -103,15 +135,11 @@ namespace Jube.Schema.Lookup
                 }
             }
 
-            var chain = new List<string> { to };
+            return parents;
+        }
 
-            while (chain[^1] != from)
-            {
-                chain.Add(parents[chain[^1]][0]);
-            }
-
-            chain.Reverse();
-
+        private ImmutableArray<SchemaJoinStep> BuildSteps(List<string> chain)
+        {
             var steps = ImmutableArray.CreateBuilder<SchemaJoinStep>();
 
             for (var i = 0; i < chain.Count - 1; i++)
@@ -121,13 +149,7 @@ namespace Jube.Schema.Lookup
                 steps.Add(new SchemaJoinStep(chain[i], chain[i + 1], joins[0], [.. joins.Skip(1)]));
             }
 
-            var alternatives = new List<ImmutableArray<string>>();
-            var counted = Count(from, to, distance, parents);
-
-            Enumerate(to, from, parents, [to], chain, alternatives);
-
-            return (steps.ToImmutable(), [.. alternatives],
-                counted - 1 < 0 ? 0 : (int)Math.Min(counted - 1, int.MaxValue));
+            return steps.ToImmutable();
         }
 
         private static long Count(string from, string to, Dictionary<string, int> distance,

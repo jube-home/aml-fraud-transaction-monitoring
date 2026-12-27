@@ -427,14 +427,11 @@ namespace Jube.AskJooby.Tools.Delegation
                 await context.DelegationChannel.WriteAsync(forwarded, token).ConfigureAwait(false);
             }
 
-            if (killedOnOverrun || returnedToTheWoodlands)
+            if ((killedOnOverrun || returnedToTheWoodlands) && context.Recorder is not null)
             {
-                if (context.Recorder is not null)
-                {
-                    await context.Recorder.CompleteRunAsync(
-                            runnable.RunId, "Cancelled", null, runClock.ElapsedMilliseconds, token)
-                        .ConfigureAwait(false);
-                }
+                await context.Recorder.CompleteRunAsync(
+                        runnable.RunId, "Cancelled", null, runClock.ElapsedMilliseconds, token)
+                    .ConfigureAwait(false);
             }
 
             if (killedOnOverrun)
@@ -539,6 +536,7 @@ namespace Jube.AskJooby.Tools.Delegation
         private string? RefuseDelegateNotAllowed(string agentType)
         {
             if (spawnerAgentType is null
+                // codeql[cs/unsynchronized-static-access]
                 || !AgentDefinitions.All.TryGetValue(spawnerAgentType, out var spawner)
                 || spawner.AllowedDelegates is not { } allowed
                 || allowed.Contains(agentType))

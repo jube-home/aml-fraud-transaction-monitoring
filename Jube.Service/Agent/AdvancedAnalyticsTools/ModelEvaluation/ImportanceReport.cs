@@ -30,13 +30,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var baseline = baselines.Count == 0 ? (double?)null : baselines.Average();
             var distinct = new List<EvaluationWarning>();
 
-            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var warning in warnings)
+            foreach (var warning in warnings.Where(warning => distinct.All(w => w.Code != warning.Code)))
             {
-                if (distinct.All(w => w.Code != warning.Code))
-                {
-                    distinct.Add(warning);
-                }
+                distinct.Add(warning);
             }
 
             var text = baselines.Count == 0

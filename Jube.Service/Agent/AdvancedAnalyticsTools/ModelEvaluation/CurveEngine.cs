@@ -65,8 +65,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             }
 
             var sorted = points.OrderBy(p => p.X).ToList();
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var position = sorted.FindIndex(p => p.X == points[best].X);
+            var position = sorted.FindIndex(p => p.X.Equals(points[best].X));
             var flexible = MoreParametersMeansMoreFlexible(parameter);
             var atEdge = position == 0 || position == sorted.Count - 1;
 

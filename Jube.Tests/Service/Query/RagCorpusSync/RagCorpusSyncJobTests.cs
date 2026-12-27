@@ -162,10 +162,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                 after[chunk.Hash].Embedding.Should().NotBeNull();
             }
 
-            foreach (var text in obsolete)
+            foreach (var row in obsolete.Select(text => after[Jube.Rag.Chunking.Hashing.Md5Hex(text)]))
             {
-                var row = after[Jube.Rag.Chunking.Hashing.Md5Hex(text)];
-
                 row.Deleted.Should().Be(1);
                 row.Embedding.Should().BeNull("the vector of a removed chunk is cleared");
                 row.DeletedUser.Should().Be("RagCorpusSync");

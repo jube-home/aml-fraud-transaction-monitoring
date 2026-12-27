@@ -107,7 +107,7 @@ namespace Jube.App.Code.Sse
                 {
                     entry.Channel.Writer.TryWrite(payload);
                 }
-                catch (System.Exception ex)
+                catch (System.Exception ex) when (ex is not System.OutOfMemoryException)
                 {
                     log.Info($"SseConnectionRegistry: could not dispatch to connection {connectionId}: {ex}.");
                 }

@@ -320,7 +320,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     })
             ];
 
-            if (failures.Count > 0 || !(model.DisplayKindId > 0))
+            if (failures.Count > 0 || model.DisplayKindId is not > 0)
             {
                 return SeriesOrThrow(failures, entries, hidden);
             }

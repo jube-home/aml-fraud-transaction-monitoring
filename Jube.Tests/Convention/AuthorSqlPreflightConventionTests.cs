@@ -37,7 +37,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -52,7 +52,7 @@ namespace Jube.Test.Convention
             var root = Root();
 
             var offenders = new[] { "Jube.Data", "Jube.Service", "Jube.Engine", "Jube.App" }
-                .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), "*.cs",
+                .SelectMany(project => Directory.EnumerateFiles(Path.Join(root, project), "*.cs",
                     SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
                 .Where(p => Path.GetFileName(p) != "Postgres.cs")

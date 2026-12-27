@@ -28,12 +28,12 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "docker-compose.yml")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "docker-compose.yml")))
             {
                 directory = directory.Parent;
             }
 
-            return File.ReadAllLines(Path.Combine(directory.Required().FullName, "docker-compose.yml"));
+            return File.ReadAllLines(Path.Join(directory.Required().FullName, "docker-compose.yml"));
         }
 
         private static string[] Service(string[] lines, string name)
@@ -46,15 +46,26 @@ namespace Jube.Test.Convention
         }
 
         [Fact]
-        public void TheProcessEngineWaitsForJubeToBeHealthyAndJubeIsGivenTheWholeOfItsFirstMigrationToBecomeSo()
+        public void TheProcessEngineWaitsForPostgresAndNotForJubeAndPostgresCreatesItsSchemaOnAFreshVolume()
         {
             var lines = Compose();
-
             var engine = string.Join('\n', Service(lines, "fluxnova"));
-            var jube = Service(lines, "jube");
+            var postgres = string.Join('\n', Service(lines, "postgres"));
 
-            Regex.IsMatch(engine, @"jube:\s*\n\s*condition: service_healthy").Should().BeTrue(
-                "the engine needs the schema that Jube creates when it migrates");
+            Regex.IsMatch(engine, @"postgres:\s*\n\s*condition: service_healthy").Should().BeTrue(
+                "the engine needs only the schema, and Postgres creates it from init.sql when the volume is first initialised");
+            engine.Should().NotContain("jube:",
+                "waiting for jube to be healthy holds the engine back for as long as the models take to come online");
+            postgres.Should().Contain("Jube.Process/engine/init.sql:/docker-entrypoint-initdb.d/",
+                "init.sql creates the fluxnova schema before the engine first connects");
+            postgres.Should().Contain("pg_isready -h 127.0.0.1",
+                "a probe over the socket passes against the temporary server that runs the init scripts, before the real one is listening");
+        }
+
+        [Fact]
+        public void JubeIsGivenTheWholeOfItsFirstMigrationToBecomeHealthy()
+        {
+            var jube = Service(Compose(), "jube");
 
             var period = jube.Select(l => Regex.Match(l, @"^\s+start_period:\s*(?<minutes>\d+)m\s*$"))
                 .FirstOrDefault(m => m.Success);

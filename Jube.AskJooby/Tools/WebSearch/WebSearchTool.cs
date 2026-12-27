@@ -110,14 +110,12 @@ namespace Jube.AskJooby.Tools.WebSearch
                 }
             }
 
-            foreach (var rawCandidate in response.Results)
+            foreach (var candidate in response.Results.Select(rawCandidate => rawCandidate with
+                     {
+                         Content = Truncate(rawCandidate.Content, MaxSnippetCharacters) ?? string.Empty,
+                         RawContent = Truncate(rawCandidate.RawContent, MaxPageCharacters)
+                     }))
             {
-                var candidate = rawCandidate with
-                {
-                    Content = Truncate(rawCandidate.Content, MaxSnippetCharacters) ?? string.Empty,
-                    RawContent = Truncate(rawCandidate.RawContent, MaxPageCharacters)
-                };
-
                 var finding = await AskJoobyInjectionGuard.CheckToolContentAsync(
                     $"{candidate.Title}\n{candidate.Content}", agentGuardRules);
 

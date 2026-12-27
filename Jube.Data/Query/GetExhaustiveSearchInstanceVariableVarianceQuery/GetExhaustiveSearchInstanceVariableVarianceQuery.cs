@@ -39,8 +39,8 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstanceVariableVarianceQuery
             return await dbContext.ExhaustiveSearchInstanceVariableMultiCollinearity
                 .Where(w => w.ExhaustiveSearchInstanceVariable
                                 .ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && w.ExhaustiveSearchInstanceVariableId == exhaustiveSearchInstanceVariableId
-                            && (w.ExhaustiveSearchInstanceVariable.Deleted == 0
+                            && w.ExhaustiveSearchInstanceVariableId == exhaustiveSearchInstanceVariableId)
+                .Where(w => (w.ExhaustiveSearchInstanceVariable.Deleted == 0
                                 || w.ExhaustiveSearchInstanceVariable.Deleted == null)
                             && (w.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstance.Deleted == 0
                                 || w.ExhaustiveSearchInstanceVariable.ExhaustiveSearchInstance.Deleted == null)
@@ -49,8 +49,8 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstanceVariableVarianceQuery
                 .Select(s => new GetExhaustiveSearchInstanceVariableVarianceQueryDto
                 {
                     Name = s.TestExhaustiveSearchInstanceVariable.Name,
-                    Correlation = s.Correlation.Value,
-                    CorrelationAbsRank = s.CorrelationAbsRank.Value
+                    Correlation = (double)s.Correlation,
+                    CorrelationAbsRank = (int)s.CorrelationAbsRank
                 }).ToListAsync(token);
         }
     }

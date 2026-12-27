@@ -34,7 +34,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     {
                         result = f();
                     }
-                    catch (Exception)
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         result = double.NaN;
                     }
@@ -50,7 +50,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
                 return double.IsFinite(result) ? result : null;
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return null;
             }
@@ -138,7 +138,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var sx = x.StandardDeviation();
             var sy = y.StandardDeviation();
 
-            if (sx == 0 || sy == 0)
+            if (sx is 0 || sy is 0)
             {
                 return double.NaN;
             }

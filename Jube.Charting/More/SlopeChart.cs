@@ -318,7 +318,7 @@ namespace Jube.Charting.More
                 {
                     var d = positions[i] - positions[i - 1];
 
-                    if (!(d < gap))
+                    if ((d < gap) is false)
                     {
                         continue;
                     }

@@ -381,7 +381,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 {
                     var distance = Distance(rows[i], medoids[c]);
 
-                    if (!(distance < bestDistance))
+                    if ((distance < bestDistance) is false)
                     {
                         continue;
                     }
@@ -478,7 +478,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
                 }
 
                 var denominator = Math.Max(a, b);
-                scores[i] = denominator == 0 ? 0d : (b - a) / denominator;
+                scores[i] = denominator is 0 ? 0d : (b - a) / denominator;
             }
 
             return scores.Average();

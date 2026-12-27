@@ -193,7 +193,7 @@ namespace Jube.App.Endpoints.Query
                         await httpContext.Response.WriteAsync("event: revoked\ndata: {}\n\n", CancellationToken.None);
                         await httpContext.Response.Body.FlushAsync(CancellationToken.None);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         if (log.IsDebugEnabled)
                         {

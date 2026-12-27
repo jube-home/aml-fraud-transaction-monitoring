@@ -44,7 +44,7 @@ namespace Jube.Test.Process
                 Variables = new Dictionary<string, object?> { ["caseId"] = 1L, ["priority"] = 1L, ["requestId"] = 1L }
             });
 
-            result.Problem.Should().BeNull($"{key}: {result.Problem?.Message}");
+            (result.Problem is null).Should().BeTrue($"{key}: {result.Problem?.Message}");
             result.Completed.Should().BeTrue();
             result.Outcome.Should().NotBeNullOrWhiteSpace();
             result.Steps.Should().NotBeEmpty();

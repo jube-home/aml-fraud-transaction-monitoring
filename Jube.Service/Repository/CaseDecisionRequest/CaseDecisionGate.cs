@@ -166,7 +166,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 await requests.TransitionAsync(request.Id, CaseDecisionState.Failed, userName,
                     "The process that decides this could not be started.", "start_failed",

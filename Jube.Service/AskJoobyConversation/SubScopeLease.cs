@@ -55,7 +55,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 await abandoned.DisposeAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn("AskJoobyConversation: an abandoned sub-agent scope did not close cleanly", ex);
             }

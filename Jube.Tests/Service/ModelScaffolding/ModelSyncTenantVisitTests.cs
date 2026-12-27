@@ -15,13 +15,16 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Poco;
 using Jube.Engine.ModelSynchronisation;
 using Jube.Engine.ModelSynchronisation.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Service.ModelScaffolding.Models;
 using LinqToDB;
 using LinqToDB.Async;
+using Npgsql;
 using Xunit;
 
 namespace Jube.Test.Service.ModelScaffolding
@@ -106,13 +109,21 @@ namespace Jube.Test.Service.ModelScaffolding
         [Fact]
         public async Task AnInactiveTenantIsNotVisitedAsync()
         {
-            await using var model = await ModelScaffold.CreateAsync(ModelScaffoldOptions.Isolated);
+            int tenantRegistryId;
 
             await using (var dbContext = database.GetDbContext())
             {
-                // ReSharper disable once AccessToDisposedClosure
-                await dbContext.TenantRegistry.Where(w => w.Id == model.TenantRegistryId)
-                    .Set(s => s.Active, (byte)0).UpdateAsync();
+                tenantRegistryId = await dbContext.InsertWithInt32IdentityAsync(new TenantRegistry
+                {
+                    Name = $"{DatabaseFixture.Prefix}Tenant{Guid.NewGuid().ToString("N")[..8]}",
+                    Active = 0,
+                    Locked = 0,
+                    Deleted = 0,
+                    Landlord = 0,
+                    Version = 1,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
             }
 
             var signal = new CapturingModelSynchronisationSignal();
@@ -121,16 +132,27 @@ namespace Jube.Test.Service.ModelScaffolding
 
             try
             {
+                await using var model = await ModelScaffold.CreateAsync(new ModelScaffoldOptions
+                {
+                    ModelGuid = null,
+                    TenantRegistryId = tenantRegistryId
+                });
+
                 await Task.Delay(TimeSpan.FromSeconds(25));
+
+                signal.Notices.Should().NotContain(c => c.TenantRegistryId == tenantRegistryId);
+                fixture.Engine.FindActiveModel(model.ModelGuid).Should().BeNull();
             }
             finally
             {
                 ModelSynchronisationSignalRegistry.Current = previous;
-            }
 
-            // ReSharper disable once AccessToDisposedClosure
-            signal.Notices.Should().NotContain(c => c.TenantRegistryId == model.TenantRegistryId);
-            fixture.Engine.FindActiveModel(model.ModelGuid).Should().BeNull();
+                await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
+                await TransientStep.OpenAsync(connection);
+
+                await ModelGraphCopier.CascadeDeleteAsync(connection, "TenantRegistry", "\"Id\" = @tenant",
+                    ("tenant", tenantRegistryId));
+            }
         }
 
         [Fact]

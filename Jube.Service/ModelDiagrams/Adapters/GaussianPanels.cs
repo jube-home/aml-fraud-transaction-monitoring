@@ -56,7 +56,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 var low = groups.Min(g => g.Means[f] - 4 * g.Deviations[f]);
                 var high = groups.Max(g => g.Means[f] + 4 * g.Deviations[f]);
 
-                if (!(high > low))
+                if ((high > low) is false)
                 {
                     high = low + 1;
                 }

@@ -101,7 +101,7 @@ namespace Jube.Service.CaseDispatch
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 throw new CaseSqlException(e is InvalidOperationException or ArgumentException
                     ? e.Message

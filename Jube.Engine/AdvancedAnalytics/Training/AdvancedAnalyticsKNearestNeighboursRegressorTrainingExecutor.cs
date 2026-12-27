@@ -156,7 +156,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 await runs.UpdateStatusAsync(runId, status, error, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"AdvancedAnalyticsKNearestNeighboursRegressorTrainingExecutor: could not record {status} for run {runId}",
@@ -344,7 +344,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 await Recorder.MarkSelectedAsync(trialId, CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"AdvancedAnalyticsKNearestNeighboursRegressorTrainingExecutor: could not select trial {trialId} of run {run.Id}",
@@ -376,7 +376,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 await Recorder.CompleteTrialAsync(trialId, status, score, error, CancellationToken.None)
                     .ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(
                     $"AdvancedAnalyticsKNearestNeighboursRegressorTrainingExecutor: could not record trial {trialId} as {status}",

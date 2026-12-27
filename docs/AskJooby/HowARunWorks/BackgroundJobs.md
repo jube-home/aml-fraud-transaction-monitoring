@@ -60,6 +60,6 @@ An erasure waits for a second person to approve it and not for a worker, so ther
 model drift job runs on a schedule and is not started by anyone. The RAG corpus sync runs once, in the background, when
 a node with `EnableRagCorpusSync` on starts, and then ends; nothing starts it and nothing waits for it. Its progress is
 on the `RagHash` row and in the log, and is described on
-the [RAG Corpus start-up task](../RagCorpus/SyncTask/index.html) page. It also needs `EnableAskJooby` on, loads the
-corpus as it is without calling any embedding engine (the corpus is embedded at build time), and is the background job
+the [RAG Corpus start-up task](../RagCorpus/SyncTask/index.html) page. It does not depend on `EnableAskJooby`, loads
+the corpus as it is without calling any embedding engine (the corpus is embedded at build time), and is the background job
 `RagCorpusSyncJobs:Sync` in the job counters that the First Responder reads.

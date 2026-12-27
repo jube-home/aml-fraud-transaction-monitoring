@@ -28,7 +28,7 @@ namespace Jube.Sandbox.Harness
     {
         public static List<CompiledExample> CompileAll(ILog log)
         {
-            var root = Path.Combine(AppContext.BaseDirectory, "Examples");
+            var root = Path.Join(AppContext.BaseDirectory, "Examples");
             var references = References();
 
             return

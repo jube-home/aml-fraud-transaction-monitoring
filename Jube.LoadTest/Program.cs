@@ -49,6 +49,9 @@ namespace Jube.LoadTest
             var sampleHostStats = true;
             string? postgresConnectionString = null;
             string? respConnectionString = null;
+            var txnOffset = 0L;
+            string? label = null;
+            var phase = "";
 
             for (var i = 0; i < args.Length; i++)
             {
@@ -120,6 +123,15 @@ namespace Jube.LoadTest
                     case "-redisconn":
                         respConnectionString = args[++i];
                         break;
+                    case "-txn-offset":
+                        txnOffset = long.Parse(args[++i], CultureInfo.InvariantCulture);
+                        break;
+                    case "-label":
+                        label = args[++i];
+                        break;
+                    case "-phase":
+                        phase = args[++i];
+                        break;
                 }
             }
 
@@ -162,7 +174,10 @@ namespace Jube.LoadTest
                 ContainerNamePatternsAreRegex = containerNamePatternsAreRegex,
                 ContainerRoles = containerRoles ?? LoadSettings.DefaultContainerRoles,
                 PostgresConnectionString = postgresConnectionString,
-                RespConnectionString = respConnectionString
+                RespConnectionString = respConnectionString,
+                TxnOffset = txnOffset,
+                Label = label,
+                Phase = phase
             };
 
             var runner = new LoadRunner(settings);
@@ -242,10 +257,19 @@ namespace Jube.LoadTest
                                 -output <path>          Path to the TPS snapshot CSV (default WriteLinesTpsSnapshot.txt)
                                 -response-sample-rate <fraction>
                                                         Fraction of successful requests whose individual response time
-                                                        (with timestamp, TxnId, AccountId) is written to
-                                                        -response-sample-output, for offline histogram/scatter analysis
-                                                        that the per-minute TPS CSV is too coarse for (default 0.02, i.e.
-                                                        2%). 0 disables it. Only meaningful after the run finishes.
+                                                        is written to -response-sample-output, for offline histogram or
+                                                        scatter analysis that the per-minute TPS CSV is too coarse for
+                                                        (default 0.02, i.e. 2%). 0 disables it. Every request that is
+                                                        not a success (timeout, refused, reset, http_<status>, other)
+                                                        is always written, whatever the fraction, so a drop can be
+                                                        named. Columns: Timestamp (UTC), TxnId, AccountId, ResponseMs,
+                                                        ImplicitAsyncTimedOut, Outcome, StatusCode, ScheduleLagMs
+                                                        (actual send minus scheduled send), Endpoint, Phase.
+                                -txn-offset <n>         Added to every TxnId, so that request identities stay unique
+                                                        across the phases of one run (default 0).
+                                -label <text>           Endpoint column of the response sample (default the path of
+                                                        -uri).
+                                -phase <text>           Phase column of the response sample (default empty).
                                 -response-sample-output <path>
                                                         Path to the response-time sample CSV (default
                                                         ResponseTimeSample.csv)

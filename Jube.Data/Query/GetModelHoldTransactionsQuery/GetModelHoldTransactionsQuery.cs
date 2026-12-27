@@ -54,16 +54,16 @@ namespace Jube.Data.Query.GetModelHoldTransactionsQuery
                 parameters.Add(new DataParameter("range", $"{{\"hold\":{{\"rangeId\":{rangeId.Value}}}}}"));
             }
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
                 conditions += "AND a.\"ReferenceDate\" >= @from ";
-                parameters.Add(new DataParameter("from", from.Value, DataType.DateTime2));
+                parameters.Add(new DataParameter("from", fromValue, DataType.DateTime2));
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
                 conditions += "AND a.\"ReferenceDate\" <= @to ";
-                parameters.Add(new DataParameter("to", to.Value, DataType.DateTime2));
+                parameters.Add(new DataParameter("to", toValue, DataType.DateTime2));
             }
 
             if (entryKeyValue != null)

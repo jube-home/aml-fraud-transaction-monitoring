@@ -95,7 +95,7 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             }
 
             var expected =
-                File.ReadAllText(Path.Combine(PocoMappingSnapshot.SnapshotsDirectory(), "poco-mapping.snapshot.txt"));
+                File.ReadAllText(Path.Join(PocoMappingSnapshot.SnapshotsDirectory(), "poco-mapping.snapshot.txt"));
 
             var changed = current.Split('\n').Except(expected.Split('\n')).Take(20).ToList();
 
@@ -116,9 +116,9 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             var afterOrder = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             var afterAssociations = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
-            var before = Parse(File.ReadAllText(Path.Combine(directory, "poco-mapping.before-s2.txt")), beforeOrder,
+            var before = Parse(File.ReadAllText(Path.Join(directory, "poco-mapping.before-s2.txt")), beforeOrder,
                 beforeAssociations);
-            var after = Parse(File.ReadAllText(Path.Combine(directory, "poco-mapping.snapshot.txt")), afterOrder,
+            var after = Parse(File.ReadAllText(Path.Join(directory, "poco-mapping.snapshot.txt")), afterOrder,
                 afterAssociations);
 
             var relations = fx.Description.Relations.ToDictionary(r => r.Name, StringComparer.Ordinal);

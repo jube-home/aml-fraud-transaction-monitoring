@@ -316,7 +316,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void AnExternalEntityOnANamespacedMessageIsStillRefusedAndNothingIsRead()
         {
-            var marker = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".txt");
+            var marker = Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".txt");
             File.WriteAllText(marker, "SECRET-" + Guid.NewGuid().ToString("N"));
 
             try
@@ -503,7 +503,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void AnExternalEntityReadingALocalFileIsRefusedAndNothingIsRead()
         {
-            var marker = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".txt");
+            var marker = Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".txt");
             File.WriteAllText(marker, "SECRET-" + Guid.NewGuid().ToString("N"));
 
             try

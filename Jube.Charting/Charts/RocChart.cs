@@ -103,7 +103,7 @@ namespace Jube.Charting.Charts
                 {
                     var j = points[i].Y - points[i].X;
 
-                    if (!double.IsFinite(j) || !(j > bestJ) || !double.IsFinite(c.Thresholds[i]))
+                    if (!double.IsFinite(j) || (j > bestJ) is false || !double.IsFinite(c.Thresholds[i]))
                     {
                         continue;
                     }

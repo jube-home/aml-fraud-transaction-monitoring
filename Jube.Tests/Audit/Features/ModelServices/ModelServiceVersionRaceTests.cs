@@ -46,7 +46,7 @@ namespace Jube.Test.Audit.Features.ModelServices
 
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return ex;
             }

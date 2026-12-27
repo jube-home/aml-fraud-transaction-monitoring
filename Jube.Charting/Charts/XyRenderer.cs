@@ -390,12 +390,9 @@ namespace Jube.Charting.Charts
 
             foreach (var s in series)
             {
-                foreach (var p in s.Points)
+                foreach (var p in s.Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)))
                 {
-                    if (double.IsFinite(p.X) && double.IsFinite(p.Y))
-                    {
-                        set.Add(p.X);
-                    }
+                    set.Add(p.X);
                 }
             }
 
@@ -604,12 +601,9 @@ namespace Jube.Charting.Charts
 
             foreach (var s in series)
             {
-                foreach (var p in s.Points)
+                foreach (var p in s.Points.Where(p => p.Size > 0))
                 {
-                    if (p.Size > 0)
-                    {
-                        e.Add(p.Size);
-                    }
+                    e.Add(p.Size);
                 }
             }
 
@@ -688,12 +682,9 @@ namespace Jube.Charting.Charts
             {
                 var d = new Dictionary<double, DataPoint>();
 
-                foreach (var p in s.Points)
+                foreach (var p in s.Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)))
                 {
-                    if (double.IsFinite(p.X) && double.IsFinite(p.Y))
-                    {
-                        d.TryAdd(p.X, p);
-                    }
+                    d.TryAdd(p.X, p);
                 }
 
                 return d;

@@ -24,7 +24,7 @@ namespace Jube.Test.DefaultTemplates.Docs
     {
         private static string Read(params string[] parts)
         {
-            return File.ReadAllText(Path.Combine([DefaultTemplateCatalogue.SolutionRoot(), .. parts]));
+            return File.ReadAllText(Path.Join([DefaultTemplateCatalogue.SolutionRoot(), .. parts]));
         }
 
         [Fact]

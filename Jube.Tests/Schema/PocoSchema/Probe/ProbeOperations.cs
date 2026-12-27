@@ -97,7 +97,7 @@ namespace Jube.Test.Schema.PocoSchema.Probe
                 {
                     action(connection);
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     log.Add("EXCEPTION " + exception.GetType().Name + ": " + exception.Message.Split('\n')[0]);
                 }

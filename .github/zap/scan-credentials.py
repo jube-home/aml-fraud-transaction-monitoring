@@ -111,6 +111,36 @@ def mint_api_key(token, user_registry_id, user_name):
     return api_key
 
 
+def await_api_key(api_key, user_name, seconds=120):
+    began = time.monotonic()
+    attempts = 0
+    while True:
+        attempts += 1
+        request = urllib.request.Request(BaseUrl + "/api/Me", headers={"X-API-KEY": api_key,
+                                                                       "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(request) as response:
+                me = json.load(response)
+            break
+        except urllib.error.HTTPError as error:
+            waited = time.monotonic() - began
+            if error.code != 401:
+                raise RuntimeError(f"Reading {user_name} by its API key returned HTTP {error.code}: "
+                                   f"{error.read().decode()[:400]}")
+            if waited >= seconds:
+                raise RuntimeError(f"The API key minted for {user_name} was still refused (HTTP 401) after "
+                                   f"{attempts} attempts over {waited:.0f} seconds; the application's API key "
+                                   f"cache reloads every minute, so this is not the cache lagging")
+        time.sleep(0.5)
+    waited = time.monotonic() - began
+    if attempts > 1:
+        print(f"The API key for {user_name} was refused (HTTP 401) until the application's API key cache took it "
+              f"up: accepted at attempt {attempts}, after {waited:.1f} seconds")
+    else:
+        print(f"The API key for {user_name} was accepted at the first attempt")
+    return me
+
+
 def find_user(token, user_name):
     users, _ = expect("GET", "/api/UserRegistry", token=token, what="Listing users")
     for user in users:
@@ -173,6 +203,8 @@ def provision():
     if not me.get("landlord") or len(me.get("permissions", [])) < len(administrator_me["permissions"]):
         raise RuntimeError("The scan identity holds fewer permissions than the Administrator")
     api_key = mint_api_key(scan_token, scan_id, scan_name)
+    if await_api_key(api_key, scan_name).get("userName") != scan_name:
+        raise RuntimeError("The scan identity's API key is not that identity")
 
     # A model answers only callers whose role is allocated to it, whatever else they may do; without this the
     # invoke pass would attack a 403.
@@ -234,9 +266,7 @@ def provision():
         raise RuntimeError(f"The restricted identity is not restricted: {me}")
     # The access pass presents the key, not a session: a state-changing request of a cookie session is refused
     # for want of an antiforgery token before the permission is ever looked at, which would prove nothing.
-    with urllib.request.urlopen(urllib.request.Request(BaseUrl + "/api/Me",
-                                                       headers={"X-API-KEY": restricted_key})) as response:
-        by_key = json.load(response)
+    by_key = await_api_key(restricted_key, restricted_name)
     if by_key.get("permissions") or by_key.get("userName") != restricted_name:
         raise RuntimeError(f"The restricted identity's API key is not that identity: {by_key}")
     print(f"Provisioned {restricted_name} (UserRegistry id {restricted_id}) in tenant {tenant['id']}, in a role "

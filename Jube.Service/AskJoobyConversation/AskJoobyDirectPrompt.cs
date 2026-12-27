@@ -95,7 +95,7 @@ namespace Jube.Service.AskJoobyConversation
 
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Warn($"AskJoobyDirectPrompt: run {runId} failed with {ex.GetType().Name}.");
 

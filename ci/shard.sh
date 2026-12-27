@@ -52,6 +52,14 @@ if [[ $status -ne 0 ]]; then
   dotnet test "$assembly" --filter "$retry_filter" \
     --logger "trx;LogFileName=retry-run.trx" --results-directory "$results" >> "$log" 2>&1
   status=$?
+  if [[ -f "$results/retry-run.trx" ]]; then
+    flaky=$(python3 "$root/ci/shards.py" recovered "$results/first-run.trx" "$results/retry-run.trx" "$results/flaky.txt")
+    if [[ "$flaky" != 0 ]]; then
+      echo "$suite shard $shard: $flaky test(s) failed and then passed on the retry, which are flaky:"
+      sed 's/^/  /' "$results/flaky.txt"
+      while IFS= read -r name; do echo "::warning title=Flaky test::$name failed, then passed on the retry"; done < "$results/flaky.txt"
+    fi
+  fi
   if [[ $status -ne 0 && -f "$results/retry-run.trx" ]]; then
     python3 "$root/ci/shards.py" failed "$results/retry-run.trx" "$results/still-failed.txt" > /dev/null
     echo "$suite shard $shard: still failing after the retry:"

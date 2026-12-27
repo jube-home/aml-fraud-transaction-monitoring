@@ -50,7 +50,7 @@ namespace Jube.Case
 
                 return DispatchResult.Success();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error(ex.ToString());
 

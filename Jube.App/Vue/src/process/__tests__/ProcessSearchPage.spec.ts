@@ -12,7 +12,6 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
 import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import ProcessInstancesPage from '../ProcessInstancesPage.vue'
 import { defaultFilters, filtersFromQuery, queryFromFilters, requestOf } from '../searchApi'

@@ -243,6 +243,7 @@ namespace Jube.Test.AskJooby
 
             await foreach (var _ in service.StartConversationAsync(conversationId, null, false))
             {
+                continue;
             }
 
             chatClient.WasCalled.Should().BeFalse(

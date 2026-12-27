@@ -77,7 +77,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch6
 
                     cacheService.ResilientRespResilientRespDatabase?.KeyRename(key, newKey);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Could not migrate key {key} for exception {ex}.");
                 }
@@ -129,48 +129,32 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch6
         private Dictionary<int, Guid> GetIdGuidDictionary(string tableName)
         {
             var values = new Dictionary<int, Guid>();
-            var connection = new NpgsqlConnection(dynamicEnvironment.AppSettings("ConnectionString"));
+            using var connection = new NpgsqlConnection(dynamicEnvironment.AppSettings("ConnectionString"));
 
-            try
+            connection.Open();
+
+            using var command = new NpgsqlCommand($"select \"Id\",\"Guid\" from \"{tableName}\"");
+            command.Connection = connection;
+
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
             {
-                connection.Open();
+                var id = reader.IsDBNull(0) ? null : reader.GetValue(0);
+                var guid = reader.IsDBNull(1) ? null : reader.GetValue(1);
 
-                var command = new NpgsqlCommand($"select \"Id\",\"Guid\" from \"{tableName}\"");
-                command.Connection = connection;
-
-                var reader = command.ExecuteReader();
-
-                while (reader.Read())
+                if (id == null)
                 {
-                    var id = reader.IsDBNull(0) ? null : reader.GetValue(0);
-                    var guid = reader.IsDBNull(1) ? null : reader.GetValue(1);
-
-                    if (id == null)
-                    {
-                        continue;
-                    }
-
-                    if (guid != null)
-                    {
-                        values.Add((int)id, (Guid)guid);
-                    }
+                    continue;
                 }
 
-                reader.Close();
-                reader.Dispose();
-                command.Dispose();
+                if (guid != null)
+                {
+                    values.Add((int)id, (Guid)guid);
+                }
             }
-            catch
-            {
-                connection.Close();
-                connection.Dispose();
-                throw;
-            }
-            finally
-            {
-                connection.Close();
-                connection.Dispose();
-            }
+
+            reader.Close();
 
             return values;
         }

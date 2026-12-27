@@ -99,7 +99,7 @@ namespace Jube.Cache.Resp
 
                     return new InvokeIdempotencyClaim(InvokeIdempotencyOutcome.Unavailable, Guid.Empty);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
 
@@ -132,7 +132,7 @@ namespace Jube.Cache.Resp
                                 idempotencyKeyHash).ToBytes())
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -153,7 +153,7 @@ namespace Jube.Cache.Resp
                                 idempotencyKeyHash).ToBytes())
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -178,7 +178,7 @@ namespace Jube.Cache.Resp
                                     KeyKey(tenantRegistryId, entityAnalysisModelGuid), [idempotencyKeyHash]))
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -198,7 +198,7 @@ namespace Jube.Cache.Resp
 
                     return packed.IsNull ? null : UnpackResponse((byte[])packed);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
 
@@ -348,7 +348,7 @@ namespace Jube.Cache.Resp
                     await resilientRespResilientRespDatabase.KeyFieldDeleteAsync(respKey, [requestHash])
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Could not release an unindexed invoke idempotency claim as {ex}.");
                 }

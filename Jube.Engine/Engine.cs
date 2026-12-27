@@ -130,7 +130,7 @@ namespace Jube.Engine
             {
                 Context.Services.Log.Info($"Graceful Cancellation StartAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Context.Services.Log.Error($"StartAsync: has produced an error {ex}");
             }
@@ -167,7 +167,7 @@ namespace Jube.Engine
             {
                 Context.Services.Log.Info($"Graceful Cancellation Archiver: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Context.Services.Log.Error($"Start Case Creation: has produced an error {ex}");
             }

@@ -99,7 +99,7 @@ namespace Jube.App.Endpoints.Query
 
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.Error($"GET {Base}/{entityAnalysisModelId}: 500 user={user}", e);
 

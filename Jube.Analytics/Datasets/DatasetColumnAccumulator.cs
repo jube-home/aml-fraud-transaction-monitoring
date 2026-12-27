@@ -52,7 +52,7 @@ namespace Jube.Analytics.Datasets
 
         public DatasetCell AddNumber(double value)
         {
-            if (value == 0)
+            if (value is 0)
             {
                 value = 0d;
             }
@@ -62,7 +62,7 @@ namespace Jube.Analytics.Datasets
             Min = Math.Min(Min, value);
             Max = Math.Max(Max, value);
 
-            if (value == 0)
+            if (value is 0)
             {
                 Zeros++;
             }

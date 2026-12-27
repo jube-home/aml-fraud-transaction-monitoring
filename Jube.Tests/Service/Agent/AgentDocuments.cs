@@ -123,10 +123,10 @@ namespace Jube.Test.Service.Agent
         private static readonly Lazy<IReadOnlyList<InventoryEntry>> inventoryLazy = new(ParseInventory);
 
         internal static string Directory =>
-            Path.Combine(PenTestPaths.RepositoryRoot, "docs", "AskJooby", "AgentHierarchy");
+            Path.Join(PenTestPaths.RepositoryRoot, "docs", "AskJooby", "AgentHierarchy");
 
-        internal static string HierarchyPath => Path.Combine(Directory, "index.md");
-        internal static string InventoryPath => Path.Combine(Directory, "tool-inventory.md");
+        internal static string HierarchyPath => Path.Join(Directory, "index.md");
+        internal static string InventoryPath => Path.Join(Directory, "tool-inventory.md");
         internal static IReadOnlyList<HierarchyAgent> Agents => agentsLazy.Value;
         internal static IReadOnlyList<InventoryEntry> Inventory => inventoryLazy.Value;
 

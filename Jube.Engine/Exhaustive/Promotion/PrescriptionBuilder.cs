@@ -71,7 +71,7 @@ namespace Jube.Engine.Exhaustive.Promotion
                             simulationZScore[k] = simulationZScore[k] > 0.5 ? 1 : 0;
                         }
                     }
-                    catch
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         simulationZScore[k] = 0;
                     }

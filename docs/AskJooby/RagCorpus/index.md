@@ -32,7 +32,7 @@ started against it.
   the vector is never asked for again. An ordinary build, CI, the image build and the platform never embed.
 * Nothing arrives through a migration. A new database starts with an empty `AskJoobyRagChunk` table, a database upgraded
   from version 1 has the table emptied by the migration, and the start-up task fills it. The task runs only on a node
-  where `EnableRagCorpusSync` and `EnableAskJooby` are both `True`, once, about 15 seconds after the node starts, and
+  where `EnableRagCorpusSync` is `True`, whether or not Ask Jooby is on, once, about 15 seconds after the node starts, and
   loads the manifest exactly as it is.
 
 ```text

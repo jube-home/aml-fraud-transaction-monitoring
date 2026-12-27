@@ -108,7 +108,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public Task ASlowEngineIsReportedAsUnavailableNotAsAHangAsync()
+        public async Task ASlowEngineIsReportedAsUnavailableNotAsAHangAsync()
         {
             var options = new FluxnovaOptions
             {
@@ -118,13 +118,13 @@ namespace Jube.Test.Process
                 RequestTimeout = TimeSpan.FromMilliseconds(50)
             };
 
-            var engine = new FluxnovaProcessEngine(
-                new FluxnovaClient(new HttpClient(new FluxnovaAdapterHangingHandler()), options, clock),
+            using var http = new HttpClient(new FluxnovaAdapterHangingHandler());
+            var engine = new FluxnovaProcessEngine(new FluxnovaClient(http, options, clock),
                 new ProcessTenantMapper());
 
             var act = async () => await engine.ListDefinitionsAsync("jube-1", null);
 
-            return act.Should().ThrowAsync<ProcessEngineUnavailableException>();
+            await act.Should().ThrowAsync<ProcessEngineUnavailableException>();
         }
 
         [Fact]

@@ -650,11 +650,11 @@ namespace Jube.Service.AskJoobyConversation
             sb.AppendLine("| " + string.Join(" | ", columns) + " |");
             sb.AppendLine("| " + string.Join(" | ", columns.Select(_ => "---")) + " |");
 
-            foreach (var row in rows.Take(DataCachePreviewRowLimit))
+            foreach (var cells in rows.Take(DataCachePreviewRowLimit).Select(row => columns.Select(c =>
+                         row.TryGetValue(c, out var value)
+                             ? value.ToString().Replace("|", "\\|").Replace("\n", " ")
+                             : "")))
             {
-                var cells = columns.Select(c => row.TryGetValue(c, out var value)
-                    ? value.ToString().Replace("|", "\\|").Replace("\n", " ")
-                    : "");
                 sb.AppendLine("| " + string.Join(" | ", cells) + " |");
             }
 

@@ -1,6 +1,6 @@
 name: Jube.App Vue
 
-# Called by the pull request gate and by develop.yml when Jube.App/Vue changes.
+# Called by the pull request gate when Jube.App/Vue changes.
 on:
   workflow_call:
 
@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   build-and-test:
-    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
+    name: Check
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'sengi-basic-4-ubuntu-2404' }}
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: Jube.App/Vue
@@ -21,6 +23,14 @@ jobs:
             /*
             !/Jube.App/Rag/Corpus/
           sparse-checkout-cone-mode: false
+
+      - name: Describe the runner
+        working-directory: ${{ github.workspace }}
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        working-directory: ${{ github.workspace }}
+        run: ci/open-checkout.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22

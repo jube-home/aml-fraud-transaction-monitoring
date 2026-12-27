@@ -21,7 +21,7 @@ namespace Jube.Charting.Diagrams
     {
         public static int Bin(double value, double maxAbs)
         {
-            if (!double.IsFinite(value) || !(maxAbs > 0) || value == 0)
+            if (!double.IsFinite(value) || maxAbs is not > 0 || value is 0)
             {
                 return 5;
             }
@@ -34,7 +34,7 @@ namespace Jube.Charting.Diagrams
 
         public static int CellBin(double value, double maxAbs)
         {
-            if (!double.IsFinite(value) || !(maxAbs > 0))
+            if (!double.IsFinite(value) || maxAbs is not > 0)
             {
                 return 5;
             }
@@ -46,7 +46,7 @@ namespace Jube.Charting.Diagrams
 
         public static double Width(double value, double maxAbs, double min = 0.6, double max = 4)
         {
-            if (!double.IsFinite(value) || !(maxAbs > 0))
+            if (!double.IsFinite(value) || maxAbs is not > 0)
             {
                 return 1.2;
             }

@@ -38,15 +38,14 @@ namespace Jube.Data.Repository
 
                 var archiveTags = new List<ArchiveTag>();
 
-                foreach (var tag in tags.Distinct())
+                foreach (var archiveTag in tags.Distinct().Select(tag => new ArchiveTag
+                         {
+                             EntityAnalysisModelInstanceEntryGuid = entityAnalysisModelInstanceEntryGuid,
+                             Name = tag,
+                             CreatedUser = userName,
+                             CreatedDate = DateTime.UtcNow
+                         }))
                 {
-                    var archiveTag = new ArchiveTag
-                    {
-                        EntityAnalysisModelInstanceEntryGuid = entityAnalysisModelInstanceEntryGuid,
-                        Name = tag,
-                        CreatedUser = userName,
-                        CreatedDate = DateTime.UtcNow
-                    };
                     archiveTags.Add(archiveTag);
                     await UpsertAsync(archiveTag, token).ConfigureAwait(false);
                 }

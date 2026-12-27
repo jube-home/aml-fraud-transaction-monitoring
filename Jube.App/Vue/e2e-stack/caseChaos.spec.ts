@@ -81,7 +81,10 @@ test.describe('case management under hurried use', () => {
     const two = await as(browser, 'Reviewer')
     for (const person of [one, two]) {
       await person.goto(address)
-      await person.getByTestId('case-takeover').click()
+      await expect(person.getByTestId('case-decide-owner')).toContainText('Held by Administrator', {
+        timeout: 45_000,
+      })
+      await person.getByTestId('case-takeover').click({ timeout: 45_000 })
       await person.getByTestId('case-takeover-reason').fill('E4: both of us at once')
     }
     const confirm = (on: typeof one) =>

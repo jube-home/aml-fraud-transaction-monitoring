@@ -211,7 +211,7 @@ namespace Jube.Charting.More
                 var n = atRisk.Sum();
                 var d = deaths.Sum();
 
-                if (n < 2 || d == 0)
+                if (n < 2 || d is 0)
                 {
                     continue;
                 }

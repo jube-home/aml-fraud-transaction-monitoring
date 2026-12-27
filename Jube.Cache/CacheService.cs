@@ -329,7 +329,7 @@ namespace Jube.Cache
             {
                 await multiplexer.CloseAsync(false).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Log.Warn($"Cache RESP: a multiplexer could not be closed cleanly as {ex}.");
             }

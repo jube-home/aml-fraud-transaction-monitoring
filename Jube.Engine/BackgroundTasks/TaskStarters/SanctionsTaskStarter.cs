@@ -110,7 +110,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                             throw;
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             try
                             {
@@ -141,7 +141,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation SanctionsAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"SanctionsAsync: has produced an error {ex}");
             }
@@ -242,7 +242,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"Sanctions Cache Loader: the change poll has produced an error {ex}");
 
@@ -263,7 +263,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         context.Services.Log.Warn(
                             "Sanctions Cache Loader: closing the change poll connection has produced an error.", ex);
@@ -302,13 +302,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                     try
                     {
-                        if (context.Sanctions.SanctionsEntries.TryGetValue(record.Id, out var existing))
+                        if (context.Sanctions.SanctionsEntries.TryGetValue(record.Id, out var existing) && existing.SanctionEntrySourceId == (record.SanctionEntrySourceId ?? 0) && existing.SanctionEntryReference == (record.SanctionEntryReference ?? "NA"))
                         {
-                            if (existing.SanctionEntrySourceId == (record.SanctionEntrySourceId ?? 0) &&
-                                existing.SanctionEntryReference == (record.SanctionEntryReference ?? "NA"))
-                            {
-                                continue;
-                            }
+                            continue;
                         }
 
                         var sanctionEntry = new SanctionEntry
@@ -629,27 +625,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         sanctionEntriesSource.Name = record.Name ?? "";
 
-                        if (record.Severity.HasValue)
-                        {
-                        }
+                        sanctionEntriesSource.EnableHttpLocation = record.EnableHttpLocation == 1;
 
-                        if (record.EnableHttpLocation != null)
-                        {
-                            sanctionEntriesSource.EnableHttpLocation = record.EnableHttpLocation == 1;
-                        }
-                        else
-                        {
-                            sanctionEntriesSource.EnableHttpLocation = false;
-                        }
-
-                        if (record.EnableDirectoryLocation.HasValue)
-                        {
-                            sanctionEntriesSource.EnableDirectoryLocation = record.EnableDirectoryLocation == 1;
-                        }
-                        else
-                        {
-                            sanctionEntriesSource.EnableDirectoryLocation = false;
-                        }
+                        sanctionEntriesSource.EnableDirectoryLocation = record.EnableDirectoryLocation == 1;
 
                         if (record.DirectoryLocation != null)
                         {

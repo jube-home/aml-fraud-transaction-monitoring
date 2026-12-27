@@ -80,7 +80,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
             var neutral = Neutral();
             var expected = ExpectedKeys().ToList();
 
-            expected.Where(k => !neutral.ContainsKey(k) || string.IsNullOrWhiteSpace(neutral[k])).Should().BeEmpty();
+            expected.Where(k => !neutral.TryGetValue(k, out var value) || string.IsNullOrWhiteSpace(value)).Should().BeEmpty();
             neutral.Keys.Except(expected).Should().BeEmpty();
             neutral.Should().HaveCount(501);
         }

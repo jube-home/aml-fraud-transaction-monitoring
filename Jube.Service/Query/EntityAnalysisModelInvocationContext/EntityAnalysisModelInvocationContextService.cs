@@ -287,7 +287,9 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
 
             try
             {
-                return RequestFieldExtraction.Parse(new StringReader(requestJson ?? string.Empty));
+                using var reader = new StringReader(requestJson ?? string.Empty);
+
+                return RequestFieldExtraction.Parse(reader);
             }
             catch (JsonReaderException ex)
             {

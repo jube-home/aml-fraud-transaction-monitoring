@@ -1,16 +1,24 @@
 # The gate on master: every pull request into master runs the whole of it, and the ruleset on master requires the
-# single "gate" check at the end, so nothing reaches master without passing tests, the pen test battery, ZAP and
-# CodeQL. Day to day work lands on develop, which runs only the fast checks (develop.yml); a pull request from
-# develop into master is where the full weight is paid, once per batch.
+# single "Gate" check at the end, so nothing reaches master without passing tests, the pen test battery, the soak, ZAP
+# and CodeQL. Work lands on develop and is proved by the pull request from develop into master, so every push to
+# develop runs the whole of it; there is no separate light workflow. The cheapest job, lint, is the first rung.
 #
-# The work is compiled once (build), then fanned out:
+# The work is proved on the workstation first (ci/local.sh ready master). It is compiled once (build), then run as a
+# ladder in the order of cost, so that a failure costs what ran up to it and not the hours that would have followed: the
+# cheap jobs first and together (journeys, images, codeql, vue, helm), then the tests, then the soak, and ZAP, the most
+# expensive, last and only when everything before it passed. CodeQL runs beside the tests and holds back the soak and ZAP,
+# so that a finding never hides what the tests have to say. The tests come before the soak although they cost more,
+# because they fail far more often. Each job names the jobs it waits for:
 #   tests   test machines each running several isolated Postgres and RESP stacks side by side, every shard restored
 #           from the migrated snapshot the build made, and planned from the durations the last green run measured
-#   images  the four images ZAP needs, jube.app from the build's own published output, layers cached on Blacksmith
+#   images  the four images ZAP needs, jube.app from the build's own published output, layers cached in the Actions cache
 #   soak    a machine of its own: sustained load on one stack, judged on the platform's own counters
 #   journeys  a machine of its own: the Playwright stack suite walked through a browser against one running stack
 #   zap     one machine per pass, each with a stack of its own, each failing on any unexplained Medium or High alert
 #           and on any shortfall in what it was asked to attack
+#   codeql  the analysis is uploaded for the pull request and, with CODEQL_GATE set to enforce in the job, it fails on any alert GitHub
+#           holds open for it, so a false positive is dismissed in GitHub with its reason and stays dismissed; the default,
+#           report, lists the alerts and passes
 #
 # Proof: the gate job writes the evidence of every run (jobs, test counts per suite, ZAP alerts by risk) to the run's
 # summary page, which the README badge links to, and keeps it as the "evidence" artifact for 90 days.
@@ -18,11 +26,12 @@
 # The same scripts run locally through ci/local.sh, so the pipeline can be proven before a pull request exists.
 # workflow_dispatch runs the gate on any branch (gh workflow run pull-request.yml --ref develop) as a dress rehearsal.
 #
-# Runner sizes, shard counts and the ZAP gate mode are repository variables with the defaults below, so they can be
-# tuned without editing this file: CI_RUNNER_LARGE, CI_RUNNER_MEDIUM, CI_RUNNER_SMALL, CI_RUNNER_SOAK, ZAP_GATE
-# (report|enforce), SOAK_GATE (report|enforce), SOAK_RATE.
+# Runner sizes, shard counts and the gate modes are the defaults written in this file (`vars.X || 'default'`); the defaults are the
+# configuration, and no repository variable is set. Runners are Sengi machines of 2, 4 or 8 vCPU, and no runner may be larger than
+# 8 vCPU: the first job fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger one
+# (ci/runner-cap.sh). The CodeQL gate is CODEQL_GATE (report|enforce) and CODEQL_FAIL_LEVEL (warning|error) in the CodeQL job below.
 
-name: Pull request gate
+name: Gate
 
 on:
   pull_request:
@@ -43,16 +52,18 @@ env:
   # reads these lines and fails on a category none of them names. AskJoobyLive is the one deliberate exception.
   UNITS_FILTER: "Category=Unit|Category=Service|Category=PermissionParity|Category=AskJooby|Category=AdvancedAnalytics|Category=Convention|Category=Reporting|Category=ProcessContract|Category=ProcessDocs|Category=SeedState"
   PENTEST_FILTER: "Category=PenTest"
-  # Machines times stacks per machine is the shard count. A 16 vCPU runner gives each of three stacks about five
+  # Machines times stacks per machine is the shard count. An 8 vCPU runner gives each of two stacks four
   # processors (ci/runner.sh tells each test process its share), which is the shape ci/local.sh proves the suites on.
-  UNITS_MACHINES: "2"
-  UNITS_STACKS: "3"
+  UNITS_MACHINES: "3"
+  UNITS_STACKS: "2"
   PENTEST_MACHINES: "1"
   PENTEST_STACKS: "2"
 
 jobs:
   changes:
-    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    name: Changes
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'sengi-basic-2-ubuntu-2404' }}
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -64,7 +75,24 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          sparse-checkout: .github
+          sparse-checkout: |
+            .github
+            ci
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
+      - name: Refuse a runner larger than 8 vCPU
+        env:
+          CI_RUNNER_SMALL: ${{ vars.CI_RUNNER_SMALL }}
+          CI_RUNNER_MEDIUM: ${{ vars.CI_RUNNER_MEDIUM }}
+          CI_RUNNER_LARGE: ${{ vars.CI_RUNNER_LARGE }}
+          CI_RUNNER_SOAK: ${{ vars.CI_RUNNER_SOAK }}
+          CI_RUNNER_ZAP: ${{ vars.CI_RUNNER_ZAP }}
+          CI_RUNNER_UNITS: ${{ vars.CI_RUNNER_UNITS }}
+        run: ci/runner-cap.sh
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         if: github.event_name == 'pull_request'
@@ -85,9 +113,34 @@ jobs:
             helm:
               - 'Jube.Helm/**'
 
+  lint:
+    name: Lint
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'sengi-basic-2-ubuntu-2404' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            ci
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
+
+      - name: Make sure PyYAML is installed
+        run: ci/ensure-pyyaml.sh
+
+      - name: Lint the workflows and the CI scripts
+        run: ci/local.sh lint
+
   build:
-    needs: changes
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    name: Build
+    needs: [ changes, lint ]
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'sengi-basic-8-ubuntu-2404' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -98,6 +151,12 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
@@ -166,10 +225,60 @@ jobs:
           path: .ci/publish
           retention-days: 1
 
+  units:
+    name: Unit
+    needs: [ changes, lint ]
+    runs-on: ${{ vars.CI_RUNNER_UNITS || 'sengi-basic-8-ubuntu-2404' }}
+    timeout-minutes: 90
+    services:
+      resp:
+        image: redis/redis-stack:7.4.0-v8@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release -p:SkipClientBuild=true
+      - name: Unit tests
+        run: ci/units.sh TestResults
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unit-test-results
+          path: TestResults/*.trx
+          retention-days: 14
+
   tests:
-    needs: build
-    name: tests (${{ matrix.suite }} ${{ matrix.machine }})
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
+    needs: [ build, units, journeys, images, vue, helm ]
+    if: always() && needs.build.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    name: Test (${{ matrix.suite }} ${{ matrix.machine }})
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'sengi-basic-8-ubuntu-2404' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -178,6 +287,12 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
@@ -212,21 +327,28 @@ jobs:
   # Its own machine: a measurement shares nothing with the test shards. One stack in the soak profile, a fixed-rate load
   # through warm-up, steady, peak (three times nominal) and drain, then the platform's own counters, read only, judged
   # by ci/soak.py against hard limits: errors, timeouts, deadlocks, restarts, queues and sessions that do not drain,
-  # a throughput floor. SOAK_GATE=report (the default until calibration) reports a failure in the evidence and passes;
-  # enforce fails the gate.
+  # a throughput floor. SOAK_GATE=enforce, the default, fails the gate on a failed check; SOAK_GATE=report records the
+  # failure in the evidence and passes.
   soak:
-    needs: [ changes, build ]
-    if: needs.changes.outputs.runtime == 'true'
-    # 16 vCPU, the shape of the workstation the nominal rate is calibrated on (ci/soak.sh knee).
-    runs-on: ${{ vars.CI_RUNNER_SOAK || 'blacksmith-16vcpu-ubuntu-2404' }}
+    name: Soak
+    needs: [ changes, build, tests, codeql ]
+    if: always() && needs.changes.outputs.runtime == 'true' && needs.build.result == 'success' && needs.tests.result == 'success' && needs.codeql.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    # 8 vCPU and 32 GB, the shape the nominal rate is calibrated on (ci/soak.sh knee under ci/local.sh's pin).
+    runs-on: ${{ vars.CI_RUNNER_SOAK || 'sengi-premium-8-ubuntu-2404' }}
     timeout-minutes: 60
     env:
-      SOAK_GATE: ${{ vars.SOAK_GATE || 'report' }}
+      SOAK_GATE: ${{ vars.SOAK_GATE || 'enforce' }}
       SOAK_RATE: ${{ vars.SOAK_RATE || '100' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
@@ -252,18 +374,34 @@ jobs:
           path: .ci/soak
           retention-days: 90
 
+      - name: Upload the soak statistics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: soak-stats
+          path: .ci/soak/stats.json
+          if-no-files-found: ignore
+          retention-days: 90
+
   # Its own machine: the published application, client included, on one stack in the journeys profile (the engine,
   # the process engine and the mock endpoints on), and the Playwright stack suite walked against it in a real browser:
   # what a person does across pages, which no stubbed specification proves. Any failed journey fails the gate.
   journeys:
+    name: Journeys
     needs: [ changes, build ]
     if: needs.changes.outputs.runtime == 'true'
-    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'sengi-basic-4-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
@@ -314,31 +452,34 @@ jobs:
           retention-days: 14
 
   images:
+    name: Images
     needs: [ changes, build ]
     if: needs.changes.outputs.runtime == 'true'
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
-    timeout-minutes: 45
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'sengi-basic-8-ubuntu-2404' }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ci-publish
           path: .ci/publish
 
-      - name: Use the Blacksmith layer cache
-        if: startsWith(vars.CI_RUNNER_LARGE || 'blacksmith', 'blacksmith')
-        uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
-        with:
-          cache-key: jube-zap-images
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - name: Use a plain builder
-        if: ${{ !startsWith(vars.CI_RUNNER_LARGE || 'blacksmith', 'blacksmith') }}
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
 
       - name: Build the images
+        env:
+          CI_IMAGE_CACHE: gha
         run: ci/images.sh -o ci-images.tar.zst
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -355,10 +496,11 @@ jobs:
   # the plan asked (scan.sh: a rule skipped, an operation not attacked, the session lost, ZAP stopped), and when it
   # found something accepted.json does not explain (gate.py). Nothing here continues on error.
   zap:
-    needs: images
-    name: zap (${{ matrix.pass }})
-    runs-on: ${{ vars.CI_RUNNER_ZAP || vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
-    timeout-minutes: 150
+    needs: [ images, soak, journeys ]
+    if: always() && needs.images.result == 'success' && needs.soak.result == 'success' && needs.journeys.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    name: ZAP (${{ matrix.pass }})
+    runs-on: ${{ vars.CI_RUNNER_ZAP || 'sengi-basic-4-ubuntu-2404' }}
+    timeout-minutes: 210
     strategy:
       fail-fast: false
       matrix:
@@ -396,6 +538,12 @@ jobs:
             /*
             !/Jube.App/Rag/Corpus/
           sparse-checkout-cone-mode: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -441,62 +589,24 @@ jobs:
         run: docker compose -f docker-compose.yml -f .github/zap/docker-compose.zap.yml down -v
 
   codeql:
+    name: CodeQL
     needs: changes
     if: needs.changes.outputs.runtime == 'true'
-    name: codeql (${{ matrix.language }})
-    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
     permissions:
       security-events: write
       packages: read
       actions: read
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - language: csharp
-            build-mode: manual
-          - language: javascript-typescript
-            build-mode: none
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            /*
-            !/Jube.App/Rag/Corpus/
-          sparse-checkout-cone-mode: false
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
-          config-file: ./.github/codeql/codeql-config.yml
-
-      - if: matrix.build-mode == 'manual'
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Build for CodeQL to trace
-        if: matrix.build-mode == 'manual'
-        run: dotnet build Jube.sln -c Debug -p:SkipClientBuild=true -p:RagCorpus=false -p:SchemaConstitute=false -p:UseSharedCompilation=false -nodeReuse:false
-
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          category: "/language:${{ matrix.language }}"
-          output: codeql-results
-
-      - name: Fail on any unexplained alert of high severity or error level
-        env:
-          CODEQL_FAIL_LEVEL: ${{ vars.CODEQL_FAIL_LEVEL || 'error' }}
-        run: python3 .github/codeql/gate.py .github/codeql/accepted.json codeql-results
+    uses: ./.github/workflows/codeql.yml
 
   vue:
+    name: Vue
     needs: changes
     if: needs.changes.outputs.vue == 'true'
     uses: ./.github/workflows/vue.yml
 
   helm:
+    name: Helm
     needs: changes
     if: needs.changes.outputs.helm == 'true'
     uses: ./.github/workflows/helm.yml
@@ -504,12 +614,14 @@ jobs:
   # The one check the master ruleset requires, and the proof. It writes the evidence of this run to the job summary,
   # which the README badge links to (every job's result, test counts per suite including retries, ZAP alerts by risk
   # per pass) and keeps it as an artifact for 90 days; on green tests it records the measured durations that balance
-  # the next gate's shards. A job skipped because its paths did not change passes; a failure or a cancellation
+  # the next gate's shards. A job skipped because its paths did not change passes, but when the runtime changed, a skipped build, tests, soak, journeys, images, ZAP or CodeQL fails the gate; a failure or a cancellation
   # anywhere, including a build that failed and so skipped everything after it, fails the gate.
   gate:
+    name: Gate
     if: always()
-    needs: [ changes, build, tests, soak, journeys, images, zap, codeql, vue, helm ]
-    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    needs: [ changes, lint, build, units, tests, soak, journeys, images, zap, codeql, vue, helm ]
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'sengi-basic-2-ubuntu-2404' }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -517,6 +629,12 @@ jobs:
           sparse-checkout: |
             ci
             .github/zap
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
 
       - name: Collect the test results
         if: needs.tests.result != 'skipped'
@@ -582,5 +700,9 @@ jobs:
         run: |
           if echo "$RESULTS" | jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' >/dev/null; then
             echo "A required job failed or was cancelled; the evidence above says which."
+            exit 1
+          fi
+          if echo "$RESULTS" | jq -e '.changes.outputs.runtime == "true" and ([.build, .units, .tests, .soak, .journeys, .images, .zap, .codeql] | any(.result != "success"))' >/dev/null; then
+            echo "The runtime changed and a job that must run for it did not pass; the evidence above says which."
             exit 1
           fi

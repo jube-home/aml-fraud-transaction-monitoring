@@ -31,13 +31,13 @@ namespace Jube.Test.Documentation
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+            while (directory != null && !Directory.Exists(Path.Join(directory.FullName, "docs")))
             {
                 directory = directory.Parent;
             }
 
             return MarkdownText.Unwrapped(MarkdownText.Unpadded(
-                File.ReadAllText(Path.Combine([directory.Required().FullName, "docs", .. path, "index.md"]))));
+                File.ReadAllText(Path.Join([directory.Required().FullName, "docs", .. path, "index.md"]))));
         }
 
         private static string WireFormat()

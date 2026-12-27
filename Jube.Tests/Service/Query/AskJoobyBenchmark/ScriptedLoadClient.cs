@@ -22,6 +22,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 {
     internal sealed class ScriptedLoadClient(bool failing) : IChatClient
     {
+        private readonly object peakLock = new();
         private int inFlight;
 
         public int Peak { get; private set; }
@@ -38,7 +39,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         {
             var now = Interlocked.Increment(ref inFlight);
 
-            lock (this)
+            lock (peakLock)
             {
                 Peak = Math.Max(Peak, now);
             }

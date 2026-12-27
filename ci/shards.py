@@ -15,6 +15,10 @@
 
   failed   <trx> <failed.txt>
       Write the class.method of every failed result, one per line, and print the count.
+
+  recovered <first.trx> <retry.trx> <recovered.txt>
+      Write the class.method of every test that failed in the first run and passed in the retry, one per line, and
+      print the count. These are the flaky tests: the retry turns the run green, and this is what keeps them seen.
 """
 
 import json
@@ -90,12 +94,21 @@ def timings(timings_file, suite, *trx_files):
 def failed(trx, out):
     names = sorted({f"{cls}.{method}" for (cls, method), outcome, _ in results(trx) if outcome == "Failed"})
     with open(out, "w") as handle:
-        handle.write("\n".join(names))
+        handle.write("\n".join(names) + ("\n" if names else ""))
+    print(len(names))
+
+
+def recovered(first_trx, retry_trx, out):
+    first = {f"{cls}.{method}" for (cls, method), outcome, _ in results(first_trx) if outcome == "Failed"}
+    again = {f"{cls}.{method}" for (cls, method), outcome, _ in results(retry_trx) if outcome == "Failed"}
+    names = sorted(first - again)
+    with open(out, "w") as handle:
+        handle.write("\n".join(names) + ("\n" if names else ""))
     print(len(names))
 
 
 if __name__ == "__main__":
-    commands = {"plan": plan, "timings": timings, "failed": failed}
+    commands = {"plan": plan, "timings": timings, "failed": failed, "recovered": recovered}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]](*sys.argv[2:])

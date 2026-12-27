@@ -33,7 +33,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var observed = trainRows.Select(r => r[column]).Where(double.IsFinite).OrderBy(v => v).ToArray();
 
             // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (observed.Length == 0 || observed[0] == observed[^1])
+            if (observed.Length == 0 || observed[0].Equals(observed[^1]))
             {
                 throw new ArgumentException(
                     $"Variable '{variable}' is constant or empty, so it has no dependence to show.",

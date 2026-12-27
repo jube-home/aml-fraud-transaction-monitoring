@@ -31,32 +31,7 @@ namespace Jube.Analytics.Graph.Algorithms
                 return ([], 0d);
             }
 
-            var inOffsets = new int[n + 1];
-
-            for (var e = 0; e < graph.EdgeCount; e++)
-            {
-                inOffsets[graph.Neighbours[e] + 1]++;
-            }
-
-            for (var i = 0; i < n; i++)
-            {
-                inOffsets[i + 1] += inOffsets[i];
-            }
-
-            var position = new int[n];
-            Array.Copy(inOffsets, position, n);
-            var inSources = new int[graph.EdgeCount];
-            var inWeights = new float[graph.EdgeCount];
-
-            for (var u = 0; u < n; u++)
-            {
-                for (var e = graph.Offsets[u]; e < graph.Offsets[u + 1]; e++)
-                {
-                    var p = position[graph.Neighbours[e]]++;
-                    inSources[p] = u;
-                    inWeights[p] = graph.Weights[e];
-                }
-            }
+            var (inOffsets, inSources, inWeights) = InverseEdges(graph, n);
 
             columnWeight ??= j => 1d / Math.Log(inOffsets[j + 1] - inOffsets[j] + DefaultColumnOffset);
             var column = new double[n];
@@ -66,24 +41,7 @@ namespace Jube.Analytics.Graph.Algorithms
                 column[j] = columnWeight(j);
             }
 
-            var priority = new double[n];
-            var total = 0d;
-
-            for (var u = 0; u < n; u++)
-            {
-                for (var e = graph.Offsets[u]; e < graph.Offsets[u + 1]; e++)
-                {
-                    var v = graph.Neighbours[e];
-                    var w = graph.Weights[e] * column[v];
-                    priority[u] += w;
-                    total += w;
-
-                    if (v != u)
-                    {
-                        priority[v] += w;
-                    }
-                }
-            }
+            var (priority, total) = InitialPriority(graph, n, column);
 
             var live = new SortedSet<int>(Comparer<int>.Create((a, b) =>
             {
@@ -135,7 +93,7 @@ namespace Jube.Analytics.Graph.Algorithms
 
                 var density = total / remaining;
 
-                if (!(density > bestDensity + 1e-12))
+                if ((density > bestDensity + 1e-12) is false)
                 {
                     continue;
                 }
@@ -153,6 +111,62 @@ namespace Jube.Analytics.Graph.Algorithms
             }
 
             return ([.. Enumerable.Range(0, n).Where(i => kept[i])], bestDensity);
+        }
+
+        private static (int[] InOffsets, int[] InSources, float[] InWeights) InverseEdges(CompressedGraph graph, int n)
+        {
+            var inOffsets = new int[n + 1];
+
+            for (var e = 0; e < graph.EdgeCount; e++)
+            {
+                inOffsets[graph.Neighbours[e] + 1]++;
+            }
+
+            for (var i = 0; i < n; i++)
+            {
+                inOffsets[i + 1] += inOffsets[i];
+            }
+
+            var position = new int[n];
+            Array.Copy(inOffsets, position, n);
+            var inSources = new int[graph.EdgeCount];
+            var inWeights = new float[graph.EdgeCount];
+
+            for (var u = 0; u < n; u++)
+            {
+                for (var e = graph.Offsets[u]; e < graph.Offsets[u + 1]; e++)
+                {
+                    var p = position[graph.Neighbours[e]]++;
+                    inSources[p] = u;
+                    inWeights[p] = graph.Weights[e];
+                }
+            }
+
+            return (inOffsets, inSources, inWeights);
+        }
+
+        private static (double[] Priority, double Total) InitialPriority(CompressedGraph graph, int n, double[] column)
+        {
+            var priority = new double[n];
+            var total = 0d;
+
+            for (var u = 0; u < n; u++)
+            {
+                for (var e = graph.Offsets[u]; e < graph.Offsets[u + 1]; e++)
+                {
+                    var v = graph.Neighbours[e];
+                    var w = graph.Weights[e] * column[v];
+                    priority[u] += w;
+                    total += w;
+
+                    if (v != u)
+                    {
+                        priority[v] += w;
+                    }
+                }
+            }
+
+            return (priority, total);
         }
 
         private static void Adjust(SortedSet<int> live, double[] priority, int v, double delta)

@@ -32,19 +32,19 @@ namespace Jube.Data.Repository
         {
             var query = dbContext.HttpProcessingCounter.AsQueryable();
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.CreatedDate >= from.Value);
+                query = query.Where(w => w.CreatedDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.CreatedDate <= to.Value);
+                query = query.Where(w => w.CreatedDate <= toValue);
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

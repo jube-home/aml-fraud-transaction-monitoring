@@ -53,7 +53,7 @@ namespace Jube.BackgroundJobs
 
                     results.Add((pair.Key, sample));
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     try
                     {
@@ -65,7 +65,7 @@ namespace Jube.BackgroundJobs
                                 "Its row is skipped for this minute; the queue itself is unaffected.");
                         }
                     }
-                    catch (Exception logFailure)
+                    catch (Exception logFailure) when (logFailure is not OutOfMemoryException)
                     {
                         Trace.TraceError(
                             $"Background queue sampler {pair.Key} failure could not be logged: {logFailure.GetType().Name}.");

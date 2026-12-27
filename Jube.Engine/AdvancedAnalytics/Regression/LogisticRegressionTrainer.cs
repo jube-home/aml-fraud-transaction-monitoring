@@ -614,7 +614,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         "The fit diverged to non-finite coefficients, which usually means the classes are separable.");
                 }
 
-                if (!(largest <= options.Tolerance))
+                if ((largest <= options.Tolerance) is false)
                 {
                     continue;
                 }
@@ -624,8 +624,10 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             }
 
             var beta = new double[design[0].Length + 1];
-            beta[0] = model!.Intercept;
-            Array.Copy(model.Weights, 0, beta, 1, model.Weights.Length);
+            var fitted = model ?? throw new InvalidOperationException(
+                "The fit did not run any iterations, so there is no model to read coefficients from.");
+            beta[0] = fitted.Intercept;
+            Array.Copy(fitted.Weights, 0, beta, 1, fitted.Weights.Length);
 
             return new FitOutcome(beta, converged, iterations);
         }
@@ -696,9 +698,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 }
 
                 for (var a = 0; a < p; a++)
-                for (var b = a + 1; b < p; b++)
                 {
-                    hessian[a][b] = hessian[b][a];
+                    for (var b = a + 1; b < p; b++)
+                    {
+                        hessian[a][b] = hessian[b][a];
+                    }
                 }
 
                 for (var c = 1; c < p; c++)
@@ -746,7 +750,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     break;
                 }
 
-                if (!(direction.Max(Math.Abs) * step <= options.Tolerance))
+                if ((direction.Max(Math.Abs) * step <= options.Tolerance) is false)
                 {
                     continue;
                 }
@@ -934,9 +938,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 var variance = 0d;
 
                 for (var a = 0; a < p; a++)
-                for (var b = 0; b < p; b++)
                 {
-                    variance += t[a] * t[b] * covariance[a][b];
+                    for (var b = 0; b < p; b++)
+                    {
+                        variance += t[a] * t[b] * covariance[a][b];
+                    }
                 }
 
                 double? standardError = null;

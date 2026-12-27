@@ -71,17 +71,14 @@ namespace Jube.Charting.Diagrams
                 {
                     foreach (var row in layer.Weights!)
                     {
-                        foreach (var v in row)
+                        foreach (var v in row.Where(v => double.IsFinite(v) && Math.Abs(v) > globalMax))
                         {
-                            if (double.IsFinite(v) && Math.Abs(v) > globalMax)
-                            {
-                                globalMax = Math.Abs(v);
-                            }
+                            globalMax = Math.Abs(v);
                         }
                     }
                 }
 
-                if (!(globalMax > 0) &&
+                if (globalMax is not > 0 &&
                     !layers.Skip(1).Any(l => l.Weights is not null && l.Weights.Any(r => r.Any(double.IsFinite))))
                 {
                     throw new DiagramNotSupportedException(

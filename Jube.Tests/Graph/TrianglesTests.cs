@@ -50,8 +50,7 @@ namespace Jube.Test.Graph
             var (triangles, clustering) = Triangles.Count(graph);
 
             triangles.Should().Equal(1, 1, 1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            clustering.Should().OnlyContain(c => c == 1d);
+            clustering.Should().OnlyContain(c => c.Equals(1d));
         }
     }
 }

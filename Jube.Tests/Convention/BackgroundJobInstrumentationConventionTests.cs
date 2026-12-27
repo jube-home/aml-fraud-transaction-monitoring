@@ -200,14 +200,14 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryPlainBackgroundJobIsRegisteredAndStartedFromTheStartList()
         {
-            var startup = Code(Path.Combine(Root, "Jube.App", "Startup.cs"));
+            var startup = Code(Path.Join(Root, "Jube.App", "Startup.cs"));
 
             var entries = startListEntry.Matches(startup)
                 .Select(m => (Type: m.Groups["type"].Value, Method: m.Groups["method"].Value,
                     Name: JobName(m.Groups["name"].Value), Token: m.Groups["token"].Value))
                 .ToList();
 
-            var registrations = startup + Code(Path.Combine(Root, "Jube.App", "Code", "ProcessEngine",
+            var registrations = startup + Code(Path.Join(Root, "Jube.App", "Code", "ProcessEngine",
                 "ProcessFeatureRegistration.cs"));
 
             var plain = ProductionSources()
@@ -284,7 +284,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void TheLoopLeavesStartedAndEndedToWhoeverStartedTheJob()
         {
-            var loop = Code(Path.Combine(Root, "Jube.BackgroundJobs", "BackgroundJobLoop.cs"));
+            var loop = Code(Path.Join(Root, "Jube.BackgroundJobs", "BackgroundJobLoop.cs"));
 
             loop.Should().NotContain("job.Started(").And.NotContain("job.Ended(");
 
@@ -300,8 +300,8 @@ namespace Jube.Test.Convention
         {
             var directories = new[]
             {
-                Path.Combine(Root, "Jube.Engine", "BackgroundTasks", "TaskStarters"),
-                Path.Combine(Root, "Jube.Engine", "EntityAnalysisModelManager", "BackgroundTasks", "TaskStarters")
+                Path.Join(Root, "Jube.Engine", "BackgroundTasks", "TaskStarters"),
+                Path.Join(Root, "Jube.Engine", "EntityAnalysisModelManager", "BackgroundTasks", "TaskStarters")
             };
 
             var starters = directories

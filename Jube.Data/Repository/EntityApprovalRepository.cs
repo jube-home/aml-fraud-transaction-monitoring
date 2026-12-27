@@ -65,8 +65,8 @@ namespace Jube.Data.Repository
                             && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null)
-                .Select(s => new EntityApprovalRow(s.EntityId.Value, s.EntityVersion.Value,
-                    (EntityApprovalState)s.StateId.Value, s.CreatedUser, s.Note, s.ReturnedNote,
+                .Select(s => new EntityApprovalRow((int)s.EntityId, (int)s.EntityVersion,
+                    (EntityApprovalState)(int)s.StateId, s.CreatedUser, s.Note, s.ReturnedNote,
                     s.RequiredApprovals))
                 .ToListAsync(token);
         }
@@ -82,8 +82,8 @@ namespace Jube.Data.Repository
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null
                             && chunk.Contains(w.EntityId.Value))
-                .Select(s => new EntityApprovalRow(s.EntityId.Value, s.EntityVersion.Value,
-                    (EntityApprovalState)s.StateId.Value, s.CreatedUser, s.Note, s.ReturnedNote,
+                .Select(s => new EntityApprovalRow((int)s.EntityId, (int)s.EntityVersion,
+                    (EntityApprovalState)(int)s.StateId, s.CreatedUser, s.Note, s.ReturnedNote,
                     s.RequiredApprovals))
                 .ToListAsync(token));
         }

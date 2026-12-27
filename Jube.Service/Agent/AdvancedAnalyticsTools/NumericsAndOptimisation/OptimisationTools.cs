@@ -141,7 +141,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             {
                 gradientNorm = Norm(gradient(solution));
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 gradientNorm = double.NaN;
             }
@@ -648,7 +648,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                         Status = result.Status
                     });
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     entries.Add(new NumericsMethodComparisonEntry
                         { Method = name, Error = exception.Message, Value = double.NaN });
@@ -656,6 +656,68 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             }
 
             return [.. entries];
+        }
+
+        private static (List<double[]> Rows, List<double> Values, List<NumericsConstraintRelation> Relations)
+            BoundConstraints(int n, double lowerBound, double upperBound)
+        {
+            var extra = new List<double[]>();
+            var extraValues = new List<double>();
+            var extraRelations = new List<NumericsConstraintRelation>();
+
+            for (var j = 0; j < n; j++)
+            {
+                var lowerRow = new double[n];
+                lowerRow[j] = 1;
+                extra.Add(lowerRow);
+                extraValues.Add(lowerBound);
+                extraRelations.Add(NumericsConstraintRelation.GreaterThanOrEqual);
+
+                if (double.IsNaN(upperBound))
+                {
+                    continue;
+                }
+
+                extra.Add((double[])lowerRow.Clone());
+                extraValues.Add(upperBound);
+                extraRelations.Add(NumericsConstraintRelation.LessThanOrEqual);
+            }
+
+            return (extra, extraValues, extraRelations);
+        }
+
+        private static (double[,] Matrix, double[] Values, NumericsConstraintRelation[] Relations)
+            AppendConstraints(double[,] a, double[] b, NumericsConstraintRelation[] rel, List<double[]> extra,
+                List<double> extraValues, List<NumericsConstraintRelation> extraRelations, int n)
+        {
+            var total = b.Length + extra.Count;
+            var all = new double[total, n];
+            var allValues = new double[total];
+            var allRelations = new NumericsConstraintRelation[total];
+
+            for (var i = 0; i < b.Length; i++)
+            {
+                for (var j = 0; j < n; j++)
+                {
+                    all[i, j] = a[i, j];
+                }
+
+                allValues[i] = b[i];
+                allRelations[i] = rel[i];
+            }
+
+            for (var i = 0; i < extra.Count; i++)
+            {
+                for (var j = 0; j < n; j++)
+                {
+                    all[b.Length + i, j] = extra[i][j];
+                }
+
+                allValues[b.Length + i] = extraValues[i];
+                allRelations[b.Length + i] = extraRelations[i];
+            }
+
+            return (all, allValues, allRelations);
         }
 
         private static (double[,] Matrix, double[] Values, NumericsConstraintRelation[] Relations)
@@ -936,54 +998,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 : constraintRelations;
 
             var (a, b, rel) = RequireLinearConstraints(constraintMatrix, constraintValues, relations, n);
-            var extra = new List<double[]>();
-            var extraValues = new List<double>();
-            var extraRelations = new List<NumericsConstraintRelation>();
+            var (extra, extraValues, extraRelations) = BoundConstraints(n, lowerBound, upperBound);
 
-            for (var j = 0; j < n; j++)
-            {
-                var lowerRow = new double[n];
-                lowerRow[j] = 1;
-                extra.Add(lowerRow);
-                extraValues.Add(lowerBound);
-                extraRelations.Add(NumericsConstraintRelation.GreaterThanOrEqual);
-
-                if (double.IsNaN(upperBound))
-                {
-                    continue;
-                }
-
-                extra.Add((double[])lowerRow.Clone());
-                extraValues.Add(upperBound);
-                extraRelations.Add(NumericsConstraintRelation.LessThanOrEqual);
-            }
-
-            var total = b.Length + extra.Count;
-            var all = new double[total, n];
-            var allValues = new double[total];
-            var allRelations = new NumericsConstraintRelation[total];
-
-            for (var i = 0; i < b.Length; i++)
-            {
-                for (var j = 0; j < n; j++)
-                {
-                    all[i, j] = a[i, j];
-                }
-
-                allValues[i] = b[i];
-                allRelations[i] = rel[i];
-            }
-
-            for (var i = 0; i < extra.Count; i++)
-            {
-                for (var j = 0; j < n; j++)
-                {
-                    all[b.Length + i, j] = extra[i][j];
-                }
-
-                allValues[b.Length + i] = extraValues[i];
-                allRelations[b.Length + i] = extraRelations[i];
-            }
+            var (all, allValues, allRelations) =
+                AppendConstraints(a, b, rel, extra, extraValues, extraRelations, n);
 
             var sign = maximise ? -1.0 : 1.0;
             var start = new double[n];

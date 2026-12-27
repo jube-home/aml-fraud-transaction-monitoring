@@ -63,7 +63,7 @@ namespace Jube.Test.Exhaustive
 
         public static (string[] Header, List<double[]> Rows) ReadMock()
         {
-            var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"))
+            var lines = File.ReadAllLines(Path.Join(AppContext.BaseDirectory, "Exhaustive", "Mock.csv"))
                 .Where(l => !string.IsNullOrWhiteSpace(l)).ToArray();
 
             var header = lines[0].Split(',');

@@ -15,9 +15,6 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
 using System.Threading.Channels;
 using Jube.LoadTest.Models;
 
@@ -46,10 +43,17 @@ namespace Jube.LoadTest
 
         private readonly Channel<ResponseSample> responseSampleChannel = Channel.CreateUnbounded<ResponseSample>();
         private readonly Lock statsLock = new();
+
+        private readonly SemaphoreSlim concurrencyGate =
+            new(settings.MaxConcurrentInFlight, settings.MaxConcurrentInFlight);
+
         private readonly Stopwatch swTotal = new();
         private readonly Lock windowLock = new();
+        private readonly ConcurrentDictionary<string, long> outcomeCounts = new();
         private int errors;
         private long duplicatesAnswered;
+        private long dispatched;
+        private long rowsWritten;
         private int implicitTimeouts;
         private int implicitTimeoutsTotal;
         private int inFlightCount;
@@ -66,10 +70,7 @@ namespace Jube.LoadTest
 
         public async Task RunAsync()
         {
-            long txnId = 0;
-            long simulatedElapsedMs = 0;
             var random = new Random();
-            var referenceDate = DateTime.Now.AddYears(-10);
 
             var stringTemplate = await File.ReadAllTextAsync(settings.MockTemplatePath);
 
@@ -88,11 +89,7 @@ namespace Jube.LoadTest
             client.DefaultRequestVersion = HttpVersion.Version11;
             client.DefaultRequestHeaders.Add("X-API-KEY", settings.ApiKey);
 
-            using var durationCts = new CancellationTokenSource(TimeSpan.FromSeconds(settings.DurationSeconds));
             using var writerCts = new CancellationTokenSource();
-
-            using var concurrencyGate =
-                new SemaphoreSlim(settings.MaxConcurrentInFlight, settings.MaxConcurrentInFlight);
 
             swTotal.Start();
 
@@ -104,7 +101,7 @@ namespace Jube.LoadTest
                 {
                     await WriteTpsEstimatesAsync(writerToken);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await Console.Error.WriteLineAsync(ex.ToString());
                 }
@@ -116,7 +113,7 @@ namespace Jube.LoadTest
                 {
                     await SampleStatsAsync(writerToken);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await Console.Error.WriteLineAsync(ex.ToString());
                 }
@@ -128,72 +125,27 @@ namespace Jube.LoadTest
                 {
                     await WriteResponseSampleAsync();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     await Console.Error.WriteLineAsync(ex.ToString());
                 }
             });
 
             var inFlight = new List<Task>();
-            var intervalTicks = TimeSpan.FromSeconds(1.0 / settings.TargetRequestsPerSecond);
-            using var timer = new PeriodicTimer(intervalTicks);
+            var clock = new StopwatchLoadClock();
+            var endpoint = settings.Label is { Length: > 0 } label ? label : settings.Uri.AbsolutePath;
 
-            try
-            {
-                string? previousPayload = null;
+            var dispatcher = new RequestDispatcher(clock, new HttpRequestSender(client, settings.Uri),
+                responseSampleChannel.Writer, settings.ResponseSampleRate, endpoint, settings.Phase);
 
-                while (await timer.WaitForNextTickAsync(durationCts.Token))
-                {
-                    var accountId = keyGenerator?.Next() ?? GetSecureRandomInt64(1, settings.KeyPoolSize + 1);
-                    var ip = $"{random.Next(1, 255)}.{random.Next(0, 255)}.{random.Next(0, 255)}.{random.Next(1, 255)}";
+            var scheduler = new RateScheduler(clock, settings.TargetRequestsPerSecond,
+                (long)settings.TargetRequestsPerSecond * settings.DurationSeconds);
 
-                    var deviceIdBytes = new byte[8];
-                    random.NextBytes(deviceIdBytes);
-                    var deviceId = Convert.ToHexString(deviceIdBytes);
-                    var randomProbability = Math.Round(random.NextDouble(), 3);
+            var payloadFactory = new PayloadFactory(settings, stringTemplate, keyGenerator, random);
 
-                    var currentTxnId = Interlocked.Increment(ref txnId);
-
-                    var replacements = new Dictionary<string, string>
-                    {
-                        ["[@AccountId@]"] = accountId.ToString(),
-                        ["[@TxnId@]"] = currentTxnId.ToString(),
-                        ["[@TxnDateTime@]"] = referenceDate
-                            .AddMilliseconds(Interlocked.Add(ref simulatedElapsedMs, settings.TimeDriftMs))
-                            .ToString("o"),
-                        ["[@IP@]"] = ip,
-                        ["[@DeviceId@]"] = deviceId,
-                        ["[@RandomProbability@]"] = randomProbability.ToString("F3", CultureInfo.InvariantCulture)
-                    };
-
-                    var payload = replacements.Aggregate(stringTemplate,
-                        (current, kvp) => current.Replace(kvp.Key, kvp.Value));
-
-                    if (previousPayload != null && settings.DuplicateRate > 0
-                                                && random.NextDouble() < settings.DuplicateRate)
-                    {
-                        payload = previousPayload;
-                    }
-
-                    previousPayload = payload;
-
-                    if (!await concurrencyGate.WaitAsync(0, durationCts.Token).ConfigureAwait(false))
-                    {
-                        Interlocked.Increment(ref throttledTicks);
-                        await concurrencyGate.WaitAsync(durationCts.Token).ConfigureAwait(false);
-                    }
-
-                    Interlocked.Increment(ref inFlightCount);
-
-                    inFlight.Add(DispatchAsync(payload, settings.Uri, client, concurrencyGate, currentTxnId,
-                        accountId));
-
-                    inFlight.RemoveAll(t => t.IsCompleted);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-            }
+            await scheduler.RunAsync(
+                scheduled => DispatchScheduledAsync(scheduled, payloadFactory, dispatcher, inFlight),
+                CancellationToken.None);
 
             await Task.WhenAll(inFlight);
 
@@ -208,18 +160,29 @@ namespace Jube.LoadTest
             }
 
             respStatsSampler?.Dispose();
+            concurrencyGate.Dispose();
 
-            WriteFinalSummary(txnId);
+            WriteFinalSummary(Interlocked.Read(ref dispatched));
         }
 
-        private static long GetSecureRandomInt64(long fromInclusive, long toExclusive)
+        private async ValueTask DispatchScheduledAsync(ScheduledSend scheduled, PayloadFactory payloadFactory,
+            RequestDispatcher dispatcher, List<Task> inFlight)
         {
-            var range = (ulong)(toExclusive - fromInclusive);
-            var buffer = new byte[8];
-            RandomNumberGenerator.Fill(buffer);
-            var offset = BitConverter.ToUInt64(buffer) % range;
+            var currentTxnId = settings.TxnOffset + scheduled.Index + 1;
+            var (payload, accountId) = payloadFactory.Next(currentTxnId);
 
-            return fromInclusive + (long)offset;
+            if (!await concurrencyGate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
+            {
+                Interlocked.Increment(ref throttledTicks);
+                await concurrencyGate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+
+            Interlocked.Increment(ref inFlightCount);
+            Interlocked.Increment(ref dispatched);
+
+            inFlight.Add(DispatchAsync(dispatcher, scheduled, currentTxnId, accountId, payload));
+
+            inFlight.RemoveAll(t => t.IsCompleted);
         }
 
         private void PrintKeyDistributionSummary(ZipfianKeyGenerator? keyGenerator)
@@ -243,99 +206,45 @@ namespace Jube.LoadTest
                 $"top {topFraction * 100:F0}% of keys (~{topCount:N0}) carry ~{topShare * 100:F1}% of volume.");
         }
 
-        private async Task DispatchAsync(string payload, Uri uri, HttpClient client, SemaphoreSlim concurrencyGate,
-            long txnId, long accountId)
+        private async Task DispatchAsync(RequestDispatcher dispatcher, ScheduledSend scheduled, long txnId,
+            long accountId, string payload)
         {
-            var sw = Stopwatch.StartNew();
-
             try
             {
-                var implicitTimedOut = await SendToJubeAndAwaitResponseAsync(payload, uri, client);
-                sw.Stop();
+                var sample = await dispatcher.DispatchAsync(scheduled, txnId, accountId, payload);
 
-                var elapsedMs = sw.Elapsed.TotalMilliseconds;
+                outcomeCounts.AddOrUpdate(sample.Outcome, 1, static (_, count) => count + 1);
+
+                if (sample.Outcome == RequestOutcome.Duplicate.Label)
+                {
+                    Interlocked.Increment(ref duplicatesAnswered);
+                }
+
+                if (!sample.IsSuccess)
+                {
+                    Interlocked.Increment(ref errors);
+
+                    return;
+                }
+
                 Interlocked.Increment(ref requests);
-                allResponseTimesMs.Add(elapsedMs);
+                allResponseTimesMs.Add(sample.ResponseMs);
 
                 lock (windowLock)
                 {
-                    windowResponseTimesMs.Add(elapsedMs);
+                    windowResponseTimesMs.Add(sample.ResponseMs);
                 }
 
-                if (implicitTimedOut)
+                if (sample.ImplicitAsyncTimedOut)
                 {
                     Interlocked.Increment(ref implicitTimeouts);
                     Interlocked.Increment(ref implicitTimeoutsTotal);
                 }
-
-                if (settings.ResponseSampleRate > 0 && Random.Shared.NextDouble() < settings.ResponseSampleRate)
-                {
-                    responseSampleChannel.Writer.TryWrite(
-                        new ResponseSample(DateTime.Now, txnId, accountId, elapsedMs, implicitTimedOut));
-                }
-            }
-            catch (Exception ex)
-            {
-                Interlocked.Increment(ref errors);
-                await Console.Error.WriteLineAsync(ex.ToString());
             }
             finally
             {
                 Interlocked.Decrement(ref inFlightCount);
                 concurrencyGate.Release();
-            }
-        }
-
-        private async Task<bool> SendToJubeAndAwaitResponseAsync(string payload, Uri uri, HttpClient client)
-        {
-            var stringContent = new StringContent(
-                payload,
-                Encoding.UTF8,
-                "application/json");
-
-            var request = new HttpRequestMessage
-            {
-                Method = HttpMethod.Post,
-                RequestUri = uri,
-                Content = stringContent
-            };
-
-            var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
-
-            if (response.StatusCode == HttpStatusCode.Conflict)
-            {
-                Interlocked.Increment(ref duplicatesAnswered);
-
-                return false;
-            }
-
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"Request failed with status {response.StatusCode}");
-            }
-
-            var responseJson = await response.Content.ReadAsStringAsync();
-
-            if (responseJson.Contains("\"IdempotentReplayed\":true", StringComparison.Ordinal))
-            {
-                Interlocked.Increment(ref duplicatesAnswered);
-            }
-
-            return TryReadImplicitAsyncTimedOut(responseJson);
-        }
-
-        private static bool TryReadImplicitAsyncTimedOut(string responseJson)
-        {
-            try
-            {
-                using var document = JsonDocument.Parse(responseJson);
-
-                return document.RootElement.TryGetProperty("ImplicitAsyncTimedOut", out var flag) &&
-                       flag.ValueKind == JsonValueKind.True;
-            }
-            catch (JsonException)
-            {
-                return false;
             }
         }
 
@@ -386,7 +295,7 @@ namespace Jube.LoadTest
                 }
 
                 await outputFileTpsSnapshot.WriteLineAsync(
-                    $"{DateTime.Now:o},{Math.Round(swTotal.Elapsed.TotalSeconds)},{snapshotRequests},{snapshotErrors}," +
+                    $"{DateTime.UtcNow:o},{Math.Round(swTotal.Elapsed.TotalSeconds)},{snapshotRequests},{snapshotErrors}," +
                     $"{snapshotImplicitTimeouts},{currentInFlight},{snapshotThrottled}," +
                     $"{stats.min:F1},{stats.max:F1},{stats.median:F1},{stats.avg:F1}," +
                     BuildContainerColumnsRow(containerStats) + "," +
@@ -438,13 +347,12 @@ namespace Jube.LoadTest
             await using var outputFileResponseSample = new StreamWriter(settings.ResponseSampleOutputPath);
             outputFileResponseSample.AutoFlush = true;
 
-            await outputFileResponseSample.WriteLineAsync("Timestamp,TxnId,AccountId,ResponseMs,ImplicitAsyncTimedOut");
+            await outputFileResponseSample.WriteLineAsync(ResponseSampleCsv.Header);
 
             await foreach (var sample in responseSampleChannel.Reader.ReadAllAsync())
             {
-                await outputFileResponseSample.WriteLineAsync(
-                    $"{sample.Timestamp:o},{sample.TxnId},{sample.AccountId},{sample.ResponseMs:F1}," +
-                    $"{sample.ImplicitAsyncTimedOut}");
+                await outputFileResponseSample.WriteLineAsync(ResponseSampleCsv.Format(sample));
+                Interlocked.Increment(ref rowsWritten);
             }
         }
 
@@ -548,6 +456,13 @@ namespace Jube.LoadTest
             Console.WriteLine($"Succeeded:          {allTimes.Count}");
             Console.WriteLine($"Errors:             {totalDispatched - allTimes.Count}");
 
+            foreach (var (label, count) in outcomeCounts.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            {
+                Console.WriteLine($"Outcome {label}: {count}");
+            }
+
+            Console.WriteLine($"Rows written:       {Interlocked.Read(ref rowsWritten)}");
+
             Console.WriteLine($"Duplicates answered: {Interlocked.Read(ref duplicatesAnswered)}");
 
             Console.WriteLine(
@@ -568,12 +483,5 @@ namespace Jube.LoadTest
 
             Console.WriteLine();
         }
-
-        private readonly record struct ResponseSample(
-            DateTime Timestamp,
-            long TxnId,
-            long AccountId,
-            double ResponseMs,
-            bool ImplicitAsyncTimedOut);
     }
 }

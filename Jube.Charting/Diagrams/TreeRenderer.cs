@@ -74,17 +74,8 @@ namespace Jube.Charting.Diagrams
             });
         }
 
-        public static void Draw(Scene scene, TreeDiagramSpec spec, TreeLayoutResult layout, double ox, double oy,
-            int tree,
-            ref int nodeBase, ref int edgeBase, double scale = 1)
+        private static List<int>[] ChildrenOf(TreeLayoutResult layout, int n)
         {
-            var ext = scene.External;
-            var nb = ext ? 0 : nodeBase;
-            var eb = ext ? 0 : edgeBase;
-            var w = scene.W;
-            var n = layout.Nodes.Count;
-            var compact = layout.Compact;
-            var horizontal = layout.Orientation == TreeOrientation.LeftRight;
             var children = new List<int>[n];
 
             for (var i = 0; i < n; i++)
@@ -97,6 +88,11 @@ namespace Jube.Charting.Diagrams
                 children[e.From].Add(e.To);
             }
 
+            return children;
+        }
+
+        private static List<int>[] DescendantsOf(List<int>[] children, int n)
+        {
             var descendants = new List<int>[n];
 
             for (var i = n - 1; i >= 0; i--)
@@ -112,10 +108,33 @@ namespace Jube.Charting.Diagrams
                 descendants[i] = list;
             }
 
+            return descendants;
+        }
+
+        private static (double Min, double Max)? FiniteValueRange(TreeLayoutResult layout)
+        {
             var values = layout.Nodes.Where(m => m.Source is { Value: not null, ClassCounts: not { Count: > 0 } })
                 .Select(m => m.Source.Value!.Value).Where(double.IsFinite).ToArray();
 
             (double Min, double Max)? valueRange = values.Length > 0 ? (values.Min(), values.Max()) : null;
+
+            return valueRange;
+        }
+
+        public static void Draw(Scene scene, TreeDiagramSpec spec, TreeLayoutResult layout, double ox, double oy,
+            int tree,
+            ref int nodeBase, ref int edgeBase, double scale = 1)
+        {
+            var ext = scene.External;
+            var nb = ext ? 0 : nodeBase;
+            var eb = ext ? 0 : edgeBase;
+            var w = scene.W;
+            var n = layout.Nodes.Count;
+            var compact = layout.Compact;
+            var horizontal = layout.Orientation == TreeOrientation.LeftRight;
+            var children = ChildrenOf(layout, n);
+            var descendants = DescendantsOf(children, n);
+            var valueRange = FiniteValueRange(layout);
             var tr = "tr" + tree;
             var rootSamples = spec.Root!.Samples;
             scene.OpenGroup(ox, oy, scale, scene.External ? "tree" : null);

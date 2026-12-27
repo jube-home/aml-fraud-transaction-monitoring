@@ -542,7 +542,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireFinite(minimum, nameof(minimum));
             NumericsGuard.RequireFinite(maximum, nameof(maximum));
 
-            if (!(maximum > minimum))
+            if ((maximum > minimum) is false)
             {
                 throw new ArgumentException("'maximum' must be greater than 'minimum'.", nameof(maximum));
             }
@@ -602,7 +602,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 case NumericsSamplingDistribution.Uniform:
                     NumericsGuard.RequireVector(p, nameof(distributionParameters), 2, 2);
 
-                    if (!(p[1] > p[0]))
+                    if ((p[1] > p[0]) is false)
                     {
                         throw new ArgumentException("For Uniform give [minimum, maximum] with maximum above minimum.",
                             nameof(distributionParameters));
@@ -647,9 +647,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             var sum = 0.0;
             var sumSquares = 0.0;
 
-            foreach (var draw in draws)
+            foreach (var value in draws.Select(draw => f(draw)))
             {
-                var value = f(draw);
                 sum += value;
                 sumSquares += value * value;
             }

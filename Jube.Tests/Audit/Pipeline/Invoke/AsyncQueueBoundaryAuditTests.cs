@@ -44,13 +44,12 @@ namespace Jube.Test.Audit.Pipeline.Invoke
                 TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke, owner);
             AuditPipelineModel.Publish(model);
 
-            var first = await PipelineInvoke.InvokeAsync(model,
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)),
-                null, true);
-            var second = await PipelineInvoke.InvokeAsync(model,
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body.Replace("T-1", "T-2"))), null, true);
-            var third = () => PipelineInvoke.InvokeAsync(model,
-                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body.Replace("T-1", "T-3"))), null, true);
+            using var firstBody = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body));
+            using var secondBody = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body.Replace("T-1", "T-2")));
+            using var thirdBody = new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body.Replace("T-1", "T-3")));
+            var first = await PipelineInvoke.InvokeAsync(model, firstBody, null, true);
+            var second = await PipelineInvoke.InvokeAsync(model, secondBody, null, true);
+            var third = () => PipelineInvoke.InvokeAsync(model, thirdBody, null, true);
 
             await third.Should().ThrowAsync<ExceededQueueLengthException>();
 

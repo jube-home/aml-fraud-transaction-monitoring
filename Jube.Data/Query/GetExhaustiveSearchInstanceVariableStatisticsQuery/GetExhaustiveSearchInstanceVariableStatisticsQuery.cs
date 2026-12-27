@@ -44,8 +44,8 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstanceVariableStatisticsQuery
                 .Where(w =>
                     w.ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                     && w.ExhaustiveSearchInstanceId == exhaustiveSearchInstanceId
-                    && (exhaustiveSearchInstanceVariableId == null || w.Id == exhaustiveSearchInstanceVariableId)
-                    && (w.Deleted == 0 || w.Deleted == null)
+                    && (exhaustiveSearchInstanceVariableId == null || w.Id == exhaustiveSearchInstanceVariableId))
+                .Where(w => (w.Deleted == 0 || w.Deleted == null)
                     && (w.ExhaustiveSearchInstance.Deleted == 0 || w.ExhaustiveSearchInstance.Deleted == null))
                 .OrderBy(o => o.Id)
                 .ToListAsync(token).ConfigureAwait(false);
@@ -217,10 +217,10 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstanceVariableStatisticsQuery
                 where t.ExhaustiveSearchInstanceTrialInstanceId == promotedTrialInstanceId
                       && ids.Contains(t.ExhaustiveSearchInstanceVariableId.GetValueOrDefault())
                       && (t.Removed == 0 || t.Removed == null)
-                      && (t.Deleted == 0 || t.Deleted == null)
+                where (t.Deleted == 0 || t.Deleted == null)
                       && (p.Deleted == 0 || p.Deleted == null)
                       && p.Positive != false
-                      && t.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.EntityAnalysisModel
+                where t.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.EntityAnalysisModel
                           .TenantRegistryId == tenantRegistryId
                 orderby p.Id
                 select new

@@ -26,7 +26,7 @@ namespace Jube.HealthCheck
 
                 return response.IsSuccessStatusCode ? 0 : 1;
             }
-            catch
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return 1;
             }

@@ -59,7 +59,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     ResolveDependencyPath(binaryPath, frameworkPath, "Jube.Cryptography.dll")
                 }
                 .Concat(xmlFrameworkFiles
-                    .Select(file => Path.Combine(frameworkPath, file))
+                    .Select(file => Path.Join(frameworkPath, file))
                     .Where(File.Exists))
                 .Where(path => !baseArray.Contains(path, StringComparer.OrdinalIgnoreCase))
                 .ToArray();
@@ -79,11 +79,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
         private static string ResolveDependencyPath(string binaryPath, string frameworkPath, string file)
         {
-            var path = Path.Combine(binaryPath, file);
+            var path = Path.Join(binaryPath, file);
 
             return File.Exists(path)
                 ? path
-                : Path.Combine(frameworkPath, file);
+                : Path.Join(frameworkPath, file);
         }
 
         extension(EntityAnalysisModelInlineScript inlineScript)

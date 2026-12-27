@@ -42,8 +42,7 @@ namespace Jube.Test.CaseRisk.Journal
             events.AddRange(Enumerable.Range(0, 6)
                 .Select(i => Event(100 + i, Start.AddDays(10).AddMinutes((double)i * 5 + 1))));
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            var hour = VelocityCalculator.Compute(events).Bursts.Single(burst => burst.WindowHours == 1);
+            var hour = VelocityCalculator.Compute(events).Bursts.Single(burst => burst.WindowHours is 1);
 
             hour.Max.Should().Be(7);
             hour.At.Date.Should().Be(Start.AddDays(10).Date);
@@ -64,10 +63,8 @@ namespace Jube.Test.CaseRisk.Journal
         {
             var events = new[] { Event(1, Start), Event(2, Start.AddHours(1)) }.ToList();
 
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            VelocityCalculator.Compute(events).Bursts.Single(b => b.WindowHours == 1).Max.Should().Be(1);
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            VelocityCalculator.Compute(events).Bursts.Single(b => b.WindowHours == 24).Max.Should().Be(2);
+            VelocityCalculator.Compute(events).Bursts.Single(b => b.WindowHours is 1).Max.Should().Be(1);
+            VelocityCalculator.Compute(events).Bursts.Single(b => b.WindowHours is 24).Max.Should().Be(2);
         }
     }
 }

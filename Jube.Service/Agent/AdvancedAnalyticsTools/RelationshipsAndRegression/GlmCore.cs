@@ -70,8 +70,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     case GlmFamily.Poisson when y[i] < 0:
                         throw new ArgumentException(
                             $"outputs[{i}] is {y[i]}; Poisson counts must be zero or more.", outputsName);
-                    // ReSharper disable once CompareOfFloatsByEqualityOperator
-                    case GlmFamily.Binomial when y[i] != 0 && y[i] != 1:
+                    case GlmFamily.Binomial when y[i] is not 0 && y[i] is not 1:
                         throw new ArgumentException(
                             $"{outputsName}[{i}] is {y[i]}; the Binomial family here needs 0/1 outcomes. Expand grouped counts into one row per case.",
                             outputsName);
@@ -113,32 +112,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var off = offset ?? new double[n];
             var totalPrior = prior.Sum();
             var warnings = new List<string>();
-            var mu = new double[n];
-            var eta = new double[n];
-
-            for (var i = 0; i < n; i++)
-            {
-                mu[i] = family switch
-                {
-                    GlmFamily.Poisson => y[i] + 0.1,
-                    GlmFamily.Binomial => (y[i] + 0.5) / 2,
-                    _ => y[i]
-                };
-
-                if (family == GlmFamily.Gaussian && link == GlmLink.Log)
-                {
-                    mu[i] = Math.Max(y[i], Epsilon);
-                }
-
-                eta[i] = linkFunction.Link(mu[i]);
-
-                if (double.IsNaN(eta[i]) || double.IsInfinity(eta[i]))
-                {
-                    throw new ArgumentException(
-                        $"The {link} link cannot be applied to the starting mean {mu[i]:0.####} for row {i}. Use a link that suits the family and the outcome range.",
-                        nameof(link));
-                }
-            }
+            var (mu, eta) = StartingMeans(family, link, linkFunction, y);
 
             var beta = new double[k];
             var deviance = Deviance(family, y, mu, prior);
@@ -227,7 +201,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 var change = Math.Abs(newDeviance - deviance) / (Math.Abs(newDeviance) + 0.1);
                 deviance = newDeviance;
 
-                if (!(change < 1e-10 && (iteration > 1 || deviance == 0)))
+                if (!(change < 1e-10 && (iteration > 1 || deviance is 0)))
                 {
                     continue;
                 }
@@ -328,6 +302,40 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             };
         }
 
+        private static (double[] Mu, double[] Eta) StartingMeans(GlmFamily family, GlmLink link,
+            GlmLinkFunction linkFunction, double[] y)
+        {
+            var n = y.Length;
+            var mu = new double[n];
+            var eta = new double[n];
+
+            for (var i = 0; i < n; i++)
+            {
+                mu[i] = family switch
+                {
+                    GlmFamily.Poisson => y[i] + 0.1,
+                    GlmFamily.Binomial => (y[i] + 0.5) / 2,
+                    _ => y[i]
+                };
+
+                if (family == GlmFamily.Gaussian && link == GlmLink.Log)
+                {
+                    mu[i] = Math.Max(y[i], Epsilon);
+                }
+
+                eta[i] = linkFunction.Link(mu[i]);
+
+                if (double.IsNaN(eta[i]) || double.IsInfinity(eta[i]))
+                {
+                    throw new ArgumentException(
+                        $"The {link} link cannot be applied to the starting mean {mu[i]:0.####} for row {i}. Use a link that suits the family and the outcome range.",
+                        nameof(link));
+                }
+            }
+
+            return (mu, eta);
+        }
+
         private static double Clamp(GlmFamily family, double mu)
         {
             return family == GlmFamily.Binomial && !double.IsNaN(mu)
@@ -363,7 +371,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         private static double NullDeviance(GlmFamily family, double[] y, double[] prior, double[] offset,
             GlmLink link, int maximumIterations, int n)
         {
-            var hasOffset = offset.Any(o => o != 0);
+            var hasOffset = offset.Any(o => o is not 0);
 
             if (!hasOffset)
             {

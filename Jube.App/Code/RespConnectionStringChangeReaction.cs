@@ -107,7 +107,7 @@ namespace Jube.App.Code
             catch (OperationCanceledException)
             {
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.Error("The RESP connection string change reaction failed while reconnecting the cache.", ex);
             }

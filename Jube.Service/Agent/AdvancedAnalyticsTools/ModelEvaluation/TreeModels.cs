@@ -178,7 +178,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 .Aggregate(subtreeError,
                     (current, child) => current + Prune(child, [.. assigned[child]], inputs, labels));
 
-            if (!(leafError <= subtreeError))
+            if ((leafError <= subtreeError) is false)
             {
                 return subtreeError;
             }

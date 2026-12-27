@@ -79,7 +79,7 @@ namespace Jube.Charting.Diagrams.Models
 
                     for (var i = 2; i < Parameters.Count; i += 2)
                     {
-                        if (!(x <= Parameters[i]))
+                        if ((x <= Parameters[i]) is false)
                         {
                             continue;
                         }
@@ -145,7 +145,7 @@ namespace Jube.Charting.Diagrams.Models
                     Ok(Parameters is [_, > 0], "a Gaussian needs a mean and a positive sigma.");
                     break;
                 case FuzzyShape.Sigmoid:
-                    Ok(Parameters.Count == 2 && Parameters[1] != 0, "a sigmoid needs a centre and a non-zero slope.");
+                    Ok(Parameters.Count == 2 && Parameters[1] is not 0, "a sigmoid needs a centre and a non-zero slope.");
                     break;
                 case FuzzyShape.Points:
                     Ok(Parameters.Count >= 4 && Parameters.Count % 2 == 0,

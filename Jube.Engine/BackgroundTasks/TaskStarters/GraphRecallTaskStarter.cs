@@ -59,7 +59,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         {
                             throw;
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             run.Failed(ex);
                             context.Services.Log.Error($"Graph Recall Loader: Error {ex}");
@@ -87,7 +87,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation GraphRecallAsync: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"GraphRecallAsync: has produced an error {ex}");
             }

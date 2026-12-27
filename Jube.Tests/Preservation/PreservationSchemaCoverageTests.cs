@@ -49,7 +49,7 @@ namespace Jube.Test.Preservation
         private static HashSet<Type> Carried()
         {
             var sources = string.Join("\n",
-                Directory.GetFiles(Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Preservation"),
+                Directory.GetFiles(Path.Join(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Preservation"),
                         "*.cs", SearchOption.AllDirectories)
                     .Select(File.ReadAllText));
 
@@ -61,12 +61,11 @@ namespace Jube.Test.Preservation
             {
                 var type = queue.Dequeue();
 
-                foreach (var property in type.GetProperties().Where(w => w.GetCustomAttribute<KeyAttribute>() != null))
+                foreach (var element in type.GetProperties().Where(w => w.GetCustomAttribute<KeyAttribute>() != null)
+                             .Select(property => property.PropertyType.IsGenericType
+                                 ? property.PropertyType.GetGenericArguments()[0]
+                                 : property.PropertyType))
                 {
-                    var element = property.PropertyType.IsGenericType
-                        ? property.PropertyType.GetGenericArguments()[0]
-                        : property.PropertyType;
-
                     if (element.Namespace is not ("Jube.Data.Poco" or "Jube.Preservation.Models"))
                     {
                         continue;

@@ -879,7 +879,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         {
             await using var db = fx.GetDbContext();
 
-            var csv = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Exhaustive", "Datasets",
+            var csv = await File.ReadAllTextAsync(Path.Join(AppContext.BaseDirectory, "Exhaustive", "Datasets",
                 "CreditRisk.csv"));
 
             var dataset = await UploadAsync(db, fx.Seed.UserWithPermission, csv, Name("Credit"));

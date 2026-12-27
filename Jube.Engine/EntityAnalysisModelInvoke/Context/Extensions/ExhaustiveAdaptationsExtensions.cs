@@ -179,7 +179,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                                 exhaustive.Name, detail);
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         context.TraceLog($"could not build the Exhaustive explainability detail: {ex}.");
 

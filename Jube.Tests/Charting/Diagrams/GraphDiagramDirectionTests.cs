@@ -46,7 +46,7 @@ namespace Jube.Test.Charting.Diagrams
             layout.Nodes[0].X.Should().BeLessThan(layout.Nodes[1].X);
             layout.Nodes[1].X.Should().BeLessThan(layout.Nodes[2].X);
             layout.Nodes.Select(n => n.Y).Distinct().Should().HaveCount(1);
-            layout.Edges.Should().OnlyContain(e => e.DirX > 0 && e.DirY == 0);
+            layout.Edges.Should().OnlyContain(e => e.DirX > 0 && e.DirY.Equals(0));
             layout.Width.Should().BeGreaterThan(layout.Height);
         }
 

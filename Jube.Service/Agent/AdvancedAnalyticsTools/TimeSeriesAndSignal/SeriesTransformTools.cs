@@ -249,7 +249,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < v.Length; i++)
             {
-                result[i] = i < periods || v[i - periods] == 0 ? double.NaN : v[i] / v[i - periods] - 1;
+                result[i] = i < periods || v[i - periods] is 0 ? double.NaN : v[i] / v[i - periods] - 1;
             }
 
             return result;
@@ -271,7 +271,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < v.Length; i++)
             {
-                result[i] = i < periods || !(v[i] > 0) || !(v[i - periods] > 0)
+                result[i] = i < periods || v[i] is not > 0 || v[i - periods] is not > 0
                     ? double.NaN
                     : Math.Log(v[i] / v[i - periods]);
             }
@@ -508,7 +508,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                         WindowStatistic.Range => maximum - minimum,
                         WindowStatistic.Variance => count < 2 ? double.NaN : m2 / (count - 1),
                         WindowStatistic.StandardDeviation => count < 2 ? double.NaN : Math.Sqrt(m2 / (count - 1)),
-                        WindowStatistic.CoefficientOfVariation => mean == 0 || count < 2
+                        WindowStatistic.CoefficientOfVariation => mean is 0 || count < 2
                             ? double.NaN
                             : Math.Sqrt(m2 / (count - 1)) / Math.Abs(mean),
                         _ => WindowValue(buffer, statistic, quantile)
@@ -852,13 +852,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var distance = Math.Abs(v[i] - median);
                 medians[i] = median;
 
-                if (!(distance > nSigmas * scale))
+                if ((distance > nSigmas * scale) is false)
                 {
                     continue;
                 }
 
                 indices.Add(i);
-                scores.Add(scale == 0 ? double.PositiveInfinity : distance / scale);
+                scores.Add(scale is 0 ? double.PositiveInfinity : distance / scale);
                 cleaned[i] = median;
             }
 
@@ -1093,8 +1093,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 increasing &= finite[i] >= finite[i - 1];
                 decreasing &= finite[i] <= finite[i - 1];
-                // ReSharper disable once CompareOfFloatsByEqualityOperator
-                run = finite[i] == finite[i - 1] ? run + 1 : 1;
+                run = finite[i].Equals(finite[i - 1]) ? run + 1 : 1;
                 longest = Math.Max(longest, run);
             }
 
@@ -1147,7 +1146,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 v.Length, missing, finite.Min(), finite.Max(), TimeSeriesGuard.Mean(finite),
                 finite.Length > 1 ? TimeSeriesGuard.SampleStandardDeviation(finite) : double.NaN,
                 finite[0], finite[^1], constant, increasing, decreasing, slope, lag1, mkP,
-                finite.Count(x => x == 0), finite.Count(x => x < 0), longest, period, [.. notes]);
+                finite.Count(x => x is 0), finite.Count(x => x < 0), longest, period, [.. notes]);
         }
 
         private static (int Start, int End) WindowBounds(int index, int window, WindowAlignment alignment, int length)
@@ -1267,7 +1266,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 case WindowStatistic.CoefficientOfVariation:
                     var mean = TimeSeriesGuard.Mean(window);
 
-                    return mean == 0 ? double.NaN : TimeSeriesGuard.SampleStandardDeviation(window) / Math.Abs(mean);
+                    return mean is 0 ? double.NaN : TimeSeriesGuard.SampleStandardDeviation(window) / Math.Abs(mean);
                 case WindowStatistic.Count:
                 default:
                     return double.NaN;

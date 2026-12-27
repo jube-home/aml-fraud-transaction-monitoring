@@ -51,7 +51,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
                 return [.. Enumerable.Range(0, p).Select(i => inverse[i][i])];
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return [.. Enumerable.Repeat(double.NaN, p)];
             }

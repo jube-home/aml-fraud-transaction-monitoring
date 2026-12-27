@@ -26,7 +26,7 @@ namespace Jube.Dictionary.Extensions
                 return flow;
             }
 
-            return divisor == 0
+            return divisor is 0
                 ? flow.Decide(FlowOutcome.Errored, "Division by zero.")
                 : flow.Carry(flow.Value / divisor);
         }

@@ -70,21 +70,21 @@ namespace Jube.Data.Repository
         {
             return await dbContext.CaseWorkflowForm
                 .Where(w => w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
-                                w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                            && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
-                            && w.Active == 1
-                            && w.CaseWorkflowId == casesWorkflowId
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && dbContext.CaseWorkflowFormRole
+                    && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
+                                w.CaseWorkflow.EntityAnalysisModel.Deleted == null))
+                .Where(w => (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
+                    && w.Active == 1
+                    && w.CaseWorkflowId == casesWorkflowId)
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .Where(w => dbContext.CaseWorkflowFormRole
                                 .Where(r => r.CaseWorkflowFormGuid == w.Guid
                                             && (r.Deleted == 0 || r.Deleted == null))
                                 .Any(r => dbContext.RoleRegistry
                                     .Where(rr =>
                                         rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                                     .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                ).ToListAsync(token);
+                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .ToListAsync(token);
         }
 
         public async Task<IEnumerable<CaseWorkflowForm>> GetByCasesWorkflowGuidActiveOnlyAsync(Guid casesWorkflowGuid,
@@ -92,21 +92,21 @@ namespace Jube.Data.Repository
         {
             return await dbContext.CaseWorkflowForm
                 .Where(w => w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && w.Active == 1
-                            && w.CaseWorkflow.Guid == casesWorkflowGuid
-                            && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
+                    && w.Active == 1
+                    && w.CaseWorkflow.Guid == casesWorkflowGuid)
+                .Where(w => (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                                 w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                            && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && dbContext.CaseWorkflowFormRole
+                    && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null))
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .Where(w => dbContext.CaseWorkflowFormRole
                                 .Where(r => r.CaseWorkflowFormGuid == w.Guid
                                             && (r.Deleted == 0 || r.Deleted == null))
                                 .Any(r => dbContext.RoleRegistry
                                     .Where(rr =>
                                         rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
                                     .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                ).ToListAsync(token);
+                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))))
+                .ToListAsync(token);
         }
 
         public async Task<IEnumerable<CaseWorkflowForm>> GetAsync(CancellationToken token = default)

@@ -57,7 +57,7 @@ namespace Jube.Cache.Resp
                             MatchesJson = sanction.MatchesJson
                         };
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         log.Error($"Cache RESP: Has created an exception as {ex}.");
                     }
@@ -85,7 +85,7 @@ namespace Jube.Cache.Resp
                         CreatedDate = DateTime.UtcNow
                     };
 
-                    var ms = new MemoryStream();
+                    using var ms = new MemoryStream();
 
                     await MessagePackSerializer.SerializeAsync(ms, sanction,
                             MessagePackSerializerOptionsHelper.StandardMessagePackSerializerWithCompressionOptions(
@@ -95,7 +95,7 @@ namespace Jube.Cache.Resp
                     await resilientRespResilientRespDatabase.HashSetAsync(respKey, respHSetKey, ms.ToArray())
                         .ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }

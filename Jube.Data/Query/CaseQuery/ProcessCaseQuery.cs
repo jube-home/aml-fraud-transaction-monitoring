@@ -84,7 +84,7 @@ namespace Jube.Data.Query.CaseQuery
                                     var match = regex.Match(getCaseByIdFieldEntryDto.Value);
                                     getCaseByIdFieldEntryDto.ExistsMatch = match.Success;
                                 }
-                                catch
+                                catch (Exception exception) when (exception is not OutOfMemoryException)
                                 {
                                     getCaseByIdFieldEntryDto.ExistsMatch = false;
                                 }
@@ -100,7 +100,7 @@ namespace Jube.Data.Query.CaseQuery
                         missing = true;
                     }
                 }
-                catch
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     missing = true;
                 }

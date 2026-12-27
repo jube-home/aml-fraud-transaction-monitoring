@@ -155,7 +155,7 @@ namespace Jube.Test.CaseSupervision
 
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return ex;
             }

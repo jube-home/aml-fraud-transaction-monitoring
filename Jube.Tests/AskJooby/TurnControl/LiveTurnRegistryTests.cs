@@ -39,7 +39,7 @@ namespace Jube.Test.AskJooby.TurnControl
         {
             var registry = new LiveTurnRegistry();
 
-            var turn = registry.Register("7", 42, Governor(), _ => { });
+            using var turn = registry.Register("7", 42, Governor(), _ => { });
 
             registry.Find(42).Should().BeSameAs(turn);
             registry.FindByConversation("7").Should().BeSameAs(turn);
@@ -155,7 +155,7 @@ namespace Jube.Test.AskJooby.TurnControl
         public async Task AListenerThatIsDisposedIsNoLongerWokenAndAWakeIsRememberedAsync()
         {
             var registry = new LiveTurnRegistry();
-            var listener = registry.Listen("7");
+            using var listener = registry.Listen("7");
 
             registry.Wake("7");
             registry.Wake("7");

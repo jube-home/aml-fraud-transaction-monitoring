@@ -146,7 +146,7 @@ namespace Jube.Service.RespSentinel
 
                 return (sentinelMultiplexer, serviceName);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 LastError = ex.Message;
 

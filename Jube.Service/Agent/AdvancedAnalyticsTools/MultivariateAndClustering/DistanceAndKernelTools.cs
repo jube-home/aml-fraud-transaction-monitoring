@@ -14,6 +14,7 @@
 using System.ComponentModel;
 using Accord.Math;
 using Accord.Math.Distances;
+using Accord.Statistics.Kernels;
 using Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering.Models;
 
 namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
@@ -213,24 +214,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 kernelAlpha, kernelBeta, data[0].Length);
 
             var n = data.Length;
-            var matrix = new double[n][];
-
-            for (var i = 0; i < n; i++)
-            {
-                matrix[i] = new double[n];
-            }
-
-            for (var i = 0; i < n; i++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                for (var j = i; j < n; j++)
-                {
-                    var value = function.Function(data[i], data[j]);
-                    matrix[i][j] = value;
-                    matrix[j][i] = value;
-                }
-            }
+            var matrix = SymmetricKernelMatrix(data, function, cancellationToken);
 
             var diagonal = new double[n];
 
@@ -593,6 +577,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 1.0 - Distance.Jaccard(a, b),
                 1.0 - Distance.Dice(a, b),
                 smaller == 0 ? 0.0 : intersection / (double)smaller);
+        }
+
+        private static double[][] SymmetricKernelMatrix(double[][] data, IKernel function,
+            CancellationToken cancellationToken)
+        {
+            var n = data.Length;
+            var matrix = new double[n][];
+
+            for (var i = 0; i < n; i++)
+            {
+                matrix[i] = new double[n];
+            }
+
+            for (var i = 0; i < n; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                for (var j = i; j < n; j++)
+                {
+                    var value = function.Function(data[i], data[j]);
+                    matrix[i][j] = value;
+                    matrix[j][i] = value;
+                }
+            }
+
+            return matrix;
         }
 
         private static void RequireWeightLength(double[]? weights, VectorDistanceMetric metric, int length)

@@ -43,7 +43,7 @@ namespace Jube.Rag.Building.Legacy
                 try
                 {
                     var row = MessagePackSerializer.Deserialize<RagLegacyChunkRow>(
-                        File.ReadAllBytes(Path.Combine(directoryPath, name)), format);
+                        File.ReadAllBytes(Path.Join(directoryPath, name)), format);
 
                     if (row.Embedding is { } vector && vector.Length == dimensions && vector.All(float.IsFinite)
                         && name.StartsWith(row.Hash, StringComparison.Ordinal))

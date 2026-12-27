@@ -38,13 +38,10 @@ public sealed class NetworkGraphSeedTests
         {
             foreach (Match m in Regex.Matches(d.Command, """
                                                          "KindId"\s*=\s*(\d+)
-                                                         """))
+                                                         """).Where(match => !defined.Contains(int.Parse(match.Groups[1].Value)) &&
+                                                                d.Name.Contains("Pattern", StringComparison.Ordinal)))
             {
-                if (!defined.Contains(int.Parse(m.Groups[1].Value)) &&
-                    d.Name.Contains("Pattern", StringComparison.Ordinal))
-                {
-                    offenders.Add(d.Display + " kind " + m.Groups[1].Value);
-                }
+                offenders.Add(d.Display + " kind " + m.Groups[1].Value);
             }
 
             if (!SqlAnalysis.Outer(d.Command).HasOrderBy)

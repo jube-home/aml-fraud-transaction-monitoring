@@ -213,9 +213,8 @@ namespace Jube.Rag.Code
         public override void VisitEventFieldDeclaration(EventFieldDeclarationSyntax node)
         {
             var typeText = node.Declaration.Type.ToString();
-            foreach (var variable in node.Declaration.Variables)
+            foreach (var name in node.Declaration.Variables.Select(variable => variable.Identifier.ValueText))
             {
-                var name = variable.Identifier.ValueText;
                 var signature = Normalize($"{node.Modifiers} event {typeText} {name};");
                 AddMemberChunk(node, "Event", name, signature, node.AttributeLists, node.Modifiers.ToString());
             }

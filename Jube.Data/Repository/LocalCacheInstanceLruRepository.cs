@@ -131,14 +131,14 @@ namespace Jube.Data.Repository
                     UpdateCount = l.UpdateCount
                 };
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.CreatedDate >= from.Value);
+                query = query.Where(w => w.CreatedDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.CreatedDate <= to.Value);
+                query = query.Where(w => w.CreatedDate <= toValue);
             }
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -148,9 +148,9 @@ namespace Jube.Data.Repository
                 query = query.Where(w => w.Instance.ToLower().Contains(term));
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

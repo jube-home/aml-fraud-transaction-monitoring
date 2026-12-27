@@ -49,7 +49,7 @@ namespace Jube.Engine.InlineScriptEvents
             }
 
             foreach (var group in ordered.Where(h => h.Kind == InlineScriptEventKind.Stage && h.Stage.HasValue)
-                         .GroupBy(h => Slot((int)h.Stage.Value, h.Phase)))
+                         .GroupBy(h => Slot((int)h.Stage.GetValueOrDefault(), h.Phase)))
             {
                 byStage[group.Key] = [.. group];
             }

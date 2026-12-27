@@ -43,7 +43,7 @@ namespace Jube.Analytics.Bootstrap
             {
                 for (var j = i + 1; j < d; j++)
                 {
-                    if (!(tau[i, j] > tau[bestI, bestJ]))
+                    if ((tau[i, j] > tau[bestI, bestJ]) is false)
                     {
                         continue;
                     }
@@ -79,7 +79,7 @@ namespace Jube.Analytics.Bootstrap
 
                     var backScore = tau[back, candidate];
 
-                    if (!(backScore > bestScore))
+                    if ((backScore > bestScore) is false)
                     {
                         continue;
                     }

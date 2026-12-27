@@ -40,10 +40,9 @@ namespace Jube.Data.Query.GetCaseSuppressionInForceQuery
             var models = await (from o in dbContext.EntityAnalysisModelOverride
                 join m in dbContext.EntityAnalysisModel on o.EntityAnalysisModelGuid equals m.Guid
                 where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
-                                                             && (o.Deleted == 0 || o.Deleted == null)
-                                                             && (o.DeleteExpiryDate == null || o.DeleteExpiryDate > now)
-                                                             && keys.Contains(o.OverrideKey)
-                                                             && values.Contains(o.OverrideKeyValue)
+                where o.Deleted == 0 || o.Deleted == null
+                where o.DeleteExpiryDate == null || o.DeleteExpiryDate > now
+                where keys.Contains(o.OverrideKey) && values.Contains(o.OverrideKeyValue)
                 select new GetCaseSuppressionInForceQueryDto
                 {
                     Id = o.Id, IsRule = false, OverrideKey = o.OverrideKey, OverrideKeyValue = o.OverrideKeyValue,
@@ -54,10 +53,9 @@ namespace Jube.Data.Query.GetCaseSuppressionInForceQuery
             var rules = await (from o in dbContext.EntityAnalysisModelActivationRuleOverride
                 join m in dbContext.EntityAnalysisModel on o.EntityAnalysisModelGuid equals m.Guid
                 where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
-                                                             && (o.Deleted == 0 || o.Deleted == null)
-                                                             && (o.DeleteExpiryDate == null || o.DeleteExpiryDate > now)
-                                                             && keys.Contains(o.OverrideKey)
-                                                             && values.Contains(o.OverrideKeyValue)
+                where o.Deleted == 0 || o.Deleted == null
+                where o.DeleteExpiryDate == null || o.DeleteExpiryDate > now
+                where keys.Contains(o.OverrideKey) && values.Contains(o.OverrideKeyValue)
                 select new GetCaseSuppressionInForceQueryDto
                 {
                     Id = o.Id, IsRule = true, OverrideKey = o.OverrideKey, OverrideKeyValue = o.OverrideKeyValue,

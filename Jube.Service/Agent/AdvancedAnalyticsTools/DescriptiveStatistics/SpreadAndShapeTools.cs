@@ -106,7 +106,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             for (var i = 0; i < v.Length; i++)
             {
-                if (!(v[i] > 0) || double.IsInfinity(v[i]))
+                if (v[i] is not > 0 || double.IsInfinity(v[i]))
                 {
                     throw new ArgumentException(
                         $"values[{i}] is {v[i].ToString(CultureInfo.InvariantCulture)}; the geometric standard deviation needs strictly positive finite values.",

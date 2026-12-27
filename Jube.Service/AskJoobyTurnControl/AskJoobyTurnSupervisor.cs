@@ -201,47 +201,44 @@ namespace Jube.Service.AskJoobyTurnControl
                     break;
                 }
 
-                var run = owner.job.Start();
-
-                try
+                using (var run = owner.job.Start())
                 {
-                    if (owner.clock.GetElapsedTime(lastBeat) >= TimeSpan.FromSeconds(TurnLiveness.HeartbeatSeconds))
+                    try
                     {
-                        await conversations.RefreshTurnClaimAsync(owner.conversationId, owner.claimToken, token)
-                            .ConfigureAwait(false);
-
-                        if (Volatile.Read(ref owner.live) is { } beating)
+                        if (owner.clock.GetElapsedTime(lastBeat) >= TimeSpan.FromSeconds(TurnLiveness.HeartbeatSeconds))
                         {
-                            await runs.HeartbeatAsync(beating.RootRunId, token).ConfigureAwait(false);
+                            await conversations.RefreshTurnClaimAsync(owner.conversationId, owner.claimToken, token)
+                                .ConfigureAwait(false);
+
+                            if (Volatile.Read(ref owner.live) is { } beating)
+                            {
+                                await runs.HeartbeatAsync(beating.RootRunId, token).ConfigureAwait(false);
+                            }
+
+                            lastBeat = owner.clock.GetTimestamp();
                         }
 
-                        lastBeat = owner.clock.GetTimestamp();
-                    }
-
-                    if (Volatile.Read(ref owner.live) is { } turn)
-                    {
-                        foreach (var command in await commands
-                                     .GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(owner.conversationId, token)
-                                     .ConfigureAwait(false))
+                        if (Volatile.Read(ref owner.live) is { } turn)
                         {
-                            await applier.ApplyAsync(command, turn, token).ConfigureAwait(false);
-                            run.Items(1);
+                            foreach (var command in await commands
+                                         .GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(owner.conversationId, token)
+                                         .ConfigureAwait(false))
+                            {
+                                await applier.ApplyAsync(command, turn, token).ConfigureAwait(false);
+                                run.Items(1);
+                            }
                         }
                     }
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    run.Failed(ex);
-
-                    if (owner.log.IsWarnEnabled)
+                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        owner.log.Warn($"AskJoobyTurnSupervisor: poll failed, will retry id={owner.conversationId}",
-                            ex);
+                        run.Failed(ex);
+
+                        if (owner.log.IsWarnEnabled)
+                        {
+                            owner.log.Warn($"AskJoobyTurnSupervisor: poll failed, will retry id={owner.conversationId}",
+                                ex);
+                        }
                     }
-                }
-                finally
-                {
-                    run.Dispose();
                 }
 
                 await db.CloseAsync().ConfigureAwait(false);

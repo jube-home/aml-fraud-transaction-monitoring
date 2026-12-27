@@ -99,9 +99,8 @@ namespace Jube.Data.Reporting.Check
         {
             var scope = new SqlScope(parent);
 
-            foreach (var node in with.Ctes)
+            foreach (var cte in with.Ctes.Select(node => node.CommonTableExpr))
             {
-                var cte = node.CommonTableExpr;
                 var renames = cte.Aliascolnames.Select(n => n.String?.Sval).Where(n => n != null).ToList();
 
                 if (with.Recursive)
@@ -177,9 +176,8 @@ namespace Jube.Data.Reporting.Check
             var skipGrouping = false;
             var targetRanges = new List<(int Start, int End, bool Bare)>();
 
-            foreach (var target in statement.TargetList)
+            foreach (var resTarget in statement.TargetList.Select(target => target.ResTarget))
             {
-                var resTarget = target.ResTarget;
                 var value = resTarget.Val;
                 var start = scope.Uses.Count;
 
@@ -440,10 +438,9 @@ namespace Jube.Data.Reporting.Check
                     return false;
             }
 
-            foreach (var field in message.Descriptor.Fields.InFieldNumberOrder())
+            foreach (var value in message.Descriptor.Fields.InFieldNumberOrder()
+                         .Select(field => field.Accessor.GetValue(message)))
             {
-                var value = field.Accessor.GetValue(message);
-
                 switch (value)
                 {
                     case IMessage child when ContainsColumnReference(child):
@@ -568,10 +565,8 @@ namespace Jube.Data.Reporting.Check
             var context = new SqlContext(scope, SqlClause.From, false);
             var firstName = string.Empty;
 
-            foreach (var entry in function.Functions)
+            foreach (var call in function.Functions.Select(entry => entry.List?.Items.FirstOrDefault()))
             {
-                var call = entry.List?.Items.FirstOrDefault();
-
                 if (call == null)
                 {
                     continue;
@@ -1294,10 +1289,8 @@ namespace Jube.Data.Reporting.Check
             var subject = expression.Arg != null ? Walk(expression.Arg, context) : SqlExprType.Unknown;
             var results = new List<SqlExprType>();
 
-            foreach (var clause in expression.Args)
+            foreach (var when in expression.Args.Select(clause => clause.CaseWhen))
             {
-                var when = clause.CaseWhen;
-
                 if (expression.Arg != null)
                 {
                     Compare(subject, Walk(when.Expr, context), expression.Location);

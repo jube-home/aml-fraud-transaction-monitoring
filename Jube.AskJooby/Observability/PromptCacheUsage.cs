@@ -101,10 +101,8 @@ namespace Jube.AskJooby.Observability
                 return null;
             }
 
-            foreach (var path in paths)
+            foreach (var bytes in paths.Select(path => Encoding.UTF8.GetBytes(path)))
             {
-                var bytes = Encoding.UTF8.GetBytes(path);
-
 #pragma warning disable SCME0001
 
                 switch (raw)

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetPreservationInFlightInstancesQuery;
 using Jube.Preservation.Models;
 using Newtonsoft.Json.Linq;
 
@@ -30,6 +31,15 @@ namespace Jube.Preservation
                 .. (payload?.EntityAnalysisModel ?? []).SelectMany(m => m.ExhaustiveSearchInstance ?? [])
                 .Where(w => w.StatusId.HasValue && IsInFlight(w.StatusId.Value))
                 .Select(s => new InFlightInstance { Name = s.Name ?? string.Empty, StatusId = s.StatusId!.Value })
+            ];
+        }
+
+        public static List<InFlightInstance> From(IEnumerable<GetPreservationInFlightInstancesQueryDto> rows)
+        {
+            return
+            [
+                .. rows.Where(w => IsInFlight(w.StatusId))
+                    .Select(s => new InFlightInstance { Name = s.Name, StatusId = (byte)s.StatusId })
             ];
         }
 

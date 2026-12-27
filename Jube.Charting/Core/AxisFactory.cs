@@ -56,7 +56,7 @@ namespace Jube.Charting.Core
                 return (new LinearScale(lo, hi, r0, r1), ticks);
             }
 
-            var pad = min == 0 ? 1 : Math.Abs(min) * 0.1;
+            var pad = min is 0 ? 1 : Math.Abs(min) * 0.1;
             ticks = ExtendedTicks.Generate(min - pad, max + pad, target, true);
             lo = ticks[0];
             hi = ticks[^1];

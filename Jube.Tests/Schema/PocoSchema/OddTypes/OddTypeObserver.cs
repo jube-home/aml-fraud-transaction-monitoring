@@ -66,7 +66,7 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
                 {
                     id = await db.InsertWithIdentityAsync(entity).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     return new OddTypeObservation(label, input, false, Trim(ex), null, null, null, null);
                 }
@@ -123,7 +123,7 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 
                 return Describe(property.GetValue(row));
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return "THROWS " + Trim(ex);
             }
@@ -147,7 +147,7 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 
                 return $"works, {count} row(s)";
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 return "THROWS " + Trim(ex);
             }

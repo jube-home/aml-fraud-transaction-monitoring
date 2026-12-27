@@ -86,7 +86,7 @@ namespace Jube.Service.ApiTokensCache
                 {
                     break;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     run?.Failed(ex);
                     run?.Dispose();

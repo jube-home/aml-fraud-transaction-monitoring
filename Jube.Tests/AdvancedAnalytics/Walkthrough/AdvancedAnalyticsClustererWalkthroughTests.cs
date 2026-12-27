@@ -133,9 +133,8 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
             advancedModel.Should().NotBeNull("the same sync path the engine uses must build the model cleanly");
             advancedModel!.Kind.Should().Be(KMeansClustererRecall.ModelKind);
 
-            foreach (var probe in new[] { new[] { -10d, -10d }, new[] { 10d, -10d }, new[] { 0d, 10d } })
+            foreach (var distances in new[] { new[] { -10d, -10d }, new[] { 10d, -10d }, new[] { 0d, 10d } }.Select(probe => advancedModel.Recall(probe)))
             {
-                var distances = advancedModel.Recall(probe);
 
                 distances.Should().HaveCount(3);
                 distances[0].Should().Be(distances.Min());

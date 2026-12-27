@@ -40,8 +40,8 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
                     .Where(w => (w.StatusId == 1 || w.StatusId == 2 || w.StatusId == 3)
                                 && (w.Deleted == 0 || w.Deleted == null)
                                 && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId ==
-                                entityAnalysisModelId
-                                && (w.UpdatedDate == null || w.UpdatedDate < cutoff)
+                                entityAnalysisModelId)
+                    .Where(w => (w.UpdatedDate == null || w.UpdatedDate < cutoff)
                                 && (w.StartedDate == null || w.StartedDate < cutoff))
                     .Set(s => s.StatusId, Convert.ToByte(0))
                     .UpdateAsync(token);
@@ -80,7 +80,7 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
                             RuleScriptTypeId = s.EntityAnalysisModelReprocessingRule.RuleScriptTypeId,
                             CoderRuleScript = s.EntityAnalysisModelReprocessingRule.CoderRuleScript,
                             BuilderRuleScript = s.EntityAnalysisModelReprocessingRule.BuilderRuleScript,
-                            EntityAnalysisModelId = s.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId.Value,
+                            EntityAnalysisModelId = (int)s.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId,
                             Id =
                                 s.Id,
                             ReprocessingIntervalType = s.EntityAnalysisModelReprocessingRule.ReprocessingInterval

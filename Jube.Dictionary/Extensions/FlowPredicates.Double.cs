@@ -37,12 +37,12 @@ namespace Jube.Dictionary.Extensions
 
         internal static bool DoubleEqual(double v, double other)
         {
-            return v == other;
+            return !double.IsNaN(v) && v.Equals(other);
         }
 
         internal static bool DoubleNotEqual(double v, double other)
         {
-            return !double.IsNaN(v) && !double.IsNaN(other) && v != other;
+            return !double.IsNaN(v) && !double.IsNaN(other) && !v.Equals(other);
         }
 
         internal static bool DoubleBetween(double v, double minimum, double maximum)
@@ -72,7 +72,7 @@ namespace Jube.Dictionary.Extensions
 
         internal static bool DoubleIsZero(double v)
         {
-            return v == 0;
+            return v is 0;
         }
 
         internal static bool DoubleIsPositive(double v)
@@ -97,12 +97,12 @@ namespace Jube.Dictionary.Extensions
 
         internal static bool DoubleIsWholeNumber(double v)
         {
-            return double.IsFinite(v) && v == Math.Floor(v);
+            return double.IsFinite(v) && v.Equals(Math.Floor(v));
         }
 
         internal static bool DoubleIsMultipleOf(double v, double divisor)
         {
-            return divisor != 0 && double.IsFinite(v) && double.IsFinite(divisor) && v % divisor == 0;
+            return divisor is not 0 && double.IsFinite(v) && double.IsFinite(divisor) && v % divisor is 0;
         }
 
         internal static bool DoubleWithinPercentOf(double v, double target, double percent)
@@ -142,12 +142,12 @@ namespace Jube.Dictionary.Extensions
 
         internal static bool DoubleRatioAbove(double v, double denominator, double threshold)
         {
-            return denominator != 0 && v / denominator > threshold;
+            return denominator is not 0 && v / denominator > threshold;
         }
 
         internal static bool DoubleRatioBelow(double v, double denominator, double threshold)
         {
-            return denominator != 0 && v / denominator < threshold;
+            return denominator is not 0 && v / denominator < threshold;
         }
 
         internal static bool DoubleIsJustBelowThreshold(double v, double threshold, double marginPercent)
@@ -213,12 +213,12 @@ namespace Jube.Dictionary.Extensions
 
         internal static bool DoubleRatioInRange(double v, double denominator, double minimum, double maximum)
         {
-            return denominator != 0 && v / denominator >= minimum && v / denominator <= maximum;
+            return denominator is not 0 && v / denominator >= minimum && v / denominator <= maximum;
         }
 
         internal static bool DoubleRatioOutsideRange(double v, double denominator, double minimum, double maximum)
         {
-            return denominator != 0 && (v / denominator < minimum || v / denominator > maximum);
+            return denominator is not 0 && (v / denominator < minimum || v / denominator > maximum);
         }
 
         internal static bool DoubleIsJustBelowAnyThreshold(double v, double marginPercent, double[] thresholds)

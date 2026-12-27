@@ -71,7 +71,7 @@ namespace Jube.Test.App.Wire
 
             while (directory != null)
             {
-                var candidate = Path.Combine(directory.FullName, "Jube.App", "Vue", "src", "generated");
+                var candidate = Path.Join(directory.FullName, "Jube.App", "Vue", "src", "generated");
 
                 if (Directory.Exists(candidate))
                 {
@@ -156,7 +156,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void WritingThenCheckingLeavesNothingStaleAndAnEditIsDetected()
         {
-            var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            var directory = Path.Join(Path.GetTempPath(), Path.GetRandomFileName());
 
             try
             {
@@ -168,7 +168,7 @@ namespace Jube.Test.App.Wire
 
                 WireTypeScriptGenerator.Stale(directory, schema).Should().BeEmpty();
 
-                File.AppendAllText(Path.Combine(directory, WireTypeScriptGenerator.DecodersFile), "// edited\n");
+                File.AppendAllText(Path.Join(directory, WireTypeScriptGenerator.DecodersFile), "// edited\n");
 
                 WireTypeScriptGenerator.Stale(directory, schema).Should()
                     .Equal(WireTypeScriptGenerator.DecodersFile);

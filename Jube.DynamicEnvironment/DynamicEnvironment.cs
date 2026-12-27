@@ -546,6 +546,9 @@ namespace Jube.DynamicEnvironment
                     "PreservationPackageRetentionMinutes", "1440"
                 },
                 {
+                    "PreservationSummaryBudgetSeconds", "10"
+                },
+                {
                     "ExhaustiveBatchRecallMaxRows", "2000"
                 },
                 {
@@ -580,6 +583,9 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "EnableMockMfaEndpoint", "False"
+                },
+                {
+                    "EnableSoakProbe", "False"
                 },
                 {
                     "EnableVisualisationDatasourceTableAllowList", "True"
@@ -2353,7 +2359,7 @@ namespace Jube.DynamicEnvironment
                 {
                     Validate(candidate.Values);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     if (lastRejection == ex.Message)
                     {
@@ -2402,7 +2408,7 @@ namespace Jube.DynamicEnvironment
             {
                 Changed?.Invoke(changed);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Log?.Error($"Environment settings changed handler failed for: {string.Join(", ", changed)}", ex);
             }
@@ -2517,7 +2523,7 @@ namespace Jube.DynamicEnvironment
 
             foreach (var token in Tokenisation.Tokenisation.ReturnTokens(value))
             {
-                var path = Path.Combine(secretsPath, token);
+                var path = Path.Join(secretsPath, token);
 
                 if (!File.Exists(path))
                 {
@@ -2601,7 +2607,7 @@ namespace Jube.DynamicEnvironment
                             Console.WriteLine(
                                 $@"Configured log4net XML serialisation from file path {path}.");
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             Console.WriteLine(
                                 $@"A log4net configuration file path: {path} was provided but it failed to parse with error {ex}. Falling back to default logger configuration.");
@@ -2626,7 +2632,7 @@ namespace Jube.DynamicEnvironment
 
                 Log = LogManager.GetLogger(typeof(ILog));
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 Console.WriteLine();
 
@@ -2751,7 +2757,7 @@ namespace Jube.DynamicEnvironment
         {
             appSettings.TryGetValue("Log4NetLogPath", out var log4NetLogPath);
 
-            return log4NetLogPath == null ? null : Path.Combine(log4NetLogPath, $"{Dns.GetHostName()}.log");
+            return log4NetLogPath == null ? null : Path.Join(log4NetLogPath, $"{Dns.GetHostName()}.log");
         }
 
         private static void ValidateConnectionString(Dictionary<string, string> settings)

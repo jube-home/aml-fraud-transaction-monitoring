@@ -191,7 +191,7 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("Event markers need a finite position.");
             }
 
-            if (Spec.Window is { } w && !(w.To > w.From))
+            if (Spec.Window is { } w && (w.To > w.From) is false)
             {
                 throw new ChartSpecificationException("The range window must have From less than To.");
             }
@@ -771,7 +771,7 @@ namespace Jube.Charting.More
             {
                 var d = Math.Abs(xs[k] - x);
 
-                if (!(d <= bestDistance))
+                if ((d <= bestDistance) is false)
                 {
                     continue;
                 }

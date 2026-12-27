@@ -32,7 +32,7 @@ namespace Jube.Monitoring
             {
                 addresses = await Dns.GetHostAddressesAsync(haProxyTasksHostname).ConfigureAwait(false);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 return results;
             }
@@ -69,7 +69,7 @@ namespace Jube.Monitoring
                     HttpStatusCode = (int)response.StatusCode
                 };
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 stopwatch.Stop();
 
@@ -112,7 +112,7 @@ namespace Jube.Monitoring
                     ConnectMicroseconds = ToMicroseconds(stopwatch)
                 };
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 stopwatch.Stop();
 

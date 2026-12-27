@@ -294,10 +294,8 @@ namespace Jube.Service.Repository.WorkingCalendar
                 result.Add(((short)day.DayOfWeek, (short)start, (short)end));
             }
 
-            foreach (var group in result.GroupBy(r => r.Day))
+            foreach (var ordered in result.GroupBy(r => r.Day).Select(group => group.OrderBy(g => g.Start).ToList()))
             {
-                var ordered = group.OrderBy(g => g.Start).ToList();
-
                 for (var i = 1; i < ordered.Count; i++)
                 {
                     if (ordered[i].Start < ordered[i - 1].End)

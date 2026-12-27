@@ -415,7 +415,7 @@ namespace Jube.Service.Repository.UserRegistryApiKey
             {
                 await cacheInvalidator.PublishCreatedAsync(apiKeyHash, token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {
@@ -430,7 +430,7 @@ namespace Jube.Service.Repository.UserRegistryApiKey
             {
                 await cacheInvalidator.PublishRemovedAsync(apiKeyHash, token).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {

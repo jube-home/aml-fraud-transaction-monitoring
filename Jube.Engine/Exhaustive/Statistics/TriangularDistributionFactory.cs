@@ -20,7 +20,7 @@ namespace Jube.Engine.Exhaustive.Statistics
     {
         internal static TriangularDistribution BuildTriangularDistribution(double min, double max, double mode)
         {
-            if (!double.IsFinite(min) || !double.IsFinite(max) || !double.IsFinite(mode) || !(min < max))
+            if (!double.IsFinite(min) || !double.IsFinite(max) || !double.IsFinite(mode) || (min < max) is false)
             {
                 return null;
             }

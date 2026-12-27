@@ -48,12 +48,12 @@ namespace Jube.Test.AskJooby.Settings
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
 
-            return File.ReadAllText(Path.Combine(directory.Required().FullName, "Jube.DynamicEnvironment",
+            return File.ReadAllText(Path.Join(directory.Required().FullName, "Jube.DynamicEnvironment",
                 "DynamicEnvironment.cs"));
         }
 
@@ -123,7 +123,7 @@ namespace Jube.Test.AskJooby.Settings
                 if (definition.Default is null || fromDictionary is null ||
                     definition.Type == AskJoobySettingType.String)
                 {
-                    fromDictionary.Should().Be(definition.Default, definition.Key);
+                    ((object?)fromDictionary).Should().Be(definition.Default, definition.Key);
 
                     continue;
                 }

@@ -30,7 +30,7 @@ namespace Jube.Test.RuleParser
     public sealed class BuilderParityFixtureTests
     {
         private static readonly JObject fixture = JObject.Parse(File.ReadAllText(
-            Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "builderParityFixture.json")));
+            Path.Join(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "builderParityFixture.json")));
 
         private static IReadOnlyDictionary<string, BuilderField> Fields()
         {

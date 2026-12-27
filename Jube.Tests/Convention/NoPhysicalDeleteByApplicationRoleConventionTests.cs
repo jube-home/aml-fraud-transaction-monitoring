@@ -64,7 +64,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -130,7 +130,7 @@ namespace Jube.Test.Convention
         {
             foreach (var (name, reason) in documented)
             {
-                var path = Path.Combine(SolutionRoot(), name);
+                var path = Path.Join(SolutionRoot(), name);
 
                 File.Exists(path).Should().BeTrue("{0} must still exist", name);
                 reason.Should().NotBeNullOrWhiteSpace();
@@ -143,10 +143,10 @@ namespace Jube.Test.Convention
         {
             var scripts = new[]
             {
-                Path.Combine(SolutionRoot(), "Jube.Tests", "Infrastructure", "DatabaseFixture",
+                Path.Join(SolutionRoot(), "Jube.Tests", "Infrastructure", "DatabaseFixture",
                     "RestrictedApplicationRole.sql"),
-                Path.Combine(SolutionRoot(), "Jube.Cluster", "database.sh"),
-                Path.Combine(SolutionRoot(), "docs", "GettingStarted", "CreateUsers.sql")
+                Path.Join(SolutionRoot(), "Jube.Cluster", "database.sh"),
+                Path.Join(SolutionRoot(), "docs", "GettingStarted", "CreateUsers.sql")
             };
 
             foreach (var path in scripts)

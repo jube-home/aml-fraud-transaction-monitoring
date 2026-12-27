@@ -1,0 +1,90 @@
+name: CodeQL
+
+# Called by the pull request gate when the runtime changes, and run on every push to master so that master has an analysis of its own: without one,
+# code scanning has nothing to compare a pull request against and counts every alert in the repository as new. The results are filtered by
+# ci/codeql-filter.py before they are uploaded, because CodeQL does not apply paths-ignore to a compiled language.
+on:
+  workflow_call:
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: ${{ matrix.language }}
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'sengi-basic-4-ubuntu-2404' }}
+    timeout-minutes: 90
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/Jube.App/Rag/Corpus/
+          sparse-checkout-cone-mode: false
+
+      - name: Describe the runner
+        run: ci/describe.sh
+
+      - name: Open the checkout to containers
+        run: ci/open-checkout.sh
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - if: matrix.build-mode == 'manual'
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build for CodeQL to trace
+        if: matrix.build-mode == 'manual'
+        run: dotnet build Jube.sln -c Debug -p:SkipClientBuild=true -p:RagCorpus=false -p:SchemaConstitute=false -p:UseSharedCompilation=false -nodeReuse:false
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: "/language:${{ matrix.language }}"
+          output: codeql-results
+          upload: never
+
+      - name: Leave out what the configuration excludes
+        run: python3 ci/codeql-filter.py codeql-results
+
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: codeql-results
+          category: "/language:${{ matrix.language }}"
+
+      - name: Fail on any open alert that GitHub holds for this change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODEQL_FAIL_LEVEL: error
+          CODEQL_GATE: report
+          REF: ${{ github.ref }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$REF&state=open&tool_name=CodeQL&per_page=100" > alerts.json
+          if python3 .github/codeql/open-alerts.py alerts.json; then
+            echo "CodeQL ($CODEQL_GATE mode): no open alert at the $CODEQL_FAIL_LEVEL level or above" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$CODEQL_GATE" = enforce ]; then
+            exit 1
+          else
+            echo "CodeQL (report mode): open alerts are listed above and do not fail the gate; set CODEQL_GATE=enforce to fail on them" >> "$GITHUB_STEP_SUMMARY"
+          fi

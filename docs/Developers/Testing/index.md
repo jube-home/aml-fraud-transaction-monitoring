@@ -45,7 +45,7 @@ The test host raises the thread pool's minimum to 256 threads when the assembly 
 start-up never lowers a minimum already in place, so a burst of blocking work does not stall a Redis call, a rule's
 execution limit or an HTTP time limit of another test. A class that asserts a bound on elapsed time of five seconds or
 less, or that depends on a product time limit of five seconds or less, belongs to the `WallClock` collection, which runs
-alone after the parallel collections. A wait for something that is expected to happen is given thirty seconds; only a
+alone after the parallel collections. A class that measures the heap of the whole process, which every test running beside it would add to, belongs to the `DatabaseExclusive` collection, which holds the database fixture and also runs alone after the parallel collections. A wait for something that is expected to happen is given thirty seconds; only a
 wait that is expected to expire is short. A fixture releases only what it managed to create, so a failed start is
 reported once and not again as a failure of its clean-up. A step of a test's own arrangement or clean-up that can fail
 for a passing reason and is safe to repeat, such as opening a connection to Postgres or Redis, seeding or reading back a

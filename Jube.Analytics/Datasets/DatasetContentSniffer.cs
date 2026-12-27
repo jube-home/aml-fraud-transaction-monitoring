@@ -41,12 +41,25 @@ namespace Jube.Analytics.Datasets
                 }
             }
 
-            if (length >= 2 && ((head[0] == 0xFF && head[1] == 0xFE) || (head[0] == 0xFE && head[1] == 0xFF)))
+            if (HasUtf16Bom(head, length))
             {
                 return "UTF-16 text, which is not accepted (UTF-8 only)";
             }
 
             return null;
+        }
+
+        private static bool HasUtf16Bom(byte[] head, int length)
+        {
+            if (length < 2)
+            {
+                return false;
+            }
+
+            var littleEndian = head[0] == 0xFF && head[1] == 0xFE;
+            var bigEndian = head[0] == 0xFE && head[1] == 0xFF;
+
+            return littleEndian || bigEndian;
         }
 
         public static bool LooksLikeJson(byte[] head, int length)

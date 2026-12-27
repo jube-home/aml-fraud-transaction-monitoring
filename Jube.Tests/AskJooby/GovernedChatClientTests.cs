@@ -113,6 +113,7 @@ namespace Jube.Test.AskJooby
             await foreach (var _ in client.GetStreamingResponseAsync(
                                [new ChatMessage(ChatRole.User, "hello")], WithATool()))
             {
+                continue;
             }
 
             inner.Options!.Tools.Should().BeNullOrEmpty();

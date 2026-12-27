@@ -78,15 +78,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 ModelText.Rank(names, total > 0 ? [.. separation.Select(s => s / total)] : separation));
         }
 
-        public static GaussianBayesMulticlassModel Fit(MulticlassConfig c, double[][] x, int[] y, double[]? w,
-            int classes)
+        private static void AccumulateClassMeans(double[][] x, int[] y, double[] weights, double[] totals,
+            double[][] means, int p, int classes)
         {
-            var p = x[0].Length;
-            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
-            var totals = new double[classes];
-            var means = Enumerable.Range(0, classes).Select(_ => new double[p]).ToArray();
-            var variances = Enumerable.Range(0, classes).Select(_ => new double[p]).ToArray();
-
             for (var i = 0; i < x.Length; i++)
             {
                 totals[y[i]] += weights[i];
@@ -104,6 +98,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     means[k][j] /= totals[k];
                 }
             }
+        }
+
+        private static double LargestColumnVariance(double[][] x, int p)
+        {
+            var overall = 0d;
+
+            for (var j = 0; j < p; j++)
+            {
+                var column = x.Select(r => r[j]).ToArray();
+                var mean = column.Average();
+                overall = Math.Max(overall, column.Sum(v => (v - mean) * (v - mean)) / column.Length);
+            }
+
+            return overall;
+        }
+
+        public static GaussianBayesMulticlassModel Fit(MulticlassConfig c, double[][] x, int[] y, double[]? w,
+            int classes)
+        {
+            var p = x[0].Length;
+            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
+            var totals = new double[classes];
+            var means = Enumerable.Range(0, classes).Select(_ => new double[p]).ToArray();
+            var variances = Enumerable.Range(0, classes).Select(_ => new double[p]).ToArray();
+
+            AccumulateClassMeans(x, y, weights, totals, means, p, classes);
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -114,14 +134,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
             }
 
-            var overall = 0d;
-
-            for (var j = 0; j < p; j++)
-            {
-                var column = x.Select(r => r[j]).ToArray();
-                var mean = column.Average();
-                overall = Math.Max(overall, column.Sum(v => (v - mean) * (v - mean)) / column.Length);
-            }
+            var overall = LargestColumnVariance(x, p);
 
             var floor = Math.Max(c.VarianceSmoothing * overall, 1e-12);
             var sum = totals.Sum();

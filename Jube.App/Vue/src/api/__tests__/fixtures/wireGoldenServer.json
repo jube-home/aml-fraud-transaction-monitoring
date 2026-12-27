@@ -1,5 +1,5 @@
 {
-  "typesHash": "DAF705217C310A36",
+  "typesHash": "41104B7775D7DACA",
   "defaults": {
     "Jube.Dto.AskJoobyConversation.AskJoobyGuidanceRequestDto": {
       "guidance": ""
@@ -10801,6 +10801,30 @@
       "variant": "empty",
       "hex": "9AC290C0C0C0C2009090C0",
       "json": "{\u0022compiled\u0022:false,\u0022errors\u0022:[],\u0022result\u0022:null,\u0022resultType\u0022:null,\u0022runtimeError\u0022:null,\u0022timedOut\u0022:false,\u0022durationMicroseconds\u0022:0,\u0022namesRead\u0022:[],\u0022unsetNamesRead\u0022:[],\u0022engineBehaviour\u0022:null}"
+    },
+    {
+      "shape": "Jube.Dto.SoakProbe.SoakProbeDto",
+      "variant": "populated",
+      "hex": "DC0013D6FF69FAE8D9A47465787403D6FF69FAE8D9030303030303030303030303030303",
+      "json": "{\u0022utc\u0022:\u00222026-05-06T07:08:09Z\u0022,\u0022machine\u0022:\u0022text\u0022,\u0022pid\u0022:3,\u0022processStartedUtc\u0022:\u00222026-05-06T07:08:09Z\u0022,\u0022liveBytes\u0022:3,\u0022gen2Bytes\u0022:3,\u0022lohBytes\u0022:3,\u0022pohBytes\u0022:3,\u0022fragmentedBytes\u0022:3,\u0022committedBytes\u0022:3,\u0022workingSetBytes\u0022:3,\u0022privateBytes\u0022:3,\u0022threadCount\u0022:3,\u0022timerCount\u0022:3,\u0022openHandles\u0022:3,\u0022finalizationPending\u0022:3,\u0022pinnedObjects\u0022:3,\u0022gen2Collections\u0022:3,\u0022retainedBytes\u0022:3}"
+    },
+    {
+      "shape": "Jube.Dto.SoakProbe.SoakProbeDto",
+      "variant": "empty",
+      "hex": "DC0013C70CFF00000000FFFFFFF1886E0900C000C70CFF00000000FFFFFFF1886E0900000000000000000000000000000000",
+      "json": "{\u0022utc\u0022:\u00220001-01-01T00:00:00Z\u0022,\u0022machine\u0022:null,\u0022pid\u0022:0,\u0022processStartedUtc\u0022:\u00220001-01-01T00:00:00Z\u0022,\u0022liveBytes\u0022:0,\u0022gen2Bytes\u0022:0,\u0022lohBytes\u0022:0,\u0022pohBytes\u0022:0,\u0022fragmentedBytes\u0022:0,\u0022committedBytes\u0022:0,\u0022workingSetBytes\u0022:0,\u0022privateBytes\u0022:0,\u0022threadCount\u0022:0,\u0022timerCount\u0022:0,\u0022openHandles\u0022:0,\u0022finalizationPending\u0022:0,\u0022pinnedObjects\u0022:0,\u0022gen2Collections\u0022:0,\u0022retainedBytes\u0022:0}"
+    },
+    {
+      "shape": "Jube.Dto.SoakProbe.SoakProbeRetainDto",
+      "variant": "populated",
+      "hex": "920303",
+      "json": "{\u0022retained\u0022:3,\u0022retainedBytes\u0022:3}"
+    },
+    {
+      "shape": "Jube.Dto.SoakProbe.SoakProbeRetainDto",
+      "variant": "empty",
+      "hex": "920000",
+      "json": "{\u0022retained\u0022:0,\u0022retainedBytes\u0022:0}"
     },
     {
       "shape": "Jube.Dto.UserLogin.UserLoginDto",

@@ -111,7 +111,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             if (!record.DataTypeId.HasValue)
                             {
-                                entityAnalysisModelRequestXPath.DataTypeId = record.DataTypeId.Value;
+                                entityAnalysisModelRequestXPath.DataTypeId = 1;
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {

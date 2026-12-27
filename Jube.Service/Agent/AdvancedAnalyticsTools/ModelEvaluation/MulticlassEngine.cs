@@ -312,12 +312,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var first = runs[0];
             var warnings = new List<EvaluationWarning>();
 
-            foreach (var warning in runs.SelectMany(r => r.Warnings))
+            foreach (var warning in runs.SelectMany(r => r.Warnings).Where(warning => warnings.All(w => w.Code != warning.Code)))
             {
-                if (warnings.All(w => w.Code != warning.Code))
-                {
-                    warnings.Add(warning);
-                }
+                warnings.Add(warning);
             }
 
             var test = cv

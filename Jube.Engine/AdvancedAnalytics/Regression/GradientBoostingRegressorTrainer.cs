@@ -390,7 +390,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         var rightSse = SumSquares(rightRows, target, rightMean);
                         var gain = parentSse - leftSse - rightSse;
 
-                        if (!(gain > bestGain + 1e-12))
+                        if ((gain > bestGain + 1e-12) is false)
                         {
                             continue;
                         }

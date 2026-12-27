@@ -118,7 +118,7 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 clock.Stop();
 

@@ -37,7 +37,7 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.App", "Jube.App.csproj")))
+            while (directory != null && !File.Exists(Path.Join(directory.FullName, "Jube.App", "Jube.App.csproj")))
             {
                 directory = directory.Parent;
             }
@@ -67,12 +67,10 @@ namespace Jube.Test.Convention
                     stack.Push(sub);
                 }
 
-                foreach (var file in Directory.EnumerateFiles(directory))
+                foreach (var file in Directory.EnumerateFiles(directory)
+                             .Where(file => scannedExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)))
                 {
-                    if (scannedExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
-                    {
-                        yield return Path.GetRelativePath(root, file).Replace('\\', '/');
-                    }
+                    yield return Path.GetRelativePath(root, file).Replace('\\', '/');
                 }
             }
         }
@@ -141,7 +139,7 @@ namespace Jube.Test.Convention
         public void TheImageBuildContextLetsEverythingTheChunkerScansThrough()
         {
             var root = SolutionRoot();
-            var rules = Rules(Path.Combine(root, "Jube.App", "Dockerfile.dockerignore"));
+            var rules = Rules(Path.Join(root, "Jube.App", "Dockerfile.dockerignore"));
 
             var input = ScannerInput(root).ToList();
 
@@ -156,20 +154,20 @@ namespace Jube.Test.Convention
         {
             var root = SolutionRoot();
 
-            Ignored(Rules(Path.Combine(root, "Jube.App", "Dockerfile.dockerignore")),
+            Ignored(Rules(Path.Join(root, "Jube.App", "Dockerfile.dockerignore")),
                     "Jube.App/Rag/Corpus/docs/x.md/index.msgpack")
                 .Should().BeFalse();
 
-            Ignored(Rules(Path.Combine(root, ".dockerignore")), "Jube.App/Rag/Corpus/docs/x.md/index.msgpack")
+            Ignored(Rules(Path.Join(root, ".dockerignore")), "Jube.App/Rag/Corpus/docs/x.md/index.msgpack")
                 .Should().BeTrue();
 
-            Ignored(Rules(Path.Combine(root, ".dockerignore")), "docs/index.md").Should().BeTrue();
+            Ignored(Rules(Path.Join(root, ".dockerignore")), "docs/index.md").Should().BeTrue();
         }
 
         [Fact]
         public void TheDockerfileRestoresFromAPatternThatCannotRotAndShipsTheCorpusAsItsOwnLayerBeforeTheApplication()
         {
-            var dockerfile = File.ReadAllText(Path.Combine(SolutionRoot(), "Jube.App", "Dockerfile"));
+            var dockerfile = File.ReadAllText(Path.Join(SolutionRoot(), "Jube.App", "Dockerfile"));
 
             dockerfile.Should().Contain("COPY --parents Directory.Build.props **/*.csproj ./");
             Regex.IsMatch(dockerfile, "COPY \\[\"[^\"]*\\.csproj\"").Should().BeFalse();

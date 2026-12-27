@@ -158,7 +158,7 @@ namespace Jube.Charting.Performance
                 pos.Add(pc);
                 neg.Add(nc);
 
-                if (!(Math.Abs(nc - pc) > bestGap))
+                if ((Math.Abs(nc - pc) > bestGap) is false)
                 {
                     continue;
                 }
@@ -180,7 +180,7 @@ namespace Jube.Charting.Performance
             var pos = s.Where((_, i) => y[i]).OrderBy(v => v).ToArray();
             var neg = s.Where((_, i) => !y[i]).OrderBy(v => v).ToArray();
 
-            if (pos.Length == 0 || neg.Length == 0 || steps < 1 || !(to > from))
+            if (pos.Length == 0 || neg.Length == 0 || steps < 1 || (to > from) is false)
             {
                 return new SweepResult([], -1);
             }
@@ -204,7 +204,7 @@ namespace Jube.Charting.Performance
                 var mcc = denominator > 0 ? (tp * tn - fp * fn) / denominator : 0;
                 points[i] = new SweepPoint(t, precision, recall, f1, mcc, tn / neg.Length);
 
-                if (!(f1 > bestF1))
+                if ((f1 > bestF1) is false)
                 {
                     continue;
                 }
@@ -221,7 +221,7 @@ namespace Jube.Charting.Performance
         {
             var (s, y, w) = Clean(actual, scores, weights);
 
-            if (bins < 1 || !double.IsFinite(from) || !double.IsFinite(to) || !(to > from))
+            if (bins < 1 || !double.IsFinite(from) || !double.IsFinite(to) || (to > from) is false)
             {
                 return new DistributionResult([], [], [], 0, 0);
             }

@@ -306,9 +306,11 @@ namespace Jube.Test.Analytics.Anomaly
             var s = new double[3, 3];
 
             for (var a = 0; a < 3; a++)
-            for (var b = 0; b < 3; b++)
             {
-                s[a, b] = rows.Sum(r => (r[a] - mean[a]) * (r[b] - mean[b])) / rows.Length;
+                for (var b = 0; b < 3; b++)
+                {
+                    s[a, b] = rows.Sum(r => (r[a] - mean[a]) * (r[b] - mean[b])) / rows.Length;
+                }
             }
 
             var mu = (s[0, 0] + s[1, 1] + s[2, 2]) / 3d;

@@ -50,20 +50,16 @@ namespace Jube.AskJooby.Resume
 
             var normalised = Normalise(text);
 
-            foreach (var prefix in new[] { "please ", "ok ", "okay ", "yes " })
+            foreach (var prefix in new[] { "please ", "ok ", "okay ", "yes " }.Where(prefix =>
+                         normalised.StartsWith(prefix, StringComparison.Ordinal)))
             {
-                if (normalised.StartsWith(prefix, StringComparison.Ordinal))
-                {
-                    normalised = normalised[prefix.Length..];
-                }
+                normalised = normalised[prefix.Length..];
             }
 
-            foreach (var suffix in new[] { " please", " thanks", " thank you" })
+            foreach (var suffix in new[] { " please", " thanks", " thank you" }.Where(suffix =>
+                         normalised.EndsWith(suffix, StringComparison.Ordinal)))
             {
-                if (normalised.EndsWith(suffix, StringComparison.Ordinal))
-                {
-                    normalised = normalised[..^suffix.Length];
-                }
+                normalised = normalised[..^suffix.Length];
             }
 
             return phrases.Contains(normalised);

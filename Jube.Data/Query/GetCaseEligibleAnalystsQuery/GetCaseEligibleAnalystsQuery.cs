@@ -31,20 +31,20 @@ namespace Jube.Data.Query.GetCaseEligibleAnalystsQuery
                 join rr in dbContext.RoleRegistry on u.RoleRegistryGuid equals rr.Guid
                 where t.TenantRegistryId == tenantRegistryId
                       && u.Active == 1 && rr.Active == 1
-                      && (u.PasswordLocked == 0 || u.PasswordLocked == null)
-                      && (u.Deleted == 0 || u.Deleted == null)
-                      && (rr.Deleted == 0 || rr.Deleted == null)
-                      && dbContext.RoleRegistryPermission.Any(p => p.RoleRegistryId == rr.Id
-                                                                   && p.PermissionSpecificationId == 1
-                                                                   && p.Active == 1
-                                                                   && (p.Deleted == 0 || p.Deleted == null))
-                      && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == caseWorkflowGuid
-                                                             && r.RoleRegistryGuid == u.RoleRegistryGuid
-                                                             && (r.Deleted == 0 || r.Deleted == null))
-                      && (statusGuid == null
-                          || dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == statusGuid
-                                                                       && r.RoleRegistryGuid == u.RoleRegistryGuid
-                                                                       && (r.Deleted == 0 || r.Deleted == null)))
+                where u.PasswordLocked == 0 || u.PasswordLocked == null
+                where u.Deleted == 0 || u.Deleted == null
+                where rr.Deleted == 0 || rr.Deleted == null
+                where dbContext.RoleRegistryPermission.Any(p => p.RoleRegistryId == rr.Id
+                                                                && p.PermissionSpecificationId == 1
+                                                                && p.Active == 1
+                                                                && (p.Deleted == 0 || p.Deleted == null))
+                where dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == caseWorkflowGuid
+                                                          && r.RoleRegistryGuid == u.RoleRegistryGuid
+                                                          && (r.Deleted == 0 || r.Deleted == null))
+                where statusGuid == null
+                      || dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == statusGuid
+                                                                   && r.RoleRegistryGuid == u.RoleRegistryGuid
+                                                                   && (r.Deleted == 0 || r.Deleted == null))
                 select u.Name).Distinct().ToListAsync(token);
         }
     }

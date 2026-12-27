@@ -36,7 +36,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         private static double[]? LinearStart(double[] x, double[] y)
         {
-            if (x.Length < 3 || !(x.Max() > x.Min()))
+            if (x.Length < 3 || (x.Max() > x.Min()) is false)
             {
                 return null;
             }
@@ -230,7 +230,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                                 [.. index.Select(i => Math.Log(-Math.Log(y[i] / top)))])
                             : null;
 
-                        return fit == null || !(fit[1] < 0)
+                        return fit == null || fit[1] is not < 0
                             ? [top, 1d, 1 / Math.Max(x.Max() - x.Min(), 1e-12)]
                             : [top, Math.Exp(fit[0]), -fit[1]];
                     }
@@ -323,7 +323,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         g[1] = -x / (d * d);
                     },
                     Start = (x, y) =>
-                        y.All(v => v != 0)
+                        y.All(v => v is not 0)
                             ? LinearStart(x, [.. y.Select(v => 1 / v)]) ?? [1d, 0.1]
                             : [1d, 0.1]
                 }

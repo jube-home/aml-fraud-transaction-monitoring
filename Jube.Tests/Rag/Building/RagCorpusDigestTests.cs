@@ -118,7 +118,7 @@ namespace Jube.Test.Rag.Building
             await sandbox.BuildAsync();
             var before = Digest(sandbox);
 
-            await File.WriteAllTextAsync(Path.Combine(sandbox.CorpusDirectory, "docs", "NOTES.txt"),
+            await File.WriteAllTextAsync(Path.Join(sandbox.CorpusDirectory, "docs", "NOTES.txt"),
                 "not a corpus file");
             File.WriteAllBytes(sandbox.PathOf(RagCorpusSandbox.WidgetCode) + ".0123.tmp", [1, 2, 3]);
 
@@ -133,7 +133,7 @@ namespace Jube.Test.Rag.Building
             var before = Digest(sandbox);
 
             File.Move(sandbox.PathOf(RagCorpusSandbox.OtherDocument),
-                Path.Combine(sandbox.CorpusDirectory, "docs", "Moved.md.msgpack"));
+                Path.Join(sandbox.CorpusDirectory, "docs", "Moved.md.msgpack"));
 
             Digest(sandbox).Should().NotBe(before);
         }
@@ -141,7 +141,7 @@ namespace Jube.Test.Rag.Building
         [Fact]
         public void TheDigestOfAMissingOrEmptyCorpusIsStable()
         {
-            var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            var missing = Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString());
 
             RagCorpusDigest.Compute(missing).Should().Be(RagCorpusDigest.Compute(missing)).And.HaveLength(64);
         }

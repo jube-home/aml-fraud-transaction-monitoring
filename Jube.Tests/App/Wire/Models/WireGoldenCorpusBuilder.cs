@@ -52,11 +52,11 @@ namespace Jube.Test.App.Wire.Models
 
             while (directory != null)
             {
-                var candidate = Path.Combine(directory.FullName, "Jube.App", "Vue", "src", "api", "__tests__");
+                var candidate = Path.Join(directory.FullName, "Jube.App", "Vue", "src", "api", "__tests__");
 
                 if (Directory.Exists(candidate))
                 {
-                    return Path.Combine(candidate, "fixtures");
+                    return Path.Join(candidate, "fixtures");
                 }
 
                 directory = directory.Parent;

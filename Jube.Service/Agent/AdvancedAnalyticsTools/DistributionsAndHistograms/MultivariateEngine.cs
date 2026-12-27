@@ -303,7 +303,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             for (var i = 0; i < concentrations.Length; i++)
             {
-                if (!(concentrations[i] > 0))
+                if (concentrations[i] is not > 0)
                 {
                     throw new ArgumentException(
                         $"concentrations[{i}] = {concentrations[i]} must be greater than 0.", nameof(concentrations));
@@ -368,7 +368,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var variance = data.Select(r => r[0]).ToArray().Variance();
             var alpha0 = variance > 0 ? means[0] * (1 - means[0]) / variance - 1 : 10.0;
 
-            if (!(alpha0 > 0) || !double.IsFinite(alpha0))
+            if (alpha0 is not > 0 || !double.IsFinite(alpha0))
             {
                 alpha0 = 1.0;
             }
@@ -393,7 +393,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 nm.Convergence.RelativeParameterTolerance = 1e-10;
                 nm.Minimize((double[])best.Clone());
 
-                if (!(nm.Value < bestValue))
+                if ((nm.Value < bestValue) is false)
                 {
                     continue;
                 }
@@ -681,7 +681,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             var mu = UnitDirection(meanDirection);
 
-            if (!(concentration >= 0) || !double.IsFinite(concentration))
+            if (concentration is not >= 0 || !double.IsFinite(concentration))
             {
                 throw new ArgumentException($"concentration must be 0 or more, got {concentration}.",
                     nameof(concentration));
@@ -714,7 +714,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     nameof(meanDirection));
             }
 
-            if (!(concentration >= 0) || !double.IsFinite(concentration))
+            if (concentration is not >= 0 || !double.IsFinite(concentration))
             {
                 throw new ArgumentException($"concentration must be 0 or more, got {concentration}.",
                     nameof(concentration));
@@ -730,7 +730,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             DistributionGuard.Values(center, "center", 2);
 
-            if (!(radius > 0) || !double.IsFinite(radius))
+            if (radius is not > 0 || !double.IsFinite(radius))
             {
                 throw new ArgumentException($"radius must be greater than 0, got {radius}.", nameof(radius));
             }
@@ -745,7 +745,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             DistributionGuard.Values(center, "center", 2);
 
-            if (!(radius > 0) || !double.IsFinite(radius))
+            if (radius is not > 0 || !double.IsFinite(radius))
             {
                 throw new ArgumentException($"radius must be greater than 0, got {radius}.", nameof(radius));
             }

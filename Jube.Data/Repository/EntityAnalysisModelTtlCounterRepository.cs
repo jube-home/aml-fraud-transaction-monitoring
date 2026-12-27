@@ -234,11 +234,9 @@ namespace Jube.Data.Repository
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelTtlCounter
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == id
-                    && (w.Locked == 0 || w.Locked == null)
-                    && (w.Deleted == 0 || w.Deleted == null), token);
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && w.Id == id)
+                .Where(w => (w.Locked == 0 || w.Locked == null) && (w.Deleted == 0 || w.Deleted == null))
+                .FirstOrDefaultAsync(token);
 
             if (existing == null)
             {
@@ -251,11 +249,8 @@ namespace Jube.Data.Repository
             await dbContext.InsertAsync(audit, token: token);
 
             var records = await dbContext.EntityAnalysisModelTtlCounter
-                .Where(d =>
-                    (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && d.Id == id
-                    && (d.Locked == 0 || d.Locked == null)
-                    && (d.Deleted == 0 || d.Deleted == null))
+                .Where(d => (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue) && d.Id == id)
+                .Where(d => (d.Locked == 0 || d.Locked == null) && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)

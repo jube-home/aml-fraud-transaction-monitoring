@@ -71,9 +71,8 @@ namespace Jube.Service.DemoDataset
             var headers = lines[0].Split(',').Select(header => header.Trim()).ToList();
             var rows = new List<IReadOnlyDictionary<string, object?>>(lines.Count - 1);
 
-            foreach (var line in lines.Skip(1))
+            foreach (var fields in lines.Skip(1).Select(line => line.Split(',')))
             {
-                var fields = line.Split(',');
                 var row = new Dictionary<string, object?>(headers.Count);
 
                 for (var i = 0; i < headers.Count; i++)

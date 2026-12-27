@@ -47,7 +47,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation TaggingTask: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"TaggingAsync: has produced an error {ex}");
             }

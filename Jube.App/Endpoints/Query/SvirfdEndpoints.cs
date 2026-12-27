@@ -125,7 +125,7 @@ namespace Jube.App.Endpoints.Query
             {
                 throw;
             }
-            catch (System.Exception e)
+            catch (System.Exception e) when (e is not System.OperationCanceledException)
             {
                 log.Error($"{method} {route}: 500 user={user}", e);
 

@@ -12,6 +12,7 @@ namespace Jube.Dictionary.Extensions
             [Description("Replaces format items in a string.")]
             public String Format([Description("The object to format.")] object arg0)
             {
+                // codeql[cs/invalid-string-formatting]
                 return string.Format(format, arg0);
             }
 

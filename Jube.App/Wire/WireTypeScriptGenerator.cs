@@ -58,7 +58,7 @@ namespace Jube.App.Wire
                 .. Files(schema, include)
                     .Where(file =>
                     {
-                        var path = Path.Combine(directory, file.Key);
+                        var path = Path.Join(directory, file.Key);
 
                         return !File.Exists(path)
                                || File.ReadAllText(path).Replace("\r\n", "\n") != file.Value;
@@ -76,7 +76,7 @@ namespace Jube.App.Wire
 
             foreach (var file in Files(schema, include).Where(file => stale.Contains(file.Key)))
             {
-                File.WriteAllText(Path.Combine(directory, file.Key), file.Value, new UTF8Encoding(false));
+                File.WriteAllText(Path.Join(directory, file.Key), file.Value, new UTF8Encoding(false));
             }
 
             return stale;

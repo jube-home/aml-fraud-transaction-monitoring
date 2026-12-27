@@ -97,7 +97,7 @@ namespace Jube.Charting.More
             var iqr = Quantile(s, 0.75) - Quantile(s, 0.25);
             var spread = Math.Min(sd, iqr / 1.34);
 
-            if (!(spread > 0))
+            if (spread is not > 0)
             {
                 spread = sd > 0 ? sd : Math.Abs(s[0]) > 0 ? Math.Abs(s[0]) : 1;
             }
@@ -129,7 +129,7 @@ namespace Jube.Charting.More
             var lo = lower ?? s[0] - cut * h;
             var hi = upper ?? s[^1] + cut * h;
 
-            if (!(hi > lo))
+            if ((hi > lo) is false)
             {
                 lo -= 1;
                 hi += 1;
@@ -156,7 +156,7 @@ namespace Jube.Charting.More
 
                     for (var i = 0; i <= BinnedPoints; i++)
                     {
-                        if (!(counts[i] > 0))
+                        if (counts[i] is not > 0)
                         {
                             continue;
                         }

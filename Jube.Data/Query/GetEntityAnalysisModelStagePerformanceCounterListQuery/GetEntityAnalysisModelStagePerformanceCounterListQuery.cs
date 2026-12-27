@@ -82,24 +82,24 @@ namespace Jube.Data.Query.GetEntityAnalysisModelStagePerformanceCounterListQuery
             var query = dbContext.EntityAnalysisModelStagePerformanceCounter
                 .Where(w => includeAllTenants || w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId);
 
-            if (from.HasValue)
+            if (from is { } fromValue)
             {
-                query = query.Where(w => w.CreatedDate >= from.Value);
+                query = query.Where(w => w.CreatedDate >= fromValue);
             }
 
-            if (to.HasValue)
+            if (to is { } toValue)
             {
-                query = query.Where(w => w.CreatedDate <= to.Value);
+                query = query.Where(w => w.CreatedDate <= toValue);
             }
 
-            if (stageId.HasValue)
+            if (stageId is { } stageIdValue)
             {
-                query = query.Where(w => w.StageId == stageId.Value);
+                query = query.Where(w => w.StageId == stageIdValue);
             }
 
-            if (samplePercentage.HasValue)
+            if (samplePercentage is { } samplePercentageValue)
             {
-                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+                query = query.Where(w => RandomSample.Predicate(samplePercentageValue));
             }
 
             return query;

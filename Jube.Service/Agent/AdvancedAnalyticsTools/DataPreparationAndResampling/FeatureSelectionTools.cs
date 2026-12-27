@@ -223,7 +223,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     scores[j] = anova.FTest.Statistic;
                     pValues[j] = anova.FTest.PValue;
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                     scores[j] = double.NaN;
                     pValues[j] = double.NaN;

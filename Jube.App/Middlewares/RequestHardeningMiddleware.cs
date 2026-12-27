@@ -78,9 +78,7 @@ namespace Jube.App.Middlewares
 
             var cookieOnly = Code.CookieSessionRequest.IsCookieSessionOnly(request);
 
-            if (cookieOnly && CsrfOriginCheckEnabled()
-                           && ((IsStateChanging(request.Method) && !IsSameOrigin(request))
-                               || (IsSideEffectingGet(request) && IsCrossSiteRequest(request))))
+            if (cookieOnly && CsrfOriginCheckEnabled() && IsForgedCrossOriginRequest(request))
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
 
@@ -139,6 +137,12 @@ namespace Jube.App.Middlewares
             return path != null && HttpMethods.IsGet(request.Method)
                                 && sideEffectingGetPrefixes.Any(prefix =>
                                     path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool IsForgedCrossOriginRequest(HttpRequest request)
+        {
+            return (IsStateChanging(request.Method) && !IsSameOrigin(request))
+                   || (IsSideEffectingGet(request) && IsCrossSiteRequest(request));
         }
 
         private static bool IsCrossSiteRequest(HttpRequest request)

@@ -126,7 +126,7 @@ namespace Jube.Charting.More
                         var y = baseline - peak * e.Density[k] / dmax;
                         path.Line(xs.Map(e.Grid[k]), y);
 
-                        if (!(y < top))
+                        if ((y < top) is false)
                         {
                             continue;
                         }

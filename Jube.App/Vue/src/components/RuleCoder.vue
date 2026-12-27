@@ -183,10 +183,36 @@ function toDiagnostics(state: EditorState, errors: ErrorSpan[]): Diagnostic[] {
   }))
 }
 
+function diagnosticKey(diagnostic: Diagnostic, from: number, to: number): string {
+  return JSON.stringify([
+    from,
+    to,
+    diagnostic.severity,
+    diagnostic.message,
+    (diagnostic.actions ?? []).map((action) => action.name),
+  ])
+}
+
+function alreadyShown(state: EditorState, wanted: Diagnostic[]): boolean {
+  const shown: string[] = []
+
+  forEachDiagnostic(state, (diagnostic, from, to) => {
+    shown.push(diagnosticKey(diagnostic, from, to))
+  })
+
+  const keys = wanted.map((diagnostic) => diagnosticKey(diagnostic, diagnostic.from, diagnostic.to))
+
+  return shown.length === keys.length && shown.sort().join('\n') === keys.sort().join('\n')
+}
+
 function show(server: Diagnostic[]): void {
   if (!view) return
 
-  view.dispatch(setDiagnostics(view.state, [...server, ...localDiagnostics(view.state, server)]))
+  const wanted = [...server, ...localDiagnostics(view.state, server)]
+
+  if (alreadyShown(view.state, wanted)) return
+
+  view.dispatch(setDiagnostics(view.state, wanted))
 }
 
 function showErrors(): void {

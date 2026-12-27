@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 using FluentAssertions;
 using Jube.Analytics;
 using Jube.Analytics.Calibration;
@@ -39,9 +40,8 @@ namespace Jube.Test.Analytics
             var (scores, labels) = FoundationFixtures.Miscalibrated();
             var calibrator = BetaCalibration.Fit(scores, labels);
 
-            foreach (var score in scores)
+            foreach (var p in scores.Select(score => calibrator.Apply(score)))
             {
-                var p = calibrator.Apply(score);
                 p.Should().BeInRange(0, 1);
             }
         }

@@ -60,7 +60,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             context.Services.Log.Info(
                                 "RabbitMQ channel closed safely after in-flight messages completed.");
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
                         {
                             context.Services.Log.Error("Error during RabbitMQ teardown: " + ex);
                         }
@@ -73,7 +73,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Info($"Graceful Cancellation StartAmqp: has produced an error {ex}");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 context.Services.Log.Error($"StartAmqp: has produced an error {ex}");
             }

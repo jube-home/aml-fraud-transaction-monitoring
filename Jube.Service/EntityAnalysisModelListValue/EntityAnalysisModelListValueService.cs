@@ -1316,7 +1316,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
                 {
                     throw;
                 }
-                catch (Exception e)
+                catch (Exception e) when (e is not OutOfMemoryException)
                 {
                     errors++;
                     log.Error(e.ToString());
@@ -1355,7 +1355,7 @@ namespace Jube.Service.EntityAnalysisModelListValue
             {
                 await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 if (log.IsWarnEnabled)
                 {

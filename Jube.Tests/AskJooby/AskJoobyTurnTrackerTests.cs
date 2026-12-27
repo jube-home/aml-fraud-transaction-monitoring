@@ -27,7 +27,7 @@ namespace Jube.Test.AskJooby
 
             tracker.IsRunning("1").Should().BeFalse();
 
-            var scope = tracker.Begin("1");
+            using var scope = tracker.Begin("1");
             tracker.IsRunning("1").Should().BeTrue();
 
             scope.Dispose();
@@ -39,8 +39,8 @@ namespace Jube.Test.AskJooby
         {
             var tracker = new AskJoobyTurnTracker();
 
-            var first = tracker.Begin("1");
-            var second = tracker.Begin("1");
+            using var first = tracker.Begin("1");
+            using var second = tracker.Begin("1");
 
             first.Dispose();
 
@@ -57,7 +57,7 @@ namespace Jube.Test.AskJooby
         {
             var tracker = new AskJoobyTurnTracker();
 
-            var scope = tracker.Begin("1");
+            using var scope = tracker.Begin("1");
             scope.Dispose();
             scope.Dispose();
 

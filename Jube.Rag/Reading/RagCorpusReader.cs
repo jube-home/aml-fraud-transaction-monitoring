@@ -55,7 +55,7 @@ namespace Jube.Rag.Reading
                 CancellationToken = token
             }, i =>
             {
-                var path = Path.Combine(corpusDirectory, files[i]);
+                var path = Path.Join(corpusDirectory, files[i]);
 
                 try
                 {
@@ -84,7 +84,7 @@ namespace Jube.Rag.Reading
                     if (!seen.Add(entry.Hash))
                     {
                         throw new RagCorpusException(RagCorpusProblem.DuplicateHash,
-                            Path.Combine(corpusDirectory, files[i]));
+                            Path.Join(corpusDirectory, files[i]));
                     }
 
                     entries.Add(entry);
@@ -114,7 +114,7 @@ namespace Jube.Rag.Reading
                 CancellationToken = token
             }, group =>
             {
-                var path = Path.Combine(corpusDirectory, group.Key);
+                var path = Path.Join(corpusDirectory, group.Key);
                 var rows = Open(path).Rows.ToDictionary(r => r.Hash, StringComparer.Ordinal);
 
                 foreach (var i in group)

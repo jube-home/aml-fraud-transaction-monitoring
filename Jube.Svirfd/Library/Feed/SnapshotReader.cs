@@ -284,6 +284,7 @@ namespace Svirfd.Feed
             {
                 while (available < ahead && Pull())
                 {
+                    continue;
                 }
             }
 

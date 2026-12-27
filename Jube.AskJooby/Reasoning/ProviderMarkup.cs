@@ -206,10 +206,8 @@ namespace Jube.AskJooby.Reasoning
         {
             var earliest = -1;
 
-            foreach (var anchor in anchors)
+            foreach (var at in anchors.Select(anchor => value.IndexOf(anchor, StringComparison.Ordinal)))
             {
-                var at = value.IndexOf(anchor, StringComparison.Ordinal);
-
                 if (at >= 0 && (earliest < 0 || at < earliest))
                 {
                     earliest = at;

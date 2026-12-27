@@ -201,7 +201,7 @@ namespace Jube.Engine.AdvancedAnalytics.DimensionReduction
 
             for (var c = 0; c < available; c++)
             {
-                if (!(cumulative[c] >= options.VarianceThreshold))
+                if ((cumulative[c] >= options.VarianceThreshold) is false)
                 {
                     continue;
                 }

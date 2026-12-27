@@ -56,7 +56,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             result.AlarmIndices.Should().Equal(12);
             result.AlarmDirections.Should().Equal("Up");
             result.EstimatedChangeStarts.Should().Equal(10);
-            result.LowerSums.Should().OnlyContain(s => s == 0);
+            result.LowerSums.Should().OnlyContain(s => s.Equals(0));
         }
 
         [Fact]
@@ -2613,7 +2613,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             levels.Should().Throw<ArgumentException>().WithParameterName("levels");
             var flat = spectral.HaarWaveletDecomposition([.. Enumerable.Repeat(3.0, 8)]);
             flat.Approximation.Should().Equal(3);
-            flat.Details.SelectMany(d => d).Should().OnlyContain(d => d == 0);
+            flat.Details.SelectMany(d => d).Should().OnlyContain(d => d.Equals(0));
         }
 
         [Fact]
@@ -3368,7 +3368,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var result = transform.ExponentialMovingStatisticsSeries([4.0, 4, 4, 4], NotANumber, 5);
 
-            result.StandardDeviations.Should().OnlyContain(v => v == 0);
+            result.StandardDeviations.Should().OnlyContain(v => v.Equals(0));
             result.Alpha.Should().BeApproximately(1.0 / 3.0, 1e-12);
         }
 

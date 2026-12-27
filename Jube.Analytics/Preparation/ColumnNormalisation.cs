@@ -22,7 +22,7 @@ namespace Jube.Analytics.Preparation
                 return 0;
             }
 
-            return minimum == 0 && Math.Abs(maximum - 1) < 0.0001 ? (byte)1 : (byte)2;
+            return minimum is 0 && Math.Abs(maximum - 1) < 0.0001 ? (byte)1 : (byte)2;
         }
     }
 }

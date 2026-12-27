@@ -143,7 +143,7 @@ namespace Jube.Test.AskJooby.Golden
 
             Directory.CreateDirectory(directory);
 
-            File.WriteAllText(Path.Combine(directory, $"golden-results-{mode}-{runStamp}.json"),
+            File.WriteAllText(Path.Join(directory, $"golden-results-{mode}-{runStamp}.json"),
                 JsonConvert.SerializeObject(results, GoldenCorpus.Settings));
         }
 
@@ -201,7 +201,7 @@ namespace Jube.Test.AskJooby.Golden
                     + "The turn, its tools, records, health grade and answer text are otherwise the real turn path against the demonstration data. "
                     + $"Captured {DateTime.UtcNow:yyyy-MM-dd} with a documentation corpus that was not up to date. Result: {(record.Passed ? "passed" : "failed: " + string.Join("; ", record.Failures))}.");
 
-                await File.WriteAllTextAsync(Path.Combine(directory, ask.Seed!.Key + ".json"),
+                await File.WriteAllTextAsync(Path.Join(directory, ask.Seed!.Key + ".json"),
                     capture.ToString(Formatting.Indented));
             }
         }
@@ -262,7 +262,7 @@ namespace Jube.Test.AskJooby.Golden
                         + $"Result: {(record.Passed ? "passed" : "failed: " + string.Join("; ", record.Failures))}. "
                         + $"Peak health {record.PeakHealthLevel}, effort {record.PeakHealthEffort}.");
 
-                    await File.WriteAllTextAsync(Path.Combine(captureDirectory, seed.Key + ".json"),
+                    await File.WriteAllTextAsync(Path.Join(captureDirectory, seed.Key + ".json"),
                         capture.ToString(Formatting.Indented));
                 }
 

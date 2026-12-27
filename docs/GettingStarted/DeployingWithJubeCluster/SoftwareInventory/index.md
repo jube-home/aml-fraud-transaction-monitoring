@@ -25,7 +25,7 @@ locking down deliberately before a production build.
 |------------|----------|
 | PostgreSQL | 17       |
 | Patroni    | 4.1.5    |
-| etcd       | v3.5.34  |
+| etcd       | v3.5.37  |
 | Redis      | 7-alpine |
 | HAProxy    | 2.8      |
 | .NET       | 10.0     |
@@ -37,7 +37,7 @@ locking down deliberately before a production build.
 etcd is Patroni's leader-election store, having five nodes, deliberately odd, such that a network partition cannot
 produce a tied vote (see [Architecture Overview](../DeploymentRunbook/index.html#architecture-overview)).
 
-It is built from `Jube.Cluster/etcd/Dockerfile`, being the stock `quay.io/coreos/etcd:v3.5.34` binaries (statically
+It is built from `Jube.Cluster/etcd/Dockerfile`, being the stock `quay.io/coreos/etcd:v3.5.37` binaries (statically
 linked, hence any base image can run them) copied onto Alpine, with an entrypoint that bootstraps etcd's username and
 password auth once, idempotently, on the startup of every node (it creates a `root` user and a `patroni` user scoped to
 Patroni's DCS key prefix, then enables auth, which is a no-op on every later restart once auth is already on). Every
@@ -51,7 +51,7 @@ indefinitely. The image is tagged and referenced as `${ETCD_IMAGE}` in the compo
 
 | Service           | Image           | Version   | Notes                                                                 |
 |-------------------|-----------------|-----------|-----------------------------------------------------------------------|
-| `etcd1` … `etcd5` | `${ETCD_IMAGE}` | `v3.5.34` | Built, not pulled, see above. `ETCDCTL_API=3`. Client auth mandatory. |
+| `etcd1` … `etcd5` | `${ETCD_IMAGE}` | `v3.5.37` | Built, not pulled, see above. `ETCDCTL_API=3`. Client auth mandatory. |
 
 ## Database & backup
 

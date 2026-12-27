@@ -141,7 +141,7 @@ namespace Jube.Charting.Ticks
             var digits = Math.Clamp((int)Math.Ceiling(-Math.Log10(step)) + 6, 0, 12);
             var rounded = Math.Round(value, digits);
 
-            return rounded == 0 ? 0 : rounded;
+            return rounded is 0 ? 0 : rounded;
         }
 
         private static double Simplicity(int qi, int j, double lmin, double lmax, double lstep)
@@ -174,7 +174,7 @@ namespace Jube.Charting.Ticks
         {
             var range = dmax - dmin;
 
-            if (!(span > range))
+            if ((span > range) is false)
             {
                 return 1;
             }

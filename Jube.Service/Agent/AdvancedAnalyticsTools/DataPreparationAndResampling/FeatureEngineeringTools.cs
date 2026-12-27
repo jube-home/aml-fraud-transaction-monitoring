@@ -174,25 +174,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 var a = data[i][first[c]];
                 var b = data[i][second[c]];
-                double value;
-
-                if (DataPreparationGuard.IsMissing(a) || DataPreparationGuard.IsMissing(b))
-                {
-                    value = double.NaN;
-                }
-                else
-                {
-                    value = operation switch
+                var value = DataPreparationGuard.IsMissing(a) || DataPreparationGuard.IsMissing(b)
+                    ? double.NaN
+                    : operation switch
                     {
                         PairOperation.Product => a * b,
-                        PairOperation.Ratio => b == 0 ? double.NaN : a / b,
+                        PairOperation.Ratio => b is 0 ? double.NaN : a / b,
                         PairOperation.Sum => a + b,
                         PairOperation.Difference => a - b,
                         PairOperation.AbsoluteDifference => Math.Abs(a - b),
                         PairOperation.Minimum => Math.Min(a, b),
                         _ => Math.Max(a, b)
                     };
-                }
 
                 if (double.IsNaN(value))
                 {
@@ -424,7 +417,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         {
             DataPreparationGuard.Vector(values, nameof(values));
 
-            if (!(period > 0) || !double.IsFinite(period))
+            if (period is not > 0 || !double.IsFinite(period))
             {
                 throw new ArgumentException("period must be a positive number, for example 24 for hours.",
                     nameof(period));

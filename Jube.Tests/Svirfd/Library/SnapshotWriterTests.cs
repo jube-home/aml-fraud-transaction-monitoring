@@ -149,11 +149,12 @@ namespace Jube.Test.Svirfd.Library
             var directory = Directory.CreateTempSubdirectory("jube-svirfd-writer-");
             try
             {
-                using var output = new FileStream(Path.Combine(directory.FullName, "out"), FileMode.Create,
+                using var output = new FileStream(Path.Join(directory.FullName, "out"), FileMode.Create,
                     FileAccess.ReadWrite);
-                using var spool = new FileStream(Path.Combine(directory.FullName, "spool"), FileMode.Create,
+                using var spool = new FileStream(Path.Join(directory.FullName, "spool"), FileMode.Create,
                     FileAccess.ReadWrite);
-                SnapshotWriter.Write(Big(50), "a", "b", Stream.Null, new MemoryStream());
+                using var warmup = new MemoryStream();
+                SnapshotWriter.Write(Big(50), "a", "b", Stream.Null, warmup);
                 var before = GC.GetAllocatedBytesForCurrentThread();
                 SnapshotWriter.Write(s, "a", "b", output, spool);
                 var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
@@ -190,15 +191,18 @@ namespace Jube.Test.Svirfd.Library
             var newFile = Written(s);
             var oldFile = MessagePackSerializer.Serialize(FeedCodec.ToDto(s), FeedCodec.Options);
             var viaSerializer = AsBytes(MessagePackSerializer.Deserialize<SnapshotDto>(newFile, FeedCodec.Options));
-            AsBytes(SnapshotReader.Read(new MemoryStream(newFile))).AsSpan().SequenceEqual(viaSerializer).Should()
+            using var newStream = new MemoryStream(newFile);
+            using var oldStream = new MemoryStream(oldFile);
+            AsBytes(SnapshotReader.Read(newStream)).AsSpan().SequenceEqual(viaSerializer).Should()
                 .BeTrue("the new file");
-            AsBytes(SnapshotReader.Read(new MemoryStream(oldFile))).AsSpan()
+            AsBytes(SnapshotReader.Read(oldStream)).AsSpan()
                 .SequenceEqual(AsBytes(MessagePackSerializer.Deserialize<SnapshotDto>(oldFile, FeedCodec.Options)))
                 .Should()
                 .BeTrue("a file from before this writer, whose payload is one block");
             var uncompressed = MessagePackSerializer.Serialize(FeedCodec.ToDto(s),
                 FeedCodec.Options.WithCompression(MessagePackCompression.None));
-            AsBytes(SnapshotReader.Read(new MemoryStream(uncompressed))).AsSpan()
+            using var uncompressedStream = new MemoryStream(uncompressed);
+            AsBytes(SnapshotReader.Read(uncompressedStream)).AsSpan()
                 .SequenceEqual(AsBytes(FeedCodec.ToDto(s))).Should().BeTrue("a file that was never compressed");
         }
 
@@ -206,7 +210,8 @@ namespace Jube.Test.Svirfd.Library
         public void TheStreamingReaderReadsAnIndexThatServesTheSame()
         {
             var s = Big(5_000);
-            var back = FeedCodec.FromDto(SnapshotReader.Read(new MemoryStream(Written(s))));
+            using var writtenStream = new MemoryStream(Written(s));
+            var back = FeedCodec.FromDto(SnapshotReader.Read(writtenStream));
             back.Routes4.Count.Should().Be(s.Routes4.Count);
             back.Routes6.Count.Should().Be(s.Routes6.Count);
             back.Lists4.Count.Should().Be(s.Lists4.Count);
@@ -236,7 +241,8 @@ namespace Jube.Test.Svirfd.Library
             w.Write("Version");
             w.Write(4);
             w.Flush();
-            var dto = SnapshotReader.Read(new MemoryStream([.. buffer.WrittenSpan]));
+            using var bufferStream = new MemoryStream([.. buffer.WrittenSpan]);
+            var dto = SnapshotReader.Read(bufferStream);
             dto.LastSeq.Should().Be(77);
             dto.Version.Should().Be(4);
             s.Should().NotBeNull();

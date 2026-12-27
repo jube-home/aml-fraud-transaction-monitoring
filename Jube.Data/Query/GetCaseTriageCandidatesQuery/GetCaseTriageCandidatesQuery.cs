@@ -32,10 +32,12 @@ namespace Jube.Data.Query.GetCaseTriageCandidatesQuery
             return (from c in dbContext.Case.VisibleTo(dbContext, userName)
                 from w in dbContext.CaseWorkflow.InnerJoin(w => w.Guid == c.CaseWorkflowGuid)
                 from m in dbContext.EntityAnalysisModel.InnerJoin(m => m.Id == w.EntityAnalysisModelId)
-                where (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
-                      && c.CaseKey != null && c.CaseKeyValue != null
-                      && workflowGuids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null)
-                      && (m.Deleted == 0 || m.Deleted == null) && m.TenantRegistryId == tenantRegistryId
+                where c.ClosedStatusId == 0 || c.ClosedStatusId == 1
+                where c.CaseKey != null && c.CaseKeyValue != null
+                      && workflowGuids.Contains(w.Guid)
+                where w.Deleted == 0 || w.Deleted == null
+                where m.Deleted == 0 || m.Deleted == null
+                where m.TenantRegistryId == tenantRegistryId
                 orderby dbContext.CaseAgentRun.Where(r => r.CaseId == c.Id).Max(r => (DateTime?)r.CreatedDate)
                         ?? DateTime.MinValue, c.Id
                 select new GetCaseNarrativeCandidatesQueryDto
