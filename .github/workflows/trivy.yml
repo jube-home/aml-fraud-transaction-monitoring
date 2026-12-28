@@ -57,8 +57,10 @@ jobs:
       - name: Open the checkout to containers
         run: ci/open-checkout.sh
 
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
       - name: Build ${{ matrix.name }}
-        run: docker build -f "${{ matrix.dockerfile }}" -t "${{ matrix.name }}:scan" "${{ matrix.context }}"
+        run: docker buildx build --load -f "${{ matrix.dockerfile }}" -t "${{ matrix.name }}:scan" "${{ matrix.context }}"
 
       - name: Scan ${{ matrix.name }} and report to code scanning
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
