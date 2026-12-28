@@ -143,6 +143,7 @@ namespace Jube.Test.BackgroundJobs
                 {
                     await loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }

@@ -92,6 +92,7 @@ namespace Jube.CLI.RespOrchestrator
                     publisher.RunAsync(cancellation.Token),
                     reporter.RunAsync(cancellation.Token)).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (cancellation.Token.IsCancellationRequested)
             {
             }

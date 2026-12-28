@@ -147,6 +147,7 @@ namespace Jube.Engine.Helpers
             {
                 await Task.Delay(backoff, stopping).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (stopping.IsCancellationRequested)
             {
             }

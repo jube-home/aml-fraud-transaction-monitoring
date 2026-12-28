@@ -29,6 +29,7 @@ namespace Jube.Test.Engine.Outage
         {
             Messages.Enqueue(HttpUtility.ParseQueryString(request.RequestUri!.Query)["content"] ?? string.Empty);
 
+            // codeql[cs/local-not-disposed]
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
         }
     }

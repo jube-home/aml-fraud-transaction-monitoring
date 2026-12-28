@@ -653,6 +653,7 @@ namespace Jube.Test.Process
                 Password = Environment.GetEnvironmentVariable(FactIfEngineAttribute.PasswordVariable)!
             };
 
+            // codeql[cs/local-not-disposed]
             var client = new FluxnovaClient(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, options,
                 TimeProvider.System);
 

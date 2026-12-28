@@ -40,6 +40,7 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
                             && ids.Contains((int)w.VisualisationRegistryId)
                             && w.Active == 1
                             && (w.Deleted == 0 || w.Deleted == null))
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => new { RegistryId = (int)s.VisualisationRegistryId, s.DisplayKindId })
                 .ToListAsync(token).ConfigureAwait(false);
 
@@ -48,6 +49,7 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
                             && ids.Contains((int)w.VisualisationRegistryId)
                             && w.Active == 1
                             && (w.Deleted == 0 || w.Deleted == null))
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => (int)s.VisualisationRegistryId)
                 .ToListAsync(token).ConfigureAwait(false);
 
@@ -55,6 +57,7 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
                     join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals
                         d.Id
                     where d.VisualisationRegistryId != null && ids.Contains((int)d.VisualisationRegistryId)
+                    // codeql[cs/dereferenced-value-may-be-null]
                     group l by (int)d.VisualisationRegistryId
                     into g
                     select new

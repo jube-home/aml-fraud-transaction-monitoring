@@ -162,6 +162,7 @@ namespace Jube.Cache.Orchestrator.Topology
             {
                 await EnsureTieBreakerAsync(primary, token).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (RespNodeCommandException)
             {
             }

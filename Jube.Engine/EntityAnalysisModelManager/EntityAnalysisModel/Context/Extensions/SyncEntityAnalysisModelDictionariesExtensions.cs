@@ -63,7 +63,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Dictionary ID {recordDictionary.Id} returned for model {key}.");
                             }
 
-                            if (recordDictionary.Active.Value != 1)
+                            if (recordDictionary.Active != 1)
                             {
                                 continue;
                             }

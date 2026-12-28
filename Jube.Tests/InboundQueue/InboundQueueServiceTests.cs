@@ -114,6 +114,7 @@ namespace Jube.Test.InboundQueue
 
                 return bytes.Length > max
                     ? throw new ExceededBytesException()
+                    // codeql[cs/local-not-disposed]
                     : Task.FromResult(new MemoryStream(bytes));
             };
 

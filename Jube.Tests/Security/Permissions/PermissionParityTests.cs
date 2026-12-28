@@ -61,6 +61,7 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
             if (!ReferenceEquals(owner, Fx))
             {
                 users.Clear();
+                // codeql[cs/static-field-written-by-instance]
                 owner = Fx;
             }
 

@@ -263,6 +263,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         private static async Task RunAllAsync()
         {
             while (await Runner().RunNextAsync())
+            // codeql[cs/empty-block]
             {
             }
         }

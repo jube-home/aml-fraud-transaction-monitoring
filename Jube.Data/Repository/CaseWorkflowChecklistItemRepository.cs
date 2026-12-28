@@ -109,6 +109,7 @@ namespace Jube.Data.Repository
                       && (s.Deleted == 0 || s.Deleted == null)
                 where (c.Deleted == 0 || c.Deleted == null)
                       && (i.Deleted == 0 || i.Deleted == null)
+                // codeql[cs/dereferenced-value-may-be-null]
                 select new CaseWorkflowChecklistItemVisibility { Row = i, WorkflowId = s.CaseWorkflowId.Value };
         }
 

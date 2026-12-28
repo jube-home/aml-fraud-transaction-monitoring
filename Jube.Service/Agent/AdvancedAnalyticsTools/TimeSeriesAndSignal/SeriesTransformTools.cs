@@ -1177,6 +1177,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     : alpha;
             }
 
+            // codeql[cs/simplifiable-boolean-expression]
             if (!(span >= 1))
             {
                 throw new ArgumentException($"span must be at least 1 but was {span}.", nameof(span));

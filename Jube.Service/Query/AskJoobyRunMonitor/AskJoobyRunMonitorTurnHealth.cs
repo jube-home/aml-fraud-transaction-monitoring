@@ -146,6 +146,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                         }
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (JsonException)
                 {
                 }

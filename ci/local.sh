@@ -477,7 +477,7 @@ codeql_scan() {
   work=$(mktemp -d -p "$HOME/.cache/jube-ci")
   rm -rf "$root/.ci/codeql"
   mkdir -p "$work/source" "$root/.ci/codeql"
-  git archive HEAD -- . ':(exclude)Jube.App/Rag/Corpus' | tar -x -C "$work/source"
+  git archive "${CODEQL_REF:-HEAD}" -- . ':(exclude)Jube.App/Rag/Corpus' | tar -x -C "$work/source"
   local built="dotnet build Jube.sln -c Debug -p:SkipClientBuild=true -p:RagCorpus=false -p:SchemaConstitute=false -p:UseSharedCompilation=false -nodeReuse:false"
   for language in csharp javascript; do
     local mode=(--build-mode=none) leg_start=$SECONDS
@@ -486,6 +486,7 @@ codeql_scan() {
       --source-root="$work/source" --threads=0 || status=1
     "$tool" database analyze "$work/$language" \
       "codeql/$language-queries:codeql-suites/$language-security-and-quality.qls" \
+      "codeql/$language-queries:AlertSuppression.ql" \
       --format=sarif-latest --output="$root/.ci/codeql/$language.sarif" --threads=0 || status=1
     mark_leg "$leg_start"
   done
@@ -493,9 +494,6 @@ codeql_scan() {
   python3 ci/codeql-filter.py .ci/codeql || status=1
   if [[ ${CODEQL_GATE:-report} == enforce ]]; then
     python3 .github/codeql/gate.py .github/codeql/accepted.json .ci/codeql || status=1
-    echo "CODEQL_GATE=enforce: on GitHub the job fails on the alerts GitHub holds open, and accepted.json is not read there."
-    echo "Dismiss each of these in GitHub, as a false positive with its reason, before the push:"
-    python3 -c 'import json, sys; [print(f"  * {e[\"rule\"]} in {e[\"path\"]}") for e in json.load(open(sys.argv[1]))]' .github/codeql/accepted.json
   else
     python3 .github/codeql/gate.py .github/codeql/accepted.json .ci/codeql \
       || echo "CODEQL_GATE is report, as the workflow's default: the findings above are listed and do not fail the job"

@@ -254,6 +254,7 @@ namespace Jube.Cache.Orchestrator
                     {
                         await store.MarkDepartedAsync(instance, clock.UtcNow, token).ConfigureAwait(false);
                     }
+                    // codeql[cs/empty-catch-block]
                     catch (EtcdUnavailableException)
                     {
                     }
@@ -263,6 +264,7 @@ namespace Jube.Cache.Orchestrator
                 {
                     await Election.ReleaseAsync(token).ConfigureAwait(false);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (EtcdUnavailableException)
                 {
                 }

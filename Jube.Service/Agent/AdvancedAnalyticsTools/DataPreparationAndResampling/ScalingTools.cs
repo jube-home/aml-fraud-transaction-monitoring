@@ -680,6 +680,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var mean = transformed.Average();
             var variance = transformed.Sum(t => (t - mean) * (t - mean)) / transformed.Length;
 
+            // codeql[cs/simplifiable-boolean-expression]
             if (!(variance > 0) || !double.IsFinite(variance))
             {
                 return double.NegativeInfinity;
@@ -719,6 +720,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     return lower[j];
                 }
 
+                // codeql[cs/simplifiable-boolean-expression]
                 if (!(x > upper[j]))
                 {
                     return x;

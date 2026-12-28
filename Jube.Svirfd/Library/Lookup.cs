@@ -1563,6 +1563,7 @@ namespace Svirfd
             }
             else if (SameCountry(nameCountry, delegation?.Country))
             {
+                // codeql[cs/constant-condition]
                 Rung("nameCountry", false, null, $"the names state the registry's own country, {delegation?.Country}");
             }
             else if (obs is { Contradiction: true, Countries.Length: > 0 })

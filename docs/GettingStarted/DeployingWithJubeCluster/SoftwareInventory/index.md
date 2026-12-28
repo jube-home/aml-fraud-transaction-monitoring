@@ -30,7 +30,7 @@ locking down deliberately before a production build.
 | HAProxy    | 2.8      |
 | .NET       | 10.0     |
 | R          | 4.5.1    |
-| Alpine     | 3.21     |
+| Alpine     | 3.22     |
 
 ## Consensus & coordination
 
@@ -62,12 +62,12 @@ a virtualenv, then lays it over a slim Postgres and pgBackRest runtime image. It
 
 | Component    | Version    | Notes                                                                                                                                                                                    |
 |--------------|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Alpine Linux | 3.21       | Both build and runtime stages.                                                                                                                                                           |
-| PostgreSQL   | 17.x       | `postgresql17` / `postgresql17-client` / `postgresql17-contrib`, with `postgresql17-dev` in the build stage. Alpine 3.21's packaged 17 branch; patch version floats with the base image. |
-| pgvector     | *unpinned* | Alpine `postgresql-pgvector` package, whatever the 3.21 repositories currently carry.                                                                                                    |
+| Alpine Linux | 3.22       | Both build and runtime stages.                                                                                                                                                           |
+| PostgreSQL   | 17.x       | `postgresql17` / `postgresql17-client` / `postgresql17-contrib`, with `postgresql17-dev` in the build stage. Alpine 3.22's packaged 17 branch; patch version floats with the base image. |
+| pgvector     | *unpinned* | Alpine `postgresql-pgvector` package, whatever the 3.22 repositories currently carry.                                                                                                    |
 | Patroni      | 4.1.5      | Pinned: `patroni[etcd3]==4.1.5`, installed via pip into a dedicated venv. 4.0.11/4.1.1 is the floor, see below.                                                                          |
 | psycopg2     | 2.9.9      | Pinned, Patroni's Postgres driver.                                                                                                                                                       |
-| pgBackRest   | *unpinned* | Alpine `pgbackrest` package, whatever the 3.21 repositories currently carry.                                                                                                             |
+| pgBackRest   | *unpinned* | Alpine `pgbackrest` package, whatever the 3.22 repositories currently carry.                                                                                                             |
 
 Patroni's version floor here is set by etcd client authentication, not by anything on the side of Postgres. Patroni's
 etcd3 driver fetches the etcd member list to build its own endpoint failover list, and up to and including 3.3.2 it did
@@ -193,5 +193,5 @@ confirmed with `docker images` on each host.
 `Jube.Cluster/docker-compose.yml`, `Jube.Cluster/etcd/Dockerfile`, `Jube.Cluster/patroni/Dockerfile`,
 `Jube.App/Dockerfile`, `Jube.R/Dockerfile`, `Jube.Monitoring/Dockerfile`, `Jube.OpenTelemetryListener/Dockerfile`,
 `Jube.LoadTest/Dockerfile`, and the repo-root `docker-compose.yml`. Package versions inside Alpine-based images (marked
-*unpinned*) reflect whatever the Alpine 3.21 package repositories carried at build time, not a version fixed in source,
+*unpinned*) reflect whatever the Alpine 3.22 package repositories carried at build time, not a version fixed in source,
 and are to be checked again after any rebuild.

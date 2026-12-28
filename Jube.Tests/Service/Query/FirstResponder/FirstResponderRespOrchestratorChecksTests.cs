@@ -27,6 +27,7 @@ namespace Jube.Test.Service.Query.FirstResponder
     [Collection("Database")]
     public sealed class FirstResponderRespOrchestratorChecksTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        // codeql[cs/mishandling-japanese-era]
         private static readonly DateTime start = new(2019, 5, 1, 12, 0, 0);
         private readonly string cluster = $"{DatabaseFixture.Prefix}{Guid.NewGuid():N}";
 

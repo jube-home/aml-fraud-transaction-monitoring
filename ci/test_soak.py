@@ -115,5 +115,30 @@ class CheckHelperTests(unittest.TestCase):
         self.assertAlmostEqual(a, b, places=3)
 
 
+
+class KneeTests(unittest.TestCase):
+    @staticmethod
+    def step(rate, p95, succeeded=None, errors=0, throttled=0):
+        offered = rate * 180
+        return {"rate": rate, "offered": offered, "succeeded": offered if succeeded is None else succeeded,
+                "errors": errors, "throttled": throttled, "p95": p95}
+
+    def test_a_slower_p95_alone_does_not_end_the_knee(self):
+        steps = [self.step(25, 4.8), self.step(100, 8.6), self.step(200, 14.6)]
+        text = "\n".join(soak.knee_lines(steps))
+        self.assertTrue(all(s["keeps_up"] for s in steps))
+        self.assertIn("Knee: 200 requests a second; recommended SOAK_RATE 100", text)
+
+    def test_lost_requests_end_the_knee(self):
+        steps = [self.step(100, 5.0), self.step(300, 6.0, succeeded=300 * 180 - 2000)]
+        soak.knee_lines(steps)
+        self.assertEqual([True, False], [s["keeps_up"] for s in steps])
+
+    def test_errors_and_throttled_ticks_end_the_knee(self):
+        steps = [self.step(100, 5.0), self.step(200, 6.0, errors=1), self.step(300, 7.0, throttled=4)]
+        soak.knee_lines(steps)
+        self.assertEqual([True, False, False], [s["keeps_up"] for s in steps])
+
+
 if __name__ == "__main__":
     unittest.main()

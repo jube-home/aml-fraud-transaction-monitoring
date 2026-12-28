@@ -138,6 +138,7 @@ namespace Jube.Test.Process
                             parse();
                             count++;
                         }
+                        // codeql[cs/empty-catch-block]
                         catch (ExpressionRefusedException)
                         {
                         }

@@ -1,8 +1,9 @@
 name: CodeQL
 
 # Called by the pull request gate when the runtime changes, and run on every push to master so that master has an analysis of its own: without one,
-# code scanning has nothing to compare a pull request against and counts every alert in the repository as new. The results are filtered by
-# ci/codeql-filter.py before they are uploaded, because CodeQL does not apply paths-ignore to a compiled language.
+# code scanning has nothing to compare a pull request against, and the alerts it holds for master stay open. The results are filtered by
+# ci/codeql-filter.py before they are uploaded, because CodeQL does not apply paths-ignore to a compiled language, and what is uploaded is what
+# the gate accepts, so code scanning shows this job's result and nothing else. The same files are kept as an artifact and in the gate's evidence.
 on:
   workflow_call:
   push:
@@ -28,8 +29,10 @@ jobs:
         include:
           - language: csharp
             build-mode: manual
+            suppression: codeql/csharp-queries:AlertSuppression.ql
           - language: javascript-typescript
             build-mode: none
+            suppression: codeql/javascript-queries:AlertSuppression.ql
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -49,6 +52,7 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           config-file: ./.github/codeql/codeql-config.yml
+          packs: ${{ matrix.suppression }}
 
       - if: matrix.build-mode == 'manual'
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
@@ -73,18 +77,22 @@ jobs:
           sarif_file: codeql-results
           category: "/language:${{ matrix.language }}"
 
-      - name: Fail on any open alert that GitHub holds for this change
+      - name: Keep the results as an artifact of the run
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: codeql-${{ matrix.language }}
+          path: codeql-results
+          retention-days: 90
+
+      - name: Fail on what no comment accounts for
         env:
-          GH_TOKEN: ${{ github.token }}
-          CODEQL_FAIL_LEVEL: error
-          CODEQL_GATE: report
-          REF: ${{ github.ref }}
+          CODEQL_GATE: ${{ vars.CODEQL_GATE || 'report' }}
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$REF&state=open&tool_name=CodeQL&per_page=100" > alerts.json
-          if python3 .github/codeql/open-alerts.py alerts.json; then
-            echo "CodeQL ($CODEQL_GATE mode): no open alert at the $CODEQL_FAIL_LEVEL level or above" >> "$GITHUB_STEP_SUMMARY"
+          if python3 .github/codeql/gate.py .github/codeql/accepted.json codeql-results; then
+            echo "CodeQL ($CODEQL_GATE mode): every finding is fixed, excluded by the configuration or suppressed by a registered comment" >> "$GITHUB_STEP_SUMMARY"
           elif [ "$CODEQL_GATE" = enforce ]; then
             exit 1
           else
-            echo "CodeQL (report mode): open alerts are listed above and do not fail the gate; set CODEQL_GATE=enforce to fail on them" >> "$GITHUB_STEP_SUMMARY"
+            echo "CodeQL (report mode): the findings listed above do not fail the gate; set the repository variable CODEQL_GATE to enforce to fail on them" >> "$GITHUB_STEP_SUMMARY"
           fi

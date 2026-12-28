@@ -35,6 +35,7 @@ namespace Jube.Cache.Orchestrator
                     signal.Release();
                 }
             }
+            // codeql[cs/empty-catch-block]
             catch (SemaphoreFullException)
             {
             }

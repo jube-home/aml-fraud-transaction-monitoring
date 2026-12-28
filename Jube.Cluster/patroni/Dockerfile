@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM alpine:3.21 AS builder
+FROM alpine:3.22 AS builder
 
 RUN apk upgrade --no-cache && apk add --no-cache \
     postgresql17-dev \
@@ -18,10 +18,11 @@ RUN apk upgrade --no-cache && apk add --no-cache \
 RUN python3 -m venv /opt/patroni \
  && /opt/patroni/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
  && /opt/patroni/bin/pip install --no-cache-dir "patroni[etcd3]==4.1.5" psycopg2==2.9.9 \
- && /opt/patroni/bin/pip install --no-cache-dir --upgrade msgpack cryptography
+ && /opt/patroni/bin/pip install --no-cache-dir --upgrade msgpack cryptography \
+ && /opt/patroni/bin/pip uninstall --yes pip
 
 
-FROM alpine:3.21
+FROM alpine:3.22
 
 RUN apk upgrade --no-cache && apk add --no-cache \
     postgresql17 \

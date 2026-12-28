@@ -389,6 +389,7 @@ namespace Jube.Dictionary
 
         ~PooledDictionary()
         {
+            // codeql[cs/virtual-call-in-constructor]
             Dispose(false);
         }
 

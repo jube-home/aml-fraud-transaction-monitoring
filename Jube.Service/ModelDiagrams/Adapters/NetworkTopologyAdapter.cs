@@ -117,6 +117,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                     ? count == 1 ? ["y"] : Enumerable.Range(1, count).Select(i => "y" + i).ToArray()
                     : [.. Enumerable.Range(1, count).Select(i => "h" + layerNumber + "." + i)];
 
+                // codeql[cs/linq/useless-select]
                 var rows = weightLayers[l].Select<double[], IReadOnlyList<double>>(w => w).ToArray();
 
                 builder.Layer(last ? NetworkRole.Output : NetworkRole.Hidden, labels, rows, activations[l],

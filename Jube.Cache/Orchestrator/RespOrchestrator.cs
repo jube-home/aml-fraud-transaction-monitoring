@@ -47,6 +47,7 @@ namespace Jube.Cache.Orchestrator
         private readonly Lock logGate = new();
         private readonly SemaphoreSlim wake = new(0, 1);
 
+        // codeql[cs/missed-using-statement]
         private IRespTopologyAdmin admin;
         private string adminFingerprint;
         private RespTopologyAdminCreation creation;
@@ -443,6 +444,7 @@ namespace Jube.Cache.Orchestrator
                     signal.Release();
                 }
             }
+            // codeql[cs/empty-catch-block]
             catch (SemaphoreFullException)
             {
             }

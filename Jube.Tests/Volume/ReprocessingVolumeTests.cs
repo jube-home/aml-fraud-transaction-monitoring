@@ -60,8 +60,10 @@ namespace Jube.Test.Volume
 
         private static long Heap()
         {
+            // codeql[cs/call-to-gc]
             GC.Collect();
             GC.WaitForPendingFinalizers();
+            // codeql[cs/call-to-gc]
             GC.Collect();
 
             return GC.GetTotalMemory(true);
@@ -87,6 +89,7 @@ namespace Jube.Test.Volume
             while (await dbContext.ExecuteAsync(
                        "DELETE FROM \"Archive\" WHERE \"Id\" IN (SELECT \"Id\" FROM \"Archive\" WHERE " +
                        "\"EntityAnalysisModelId\" = @m LIMIT 250000)", modelId) > 0)
+            // codeql[cs/empty-block]
             {
             }
 

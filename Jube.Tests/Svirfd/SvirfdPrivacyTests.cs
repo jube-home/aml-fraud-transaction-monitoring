@@ -107,6 +107,7 @@ namespace Jube.Test.Svirfd
                 seen.Add(request.RequestUri!.ToString());
                 content = request.Content;
 
+                // codeql[cs/local-not-disposed]
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")

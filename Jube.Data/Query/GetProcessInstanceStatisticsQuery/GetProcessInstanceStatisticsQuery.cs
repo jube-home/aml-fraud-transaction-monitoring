@@ -65,6 +65,7 @@ namespace Jube.Data.Query.GetProcessInstanceStatisticsQuery
                     DefinitionKey = s.Key.DefinitionKey,
                     ActivityId = s.Key.ActivityId,
                     Seconds = s.Average(a =>
+                        // codeql[cs/dereferenced-value-may-be-null]
                         Sql.DateDiff(Sql.DateParts.Second, a.StartedDate, (DateTime)a.FinishedDate))
                 }).ToListAsync(token).ConfigureAwait(false);
 

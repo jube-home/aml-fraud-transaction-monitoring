@@ -85,6 +85,7 @@ namespace Jube.Service.Query.RagCorpusSync
                         Log();
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }

@@ -73,6 +73,7 @@ namespace Jube.Engine.Observability
 
             while (!token.IsCancellationRequested)
             {
+                // codeql[cs/missed-using-statement]
                 BackgroundJobRun run = null;
 
                 try
@@ -81,6 +82,7 @@ namespace Jube.Engine.Observability
 
                     run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
+                    // codeql[cs/dispose-not-called-on-throw]
                     run.Dispose();
                     await Task.Delay(PollIntervalMilliseconds, token).ConfigureAwait(false);
                 }

@@ -123,6 +123,7 @@ namespace Jube.Test.ConnectionLeak
             {
                 await run.WaitAsync(TimeSpan.FromSeconds(30));
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException)
             {
             }

@@ -42,8 +42,10 @@ namespace Jube.App.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
+            // codeql[cs/static-field-written-by-instance]
             Interlocked.Increment(ref activeRequests);
 
+            // codeql[cs/static-field-written-by-instance]
             var number = Interlocked.Increment(ref requestNumber);
             inFlight[number] = (context.Request.Method, context.GetEndpoint(), context.Request.Path);
 
@@ -53,6 +55,7 @@ namespace Jube.App.Middlewares
 
             if (holdRelevant)
             {
+                // codeql[cs/static-field-written-by-instance]
                 Interlocked.Increment(ref holdRelevantRequests);
             }
 
@@ -63,10 +66,12 @@ namespace Jube.App.Middlewares
             finally
             {
                 inFlight.TryRemove(number, out _);
+                // codeql[cs/static-field-written-by-instance]
                 Interlocked.Decrement(ref activeRequests);
 
                 if (holdRelevant)
                 {
+                    // codeql[cs/static-field-written-by-instance]
                     Interlocked.Decrement(ref holdRelevantRequests);
                 }
             }

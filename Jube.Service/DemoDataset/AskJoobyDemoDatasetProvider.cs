@@ -38,6 +38,7 @@ namespace Jube.Service.DemoDataset
 
             lock (gate)
             {
+                // codeql[cs/static-field-written-by-instance]
                 return cached ??= Parse(ReadResource());
             }
         }

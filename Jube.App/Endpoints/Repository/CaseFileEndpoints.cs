@@ -103,6 +103,7 @@ namespace Jube.App.Endpoints.Repository
                 var uploaded = model.Content is { Length: > 0 }
                     ? new[]
                     {
+                        // codeql[cs/local-not-disposed]
                         new UploadedFileContent(new MemoryStream(model.Content, false), model.FileName ?? string.Empty,
                             model.ContentType, model.Content.Length)
                     }

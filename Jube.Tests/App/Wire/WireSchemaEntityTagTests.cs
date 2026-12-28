@@ -48,6 +48,7 @@ namespace Jube.Test.App.Wire
 
         private Task<HttpResponseMessage> GetAsync(string? ifNoneMatch = null, string? accept = null)
         {
+            // codeql[cs/local-not-disposed]
             var request = new HttpRequestMessage(HttpMethod.Get, "/api/WireSchema");
 
             if (ifNoneMatch != null)

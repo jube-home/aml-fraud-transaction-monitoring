@@ -172,6 +172,7 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
 
                 var (outcome, guid) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
                     .UpsertAsync(null, content.Scope, content.Body, content.Description, content.Active,
+                        // codeql[cs/constant-condition]
                         Note(request?.ChangeNote),
                         AskJoobyPromptAdditionAction.Set, null, null, token).ConfigureAwait(false);
 
@@ -226,7 +227,9 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
 
                 var (outcome, _) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
                     .UpsertAsync(guid, content.Scope, content.Body, content.Description, content.Active,
+                        // codeql[cs/constant-condition]
                         Note(request?.ChangeNote),
+                        // codeql[cs/constant-condition]
                         AskJoobyPromptAdditionAction.Set, null, request?.ExpectedVersion, token).ConfigureAwait(false);
 
                 return await FinishAsync(guid, outcome, token).ConfigureAwait(false);

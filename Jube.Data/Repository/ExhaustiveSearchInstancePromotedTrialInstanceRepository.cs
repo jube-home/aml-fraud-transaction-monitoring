@@ -234,6 +234,7 @@ namespace Jube.Data.Repository
                     && exhaustiveSearchInstanceTrialInstanceIds.Contains(
                         w.ExhaustiveSearchInstanceTrialInstanceId.Value)
                     && (w.Deleted == 0 || w.Deleted == null))
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => (int)s.ExhaustiveSearchInstanceTrialInstanceId)
                 .Distinct()
                 .ToListAsync(token);

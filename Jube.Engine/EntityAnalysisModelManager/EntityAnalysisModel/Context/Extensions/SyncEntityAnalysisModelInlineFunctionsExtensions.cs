@@ -76,7 +76,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Inline Function ID {record.Id} returned for model {key}.");
                             }
 
-                            if (record.Active.Value != 1)
+                            if (record.Active != 1)
                             {
                                 continue;
                             }

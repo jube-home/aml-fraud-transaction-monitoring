@@ -274,6 +274,7 @@ namespace Jube.Test.ModelDiagrams
 
             for (var i = 0; i < 40; i++)
             {
+                // codeql[cs/string-concatenation-in-loop]
                 json = "{\"comparison\":\"Equal\",\"value\":0,\"attributeIndex\":0,\"branches\":[" + json + "," + leaf +
                        "]}";
             }

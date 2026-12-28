@@ -530,6 +530,7 @@ namespace Jube.Service.Repository.ProcessSearch
                         long.Parse(parts[2], CultureInfo.InvariantCulture));
                 }
             }
+            // codeql[cs/empty-catch-block]
             catch (Exception ex) when (ex is FormatException or ArgumentException or OverflowException)
             {
             }

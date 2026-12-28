@@ -922,6 +922,7 @@ namespace Svirfd
             {
                 File.Delete(path);
             }
+            // codeql[cs/empty-catch-block]
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
             }
@@ -1250,6 +1251,7 @@ namespace Svirfd
                 {
                     await retrying; // it may be about to start the loops, so they are read after it ends
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }
@@ -1266,6 +1268,7 @@ namespace Svirfd
                 {
                     await t;
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }

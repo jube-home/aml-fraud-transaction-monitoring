@@ -2665,6 +2665,7 @@ namespace Jube.Preservation
                     }
                 }
 
+                // codeql[cs/constant-condition]
                 if (wrapper.Payload?.Process != null && processImportPlan != null)
                 {
                     var processKnownGuids = PackageReferenceGuard.Collect(wrapper.Payload.EntityAnalysisModel);

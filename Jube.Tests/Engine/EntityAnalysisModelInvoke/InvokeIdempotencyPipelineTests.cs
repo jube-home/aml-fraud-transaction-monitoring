@@ -97,6 +97,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         private static Task<Context> InvokeAsync(EntityAnalysisModel model, string body = Body, bool async = false,
             string? idempotencyKey = "ZzIdempotencyKey")
         {
+            // codeql[cs/local-not-disposed]
             return Invoke.InvokeAsync(model, new MemoryStream(Encoding.UTF8.GetBytes(body)), null, async,
                 idempotencyKey == null ? null : idempotencyKey + body.GetHashCode());
         }

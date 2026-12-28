@@ -67,6 +67,7 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
             }
 
             return (type.Namespace != null && type.Namespace.StartsWith("LinqToDB", StringComparison.Ordinal))
+                   // codeql[cs/class-name-comparison]
                    || type.FullName == "Jube.Data.Context.DbContext";
         }
 

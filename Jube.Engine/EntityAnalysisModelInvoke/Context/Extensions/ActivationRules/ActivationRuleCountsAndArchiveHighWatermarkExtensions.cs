@@ -17,6 +17,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 {
     public static class ActivationRuleCountsAndArchiveHighWatermarkExtensions
     {
+        // codeql[cs/too-many-ref-parameters]
         public static void ActivationRuleCountsAndArchiveHighWatermark(this Context context,
             EntityAnalysisModelActivationRule evaluateActivationRule,
             bool suppressed, ref int activationRuleCount, ref int? prevailingActivationRuleId,

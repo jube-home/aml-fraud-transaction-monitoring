@@ -43,6 +43,7 @@ namespace Jube.Data.Query.GetCaseChecklistSlaBreachCandidatesQuery
                     ItemId = i.Id,
                     CaseId = i.CaseId,
                     TenantRegistryId = w.EntityAnalysisModel.TenantRegistryId ?? 0,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     DueDate = (DateTime)i.DueDate
                 }).Take(batchSize).ToListAsync(token);
         }

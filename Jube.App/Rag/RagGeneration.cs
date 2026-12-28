@@ -170,19 +170,11 @@ namespace Jube.App.Rag
                 var client = engine(say);
 
                 using var embedder = new RagCorpusEmbedder(corpusDirectory, client, say);
+                using var clientDisposal = client as IDisposable;
 
-                RagCorpusEmbedReport report;
-
-                try
-                {
 #pragma warning disable VSTHRD002
-                    report = embedder.RunAsync(cancel.Token).GetAwaiter().GetResult();
+                var report = embedder.RunAsync(cancel.Token).GetAwaiter().GetResult();
 #pragma warning restore VSTHRD002
-                }
-                finally
-                {
-                    (client as IDisposable)?.Dispose();
-                }
 
                 say(
                     $"Embedding summary: {report.Embedded} of {report.Planned} chunks embedded and written into the corpus in {report.Elapsed:hh\\:mm\\:ss}, {report.Requests} requests; corpus digest {RagCorpusDigest.Compute(corpusDirectory)}.");

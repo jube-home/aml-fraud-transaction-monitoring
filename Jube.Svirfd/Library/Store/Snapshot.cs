@@ -54,6 +54,7 @@ namespace Svirfd.Store
     // and in the MessagePack feed (nine golden files caught it). The declarations look redundant to the analyser and are
     // not: they pin the member order. The scope is these four records only.
     // ReSharper disable RedundantExplicitPositionalPropertyDeclaration
+    /// <summary>A delegated range: its registry, country, status and the date it was allocated.</summary>
     /// <remarks>
     /// Every property is declared, in parameter order: an explicitly declared property is emitted before the synthesised
     /// ones, so declaring only the interned ones would reorder the record's JSON and MessagePack fields.

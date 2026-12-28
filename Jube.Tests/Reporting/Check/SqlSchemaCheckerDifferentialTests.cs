@@ -67,6 +67,7 @@ namespace Jube.Test.Reporting.Check
                 await using var reader = await command.ExecuteReaderAsync();
 
                 while (await reader.ReadAsync())
+                // codeql[cs/empty-block]
                 {
                 }
 

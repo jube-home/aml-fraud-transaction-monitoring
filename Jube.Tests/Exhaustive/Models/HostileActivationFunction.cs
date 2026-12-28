@@ -22,6 +22,7 @@ namespace Jube.Test.Exhaustive.Models
 
         public HostileActivationFunction()
         {
+            // codeql[cs/static-field-written-by-instance]
             Interlocked.Increment(ref Constructed);
         }
 

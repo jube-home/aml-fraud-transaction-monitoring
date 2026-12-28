@@ -88,6 +88,7 @@ public sealed class SoakProbeServiceTests
         Hold(128 * Megabyte);
         var held = service.Collect(CancellationToken.None);
 
+        // codeql[cs/static-field-written-by-instance]
         garbage = null;
         var dropped = service.Collect(CancellationToken.None);
 

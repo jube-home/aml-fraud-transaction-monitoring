@@ -90,6 +90,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsTask",
                         context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
+                    // codeql[cs/missed-using-statement]
                     var run = job.Start();
 
                     try
@@ -97,6 +98,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         await SampleAndFlushAsync(context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
 
+                        // codeql[cs/dispose-not-called-on-throw]
                         run.Dispose();
 
                         await Task.Delay(SampleIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)

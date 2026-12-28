@@ -447,6 +447,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                             failures.Add(new InvalidOperationException($"unexpected value {value}"));
                         }
                     }
+                    // codeql[cs/empty-catch-block]
                     catch (KeyNotFoundException)
                     {
                     }

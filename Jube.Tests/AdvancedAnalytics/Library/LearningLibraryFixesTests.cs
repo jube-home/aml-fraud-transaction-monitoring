@@ -183,6 +183,7 @@ namespace Jube.Test.AdvancedAnalytics.Library
                         .Select(_ =>
                             forest.Decide([probe.NextDouble(), probe.NextDouble(), probe.NextDouble()]) + 0.0),
 
+                    // codeql[cs/call-to-object-tostring]
                     .. forest.Trees.Select(t => (double)t.ToString()!.Length)
                 ];
             }

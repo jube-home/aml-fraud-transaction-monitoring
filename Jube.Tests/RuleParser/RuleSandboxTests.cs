@@ -103,6 +103,7 @@ namespace Jube.Test.RuleParser
 
             for (var i = 0; i < 200 && assembly.IsAlive; i++)
             {
+                // codeql[cs/call-to-gc]
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
 

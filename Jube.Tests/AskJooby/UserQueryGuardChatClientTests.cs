@@ -70,6 +70,7 @@ namespace Jube.Test.AskJooby
         private static async Task DrainAsync(IAsyncEnumerable<ChatResponseUpdate> source)
         {
             await foreach (var _ in source)
+            // codeql[cs/empty-block]
             {
             }
         }

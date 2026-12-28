@@ -154,50 +154,214 @@ The name is stored as a literal and compared as a parameter, never concatenated 
 
 ## CodeQL findings
 
-CodeQL fails the build on a finding of high security severity or of level error that `.github/codeql/accepted.json`
-does not explain. The same policy applies: an entry names the rule and a regular expression over the file, gives a
-reason and carries a date by which it is reviewed.
+A finding the code is right about carries a `// codeql[rule-id]` comment on the line above it, and `ci/codeql-filter.py` removes it before the upload. `.github/codeql/accepted.json` holds the reason for each rule, a regular expression over the files, and a date by which it is reviewed; `.github/codeql/gate.py` fails on a comment with no entry here and on an entry with no comment.
 
-#### A property name from a payload (js/remote-property-injection)
+#### cs/empty-catch-block
 
-- File: `^Jube\.App/Vue/src/api/wireRuntime\.ts$`
+- File: `^Jube\.`
 - Reviewed by: 2027-06-21
 
-The function that writes a member defines the one name that reaches the prototype, `__proto__`, as an own property
-before any assignment, so no name in a payload can change a prototype. `wire.spec.ts` holds this for a column name and
-for a map key.
+The catch names a narrow exception (cancellation, a unique violation that the loop retries, a best-effort release or parse) or carries a when filter, and what it swallows is expected and needs no handling.
 
-#### A credential sent by a test (cs/sensitive-data-transmission)
+#### cs/dereferenced-value-may-be-null
 
-- File: `^Jube\.Tests/Service/Authentication/AuthApiHost\.cs$`
+- File: `^Jube\.`
 - Reviewed by: 2027-06-21
 
-A test's own in-process host: the body sent is the test's credential to the endpoint the test is exercising, and it never leaves the process.
+The expression sits inside an IQueryable lambda or query expression that linq2db translates to SQL, or follows a filter that excludes null, so no null reaches the dereference.
 
-#### A format passed through to the caller (cs/invalid-string-formatting)
+#### cs/missed-using-statement
 
-- File: `^Jube\.Dictionary/Extensions/String\.Format\.cs$`
+- File: `^Jube\.`
 - Reviewed by: 2027-06-21
 
-The extension passes the caller's format through; the only caller that supplies too few arguments is a test that asserts the FormatException.
+The disposable is a long-lived field, a semaphore shared with a task, or the job run of a background loop, each disposed on a path a using statement cannot express.
 
-#### The agent catalogue (cs/unsynchronized-static-access)
+#### cs/simplifiable-boolean-expression
 
-- File: `^Jube\.AskJooby/Tools/Delegation/SpawnAgentTool\.cs$`
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The operands are doubles, and the negated comparison differs from its simplification for NaN.
+
+#### cs/constant-condition
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The check supplies the nullable flow the compiler needs, or is an arm of a switch over a nullable boolean, so it is not constant.
+
+#### cs/static-field-written-by-instance
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The write is an Interlocked operation or happens under a lock.
+
+#### cs/local-not-disposed
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The object is disposed by await using with ConfigureAwait, handed to its owner, or lives as long as the host.
+
+#### cs/dispose-not-called-on-throw
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The background job run is disposed in the catch and in the continuation of the job loop.
+
+#### cs/string-concatenation-in-loop
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The loop runs once, or builds one short message.
+
+#### cs/too-many-ref-parameters
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The method threads the high-water marks and counters of an activation rule evaluation by reference, so that the caller's accumulators advance in place.
+
+#### cs/linq/useless-select
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The select changes the element type of the sequence.
+
+#### cs/stringbuilder-creation-in-loop
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+One builder is needed per block, not per iteration of a hot loop.
+
+#### cs/missed-ternary-operator
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+Each branch is a multi-line awaited linq2db query that differs from the other.
+
+#### cs/empty-block
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The empty body of a reader loop advances the reader and nothing else.
+
+#### js/remote-property-injection
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+FALSE POSITIVE: setOwn defines the one name that reaches the prototype, __proto__, as an own property before any assignment, so no name in a payload can change a prototype. wire.spec.ts holds it.
+
+#### cs/virtual-call-in-constructor
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The call is in the finalizer, which runs Dispose(false) to release unmanaged resources, as the dispose pattern prescribes.
+
+#### cs/useless-assignment-to-local
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The assignment releases the reference for the collector.
+
+#### cs/unsynchronized-static-access
+
+- File: `^Jube\.`
 - Reviewed by: 2027-06-21
 
 The agent catalogue is written only by the static constructor of AgentDefinitions and the methods it calls, which the runtime completes before any thread can read it.
 
-#### Tests of an empty dictionary (cs/empty-collection)
+#### cs/invalid-string-formatting
 
-- File: `^Jube\.Tests/Dictionary/PooledDictionaryTests\.cs$`
+- File: `^Jube\.`
 - Reviewed by: 2027-06-21
 
-The tests are of an empty dictionary: the count and the value of a missing key.
+The extension passes the caller's format through; the only caller that supplies too few arguments is a test that asserts the FormatException.
 
-#### A field filled by deserialisation (cs/empty-collection)
+#### cs/catch-of-all-exceptions
 
-- File: `^Accord\.MachineLearning/Bayes/NaiveBayes\.cs$`
+- File: `^Jube\.`
 - Reviewed by: 2027-06-21
 
-The field belongs to the shape of a model saved by an earlier library version and is filled by deserialisation, not by code.
+The probe endpoint turns any failure into a response and logs it.
+
+#### cs/sensitive-data-transmission
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+A test's own in-process host: the body sent is the test's credential to the endpoint the test is exercising, and it never leaves the process.
+
+#### cs/call-to-gc
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+A test calls GC.Collect on purpose, to prove a weak reference or an evicted assembly is collected or to measure memory.
+
+#### cs/call-to-object-tostring
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The test asserts on the text ToString produces.
+
+#### cs/class-name-comparison
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The architecture test compares a full type name deliberately.
+
+#### cs/comparison-of-identical-expressions
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The test compares a value with itself on purpose, to hold the reflexive property of CompareTo.
+
+#### cs/empty-collection
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The tests are of an empty collection: the count and the value of a missing key.
+
+#### cs/inefficient-containskey
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The check sits inside a FluentAssertions expression tree, where TryGetValue cannot be written.
+
+#### cs/mishandling-japanese-era
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The date is an ordinary Gregorian date in a test and is not formatted in a Japanese calendar.
+
+#### cs/misleading-indentation
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The test is a deliberate stack of brace-less nested foreach statements.
+
+#### cs/useless-tostring-call
+
+- File: `^Jube\.`
+- Reviewed by: 2027-06-21
+
+The key is a RedisKey, whose concatenation operators differ from the string ones, so the call is not useless.

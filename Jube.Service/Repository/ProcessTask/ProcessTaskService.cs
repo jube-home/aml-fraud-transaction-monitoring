@@ -404,6 +404,7 @@ namespace Jube.Service.Repository.ProcessTask
             }
             catch (Exception claimFailure)
             {
+                // codeql[cs/constant-condition]
                 if (lockedCase && setCaseLock is not null)
                 {
                     try
@@ -493,6 +494,7 @@ namespace Jube.Service.Repository.ProcessTask
                     }
                 }
 
+                // codeql[cs/constant-condition]
                 var completion = already ?? await repository.TryBeginAsync(new ProcessTaskCompletion
                     {
                         EngineTaskId = taskId,

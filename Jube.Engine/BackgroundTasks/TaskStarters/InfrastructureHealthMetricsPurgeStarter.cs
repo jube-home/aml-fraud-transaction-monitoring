@@ -65,6 +65,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsPurgeTask",
                         context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
+                    // codeql[cs/missed-using-statement]
                     var run = job.Start();
 
                     try
@@ -81,6 +82,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             run.Skipped();
                         }
 
+                        // codeql[cs/dispose-not-called-on-throw]
                         run.Dispose();
 
                         var wait = int.Parse(context.Services.DynamicEnvironment

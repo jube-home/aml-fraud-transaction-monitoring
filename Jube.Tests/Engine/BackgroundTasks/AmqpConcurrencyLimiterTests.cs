@@ -42,6 +42,7 @@ namespace Jube.Test.Engine.BackgroundTasks
 
                 while ((seen = Volatile.Read(ref highest)) < now &&
                        Interlocked.CompareExchange(ref highest, now, seen) != seen)
+                // codeql[cs/empty-block]
                 {
                 }
 

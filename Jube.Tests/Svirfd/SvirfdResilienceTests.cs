@@ -71,6 +71,7 @@ namespace Jube.Test.Svirfd
         public async Task AServerFailureIsNeverRetriedBecauseTheCallerIsInsideATransactionAsync()
         {
             var handler = new StubSvirfdHandler((_, _) =>
+                // codeql[cs/local-not-disposed]
                 Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)));
 
             await using var host = await StartAsync(handler, Remote());
@@ -124,6 +125,7 @@ namespace Jube.Test.Svirfd
         {
             var failing = new StubSvirfdHandler((_, _) => throw new IOException("down"));
             var healthy = new StubSvirfdHandler((_, _) =>
+                // codeql[cs/local-not-disposed]
                 Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
 
             await using var first = await StartAsync(failing, Remote());
@@ -145,6 +147,7 @@ namespace Jube.Test.Svirfd
             var executor = new ResilientHttpExecutor(TimeProvider.System);
 
             var handler = new StubSvirfdHandler((_, _) =>
+                // codeql[cs/local-not-disposed]
                 Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
 
             await using var host = new SvirfdHost(Remote(), new HttpClient(handler), NullLogger.Instance, executor);

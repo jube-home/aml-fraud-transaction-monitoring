@@ -443,6 +443,7 @@ namespace Jube.Test.Cache.Orchestrator
                     {
                         await admin.AttachReplicaAsync(replica, primary, primaryNodeKey, Token);
                     }
+                    // codeql[cs/empty-catch-block]
                     catch (RespNodeCommandException) when (timer.Elapsed < convergence)
                     {
                     }

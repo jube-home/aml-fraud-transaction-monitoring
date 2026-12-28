@@ -41,6 +41,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 NullLoggerFactory.Instance);
 
         private static UploadedFileContent File(string name = "evidence.pdf", string content = "%PDF-1.4") =>
+            // codeql[cs/local-not-disposed]
             new(new System.IO.MemoryStream(Encoding.UTF8.GetBytes(content)), name, "application/pdf",
                 Encoding.UTF8.GetByteCount(content));
 

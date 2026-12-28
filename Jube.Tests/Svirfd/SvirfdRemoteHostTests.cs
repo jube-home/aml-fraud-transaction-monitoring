@@ -50,6 +50,7 @@ namespace Jube.Test.Svirfd
 
         private static Task<HttpResponseMessage> JsonAsync(string body, HttpStatusCode status = HttpStatusCode.OK)
         {
+            // codeql[cs/local-not-disposed]
             return Task.FromResult(new HttpResponseMessage(status)
             {
                 Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
@@ -103,6 +104,7 @@ namespace Jube.Test.Svirfd
         {
             var handler = new StubSvirfdHandler((_, _) =>
             {
+                // codeql[cs/local-not-disposed]
                 var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
                 {
                     Content = new StringContent("{\"error\":\"daily quota exhausted\"}")
@@ -222,6 +224,7 @@ namespace Jube.Test.Svirfd
                 Path.Join(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
             var handler = new StubSvirfdHandler((request, _) =>
                 request.RequestUri!.AbsolutePath == "/feed/snapshot"
+                    // codeql[cs/local-not-disposed]
                     ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = new ByteArrayContent(snapshot)
@@ -257,6 +260,7 @@ namespace Jube.Test.Svirfd
                     case "/feed/snapshot":
                         Interlocked.Increment(ref downloads);
 
+                        // codeql[cs/local-not-disposed]
                         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                         {
                             Content = new ByteArrayContent(snapshot)
@@ -264,9 +268,11 @@ namespace Jube.Test.Svirfd
                     case "/feed/changes":
                         Interlocked.Increment(ref replays);
 
+                        // codeql[cs/local-not-disposed]
                         return Task.FromResult(new HttpResponseMessage(changes));
                     default:
                         return Interlocked.Increment(ref streams) == 1
+                            // codeql[cs/local-not-disposed]
                             ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                             {
                                 Content = new StringContent("event: resync\ndata: now\n\n")
@@ -306,6 +312,7 @@ namespace Jube.Test.Svirfd
             var handler = new StubSvirfdHandler((request, _) =>
             {
                 hosts.Add(request.RequestUri!.Host);
+                // codeql[cs/local-not-disposed]
                 var response = new HttpResponseMessage(HttpStatusCode.Found);
                 response.Headers.Location = new Uri("https://elsewhere.test/feed/snapshot");
 

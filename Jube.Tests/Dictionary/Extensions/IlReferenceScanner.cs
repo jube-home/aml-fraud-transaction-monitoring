@@ -91,6 +91,7 @@ namespace Jube.Test.Dictionary.Extensions
                         {
                             member = method.Module.ResolveMember(token, typeArguments, methodArguments);
                         }
+                        // codeql[cs/empty-catch-block]
                         catch (ArgumentException)
                         {
                         }

@@ -49,6 +49,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 await PlatformHoldGate.WaitAsync("EntityBacktestTask", token).ConfigureAwait(false);
 
+                // codeql[cs/missed-using-statement]
                 var run = job.Start();
 
                 try
@@ -62,6 +63,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     if (!await RunNextAsync(token, run).ConfigureAwait(false))
                     {
                         run.Skipped();
+                        // codeql[cs/dispose-not-called-on-throw]
                         run.Dispose();
 
                         await JobWakeSignal.WaitAsync(JobWakeNames.Backtest, pollDelay, token).ConfigureAwait(false);

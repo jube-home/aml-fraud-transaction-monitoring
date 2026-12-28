@@ -451,6 +451,7 @@ namespace Jube.Test.AdvancedAnalytics.Worker
                     // ReSharper disable once MethodSupportsCancellation
                     await pass.WaitAsync(TimeSpan.FromSeconds(20));
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }

@@ -93,12 +93,14 @@ namespace Jube.Monitoring
 
         private static async Task<bool> ReadHeldAsync(string connectionString, CancellationToken token)
         {
+            // codeql[cs/local-not-disposed]
             var connection = new NpgsqlConnection(connectionString);
 
             await using (connection.ConfigureAwait(false))
             {
                 await connection.OpenAsync(token).ConfigureAwait(false);
 
+                // codeql[cs/local-not-disposed]
                 var command = new NpgsqlCommand("select \"Held\" from \"PlatformHold\" order by \"Id\" limit 1",
                     connection);
 

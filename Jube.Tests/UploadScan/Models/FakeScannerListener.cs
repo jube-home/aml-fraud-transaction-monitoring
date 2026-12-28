@@ -87,6 +87,7 @@ namespace Jube.Test.UploadScan.Models
 
                     if (certificate is not null)
                     {
+                        // codeql[cs/local-not-disposed]
                         var secured = new SslStream(stream, false);
 
                         await secured.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
@@ -114,9 +115,11 @@ namespace Jube.Test.UploadScan.Models
                     var sink = new byte[4096];
 
                     while (await stream.ReadAsync(sink, stop.Token) > 0)
+                    // codeql[cs/empty-block]
                     {
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException
                                                or System.Security.Authentication.AuthenticationException
                                                or ObjectDisposedException)

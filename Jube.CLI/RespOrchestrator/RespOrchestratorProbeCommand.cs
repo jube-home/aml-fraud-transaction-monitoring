@@ -48,6 +48,7 @@ namespace Jube.CLI.RespOrchestrator
                 // ReSharper disable once AccessToDisposedClosure
                 await Task.WhenAll(nodes.Select(node => node.RunAsync(cancellation.Token))).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {
             }

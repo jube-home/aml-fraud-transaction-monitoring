@@ -28,6 +28,7 @@ namespace Jube.Test.Dictionary
         public void ANewDictionaryWithTheDefaultConstructorIsEmpty()
         {
             // ReSharper disable once CollectionNeverUpdated.Local
+            // codeql[cs/empty-collection]
             using var dictionary = new PooledDictionary<string, int>();
 
             dictionary.Count.Should().Be(0);
@@ -106,6 +107,7 @@ namespace Jube.Test.Dictionary
         public void TheIndexerGetterReturnsTheDefaultValueForAMissingKeyRatherThanThrowing()
         {
             // ReSharper disable once CollectionNeverUpdated.Local
+            // codeql[cs/empty-collection]
             using var dictionary = new PooledDictionary<string, int>();
 
             dictionary["missing"].Should().Be(0);

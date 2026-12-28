@@ -873,6 +873,7 @@ namespace Svirfd.Narrative
                     o.Add(
                         "It is hosting: a server address, so a person's traffic from it would be a server acting for them.");
                     break;
+                // codeql[cs/constant-condition]
                 case null:
                     o.Add("Whether it is hosting cannot be said: no reverse DNS sample and no cloud list covers it.");
                     break;

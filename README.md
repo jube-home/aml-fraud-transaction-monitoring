@@ -8,7 +8,6 @@
 Herd of AI agents called Joobriks, with outcomes a regulator can follow.
 
 [![Gate](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml/badge.svg?event=pull_request)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml?query=event%3Apull_request)
-[![CodeQL](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/github-code-scanning/codeql/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/github-code-scanning/codeql)
 [![Trivy Container Scan](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/trivy.yml)
 
 **Ask Jooby.** No menu to learn, no query language, no ticket to raise. Type the question the way you'd ask a colleague,

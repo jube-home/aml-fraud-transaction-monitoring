@@ -272,6 +272,7 @@ namespace Jube.Test.CommandLine
 
             foreach (var key in await scope.OwnKeysAsync(scope.Source))
             {
+                // codeql[cs/useless-tostring-call]
                 before.Add(key.ToString() + " " + await RespMigrationScope.DescribeAsync(scope.Source, key));
             }
 
@@ -283,6 +284,7 @@ namespace Jube.Test.CommandLine
 
             foreach (var key in await scope.OwnKeysAsync(scope.Source))
             {
+                // codeql[cs/useless-tostring-call]
                 after.Add(key.ToString() + " " + await RespMigrationScope.DescribeAsync(scope.Source, key));
             }
 

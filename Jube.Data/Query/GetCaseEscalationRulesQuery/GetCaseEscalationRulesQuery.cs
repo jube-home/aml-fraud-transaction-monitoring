@@ -44,7 +44,7 @@ namespace Jube.Data.Query.GetCaseEscalationRulesQuery
                 return rules;
             }
 
-            var targetGuids = rules.Select(s => (Guid)s.Source.EscalationTargetCaseWorkflowStatusGuid).Distinct()
+            var targetGuids = rules.Select(s => s.Source.EscalationTargetCaseWorkflowStatusGuid.GetValueOrDefault()).Distinct()
                 .ToList();
 
             var targets = await dbContext.CaseWorkflowStatus

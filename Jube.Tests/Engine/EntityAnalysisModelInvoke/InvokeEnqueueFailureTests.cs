@@ -80,6 +80,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
         private static Task InvokeAsync(EntityAnalysisModel model, bool async = false)
         {
+            // codeql[cs/local-not-disposed]
             return Invoke.InvokeAsync(model, new MemoryStream(Encoding.UTF8.GetBytes(Body)), null, async);
         }
 

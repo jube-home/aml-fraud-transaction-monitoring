@@ -88,6 +88,7 @@ namespace Jube.Service.Charts
             var negative = selected?.Positive switch
             {
                 true => variables.FirstOrDefault(v => v.Id == selected.Id && v.Positive == false),
+                // codeql[cs/constant-condition]
                 false => selected,
                 _ => null
             };

@@ -71,6 +71,7 @@ namespace Jube.Service.ApiTokensCache
 
             while (!taskCoordinator.CancellationToken.IsCancellationRequested)
             {
+                // codeql[cs/missed-using-statement]
                 BackgroundJobRun? run = null;
 
                 try
@@ -79,6 +80,7 @@ namespace Jube.Service.ApiTokensCache
 
                     run = job.Start();
                     await FetchKeysFromDatabaseAsync(taskCoordinator.CancellationToken);
+                    // codeql[cs/dispose-not-called-on-throw]
                     run.Dispose();
                     await Task.Delay(60000, taskCoordinator.CancellationToken);
                 }

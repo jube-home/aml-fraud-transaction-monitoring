@@ -370,6 +370,7 @@ namespace Jube.Test.Cache.Orchestrator
                             break;
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (EtcdUnavailableException)
                 {
                 }

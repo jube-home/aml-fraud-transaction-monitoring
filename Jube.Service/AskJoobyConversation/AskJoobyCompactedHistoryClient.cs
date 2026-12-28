@@ -45,6 +45,7 @@ namespace Jube.Service.AskJoobyConversation
 
                     embeddingText = AskJoobyRagClient.ToPgVectorText(embedding.Vector.Span);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
                 }

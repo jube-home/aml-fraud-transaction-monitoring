@@ -93,6 +93,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
                 if (j < ruleChild.Rules.Count - 1)
                 {
+                    // codeql[cs/string-concatenation-in-loop]
                     Sql = Sql + " " + ValidCondition(ruleChild.Condition) + " ";
                 }
             }

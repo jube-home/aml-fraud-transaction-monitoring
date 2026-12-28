@@ -113,6 +113,7 @@ namespace Jube.Test.Rag.Embedding
                 model = document.RootElement.GetProperty("model").GetString();
                 inputs = [.. document.RootElement.GetProperty("input").EnumerateArray().Select(e => e.GetString()!)];
             }
+            // codeql[cs/empty-catch-block]
             catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
             {
             }
@@ -133,6 +134,7 @@ namespace Jube.Test.Rag.Embedding
             int seen;
             while ((seen = Volatile.Read(ref maxConcurrent)) < now
                    && Interlocked.CompareExchange(ref maxConcurrent, now, seen) != seen)
+            // codeql[cs/empty-block]
             {
             }
 

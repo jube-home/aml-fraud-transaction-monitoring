@@ -368,6 +368,7 @@ namespace Jube.Test.Service.Reprocessing
             var queue = Engine.ConcurrentQueues.ResponseElevationEntries;
 
             while (queue.TryDequeue(out _))
+            // codeql[cs/empty-block]
             {
             }
         }

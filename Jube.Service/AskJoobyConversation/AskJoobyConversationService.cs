@@ -3408,6 +3408,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 await move.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException)
             {
             }
@@ -4489,6 +4490,7 @@ namespace Jube.Service.AskJoobyConversation
                         await channel.Writer.WriteAsync(item, token).ConfigureAwait(false);
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }

@@ -299,6 +299,7 @@ namespace Jube.Test.Service.Query.FormModel
                                     rejected.Add($"{name}={option.Value} refused by {rule.Name}");
                                 }
                             }
+                            // codeql[cs/empty-catch-block]
                             catch (TargetInvocationException)
                             {
                             }

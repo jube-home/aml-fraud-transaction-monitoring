@@ -45,6 +45,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             var snapshot = BenchmarkSettings.For(live.GetValueOrDefault, Instance(), limits);
 
             snapshot.Should().NotBeNull();
+            // codeql[cs/call-to-object-tostring]
             snapshot.ToString().Should().NotBeNull();
         }
 

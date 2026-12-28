@@ -143,7 +143,7 @@ namespace Jube.Engine.Exhaustive.Selection
                 sensitivityBuilder.Append($" key {key} sensitivity {value}");
             }
 
-            sensitivityLogString += sensitivityBuilder.ToString();
+            sensitivityLogString += sensitivityBuilder;
 
             sensitivityLogString += ".";
 

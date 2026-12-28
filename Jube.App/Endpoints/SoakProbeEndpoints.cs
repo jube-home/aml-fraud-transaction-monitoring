@@ -124,6 +124,7 @@ namespace Jube.App.Endpoints
 
                 return Task.FromResult<IResult>(TypedResults.BadRequest(new { message = ex.Message }));
             }
+            // codeql[cs/catch-of-all-exceptions]
             catch (Exception e)
             {
                 log.Error($"POST {Base}/Retain: 500 user={user}", e);

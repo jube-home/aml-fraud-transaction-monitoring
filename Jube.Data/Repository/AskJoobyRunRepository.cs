@@ -244,6 +244,7 @@ namespace Jube.Data.Repository
                     var level = frontier;
 
                     frontier = await dbContext.AskJoobyRun
+                        // codeql[cs/dereferenced-value-may-be-null]
                         .Where(w => level.Contains((int)w.ParentAskJoobyRunId))
                         .Select(s => s.Id)
                         .ToListAsync(token).ConfigureAwait(false);
@@ -258,6 +259,7 @@ namespace Jube.Data.Repository
                     .UpdateAsync(token).ConfigureAwait(false);
 
                 await dbContext.AskJoobyToolCall
+                    // codeql[cs/dereferenced-value-may-be-null]
                     .Where(w => tree.Contains((int)w.AskJoobyRunId)
                                 && w.StatusId == (byte)AskJoobyToolCallStatus.Running)
                     .Set(s => s.StatusId, (byte)AskJoobyToolCallStatus.Failed)

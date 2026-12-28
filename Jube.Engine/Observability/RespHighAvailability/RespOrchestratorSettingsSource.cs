@@ -76,6 +76,7 @@ namespace Jube.Engine.Observability.RespHighAvailability
                     await Task.Delay(PollMilliseconds, token).ConfigureAwait(false);
                 }
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
             }

@@ -35,6 +35,7 @@ namespace Jube.Test.AskJooby
         {
             handler = new CapturingHandler(status, body);
 
+            // codeql[cs/local-not-disposed]
             return new TavilyWebSearchClient(new HttpClient(handler), Endpoint, "test-key");
         }
 

@@ -380,6 +380,7 @@ namespace Jube.Service.Authentication
                 _ = hashScheme.Verify(dummyHash, candidate, passwordHashingKey);
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }

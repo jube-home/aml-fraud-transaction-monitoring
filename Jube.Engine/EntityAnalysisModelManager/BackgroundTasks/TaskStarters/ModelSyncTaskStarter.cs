@@ -71,6 +71,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         context.Services.Log.Debug("Entity Model Sync: Making a connection to the Database database.");
                     }
 
+                    // codeql[cs/missed-using-statement]
                     var run = job.Start();
 
                     try
@@ -314,6 +315,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                 run.Skipped();
                             }
 
+                            // codeql[cs/dispose-not-called-on-throw]
                             run.Dispose();
 
                             if (context.Services.Log.IsDebugEnabled)

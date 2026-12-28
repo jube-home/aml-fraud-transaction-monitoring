@@ -80,6 +80,7 @@ namespace Jube.AskJooby.Agents
                     {
                         await pending.ConfigureAwait(false);
                     }
+                    // codeql[cs/empty-catch-block]
                     catch (OperationCanceledException)
                     {
                     }
@@ -93,6 +94,7 @@ namespace Jube.AskJooby.Agents
                 {
                     await enumerator.DisposeAsync().ConfigureAwait(false);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }

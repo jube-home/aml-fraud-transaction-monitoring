@@ -111,6 +111,7 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
 
                 if (j < ruleChild.Rules.Count - 1)
                 {
+                    // codeql[cs/string-concatenation-in-loop]
                     Sql = Sql + " " + condition + " ";
                 }
             }

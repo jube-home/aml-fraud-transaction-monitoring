@@ -49,6 +49,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.TraceLog(
                     $"the current activation watch count is {context.EntityAnalysisModel.Counters.ActivationWatcherCount} which will be tested against the threshold {context.EntityAnalysisModel.Counters.MaxActivationWatcherThreshold}.");
 
+                // codeql[cs/simplifiable-boolean-expression]
                 if (!(context.EntityAnalysisModel.Counters.ActivationWatcherCount <
                       context.EntityAnalysisModel.Counters.MaxActivationWatcherThreshold) ||
                     (context.EntityAnalysisModel.Counters.ActivationWatcherSample >= context.Random.NextDouble()) is false)
@@ -103,6 +104,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 if (context.Environment.AppSettings("StreamingActivationWatcher")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
+                    // codeql[cs/dereferenced-value-may-be-null]
                     await cacheService.CacheActivationWatcherPublishSubscribe.PublishAsync(
                         context.EntityAnalysisModel.Instance.TenantRegistryId, jsonString);
 

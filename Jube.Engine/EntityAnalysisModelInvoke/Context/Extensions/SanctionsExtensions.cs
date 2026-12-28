@@ -531,7 +531,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             LogInfo(context, entityAnalysisModelSanction,
                 confidence.HasValue
-                    ? $"across {sanctionEntryReturns?.Count} candidates confidence calculated as {confidence}"
+                    ? $"across {sanctionEntryReturns.Count} candidates confidence calculated as {confidence}"
                     : "has no candidate returns, confidence cannot be calculated");
 
             return confidence;

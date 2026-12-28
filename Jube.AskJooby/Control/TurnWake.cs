@@ -25,6 +25,7 @@ namespace Jube.AskJooby.Control
             {
                 await signal.WaitAsync(timeout, token).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
             }
@@ -36,6 +37,7 @@ namespace Jube.AskJooby.Control
             {
                 signal.Release();
             }
+            // codeql[cs/empty-catch-block]
             catch (SemaphoreFullException)
             {
             }

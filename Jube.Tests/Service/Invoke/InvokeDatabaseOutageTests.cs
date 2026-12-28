@@ -254,6 +254,7 @@ namespace Jube.Test.Service.Invoke
                 try
                 {
                     var result = await Service(userName).ExhaustiveSearchInstanceAsync(instance.Guid.ToString(),
+                        // codeql[cs/local-not-disposed]
                         _ => Task.FromResult(new MemoryStream([.. "not json"u8])));
 
                     var replaced = !ReferenceEquals(snapshot,

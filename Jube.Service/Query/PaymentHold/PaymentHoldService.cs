@@ -597,6 +597,7 @@ namespace Jube.Service.Query.PaymentHold
                 .ConfigureAwait(false);
             var status = HoldDecisionStatusResolver.Resolve(request.Id, hold, false, true);
 
+            // codeql[cs/constant-condition]
             if (status != HoldDecisionRequestStatus.ApprovedNotApplied || row == null || hold == null)
             {
                 return refuseWhenOvertaken

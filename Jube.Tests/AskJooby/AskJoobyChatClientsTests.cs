@@ -49,6 +49,7 @@ namespace Jube.Test.AskJooby
                 await chat.GetResponseAsync([new ChatMessage(ChatRole.User, "hi")]);
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
@@ -69,6 +70,7 @@ namespace Jube.Test.AskJooby
                     .GetResponseAsync([new ChatMessage(ChatRole.User, "hi")]);
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
@@ -89,6 +91,7 @@ namespace Jube.Test.AskJooby
                 Requests++;
                 Authorization = request.Headers.Authorization?.ToString();
 
+                // codeql[cs/local-not-disposed]
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest)
                 {
                     Content = new StringContent("{}")

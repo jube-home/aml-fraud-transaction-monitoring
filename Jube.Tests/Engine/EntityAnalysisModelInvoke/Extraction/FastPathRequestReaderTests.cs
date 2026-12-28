@@ -394,6 +394,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
                     for (var d = random.Next(3); d > 0; d--)
                     {
+                        // codeql[cs/string-concatenation-in-loop]
                         path += random.Next(3) == 0 ? "[" + random.Next(3) + "]" : "." + RandomName(random);
                     }
 

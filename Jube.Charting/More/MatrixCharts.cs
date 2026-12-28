@@ -194,6 +194,7 @@ namespace Jube.Charting.More
                 else
                 {
                     rowOrder = HierarchicalOrder.OrderRows([
+                        // codeql[cs/linq/useless-select]
                         .. doubles.Select<double[], IReadOnlyList<double>>(r => r)
                     ]);
 

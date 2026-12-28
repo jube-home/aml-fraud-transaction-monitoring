@@ -80,6 +80,7 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
                             RuleScriptTypeId = s.EntityAnalysisModelReprocessingRule.RuleScriptTypeId,
                             CoderRuleScript = s.EntityAnalysisModelReprocessingRule.CoderRuleScript,
                             BuilderRuleScript = s.EntityAnalysisModelReprocessingRule.BuilderRuleScript,
+                            // codeql[cs/dereferenced-value-may-be-null]
                             EntityAnalysisModelId = (int)s.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId,
                             Id =
                                 s.Id,

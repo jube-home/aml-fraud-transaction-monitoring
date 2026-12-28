@@ -302,6 +302,7 @@ namespace Jube.Service.Process
                         }
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (OperationCanceledException)
                 {
                 }
