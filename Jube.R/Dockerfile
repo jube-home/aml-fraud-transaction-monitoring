@@ -28,7 +28,9 @@ ENV R_LIBS_SITE=/opt/r-library \
 
 COPY --from=build /opt/r-library /opt/r-library
 
-RUN apt-get update && apt-get install -y --no-install-recommends libuv1t64 libglpk40 libodbc2 \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libuv1t64 libglpk40 libodbc2 \
+    && apt-get purge -y --auto-remove linux-libc-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
