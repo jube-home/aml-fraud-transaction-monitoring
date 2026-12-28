@@ -81,6 +81,7 @@ namespace Jube.Test.Svirfd
         public async Task ASwitchedOffTenantDoesNotReadTheCacheAnotherTenantFilledAsync()
         {
             var handler = new StubSvirfdHandler((_, _) =>
+                // codeql[cs/local-not-disposed]
                 Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)));
 
             await using var host = await StartAsync(handler);
@@ -98,6 +99,7 @@ namespace Jube.Test.Svirfd
         public async Task TheDefaultOverloadsStillAllowTheRemoteLookupAsync()
         {
             var handler = new StubSvirfdHandler((_, _) =>
+                // codeql[cs/local-not-disposed]
                 Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)));
 
             await using var host = await StartAsync(handler);

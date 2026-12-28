@@ -74,6 +74,7 @@ namespace Jube.Test.CommandLine
             foreach (var key in await scope.OwnKeysAsync(database))
             {
                 var timeToLive = await database.KeyTimeToLiveAsync(key);
+                // codeql[cs/useless-tostring-call]
                 snapshot.Add(key.ToString() + " " + (timeToLive.HasValue ? "ttl" : "persistent") + " "
                              + await RespMigrationScope.DescribeAsync(database, key));
             }

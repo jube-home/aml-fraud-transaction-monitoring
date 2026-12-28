@@ -105,6 +105,7 @@ namespace Jube.Data.Repository
                       && (f.Deleted == 0 || f.Deleted == null)
                       && (v.Deleted == 0 || v.Deleted == null)
                 select new CaseWorkflowFormValidatorVisibility
+                    // codeql[cs/dereferenced-value-may-be-null]
                     { Row = v, WorkflowId = f.CaseWorkflowId.Value, FormGuid = f.Guid };
         }
 

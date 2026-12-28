@@ -114,6 +114,7 @@ namespace Jube.Test.Case.Models
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(head));
                     await stream.FlushAsync();
                 }
+                // codeql[cs/empty-catch-block]
                 catch (IOException)
                 {
                 }
@@ -129,6 +130,7 @@ namespace Jube.Test.Case.Models
             {
                 await loop.WaitAsync(TimeSpan.FromSeconds(2));
             }
+            // codeql[cs/empty-catch-block]
             catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
             {
             }

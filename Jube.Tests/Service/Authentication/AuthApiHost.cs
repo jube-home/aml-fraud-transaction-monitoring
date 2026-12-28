@@ -156,6 +156,7 @@ public sealed class AuthApiHost : IAsyncDisposable
 
         if (body != null)
         {
+            // codeql[cs/sensitive-data-transmission]
             message.Content = new StringContent(body, Encoding.UTF8);
             message.Content.Headers.Remove("Content-Type");
             message.Content.Headers.TryAddWithoutValidation("Content-Type", contentType);

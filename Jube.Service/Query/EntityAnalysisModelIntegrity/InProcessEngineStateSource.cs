@@ -42,6 +42,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                         ? EngineModelStateBuilder.FromModel(model, Instance!, DateTime.UtcNow)
                         : null;
                 }
+                // codeql[cs/empty-catch-block]
                 catch (InvalidOperationException)
                 {
                 }

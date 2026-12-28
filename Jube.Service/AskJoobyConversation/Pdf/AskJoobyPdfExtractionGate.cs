@@ -69,6 +69,7 @@ namespace Jube.Service.AskJoobyConversation.Pdf
             {
                 await cancellation.CancelAsync().ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (ObjectDisposedException)
             {
             }

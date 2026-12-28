@@ -42,6 +42,7 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         private static Task<Jube.Engine.EntityAnalysisModelInvoke.Context.Context> InvokeAsync(
             EntityAnalysisModel model, string body = AuditPipelineModel.Body)
         {
+            // codeql[cs/local-not-disposed]
             return PipelineInvoke.InvokeAsync(model, new MemoryStream(Encoding.UTF8.GetBytes(body)),
                 idempotencyKey: "ZzIdempotencyKey" + body.GetHashCode());
         }

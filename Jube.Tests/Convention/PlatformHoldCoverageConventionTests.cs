@@ -416,6 +416,7 @@ namespace Jube.Test.Convention
             {
                 var depth = 1;
                 var arguments = new List<string>();
+                // codeql[cs/stringbuilder-creation-in-loop]
                 var current = new System.Text.StringBuilder();
                 var index = match.Index + match.Length;
 

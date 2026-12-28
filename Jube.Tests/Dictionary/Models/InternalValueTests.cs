@@ -270,6 +270,7 @@ namespace Jube.Test.Dictionary.Models
 
             a.CompareTo(b).Should().BeLessThan(0);
             b.CompareTo(a).Should().BeGreaterThan(0);
+            // codeql[cs/comparison-of-identical-expressions]
             a.CompareTo(a).Should().Be(0);
         }
 

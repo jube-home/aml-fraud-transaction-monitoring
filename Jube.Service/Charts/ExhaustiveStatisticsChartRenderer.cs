@@ -199,6 +199,7 @@ namespace Jube.Service.Charts
             var (width, height) = Size(large);
             var scale = variable?.Population.StandardDeviation ?? 0;
 
+            // codeql[cs/simplifiable-boolean-expression]
             if (variable?.Prescription == null || !(scale > 0))
             {
                 return Empty(SummaryTitle, "Statistic", "Standard deviations", MonteCarloEmptyMessage, width, height,
@@ -305,6 +306,7 @@ namespace Jube.Service.Charts
             {
                 case 0:
                     return null;
+                // codeql[cs/simplifiable-boolean-expression]
                 case 1 when !(bins[0].End > bins[0].Start) && double.IsFinite(bins[0].Start) &&
                             double.IsFinite(bins[0].End):
                     return [bins[0].Start - 0.5, bins[0].Start + 0.5];
@@ -327,6 +329,7 @@ namespace Jube.Service.Charts
 
             for (var i = 1; i < edges.Length; i++)
             {
+                // codeql[cs/simplifiable-boolean-expression]
                 if (!double.IsFinite(edges[i]) || !(edges[i] > edges[i - 1]))
                 {
                     return null;

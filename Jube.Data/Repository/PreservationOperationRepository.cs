@@ -85,6 +85,7 @@ namespace Jube.Data.Repository
             return dbContext.PreservationOperation
                 .Where(w => (w.StatusId == Pending || w.StatusId == Running) && w.PreservationPackageId != null
                                                                              && (w.Deleted == 0 || w.Deleted == null))
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => s.PreservationPackageId.Value).ToListAsync(token);
         }
 

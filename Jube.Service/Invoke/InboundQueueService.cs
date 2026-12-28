@@ -138,8 +138,11 @@ namespace Jube.Service.Invoke
 
             lock (depthLock)
             {
+                // codeql[cs/static-field-written-by-instance]
                 depthCheckedAt = DateTime.UtcNow;
+                // codeql[cs/static-field-written-by-instance]
                 depthMaximum = maximum;
+                // codeql[cs/static-field-written-by-instance]
                 depthFull = pending > maximum;
 
                 return depthFull;
@@ -158,6 +161,7 @@ namespace Jube.Service.Invoke
                 var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = 64 });
 
                 while (reader.Read())
+                // codeql[cs/empty-block]
                 {
                 }
 

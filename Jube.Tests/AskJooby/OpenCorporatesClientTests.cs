@@ -32,6 +32,7 @@ namespace Jube.Test.AskJooby
         {
             handler = new CapturingHandler(status, body);
 
+            // codeql[cs/local-not-disposed]
             return new OpenCorporatesClient(new HttpClient(handler), Endpoint, "test-key");
         }
 
@@ -310,6 +311,7 @@ namespace Jube.Test.AskJooby
             {
                 LastRequest = request;
 
+                // codeql[cs/local-not-disposed]
                 return Task.FromResult(new HttpResponseMessage(status)
                 {
                     Content = new StringContent(body, Encoding.UTF8, "application/json")

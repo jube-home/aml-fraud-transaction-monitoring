@@ -166,6 +166,7 @@ namespace Jube.Data.Repository
         {
             EntityAnalysisModelOverride existing;
 
+            // codeql[cs/missed-ternary-operator]
             if (model.Id != 0)
             {
                 existing = await dbContext.EntityAnalysisModelOverride

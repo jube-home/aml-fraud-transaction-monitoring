@@ -91,6 +91,7 @@ namespace Jube.Dictionary
         {
             dict.Clear();
             while (lruQueue.TryDequeue(out _))
+            // codeql[cs/empty-block]
             {
             }
 
@@ -138,6 +139,7 @@ namespace Jube.Dictionary
             Interlocked.Increment(ref remove);
 
             // ReSharper disable once RedundantAssignment
+            // codeql[cs/useless-assignment-to-local]
             entry = null; //This is important to make sure the GC identifies it.
             EvictIfNeeded();
 

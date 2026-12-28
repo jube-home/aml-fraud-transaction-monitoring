@@ -111,6 +111,7 @@ namespace Jube.Analytics.Categorical
                 {
                     result = result.Normalize(NormalizationForm.FormKC);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (ArgumentException)
                 {
                 }

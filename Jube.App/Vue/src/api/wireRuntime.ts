@@ -22,6 +22,7 @@ export function setOwn(target: Record<string, unknown>, key: string, value: unkn
       configurable: true,
     })
   } else {
+    // codeql[js/remote-property-injection]
     target[key] = value
   }
 }

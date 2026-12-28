@@ -55,6 +55,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         .WaitAsync("SanctionsTask", context.Services.TaskCoordinator.CancellationToken)
                         .ConfigureAwait(false);
 
+                    // codeql[cs/missed-using-statement]
                     var run = job.Start();
 
                     try
@@ -78,6 +79,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             await LoadSanctionsFromFilesAsync(context, dbContext).ConfigureAwait(false);
                             await RunRescreenAsync(context, dbContext).ConfigureAwait(false);
                             context.Sanctions.SanctionsLoadedForStartup = true;
+                            // codeql[cs/dispose-not-called-on-throw]
                             run.Dispose();
 
                             try
@@ -228,6 +230,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 await LoadSanctionsStopTokensAsync(context, dbContext).ConfigureAwait(false);
                 await LoadSanctionsEntriesAsync(context, dbContext).ConfigureAwait(false);
                 await RunRescreenAsync(context, dbContext).ConfigureAwait(false);
+                // codeql[cs/static-field-written-by-instance]
                 Interlocked.Increment(ref lightRefreshCount);
 
                 if (context.Services.Log.IsInfoEnabled)

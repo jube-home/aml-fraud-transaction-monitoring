@@ -619,6 +619,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             for (var i = 0; i < values.Length; i++)
             {
+                // codeql[cs/simplifiable-boolean-expression]
                 if (!(values[i] > 0) || double.IsInfinity(values[i]))
                 {
                     throw new ArgumentException(

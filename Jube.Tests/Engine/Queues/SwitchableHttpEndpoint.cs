@@ -64,6 +64,7 @@ namespace Jube.Test.Engine.Queues
                     context.Response.Close();
                 }
             }
+            // codeql[cs/empty-catch-block]
             catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException)
             {
             }

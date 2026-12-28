@@ -59,6 +59,7 @@ namespace Jube.BackgroundJobs.PlatformHold
                     $"{component}: the drain on stop was skipped because the platform is held and the store may be away. What is in memory is lost.");
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }

@@ -64,6 +64,7 @@ namespace Jube.Engine.Exhaustive
                 {
                     await PlatformHoldGate.WaitAsync("ExhaustiveTrainingTask", token).ConfigureAwait(false);
 
+                    // codeql[cs/missed-using-statement]
                     var jobRun = job.Start();
 
                     try
@@ -137,6 +138,7 @@ namespace Jube.Engine.Exhaustive
                                 await dbContext.DisposeAsync().ConfigureAwait(false);
                             }
 
+                            // codeql[cs/dispose-not-called-on-throw]
                             jobRun.Dispose();
 
                             await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)

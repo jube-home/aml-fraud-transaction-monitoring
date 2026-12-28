@@ -138,6 +138,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             await context.Services.CacheService.CachePayloadRepository.DeleteByReferenceDatePreferReplicaAsync(
                 model.Instance.TenantRegistryId, model.Instance.Guid,
+                // codeql[cs/dereferenced-value-may-be-null]
                 thresholdReferenceDatePayload.Value, limit,
                 context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 

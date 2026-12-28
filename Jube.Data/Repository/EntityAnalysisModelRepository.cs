@@ -72,6 +72,7 @@ namespace Jube.Data.Repository
                 {
                     Id = s.Id,
                     Guid = s.Guid,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     TenantRegistryId = (int)s.TenantRegistryId,
                     Active = s.Active == 1,
                     Deleted = s.Deleted == 1

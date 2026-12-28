@@ -460,6 +460,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
             List<JournalLane> requested =
             [
                 new(existing.CaseKey ?? string.Empty, existing.CaseKeyValue ?? string.Empty),
+                // codeql[cs/constant-condition]
                 .. lanes ?? []
             ];
 

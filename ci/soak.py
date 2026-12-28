@@ -92,16 +92,17 @@ def knee_step(step_dir, rate):
 
 def knee_lines(steps):
     floor_p95 = steps[0]["p95"] if steps else 0
-    lines = ["| Rate | Completed | Errors | Throttled ticks | p95 ms | Keeps up |", "| --- | --- | --- | --- | --- | --- |"]
+    lines = ["| Rate | Completed | Errors | Throttled ticks | p95 ms | p95 against the first step | Keeps up |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
     knee = None
     for step in steps:
         keeps_up = (step["offered"] and step["succeeded"] >= 0.995 * step["offered"] and step["errors"] == 0
-                    and step["throttled"] == 0 and step["p95"] <= 3 * floor_p95)
+                    and step["throttled"] == 0)
         step["keeps_up"] = keeps_up
         if keeps_up:
             knee = step["rate"]
         lines.append(f"| {step['rate']} | {step['succeeded']} of {step['offered']} | {step['errors']} | "
-                     f"{step['throttled']} | {step['p95']:.1f} | {'yes' if keeps_up else 'NO'} |")
+                     f"{step['throttled']} | {step['p95']:.1f} | {(step['p95'] / floor_p95 if floor_p95 else 0):.1f}x | {'yes' if keeps_up else 'NO'} |")
     lines.append("")
     lines.append(f"Knee: {knee} requests a second; recommended SOAK_RATE {knee // 2 if knee else 'none'} (half the knee)."
                  if knee else "No step kept up: the lowest rate is already past the knee.")

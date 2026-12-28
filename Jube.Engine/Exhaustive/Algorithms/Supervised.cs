@@ -411,7 +411,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
                 complexity += layer.Neurons.Length;
             }
 
-            layersString += layersBuilder.ToString();
+            layersString += layersBuilder;
 
             layersString += $". The topology complexity is {complexity}.";
 

@@ -203,6 +203,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                     int.Parse(context.Services.DynamicEnvironment.AppSettings(
                                         "TtlCounterAdministrationMaxConcurrency"));
 
+                                // codeql[cs/local-not-disposed]
                                 var concurrencyLimiter = new SemaphoreSlim(maxConcurrency, maxConcurrency);
 
                                 var cacheTtlCounterEntryRemovalBatchEntryList =

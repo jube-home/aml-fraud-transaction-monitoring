@@ -49,7 +49,9 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstanceVariableVarianceQuery
                 .Select(s => new GetExhaustiveSearchInstanceVariableVarianceQueryDto
                 {
                     Name = s.TestExhaustiveSearchInstanceVariable.Name,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     Correlation = (double)s.Correlation,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     CorrelationAbsRank = (int)s.CorrelationAbsRank
                 }).ToListAsync(token);
         }

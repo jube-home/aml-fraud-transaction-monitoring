@@ -70,6 +70,7 @@ namespace Jube.App.Code.ProcessEngine
                 RequestTimeout = TimeSpan.FromSeconds(timeoutSeconds)
             };
 
+            // codeql[cs/local-not-disposed]
             var handler = new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,
@@ -78,6 +79,7 @@ namespace Jube.App.Code.ProcessEngine
                 ConnectTimeout = TimeSpan.FromSeconds(10)
             };
 
+            // codeql[cs/local-not-disposed]
             var client = new FluxnovaClient(new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan },
                 options, TimeProvider.System);
 

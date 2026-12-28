@@ -1021,6 +1021,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
                     independent.Add(c);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (ArgumentException)
                 {
                 }

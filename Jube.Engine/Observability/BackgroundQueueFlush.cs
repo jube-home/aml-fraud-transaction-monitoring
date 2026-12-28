@@ -153,6 +153,7 @@ namespace Jube.Engine.Observability
 
             foreach (var queue in AmqpQueueNames)
             {
+                // codeql[cs/missed-using-statement]
                 IModel channel = null;
 
                 try

@@ -140,6 +140,7 @@ namespace Jube.Test.App.Wire
         {
             var key = RandomNumberGenerator.GetBytes(WireCipher.KeySize);
             var stamp = time.Now.ToUnixTimeMilliseconds().ToString();
+            // codeql[cs/local-not-disposed]
             var request = new HttpRequestMessage(HttpMethod.Get, path);
             request.Headers.Add(WireMediaType.KeyHeader,
                 Convert.ToBase64String(serverKey.Encrypt(key, RSAEncryptionPadding.OaepSHA256)));

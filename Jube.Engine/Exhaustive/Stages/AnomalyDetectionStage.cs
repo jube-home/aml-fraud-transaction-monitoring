@@ -127,6 +127,7 @@ namespace Jube.Engine.Exhaustive.Stages
                     {
                         Parameters = parameters with
                         {
+                            // codeql[cs/constant-condition]
                             Auto = (parameters.Auto ?? new AutoOptions()) with { TimeBudgetSeconds = budget }
                         }
                     };

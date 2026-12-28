@@ -106,6 +106,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     await BeatAsync().ConfigureAwait(false);
                 } while (await timer.WaitForNextTickAsync(stop.Token).ConfigureAwait(false));
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
             }
@@ -137,6 +138,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 run.Items(1);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
             }

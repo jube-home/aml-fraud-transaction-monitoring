@@ -139,6 +139,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     b = Parameter(p, 1, 0);
 
                     return x => a * Math.Abs(x - b) + c;
+                // codeql[cs/constant-condition]
                 case NumericsUnivariateFunction.Polynomial:
                 default:
                     throw new ArgumentException($"Unknown function family {function}.", nameof(function));

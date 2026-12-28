@@ -101,6 +101,7 @@ namespace Jube.Test.Service.ModelScaffolding
             Receiver(
                 int port, int status)
         {
+            // codeql[cs/local-not-disposed]
             var listener = new HttpListener();
             listener.Prefixes.Add($"http://127.0.0.1:{port}/");
             listener.Start();

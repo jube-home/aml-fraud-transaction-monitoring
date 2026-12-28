@@ -32,6 +32,7 @@ namespace Jube.Test.Svirfd.Library
         public async Task ADownloadThatFailsToDecodeLeavesNoFileInTheCacheAsync()
         {
             var cache = Directory.CreateTempSubdirectory("svirfd-download");
+            // codeql[cs/local-not-disposed]
             var handler = new StubSvirfdHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new ByteArrayContent([0x93, 0xd4])

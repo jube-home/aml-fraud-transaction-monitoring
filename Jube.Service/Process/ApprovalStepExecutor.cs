@@ -120,6 +120,7 @@ namespace Jube.Service.Process
                             .ApproveViaProcessAsync(kind, (int)entity, (int)version, Note, token)
                             .ConfigureAwait(false);
                     }
+                    // codeql[cs/empty-catch-block]
                     catch (ApprovalRefusedException ex) when (AlreadyDone(ex))
                     {
                     }

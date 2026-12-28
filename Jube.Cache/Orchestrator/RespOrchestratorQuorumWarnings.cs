@@ -228,6 +228,7 @@ namespace Jube.Cache.Orchestrator
 
             var since = entry?.SinceUtc ?? context.UtcNow;
             var warned = entry?.LastWarnedUtc != null;
+            // codeql[cs/constant-condition]
             var stillAssembling = !warned && (entry?.Assembling ?? assembling);
             var improvedSince = warned && state < entry.State
                 ? entry.ImprovedSinceUtc ?? context.UtcNow

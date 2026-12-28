@@ -446,6 +446,7 @@ namespace Jube.Process.Fluxnova
                     $"process-instance/{Uri.EscapeDataString(processInstanceId)}?skipCustomListeners=true&skipIoMappings=true",
                     null, token).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (ProcessEngineNotFoundException)
             {
             }
@@ -504,6 +505,7 @@ namespace Jube.Process.Fluxnova
                         .ConfigureAwait(false);
                     erased++;
                 }
+                // codeql[cs/empty-catch-block]
                 catch (ProcessEngineNotFoundException)
                 {
                 }
@@ -585,6 +587,7 @@ namespace Jube.Process.Fluxnova
                         new JObject { ["historicDecisionInstanceIds"] = new JArray(decisionInstanceId) }, token)
                     .ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (ProcessEngineNotFoundException)
             {
             }

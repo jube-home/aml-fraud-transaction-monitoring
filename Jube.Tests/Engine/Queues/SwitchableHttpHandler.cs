@@ -44,6 +44,7 @@ namespace Jube.Test.Engine.Queues
 
             Delivered++;
 
+            // codeql[cs/local-not-disposed]
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
         }
     }

@@ -182,6 +182,7 @@ namespace Jube.Test.AskJooby
 
             await foreach (var _ in client.GetStreamingResponseAsync(
                                [new ChatMessage(ChatRole.User, "hello")]))
+            // codeql[cs/empty-block]
             {
             }
 

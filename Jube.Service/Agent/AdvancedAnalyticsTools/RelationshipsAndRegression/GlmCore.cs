@@ -74,7 +74,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         throw new ArgumentException(
                             $"{outputsName}[{i}] is {y[i]}; the Binomial family here needs 0/1 outcomes. Expand grouped counts into one row per case.",
                             outputsName);
+                    // codeql[cs/simplifiable-boolean-expression]
                     case GlmFamily.Gamma when !(y[i] > 0):
+                    // codeql[cs/simplifiable-boolean-expression]
                     case GlmFamily.InverseGaussian when !(y[i] > 0):
                         throw new ArgumentException(
                             $"{outputsName}[{i}] is {y[i]}; the {family} family needs strictly positive outcomes.",
@@ -136,6 +138,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         v = Math.Max(v, 1e-12);
                     }
 
+                    // codeql[cs/simplifiable-boolean-expression]
                     if (!(Math.Abs(d) > 0) || !(v > 0) || double.IsNaN(d) || double.IsNaN(v))
                     {
                         if (iteration > 1)
@@ -427,6 +430,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     return sum;
                 case GlmFamily.Gamma:
                 {
+                    // codeql[cs/simplifiable-boolean-expression]
                     if (!(phi > 0))
                     {
                         return double.NaN;
@@ -445,6 +449,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 case GlmFamily.InverseGaussian:
                 default:
                 {
+                    // codeql[cs/simplifiable-boolean-expression]
                     if (!(phi > 0))
                     {
                         return double.NaN;

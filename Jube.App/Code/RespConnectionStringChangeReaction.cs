@@ -104,6 +104,7 @@ namespace Jube.App.Code
                 log.Error(
                     $"The RESP connection string change could not be applied after {maxAttempts} attempts; the platform keeps running on the previous RESP server.");
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException)
             {
             }

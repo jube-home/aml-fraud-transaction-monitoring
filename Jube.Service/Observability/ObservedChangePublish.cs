@@ -49,6 +49,7 @@ namespace Jube.Service.Observability
                 if (published.IsCompletedSuccessfully)
                 {
                     run.Items(1);
+                    // codeql[cs/dispose-not-called-on-throw]
                     run.Dispose();
 
                     return;

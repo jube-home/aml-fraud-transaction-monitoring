@@ -29,6 +29,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorToolCallQuery
                 .Select(s => new AskJoobyRunMonitorTurnToolCallDto
                 {
                     Id = s.Id,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     RunId = (int)s.AskJoobyRunId,
                     ToolName = s.ToolName,
                     Arguments = s.Arguments,

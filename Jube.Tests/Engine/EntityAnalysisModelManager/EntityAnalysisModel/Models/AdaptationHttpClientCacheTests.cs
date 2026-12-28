@@ -76,6 +76,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task RetiringAClientDoesNotCutShortAnInFlightRequestAsync()
         {
+            // codeql[cs/missed-using-statement]
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
 

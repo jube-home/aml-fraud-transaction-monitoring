@@ -62,6 +62,7 @@ namespace Jube.Test.Audit.Platform.EntityApproval
             var failures = new List<string>();
             var checkedCases = 0;
 
+            // codeql[cs/misleading-indentation]
             foreach (var required in new[] { 1, 2 })
             foreach (var first in shapes)
             foreach (var second in shapes)

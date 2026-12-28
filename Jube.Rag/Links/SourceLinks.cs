@@ -37,6 +37,7 @@ namespace Jube.Rag.Links
                     continue;
                 }
 
+                // codeql[cs/string-concatenation-in-loop]
                 sitePath = sitePath[..^ext.Length] + ".html";
                 break;
             }

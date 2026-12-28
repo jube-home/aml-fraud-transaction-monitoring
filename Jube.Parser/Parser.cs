@@ -1094,6 +1094,7 @@ namespace Jube.Parser
 
                 foreach (var t in tokens)
                 {
+                    // codeql[cs/stringbuilder-creation-in-loop]
                     var replaceBuilder = new StringBuilder();
                     var findString = string.Empty;
 
@@ -1478,6 +1479,7 @@ namespace Jube.Parser
                                 if (elements.Length > k + 1)
                                 {
                                     var member = string.Join(".", elements.Skip(k + 1));
+                                    // codeql[cs/string-concatenation-in-loop]
                                     findString = findString + "." + member;
 
                                     if (!GraphEntityMembers.IsMember(member))
@@ -1527,6 +1529,7 @@ namespace Jube.Parser
                                 if (elements.Length > k + 1)
                                 {
                                     var memberPath = string.Join(".", elements.Skip(k + 1));
+                                    // codeql[cs/string-concatenation-in-loop]
                                     findString = findString + "." + memberPath;
 
                                     if (!SvirfdMembers.IsMember(memberPath))

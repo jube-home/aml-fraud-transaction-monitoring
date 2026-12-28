@@ -51,6 +51,7 @@ namespace Jube.Rag.Building.Legacy
                         into[row.Hash] = RagHalfVector.Encode(vector);
                     }
                 }
+                // codeql[cs/empty-catch-block]
                 catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                 }

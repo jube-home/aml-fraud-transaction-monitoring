@@ -47,6 +47,7 @@ namespace Jube.Test.InboundQueue
                 channel.QueueDelete(queue);
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }
@@ -58,6 +59,7 @@ namespace Jube.Test.InboundQueue
                     connection.Dispose();
                 }
                 // ReSharper disable once EmptyGeneralCatchClause
+                // codeql[cs/empty-catch-block]
                 catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
                 }

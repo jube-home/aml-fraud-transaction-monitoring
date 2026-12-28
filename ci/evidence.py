@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the gate's evidence: what ran, what passed, and what ZAP found, as Markdown.
 
-  evidence.py <results dir> <zap dir> [<soak dir>] [<journeys dir>]
+  evidence.py <results dir> <zap dir> [<soak dir>] [<journeys dir>] [<codeql dir>]
 
 Reads the job results from NEEDS (the workflow's toJSON(needs)), every first-run.trx and retry-run.trx under the
 results directory, every report-<pass>.json and coverage-<pass>.json under the zap directory (what each pass tested, and every alert type with whether it is gating and whether accepted.json explains it), and the soak's summary.md. The output goes to the run's job summary,
@@ -20,6 +20,7 @@ NS = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
 results_dir, zap_dir = sys.argv[1:3]
 soak_dir = sys.argv[3] if len(sys.argv) > 3 else ""
 journeys_dir = sys.argv[4] if len(sys.argv) > 4 else ""
+codeql_dir = sys.argv[5] if len(sys.argv) > 5 else ""
 needs = json.loads(os.environ.get("NEEDS", "{}"))
 server = os.environ.get("GITHUB_SERVER_URL", "")
 repository = os.environ.get("GITHUB_REPOSITORY", "")
@@ -110,5 +111,26 @@ if journeys_summary and os.path.exists(journeys_summary):
     lines += ["## Journeys", "", open(journeys_summary).read().strip(), ""]
 elif journeys_dir:
     lines += ["## Journeys", "", "No journeys summary: the journeys did not run to their end in this gate.", ""]
+
+if codeql_dir:
+    reports = sorted(glob.glob(os.path.join(codeql_dir, "**", "*.sarif"), recursive=True))
+    if reports:
+        left, suppressed = 0, {}
+        for report in reports:
+            with open(report, encoding="utf-8") as handle:
+                left += sum(len(run.get("results") or []) for run in json.load(handle).get("runs", []))
+        for register in glob.glob(os.path.join(codeql_dir, "**", "suppressed.json"), recursive=True):
+            with open(register, encoding="utf-8") as handle:
+                for item in json.load(handle):
+                    suppressed[item["rule"]] = suppressed.get(item["rule"], 0) + 1
+        lines += ["## CodeQL", "",
+                  f"{left} finding(s) left after the filter and {sum(suppressed.values())} suppressed by a registered comment, "
+                  f"in {len(reports)} report(s); the SARIF and the suppressed list are the `codeql-*` artifacts of this run.", ""]
+        if suppressed:
+            lines += ["| Suppressed rule | Comments |", "| --- | --- |"]
+            lines += [f"| {rule} | {count} |" for rule, count in sorted(suppressed.items(), key=lambda kv: -kv[1])]
+            lines.append("")
+    else:
+        lines += ["## CodeQL", "", "No CodeQL results: the analysis did not run to its end in this gate.", ""]
 
 print("\n".join(lines))

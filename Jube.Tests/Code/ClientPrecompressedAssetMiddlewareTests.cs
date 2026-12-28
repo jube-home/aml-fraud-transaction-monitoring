@@ -88,6 +88,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
 
         await app.StartAsync();
 
+        // codeql[cs/local-not-disposed]
         var client = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.None })
         {
             BaseAddress = new Uri(app.Urls.First())

@@ -42,6 +42,7 @@ namespace Jube.Test.Audit.Platform.EntityApproval
 
             var tasks = ids.SelectMany(id =>
             {
+                // codeql[cs/local-not-disposed]
                 var barrier = new Barrier(2);
 
                 return new[] { Task.Run(() => ApproveAsync(id, barrier)), Task.Run(() => ApproveAsync(id, barrier)) };

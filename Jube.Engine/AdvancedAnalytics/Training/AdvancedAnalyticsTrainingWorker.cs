@@ -198,6 +198,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 await RecoverStaleAsync(true, token).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
             }
@@ -394,6 +395,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         private void TrackRun(GetNextAdvancedAnalyticsTrainingRunQueryDto run, CancellationToken shutdown)
         {
             var self = new Task[1];
+            // codeql[cs/missed-using-statement]
             var gate = new SemaphoreSlim(0, 1);
 
             self[0] = Task.Run(async () =>
@@ -1762,6 +1764,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     }
                 }
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException)
             {
             }

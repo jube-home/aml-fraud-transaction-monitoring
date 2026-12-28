@@ -179,6 +179,7 @@ namespace Jube.Service.Repository.AskJoobySetting
 
                 var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId,
                     definition.Key,
+                    // codeql[cs/constant-condition]
                     normalised, Note(request?.ChangeNote), AskJoobySettingAction.Set, null, request?.ExpectedVersion,
                     token).ConfigureAwait(false);
 

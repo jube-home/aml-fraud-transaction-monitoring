@@ -26,6 +26,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
     {
         extension(Context context)
         {
+            // codeql[cs/too-many-ref-parameters]
             public void KeepArchivedActivation(EntityAnalysisModelActivationRule rule,
                 ref double responseElevationHighWaterMark, ref int activationRuleCount,
                 ref int? prevailingActivationRuleId, ref string prevailingActivationRuleName)
@@ -106,6 +107,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 }
             }
 
+            // codeql[cs/too-many-ref-parameters]
             public void KeepArchivedActivationsOfRulesNoLongerActive(ref double responseElevationHighWaterMark,
                 ref int activationRuleCount,
                 ref int? prevailingActivationRuleId, ref string prevailingActivationRuleName)

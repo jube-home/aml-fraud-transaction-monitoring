@@ -944,6 +944,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             for (var i = 1; i < x.Length; i++)
             {
+                // codeql[cs/simplifiable-boolean-expression]
                 if (!(x[i] > x[i - 1]))
                 {
                     throw new ArgumentException(

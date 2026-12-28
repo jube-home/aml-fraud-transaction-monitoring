@@ -40,6 +40,7 @@ namespace Jube.Data.Repository
                             w.ReplayedDate == null);
 
             query = entityAnalysisModelGuid.HasValue
+                // codeql[cs/dereferenced-value-may-be-null]
                 ? query.Where(w => w.EntityAnalysisModelGuid == entityAnalysisModelGuid.Value)
                 : query.Where(w => w.EntityAnalysisModelGuid == null);
 
@@ -49,6 +50,7 @@ namespace Jube.Data.Repository
             }
 
             return query.OrderBy(o => o.CreatedDate).ThenBy(o => o.DeadLetterGuid)
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => s.DeadLetterGuid.Value)
                 .ToListAsync(token);
         }
@@ -57,6 +59,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.GetTable<RespMessageQueueDeadLetter>()
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Where(w => deadLetterGuids.Contains(w.DeadLetterGuid.Value))
                 .OrderBy(o => o.CreatedDate).ThenBy(o => o.DeadLetterGuid)
                 .ToListAsync(token);
@@ -66,6 +69,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.GetTable<RespMessageQueueDeadLetter>()
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Where(w => deadLetterGuids.Contains(w.DeadLetterGuid.Value) && w.ReplayedDate == null)
                 .Set(s => s.ReplayedDate, replayedDate)
                 .UpdateAsync(token);

@@ -84,6 +84,7 @@ namespace Jube.Data.Query.SearchProcessInstancesQuery
             filtered = running switch
             {
                 true => filtered.Where(w => w.StateId == RunningState),
+                // codeql[cs/constant-condition]
                 false => filtered.Where(w => w.StateId != RunningState),
                 _ => filtered
             };

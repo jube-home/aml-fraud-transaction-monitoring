@@ -336,6 +336,7 @@ namespace Jube.Test.Cache.Orchestrator
             var act = async () =>
             {
                 await foreach (var _ in client.WatchPrefixAsync("/p/", 0, CancellationToken.None))
+                // codeql[cs/empty-block]
                 {
                 }
             };
@@ -394,6 +395,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Fact]
         public async Task AWatchThatSaysNothingEndsAsStalledAsync()
         {
+            // codeql[cs/local-not-disposed]
             var handler = new FakeEtcdHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StreamContent(new StalledStream("{\"result\":{\"header\":{},\"created\":true}}\n"))
@@ -404,6 +406,7 @@ namespace Jube.Test.Cache.Orchestrator
             var act = async () =>
             {
                 await foreach (var _ in client.WatchPrefixAsync("/p/", 0, CancellationToken.None))
+                // codeql[cs/empty-block]
                 {
                 }
             };

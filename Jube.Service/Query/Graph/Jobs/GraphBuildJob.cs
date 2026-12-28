@@ -58,6 +58,7 @@ namespace Jube.Service.Query.Graph.Jobs
             }
 
             var current = await new ArchiveKeyRepository(dbContext).GetMaximumIdAsync(token).ConfigureAwait(false);
+            // codeql[cs/static-field-written-by-instance]
             var horizon = Interlocked.Exchange(ref tail, current);
 
             var tenants = await new GraphRegistryRepository(dbContext, 0)

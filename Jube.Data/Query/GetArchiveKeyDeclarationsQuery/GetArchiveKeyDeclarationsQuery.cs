@@ -31,6 +31,7 @@ namespace Jube.Data.Query.GetArchiveKeyDeclarationsQuery
             var live = dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
                 .Where(w => w.Deleted == 0 && w.HeartbeatDate > cutoff && w.TenantRegistryId != null
                             && w.Instance != null)
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => new { s.Instance, TenantRegistryId = (int)s.TenantRegistryId });
 
             return (from snapshot in dbContext.EntityAnalysisModelEngineSnapshot

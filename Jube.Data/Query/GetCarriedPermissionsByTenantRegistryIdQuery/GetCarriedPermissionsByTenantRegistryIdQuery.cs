@@ -31,6 +31,7 @@ namespace Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery
                           && rrp.Active == 1
                           && (rrp.Deleted == 0 || rrp.Deleted == null)
                           && rrp.PermissionSpecificationId != null
+                    // codeql[cs/dereferenced-value-may-be-null]
                     select (int)rrp.PermissionSpecificationId)
                 .ToListAsync(token).ConfigureAwait(false);
 

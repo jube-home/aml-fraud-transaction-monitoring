@@ -96,6 +96,7 @@ namespace Jube.Data.Repository
 
                     return model;
                 }
+                // codeql[cs/empty-catch-block]
                 catch (Exception ex) when (attempt < MaxSequenceAttempts && UniqueViolationCheck.Is(ex))
                 {
                 }

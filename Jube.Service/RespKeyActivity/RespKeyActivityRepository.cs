@@ -56,6 +56,7 @@ namespace Jube.Service.RespKeyActivity
                     var idleResult = await database.ExecuteAsync("OBJECT", "IDLETIME", key).ConfigureAwait(false);
                     idleTime = (long?)idleResult;
                 }
+                // codeql[cs/empty-catch-block]
                 catch (RedisServerException)
                 {
                 }
@@ -67,6 +68,7 @@ namespace Jube.Service.RespKeyActivity
                     var freqResult = await database.ExecuteAsync("OBJECT", "FREQ", key).ConfigureAwait(false);
                     frequency = (long?)freqResult;
                 }
+                // codeql[cs/empty-catch-block]
                 catch (RedisServerException)
                 {
                 }

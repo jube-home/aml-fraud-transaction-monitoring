@@ -108,6 +108,7 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
         {
             var bytes = Encoding.UTF8.GetBytes(csv);
 
+            // codeql[cs/local-not-disposed]
             return (new MemoryStream(bytes), bytes.Length);
         }
 
@@ -323,6 +324,7 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
                 .Be(0, "an upload is only queued; the import job reads it");
 
             while (await new SanctionEntryImportJob(fx.ConnectionString, TestLog.NoOp).RunNextAsync("test"))
+            // codeql[cs/empty-block]
             {
             }
 

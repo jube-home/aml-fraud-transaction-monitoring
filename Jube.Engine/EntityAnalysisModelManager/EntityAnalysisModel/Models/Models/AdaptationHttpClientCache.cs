@@ -113,6 +113,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
                 await Task.Delay(TimeSpan.FromMilliseconds(entry.Key.Timeout) + retirementMargin, shutdown.Token)
                     .ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException)
             {
             }

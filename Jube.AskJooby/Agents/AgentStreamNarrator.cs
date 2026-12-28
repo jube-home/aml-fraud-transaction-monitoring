@@ -509,6 +509,7 @@ namespace Jube.AskJooby.Agents
             {
                 payload = JsonSerializer.Deserialize<AskClarifyingQuestionPayload>(text);
             }
+            // codeql[cs/empty-catch-block]
             catch (JsonException)
             {
             }

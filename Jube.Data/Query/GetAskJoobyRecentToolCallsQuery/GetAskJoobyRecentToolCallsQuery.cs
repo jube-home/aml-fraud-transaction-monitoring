@@ -43,6 +43,7 @@ namespace Jube.Data.Query.GetAskJoobyRecentToolCallsQuery
                     ToolName = call.ToolName,
                     Arguments = call.Arguments,
                     ResultStart = call.Result == null ? null : call.Result.Substring(0, ResultStartLength),
+                    // codeql[cs/dereferenced-value-may-be-null]
                     CreatedDate = (DateTime)call.CreatedDate
                 }).ToListAsync(token);
         }

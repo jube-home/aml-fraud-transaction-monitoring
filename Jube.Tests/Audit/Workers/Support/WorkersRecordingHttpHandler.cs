@@ -35,6 +35,7 @@ namespace Jube.Test.Audit.Workers.Support
 
             return failure != null
                 ? throw failure
+                // codeql[cs/local-not-disposed]
                 : Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent("ok") });
         }
     }

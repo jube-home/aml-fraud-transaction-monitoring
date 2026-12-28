@@ -73,6 +73,7 @@ namespace Jube.Process.Fluxnova
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
             linked.CancelAfter(timeout);
 
+            // codeql[cs/missed-using-statement]
             HttpResponseMessage? response = null;
             string text;
             var completed = false;
@@ -137,6 +138,7 @@ namespace Jube.Process.Fluxnova
                 type = FluxnovaJson.Text(body, "type");
                 message = FluxnovaJson.Text(body, "message") ?? message;
             }
+            // codeql[cs/empty-catch-block]
             catch (JsonException)
             {
             }

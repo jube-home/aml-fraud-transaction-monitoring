@@ -98,6 +98,7 @@ namespace Jube.Test.Service.VersionHistory
             versions.Should().NotBeEmpty();
             versions.Should().OnlyContain(v => !v.ContainsKey("Password"));
             versions.SelectMany(v => v.Values).Should().NotContain("PASSWORD-HASH-MUST-NOT-LEAK");
+            // codeql[cs/inefficient-containskey]
             versions.Should().Contain(v => v.ContainsKey("Name") && (string?)v["Name"] == user.Name);
 
             await using var otherDb = fx.GetDbContext();

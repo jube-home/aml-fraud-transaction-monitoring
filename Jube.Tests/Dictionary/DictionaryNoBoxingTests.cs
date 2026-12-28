@@ -413,6 +413,7 @@ namespace Jube.Test.Dictionary
             dictionary.Add("A", 1);
             dictionary.Add("B", 2);
 
+            // codeql[cs/missed-using-statement]
             var enumerator = dictionary.GetEnumerator();
 
             try
@@ -507,6 +508,7 @@ namespace Jube.Test.Dictionary
             }
             finally
             {
+                // codeql[cs/missed-using-statement]
                 if (dictionary is IDisposable disposable)
                 {
                     disposable.Dispose();

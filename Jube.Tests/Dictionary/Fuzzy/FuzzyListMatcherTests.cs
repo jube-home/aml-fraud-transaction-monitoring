@@ -28,6 +28,7 @@ namespace Jube.Test.Dictionary.Fuzzy
 
         private static IEnumerable<string> Streamed(params string[] values)
         {
+            // codeql[cs/linq/useless-select]
             return values.Select(value => value);
         }
 

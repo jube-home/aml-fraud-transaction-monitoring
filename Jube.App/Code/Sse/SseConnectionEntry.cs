@@ -38,6 +38,7 @@ namespace Jube.App.Code.Sse
                 cancellationTokenSource.Cancel();
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (System.Exception exception) when (exception is not System.OutOfMemoryException)
             {
             }

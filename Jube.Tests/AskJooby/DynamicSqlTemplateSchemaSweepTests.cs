@@ -127,6 +127,7 @@ namespace Jube.Test.AskJooby
                     PostgresSqlValidator.AssertSelectOnly($"SELECT * FROM \"{table}\"", true);
                     unprotected.Add(table);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (InvalidOperationException)
                 {
                 }

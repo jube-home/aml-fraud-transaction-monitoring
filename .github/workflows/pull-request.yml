@@ -16,9 +16,9 @@
 #   journeys  a machine of its own: the Playwright stack suite walked through a browser against one running stack
 #   zap     one machine per pass, each with a stack of its own, each failing on any unexplained Medium or High alert
 #           and on any shortfall in what it was asked to attack
-#   codeql  the analysis is uploaded for the pull request and, with CODEQL_GATE set to enforce in the job, it fails on any alert GitHub
-#           holds open for it, so a false positive is dismissed in GitHub with its reason and stays dismissed; the default,
-#           report, lists the alerts and passes
+#   codeql  the filtered analysis is uploaded to code scanning, kept as an artifact and summarised in the evidence, and with the
+#           repository variable CODEQL_GATE set to enforce it fails on any finding no comment accounts for; the default, report,
+#           lists them and passes
 #
 # Proof: the gate job writes the evidence of every run (jobs, test counts per suite, ZAP alerts by risk) to the run's
 # summary page, which the README badge links to, and keeps it as the "evidence" artifact for 90 days.
@@ -29,7 +29,7 @@
 # Runner sizes, shard counts and the gate modes are the defaults written in this file (`vars.X || 'default'`); the defaults are the
 # configuration, and no repository variable is set. Runners are Sengi machines of 2, 4 or 8 vCPU, and no runner may be larger than
 # 8 vCPU: the first job fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger one
-# (ci/runner-cap.sh). The CodeQL gate is CODEQL_GATE (report|enforce) and CODEQL_FAIL_LEVEL (warning|error) in the CodeQL job below.
+# (ci/runner-cap.sh). The CodeQL gate is the repository variable CODEQL_GATE (report or enforce, report when unset), read by the CodeQL workflow.
 
 name: Gate
 
@@ -652,6 +652,14 @@ jobs:
           pattern: zap-report-*
           path: zap
 
+      - name: Collect the CodeQL results
+        if: needs.codeql.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: codeql-*
+          path: codeql
+
       - name: Collect the soak results
         if: needs.soak.result != 'skipped'
         continue-on-error: true
@@ -672,8 +680,8 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          mkdir -p results zap soak journeys .ci
-          python3 ci/evidence.py results zap soak journeys | tee .ci/evidence.md >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p results zap soak journeys codeql .ci
+          python3 ci/evidence.py results zap soak journeys codeql | tee .ci/evidence.md >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

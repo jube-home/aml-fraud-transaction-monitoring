@@ -64,6 +64,7 @@ namespace Jube.Service.UploadScan
 
                 if (!content.CanSeek)
                 {
+                    // codeql[cs/local-not-disposed]
                     var buffer = new MemoryStream();
                     await content.CopyToAsync(buffer, token).ConfigureAwait(false);
                     buffer.Position = 0;

@@ -135,6 +135,7 @@ namespace Jube.Test.RuleParser
 
             for (var i = 0; i < BuilderProfile.MaximumDepth; i++)
             {
+                // codeql[cs/string-concatenation-in-loop]
                 json = "{\"condition\":\"AND\",\"rules\":[" + json + "]}";
             }
 

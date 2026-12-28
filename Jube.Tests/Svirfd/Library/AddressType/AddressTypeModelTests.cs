@@ -196,6 +196,7 @@ namespace Jube.Test.Svirfd.Library.AddressType
             var (model, weak) = BuildAndDrop();
             for (var i = 0; i < 3; i++)
             {
+                // codeql[cs/call-to-gc]
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
             }

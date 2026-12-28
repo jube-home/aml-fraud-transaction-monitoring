@@ -65,7 +65,9 @@ namespace Jube.Data.Repository
                             && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null)
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => new EntityApprovalRow((int)s.EntityId, (int)s.EntityVersion,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     (EntityApprovalState)(int)s.StateId, s.CreatedUser, s.Note, s.ReturnedNote,
                     s.RequiredApprovals))
                 .ToListAsync(token);
@@ -82,7 +84,9 @@ namespace Jube.Data.Repository
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null
                             && chunk.Contains(w.EntityId.Value))
+                // codeql[cs/dereferenced-value-may-be-null]
                 .Select(s => new EntityApprovalRow((int)s.EntityId, (int)s.EntityVersion,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     (EntityApprovalState)(int)s.StateId, s.CreatedUser, s.Note, s.ReturnedNote,
                     s.RequiredApprovals))
                 .ToListAsync(token));

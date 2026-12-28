@@ -393,6 +393,7 @@ namespace Jube.Data.QueryBuilder
 
                     if (wanted.Count > 0 && target == BuilderTarget.RuleText)
                     {
+                        // codeql[cs/string-concatenation-in-loop]
                         message += " It may also name a " +
                                    string.Join(" or ", wanted.Select(w => w.ToString().ToLowerInvariant())) +
                                    " field, e.g. Payload.Amount.";

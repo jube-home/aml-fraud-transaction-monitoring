@@ -227,10 +227,12 @@ namespace Jube.Test.Service.Repository.CaseFile
         }
 
         private static UploadedFileContent NonEmptyFile(string name = "test.txt", string content = "hello") =>
+            // codeql[cs/local-not-disposed]
             new(new System.IO.MemoryStream(Encoding.UTF8.GetBytes(content)), name, "text/plain",
                 Encoding.UTF8.GetByteCount(content));
 
         private static UploadedFileContent EmptyFile(string name = "empty.txt") =>
+            // codeql[cs/local-not-disposed]
             new(new System.IO.MemoryStream(), name, "text/plain", 0);
 
         [Fact]

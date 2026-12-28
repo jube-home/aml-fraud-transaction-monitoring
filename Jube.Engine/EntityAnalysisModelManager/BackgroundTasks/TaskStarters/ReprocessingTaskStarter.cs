@@ -65,6 +65,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             context.Services.TaskCoordinator.CancellationToken)
                         .ConfigureAwait(false);
 
+                    // codeql[cs/missed-using-statement]
                     var run = job.Start();
 
                     try
@@ -120,6 +121,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                 run.Skipped();
                             }
 
+                            // codeql[cs/dispose-not-called-on-throw]
                             run.Dispose();
 
                             await JobWakeSignal.WaitAsync(JobWakeNames.Reprocessing, idleDelay,

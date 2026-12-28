@@ -1192,6 +1192,7 @@ namespace Jube.App
                     endpoint, apiKey);
 
                 services.AddSingleton<IRagReranker>(new BgeReranker(
+                    // codeql[cs/local-not-disposed]
                     new HttpClient(), rerankerEndpoint,
                     string.IsNullOrWhiteSpace(rerankerApiKey) ? apiKey : rerankerApiKey,
                     rerankerModel, log));
@@ -1408,18 +1409,21 @@ namespace Jube.App
             var tracingExporter = new DispatchTrackingExporter<Activity>(
                 new OtlpTraceExporter(BuildOtlpExporterOptions(backendEndpoint, "v1/traces")), "traces", log);
 
+            // codeql[cs/local-not-disposed]
             var tracingProcessor = new BatchActivityExportProcessor(tracingExporter, BatchMaxQueueSize,
                 BatchScheduledDelayMilliseconds, BatchExporterTimeoutMilliseconds);
 
             var metricExporter = new DispatchTrackingExporter<Metric>(
                 new OtlpMetricExporter(BuildOtlpExporterOptions(backendEndpoint, "v1/metrics")), "metrics", log);
 
+            // codeql[cs/local-not-disposed]
             var metricReader = new PeriodicExportingMetricReader(metricExporter, MetricExportIntervalMilliseconds,
                 OtlpExporterTimeoutMilliseconds);
 
             var logExporter = new DispatchTrackingExporter<LogRecord>(
                 new OtlpLogExporter(BuildOtlpExporterOptions(backendEndpoint, "v1/logs")), "logs", log);
 
+            // codeql[cs/local-not-disposed]
             var logProcessor = new BatchLogRecordExportProcessor(logExporter, BatchMaxQueueSize,
                 BatchScheduledDelayMilliseconds, BatchExporterTimeoutMilliseconds);
 
@@ -1474,6 +1478,7 @@ namespace Jube.App
 
             while (!token.IsCancellationRequested)
             {
+                // codeql[cs/missed-using-statement]
                 BackgroundJobRun run = null;
 
                 try
@@ -1531,6 +1536,7 @@ namespace Jube.App
 
             while (!token.IsCancellationRequested)
             {
+                // codeql[cs/missed-using-statement]
                 BackgroundJobRun run = null;
 
                 try

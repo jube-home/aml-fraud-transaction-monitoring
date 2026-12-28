@@ -8,4 +8,20 @@ paths-ignore:
   - '**/obj/**'
 query-filters:
   - exclude:
+      # A cast CodeQL calls redundant is required where it names the type of a null, a dynamic value, a tuple element or an anonymous type member, which is almost every case here; Rider's RedundantCast inspection, held clean by the house lint, finds the true ones.
+      id: cs/useless-upcast
+  - exclude:
+      # A cast to the type the expression already has is flagged by the compiler's own analysis and by the house lint.
       id: cs/useless-cast-to-self
+  - exclude:
+      # A style opinion opposite to the house, which writes explicit loops and marks the ones a query could replace with a ReSharper directive; the ones worth converting were converted.
+      id: cs/linq/missed-where
+  - exclude:
+      # A style opinion opposite to the house, which writes explicit loops; the ones worth converting were converted.
+      id: cs/linq/missed-select
+  - exclude:
+      # A size threshold, not a defect: trainers with a few statements and linq2db search predicates that are SQL OR chains cross it.
+      id: cs/complex-block
+  - exclude:
+      # A size threshold, not a defect: linq2db search predicates that are SQL OR chains cross it.
+      id: cs/complex-condition

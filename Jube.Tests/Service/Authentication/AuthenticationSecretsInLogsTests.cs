@@ -100,6 +100,7 @@ public sealed class AuthenticationSecretsInLogsTests(DatabaseFixture fx) : Authe
                 {
                     await LoginAsync(user.Name, Pw, d => d.Mfa = MfaCode, env: [MfaOn]);
                 }
+                // codeql[cs/empty-catch-block]
                 catch (InvalidOperationException)
                 {
                 }

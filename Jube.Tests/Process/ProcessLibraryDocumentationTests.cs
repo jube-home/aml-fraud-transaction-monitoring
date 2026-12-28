@@ -122,6 +122,7 @@ namespace Jube.Test.Process
 
                 if (Environment.GetEnvironmentVariable("JubeWriteProcessDocs") == "1")
                 {
+                    // codeql[cs/string-concatenation-in-loop]
                     guide = guide[..start] + expected + guide[end..];
                     changed = true;
 

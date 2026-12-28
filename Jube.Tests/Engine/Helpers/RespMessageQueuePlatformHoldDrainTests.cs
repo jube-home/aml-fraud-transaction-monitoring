@@ -122,6 +122,7 @@ namespace Jube.Test.Engine.Helpers
             {
                 await relay.WaitAsync(patience, CancellationToken.None);
             }
+            // codeql[cs/empty-catch-block]
             catch (OperationCanceledException)
             {
             }

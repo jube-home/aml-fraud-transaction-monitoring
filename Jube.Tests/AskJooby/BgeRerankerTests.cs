@@ -32,6 +32,7 @@ namespace Jube.Test.AskJooby
         private static BgeReranker Reranker(HttpStatusCode status, string body)
         {
             return new BgeReranker(
+                // codeql[cs/local-not-disposed]
                 new HttpClient(new StubHandler(status, body)), "https://reranker.test/v1/rerank",
                 "key", "bge-reranker-v2-m3", TestLog.NoOp);
         }
@@ -39,6 +40,7 @@ namespace Jube.Test.AskJooby
         private static BgeReranker Unreachable()
         {
             return new BgeReranker(
+                // codeql[cs/local-not-disposed]
                 new HttpClient(new ThrowingHandler()), "https://reranker.test/v1/rerank",
                 "key", "bge-reranker-v2-m3", TestLog.NoOp);
         }
@@ -171,6 +173,7 @@ namespace Jube.Test.AskJooby
             protected override Task<HttpResponseMessage> SendAsync(
                 HttpRequestMessage request, CancellationToken cancellationToken)
             {
+                // codeql[cs/local-not-disposed]
                 return Task.FromResult(new HttpResponseMessage(status)
                 {
                     Content = new StringContent(body, Encoding.UTF8, "application/json")

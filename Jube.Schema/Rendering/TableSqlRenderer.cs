@@ -139,6 +139,7 @@ namespace Jube.Schema.Rendering
             for (var block = 0; block < count; block++)
             {
                 var slice = relation.Columns.Skip(block * size).Take(size).ToList();
+                // codeql[cs/stringbuilder-creation-in-loop]
                 var builder = new StringBuilder();
                 var elements = slice.Select(c => (ColumnSqlRenderer.Definition(relation, c), c.Comment)).ToList();
 

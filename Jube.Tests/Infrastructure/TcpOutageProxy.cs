@@ -106,6 +106,7 @@ namespace Jube.Test.Infrastructure
                     server.GetStream().CopyToAsync(client.GetStream(), token)).ConfigureAwait(false);
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }

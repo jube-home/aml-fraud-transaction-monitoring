@@ -92,6 +92,7 @@ public sealed class SurfaceAccounts(DatabaseFixture fx)
                     w.UserAgent == Marker || (w.CreatedUser != null && w.CreatedUser.StartsWith(Prefix)))
                 .DeleteAsync();
         }
+        // codeql[cs/empty-catch-block]
         catch (Npgsql.PostgresException ex) when (ex.SqlState == "42P01")
         {
         }

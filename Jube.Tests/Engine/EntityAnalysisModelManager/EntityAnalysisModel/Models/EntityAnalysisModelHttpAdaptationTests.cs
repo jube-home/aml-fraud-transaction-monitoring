@@ -38,6 +38,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         private static async Task<(TcpListener Listener, string Url, Task<string> Request)> ServeAsync(
             Func<NetworkStream, Task> respond)
         {
+            // codeql[cs/local-not-disposed]
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -117,7 +118,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task RedirectIsNotFollowedAndIsRefusedAsync()
         {
-            var second = new TcpListener(IPAddress.Loopback, 0);
+            using var second = new TcpListener(IPAddress.Loopback, 0);
             second.Start();
             var secondPort = ((IPEndPoint)second.LocalEndpoint).Port;
 
@@ -136,7 +137,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             finally
             {
                 listener.Stop();
-                second.Dispose();
             }
         }
 
@@ -204,6 +204,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            // codeql[cs/dispose-not-called-on-throw]
             probe.Dispose();
 
             var adaptation = await NewContext()
@@ -292,6 +293,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task ARetryAfterATransientFailurePostsAgainInsteadOfReusingADisposedBodyAsync()
         {
+            // codeql[cs/missed-using-statement]
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -304,6 +306,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                     using var client = await listener.AcceptTcpClientAsync();
                     var stream = client.GetStream();
                     var buffer = new byte[8192];
+                    // codeql[cs/stringbuilder-creation-in-loop]
                     var received = new StringBuilder();
 
                     while (!received.ToString().Contains("\r\n\r\n"))
@@ -365,6 +368,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            // codeql[cs/dispose-not-called-on-throw]
             probe.Dispose();
 
             var resilience = new Jube.ResilientHttp.Models.HttpResilienceOptions

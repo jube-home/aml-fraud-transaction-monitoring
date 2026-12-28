@@ -120,6 +120,7 @@ namespace Jube.Test.Schema.Recording
 
                 client.Connect(IPAddress.Loopback, port);
             }
+            // codeql[cs/empty-catch-block]
             catch (SocketException)
             {
             }

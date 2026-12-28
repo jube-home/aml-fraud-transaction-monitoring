@@ -75,6 +75,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 {
                     results.Add(JObject.Parse(line));
                 }
+                // codeql[cs/empty-catch-block]
                 catch (Newtonsoft.Json.JsonException)
                 {
                 }

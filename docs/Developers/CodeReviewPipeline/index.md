@@ -274,11 +274,12 @@ Everything that continuous integration runs is run in full on the tree as it wil
 
 The two xUnit slices are those of the end-to-end workflow, which [Validation Patterns](../SoftwareValidations/index.md)
 describes, and the measures behind the last row are on [Supply Chain Assurance](../SupplyChain/index.md). CodeQL and the
-ZAP scan run in continuous integration on the pull request. With `CODEQL_GATE` set to `enforce` in the CodeQL job of `pull-request.yml`, CodeQL fails it on an alert of high severity or error
-level that GitHub holds open, and a demonstrated false positive is dismissed in GitHub with the reason
-`.github/codeql/accepted.json` records; with `report`, the default, the alerts are listed and the job passes. It runs the security and
-quality queries, leaving out `cs/useless-cast-to-self` (`.github/codeql/codeql-config.yml`), which is the bulk of the
-results in the vendored numerical code and would take a run over the 25,000 results that code scanning accepts, and fails on warnings too when `CODEQL_FAIL_LEVEL` in that job is `warning`.
+ZAP scan run in continuous integration on the pull request. CodeQL runs the security and quality queries together with
+`AlertSuppression.ql`, which reads a `// codeql[rule-id]` comment on the line above a finding. GitHub code scanning ignores the
+suppression a comment records, so `ci/codeql-filter.py` removes those results, together with the vendored `Accord.*` projects, the
+rules `.github/codeql/codeql-config.yml` excludes because they are wrong for this codebase. The tests are scanned like the product code. Each suppressing comment has its reason in `.github/codeql/accepted.json`. `.github/codeql/gate.py` fails the
+job on any finding left, on a comment with no register entry and on an entry whose comment is gone. The repository variable `CODEQL_GATE` decides
+whether that fails the job: `enforce` fails it, and `report`, the default, lists the findings and passes. Only the filtered result is uploaded to GitHub code scanning, from this job and on every push to `master`, so the alerts there are this job's and nothing else's, and an alert closes when a later analysis no longer holds it. The `codeql-*` artifacts of the run hold the same reports and the list of suppressed findings, and the evidence of the gate carries a CodeQL section with the counts.
 
 ### Supply chain audit
 

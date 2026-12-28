@@ -161,6 +161,7 @@ namespace Jube.CLI.RespMigration
             {
                 await to.KeyDeleteAsync(key).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (RedisException)
             {
             }

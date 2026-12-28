@@ -57,7 +57,9 @@ namespace Jube.Test.Service.RespSentinel
 
             client.LastError.Should().BeNull();
 
+            // codeql[cs/dispose-not-called-on-throw]
             client.Dispose();
+            // codeql[cs/dispose-not-called-on-throw]
             client.Dispose();
         }
     }

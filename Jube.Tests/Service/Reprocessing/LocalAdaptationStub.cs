@@ -58,6 +58,7 @@ namespace Jube.Test.Service.Reprocessing
                 await loop.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
             }
             // ReSharper disable once EmptyGeneralCatchClause
+            // codeql[cs/empty-catch-block]
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
             }

@@ -194,6 +194,7 @@ namespace Jube.Cache.Orchestrator.Etcd
             {
                 await gateway.RevokeLeaseAsync(leaseId, token).ConfigureAwait(false);
             }
+            // codeql[cs/empty-catch-block]
             catch (EtcdUnavailableException)
             {
             }

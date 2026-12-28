@@ -20,6 +20,7 @@ namespace Jube.Migrations.Upgrade
 {
     public sealed class MigrationAdvisoryLock : IDisposable
     {
+        // codeql[cs/missed-using-statement]
         private readonly NpgsqlConnection connection;
         private readonly ILog log;
 

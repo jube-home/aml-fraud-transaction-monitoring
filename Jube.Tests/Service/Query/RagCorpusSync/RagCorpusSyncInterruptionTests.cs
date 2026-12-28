@@ -118,6 +118,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
                 if (removedAny)
                 {
+                    // codeql[cs/inefficient-containskey]
                     corpus.Chunks.Should().OnlyContain(c => partial.ContainsKey(c.Hash) && partial[c.Hash].Deleted == 0,
                         "removals are the last step, so every insert is already in");
                     moved.Should().OnlyContain(m => partial[m.Hash].StartLine == m.Start,

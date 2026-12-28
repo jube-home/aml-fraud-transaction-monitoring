@@ -100,6 +100,7 @@ namespace Jube.Test.Convention
                 var text = negated ? raw[1..] : raw;
                 text = text.TrimEnd('/');
 
+                // codeql[cs/stringbuilder-creation-in-loop]
                 var expression = new System.Text.StringBuilder("^");
 
                 for (var i = 0; i < text.Length; i++)

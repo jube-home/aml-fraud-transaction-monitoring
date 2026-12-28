@@ -67,9 +67,13 @@ namespace Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariab
                 {
                     Id = v.Id,
                     Name = v.Name,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     VariableMean = (double)v.Mean,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     VariableStandardDeviation = (double)v.StandardDeviation,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     VariableMaximum = (double)v.Maximum,
+                    // codeql[cs/dereferenced-value-may-be-null]
                     VariableMinimum = (double)v.Minimum,
                     PrescriptionMean = ptv.Mean ?? 0,
                     PrescriptionStandardDeviation = ptv.StandardDeviation ?? 0,

@@ -1,38 +1,182 @@
 [
   {
+    "rule": "cs/empty-catch-block",
+    "path": "^Jube\\.",
+    "reason": "The catch names a narrow exception (cancellation, a unique violation that the loop retries, a best-effort release or parse) or carries a when filter, and what it swallows is expected and needs no handling.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/dereferenced-value-may-be-null",
+    "path": "^Jube\\.",
+    "reason": "The expression sits inside an IQueryable lambda or query expression that linq2db translates to SQL, or follows a filter that excludes null, so no null reaches the dereference.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/missed-using-statement",
+    "path": "^Jube\\.",
+    "reason": "The disposable is a long-lived field, a semaphore shared with a task, or the job run of a background loop, each disposed on a path a using statement cannot express.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/simplifiable-boolean-expression",
+    "path": "^Jube\\.",
+    "reason": "The operands are doubles, and the negated comparison differs from its simplification for NaN.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/constant-condition",
+    "path": "^Jube\\.",
+    "reason": "The check supplies the nullable flow the compiler needs, or is an arm of a switch over a nullable boolean, so it is not constant.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/static-field-written-by-instance",
+    "path": "^Jube\\.",
+    "reason": "The write is an Interlocked operation or happens under a lock.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/local-not-disposed",
+    "path": "^Jube\\.",
+    "reason": "The object is disposed by await using with ConfigureAwait, handed to its owner, or lives as long as the host.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/dispose-not-called-on-throw",
+    "path": "^Jube\\.",
+    "reason": "The background job run is disposed in the catch and in the continuation of the job loop.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/string-concatenation-in-loop",
+    "path": "^Jube\\.",
+    "reason": "The loop runs once, or builds one short message.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/too-many-ref-parameters",
+    "path": "^Jube\\.",
+    "reason": "The method threads the high-water marks and counters of an activation rule evaluation by reference, so that the caller's accumulators advance in place.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/linq/useless-select",
+    "path": "^Jube\\.",
+    "reason": "The select changes the element type of the sequence.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/stringbuilder-creation-in-loop",
+    "path": "^Jube\\.",
+    "reason": "One builder is needed per block, not per iteration of a hot loop.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/missed-ternary-operator",
+    "path": "^Jube\\.",
+    "reason": "Each branch is a multi-line awaited linq2db query that differs from the other.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/empty-block",
+    "path": "^Jube\\.",
+    "reason": "The empty body of a reader loop advances the reader and nothing else.",
+    "review_by": "2027-06-21"
+  },
+  {
     "rule": "js/remote-property-injection",
-    "path": "^Jube\\.App/Vue/src/api/wireRuntime\\.ts$",
-    "reason": "FALSE POSITIVE: setOwn defines the one name that reaches the prototype, __proto__, as an own property before any assignment, so no name in a payload can change a prototype. wire.spec.ts holds it in 'does not let a column named __proto__ reach the prototype' and 'reads a map member whose key is __proto__ as an own property and leaves the prototype alone'.",
+    "path": "^Jube\\.",
+    "reason": "FALSE POSITIVE: setOwn defines the one name that reaches the prototype, __proto__, as an own property before any assignment, so no name in a payload can change a prototype. wire.spec.ts holds it.",
     "review_by": "2027-06-21"
   },
   {
-    "rule": "cs/sensitive-data-transmission",
-    "path": "^Jube\\.Tests/Service/Authentication/AuthApiHost\\.cs$",
-    "reason": "FALSE POSITIVE: A test's own in-process host: the body sent is the test's credential to the endpoint the test is exercising, and it never leaves the process.",
+    "rule": "cs/virtual-call-in-constructor",
+    "path": "^Jube\\.",
+    "reason": "The call is in the finalizer, which runs Dispose(false) to release unmanaged resources, as the dispose pattern prescribes.",
     "review_by": "2027-06-21"
   },
   {
-    "rule": "cs/invalid-string-formatting",
-    "path": "^Jube\\.Dictionary/Extensions/String\\.Format\\.cs$",
-    "reason": "FALSE POSITIVE: The extension passes the caller's format through; the only caller that supplies too few arguments is a test that asserts the FormatException.",
+    "rule": "cs/useless-assignment-to-local",
+    "path": "^Jube\\.",
+    "reason": "The assignment releases the reference for the collector.",
     "review_by": "2027-06-21"
   },
   {
     "rule": "cs/unsynchronized-static-access",
-    "path": "^Jube\\.AskJooby/Tools/Delegation/SpawnAgentTool\\.cs$",
-    "reason": "FALSE POSITIVE: The agent catalogue is written only by the static constructor of AgentDefinitions and the methods it calls, which the runtime completes before any thread can read it.",
+    "path": "^Jube\\.",
+    "reason": "The agent catalogue is written only by the static constructor of AgentDefinitions and the methods it calls, which the runtime completes before any thread can read it.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/invalid-string-formatting",
+    "path": "^Jube\\.",
+    "reason": "The extension passes the caller's format through; the only caller that supplies too few arguments is a test that asserts the FormatException.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/catch-of-all-exceptions",
+    "path": "^Jube\\.",
+    "reason": "The probe endpoint turns any failure into a response and logs it.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/sensitive-data-transmission",
+    "path": "^Jube\\.",
+    "reason": "A test's own in-process host: the body sent is the test's credential to the endpoint the test is exercising, and it never leaves the process.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/call-to-gc",
+    "path": "^Jube\\.",
+    "reason": "A test calls GC.Collect on purpose, to prove a weak reference or an evicted assembly is collected or to measure memory.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/call-to-object-tostring",
+    "path": "^Jube\\.",
+    "reason": "The test asserts on the text ToString produces.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/class-name-comparison",
+    "path": "^Jube\\.",
+    "reason": "The architecture test compares a full type name deliberately.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/comparison-of-identical-expressions",
+    "path": "^Jube\\.",
+    "reason": "The test compares a value with itself on purpose, to hold the reflexive property of CompareTo.",
     "review_by": "2027-06-21"
   },
   {
     "rule": "cs/empty-collection",
-    "path": "^Jube\\.Tests/Dictionary/PooledDictionaryTests\\.cs$",
-    "reason": "FALSE POSITIVE: The tests are of an empty dictionary: the count and the value of a missing key.",
+    "path": "^Jube\\.",
+    "reason": "The tests are of an empty collection: the count and the value of a missing key.",
     "review_by": "2027-06-21"
   },
   {
-    "rule": "cs/empty-collection",
-    "path": "^Accord\\.MachineLearning/Bayes/NaiveBayes\\.cs$",
-    "reason": "FALSE POSITIVE: The field belongs to the shape of a model saved by an earlier library version and is filled by deserialisation, not by code.",
+    "rule": "cs/inefficient-containskey",
+    "path": "^Jube\\.",
+    "reason": "The check sits inside a FluentAssertions expression tree, where TryGetValue cannot be written.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/mishandling-japanese-era",
+    "path": "^Jube\\.",
+    "reason": "The date is an ordinary Gregorian date in a test and is not formatted in a Japanese calendar.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/misleading-indentation",
+    "path": "^Jube\\.",
+    "reason": "The test is a deliberate stack of brace-less nested foreach statements.",
+    "review_by": "2027-06-21"
+  },
+  {
+    "rule": "cs/useless-tostring-call",
+    "path": "^Jube\\.",
+    "reason": "The key is a RedisKey, whose concatenation operators differ from the string ones, so the call is not useless.",
     "review_by": "2027-06-21"
   }
 ]

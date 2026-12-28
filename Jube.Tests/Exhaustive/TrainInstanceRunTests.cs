@@ -94,7 +94,9 @@ namespace Jube.Test.Exhaustive
                         Deleted = 0
                     });
 
+                // codeql[cs/static-field-written-by-instance]
                 sharedModelId = model.Id;
+                // codeql[cs/static-field-written-by-instance]
                 sharedTenantId = model.TenantRegistryId!.Value;
 
                 return model.Id;

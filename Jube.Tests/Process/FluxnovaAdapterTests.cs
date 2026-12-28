@@ -51,6 +51,7 @@ namespace Jube.Test.Process
                 AuthenticationBackoff = TimeSpan.FromSeconds(60)
             };
 
+            // codeql[cs/local-not-disposed]
             var client = new FluxnovaClient(new HttpClient(handler), options, clock);
 
             return (new FluxnovaProcessEngine(client, new ProcessTenantMapper()),

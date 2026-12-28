@@ -254,6 +254,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                         gain += leftWy[o] * leftWy[o] / leftW + rightWy * rightWy / rightW;
                     }
 
+                    // codeql[cs/simplifiable-boolean-expression]
                     if (!(gain > bestGain))
                     {
                         continue;
@@ -326,6 +327,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var right = idx.Where(i => x[i][node.Feature] > node.Threshold).ToArray();
             var subtreeError = Prune(node.Left!, left, x, y, outputs) + Prune(node.Right!, right, x, y, outputs);
 
+            // codeql[cs/simplifiable-boolean-expression]
             if (!(leafError <= subtreeError))
             {
                 return subtreeError;

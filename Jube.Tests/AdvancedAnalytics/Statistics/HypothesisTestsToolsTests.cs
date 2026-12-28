@@ -2179,6 +2179,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                         var interpretation = explanation?.GetValue(result) as string ?? string.Empty;
                         interpretation.Should().NotBeNullOrWhiteSpace($"{descriptor.ToolName} must explain its result");
                     }
+                    // codeql[cs/empty-catch-block]
                     catch (TargetInvocationException exception) when (exception.InnerException is ArgumentException)
                     {
                     }
