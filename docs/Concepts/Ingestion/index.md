@@ -22,6 +22,9 @@ transaction whenever no engine node happened to be listening. For callers that c
 queue is the default way in, for the reason that it needs nothing beyond the database that Jube already has, while
 RabbitMQ is fully supported for sites that already run it.
 
+To see the first of these as HTTP, and to try it against a model without installing anything, use the model's
+[Test request](../../Configuration/Models/TestRequest/index.html).
+
 ## Where it lives
 
 The inbound queue is the only one of the three ways to have a screen of its own. Navigate through the menu to
@@ -77,7 +80,7 @@ from the queue upon the model responding.
 
 ## The inbound queue
 
-The caller needs the same access as for the live route, that being an API key whose role is allowed on the model. The
+The caller needs the same access as for the live route, that being a user whose role is allocated to the model, authenticated by API key or by a sign in. The
 body must be JSON and within `MaxInvokeControllerRequestBytes`. The replies are as follows:
 
 | Reply | Meaning                                                                                                   |
@@ -181,7 +184,7 @@ transaction to the API or the inbound queue, or publishes it to RabbitMQ, and a 
 
 ## Permissions and security
 
-Sending a transaction, by either of the HTTP routes, requires an API key whose role is allowed on the model, and is
+Sending a transaction, by either of the HTTP routes, requires a user whose role is allocated to the model, authenticated by API key or by a sign in, and is
 refused with 403 otherwise. Observing the queue, and requeueing or deleting a dead row, requires permission 6, Read
 Write Model, and requeue and delete need the antiforgery token for cookie sessions. Requeue and delete are written to
 the audit log, and a dead row belonging to another tenant behaves like a missing one.

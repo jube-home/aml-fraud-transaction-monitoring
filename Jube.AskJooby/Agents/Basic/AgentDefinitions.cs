@@ -194,7 +194,8 @@ namespace Jube.AskJooby.Agents.Basic
             return
             [
                 new AgentToolDefinition(
-                    AIFunctionFactory.Create(search.SearchRag), [AskJoobyPermissions.Access], ToolResultProvenance.PreScreened),
+                    AIFunctionFactory.Create(search.SearchRag), [AskJoobyPermissions.Access],
+                    ToolResultProvenance.PreScreened),
                 new AgentToolDefinition(
                     AIFunctionFactory.Create(DiffTool.DiffText), [], ToolResultProvenance.PlatformGenerated)
             ];
@@ -207,7 +208,8 @@ namespace Jube.AskJooby.Agents.Basic
                 .. BasicResearchTools(args),
                 .. WebSearchTools(args),
                 new AgentToolDefinition(
-                    AIFunctionFactory.Create(AskClarifyingQuestionTool.AskClarifyingQuestion), [], ToolResultProvenance.PlatformGenerated)
+                    AIFunctionFactory.Create(AskClarifyingQuestionTool.AskClarifyingQuestion), [],
+                    ToolResultProvenance.PlatformGenerated)
             ];
         }
 
@@ -232,7 +234,8 @@ namespace Jube.AskJooby.Agents.Basic
             return
             [
                 new AgentToolDefinition(
-                    AIFunctionFactory.Create(webSearchTool.SearchWeb), [AskJoobyPermissions.Access], ToolResultProvenance.ExternalContent)
+                    AIFunctionFactory.Create(webSearchTool.SearchWeb), [AskJoobyPermissions.Access],
+                    ToolResultProvenance.ExternalContent)
             ];
         }
 
@@ -252,9 +255,11 @@ namespace Jube.AskJooby.Agents.Basic
             var tools = new List<AgentToolDefinition>
             {
                 new(
-                    AIFunctionFactory.Create(GraphWorkflowTool.FindGraphWorkflow), [], ToolResultProvenance.PlatformGenerated),
+                    AIFunctionFactory.Create(GraphWorkflowTool.FindGraphWorkflow), [],
+                    ToolResultProvenance.PlatformGenerated),
                 new(
-                    AIFunctionFactory.Create(GraphWorkflowTool.GetGraphWorkflow), [], ToolResultProvenance.PlatformGenerated),
+                    AIFunctionFactory.Create(GraphWorkflowTool.GetGraphWorkflow), [],
+                    ToolResultProvenance.PlatformGenerated),
                 new(
                     AIFunctionFactory.Create(DiffTool.DiffText), [], ToolResultProvenance.PlatformGenerated)
             };
@@ -283,16 +288,20 @@ namespace Jube.AskJooby.Agents.Basic
             }
 
             tools.Add(new AgentToolDefinition(
-                AIFunctionFactory.Create(search.SearchRag), [AskJoobyPermissions.Access], ToolResultProvenance.PreScreened));
+                AIFunctionFactory.Create(search.SearchRag), [AskJoobyPermissions.Access],
+                ToolResultProvenance.PreScreened));
 
             tools.Add(new AgentToolDefinition(
-                AIFunctionFactory.Create(memory.Remember), [AskJoobyPermissions.Access], ToolResultProvenance.PlatformGenerated));
+                AIFunctionFactory.Create(memory.Remember), [AskJoobyPermissions.Access],
+                ToolResultProvenance.PlatformGenerated));
 
             tools.Add(new AgentToolDefinition(
-                AIFunctionFactory.Create(memory.Recall), [AskJoobyPermissions.Access], ToolResultProvenance.StoredConversationText));
+                AIFunctionFactory.Create(memory.Recall), [AskJoobyPermissions.Access],
+                ToolResultProvenance.StoredConversationText));
 
             tools.Add(new AgentToolDefinition(
-                AIFunctionFactory.Create(history.SearchHistory), [AskJoobyPermissions.Access], ToolResultProvenance.StoredConversationText));
+                AIFunctionFactory.Create(history.SearchHistory), [AskJoobyPermissions.Access],
+                ToolResultProvenance.StoredConversationText));
 
             if (args.ChildContext.CompactedHistory is { } compacted)
             {
@@ -1154,9 +1163,11 @@ namespace Jube.AskJooby.Agents.Basic
                     args.ChildContext.ParentRunId, args.ChildContext.AgentGuardRules);
 
                 tools.Add(new AgentToolDefinition(
-                    AIFunctionFactory.Create(openCorporatesTool.SearchCompanyByName), [AskJoobyPermissions.Access], ToolResultProvenance.ExternalContent));
+                    AIFunctionFactory.Create(openCorporatesTool.SearchCompanyByName), [AskJoobyPermissions.Access],
+                    ToolResultProvenance.ExternalContent));
                 tools.Add(new AgentToolDefinition(
-                    AIFunctionFactory.Create(openCorporatesTool.GetCompanyDetails), [AskJoobyPermissions.Access], ToolResultProvenance.ExternalContent));
+                    AIFunctionFactory.Create(openCorporatesTool.GetCompanyDetails), [AskJoobyPermissions.Access],
+                    ToolResultProvenance.ExternalContent));
                 tools.Add(new AgentToolDefinition(
                     AIFunctionFactory.Create(openCorporatesTool.SearchBeneficialOwners),
                     [AskJoobyPermissions.Access],
@@ -3028,7 +3039,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [
                         1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
-                        40, 45, 46, 47, 48, 60, 73, 74
+                        40, 45, 46, 47, 48, 60, 73, 74, 97
                     ],
                     args => Bound(args, "entity-analysis-model-inspector"),
                     AllowedDelegates: [],
@@ -3053,7 +3064,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [
                         1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
-                        40, 45, 46, 47, 48, 60, 73, 74
+                        40, 45, 46, 47, 48, 60, 73, 74, 97
                     ],
                     args => Bound(args, "entity-analysis-model-author"),
                     AllowedDelegates: [],
@@ -4621,7 +4632,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [
                         1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
-                        40, 45, 46, 47, 48, 60, 73, 74
+                        40, 45, 46, 47, 48, 60, 73, 74, 97
                     ],
                     args => Bound(args, "postgres-observability"),
                     AllowedDelegates: [],

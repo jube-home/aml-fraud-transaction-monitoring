@@ -102,12 +102,18 @@ export function innerTargets(reachable: string[], me: Me | undefined): InnerTarg
 
 const samplePermission = 40
 const governancePermission = 6
+const testRequestPermission = 97
 
 const modelOperations: { operate: Operate; titleKey: string; allowed: (me: Me) => boolean }[] = [
   {
     operate: 'sample',
     titleKey: 'models.sample.title',
     allowed: (me) => hasPermission(me, samplePermission),
+  },
+  {
+    operate: 'test-request',
+    titleKey: 'models.testRequest.title',
+    allowed: (me) => hasPermission(me, testRequestPermission),
   },
   {
     operate: 'integrity',

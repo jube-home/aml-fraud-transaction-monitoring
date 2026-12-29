@@ -29,7 +29,8 @@ namespace Jube.App.Middlewares
             "/api/ActivationWatcher/Replay", "/api/Watcher/Stream", "/api/ServiceChange/Stream",
             "/api/GetCaseByIdQuery",
             "/api/GetCaseBySessionCaseSearchCompileQuery", "/api/SessionCaseSearchCompiledSql",
-            "/api/Invoke/EntityAnalysisModel/Callback", "/api/Session/Extend"
+            "/api/Invoke/EntityAnalysisModel/Callback", "/api/Session/Extend",
+            "/api/EntityAnalysisModelInvokeExample"
         ];
 
         private const int MaximumSortNameLength = 128;

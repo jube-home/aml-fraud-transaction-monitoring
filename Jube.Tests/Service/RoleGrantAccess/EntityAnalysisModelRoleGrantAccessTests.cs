@@ -16,6 +16,8 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using FluentAssertions;
+using LinqToDB;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
 using Jube.Data.Query.GetEntityAnalysisModelApiUsersQuery;
@@ -28,9 +30,6 @@ namespace Jube.Test.Service.RoleGrantAccess
         {
             var world = await CreateWorldAsync();
             var (modelId, modelGuid) = await CreateModelAsync();
-
-            await AddApiKeyAsync(world.UserA);
-            await AddApiKeyAsync(world.UserB);
 
             return (world, new ArrangedSubject("EntityAnalysisModelRole", modelGuid, async userName =>
             {
@@ -95,6 +94,75 @@ namespace Jube.Test.Service.RoleGrantAccess
         {
             var (world, arranged) = await ArrangeAsync();
             await ScenarioAnotherTenantsRoleNeverGrantsAsync(arranged, world);
+        }
+
+        [Fact]
+        public async Task AUserWhoHoldsAnApiKeyKeepsAccessAsync()
+        {
+            var (world, arranged) = await ArrangeAsync();
+            await AddApiKeyAsync(world.UserA);
+            await GrantAsync(arranged.GrantName, arranged.ParentGuid, world.RoleAGuid);
+
+            (await arranged.HasAccessAsync(world.UserA)).Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task OnlyAHolderOfALiveApiKeyIsMarkedAsHoldingOneAsync()
+        {
+            var world = await CreateWorldAsync();
+            var (modelId, modelGuid) = await CreateModelAsync();
+            await GrantAsync("EntityAnalysisModelRole", modelGuid, world.RoleAGuid);
+            await GrantAsync("EntityAnalysisModelRole", modelGuid, world.RoleBGuid);
+            await AddApiKeyAsync(world.UserA);
+
+            await using var dbContext = Fx.GetDbContext();
+            var users = (await new GetEntityAnalysisModelApiUsersQuery(dbContext).ExecuteAsync(modelId)).ToList();
+
+            users.Single(w => w.Username == world.UserA).HoldsApiKey.Should().BeTrue();
+            users.Single(w => w.Username == world.UserB).HoldsApiKey.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task ADeactivatedUserHasNoAccessAsync()
+        {
+            var (world, arranged) = await ArrangeAsync();
+            await GrantAsync(arranged.GrantName, arranged.ParentGuid, world.RoleAGuid);
+
+            await using var dbContext = Fx.GetDbContext();
+            await dbContext.UserRegistry.Where(u => u.Name == world.UserA).Set(u => u.Active, (byte)0)
+                .UpdateAsync();
+
+            (await arranged.HasAccessAsync(world.UserA)).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task ADeletedUserHasNoAccessEvenWhileStillMarkedActiveAsync()
+        {
+            var (world, arranged) = await ArrangeAsync();
+            await GrantAsync(arranged.GrantName, arranged.ParentGuid, world.RoleAGuid);
+
+            await using var dbContext = Fx.GetDbContext();
+            await dbContext.UserRegistry.Where(u => u.Name == world.UserA).Set(u => u.Deleted, (byte)1)
+                .UpdateAsync();
+
+            (await arranged.HasAccessAsync(world.UserA)).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task ADeactivatedRoleGivesNoAccessWithoutAnApiKeyAsync()
+        {
+            var (world, arranged) = await ArrangeAsync();
+            await AddApiKeyAsync(world.UserB);
+            await GrantAsync(arranged.GrantName, arranged.ParentGuid, world.RoleAGuid);
+            await GrantAsync(arranged.GrantName, arranged.ParentGuid, world.RoleBGuid);
+
+            await using var dbContext = Fx.GetDbContext();
+            await dbContext.RoleRegistry.Where(r => r.Guid == world.RoleAGuid || r.Guid == world.RoleBGuid)
+                .Set(r => r.Active, (byte)0).UpdateAsync();
+
+            (await arranged.HasAccessAsync(world.UserA)).Should().BeFalse("the role is not active");
+            (await arranged.HasAccessAsync(world.UserB)).Should()
+                .BeTrue("an API key holder is admitted as before");
         }
     }
 }

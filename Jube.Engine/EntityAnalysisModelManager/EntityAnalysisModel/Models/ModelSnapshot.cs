@@ -35,6 +35,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         public int PayloadInitialSize { get; init; }
         public DateTime CreatedUtc { get; init; } = DateTime.UtcNow;
         public List<string> Users { get; init; } = [];
+        public List<string> ApiKeyUsers { get; init; } = [];
         public List<EntityAnalysisModelAbstractionRule> ModelAbstractionRules { get; init; } = [];
         public List<EntityAnalysisModelTtlCounter> ModelTtlCounters { get; init; } = [];
         public List<EntityAnalysisModelSanction> EntityAnalysisModelSanctions { get; init; } = [];

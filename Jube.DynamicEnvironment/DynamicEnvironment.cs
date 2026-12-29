@@ -582,6 +582,12 @@ namespace Jube.DynamicEnvironment
                     "EnableMockEndpoints", "True"
                 },
                 {
+                    "EnableModelTestRequestProxy", "False"
+                },
+                {
+                    "ModelTestRequestProxyStub", null
+                },
+                {
                     "EnableMockMfaEndpoint", "False"
                 },
                 {

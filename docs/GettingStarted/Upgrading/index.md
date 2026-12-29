@@ -19,7 +19,7 @@ The upgrade can take hours on a large installation, and the application does not
 that migrates opens no port, answers no health check and processes nothing while it runs. Take a backup, rehearse on a
 copy of the database of the size of the real one, and time it, before choosing the window.
 
-Five migrations are new in version 2. The node runs them in this order, and every other node waits for the last:
+Six migrations are new in version 2. The node runs them in this order, and every other node waits for the last:
 
 | Migration (log prefix)                         | What it does                                                                                                                                                                                                               | What its duration grows with                                                                                                                                                                                             |
 |------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -28,6 +28,7 @@ Five migrations are new in version 2. The node runs them in this order, and ever
 | Write Archive Key History And Make Keys Unique | Walks the whole of `Archive`, see [Archive Key history](#archive-key-history).                                                                                                                                             | The rows of `Archive`, the rows of `ArchiveKey` and the number of fields flagged Archive Key.                                                                                                                            |
 | Build Indexes Concurrently                     | Builds 131 indexes one after another without blocking writers, see [Indexes](#indexes).                                                                                                                                    | The size of the table each index is on, most of all `Archive` (the index of held payments reads every row) and `ArchiveKey`.                                                                                             |
 | Move Hash Fields To Top Level Keys             | Moves the cached payloads and the invoke idempotency records to keys of their own, see [Cached payloads move to their own keys](#cached-payloads-move-to-their-own-keys).                                                  | The number of records in the cache, which is held in Resp and not in PostgreSQL.                                                                                                                                         |
+| Add Model Test Request Permission              | Adds permission 97, Send Model Test Request, for the [Test request](../../Configuration/Models/TestRequest/index.html) card of a model, and grants it as other new permissions are granted.                                | Nothing.                                                                                                                                                                                                                 |
 
 The preflight prints the row counts of `Archive`, `ArchiveKey`, `Case`, `CaseEvent` and `CaseFile`; the other tables
 named above are not counted, so rehearse on a copy.
@@ -43,7 +44,7 @@ that has ended is recorded in `VersionInfo`.
 How it resumes: start the node again with the same settings. The first migration begins again from its start. The seeds
 are written to be repeated, and record what they applied in `SeedProvenance`. The Archive Key walk continues from the
 last committed batch. The index builds skip an index that exists and rebuild one an interruption left invalid. The cache
-move continues from where it stopped. A start after all five have ended runs none of them again, skips the preflight and
+move continues from where it stopped. A start after all six have ended runs none of them again, skips the preflight and
 only analyses tables that have never been analysed.
 
 Exactly one node migrates. `EnableMigration` is True unless it is set, so set it to False on every node but one. The
@@ -1035,6 +1036,23 @@ What to do: nothing, unless a change made directly in the database must take eff
 value, or set it to 0 to read on every request. A request whose state cannot be read and is not held is refused with
 401, and a token is checked against PostgreSQL on every request.
 See [Authentication](../../Concepts/Authentication/index.md).
+
+### A signed in user may invoke a model without an API key
+
+In version 1 a user could invoke a model only if the user held an API key and the role of the user was allocated to the
+model. In version 2 the API key is no longer a condition: a signed in user, by session cookie or bearer token, whose
+role is allocated to the model may invoke it and send it to the inbound queue. Requests authenticated by API key behave
+as before. A user who is deactivated or deleted is not admitted, nor is a user of a deactivated role who holds no API
+key, and a role of one tenant gives no access to a model of another.
+
+The permissions to recall are unchanged. The allocation of a role does not by itself let a user with no API key recall
+the models of a running Model: the role needs Read Write Exhaustive (16) to recall an Exhaustive Adaptation, or Advanced
+Analytics Recall (46) to recall an Advanced Analytics model. A user who holds an API key and whose role is allocated to
+the Model recalls as before.
+
+What to do: review the roles allocated to each model. Every active user of an allocated role can now invoke it, so
+where a role was allocated to a model only so that one integration account in it could invoke, give that account a role
+of its own and remove the allocation from the role that people sign in with.
 
 ### The permission of an API request is checked before its body is read
 

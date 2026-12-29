@@ -92,7 +92,7 @@ namespace Jube.Test.DefaultTemplates.Provision
             var ids = await DefaultTemplateCatalogue.ListAsync<int>(fx.ConnectionString,
                 "SELECT \"Id\" FROM \"PermissionSpecification\" WHERE \"Id\" > 92 ORDER BY \"Id\"");
 
-            ids.Should().Equal(93, 94, 95, 96);
+            ids.Should().Equal(93, 94, 95, 96, 97);
         }
     }
 }

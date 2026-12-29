@@ -32,7 +32,7 @@ namespace Jube.Migrations.Upgrade
 
         private const string TakenPermissionsSql = """
                                                    select "Id", coalesce("Name", '') from "PermissionSpecification"
-                                                   where "Id" between 49 and 51 or "Id" between 67 and 96
+                                                   where "Id" between 49 and 51 or "Id" between 67 and 97
                                                    """;
 
         private const string FractionalElevationSql = """

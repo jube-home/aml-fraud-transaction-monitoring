@@ -702,6 +702,27 @@ Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowChecklist`.
 | `InjectionInDrillNameDrillValueAndEveryOtherParameter_IsInertAndBoundedAsync` | Fact | Injection in drill name drill value and every other parameter is inert and bounded. |
 | `LimitIsBounded_NegativeIsAClientError_HugeIsClampedAsync`                    | Fact | Limit is bounded negative is a client error huge is clamped.                        |
 
+### PenTestEntityAnalysisModelInvokeExample
+
+`Jube.Test.Security.Model.PenTestEntityAnalysisModelInvokeExample` — 3 tests. Category: PenTest. Collection: PenTest.
+
+| Test                                                            | Kind | Verifies                                                          |
+|-----------------------------------------------------------------|------|-------------------------------------------------------------------|
+| `AuthenticationAndAuthorisationMatrixAsync`                     | Fact | Authentication and authorisation matrix.                          |
+| `AnotherTenantsModel_IsNotFound_ExactlyLikeAnUnknownModelAsync` | Fact | Another tenants model is not found exactly like an unknown model. |
+| `MalformedRouteValuesAndBodies_NeverProduceA500Async`           | Fact | Malformed route values and bodies never produce a500.             |
+
+### PenTestEntityAnalysisModelInvokeExampleRelay
+
+`Jube.Test.Security.Model.PenTestEntityAnalysisModelInvokeExampleRelay` — 4 tests. Category: PenTest. Collection: PenTest.
+
+| Test                                                                     | Kind | Verifies                                                                     |
+|--------------------------------------------------------------------------|------|------------------------------------------------------------------------------|
+| `AnotherTenantsModel_IsNotFoundAndNothingIsRelayedAsync`                 | Fact | Another tenants model is not found and nothing is relayed.                   |
+| `HostileBodiesAndIdempotencyKeys_AreBadRequestsAndNothingIsRelayedAsync` | Fact | Hostile bodies and idempotency keys are bad requests and nothing is relayed. |
+| `UnsendableCredentials_AreBadRequestsAndTheSessionIsNotForwardedAsync`   | Fact | Unsendable credentials are bad requests and the session is not forwarded.    |
+| `MalformedCallbackEntryGuids_AreRefusedAndNothingIsRelayedAsync`         | Fact | Malformed callback entry guids are refused and nothing is relayed.           |
+
 ### PenTestEntityAnalysisModelSample
 
 `Jube.Test.Security.DynamicSql.PenTestEntityAnalysisModelSample` — 5 tests. Category: PenTest.

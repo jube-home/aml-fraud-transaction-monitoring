@@ -221,6 +221,7 @@ permission is the number that every service checks. Two deleted entries, 27 and 
 | 94     | Provision Default Processes                                                     | Other          |
 | 95     | Provision Default Security Roles                                                | Security       |
 | 96     | Provision Default Working Calendar                                              | Other          |
+| 97     | Send Model Test Request                                                         | Models         |
 
 Permissions 93 to 96 are held only by the Administrator Role by default, and no default Role other than Administrator is
 given any of them. Permission 95 is a privilege-sensitive grant: provisioning or resetting the default security roles

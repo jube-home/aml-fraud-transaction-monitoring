@@ -44,7 +44,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var query = new GetEntityAnalysisModelApiUsersQuery(context.Services.DbContext);
-                    var records = await query.ExecuteAsync(key, context.Services.CancellationToken);
+                    var records = (await query.ExecuteAsync(key, context.Services.CancellationToken)).ToList();
 
                     if (context.Services.Log.IsDebugEnabled)
                     {
@@ -60,7 +60,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             $"Entity Start: Has mapped {shadowUsers.Count} users for {key}.  Will swap the shadow to primary.");
                     }
 
-                    context.Snapshots.Builder(key, value).Users = shadowUsers;
+                    var builder = context.Snapshots.Builder(key, value);
+                    builder.Users = shadowUsers;
+                    builder.ApiKeyUsers =
+                        [.. records.Where(record => record.HoldsApiKey).Select(record => record.Username)];
 
                     if (context.Services.Log.IsDebugEnabled)
                     {

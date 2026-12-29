@@ -775,6 +775,7 @@ namespace Jube.App
                     wire.MapCaseWorkflowFormEntryByCaseKeyValueEndpoints();
                     wire.MapEntityAnalysisModelActivationRuleOverrideQueryEndpoints();
                     wire.MapEntityAnalysisModelSampleEndpoints();
+                    wire.MapEntityAnalysisModelInvokeExampleEndpoints();
                     wire.MapEntityAnalysisModelOverrideQueryEndpoints();
                     wire.MapEntityAnalysisModelSynchronisationNodeStatusEntriesEndpoints();
                     wire.MapEntityAnalysisPotentialMultiPartStringNamesEndpoints();

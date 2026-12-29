@@ -169,9 +169,15 @@ to invoke that specific Model through the API (`api/Invoke` and the related endp
 The Role of a User determines the set of Models they may invoke. The engine continuously resolves, in the background,
 which Users fall under each Role allocated to a Model, and keeps that resolved list synchronised as Users, Roles and
 Role allocations change, henceforth there is no need to restart the engine or to explicitly synchronise a Model for a
-change of Role to take effect. A request made with a valid identity (JWT or API key) for a User outside the resolved
+change of Role to take effect. No API key is needed: a signed in User, by session cookie or bearer token, whose Role is
+allocated to the Model may invoke it, as may an API key of such a User. A User who is deactivated or deleted is not on
+the list, and neither is a User of a deactivated Role who holds no API key. A request made with a valid identity (JWT or API key) for a User outside the resolved
 list is rejected in the same manner as an unauthenticated request, irrespective of whether the calling User otherwise
 holds every relevant permission.
+
+Direct recall of the Exhaustive Adaptation and Advanced Analytics models of a running Model is narrower than invocation.
+A User who holds an API key and whose Role is allocated to the Model may recall them; any other User needs Read Write
+Exhaustive (16) or Advanced Analytics Recall (46) respectively.
 
 This is the mechanism that makes it practical to share a single Model Guid across multiple tenants while still routing
 the traffic of each tenant only to the Models that their Role is entitled to invoke, as described

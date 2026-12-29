@@ -24,6 +24,9 @@ thread sizing approach is to allow for asynchronicity in the client integration,
 methods and thread pools client side, which may bring about many of the same challenges that this architecture sets out
 to solve.
 
+Both steps, the asynchronous invocation and its callback, can be tried from a model's
+[Test request](../../../Configuration/Models/TestRequest/index.html).
+
 ## The Async switch
 
 There exists a switch in the model invocation endpoint which will instruct the asynchronous processing of a transaction

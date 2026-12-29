@@ -77,6 +77,10 @@ describe('visibleMenu', () => {
     expect(keys(me({ permissions: [40] }))).toEqual(['models'])
   })
 
+  it('lets the Test request permission reach Models, where the test request is a card', () => {
+    expect(keys(me({ permissions: [97] }))).toEqual(['models'])
+  })
+
   it('opens Administration for Author Graph alone, showing the page it grants', () => {
     expect(keysUnder(me({ permissions: [50] }), 'admin')).toEqual(['admin-hub-data'])
   })

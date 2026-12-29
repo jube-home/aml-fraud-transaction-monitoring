@@ -34,6 +34,9 @@ namespace Jube.Data.Query.Models
         public DateTime? ExhaustivePromotedMaxCreatedDate { get; init; }
         public int ApiKeyCount { get; init; }
         public int ApiKeyMaxId { get; init; }
+        public int InvokeUserCount { get; init; }
+        public long InvokeUserIdSum { get; init; }
+        public int InvokeUserMaxVersionId { get; init; }
         public int ModelRoleCount { get; init; }
         public int ModelRoleMaxId { get; init; }
         public int ListValueCount { get; init; }

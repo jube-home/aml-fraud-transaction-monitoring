@@ -480,7 +480,7 @@ promotion and model recall in the engine.
 
 ### RecallPermissionTests
 
-`Jube.Test.Exhaustive.RecallPermissionTests` — 4 tests. Category: Service. Collection: Database.
+`Jube.Test.Exhaustive.RecallPermissionTests` — 5 tests. Category: Service. Collection: Database.
 
 | Test                                                                       | Kind   | Verifies                                                                         |
 |----------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
@@ -488,6 +488,7 @@ promotion and model recall in the engine.
 | `AnyOtherPermissionDoesNotAuthoriseRecallAsync`                            | Theory | Any other permission does not authorise recall.                                  |
 | `TheTenantOfTheModelStillBoundsRecallForAHolderOfThePermissionAsync`       | Fact   | The tenant of the model still bounds recall for a holder of the permission.      |
 | `ARevokedPermissionStopsAuthorisingRecallAsync`                            | Fact   | A revoked permission stops authorising recall.                                   |
+| `ARoleAllocatedToTheModelWithoutAnApiKeyDoesNotAuthoriseRecallAsync`       | Fact   | A role allocated to the model without an API key does not authorise recall.      |
 
 ### RecallScoreTests
 
