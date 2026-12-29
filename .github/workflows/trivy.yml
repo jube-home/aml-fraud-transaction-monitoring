@@ -1,7 +1,7 @@
 # Weekly, Monday 03:00 UTC, and by hand. A fixable CRITICAL fails the run, which notifies, and every HIGH and CRITICAL
 # is reported to code scanning. It is not part of the pull request gate: base images and packages move on their own
 # cadence, not the repository's, so a weekly look is what catches them.
-name: Trivy Container Scan
+name: "Weekly Watch: Container Vulnerabilities"
 
 on:
   schedule:
