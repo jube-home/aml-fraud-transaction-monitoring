@@ -25,40 +25,27 @@ namespace Jube.Data.Query.GetEntityAnalysisModelApiUsersQuery
         public async Task<IEnumerable<GetEntityAnalysisModelApiUsersQueryDto>> ExecuteAsync(int id,
             CancellationToken token = default)
         {
-            return await dbContext.UserRegistry
-                .Where(u => u.Active == 1) // Added
-                .SelectMany(u => dbContext.UserRegistryApiKey
-                        .Where(k => k.UserRegistryId == u.Id
-                                    && (k.Deleted == 0 || k.Deleted == null)),
-                    (u, k) => new
+            return await (
+                    from u in dbContext.UserRegistry
+                    join rr in dbContext.RoleRegistry on u.RoleRegistryGuid equals rr.Guid
+                    join r in dbContext.EntityAnalysisModelRole on rr.Guid equals r.RoleRegistryGuid
+                    join w in dbContext.EntityAnalysisModel on r.EntityAnalysisModelGuid equals w.Guid
+                    where w.Id == id && w.Active == 1
+                    where w.Deleted == 0 || w.Deleted == null
+                    where w.TenantRegistryId == rr.TenantRegistryId
+                    where u.Active == 1
+                    where u.Deleted == 0 || u.Deleted == null
+                    where rr.Deleted == 0 || rr.Deleted == null
+                    where r.Deleted == 0 || r.Deleted == null
+                    where rr.Active == 1 || dbContext.UserRegistryApiKey.Any(k =>
+                        k.UserRegistryId == u.Id && (k.Deleted == 0 || k.Deleted == null))
+                    select new GetEntityAnalysisModelApiUsersQueryDto
                     {
-                        u,
-                        k
+                        Username = u.Name,
+                        HoldsApiKey = dbContext.UserRegistryApiKey.Any(k =>
+                            k.UserRegistryId == u.Id && (k.Deleted == 0 || k.Deleted == null))
                     })
-                .SelectMany(c => dbContext.RoleRegistry
-                        .Where(rr => rr.Guid == c.u.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null)),
-                    (c, rr) => new
-                    {
-                        c.u,
-                        rr
-                    })
-                .SelectMany(c => dbContext.EntityAnalysisModelRole
-                        .Where(r => r.RoleRegistryGuid == c.rr.Guid && (r.Deleted == 0 || r.Deleted == null)),
-                    (c, r) => new
-                    {
-                        c.u,
-                        r
-                    })
-                .SelectMany(c => dbContext.EntityAnalysisModel
-                    .Where(w => w.Guid == c.r.EntityAnalysisModelGuid
-                                && w.Active == 1
-                                && w.Id == id
-                                && (w.Deleted == 0 || w.Deleted == null))
-                    .Select(s => new GetEntityAnalysisModelApiUsersQueryDto
-                    {
-                        Username = c.u.Name
-                    })
-                ).ToListAsync(token);
+                .ToListAsync(token);
         }
     }
 }

@@ -186,5 +186,270 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarte
                 }
             }
         }
+
+        [Fact]
+        public async Task AUserJoiningChangingOrLeavingARoleAllocatedToAModelChangesTheWatermarkAsync()
+        {
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(ConnectionString, TestLog.NoOp);
+
+            await GuardSchemaAsync(dbContext);
+
+            var query = new GetEntityAnalysisModelSyncWatermarkQuery(dbContext);
+            var suffix = Guid.NewGuid().ToString("N");
+            var roleGuid = Guid.NewGuid();
+            var modelGuid = Guid.NewGuid();
+            var roleId = 0;
+            var userId = 0;
+
+            try
+            {
+                roleId = await dbContext.InsertWithInt32IdentityAsync(new RoleRegistry
+                {
+                    Guid = roleGuid,
+                    Name = "Watermark " + suffix,
+                    TenantRegistryId = 1,
+                    Active = 1,
+                    Deleted = 0,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "Watermark Test"
+                });
+
+                await dbContext.InsertAsync(new EntityAnalysisModelRole
+                {
+                    Guid = Guid.NewGuid(),
+                    EntityAnalysisModelGuid = modelGuid,
+                    RoleRegistryGuid = roleGuid,
+                    Deleted = 0,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "Watermark Test"
+                });
+
+                var before = await query.ExecuteAsync(1, CancellationToken.None);
+
+                userId = await dbContext.InsertWithInt32IdentityAsync(new UserRegistry
+                {
+                    Guid = Guid.NewGuid(),
+                    RoleRegistryGuid = roleGuid,
+                    Name = "watermark" + suffix,
+                    FailedPasswordCount = 0,
+                    Active = 1,
+                    Deleted = 0,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "Watermark Test"
+                });
+
+                var joined = await query.ExecuteAsync(1, CancellationToken.None);
+
+                await dbContext.InsertAsync(new UserRegistryVersion
+                {
+                    UserRegistryId = userId, RoleRegistryGuid = roleGuid, Name = "watermark" + suffix
+                });
+
+                var changed = await query.ExecuteAsync(1, CancellationToken.None);
+
+                await dbContext.GetTable<UserRegistry>().Where(w => w.Id == userId)
+                    .Set(s => s.RoleRegistryGuid, Guid.NewGuid()).UpdateAsync();
+
+                var left = await query.ExecuteAsync(1, CancellationToken.None);
+
+                using var scope = new AssertionScope();
+                joined.InvokeUserCount.Should().Be(before.InvokeUserCount + 1);
+                changed.InvokeUserMaxVersionId.Should().BeGreaterThan(joined.InvokeUserMaxVersionId);
+                left.InvokeUserCount.Should().Be(before.InvokeUserCount);
+            }
+            finally
+            {
+                await dbContext.GetTable<EntityAnalysisModelRole>().Where(w => w.RoleRegistryGuid == roleGuid)
+                    .DeleteAsync();
+
+                if (userId != 0)
+                {
+                    await dbContext.GetTable<UserRegistryVersion>().Where(w => w.UserRegistryId == userId)
+                        .DeleteAsync();
+                    await dbContext.GetTable<UserRegistry>().Where(w => w.Id == userId).DeleteAsync();
+                }
+
+                if (roleId != 0)
+                {
+                    await dbContext.GetTable<RoleRegistry>().Where(w => w.Id == roleId).DeleteAsync();
+                }
+            }
+        }
+
+        [Fact]
+        public async Task OneUserReplacingAnotherBetweenTwoReadsChangesTheWatermarkAsync()
+        {
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(ConnectionString, TestLog.NoOp);
+
+            await GuardSchemaAsync(dbContext);
+
+            var query = new GetEntityAnalysisModelSyncWatermarkQuery(dbContext);
+            var roleGuid = Guid.NewGuid();
+
+            try
+            {
+                await InsertRoleAllocatedToAModelAsync(dbContext, roleGuid, 1);
+                var leaver = await InsertUserAsync(dbContext, roleGuid);
+
+                var before = await query.ExecuteAsync(1, CancellationToken.None);
+
+                await dbContext.GetTable<UserRegistry>().Where(w => w.Id == leaver)
+                    .Set(s => s.Active, (byte)0).UpdateAsync();
+                await InsertUserAsync(dbContext, roleGuid);
+
+                var after = await query.ExecuteAsync(1, CancellationToken.None);
+
+                after.Should().NotBe(before);
+            }
+            finally
+            {
+                await DeleteRoleAsync(dbContext, roleGuid);
+            }
+        }
+
+        [Fact]
+        public async Task SoftDeletingAnApiKeyHolderOfADeactivatedRoleChangesTheWatermarkAsync()
+        {
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(ConnectionString, TestLog.NoOp);
+
+            await GuardSchemaAsync(dbContext);
+
+            var query = new GetEntityAnalysisModelSyncWatermarkQuery(dbContext);
+            var roleGuid = Guid.NewGuid();
+            var userId = 0;
+
+            try
+            {
+                await InsertRoleAllocatedToAModelAsync(dbContext, roleGuid, 0);
+                userId = await InsertUserAsync(dbContext, roleGuid);
+
+                await dbContext.InsertAsync(new UserRegistryApiKey
+                {
+                    Guid = Guid.NewGuid(),
+                    UserRegistryId = userId,
+                    Name = "watermark",
+                    ApiKey = "watermark-" + Guid.NewGuid().ToString("N"),
+                    ApiKeyDisplay = "watermar",
+                    Deleted = 0,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "Watermark Test"
+                });
+
+                var before = await query.ExecuteAsync(1, CancellationToken.None);
+
+                await dbContext.GetTable<UserRegistry>().Where(w => w.Id == userId)
+                    .Set(s => s.Deleted, (byte)1).UpdateAsync();
+
+                var after = await query.ExecuteAsync(1, CancellationToken.None);
+
+                after.Should().NotBe(before);
+            }
+            finally
+            {
+                await dbContext.GetTable<UserRegistryApiKey>().Where(w => w.UserRegistryId == userId)
+                    .DeleteAsync();
+                await DeleteRoleAsync(dbContext, roleGuid);
+            }
+        }
+
+        [Fact]
+        public async Task AListedUserGainingOrLosingAnApiKeyChangesTheWatermarkAsync()
+        {
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(ConnectionString, TestLog.NoOp);
+
+            await GuardSchemaAsync(dbContext);
+
+            var query = new GetEntityAnalysisModelSyncWatermarkQuery(dbContext);
+            var roleGuid = Guid.NewGuid();
+            var userId = 0;
+
+            try
+            {
+                await InsertRoleAllocatedToAModelAsync(dbContext, roleGuid, 1);
+                userId = await InsertUserAsync(dbContext, roleGuid);
+
+                var without = await query.ExecuteAsync(1, CancellationToken.None);
+
+                await dbContext.InsertAsync(new UserRegistryApiKey
+                {
+                    Guid = Guid.NewGuid(),
+                    UserRegistryId = userId,
+                    Name = "watermark",
+                    ApiKey = "watermark-" + Guid.NewGuid().ToString("N"),
+                    ApiKeyDisplay = "watermar",
+                    Deleted = 0,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "Watermark Test"
+                });
+
+                var gained = await query.ExecuteAsync(1, CancellationToken.None);
+
+                await dbContext.GetTable<UserRegistryApiKey>().Where(w => w.UserRegistryId == userId)
+                    .Set(s => s.Deleted, (byte)1).UpdateAsync();
+
+                var lost = await query.ExecuteAsync(1, CancellationToken.None);
+
+                using var scope = new AssertionScope();
+                gained.Should().NotBe(without);
+                lost.Should().NotBe(gained);
+            }
+            finally
+            {
+                await dbContext.GetTable<UserRegistryApiKey>().Where(w => w.UserRegistryId == userId)
+                    .DeleteAsync();
+                await DeleteRoleAsync(dbContext, roleGuid);
+            }
+        }
+
+        private static async Task InsertRoleAllocatedToAModelAsync(DbContext dbContext, Guid roleGuid, byte active)
+        {
+            await dbContext.InsertAsync(new RoleRegistry
+            {
+                Guid = roleGuid,
+                Name = "Watermark " + roleGuid.ToString("N"),
+                TenantRegistryId = 1,
+                Active = active,
+                Deleted = 0,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = "Watermark Test"
+            });
+
+            await dbContext.InsertAsync(new EntityAnalysisModelRole
+            {
+                Guid = Guid.NewGuid(),
+                EntityAnalysisModelGuid = Guid.NewGuid(),
+                RoleRegistryGuid = roleGuid,
+                Deleted = 0,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = "Watermark Test"
+            });
+        }
+
+        private static Task<int> InsertUserAsync(DbContext dbContext, Guid roleGuid)
+        {
+            return dbContext.InsertWithInt32IdentityAsync(new UserRegistry
+            {
+                Guid = Guid.NewGuid(),
+                RoleRegistryGuid = roleGuid,
+                Name = "watermark" + Guid.NewGuid().ToString("N"),
+                FailedPasswordCount = 0,
+                Active = 1,
+                Deleted = 0,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = "Watermark Test"
+            });
+        }
+
+        private static async Task DeleteRoleAsync(DbContext dbContext, Guid roleGuid)
+        {
+            await dbContext.GetTable<EntityAnalysisModelRole>().Where(w => w.RoleRegistryGuid == roleGuid)
+                .DeleteAsync();
+            await dbContext.GetTable<UserRegistry>().Where(w => w.RoleRegistryGuid == roleGuid).DeleteAsync();
+            await dbContext.GetTable<RoleRegistry>().Where(w => w.Guid == roleGuid).DeleteAsync();
+        }
     }
 }

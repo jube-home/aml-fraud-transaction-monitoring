@@ -49,7 +49,7 @@ export function editorSurface() {
       flex: '1 1 auto',
       minHeight: '0',
     },
-    '.cm-content': { alignSelf: 'stretch' },
+    '.cm-content': { alignSelf: 'stretch', minHeight: 'max-content' },
     '.cm-gutters': {
       height: 'auto',
       alignSelf: 'stretch',
@@ -58,6 +58,11 @@ export function editorSurface() {
       borderRight: '1px solid var(--color-base-300)',
     },
     '.cm-activeLine': { backgroundColor: activeLine },
+    '.cm-foldPlaceholder': {
+      backgroundColor: 'var(--color-base-200)',
+      borderColor: 'var(--color-base-300)',
+      color: 'var(--color-secondary)',
+    },
     '.cm-activeLineGutter': { backgroundColor: 'var(--color-base-300)' },
     '.cm-selectionLayer .cm-selectionBackground': { backgroundColor: unfocusedSelection },
     '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {

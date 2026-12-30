@@ -46,7 +46,7 @@ namespace Jube.Service.EntityAnalysisModel
         private static readonly int[] listPermissions =
         [
             6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40,
-            5, 45, 46, 47, 48, 60, 73, 74
+            5, 45, 46, 47, 48, 60, 73, 74, 97
         ];
 
         private static readonly int[] permissions = [6];

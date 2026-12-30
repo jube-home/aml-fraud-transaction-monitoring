@@ -505,18 +505,23 @@ Database.
 
 ### EntityAnalysisModelRoleGrantAccessTests
 
-`Jube.Test.Service.RoleGrantAccess.EntityAnalysisModelRoleGrantAccessTests` — 8 tests.
+`Jube.Test.Service.RoleGrantAccess.EntityAnalysisModelRoleGrantAccessTests` — 13 tests.
 
-| Test                                            | Kind | Verifies                                          |
-|-------------------------------------------------|------|---------------------------------------------------|
-| `NoGrantMeansNoAccessAsync`                     | Fact | No grant means no access.                         |
-| `GrantGivesAccessToThatRoleOnlyAsync`           | Fact | Grant gives access to that role only.             |
-| `RevokeRemovesAccessAtOnceAsync`                | Fact | Revoke removes access at once.                    |
-| `RegrantAfterRevokeRestoresAccessAsync`         | Fact | Regrant after revoke restores access.             |
-| `EachRoleKeepsItsOwnAccessAsync`                | Fact | Each role keeps its own access.                   |
-| `DeletedRoleLosesAccessWithoutErrorsAsync`      | Fact | Deleted role loses access without errors.         |
-| `MovingAUserToAnotherRoleMovesTheirAccessAsync` | Fact | Moving a user to another role moves their access. |
-| `AnotherTenantsRoleNeverGrantsAsync`            | Fact | Another tenants role never grants.                |
+| Test                                                     | Kind | Verifies                                                     |
+|----------------------------------------------------------|------|--------------------------------------------------------------|
+| `NoGrantMeansNoAccessAsync`                              | Fact | No grant means no access.                                    |
+| `GrantGivesAccessToThatRoleOnlyAsync`                    | Fact | Grant gives access to that role only.                        |
+| `RevokeRemovesAccessAtOnceAsync`                         | Fact | Revoke removes access at once.                               |
+| `RegrantAfterRevokeRestoresAccessAsync`                  | Fact | Regrant after revoke restores access.                        |
+| `EachRoleKeepsItsOwnAccessAsync`                         | Fact | Each role keeps its own access.                              |
+| `DeletedRoleLosesAccessWithoutErrorsAsync`               | Fact | Deleted role loses access without errors.                    |
+| `MovingAUserToAnotherRoleMovesTheirAccessAsync`          | Fact | Moving a user to another role moves their access.            |
+| `AnotherTenantsRoleNeverGrantsAsync`                     | Fact | Another tenants role never grants.                           |
+| `AUserWhoHoldsAnApiKeyKeepsAccessAsync`                  | Fact | A user who holds an API key keeps access.                    |
+| `ADeactivatedUserHasNoAccessAsync`                       | Fact | A deactivated user has no access.                            |
+| `ADeletedUserHasNoAccessEvenWhileStillMarkedActiveAsync` | Fact | A deleted user has no access even while still marked active. |
+| `ADeactivatedRoleGivesNoAccessWithoutAnApiKeyAsync`      | Fact | A deactivated role gives no access without an API key.       |
+| `OnlyAHolderOfALiveApiKeyIsMarkedAsHoldingOneAsync`      | Fact | Only a holder of a live API key is marked as holding one.    |
 
 ### VisualisationOrphanAccessTests
 

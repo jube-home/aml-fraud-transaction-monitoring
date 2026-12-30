@@ -55,6 +55,8 @@ namespace Jube.Test.Service.EntityAnalysisModel
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdIds = [];
+        private readonly List<int> createdRoleRegistryIds = [];
+        private readonly List<string> createdUserNames = [];
         private int tenantRegistryId;
 
         public async Task InitializeAsync()
@@ -69,12 +71,13 @@ namespace Jube.Test.Service.EntityAnalysisModel
 
         public async Task DisposeAsync()
         {
-            if (createdIds.Count == 0)
-            {
-                return;
-            }
-
             await using var dbContext = fx.GetDbContext();
+
+            var roleIds = createdRoleRegistryIds.Select(id => (int?)id).ToList();
+            await dbContext.RoleRegistryPermission.Where(w => roleIds.Contains(w.RoleRegistryId)).DeleteAsync();
+            await dbContext.UserInTenant.Where(w => createdUserNames.Contains(w.User)).DeleteAsync();
+            await dbContext.UserRegistry.Where(w => createdUserNames.Contains(w.Name)).DeleteAsync();
+            await dbContext.RoleRegistry.Where(w => createdRoleRegistryIds.Contains(w.Id)).DeleteAsync();
 
             await dbContext.EntityApproval.Where(w => createdIds.Contains(w.EntityId ?? 0)
                                                       && w.EntityApprovalKindId ==
@@ -96,6 +99,42 @@ namespace Jube.Test.Service.EntityAnalysisModel
             return EntityAnalysisModelService.CreateAsync(
                 dbContext, userName, log ?? TestLog.NoOp, localizers, serviceChangeBus ?? new NullServiceChangeBus(),
                 auditLog ?? TestLog.NoOp);
+        }
+
+        private async Task<string> CreateUserWithExactPermissionAsync(DbContext dbContext, int specification)
+        {
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+            var roleGuid = Guid.NewGuid();
+
+            var roleId = await dbContext.InsertWithInt32IdentityAsync(new RoleRegistry
+            {
+                Guid = roleGuid, Name = $"{DatabaseFixture.Prefix}EamRole{suffix}", Active = 1, Locked = 0,
+                Deleted = 0, TenantRegistryId = tenantRegistryId, Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+            createdRoleRegistryIds.Add(roleId);
+
+            await dbContext.InsertAsync(new RoleRegistryPermission
+            {
+                Guid = Guid.NewGuid(), PermissionSpecificationId = specification, RoleRegistryId = roleId,
+                Active = 1, Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            var userName = $"{DatabaseFixture.Prefix}EamUser{suffix}";
+
+            await dbContext.InsertAsync(new UserRegistry
+            {
+                Guid = Guid.NewGuid(), RoleRegistryGuid = roleGuid, Name = userName,
+                Email = $"{userName}@example.invalid", Password = "not-used", Active = 1, PasswordLocked = 0,
+                Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
+            });
+            createdUserNames.Add(userName);
+
+            await dbContext.InsertAsync(new UserInTenant
+                { User = userName, TenantRegistryId = tenantRegistryId });
+
+            return userName;
         }
 
         private static EntityAnalysisModelDto NewDto(string name, string entryXPath = "$.TxnId",
@@ -248,6 +287,20 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var afterCount =
                 await dbContext.EntityAnalysisModel.CountAsync(w => w.Name!.StartsWith(DatabaseFixture.Prefix));
             afterCount.Should().Be(beforeCount);
+        }
+
+        [Fact]
+        public async Task TheTestRequestPermissionAloneReadsTheModelListButDoesNotWriteAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var userName = await CreateUserWithExactPermissionAsync(dbContext, 97);
+            var service = await BuildServiceAsync(dbContext, userName);
+
+            var page = await service.ListAsync(1);
+            page.Items.Count.Should().BeLessThanOrEqualTo(1);
+            (await service.GetAsync()).Should().NotBeNull();
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(NewDto(UniqueName("Denied"))));
         }
 
         [Theory]

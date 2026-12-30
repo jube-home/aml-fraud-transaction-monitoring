@@ -49,8 +49,8 @@ each agent's whole toolbox.
 | `AgeAsOf`                                                                           | Read   | `calc-date-arithmetic`                                        | 65                                                                                                                             |
 | `AmountBeforePercentageAdded`                                                       | Read   | `calc-percentages-and-changes`                                | 65                                                                                                                             |
 | `ApplicationLogEntryList`                                                           | Read   | `application-and-container-logs`                              | landlord                                                                                                                       |
-| `ArchiveKeyReindexGet`                                                              | Read   | `postgres-observability`                                      | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
-| `ArchiveKeyReindexList`                                                             | Read   | `postgres-observability`                                      | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
+| `ArchiveKeyReindexGet`                                                              | Read   | `postgres-observability`                                      | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74, 97 |
+| `ArchiveKeyReindexList`                                                             | Read   | `postgres-observability`                                      | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74, 97 |
 | `ArchiveKeyReindexRequest`                                                          | Write  | `postgres-observability`                                      | landlord                                                                                                                       |
 | `ArchiveKeyStatisticsGet`                                                           | Read   | `postgres-observability`                                      | landlord                                                                                                                       |
 | `ArchiveTag`                                                                        | Write  | `activation-watcher-and-archive`                              | 1                                                                                                                              |
@@ -709,7 +709,7 @@ each agent's whole toolbox.
 | `EntityAnalysisModelBacktestStatus`                                                 | Read   | `entity-analysis-model-backtest-inspector`                    | 61                                                                                                                             |
 | `EntityAnalysisModelBacktestStop`                                                   | Write  | `entity-analysis-model-backtest-author`                       | 61                                                                                                                             |
 | `EntityAnalysisModelBacktestSubmit`                                                 | Write  | `entity-analysis-model-backtest-author`                       | 61                                                                                                                             |
-| `EntityAnalysisModelCount`                                                          | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
+| `EntityAnalysisModelCount`                                                          | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74, 97 |
 | `EntityAnalysisModelCreate`                                                         | Write  | `entity-analysis-model-author`                                | 6                                                                                                                              |
 | `EntityAnalysisModelDelete`                                                         | Delete | `entity-analysis-model-author`                                | 6                                                                                                                              |
 | `EntityAnalysisModelDependencyDependencies`                                         | Read   | `model-invocation-context-and-dependencies`                   | 8, 10, 13, 14, 16, 17, 25, 26                                                                                                  |
@@ -738,8 +738,8 @@ each agent's whole toolbox.
 | `EntityAnalysisModelDictionaryList`                                                 | Read   | `entity-analysis-model-dictionary-inspector`                  | 4                                                                                                                              |
 | `EntityAnalysisModelDictionaryUpdate`                                               | Write  | `entity-analysis-model-dictionary-author`                     | 4                                                                                                                              |
 | `EntityAnalysisModelDictionaryValidate`                                             | Read   | `entity-analysis-model-dictionary-test-bench`                 | 4                                                                                                                              |
-| `EntityAnalysisModelFilter`                                                         | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
-| `EntityAnalysisModelFilterFields`                                                   | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
+| `EntityAnalysisModelFilter`                                                         | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74, 97 |
+| `EntityAnalysisModelFilterFields`                                                   | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74, 97 |
 | `EntityAnalysisModelGatewayRuleBuildRuleFromBuilderJson`                            | Read   | `entity-analysis-model-gateway-rule-test-bench`               | 10                                                                                                                             |
 | `EntityAnalysisModelGatewayRuleCount`                                               | Read   | `entity-analysis-model-gateway-rule-inspector`                | 10                                                                                                                             |
 | `EntityAnalysisModelGatewayRuleCreate`                                              | Write  | `entity-analysis-model-gateway-rule-author`                   | 10                                                                                                                             |
@@ -1650,7 +1650,7 @@ to finish so a build can be followed in one call.
 
 - **Owning agent:** `postgres-observability` (Postgres Observability) in the Platform Reliability domain
 - **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1,
-  40, 5, 45, 46, 47, 48, 60, 73, 74
+  40, 5, 45, 46, 47, 48, 60, 73, 74, 97
 - **Permission source:** `ArchiveKeyReindexService.RequiredPermissions`
 - **Service:** `ArchiveKeyReindexService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ArchiveKeyReindex.cs`
@@ -1665,7 +1665,7 @@ build. The platform owner sees every tenant.
 
 - **Owning agent:** `postgres-observability` (Postgres Observability) in the Platform Reliability domain
 - **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1,
-  40, 5, 45, 46, 47, 48, 60, 73, 74
+  40, 5, 45, 46, 47, 48, 60, 73, 74, 97
 - **Permission source:** `ArchiveKeyReindexService.RequiredPermissions`
 - **Service:** `ArchiveKeyReindexService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ArchiveKeyReindex.cs`
@@ -10410,7 +10410,7 @@ Counts the Entity Analysis Models matching query builder JSON, optionally groupe
 - **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
   domain
 - **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1,
-  40, 5, 45, 46, 47, 48, 60, 73, 74
+  40, 5, 45, 46, 47, 48, 60, 73, 74, 97
 - **Permission source:** `EntityAnalysisModelService.ListPermissions`
 - **Service:** `EntityAnalysisModelService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`
@@ -10868,7 +10868,7 @@ Returns the Entity Analysis Models matching query builder JSON, keyset-paged and
 - **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
   domain
 - **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1,
-  40, 5, 45, 46, 47, 48, 60, 73, 74
+  40, 5, 45, 46, 47, 48, 60, 73, 74, 97
 - **Permission source:** `EntityAnalysisModelService.ListPermissions`
 - **Service:** `EntityAnalysisModelService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`
@@ -10882,7 +10882,7 @@ Lists the fields a query builder JSON filter over Entity Analysis Models may use
 - **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
   domain
 - **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1,
-  40, 5, 45, 46, 47, 48, 60, 73, 74
+  40, 5, 45, 46, 47, 48, 60, 73, 74, 97
 - **Permission source:** `EntityAnalysisModelService.ListPermissions`
 - **Service:** `EntityAnalysisModelService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`

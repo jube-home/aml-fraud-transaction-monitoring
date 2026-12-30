@@ -804,6 +804,11 @@ services:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
       - AllowedHosts=CHANGE-ME.yourcorp.com;localhost;127.0.0.1;[::1]
       - EnableMockEndpoints=False
+      # The Test request tile of a model (Models pages, served here) relays its invocations through this server to
+      # the API tier's HAProxy frontend, because browsers are not expected to reach the invoke endpoint directly.
+      # jube-api's AllowedHosts below names haproxy so that the relayed Host header is accepted.
+      - EnableModelTestRequestProxy=True
+      - ModelTestRequestProxyStub=http://haproxy:5002
       - ConnectionString=Host=haproxy;Port=5432;Database=postgres;Search Path=jube,public;Username=jube_app;Password=[@JUBE_APP_PASSWORD@];Pooling=true;Minimum Pool Size=0;Maximum Pool Size=1000;No Reset On Close=true;Keepalive=60;Connection Idle Lifetime=300;Connection Pruning Interval=10;
       # Port 5433, not 5432 - HAProxy's postgres_replicas backend (see haproxy.cfg), routing reporting/read
       # queries to a Patroni replica instead of the primary.
@@ -935,7 +940,7 @@ services:
       - PATRONI_ETCD3_PASSWORD
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
-      - AllowedHosts=CHANGE-ME.yourcorp.com;localhost;127.0.0.1;[::1]
+      - AllowedHosts=CHANGE-ME.yourcorp.com;localhost;127.0.0.1;[::1];haproxy
       - EnableMockEndpoints=False
       # Reuses the same scoped credential Patroni authenticates to etcd with (see etcd1's secrets
       # above). Needed on every service running the engine (EnableEngine=True below), since that is

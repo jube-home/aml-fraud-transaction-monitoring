@@ -1,5 +1,5 @@
 {
-  "typesHash": "41104B7775D7DACA",
+  "typesHash": "31FD1D156F96FA24",
   "defaults": {
     "Jube.Dto.AskJoobyConversation.AskJoobyGuidanceRequestDto": {
       "guidance": ""
@@ -88,6 +88,9 @@
     "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneRequestDto": {
       "candidates": [],
       "placeholder": ""
+    },
+    "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto": {
+      "body": ""
     },
     "Jube.Dto.Query.Graph.GraphCaptureRequestDto": {
       "render": {}
@@ -4933,6 +4936,54 @@
       "variant": "empty",
       "hex": "96A0A0A0C0A0C0",
       "json": "{\u0022name\u0022:\u0022\u0022,\u0022group\u0022:\u0022\u0022,\u0022dataType\u0022:\u0022\u0022,\u0022value\u0022:null,\u0022origin\u0022:\u0022\u0022,\u0022note\u0022:null}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleDto",
+      "variant": "populated",
+      "hex": "99D92431313131313131312D323232322D333333332D343434342D353535353535353535353535A474657874A474657874A474657874A47465787491A47465787403C3A474657874",
+      "json": "{\u0022entityAnalysisModelGuid\u0022:\u002211111111-2222-3333-4444-555555555555\u0022,\u0022name\u0022:\u0022text\u0022,\u0022contentType\u0022:\u0022text\u0022,\u0022path\u0022:\u0022text\u0022,\u0022body\u0022:\u0022text\u0022,\u0022couldNotPlace\u0022:[\u0022text\u0022],\u0022maximumRequestBytes\u0022:3,\u0022enableProxy\u0022:true,\u0022proxyStub\u0022:\u0022text\u0022}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleDto",
+      "variant": "empty",
+      "hex": "99D92430303030303030302D303030302D303030302D303030302D303030303030303030303030A0A0A0A09000C2C0",
+      "json": "{\u0022entityAnalysisModelGuid\u0022:\u002200000000-0000-0000-0000-000000000000\u0022,\u0022name\u0022:\u0022\u0022,\u0022contentType\u0022:\u0022\u0022,\u0022path\u0022:\u0022\u0022,\u0022body\u0022:\u0022\u0022,\u0022couldNotPlace\u0022:[],\u0022maximumRequestBytes\u0022:0,\u0022enableProxy\u0022:false,\u0022proxyStub\u0022:null}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayHeaderDto",
+      "variant": "populated",
+      "hex": "92A474657874A474657874",
+      "json": "{\u0022name\u0022:\u0022text\u0022,\u0022value\u0022:\u0022text\u0022}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayHeaderDto",
+      "variant": "empty",
+      "hex": "92A0A0",
+      "json": "{\u0022name\u0022:\u0022\u0022,\u0022value\u0022:\u0022\u0022}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto",
+      "variant": "populated",
+      "hex": "93A474657874C3A474657874",
+      "json": "{\u0022body\u0022:\u0022text\u0022,\u0022async\u0022:true,\u0022idempotencyKey\u0022:\u0022text\u0022}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto",
+      "variant": "empty",
+      "hex": "93A0C2C0",
+      "json": "{\u0022body\u0022:\u0022\u0022,\u0022async\u0022:false,\u0022idempotencyKey\u0022:null}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayResponseDto",
+      "variant": "populated",
+      "hex": "99A47465787403A474657874030303C39192A474657874A474657874A474657874",
+      "json": "{\u0022url\u0022:\u0022text\u0022,\u0022statusCode\u0022:3,\u0022reasonPhrase\u0022:\u0022text\u0022,\u0022failureId\u0022:3,\u0022elapsedMilliseconds\u0022:3,\u0022sizeBytes\u0022:3,\u0022truncated\u0022:true,\u0022headers\u0022:[{\u0022name\u0022:\u0022text\u0022,\u0022value\u0022:\u0022text\u0022}],\u0022body\u0022:\u0022text\u0022}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayResponseDto",
+      "variant": "empty",
+      "hex": "99A000A0000000C290A0",
+      "json": "{\u0022url\u0022:\u0022\u0022,\u0022statusCode\u0022:0,\u0022reasonPhrase\u0022:\u0022\u0022,\u0022failureId\u0022:0,\u0022elapsedMilliseconds\u0022:0,\u0022sizeBytes\u0022:0,\u0022truncated\u0022:false,\u0022headers\u0022:[],\u0022body\u0022:\u0022\u0022}"
     },
     {
       "shape": "Jube.Dto.Query.EntityAnalysisModelNumericRequestXPathNames.EntityAnalysisModelNumericRequestXPathNamesDto",
@@ -11929,6 +11980,16 @@
     },
     {
       "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneRequestDto",
+      "variant": "omitted",
+      "json": "{}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto",
+      "variant": "populated",
+      "json": "{\u0022body\u0022:\u0022text\u0022,\u0022async\u0022:true,\u0022idempotencyKey\u0022:\u0022text\u0022}"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto",
       "variant": "omitted",
       "json": "{}"
     },

@@ -52,6 +52,7 @@ const reads = [
   /^\/api\/CaseDecisionRequest\/Search$/,
   /^\/api\/CaseSuppressionCandidates\/InForce$/,
   /^\/api\/Invoke\/ExhaustiveSearchInstance\/[0-9a-f-]+$/,
+  /^\/api\/Invoke\/EntityAnalysisModel\/[0-9a-f-]+(\/Async)?$/,
 ]
 
 const anchors = new WeakMap<Page, Locator>()
@@ -349,6 +350,20 @@ export const actions: Record<string, Action> = {
     else await page.locator('header').getByRole('button', { name }).first().click()
   },
 
+  language: async (page, code) => {
+    await page.getByTestId('account-button').click()
+    await page.getByTestId('locale-trigger').click()
+    await page.getByTestId(`locale-${code}`).click()
+    await page.locator(`html[lang="${code}"]`).waitFor()
+    await page.keyboard.press('Escape')
+  },
+
+  'open-language-switcher': async (page) => {
+    await page.getByTestId('locale-trigger').click()
+    await page.locator('#locale-menu').waitFor()
+    await page.locator('#locale-menu li').first().scrollIntoViewIfNeeded()
+  },
+
   'open-decide-tile': async (page, name) => {
     const tiles = page.getByTestId('case-decide').getByRole('button')
 
@@ -457,6 +472,15 @@ export const actions: Record<string, Action> = {
         scope.getByText(text),
       )
     ).hover()
+  },
+
+  'add-idempotency-key': async (page) => {
+    await page.getByTestId('test-request-add-idempotency').click()
+  },
+
+  'send-test-request': async (page) => {
+    await page.getByTestId('test-request-send').click()
+    await page.locator('[data-testid^="status-"]').first().waitFor()
   },
 
   'wait-for': async (page, text) => {

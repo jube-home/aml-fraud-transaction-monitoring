@@ -88,6 +88,40 @@ describe('ModelOperateCards', () => {
     )
   })
 
+  it('offers the test request to a user who holds only that permission, and opens it', async () => {
+    server()
+    harness = await mountWith(
+      ModelOperateCards,
+      {
+        ...base,
+        canSample: false,
+        canIntegrity: false,
+        canAnalytics: false,
+        canTestRequest: true,
+      },
+      ['operate'],
+    )
+
+    expect(harness.byTestId('hub-test-request')).not.toBeNull()
+    expect(harness.byTestId('hub-sample')).toBeNull()
+
+    harness.byTestId('hub-open-test-request')!.click()
+
+    expect(harness.mounted.emitted.operate).toEqual([['test-request']])
+  })
+
+  it('leaves the test request out without the permission and on the pipeline cards', async () => {
+    server()
+    harness = await mountWith(ModelOperateCards, base)
+
+    expect(harness.byTestId('hub-test-request')).toBeNull()
+
+    harness.unmount()
+    harness = await mountWith(ModelOperateCards, { ...base, canTestRequest: true, pipeline: true })
+
+    expect(harness.byTestId('hub-test-request')).toBeNull()
+  })
+
   it('offers approvals required only to a user who may edit the model', async () => {
     server()
     harness = await mountWith(ModelOperateCards, base)

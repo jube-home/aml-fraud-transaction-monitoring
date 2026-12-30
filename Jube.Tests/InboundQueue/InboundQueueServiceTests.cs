@@ -40,7 +40,6 @@ namespace Jube.Test.InboundQueue
     {
         private Guid modelGuid;
         private int modelId;
-        private int keyId;
         private string User => fx.Seed.UserWithPermission;
 
         public async Task InitializeAsync()
@@ -62,26 +61,15 @@ namespace Jube.Test.InboundQueue
             await dbContext.TransactionInboundQueue.Where(w => w.EntityAnalysisModelGuid == modelGuid).DeleteAsync();
             await dbContext.EntityAnalysisModelRole.Where(w => w.EntityAnalysisModelGuid == modelGuid).DeleteAsync();
 
-            if (keyId != 0)
-            {
-                await dbContext.UserRegistryApiKey.Where(w => w.Id == keyId).DeleteAsync();
-            }
-
             await dbContext.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId)
                 .DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId).DeleteAsync();
         }
 
-        private async Task GrantApiAccessAsync()
+        private async Task GrantModelAccessAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var user = await dbContext.UserRegistry.Where(u => u.Name == User).FirstAsync();
-
-            keyId = await dbContext.InsertWithInt32IdentityAsync(new UserRegistryApiKey
-            {
-                Guid = Guid.NewGuid(), Name = "iq", UserRegistryId = user.Id, ApiKey = "x", Deleted = 0,
-                CreatedDate = DateTime.UtcNow, CreatedUser = User
-            });
 
             await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelRole
             {
@@ -119,9 +107,9 @@ namespace Jube.Test.InboundQueue
             };
 
         [Fact]
-        public async Task AnApiUserOfTheModelEnqueuesAndGetsTheRowIdBackAsync()
+        public async Task AUserOfTheModelEnqueuesAndGetsTheRowIdBackAsync()
         {
-            await GrantApiAccessAsync();
+            await GrantModelAccessAsync();
 
             var result = await Service().EnqueueAsync(modelGuid.ToString(), Body("{\"amount\":10}"));
 
@@ -138,7 +126,7 @@ namespace Jube.Test.InboundQueue
         [Fact]
         public async Task RefusalsAreTheSameAsForTheLiveInvokeRouteAsync()
         {
-            await GrantApiAccessAsync();
+            await GrantModelAccessAsync();
 
             (await Service(enabled: false).EnqueueAsync(modelGuid.ToString(), Body("{}"))).StatusCode.Should().Be(404);
             (await Service().EnqueueAsync("not-a-guid", Body("{}"))).StatusCode.Should().Be(404);
@@ -155,11 +143,11 @@ namespace Jube.Test.InboundQueue
         }
 
         [Fact]
-        public async Task AUserWithoutAnApiKeyOnTheModelOrFromAnotherTenantCannotEnqueueAsync()
+        public async Task AUserWithoutARoleOnTheModelOrFromAnotherTenantCannotEnqueueAsync()
         {
             (await Service().EnqueueAsync(modelGuid.ToString(), Body("{}"))).IsForbid.Should().BeTrue();
 
-            await GrantApiAccessAsync();
+            await GrantModelAccessAsync();
 
             (await Service(user: fx.Seed.UserTenantB).EnqueueAsync(modelGuid.ToString(), Body("{}"))).IsForbid
                 .Should().BeTrue();
@@ -170,7 +158,7 @@ namespace Jube.Test.InboundQueue
         [Fact]
         public async Task AFullQueueAnswersTooManyRequestsAsync()
         {
-            await GrantApiAccessAsync();
+            await GrantModelAccessAsync();
             await Service().EnqueueAsync(modelGuid.ToString(), Body("{}"));
 
             (await Service(maximum: 0).EnqueueAsync(modelGuid.ToString(), Body("{}"))).StatusCode.Should().Be(429);
@@ -179,7 +167,7 @@ namespace Jube.Test.InboundQueue
         [Fact]
         public async Task DepthDeadListRequeueAndDeleteNeedTheModelPermissionAndStayInTheTenantAsync()
         {
-            await GrantApiAccessAsync();
+            await GrantModelAccessAsync();
             await Service().EnqueueAsync(modelGuid.ToString(), Body("{\"a\":1}"));
 
             await using var dbContext = fx.GetDbContext();

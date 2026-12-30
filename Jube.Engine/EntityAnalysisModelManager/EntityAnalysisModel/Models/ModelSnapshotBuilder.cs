@@ -37,6 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             this.previous = previous ?? new ModelSnapshot();
 
             Users = this.previous.Users;
+            ApiKeyUsers = this.previous.ApiKeyUsers;
             ModelAbstractionRules = this.previous.ModelAbstractionRules;
             ModelTtlCounters = this.previous.ModelTtlCounters;
             EntityAnalysisModelSanctions = this.previous.EntityAnalysisModelSanctions;
@@ -62,6 +63,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         }
 
         public List<string> Users { get; set; }
+        public List<string> ApiKeyUsers { get; set; }
         public List<EntityAnalysisModelAbstractionRule> ModelAbstractionRules { get; set; }
         public List<EntityAnalysisModelTtlCounter> ModelTtlCounters { get; set; }
         public List<EntityAnalysisModelSanction> EntityAnalysisModelSanctions { get; set; }
@@ -145,6 +147,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                     + EntityAnalysisModelInlineFunctions.Count
                     + PayloadFieldsOutsideTheFieldCollections),
                 Users = Users,
+                ApiKeyUsers = ApiKeyUsers,
                 ModelAbstractionRules = ModelAbstractionRules,
                 ModelTtlCounters = ModelTtlCounters,
                 EntityAnalysisModelSanctions = EntityAnalysisModelSanctions,

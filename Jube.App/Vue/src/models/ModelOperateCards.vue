@@ -25,6 +25,7 @@ import {
   BrainCircuit,
   ClipboardCheck,
   Download,
+  Send,
   HeartPulse,
   KeyRound,
   UserCheck,
@@ -37,6 +38,7 @@ const props = withDefaults(
   defineProps<{
     modelId: number
     canSample: boolean
+    canTestRequest?: boolean
     canIntegrity: boolean
     canAnalytics: boolean
     canHolds?: boolean
@@ -197,6 +199,15 @@ const integrityTone = computed(() => {
       :icon="Download"
       :meta="t('models.sample.hint')"
       @open="emit('operate', 'sample')"
+    />
+    <HubTile
+      v-if="!pipeline && canTestRequest"
+      key="test-request"
+      id="test-request"
+      :label="t('models.testRequest.title')"
+      :icon="Send"
+      :meta="t('models.testRequest.hint')"
+      @open="emit('operate', 'test-request')"
     />
     <HubTile
       v-if="!pipeline && canIntegrity"

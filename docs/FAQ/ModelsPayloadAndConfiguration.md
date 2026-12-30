@@ -167,7 +167,8 @@ GUID. A 401 means a missing, invalid, expired or revoked credential.
 
 **Q: When does an invoke call return 403?**
 
-A: Three cases: the model exists but the caller is not one of the model's users; the Web Application Firewall blocked
+A: Three cases: the model exists but the role of the caller is not allocated to it (an API key is not needed to invoke
+with a signed in session or its token); the Web Application Firewall blocked
 the request (`WafEnabled` is True by default); or a request authenticated only by the session cookie failed the
 same-origin check (`CsrfOriginCheck`, also True by default). You may also see 503 while the engine is starting, 400 for
 an empty, oversized or malformed body or a future reference date, and 429 when the asynchronous queue is full.

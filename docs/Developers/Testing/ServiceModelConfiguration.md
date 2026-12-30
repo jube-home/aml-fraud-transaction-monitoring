@@ -43,7 +43,7 @@ Collection: Database.
 
 ### EntityAnalysisModelServiceTests
 
-`Jube.Test.Service.EntityAnalysisModel.EntityAnalysisModelServiceTests` — 65 tests. Category: Service. Collection:
+`Jube.Test.Service.EntityAnalysisModel.EntityAnalysisModelServiceTests` — 66 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                                           | Kind   | Verifies                                                                                                 |
@@ -54,6 +54,7 @@ Database.
 | `UpdatePreservesOriginalCreatedAuditButSetsUpdatedUserAndDateAsync`                            | Fact   | Update preserves original created audit but sets updated user and date.                                  |
 | `DeleteKeepsRowReachableByIdAndHidesItFromListsAsync`                                          | Fact   | Delete keeps row reachable by id and hides it from lists.                                                |
 | `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                           | Fact   | Every method throws forbidden when permission missing and writes no row.                                 |
+| `TheTestRequestPermissionAloneReadsTheModelListButDoesNotWriteAsync`                           | Fact   | The test request permission alone reads the model list but does not write.                               |
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                                 | Theory | Null or blank user name throws not authenticated before any query.                                       |
 | `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                                         | Fact   | User with no user in tenant row throws not authenticated.                                                |
 | `UnknownUserThrowsNotAuthenticatedAsync`                                                       | Fact   | Unknown user throws not authenticated.                                                                   |

@@ -1293,6 +1293,83 @@ Category: Service. Collection: Database.
 | `ValuesExcludesOverridesOfDeletedModelsAsync`                             | Fact   | Values excludes overrides of deleted models.                                      |
 | `ValuesKeepsTheSameValueOnceForEachModelThatOverridesItAsync`             | Fact   | Values keeps the same value once for each model that overrides it.                |
 
+## Entity analysis model invoke example
+
+### EntityAnalysisModelInvokeExampleServiceTests
+
+`Jube.Test.Service.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleServiceTests` — 13 tests. Category: Service.
+Collection: Database.
+
+| Test                                                              | Kind   | Verifies                                                              |
+|-------------------------------------------------------------------|--------|-----------------------------------------------------------------------|
+| `CreateWithNoUserThrowsNotAuthenticatedAsync`                     | Theory | Create with no user throws not authenticated.                         |
+| `EveryOperationIsForbiddenWithoutPermission97Async`               | Fact   | Every operation is forbidden without permission97.                    |
+| `AnotherTenantsADeletedAndAnUnknownModelAreNotFoundAsync`         | Fact   | Another tenants a deleted and an unknown model are not found.         |
+| `TheJsonExampleHoldsTheActiveRequestXPathsAndDirectSettingsAsync` | Fact   | The JSON example holds the active request XPaths and direct settings. |
+| `TheXmlModelGivesAnXmlExampleAsync`                               | Fact   | The XML model gives an XML example.                                   |
+| `RelayingWhileTheProxyIsOffIsNotFoundAndSendsNothingAsync`        | Fact   | Relaying while the proxy is off is not found and sends nothing.       |
+| `TheProxyWithNoUsableStubSaysItIsNotConfiguredAsync`              | Theory | The proxy with no usable stub says it is not configured.              |
+| `TheRelayPostsTheBodyToTheStubWithOnlyTheAllowedHeadersAsync`     | Fact   | The relay posts the body to the stub with only the allowed headers.   |
+| `TheAsyncRelayAddsAsyncAndSendsTheSessionTokenAsBearerAsync`      | Fact   | The async relay adds async and sends the session token as bearer.     |
+| `TheCallbackRelayGetsTheEntryWithATenSecondTimeoutAsync`          | Fact   | The callback relay gets the entry with a ten second timeout.          |
+| `ARequestThatCannotBeSentAsAHeaderOrHasNoBodyIsRefusedAsync`      | Theory | A request that cannot be sent as a header or has no body is refused.  |
+| `PreCancelledTokenThrowsOperationCanceledAndSendsNothingAsync`    | Fact   | A pre-cancelled token throws and sends nothing.                       |
+| `Permission97ExistsAndEveryAdministratorRoleHoldsItAsync`         | Fact   | Permission97 exists and every administrator role holds it.            |
+
+### InvokeExampleBuilderTests
+
+`Jube.Test.Service.Query.EntityAnalysisModelInvokeExample.InvokeExampleBuilderTests` — 10 tests. Category: Unit.
+
+| Test                                                        | Kind   | Verifies                                                                  |
+|-------------------------------------------------------------|--------|---------------------------------------------------------------------------|
+| `TheEntryIdAndReferenceDateArePlacedAtTheirPaths`           | Fact   | The entry id and reference date are placed at their paths.                |
+| `TheDefaultValueIsUsedWhereSetAndASensibleValueOtherwise`   | Theory | The default value is used where set and a sensible value otherwise.       |
+| `NestedQuotedAndIndexedJsonPathsAreBuiltBackIntoADocument`  | Fact   | Nested quoted and indexed JSON paths are built back into a document.      |
+| `AJsonPathThatCannotBeTurnedBackIsListedAsCouldNotPlace`    | Theory | A JSON path that cannot be turned back is listed as could not place.      |
+| `APathThroughAValueIsCouldNotPlaceAndTheSamePathTwiceIsNot` | Fact   | A path through a value is could not place and the same path twice is not. |
+| `TheXmlExampleResolvesEveryPathTheWayTheEngineReadsIt`      | Fact   | The XML example resolves every path the way the engine reads it.          |
+| `AnAttributeListedAfterItsElementsValueIsStillPlaced`       | Fact   | An attribute listed after its element's value is still placed.            |
+| `AnXPathThatCannotBeTurnedBackIsListedAsCouldNotPlace`      | Theory | An XPath that cannot be turned back is listed as could not place.         |
+| `AnExampleLargerThanTheLimitIsWrittenCompactly`             | Fact   | An example larger than the limit is written compactly.                    |
+| `AModelWithNoPathsStillGivesADocument`                      | Fact   | A model with no paths still gives a document.                             |
+
+### InvokeExampleRelayTests
+
+`Jube.Test.Service.Query.EntityAnalysisModelInvokeExample.InvokeExampleRelayTests` — 5 tests. Category: Unit.
+
+| Test                                                     | Kind | Verifies                                                    |
+|----------------------------------------------------------|------|-------------------------------------------------------------|
+| `TheStatusHeadersAndBodyAreReturnedWithoutCookiesAsync`  | Fact | The status headers and body are returned without cookies.   |
+| `AResponseOverTheCapIsCutShortAndSaysSoAsync`            | Fact | A response over the cap is cut short and says so.           |
+| `AnAddressThatDoesNotAnswerInTimeIsATimeOutAsync`        | Fact | An address that does not answer in time is a time out.      |
+| `AnUnreachableAddressSaysSoWithoutTheExceptionTextAsync` | Fact | An unreachable address says so without the exception text.  |
+| `ACancellationByTheCallerIsNotReportedAsATimeOutAsync`   | Fact | A cancellation by the caller is not reported as a time out. |
+
+### InvokeExamplePathTests
+
+`Jube.Test.Service.Query.EntityAnalysisModelInvokeExample.InvokeExamplePathTests` — 6 tests. Category: Unit.
+
+| Test                                               | Kind   | Verifies                                                     |
+|----------------------------------------------------|--------|--------------------------------------------------------------|
+| `AJsonPathIsReadAsItsNamedSteps`                   | Theory | A JSON path is read as its named steps.                      |
+| `AJsonIndexIsAStepOfItsOwn`                        | Fact   | A JSON index is a step of its own.                           |
+| `AJsonPathThatCannotBeWrittenIsRefused`            | Theory | A JSON path that cannot be written is refused.               |
+| `TheArrayIndexAndStepLimitsAreInclusive`           | Fact   | The array index and step limits are inclusive.               |
+| `AnXPathIsReadAsElementsIndexesAndAFinalAttribute` | Fact   | An XPath is read as elements, indexes and a final attribute. |
+| `AnXPathThatCannotBeWrittenIsRefused`              | Theory | An XPath that cannot be written is refused.                  |
+
+### EntityAnalysisModelInvokeExampleRelayRequestDtoValidatorTests
+
+`Jube.Test.Validations.EntityAnalysisModelInvokeExampleRelayRequestDtoValidatorTests` — 5 tests. Category: Unit.
+
+| Test                                           | Kind   | Verifies                                           |
+|------------------------------------------------|--------|----------------------------------------------------|
+| `ABodyWithNoKeyOrAPrintableKeyIsAcceptedAsync` | Theory | A body with no key or a printable key is accepted. |
+| `AnEmptyBodyIsRequiredAsync`                   | Fact   | An empty body is refused.                          |
+| `TheBodyLimitIsCountedInBytesAsync`            | Fact   | The body limit is counted in bytes.                |
+| `AKeyThatCannotBeAHeaderValueIsRefusedAsync`   | Theory | A key that cannot be a header value is refused.    |
+| `TheKeyLengthLimitIsInclusiveAsync`            | Fact   | The key length limit is inclusive.                 |
+
 ## Entity analysis model sample
 
 ### EntityAnalysisModelSampleServiceTests

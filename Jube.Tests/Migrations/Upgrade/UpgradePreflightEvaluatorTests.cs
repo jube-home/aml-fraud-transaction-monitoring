@@ -70,7 +70,8 @@ namespace Jube.Test.Migrations.Upgrade
         [InlineData("pg_trgm")]
         public void AMissingExtensionIsRefused(string missing)
         {
-            var available = new[] { "pg_stat_statements", "vector", "pg_trgm" }.Where(e => e != missing).ToList();
+            var available = new List<string> { "pg_stat_statements", "vector", "pg_trgm" };
+            available.Remove(missing);
 
             var report = UpgradePreflightEvaluator.Evaluate(Healthy(extensions: available));
 
@@ -112,11 +113,12 @@ namespace Jube.Test.Migrations.Upgrade
         [Fact]
         public void TheExpectedPermissionsAreExactlyTheIdsTheMigrationInserts()
         {
-            var expected = Enumerable.Range(49, 3).Concat(Enumerable.Range(67, 30)).ToList();
+            var expected = Enumerable.Range(49, 3).Concat(Enumerable.Range(67, 31)).ToList();
 
             UpgradePreflightEvaluator.ExpectedPermissions.Keys.Order().Should().Equal(expected);
             UpgradePreflightEvaluator.ExpectedPermissions[73].Should().Be("Trigger Reprocessing Run");
             UpgradePreflightEvaluator.ExpectedPermissions[96].Should().Be("Provision Default Working Calendar");
+            UpgradePreflightEvaluator.ExpectedPermissions[97].Should().Be("Send Model Test Request");
         }
 
         [Fact]

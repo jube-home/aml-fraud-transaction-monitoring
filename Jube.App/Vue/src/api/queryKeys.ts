@@ -135,6 +135,7 @@ export const queryKeys = {
   sanctionImports: (sourceId: number) => ['sanctions', 'imports', sourceId] as const,
   sanctionImport: (guid: string) => ['sanctions', 'import', guid] as const,
   sampleModels: () => ['sample', 'models'] as const,
+  testRequest: (modelId: number) => ['testRequest', modelId] as const,
   integrityReport: (modelId: number) => ['integrity', 'report', modelId] as const,
   integrityEngine: (modelId: number) => ['integrity', 'engine', modelId] as const,
   integrityGraph: (modelId: number) => ['integrity', 'graph', modelId] as const,

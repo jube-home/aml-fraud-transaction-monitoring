@@ -115,7 +115,7 @@ namespace Jube.Test.Migrations
             supervisor.Should().NotContain([81, 85, 86]);
             (await PermissionsAsync("Process Analyst")).Should().Equal(1, 37, 68, 77, 83);
             (await PermissionsAsync("Process Reviewer")).Distinct().Should().Equal(
-                (await PermissionsAsync("Administrator")).Distinct().Except([27, 41, 42, 43, 93, 94, 95, 96]),
+                (await PermissionsAsync("Administrator")).Distinct().Except([27, 41, 42, 43, 93, 94, 95, 96, 97]),
                 "Reviewer holds the live permissions of Administrator but the retired ones and the provisioning ones, in a role of its own");
 
             return;

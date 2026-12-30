@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '41104B7775D7DACA'
+export const typesHash = '31FD1D156F96FA24'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -6848,6 +6848,57 @@ function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisMod
     value: a[3] ?? null,
     origin: a[4] ?? null,
     note: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    entityAnalysisModelGuid: a[0] ?? null,
+    name: a[1] ?? null,
+    contentType: a[2] ?? null,
+    path: a[3] ?? null,
+    body: a[4] ?? null,
+    couldNotPlace: a[5] ?? null,
+    maximumRequestBytes: a[6] ?? null,
+    enableProxy: a[7] ?? null,
+    proxyStub: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayHeaderDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    value: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    body: a[0] ?? null,
+    async: a[1] ?? null,
+    idempotencyKey: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayResponseDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    url: a[0] ?? null,
+    statusCode: a[1] ?? null,
+    reasonPhrase: a[2] ?? null,
+    failureId: a[3] ?? null,
+    elapsedMilliseconds: a[4] ?? null,
+    sizeBytes: a[5] ?? null,
+    truncated: a[6] ?? null,
+    headers: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayHeaderDto))(a[7] ?? null),
+    body: a[8] ?? null,
   }
 }
 
@@ -14859,6 +14910,10 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextOverlayDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextOverlayDto,
   'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextStageDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextStageDto,
   'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextValueDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextValueDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleDto': d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayHeaderDto': d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayHeaderDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto': d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayRequestDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayResponseDto': d_Jube_Dto_Query_EntityAnalysisModelInvokeExample_EntityAnalysisModelInvokeExampleRelayResponseDto,
   'Jube.Dto.Query.EntityAnalysisModelNumericRequestXPathNames.EntityAnalysisModelNumericRequestXPathNamesDto': d_Jube_Dto_Query_EntityAnalysisModelNumericRequestXPathNames_EntityAnalysisModelNumericRequestXPathNamesDto,
   'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideQueryDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryDto,
   'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideQueryKeyDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryKeyDto,
