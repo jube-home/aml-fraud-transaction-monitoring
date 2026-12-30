@@ -21,7 +21,9 @@ async function switchTo(page: Page, tenant: string): Promise<void> {
   await settled(page)
   await page.getByTestId('tenant-switcher').click()
   await page.getByTestId('tenant-search').fill(tenant)
-  await page.getByRole('button', { name: tenant, exact: true }).last().click()
+  const options = page.locator('#tenant-options').getByRole('option')
+  await expect(options).toHaveText([tenant])
+  await options.getByRole('button').click()
   await expect(page.getByRole('button', { name: `Tenant: ${tenant}` })).toBeVisible()
 }
 

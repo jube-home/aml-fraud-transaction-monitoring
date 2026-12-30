@@ -26,7 +26,7 @@ async function change(page: Page, existing: string, next: string): Promise<void>
 test('a user changes their password from the account menu and signs in with the new one', async ({
   page,
 }) => {
-  const next = `E4-Next-${stamp}!aB9`
+  const next = `E4-Next-${[...stamp].join('.')}!aB9`
   await signIn(page, 'Analyst', password)
   await change(page, 'wrong-password', next)
   await expect(page.getByTestId('change-password-problem')).toBeVisible()
