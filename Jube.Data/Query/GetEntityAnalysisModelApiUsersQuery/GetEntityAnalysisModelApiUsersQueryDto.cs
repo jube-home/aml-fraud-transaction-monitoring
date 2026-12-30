@@ -21,5 +21,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelApiUsersQuery
     public class GetEntityAnalysisModelApiUsersQueryDto
     {
         public string Username { get; set; }
+        public bool HoldsApiKey { get; set; }
     }
 }

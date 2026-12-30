@@ -109,6 +109,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
             var model = new EngineModel();
 
             snapshots.Builder(1, model).Users = ["first"];
+            snapshots.Builder(1, model).ApiKeyUsers = ["keyed"];
             snapshots.Publish();
 
             snapshots.PendingEntityAnalysisModelIds.Should().BeEmpty();
@@ -121,6 +122,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
             using var scope = new AssertionScope();
             model.Snapshot.Generation.Should().Be(2);
             model.Snapshot.Users.Should().BeEquivalentTo("first");
+            model.Snapshot.ApiKeyUsers.Should().BeEquivalentTo("keyed");
             model.Snapshot.ModelActivationRules.Should().HaveCount(1);
         }
 

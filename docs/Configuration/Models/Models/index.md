@@ -160,14 +160,16 @@ collapsed to a single line, until it is returned to, and the steps are as follow
    the matching permission), HTTP Adaptation, Activation Rules and Cases Workflows. Reprocessing is among the operate
    cards. Each card shows how many records exist, how many are active and locked, and a badge when changes await
    approval, and carries a shortcut that opens a new record for that area.
-3. **Operate cards.** Sample (the download of a random sample of archived transactions, permission 40, described
-   in [Sampling](../Sampling/index.html)), Integrity (findings, engine state, dependencies and synchronisation,
-   permission 60 to view and 5 to synchronise, described in [Model Integrity](../ModelIntegrity/index.html)) appear
-   above the References card only to users who hold the matching permission, with Reprocessing and Processes (the
-   process bindings of the model, described in the [Designer's Guide](../Processes/DesignersGuide/index.html)) beside
-   them, and [AskJooby Analytics](../AskJoobyAnalytics/index.html) (the statistical and machine learning models trained
-   for the model) is drawn among the pipeline cards where the engine runs it, showing how many are active. Each is a
-   step of its own with the model fixed.
+3. **Operate cards.** Sample (the download of a random sample of archived transactions, permission 40, described in
+   [Sampling](../Sampling/index.html)), Test request (an example invocation of the model sent and shown as HTTP,
+   permission 97, described in [Test Request](../TestRequest/index.html)), Integrity (findings, engine state,
+   dependencies and synchronisation, permission 60 to view and 5 to synchronise, described in [Model
+   Integrity](../ModelIntegrity/index.html)) appear above the References card only to users who hold the matching
+   permission, with Reprocessing and Processes (the process bindings of the model, described in the [Designer's
+   Guide](../Processes/DesignersGuide/index.html)) beside them, and [AskJooby
+   Analytics](../AskJoobyAnalytics/index.html) (the statistical and machine learning models trained for the model) is
+   drawn among the pipeline cards where the engine runs it, showing how many are active. Each is a step of its own with
+   the model fixed.
 4. **An area, then a record, then its children.** Drilling down replaces the list by the record, one line per level, and
    Back returns one level. If a form has unsaved edits, leaving it asks first (Keep editing or Discard changes).
 
@@ -360,7 +362,7 @@ The cycle is as follows:
    approvals required (one, unless the model or the installation says otherwise) decides when a version takes effect.
 3. About every 10 seconds (the ModelSynchronisationWait setting, 10000 milliseconds by default) the engine on each
    instance compares a fingerprint of the tenant with the one from its last synchronisation. The fingerprint is made up
-   of the approval history, overrides, activation rule overrides, promoted Exhaustive trials, API keys, the roles of
+   of the approval history, overrides, activation rule overrides, promoted Exhaustive trials, API keys, the users and roles of
    models, list values and dictionary key value pairs. A new approval changes it, and the engine then reloads every
    model in the tenant, with no action by a user.
 4. The model is loaded only if its effective version is approved and it is Active. An approved model that is not Active
@@ -786,6 +788,7 @@ roles, and should they not be fetched, The roles could not be loaded. Refresh th
 | List models (the table, and the bounded list, filter and count operations used by other pages and agent tools) | any of 6 to 26, 37, 3, 4, 1 or 40       |
 | Synchronise all models or one model                                                                            | 5, Allow Synchronisation                |
 | Sample                                                                                                         | 40, View Entity Analysis Model Sampling |
+| Test request                                                                                                   | 97, Send Model Test Request             |
 | Integrity view                                                                                                 | 60, View Model Integrity                |
 
 A user holding only a list permission (for example Read Write Activation Rule) can see the table but cannot open the

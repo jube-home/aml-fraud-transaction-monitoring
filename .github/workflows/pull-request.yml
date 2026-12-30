@@ -31,7 +31,7 @@
 # 8 vCPU: the first job fails the run, before anything else starts, when one of the CI_RUNNER variables names a larger one
 # (ci/runner-cap.sh). The CodeQL gate is the repository variable CODEQL_GATE (report or enforce, report when unset), read by the CodeQL workflow.
 
-name: Gate
+name: "Release Gate: Tests, Security and Soak"
 
 on:
   pull_request:

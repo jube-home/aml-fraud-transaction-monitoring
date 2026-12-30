@@ -101,6 +101,7 @@ const areaByPermission: Record<number, AreaKey> = {
   94: 'other',
   95: 'security',
   96: 'other',
+  97: 'models',
 }
 
 export function areaOf(permissionId: number): AreaKey {

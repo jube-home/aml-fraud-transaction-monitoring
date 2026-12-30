@@ -18,7 +18,9 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using LinqToDB;
     using LinqToDB.Async;
+    using Jube.Data.Poco;
     using Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery.Models;
     using Jube.Data.Query.Models;
 
@@ -82,7 +84,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             var apiKeys = await dbContext.UserRegistry
-                .Where(u => u.Active == 1)
+                .Where(u => u.Active == 1 && (u.Deleted == 0 || u.Deleted == null))
                 .SelectMany(u => dbContext.UserRegistryApiKey
                         .Where(k => k.UserRegistryId == u.Id && (k.Deleted == 0 || k.Deleted == null)),
                     (u, k) => new
@@ -102,6 +104,27 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
                     MaxId = g.Max(m => m.Id)
                 })
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            var invokeUsers = dbContext.UserRegistry
+                .Where(u => u.Active == 1 && (u.Deleted == 0 || u.Deleted == null)
+                                          && dbContext.RoleRegistry.Any(rr =>
+                                              rr.Guid == u.RoleRegistryGuid
+                                              && rr.TenantRegistryId == tenantRegistryId
+                                              && rr.Active == 1
+                                              && (rr.Deleted == 0 || rr.Deleted == null)
+                                              && dbContext.EntityAnalysisModelRole.Any(r =>
+                                                  r.RoleRegistryGuid == rr.Guid
+                                                  && (r.Deleted == 0 || r.Deleted == null))));
+
+            var invokeUserCount = await invokeUsers.CountAsync(token).ConfigureAwait(false);
+
+            var invokeUserIdSum = await invokeUsers.SumAsync(u => (long?)u.Id, token).ConfigureAwait(false);
+
+            var invokeUserMaxVersionId = await invokeUsers
+                .SelectMany(u => dbContext.GetTable<UserRegistryVersion>()
+                        .Where(v => v.UserRegistryId == u.Id),
+                    (u, v) => (int?)v.Id)
+                .MaxAsync(token).ConfigureAwait(false);
 
             var modelRoles = await dbContext.EntityAnalysisModelRole
                 .Where(r => r.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
@@ -172,6 +195,9 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSyncWatermarkQuery
                 ExhaustivePromotedMaxCreatedDate = exhaustivePromoted?.MaxCreatedDate,
                 ApiKeyCount = apiKeys?.Count ?? 0,
                 ApiKeyMaxId = apiKeys?.MaxId ?? 0,
+                InvokeUserCount = invokeUserCount,
+                InvokeUserIdSum = invokeUserIdSum ?? 0,
+                InvokeUserMaxVersionId = invokeUserMaxVersionId ?? 0,
                 ModelRoleCount = modelRoles?.Count ?? 0,
                 ModelRoleMaxId = modelRoles?.MaxId ?? 0,
                 ListValueCount = listValues?.Count ?? 0,

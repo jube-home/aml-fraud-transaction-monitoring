@@ -65,6 +65,7 @@ import ModelGovernancePanel from '../governance/ModelGovernancePanel.vue'
 import ModelApprovalRequirements from './ModelApprovalRequirements.vue'
 import { operationPermitted } from '../permissions/areaOperations'
 import ModelSample from '../sample/ModelSample.vue'
+import ModelTestRequest from '../testRequest/ModelTestRequest.vue'
 import ModelsTable from './ModelsTable.vue'
 import ApiAlert from '../components/ApiAlert.vue'
 import {
@@ -101,6 +102,7 @@ const props = defineProps<{ path?: string }>()
 const emit = defineEmits<{ path: [text: string] }>()
 
 const samplePermission = 40
+const testRequestPermission = 97
 const governancePermission = 6
 const governedAreas = ['ExhaustiveSearchInstance', 'EntityAnalysisModelHttpAdaptation']
 
@@ -125,6 +127,7 @@ const leaving = ref<(() => void) | undefined>()
 
 const modelForm = computed(() => models.value.find((candidate) => candidate.area === modelArea))
 const canSample = computed(() => hasPermission(me.data.value, samplePermission))
+const canTestRequest = computed(() => hasPermission(me.data.value, testRequestPermission))
 const canHolds = computed(() => hasPermission(me.data.value, ...holdReadPermissions))
 const canGovern = computed(() => hasPermission(me.data.value, governancePermission))
 const canApprovals = computed(() => operationPermitted(modelArea, 'update', me.data.value))
@@ -250,6 +253,8 @@ function operateTitle(which: Operate): string {
   if (which === 'governance') return t('models.governance.title')
   if (which === 'approvals') return t('models.approvals.title')
   if (which === 'archive-keys') return t('archiveKeys.title')
+
+  if (which === 'test-request') return t('models.testRequest.title')
 
   return which === 'sample'
     ? t('models.sample.title')
@@ -810,6 +815,7 @@ function createdOpened(record: OpenedRecord): void {
             :can-holds="canHolds"
             :can-govern="canGovern"
             :can-approvals="canApprovals"
+            :can-test-request="canTestRequest"
             :model-guid="model.guid ?? undefined"
             :landlord="me.data.value?.landlord === true"
             :holds-awaiting="holdsAwaiting"
@@ -835,6 +841,12 @@ function createdOpened(record: OpenedRecord): void {
         key="sample"
         :model-guid="model.guid ?? null"
         :allowed="canSample"
+      />
+
+      <ModelTestRequest
+        v-else-if="beat.id === 'operate-test-request' && model && canTestRequest"
+        key="test-request"
+        :model-id="model.id"
       />
 
       <HeldPayments

@@ -2055,7 +2055,7 @@ Category: Unit.
 
 ### EntityAnalysisModelSyncWatermarkQueryPostgresBackedTests
 
-`Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.EntityAnalysisModelSyncWatermarkQueryPostgresBackedTests` — 4 tests. Category: Service. Collection: Database.
+`Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.EntityAnalysisModelSyncWatermarkQueryPostgresBackedTests` — 8 tests. Category: Service. Collection: Database.
 
 | Test                                                                                         | Kind | Verifies                                                                                                 |
 |----------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------|
@@ -2063,6 +2063,10 @@ Category: Unit.
 | `ATenantWithNoRowsAtAllProducesAZeroWatermarkRatherThanFailingAsync`                         | Fact | A tenant with no rows at all produces a zero watermark rather than failing.                              |
 | `TheSameDatabaseStateProducesAnEqualWatermarkSoTheEngineDoesNotRebuildAsync`                 | Fact | The same database state produces an equal watermark so the engine does not rebuild.                      |
 | `AnApiKeyIssuedToAnActiveUserWithATenantRoleMovesTheWatermarkSoTheEngineResynchronisesAsync` | Fact | An api key issued to an active user with a tenant role moves the watermark so the engine resynchronises. |
+| `AUserJoiningChangingOrLeavingARoleAllocatedToAModelChangesTheWatermarkAsync`                | Fact | A user joining, changing or leaving a role allocated to a model changes the watermark.                   |
+| `OneUserReplacingAnotherBetweenTwoReadsChangesTheWatermarkAsync`                             | Fact | One user replacing another between two reads changes the watermark.                                      |
+| `SoftDeletingAnApiKeyHolderOfADeactivatedRoleChangesTheWatermarkAsync`                       | Fact | Soft deleting an API key holder of a deactivated role changes the watermark.                             |
+| `AListedUserGainingOrLosingAnApiKeyChangesTheWatermarkAsync`                                 | Fact | A listed user gaining or losing an API key changes the watermark.                                        |
 
 ### LruJournalPruneTaskStarterTests
 
@@ -3617,9 +3621,9 @@ Category: Convention.
 
 | Test                                                                         | Kind    | Verifies                                                                                                                                         |
 |------------------------------------------------------------------------------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| `AnApiUserOfTheModelEnqueuesAndGetsTheRowIdBackAsync`                        | Service | An API user of the model enqueues and gets 202 with the row id.                                                                                  |
+| `AUserOfTheModelEnqueuesAndGetsTheRowIdBackAsync`                            | Service | A user of the model enqueues and gets 202 with the row id.                                                                                       |
 | `RefusalsAreTheSameAsForTheLiveInvokeRouteAsync`                             | Service | Disabled, bad guid, unknown model, empty, oversized, malformed and anonymous requests are refused and nothing is stored.                         |
-| `AUserWithoutAnApiKeyOnTheModelOrFromAnotherTenantCannotEnqueueAsync`        | Service | A user without access to the model is forbidden, and so is another tenant.                                                                       |
+| `AUserWithoutARoleOnTheModelOrFromAnotherTenantCannotEnqueueAsync`           | Service | A user whose role is not allocated to the model is forbidden, and so is another tenant.                                                          |
 | `AFullQueueAnswersTooManyRequestsAsync`                                      | Service | A full queue answers 429.                                                                                                                        |
 | `DepthDeadListRequeueAndDeleteNeedTheModelPermissionAndStayInTheTenantAsync` | Service | Depth, dead list, requeue and delete need the model permission and stay inside the tenant; delete marks the row Deleted with an emptied payload. |
 

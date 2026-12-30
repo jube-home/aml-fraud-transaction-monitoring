@@ -11,7 +11,8 @@ parent: FAQ
 
 **Q: How do I send a transaction?**
 
-A: POST JSON to the model's invoke endpoint (`/api/Invoke/EntityAnalysisModel/{guid}`) with an `X-API-KEY` header.
+A: POST JSON to the model's invoke endpoint (`/api/Invoke/EntityAnalysisModel/{guid}`) with an `X-API-KEY` header, or with the
+bearer token of a signed in user. Either way the role of the user must be allocated to the model.
 
 **Q: Should the UI and API endpoints be separated?**
 
@@ -43,6 +44,43 @@ updates, case creation and notifications each fire only once per transaction, wh
 that failed part way. Reprocessing is not covered by this setting and does not need it: a replayed transaction never
 increments a counter, creates a case or sends a notification.
 See [Invoke Idempotency](../Concepts/API/InvokeIdempotency/index.html).
+
+## Test requests
+
+**Q: Can I try an invocation of a model without installing another program?**
+
+A: Yes. Open the model, then the Test request card. It builds an example body from the model's entry ID, reference date
+path and active Request XPath entries, sends it by POST to the model's invoke endpoint, and shows the request (as raw
+HTTP or a `curl` command) and the response. The body can be edited before it is sent. See
+[Test Request](../Configuration/Models/TestRequest/index.html).
+
+**Q: Is a Test request a real transaction?**
+
+A: Yes. Test request is a real invocation of the model: the transaction is processed and stored as one from an
+integrating system would be, it counts towards TTL counters and abstractions, and it can raise cases. See
+[Test Request](../Configuration/Models/TestRequest/index.html).
+
+**Q: Why does Test request answer 403 when I can see the card?**
+
+A: Permission 97, Send Model Test Request, shows the Test request card of a model, but invoking the model is governed as
+it is for any caller of the API: the role of the user must be allocated to the model. With My session no API key is
+needed. A new allocation or key can take up to a minute to take effect.
+See [Test Request](../Configuration/Models/TestRequest/index.html).
+
+**Q: Why does collecting the result of an asynchronous Test request answer 408?**
+
+A: With Asynchronous switched on, Test request collects the result at once with a second request, and a result can be
+collected only once, so pressing Collect the result after it has arrived answers 408. An uncollected result is discarded
+once it is older than the `CallbackTimeout` Environment Variable, which is in milliseconds and 1000 by default, so a
+later attempt to collect it answers 408 too. A result that is not ready in time also answers 408. See
+[Test Request](../Configuration/Models/TestRequest/index.html).
+
+**Q: What if my browser cannot reach the invoke endpoint for a Test request?**
+
+A: Set `EnableModelTestRequestProxy` to True and `ModelTestRequestProxyStub` to the front of the address of an instance
+that serves invocation, such as `http://host:5002`, and the server relays each Test request and its callback there. The
+instances receiving it must accept that host name in `AllowedHosts`. See
+[Test Request](../Configuration/Models/TestRequest/index.html).
 
 ## Messaging
 

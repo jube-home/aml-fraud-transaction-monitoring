@@ -82,6 +82,7 @@ export interface ApiOptions {
   signal?: AbortSignal
   anonymous?: boolean
   accept?: string
+  headers?: Record<string, string>
   unauthorizedIsAnswer?: boolean
 }
 
@@ -280,6 +281,7 @@ async function send<T>(
 
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = {
+    ...options.headers,
     Accept: options.anonymous
       ? 'application/json'
       : `${messagePackType}, ${columnarJsonType};q=0.95, application/json;q=0.9`,

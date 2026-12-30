@@ -21,10 +21,12 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
         public const int EditRulePermissionId = 26;
         public const int TriggerPermissionId = 73;
         public const int StopPermissionId = 74;
+        public const int ModelTestRequestPermissionId = 97;
 
         public const string EditRuleName = "Read Write Reprocessing Rule";
         public const string TriggerName = "Trigger Reprocessing Run";
         public const string StopName = "Stop or Delete Reprocessing Run";
+        public const string ModelTestRequestName = "Send Model Test Request";
 
         public const string GrantCaseSupervisionToAdministratorsSql = """
                                                                       INSERT INTO "RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId",

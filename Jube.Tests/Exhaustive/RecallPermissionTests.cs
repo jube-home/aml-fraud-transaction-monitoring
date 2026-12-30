@@ -38,7 +38,7 @@ namespace Jube.Test.Exhaustive
                 TestLog.NoOp);
         }
 
-        private static Task GrantAsync(DbContext db, int roleRegistryId, int permissionSpecificationId)
+        private static Task<int> GrantAsync(DbContext db, int roleRegistryId, int permissionSpecificationId)
         {
             return db.InsertWithInt32IdentityAsync(new RoleRegistryPermission
             {
@@ -54,14 +54,14 @@ namespace Jube.Test.Exhaustive
             });
         }
 
-        private static Task RevokeAsync(DbContext db, int roleRegistryId)
+        private static Task<int> RevokeAsync(DbContext db, int roleRegistryId)
         {
             return db.GetTable<RoleRegistryPermission>().Where(w => w.RoleRegistryId == roleRegistryId).DeleteAsync();
         }
 
         private async Task<int> RecallStatusAsync(ModelScaffold scaffold, PromotedModelSeed seed, string user)
         {
-            ModelSyncBarrier(scaffold);
+            ModelSyncBarrier(scaffold, seed.InstanceGuid);
 
             var response = await fixture.Api.SendAsync("POST",
                 "/api/Invoke/ExhaustiveSearchInstance/" + seed.InstanceGuid, user, Encoding.UTF8.GetBytes(Body),
@@ -70,7 +70,7 @@ namespace Jube.Test.Exhaustive
             return response.Status;
         }
 
-        private void ModelSyncBarrier(ModelScaffold scaffold)
+        private void ModelSyncBarrier(ModelScaffold scaffold, Guid instanceGuid)
         {
             var deadline = DateTime.UtcNow.AddSeconds(30);
 
@@ -78,7 +78,7 @@ namespace Jube.Test.Exhaustive
             {
                 var model = fixture.Engine.FindActiveModel(scaffold.ModelGuid);
 
-                if (model is { Snapshot.ExhaustiveModels.Count: > 0 })
+                if (model != null && model.Snapshot.ExhaustiveModels.Any(a => a.Guid == instanceGuid))
                 {
                     return;
                 }
@@ -110,6 +110,39 @@ namespace Jube.Test.Exhaustive
                 await RevokeAsync(db, scaffold.OtherRoleRegistryId);
                 await seed.DeleteAsync();
             }
+        }
+
+        [Fact]
+        public async Task ARoleAllocatedToTheModelWithoutAnApiKeyDoesNotAuthoriseRecallAsync()
+        {
+            await using var scaffold = await fixture.CreateIsolatedAsync(beforeFirstSync: RemoveApiKeysAsync);
+            await using var db = OpenDb();
+            var seed = await PromotedModelSeed.InsertAsync(db, scaffold);
+
+            try
+            {
+                Assert.Equal(403, await RecallStatusAsync(scaffold, seed, scaffold.UserName));
+
+                await GrantAsync(db, scaffold.RoleRegistryId, ReadWriteExhaustive);
+
+                Assert.Equal(200, await RecallStatusAsync(scaffold, seed, scaffold.UserName));
+            }
+            finally
+            {
+                await RevokeAsync(db, scaffold.RoleRegistryId);
+                await seed.DeleteAsync();
+            }
+        }
+
+        private static async Task RemoveApiKeysAsync(ModelScaffold scaffold)
+        {
+            await using var db = OpenDb();
+
+            var users = db.GetTable<UserRegistry>();
+
+            await db.GetTable<UserRegistryApiKey>()
+                .Where(k => users.Any(u => u.Id == k.UserRegistryId && u.Name == scaffold.UserName))
+                .DeleteAsync();
         }
 
         [Theory]

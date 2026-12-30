@@ -12,7 +12,14 @@
  */
 
 export type Operate =
-  'sample' | 'integrity' | 'analytics' | 'holds' | 'governance' | 'approvals' | 'archive-keys'
+  | 'sample'
+  | 'test-request'
+  | 'integrity'
+  | 'analytics'
+  | 'holds'
+  | 'governance'
+  | 'approvals'
+  | 'archive-keys'
 
 export interface StoryStep {
   area: string
@@ -34,6 +41,7 @@ const processesPart = '~processes'
 
 const operates: Operate[] = [
   'sample',
+  'test-request',
   'integrity',
   'analytics',
   'holds',

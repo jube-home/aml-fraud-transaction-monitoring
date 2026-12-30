@@ -122,6 +122,7 @@ namespace Jube.Migrations.Upgrade
         public static readonly IReadOnlyDictionary<int, string> ExpectedPermissions = PermissionData.AddedPermissions
             .Append((PermissionData.TriggerPermissionId, PermissionData.TriggerName))
             .Append((PermissionData.StopPermissionId, PermissionData.StopName))
+            .Append((PermissionData.ModelTestRequestPermissionId, PermissionData.ModelTestRequestName))
             .ToDictionary(p => p.Item1, p => p.Item2);
 
         public static UpgradePreflightReport Evaluate(UpgradePreflightProbeResult probe)

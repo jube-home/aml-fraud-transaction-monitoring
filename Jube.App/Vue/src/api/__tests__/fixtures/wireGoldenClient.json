@@ -1,5 +1,5 @@
 {
-  "typesHash": "41104B7775D7DACA",
+  "typesHash": "31FD1D156F96FA24",
   "requests": [
     {
       "shape": "Jube.App.Endpoints.ExhaustiveSearchInstanceSetActiveRequest",
@@ -860,6 +860,16 @@
       "shape": "Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneRequestDto",
       "variant": "populated",
       "hex": "939b03a47465787403a474657874a474657874a474657874a474657874d6ff69fae8d9d6ff69fae8d90303a47465787491a474657874"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto",
+      "variant": "omitted",
+      "hex": "93a0c2c0"
+    },
+    {
+      "shape": "Jube.Dto.Query.EntityAnalysisModelInvokeExample.EntityAnalysisModelInvokeExampleRelayRequestDto",
+      "variant": "populated",
+      "hex": "93a474657874c3a474657874"
     },
     {
       "shape": "Jube.Dto.Query.EntityAnalysisModelSample.EntityAnalysisModelSampleOptionsDto",

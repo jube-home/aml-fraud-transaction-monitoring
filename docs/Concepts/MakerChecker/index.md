@@ -328,7 +328,8 @@ schedule row of its own), the engine reads a small set of scalars. The probe cov
   itself a change.
 * The exhaustive promoted-trial watermark, since models are promoted asynchronously by the trainer.
 * The count and largest identity of live API keys for active users in the tenant, and of live model role grants.
-  Issuing, revoking or re-granting a key or a role, or deactivating a user, is picked up at the next cycle.
+* The count of active users whose role is allocated to a model, and the latest change to any of them. Issuing, revoking
+  or re-granting a key or a role, or adding, moving or deactivating a user, is picked up at the next cycle.
 * The scheduled synchronisation date.
 
 When nothing has changed, the engine does only two writes, being its heartbeat and rule counter persistence. When

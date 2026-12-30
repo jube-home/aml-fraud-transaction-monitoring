@@ -235,7 +235,7 @@ namespace Jube.Service.Invoke
             Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model,
             int permissionSpecificationId = ExhaustivePermissionSpecificationId)
         {
-            if (userName != null && model.Snapshot.Users.Contains(userName))
+            if (userName != null && model.Snapshot.ApiKeyUsers.Contains(userName))
             {
                 return true;
             }
