@@ -37,6 +37,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvokeExample
         {
             var handler = new StubHttpHandler((_, _) =>
             {
+                // codeql[cs/local-not-disposed]
                 var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
                 {
                     Content = new StringContent("{\"a\":1}")
@@ -62,6 +63,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvokeExample
         [Fact]
         public async Task AResponseOverTheCapIsCutShortAndSaysSoAsync()
         {
+            // codeql[cs/local-not-disposed]
             var handler = new StubHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage
             {
                 Content = new ByteArrayContent(new byte[InvokeExampleRelay.MaximumResponseBytes + 10])
@@ -114,6 +116,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvokeExample
             {
                 token.ThrowIfCancellationRequested();
 
+                // codeql[cs/local-not-disposed]
                 return Task.FromResult(new HttpResponseMessage());
             });
 
