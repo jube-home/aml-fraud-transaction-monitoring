@@ -55,7 +55,7 @@ pinned=()
 
 ASKJOOBY_API_KEY='' up
 
-password="Journeys$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)aA1!"
+password="Journeys$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | tr -s 'A-Za-z0-9' | head -c 20)aA1!"
 
 cd "$root/Jube.App/Vue"
 [[ -d node_modules && -z ${LOCAL_CI_PINNED:-} ]] || npm ci
