@@ -52,6 +52,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvokeExample
         private readonly List<int> tenantIds = [];
         private readonly List<string> userNames = [];
 
+        // codeql[cs/local-not-disposed]
         private readonly StubHttpHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage
         {
             StatusCode = HttpStatusCode.OK, Content = new StringContent("{}")
